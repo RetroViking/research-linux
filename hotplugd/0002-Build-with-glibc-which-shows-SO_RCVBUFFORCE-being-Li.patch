@@ -1,0 +1,26 @@
+From 86477479dc738244e7788f85e156f6b8a126a0dc Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 23:26:29 +0200
+Subject: [PATCH 2/2] Build with glibc, which shows SO_RCVBUFFORCE, being
+ Linux's, only to _DEFAULT_SOURCE
+
+---
+ hotplugd.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/hotplugd.c b/hotplugd.c
+index 68267e1..0be1daa 100644
+--- a/hotplugd.c
++++ b/hotplugd.c
+@@ -7,7 +7,7 @@ After setting up the netlink socket, hotplugd does a double fork
+ to execute an orphaned /libexec/hotplugd-trigger, which walks
+ /sys/devices, triggering "add" uevents for each one.
+ */
+-#define _POSIX_C_SOURCE 200809L
++#define _DEFAULT_SOURCE
+ #include <errno.h>
+ #include <stdarg.h>
+ #include <stdint.h>
+-- 
+2.56.1
+

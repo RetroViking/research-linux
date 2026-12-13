@@ -1,0 +1,174 @@
+#!/bin/sh
+# makeall [-n] [package ...]: builds and installs the packages in /usr/src. README.md says how.
+ROOT=${ROOT%/}
+S=$ROOT/usr/src
+cd $S || exit
+n=
+test "$1" = -n && n=1 && shift
+for p do test -f $p/build || { echo "makeall: no package $p" >&2; exit 1; }; done
+export CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=-s MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
+# another system builds the new one in ROOT against its own libraries
+test "$ROOT" && export CPPFLAGS=-I$ROOT/usr/include LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
+	PKG_CONFIG_LIBDIR=$ROOT/lib/pkgconfig:$ROOT/usr/lib/pkgconfig
+
+# the newest version of the tarballs named $2-<version>.tar.* that the page at $1 lists
+latest() {
+	curl -fsL $1 | sed -n "s/.*$2-\([0-9][0-9a-z.]*\)\.tar\..*/\1/p" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1
+}
+
+# the newest release among repository $1's refs/$2, as "ref commit". A release's name ends
+# in its number: v2.0-rc1, 3.15.0a3 and 2_46-branchpoint aren't releases.
+release() {
+	l=`git ls-remote --sort=version:refname $1 "refs/$2" | grep -Eiv '[0-9][-_.]?[a-z]+[0-9.]*(\^\{})?$'`
+	# the sort can put v1.0^{}, an annotated tag's commit, after v1.0.1
+	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
+	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`
+	echo $r ${c:-`echo "$l" | sed -n "s|	$r\$||p"`}
+}
+
+# the number of repository $1's newest release tag, named $2<number>
+tag() {
+	release $1 "tags/$2*" | sed "s|refs/tags/$2||; s| .*||"
+}
+
+# upstream's newest release: git's, ver's, or the repo's last commit to the package
+newest() {
+	if test "$git"
+	then	release $git "$ref"
+	elif test "$url"
+	then	eval "$ver"
+	else	git log -1 --format=%H -- $p
+	fi
+}
+
+# puts in new the commit of upstream's release v, without your commits
+get() {
+	if test "$git"
+	then	git fetch -q --depth 1 $git ${v% *}
+		new=`git rev-parse FETCH_HEAD^{commit}`
+	else	t=`mktemp -d`
+		eval "curl -fL \"$url\"" | bsdtar -xf - --strip-components 1 -C $t
+		new=`export GIT_INDEX_FILE=$t.i GIT_WORK_TREE=$t; git add -Af && git write-tree | xargs git commit-tree -m "$v"`
+		rm -rf $t $t.i
+	fi
+	git config makeall.version "$v"
+}
+
+# the standard builds, with the recipe's conf: words, expanded when the build starts
+std() {
+	eval "set -- $conf"
+	if test -f meson.build
+	then	meson setup build --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
+			--datadir=/usr/lib --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var -Ddefault_library=both "$@"
+		meson compile -C build
+		meson install -C build --destdir $D
+	elif test -f CMakeLists.txt
+	then	cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_BINDIR=/bin \
+			-DCMAKE_INSTALL_SBINDIR=/bin -DCMAKE_INSTALL_LIBDIR=/lib -DCMAKE_INSTALL_LIBEXECDIR=/usr/lib \
+			-DCMAKE_INSTALL_DATAROOTDIR=/usr/lib -DCMAKE_INSTALL_MANDIR=/usr/man -DCMAKE_INSTALL_SYSCONFDIR=/etc "$@"
+		cmake --build build
+		DESTDIR=$D cmake --install build
+	elif test -f configure -o -f configure.ac
+	then	test -f configure || autoreconf -fi
+		./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
+			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/var --runstatedir=/tmp --disable-nls ${static:+--disable-shared} "$@"
+		# libtool drops -static: -all-static is its word for it
+		if test "$static" -a -f libtool
+		then	make LDFLAGS="$LDFLAGS -all-static"
+		else	make
+		fi
+		make install DESTDIR=$D
+	else	make PREFIX= MANPREFIX=/usr/man "$@"
+		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D "$@"
+	fi
+}
+
+pkg() {
+	cd $p
+	if test ! "$git$url"
+	then	:
+	elif test ! -d src
+	then	git init -q src
+		cd src
+		get
+		git checkout -q -B master $new
+		git branch upstream
+		set -- ../*.patch
+		test ! -f "$1" || git am -q "$@"
+	else	cd src
+		if test "$v" != "`git config makeall.version`"
+		then	rm -f ../*.patch
+			git format-patch -q -o .. upstream
+			o=`git rev-parse upstream`
+			get
+			git branch -f upstream $new
+			git rebase -q --onto upstream $o || { echo "$p: fix the conflict in $p/src, then git rebase --continue" >&2; exit 1; }
+		fi
+	fi
+	test ! -d .git || {
+		test ! -d .git/rebase-merge -a ! -d .git/rebase-apply && git merge-base --is-ancestor upstream HEAD ||
+			{ echo "$p: finish the rebase or git am in $p/src" >&2; exit 1; }
+		git clean -fdxq
+	}
+	# a release's generated files must not look older than their sources, as checkout times make them
+	test ! "$url" || find . -exec touch -r . {} +
+	D=`mktemp -d -p $S`
+	trap 'doas rm -rf $D' 0
+	chmod 755 $D
+	test ! "$static" || export LDFLAGS="$LDFLAGS -static" PKG_CONFIG='pkg-config --static'
+	build
+	cd $S/$p
+	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells' completions
+	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion usr/lib/fish \
+		etc/bash_completion.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d $rm
+	find . -name '*.la' -exec rm {} +
+	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
+	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
+	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games)|var/lib/bluetooth)(/|$)|^/(usr|var|var/lib)$' files.new ||
+		{ echo "$p: these files break the layout" >&2; exit 1; }
+	# chown clears the setuid bit
+	s=`find $D -type f -perm -4000`
+	doas chown -R 0:0 $D
+	test -z "$s" || doas chmod u+s $s
+	# each file goes into place by a rename, so that programs running it, or a library of it, keep the old copy
+	doas sh -c 'while read -r f
+		do	test ! -e "$1$f" -a ! -h "$1$f" || test -d "$1$f" -a -d "$2$f" -a ! -h "$1$f" || mv -f "$1$f" "$2$f"
+		done' sh $D "$ROOT" <files.new
+	test ! -f files || comm -23 files files.new | sort -r | doas sh -c 'while read -r f
+		do	rm -f "$1$f" 2>/dev/null || rmdir "$1$f" 2>/dev/null
+		done; :' sh "$ROOT"
+	mv files.new files
+	echo "$v" >version
+	test ! -d src/.git || { rm -f *.patch; git -C src format-patch -q -o .. upstream; }
+}
+
+built= failed=
+for p in `for b in */build; do (deps=; . ./$b; echo ${b%/build} ${b%/build}; for d in $deps; do echo $d ${b%/build}; done); done | tsort`
+do	(
+	git= ref= url= ver= deps= conf= static= rm=
+	build() { std; }
+	. ./$p/build
+	why=
+	for d in $deps
+	do	case " $failed " in *" $d "*) echo "$p: not built, as $d failed" >&2; exit 1; esac
+		case " $built " in *" $d "*) why=$d; esac
+	done
+	case " $* " in *" $p "*) why=$p; esac
+	# 2: nothing to do
+	test $# -gt 0 -a ! "$why" && exit 2
+	v=`newest`
+	test "$v" || { echo "$p: no release found" >&2; exit 1; }
+	o=`cat $p/version 2>/dev/null`
+	test ! "$n" || { test "$v" = "$o" || echo "$p: $o -> $v"; exit 2; }
+	test "$why" -o "$v" != "$o" || exit 2
+	echo "== $p $v"
+	(set -e; pkg)
+	test $? = 0 || exit 1
+	)
+	case $? in
+	0)	built="$built $p";;
+	1)	failed="$failed $p"
+	esac
+done
+test ! "$built" -o ! -x $ROOT/bin/makewhatis || doas $ROOT/bin/makewhatis $ROOT/usr/man
+test ! "$failed" || { echo "makeall: failed:$failed" >&2; exit 1; }

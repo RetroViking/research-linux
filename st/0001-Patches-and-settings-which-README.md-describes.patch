@@ -1,0 +1,2711 @@
+From d12c4752bc4a258a4d31d1bd4e49366577c539fe Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 23:29:20 +0200
+Subject: [PATCH] Patches and settings, which README.md describes
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .gitignore               |   3 +
+ FAQ                      | 253 --------------------
+ LEGACY                   |  17 --
+ Makefile                 |  31 +--
+ README                   |  34 ---
+ README.md                |  54 +++++
+ TODO                     |  28 ---
+ boxdraw.c                | 194 ++++++++++++++++
+ boxdraw_data.h           | 214 +++++++++++++++++
+ config.def.h => config.h |  67 +++++-
+ st-copyout               |  36 +++
+ st-sixel.c               | 121 ++++++++++
+ st-urlhandler            |  16 ++
+ st.1                     |  47 +++-
+ st.c                     | 484 +++++++++++++++++++++++++++++----------
+ st.h                     |  17 ++
+ win.h                    |   1 +
+ x.c                      | 261 +++++++++++++++++++--
+ 18 files changed, 1364 insertions(+), 514 deletions(-)
+ create mode 100644 .gitignore
+ delete mode 100644 FAQ
+ delete mode 100644 LEGACY
+ delete mode 100644 README
+ create mode 100644 README.md
+ delete mode 100644 TODO
+ create mode 100644 boxdraw.c
+ create mode 100644 boxdraw_data.h
+ rename config.def.h => config.h (86%)
+ create mode 100755 st-copyout
+ create mode 100644 st-sixel.c
+ create mode 100755 st-urlhandler
+
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..cbb08ac
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,3 @@
++st
++st-sixel
++*.o
+diff --git a/FAQ b/FAQ
+deleted file mode 100644
+index 6287a27..0000000
+--- a/FAQ
++++ /dev/null
+@@ -1,253 +0,0 @@
+-## Why does st not handle utmp entries?
+-
+-Use the excellent tool of [utmp](https://git.suckless.org/utmp/) for this task.
+-
+-
+-## Some _random program_ complains that st is unknown/not recognised/unsupported/whatever!
+-
+-It means that st doesn’t have any terminfo entry on your system. Chances are
+-you did not `make install`. If you just want to test it without installing it,
+-you can manually run `tic -sx st.info`.
+-
+-
+-## Nothing works, and nothing is said about an unknown terminal!
+-
+-* Some programs just assume they’re running in xterm i.e. they don’t rely on
+-  terminfo. What you see is the current state of the “xterm compliance”.
+-* Some programs don’t complain about the lacking st description and default to
+-  another terminal. In that case see the question about terminfo.
+-
+-
+-## How do I scroll back up?
+-
+-* Using a terminal multiplexer.
+-	* `st -e tmux` using C-b [
+-	* `st -e screen` using C-a ESC
+-* Using the excellent tool of [scroll](https://git.suckless.org/scroll/).
+-* Using the scrollback [patch](https://st.suckless.org/patches/scrollback/).
+-
+-
+-## I would like to have utmp and/or scroll functionality by default
+-
+-You can add the absolute path of both programs in your config.h file. You only
+-have to modify the value of utmp and scroll variables.
+-
+-
+-## Why doesn't the Del key work in some programs?
+-
+-Taken from the terminfo manpage:
+-
+-	If the terminal has a keypad that transmits codes when the keys
+-	are pressed, this information can be given. Note that it is not
+-	possible to handle terminals where the keypad only works in
+-	local (this applies, for example, to the unshifted HP 2621 keys).
+-	If the keypad can be set to transmit or not transmit, give these
+-	codes as smkx and rmkx. Otherwise the keypad is assumed to
+-	always transmit.
+-
+-In the st case smkx=E[?1hE= and rmkx=E[?1lE>, so it is mandatory that
+-applications which want to test against keypad keys send these
+-sequences.
+-
+-But buggy applications (like bash and irssi, for example) don't do this. A fast
+-solution for them is to use the following command:
+-
+-	$ printf '\033[?1h\033=' >/dev/tty
+-
+-or
+-	$ tput smkx
+-
+-In the case of bash, readline is used. Readline has a different note in its
+-manpage about this issue:
+-
+-	enable-keypad (Off)
+-		When set to On, readline will try to enable the
+-		application keypad when it is called. Some systems
+-		need this to enable arrow keys.
+-
+-Adding this option to your .inputrc will fix the keypad problem for all
+-applications using readline.
+-
+-If you are using zsh, then read the zsh FAQ
+-<http://zsh.sourceforge.net/FAQ/zshfaq03.html#l25>:
+-
+-	It should be noted that the O / [ confusion can occur with other keys
+-	such as Home and End. Some systems let you query the key sequences
+-	sent by these keys from the system's terminal database, terminfo.
+-	Unfortunately, the key sequences given there typically apply to the
+-	mode that is not the one zsh uses by default (it's the "application"
+-	mode rather than the "raw" mode). Explaining the use of terminfo is
+-	outside of the scope of this FAQ, but if you wish to use the key
+-	sequences given there you can tell the line editor to turn on
+-	"application" mode when it starts and turn it off when it stops:
+-
+-		function zle-line-init () { echoti smkx }
+-		function zle-line-finish () { echoti rmkx }
+-		zle -N zle-line-init
+-		zle -N zle-line-finish
+-
+-Putting these lines into your .zshrc will fix the problems.
+-
+-
+-## How can I use meta in 8bit mode?
+-
+-St supports meta in 8bit mode, but the default terminfo entry doesn't
+-use this capability. If you want it, you have to use the 'st-meta' value
+-in TERM.
+-
+-
+-## I cannot compile st in OpenBSD
+-
+-OpenBSD lacks librt, despite it being mandatory in POSIX
+-<http://pubs.opengroup.org/onlinepubs/9699919799/utilities/c99.html#tag_20_11_13>.
+-If you want to compile st for OpenBSD you have to remove -lrt from config.mk, and
+-st will compile without any loss of functionality, because all the functions are
+-included in libc on this platform.
+-
+-
+-## The Backspace Case
+-
+-St is emulating the Linux way of handling backspace being delete and delete being
+-backspace.
+-
+-This is an issue that was discussed in suckless mailing list
+-<https://lists.suckless.org/dev/1404/20697.html>. Here is why some old grumpy
+-terminal users wants its backspace to be how he feels it:
+-
+-	Well, I am going to comment why I want to change the behaviour
+-	of this key. When ASCII was defined in 1968, communication
+-	with computers was done using punched cards, or hardcopy
+-	terminals (basically a typewriter machine connected with the
+-	computer using a serial port).  ASCII defines DELETE as 7F,
+-	because, in punched-card terms, it means all the holes of the
+-	card punched; it is thus a kind of 'physical delete'. In the
+-	same way, the BACKSPACE key was a non-destructive backspace,
+-	as on a typewriter.  So, if you wanted to delete a character,
+-	you had to BACKSPACE and then DELETE.  Another use of BACKSPACE
+-	was to type accented characters, for example 'a BACKSPACE `'.
+-	The VT100 had no BACKSPACE key; it was generated using the
+-	CONTROL key as another control character (CONTROL key sets to
+-	0 b7 b6 b5, so it converts H (code 0x48) into BACKSPACE (code
+-	0x08)), but it had a DELETE key in a similar position where
+-	the BACKSPACE key is located today on common PC keyboards.
+-	All the terminal emulators emulated the difference between
+-	these keys correctly: the backspace key generated a BACKSPACE
+-	(^H) and delete key generated a DELETE (^?).
+-
+-	But a problem arose when Linus Torvalds wrote Linux. Unlike
+-	earlier terminals, the Linux virtual terminal (the terminal
+-	emulator integrated in the kernel) returned a DELETE when
+-	backspace was pressed, due to the VT100 having a DELETE key in
+-	the same position.  This created a lot of problems (see [1]
+-	and [2]). Since Linux has become the king, a lot of terminal
+-	emulators today generate a DELETE when the backspace key is
+-	pressed in order to avoid problems with Linux. The result is
+-	that the only way of generating a BACKSPACE on these systems
+-	is by using CONTROL + H. (I also think that emacs had an
+-	important point here because the CONTROL + H prefix is used
+-	in emacs in some commands (help commands).)
+-
+-	From point of view of the kernel, you can change the key
+-	for deleting a previous character with stty erase. When you
+-	connect a real terminal into a machine you describe the type
+-	of terminal, so getty configures the correct value of stty
+-	erase for this terminal. In the case of terminal emulators,
+-	however, you don't have any getty that can set the correct
+-	value of stty erase, so you always get the default value.
+-	For this reason, it is necessary to add 'stty erase ^H' to your
+-	profile if you have changed the value of the backspace key.
+-	Of course, another solution is for st itself to modify the
+-	value of stty erase.  I usually have the inverse problem:
+-	when I connect to non-Unix machines, I have to press CONTROL +
+-	h to get a BACKSPACE. The inverse problem occurs when a user
+-	connects to my Unix machines from a different system with a
+-	correct backspace key.
+-
+-	[1] http://www.ibb.net/~anne/keyboard.html
+-	[2] http://www.tldp.org/HOWTO/Keyboard-and-Console-HOWTO-5.html
+-
+-
+-## But I really want the old grumpy behaviour of my terminal
+-
+-Apply [1].
+-
+-[1] https://st.suckless.org/patches/delkey
+-
+-
+-## Why do images not work in st using the w3m image hack?
+-
+-w3mimg uses a hack that draws an image on top of the terminal emulator Drawable
+-window. The hack relies on the terminal to use a single buffer to draw its
+-contents directly.
+-
+-st uses double-buffered drawing so the image is quickly replaced and may show a
+-short flicker effect.
+-
+-Below is a patch example to change st double-buffering to a single Drawable
+-buffer.
+-
+-diff --git a/x.c b/x.c
+---- a/x.c
+-+++ b/x.c
+-@@ -732,10 +732,6 @@ xresize(int col, int row)
+- 	win.tw = col * win.cw;
+- 	win.th = row * win.ch;
+- 
+--	XFreePixmap(xw.dpy, xw.buf);
+--	xw.buf = XCreatePixmap(xw.dpy, xw.win, win.w, win.h,
+--			DefaultDepth(xw.dpy, xw.scr));
+--	XftDrawChange(xw.draw, xw.buf);
+- 	xclear(0, 0, win.w, win.h);
+- 
+- 	/* resize to new width */
+-@@ -1148,8 +1144,7 @@ xinit(int cols, int rows)
+- 	gcvalues.graphics_exposures = False;
+- 	dc.gc = XCreateGC(xw.dpy, parent, GCGraphicsExposures,
+- 			&gcvalues);
+--	xw.buf = XCreatePixmap(xw.dpy, xw.win, win.w, win.h,
+--			DefaultDepth(xw.dpy, xw.scr));
+-+	xw.buf = xw.win;
+- 	XSetForeground(xw.dpy, dc.gc, dc.col[defaultbg].pixel);
+- 	XFillRectangle(xw.dpy, xw.buf, dc.gc, 0, 0, win.w, win.h);
+- 
+-@@ -1632,8 +1627,6 @@ xdrawline(Line line, int x1, int y1, int x2)
+- void
+- xfinishdraw(void)
+- {
+--	XCopyArea(xw.dpy, xw.buf, xw.win, dc.gc, 0, 0, win.w,
+--			win.h, 0, 0);
+- 	XSetForeground(xw.dpy, dc.gc,
+- 			dc.col[IS_SET(MODE_REVERSE)?
+- 				defaultfg : defaultbg].pixel);
+-
+-
+-## BadLength X error in Xft when trying to render emoji
+-
+-Xft makes st crash when rendering color emojis with the following error:
+-
+-"X Error of failed request:  BadLength (poly request too large or internal Xlib length error)"
+-  Major opcode of failed request:  139 (RENDER)
+-  Minor opcode of failed request:  20 (RenderAddGlyphs)
+-  Serial number of failed request: 1595
+-  Current serial number in output stream:  1818"
+-
+-This is a known bug in Xft (not st) which happens on some platforms and
+-combination of particular fonts and fontconfig settings.
+-
+-See also:
+-https://gitlab.freedesktop.org/xorg/lib/libxft/issues/6
+-https://bugs.freedesktop.org/show_bug.cgi?id=107534
+-https://bugzilla.redhat.com/show_bug.cgi?id=1498269
+-
+-The solution is to remove color emoji fonts or disable this in the fontconfig
+-XML configuration.  As an ugly workaround (which may work only on newer
+-fontconfig versions (FC_COLOR)), the following code can be used to mask color
+-fonts:
+-
+-	FcPatternAddBool(fcpattern, FC_COLOR, FcFalse);
+-
+-Please don't bother reporting this bug to st, but notify the upstream Xft
+-developers about fixing this bug.
+-
+-As of 2022-09-05 this now seems to be finally fixed in libXft 2.3.5:
+-https://gitlab.freedesktop.org/xorg/lib/libxft/-/blob/libXft-2.3.5/NEWS
+diff --git a/LEGACY b/LEGACY
+deleted file mode 100644
+index bf28b1e..0000000
+--- a/LEGACY
++++ /dev/null
+@@ -1,17 +0,0 @@
+-A STATEMENT ON LEGACY SUPPORT
+-
+-In the terminal world there is much cruft that comes from old and unsup‐
+-ported terminals that inherit incompatible modes  and  escape  sequences
+-which noone is able to know, except when he/she comes from that time and
+-developed a graphical vt100 emulator at that time.
+-
+-One  goal  of  st is to only support what is really needed. When you en‐
+-counter a sequence which you really need, implement it.  But  while  you
+-are  at it,  do not add the other cruft you might encounter while sneek‐
+-ing at other terminal emulators. History has bloated them and  there  is
+-no real evidence that most of the sequences are used today.
+-
+-
+-Christoph Lohmann <20h@r-36.net>
+-2012-09-13T07:00:36.081271045+02:00
+-
+diff --git a/Makefile b/Makefile
+index 15db421..9e59215 100644
+--- a/Makefile
++++ b/Makefile
+@@ -4,40 +4,33 @@
+ 
+ include config.mk
+ 
+-SRC = st.c x.c
++SRC = st.c x.c boxdraw.c
+ OBJ = $(SRC:.c=.o)
+ 
+-all: st
+-
+-config.h:
+-	cp config.def.h config.h
++all: st st-sixel
+ 
+ .c.o:
+ 	$(CC) $(STCFLAGS) -c $<
+ 
+ st.o: config.h st.h win.h
+ x.o: arg.h config.h st.h win.h
++boxdraw.o: config.h st.h boxdraw_data.h
+ 
+ $(OBJ): config.h config.mk
+ 
+ st: $(OBJ)
+ 	$(CC) -o $@ $(OBJ) $(STLDFLAGS)
+ 
+-clean:
+-	rm -f st $(OBJ) st-$(VERSION).tar.gz
++st-sixel: st-sixel.c
++	$(CC) $(CFLAGS) -o $@ st-sixel.c -lImlib2
+ 
+-dist: clean
+-	mkdir -p st-$(VERSION)
+-	cp -R FAQ LEGACY TODO LICENSE Makefile README config.mk\
+-		config.def.h st.info st.1 arg.h st.h win.h $(SRC)\
+-		st-$(VERSION)
+-	tar -cf - st-$(VERSION) | gzip > st-$(VERSION).tar.gz
+-	rm -rf st-$(VERSION)
++clean:
++	rm -f st st-sixel $(OBJ)
+ 
+-install: st
++install: all
+ 	mkdir -p $(DESTDIR)$(PREFIX)/bin
+-	cp -f st $(DESTDIR)$(PREFIX)/bin
+-	chmod 755 $(DESTDIR)$(PREFIX)/bin/st
++	cp -f st st-copyout st-sixel st-urlhandler $(DESTDIR)$(PREFIX)/bin
++	cd $(DESTDIR)$(PREFIX)/bin && chmod 755 st st-copyout st-sixel st-urlhandler
+ 	mkdir -p $(DESTDIR)$(MANPREFIX)/man1
+ 	sed "s/VERSION/$(VERSION)/g" < st.1 > $(DESTDIR)$(MANPREFIX)/man1/st.1
+ 	chmod 644 $(DESTDIR)$(MANPREFIX)/man1/st.1
+@@ -45,7 +38,7 @@ install: st
+ 	@echo Please see the README file regarding the terminfo entry of st.
+ 
+ uninstall:
+-	rm -f $(DESTDIR)$(PREFIX)/bin/st
++	cd $(DESTDIR)$(PREFIX)/bin && rm -f st st-copyout st-sixel st-urlhandler
+ 	rm -f $(DESTDIR)$(MANPREFIX)/man1/st.1
+ 
+-.PHONY: all clean dist install uninstall
++.PHONY: all clean install uninstall
+diff --git a/README b/README
+deleted file mode 100644
+index 6a846ed..0000000
+--- a/README
++++ /dev/null
+@@ -1,34 +0,0 @@
+-st - simple terminal
+---------------------
+-st is a simple terminal emulator for X which sucks less.
+-
+-
+-Requirements
+-------------
+-In order to build st you need the Xlib header files.
+-
+-
+-Installation
+-------------
+-Edit config.mk to match your local setup (st is installed into
+-the /usr/local namespace by default).
+-
+-Afterwards enter the following command to build and install st (if
+-necessary as root):
+-
+-    make clean install
+-
+-
+-Running st
+-----------
+-If you did not install st with make clean install, you must compile
+-the st terminfo entry with the following command:
+-
+-    tic -sx st.info
+-
+-See the man page for additional details.
+-
+-Credits
+--------
+-Based on Aurélien APTEL <aurelien dot aptel at gmail dot com> bt source code.
+-
+diff --git a/README.md b/README.md
+new file mode 100644
+index 0000000..e5e6919
+--- /dev/null
++++ b/README.md
+@@ -0,0 +1,54 @@
++# st
++
++[st](https://st.suckless.org) 0.9.3 (git master) with a few patches. Settings and
++key bindings are in `config.h`; `man ./st.1` lists the shortcuts.
++
++## Patches
++
++- [scrollback](https://st.suckless.org/patches/scrollback/) (ring buffer, 2000 lines,
++  `HISTSIZE` in `st.h`): <kbd>alt+k/j</kbd>, <kbd>alt+u/d</kbd>, <kbd>shift+pageup/down</kbd>
++  or the mouse wheel. In full-screen programs (less, vim) the wheel scrolls the
++  program instead.
++  Fixed here: widening the window while a full-screen program runs no longer fills the new
++  columns of the shell's screen with that program's colors, and `reset` no longer crashes
++  st after a reverse scroll followed by a taller window.
++- [externalpipe](https://st.suckless.org/patches/externalpipe/), piping the whole
++  scrollback to two scripts installed alongside st:
++  - `st-urlhandler`: <kbd>alt+l</kbd> opens and <kbd>alt+y</kbd> copies a URL, newest first.
++  - `st-copyout`: <kbd>alt+o</kbd> copies the output of a command. It recognises prompt
++    lines by comparing them with the current prompt, which works when the prompt
++    starts with one word that varies (like zsh's `%~ %% `) or with a fixed one.
++- [boxdraw](https://st.suckless.org/patches/boxdraw/): box drawing and block characters
++  are drawn by st, so they line up.
++- [font2](https://st.suckless.org/patches/font2/): `Noto Color Emoji` for emoji and
++  `Symbols Nerd Font` for icons, as the main font lacks both. Changed here: a color font is
++  only tried for two-cell characters, so emoji are always in color and text symbols (✔ ⚠)
++  stay text. Flags, families, skin tones and keycaps show as their parts: they are several
++  characters, and st draws each one by itself.
++- [alpha](https://st.suckless.org/patches/alpha/): background opacity, changed with
++  <kbd>alt+s/a</kbd>. Only visible with a compositor such as `picom`.
++- Sixel images, written for this st (`tsixel` in `st.c`, `xsixel` in `x.c`). An image is
++  stored in the cells it covers, so it scrolls, clears and gets overwritten like text. Left
++  out: images that don't start with their size (of the usual encoders, only netpbm's
++  `ppmtosixel`) and HLS colors.
++- `st-sixel picture.jpg 80 24` prints a picture as sixels, shrunk to fit 80x24 cells; lf's
++  previews use it. The usual encoders choose 256 colors for the whole picture, which looks
++  grainy; this one has no such limit, no color is more than 3 steps (of 255) off, and it only
++  dithers where the picture isn't flat. But it needs a terminal that, like st, has 1024 color
++  registers and draws with a color as soon as it is set.
++- The window class is `St` (instance `st`), which dwm's rules match.
++
++The 16 colors are st's defaults (the xterm palette).
++
++## Installation
++
++Needs the X11, Xft, fontconfig and Imlib2 headers; the scripts need `dmenu`, `xclip` and
++`xdg-open`. Imlib2 reads WebP, AVIF, JPEG XL and SVG files if `libwebp`, `libheif`, `libjxl`
++and `librsvg` are installed.
++
++```sh
++make
++sudo make install
++```
++
++`make install` also installs the `st-256color` terminfo entry with `tic`.
+diff --git a/TODO b/TODO
+deleted file mode 100644
+index 5f74cd5..0000000
+--- a/TODO
++++ /dev/null
+@@ -1,28 +0,0 @@
+-vt emulation
+-------------
+-
+-* double-height support
+-
+-code & interface
+-----------------
+-
+-* add a simple way to do multiplexing
+-
+-drawing
+--------
+-* add diacritics support to xdraws()
+-	* switch to a suckless font drawing library
+-* make the font cache simpler
+-* add better support for brightening of the upper colors
+-
+-bugs
+-----
+-
+-* fix shift up/down (shift selection in emacs)
+-* remove DEC test sequence when appropriate
+-
+-misc
+-----
+-
+-    $ grep -nE 'XXX|TODO' st.c
+-
+diff --git a/boxdraw.c b/boxdraw.c
+new file mode 100644
+index 0000000..28a92d0
+--- /dev/null
++++ b/boxdraw.c
+@@ -0,0 +1,194 @@
++/*
++ * Copyright 2018 Avi Halachmi (:avih) avihpit@yahoo.com https://github.com/avih
++ * MIT/X Consortium License
++ */
++
++#include <X11/Xft/Xft.h>
++#include "st.h"
++#include "boxdraw_data.h"
++
++/* Rounded non-negative integers division of n / d  */
++#define DIV(n, d) (((n) + (d) / 2) / (d))
++
++static Display *xdpy;
++static Colormap xcmap;
++static XftDraw *xd;
++static Visual *xvis;
++
++static void drawbox(int, int, int, int, XftColor *, XftColor *, ushort);
++static void drawboxlines(int, int, int, int, XftColor *, ushort);
++
++/* public API */
++
++void
++boxdraw_xinit(Display *dpy, Colormap cmap, XftDraw *draw, Visual *vis)
++{
++	xdpy = dpy; xcmap = cmap; xd = draw, xvis = vis;
++}
++
++int
++isboxdraw(Rune u)
++{
++	Rune block = u & ~0xff;
++	return (boxdraw && block == 0x2500 && boxdata[(uint8_t)u]) ||
++	       (boxdraw_braille && block == 0x2800);
++}
++
++/* the "index" is actually the entire shape data encoded as ushort */
++ushort
++boxdrawindex(const Glyph *g)
++{
++	if (boxdraw_braille && (g->u & ~0xff) == 0x2800)
++		return BRL | (uint8_t)g->u;
++	if (boxdraw_bold && (g->mode & ATTR_BOLD))
++		return BDB | boxdata[(uint8_t)g->u];
++	return boxdata[(uint8_t)g->u];
++}
++
++void
++drawboxes(int x, int y, int cw, int ch, XftColor *fg, XftColor *bg,
++          const XftGlyphFontSpec *specs, int len)
++{
++	for ( ; len-- > 0; x += cw, specs++)
++		drawbox(x, y, cw, ch, fg, bg, (ushort)specs->glyph);
++}
++
++/* implementation */
++
++void
++drawbox(int x, int y, int w, int h, XftColor *fg, XftColor *bg, ushort bd)
++{
++	ushort cat = bd & ~(BDB | 0xff);  /* mask out bold and data */
++	if (bd & (BDL | BDA)) {
++		/* lines (light/double/heavy/arcs) */
++		drawboxlines(x, y, w, h, fg, bd);
++
++	} else if (cat == BBD) {
++		/* lower (8-X)/8 block */
++		int d = DIV((uint8_t)bd * h, 8);
++		XftDrawRect(xd, fg, x, y + d, w, h - d);
++
++	} else if (cat == BBU) {
++		/* upper X/8 block */
++		XftDrawRect(xd, fg, x, y, w, DIV((uint8_t)bd * h, 8));
++
++	} else if (cat == BBL) {
++		/* left X/8 block */
++		XftDrawRect(xd, fg, x, y, DIV((uint8_t)bd * w, 8), h);
++
++	} else if (cat == BBR) {
++		/* right (8-X)/8 block */
++		int d = DIV((uint8_t)bd * w, 8);
++		XftDrawRect(xd, fg, x + d, y, w - d, h);
++
++	} else if (cat == BBQ) {
++		/* Quadrants */
++		int w2 = DIV(w, 2), h2 = DIV(h, 2);
++		if (bd & TL)
++			XftDrawRect(xd, fg, x, y, w2, h2);
++		if (bd & TR)
++			XftDrawRect(xd, fg, x + w2, y, w - w2, h2);
++		if (bd & BL)
++			XftDrawRect(xd, fg, x, y + h2, w2, h - h2);
++		if (bd & BR)
++			XftDrawRect(xd, fg, x + w2, y + h2, w - w2, h - h2);
++
++	} else if (bd & BBS) {
++		/* Shades - data is 1/2/3 for 25%/50%/75% alpha, respectively */
++		int d = (uint8_t)bd;
++		XftColor xfc;
++		XRenderColor xrc = { .alpha = 0xffff };
++
++		xrc.red = DIV(fg->color.red * d + bg->color.red * (4 - d), 4);
++		xrc.green = DIV(fg->color.green * d + bg->color.green * (4 - d), 4);
++		xrc.blue = DIV(fg->color.blue * d + bg->color.blue * (4 - d), 4);
++
++		XftColorAllocValue(xdpy, xvis, xcmap, &xrc, &xfc);
++		XftDrawRect(xd, &xfc, x, y, w, h);
++		XftColorFree(xdpy, xvis, xcmap, &xfc);
++
++	} else if (cat == BRL) {
++		/* braille, each data bit corresponds to one dot at 2x4 grid */
++		int w1 = DIV(w, 2);
++		int h1 = DIV(h, 4), h2 = DIV(h, 2), h3 = DIV(3 * h, 4);
++
++		if (bd & 1)   XftDrawRect(xd, fg, x, y, w1, h1);
++		if (bd & 2)   XftDrawRect(xd, fg, x, y + h1, w1, h2 - h1);
++		if (bd & 4)   XftDrawRect(xd, fg, x, y + h2, w1, h3 - h2);
++		if (bd & 8)   XftDrawRect(xd, fg, x + w1, y, w - w1, h1);
++		if (bd & 16)  XftDrawRect(xd, fg, x + w1, y + h1, w - w1, h2 - h1);
++		if (bd & 32)  XftDrawRect(xd, fg, x + w1, y + h2, w - w1, h3 - h2);
++		if (bd & 64)  XftDrawRect(xd, fg, x, y + h3, w1, h - h3);
++		if (bd & 128) XftDrawRect(xd, fg, x + w1, y + h3, w - w1, h - h3);
++
++	}
++}
++
++void
++drawboxlines(int x, int y, int w, int h, XftColor *fg, ushort bd)
++{
++	/* s: stem thickness. width/8 roughly matches underscore thickness. */
++	/* We draw bold as 1.5 * normal-stem and at least 1px thicker.      */
++	/* doubles draw at least 3px, even when w or h < 3. bold needs 6px. */
++	int mwh = MIN(w, h);
++	int base_s = MAX(1, DIV(mwh, 8));
++	int bold = (bd & BDB) && mwh >= 6;  /* possibly ignore boldness */
++	int s = bold ? MAX(base_s + 1, DIV(3 * base_s, 2)) : base_s;
++	int w2 = DIV(w - s, 2), h2 = DIV(h - s, 2);
++	/* the s-by-s square (x + w2, y + h2, s, s) is the center texel.    */
++	/* The base length (per direction till edge) includes this square.  */
++
++	int light = bd & (LL | LU | LR | LD);
++	int double_ = bd & (DL | DU | DR | DD);
++
++	if (light) {
++		/* d: additional (negative) length to not-draw the center   */
++		/* texel - at arcs and avoid drawing inside (some) doubles  */
++		int arc = bd & BDA;
++		int multi_light = light & (light - 1);
++		int multi_double = double_ & (double_ - 1);
++		/* light crosses double only at DH+LV, DV+LH (ref. shapes)  */
++		int d = arc || (multi_double && !multi_light) ? -s : 0;
++
++		if (bd & LL)
++			XftDrawRect(xd, fg, x, y + h2, w2 + s + d, s);
++		if (bd & LU)
++			XftDrawRect(xd, fg, x + w2, y, s, h2 + s + d);
++		if (bd & LR)
++			XftDrawRect(xd, fg, x + w2 - d, y + h2, w - w2 + d, s);
++		if (bd & LD)
++			XftDrawRect(xd, fg, x + w2, y + h2 - d, s, h - h2 + d);
++	}
++
++	/* double lines - also align with light to form heavy when combined */
++	if (double_) {
++		/*
++		* going clockwise, for each double-ray: p is additional length
++		* to the single-ray nearer to the previous direction, and n to
++		* the next. p and n adjust from the base length to lengths
++		* which consider other doubles - shorter to avoid intersections
++		* (p, n), or longer to draw the far-corner texel (n).
++		*/
++		int dl = bd & DL, du = bd & DU, dr = bd & DR, dd = bd & DD;
++		if (dl) {
++			int p = dd ? -s : 0, n = du ? -s : dd ? s : 0;
++			XftDrawRect(xd, fg, x, y + h2 + s, w2 + s + p, s);
++			XftDrawRect(xd, fg, x, y + h2 - s, w2 + s + n, s);
++		}
++		if (du) {
++			int p = dl ? -s : 0, n = dr ? -s : dl ? s : 0;
++			XftDrawRect(xd, fg, x + w2 - s, y, s, h2 + s + p);
++			XftDrawRect(xd, fg, x + w2 + s, y, s, h2 + s + n);
++		}
++		if (dr) {
++			int p = du ? -s : 0, n = dd ? -s : du ? s : 0;
++			XftDrawRect(xd, fg, x + w2 - p, y + h2 - s, w - w2 + p, s);
++			XftDrawRect(xd, fg, x + w2 - n, y + h2 + s, w - w2 + n, s);
++		}
++		if (dd) {
++			int p = dr ? -s : 0, n = dl ? -s : dr ? s : 0;
++			XftDrawRect(xd, fg, x + w2 + s, y + h2 - p, s, h - h2 + p);
++			XftDrawRect(xd, fg, x + w2 - s, y + h2 - n, s, h - h2 + n);
++		}
++	}
++}
+diff --git a/boxdraw_data.h b/boxdraw_data.h
+new file mode 100644
+index 0000000..7890500
+--- /dev/null
++++ b/boxdraw_data.h
+@@ -0,0 +1,214 @@
++/*
++ * Copyright 2018 Avi Halachmi (:avih) avihpit@yahoo.com https://github.com/avih
++ * MIT/X Consortium License
++ */
++
++/*
++ * U+25XX codepoints data
++ *
++ * References:
++ *   http://www.unicode.org/charts/PDF/U2500.pdf
++ *   http://www.unicode.org/charts/PDF/U2580.pdf
++ *
++ * Test page:
++ *   https://github.com/GNOME/vte/blob/master/doc/boxes.txt
++ */
++
++/* Each shape is encoded as 16-bits. Higher bits are category, lower are data */
++/* Categories (mutually exclusive except BDB): */
++/* For convenience, BDL/BDA/BBS/BDB are 1 bit each, the rest are enums */
++#define BDL (1<<8)   /* Box Draw Lines (light/double/heavy) */
++#define BDA (1<<9)   /* Box Draw Arc (light) */
++
++#define BBD (1<<10)  /* Box Block Down (lower) X/8 */
++#define BBL (2<<10)  /* Box Block Left X/8 */
++#define BBU (3<<10)  /* Box Block Upper X/8 */
++#define BBR (4<<10)  /* Box Block Right X/8 */
++#define BBQ (5<<10)  /* Box Block Quadrants */
++#define BRL (6<<10)  /* Box Braille (data is lower byte of U28XX) */
++
++#define BBS (1<<14)  /* Box Block Shades */
++#define BDB (1<<15)  /* Box Draw is Bold */
++
++/* (BDL/BDA) Light/Double/Heavy x Left/Up/Right/Down/Horizontal/Vertical      */
++/* Heavy is light+double (literally drawing light+double align to form heavy) */
++#define LL (1<<0)
++#define LU (1<<1)
++#define LR (1<<2)
++#define LD (1<<3)
++#define LH (LL+LR)
++#define LV (LU+LD)
++
++#define DL (1<<4)
++#define DU (1<<5)
++#define DR (1<<6)
++#define DD (1<<7)
++#define DH (DL+DR)
++#define DV (DU+DD)
++
++#define HL (LL+DL)
++#define HU (LU+DU)
++#define HR (LR+DR)
++#define HD (LD+DD)
++#define HH (HL+HR)
++#define HV (HU+HD)
++
++/* (BBQ) Quadrants Top/Bottom x Left/Right */
++#define TL (1<<0)
++#define TR (1<<1)
++#define BL (1<<2)
++#define BR (1<<3)
++
++/* Data for U+2500 - U+259F except dashes/diagonals */
++static const unsigned short boxdata[256] = {
++	/* light lines */
++	[0x00] = BDL + LH,       /* light horizontal */
++	[0x02] = BDL + LV,       /* light vertical */
++	[0x0c] = BDL + LD + LR,  /* light down and right */
++	[0x10] = BDL + LD + LL,  /* light down and left */
++	[0x14] = BDL + LU + LR,  /* light up and right */
++	[0x18] = BDL + LU + LL,  /* light up and left */
++	[0x1c] = BDL + LV + LR,  /* light vertical and right */
++	[0x24] = BDL + LV + LL,  /* light vertical and left */
++	[0x2c] = BDL + LH + LD,  /* light horizontal and down */
++	[0x34] = BDL + LH + LU,  /* light horizontal and up */
++	[0x3c] = BDL + LV + LH,  /* light vertical and horizontal */
++	[0x74] = BDL + LL,       /* light left */
++	[0x75] = BDL + LU,       /* light up */
++	[0x76] = BDL + LR,       /* light right */
++	[0x77] = BDL + LD,       /* light down */
++
++	/* heavy [+light] lines */
++	[0x01] = BDL + HH,
++	[0x03] = BDL + HV,
++	[0x0d] = BDL + HR + LD,
++	[0x0e] = BDL + HD + LR,
++	[0x0f] = BDL + HD + HR,
++	[0x11] = BDL + HL + LD,
++	[0x12] = BDL + HD + LL,
++	[0x13] = BDL + HD + HL,
++	[0x15] = BDL + HR + LU,
++	[0x16] = BDL + HU + LR,
++	[0x17] = BDL + HU + HR,
++	[0x19] = BDL + HL + LU,
++	[0x1a] = BDL + HU + LL,
++	[0x1b] = BDL + HU + HL,
++	[0x1d] = BDL + HR + LV,
++	[0x1e] = BDL + HU + LD + LR,
++	[0x1f] = BDL + HD + LR + LU,
++	[0x20] = BDL + HV + LR,
++	[0x21] = BDL + HU + HR + LD,
++	[0x22] = BDL + HD + HR + LU,
++	[0x23] = BDL + HV + HR,
++	[0x25] = BDL + HL + LV,
++	[0x26] = BDL + HU + LD + LL,
++	[0x27] = BDL + HD + LU + LL,
++	[0x28] = BDL + HV + LL,
++	[0x29] = BDL + HU + HL + LD,
++	[0x2a] = BDL + HD + HL + LU,
++	[0x2b] = BDL + HV + HL,
++	[0x2d] = BDL + HL + LD + LR,
++	[0x2e] = BDL + HR + LL + LD,
++	[0x2f] = BDL + HH + LD,
++	[0x30] = BDL + HD + LH,
++	[0x31] = BDL + HD + HL + LR,
++	[0x32] = BDL + HR + HD + LL,
++	[0x33] = BDL + HH + HD,
++	[0x35] = BDL + HL + LU + LR,
++	[0x36] = BDL + HR + LU + LL,
++	[0x37] = BDL + HH + LU,
++	[0x38] = BDL + HU + LH,
++	[0x39] = BDL + HU + HL + LR,
++	[0x3a] = BDL + HU + HR + LL,
++	[0x3b] = BDL + HH + HU,
++	[0x3d] = BDL + HL + LV + LR,
++	[0x3e] = BDL + HR + LV + LL,
++	[0x3f] = BDL + HH + LV,
++	[0x40] = BDL + HU + LH + LD,
++	[0x41] = BDL + HD + LH + LU,
++	[0x42] = BDL + HV + LH,
++	[0x43] = BDL + HU + HL + LD + LR,
++	[0x44] = BDL + HU + HR + LD + LL,
++	[0x45] = BDL + HD + HL + LU + LR,
++	[0x46] = BDL + HD + HR + LU + LL,
++	[0x47] = BDL + HH + HU + LD,
++	[0x48] = BDL + HH + HD + LU,
++	[0x49] = BDL + HV + HL + LR,
++	[0x4a] = BDL + HV + HR + LL,
++	[0x4b] = BDL + HV + HH,
++	[0x78] = BDL + HL,
++	[0x79] = BDL + HU,
++	[0x7a] = BDL + HR,
++	[0x7b] = BDL + HD,
++	[0x7c] = BDL + HR + LL,
++	[0x7d] = BDL + HD + LU,
++	[0x7e] = BDL + HL + LR,
++	[0x7f] = BDL + HU + LD,
++
++	/* double [+light] lines */
++	[0x50] = BDL + DH,
++	[0x51] = BDL + DV,
++	[0x52] = BDL + DR + LD,
++	[0x53] = BDL + DD + LR,
++	[0x54] = BDL + DR + DD,
++	[0x55] = BDL + DL + LD,
++	[0x56] = BDL + DD + LL,
++	[0x57] = BDL + DL + DD,
++	[0x58] = BDL + DR + LU,
++	[0x59] = BDL + DU + LR,
++	[0x5a] = BDL + DU + DR,
++	[0x5b] = BDL + DL + LU,
++	[0x5c] = BDL + DU + LL,
++	[0x5d] = BDL + DL + DU,
++	[0x5e] = BDL + DR + LV,
++	[0x5f] = BDL + DV + LR,
++	[0x60] = BDL + DV + DR,
++	[0x61] = BDL + DL + LV,
++	[0x62] = BDL + DV + LL,
++	[0x63] = BDL + DV + DL,
++	[0x64] = BDL + DH + LD,
++	[0x65] = BDL + DD + LH,
++	[0x66] = BDL + DD + DH,
++	[0x67] = BDL + DH + LU,
++	[0x68] = BDL + DU + LH,
++	[0x69] = BDL + DH + DU,
++	[0x6a] = BDL + DH + LV,
++	[0x6b] = BDL + DV + LH,
++	[0x6c] = BDL + DH + DV,
++
++	/* (light) arcs */
++	[0x6d] = BDA + LD + LR,
++	[0x6e] = BDA + LD + LL,
++	[0x6f] = BDA + LU + LL,
++	[0x70] = BDA + LU + LR,
++
++	/* Lower (Down) X/8 block (data is 8 - X) */
++	[0x81] = BBD + 7, [0x82] = BBD + 6, [0x83] = BBD + 5, [0x84] = BBD + 4,
++	[0x85] = BBD + 3, [0x86] = BBD + 2, [0x87] = BBD + 1, [0x88] = BBD + 0,
++
++	/* Left X/8 block (data is X) */
++	[0x89] = BBL + 7, [0x8a] = BBL + 6, [0x8b] = BBL + 5, [0x8c] = BBL + 4,
++	[0x8d] = BBL + 3, [0x8e] = BBL + 2, [0x8f] = BBL + 1,
++
++	/* upper 1/2 (4/8), 1/8 block (X), right 1/2, 1/8 block (8-X) */
++	[0x80] = BBU + 4, [0x94] = BBU + 1,
++	[0x90] = BBR + 4, [0x95] = BBR + 7,
++
++	/* Quadrants */
++	[0x96] = BBQ + BL,
++	[0x97] = BBQ + BR,
++	[0x98] = BBQ + TL,
++	[0x99] = BBQ + TL + BL + BR,
++	[0x9a] = BBQ + TL + BR,
++	[0x9b] = BBQ + TL + TR + BL,
++	[0x9c] = BBQ + TL + TR + BR,
++	[0x9d] = BBQ + TR,
++	[0x9e] = BBQ + BL + TR,
++	[0x9f] = BBQ + BL + TR + BR,
++
++	/* Shades, data is an alpha value in 25% units (1/4, 1/2, 3/4) */
++	[0x91] = BBS + 1, [0x92] = BBS + 2, [0x93] = BBS + 3,
++
++	/* U+2504 - U+250B, U+254C - U+254F: unsupported (dashes) */
++	/* U+2571 - U+2573: unsupported (diagonals) */
++};
+diff --git a/config.def.h b/config.h
+similarity index 86%
+rename from config.def.h
+rename to config.h
+index fd2bd87..4a955c4 100644
+--- a/config.def.h
++++ b/config.h
+@@ -5,7 +5,16 @@
+  *
+  * font: see http://freedesktop.org/software/fontconfig/fontconfig-user.html
+  */
+-static char *font = "Liberation Mono:pixelsize=12:antialias=true:autohint=true";
++static char *font = "mono:pixelsize=14:antialias=true:autohint=true";
++/*
++ * spare fonts, tried before fontconfig's fallback for glyphs missing from font.
++ * The color ones are only tried for two-cell characters: a one-cell symbol gets a
++ * color glyph if the fallback picks one for it.
++ */
++static char *font2[] = {
++	"Noto Color Emoji:pixelsize=14",
++	"Symbols Nerd Font:pixelsize=12:antialias=true:autohint=true",
++};
+ static int borderpx = 2;
+ 
+ /*
+@@ -22,8 +31,8 @@ char *utmp = NULL;
+ char *scroll = NULL;
+ char *stty_args = "stty raw pass8 nl -echo -iexten -cstopb 38400";
+ 
+-/* identification sequence returned in DA and DECID */
+-char *vtiden = "\033[?6c";
++/* identification sequence returned in DA and DECID: a VT220 (62) with sixel (4) */
++char *vtiden = "\033[?62;4c";
+ 
+ /* Kerning / character bounding-box multipliers */
+ static float cwscale = 1.0;
+@@ -67,6 +76,18 @@ static unsigned int blinktimeout = 800;
+  */
+ static unsigned int cursorthickness = 2;
+ 
++/*
++ * 1: render most of the lines/blocks characters without using the font for
++ *    perfect alignment between cells (U2500 - U259F except dashes/diagonals).
++ *    Bold affects lines thickness if boxdraw_bold is not 0. Italic is ignored.
++ * 0: disable (render all U25XX glyphs normally from the font).
++ */
++const int boxdraw = 1;
++const int boxdraw_bold = 0;
++
++/* braille (U28XX):  1: render as adjacent "pixels",  0: use font */
++const int boxdraw_braille = 0;
++
+ /*
+  * bell volume. It must be a value between -100 and 100. Use 0 for disabling
+  * it
+@@ -93,6 +114,9 @@ char *termname = "st-256color";
+  */
+ unsigned int tabspaces = 8; /* must be > 0 */
+ 
++/* background opacity, 0-1 (needs a compositor) */
++float alpha = 0.9;
++
+ /* Terminal colors (16 first used in escape sequence) */
+ static const char *colorname[] = {
+ 	/* 8 normal colors */
+@@ -175,7 +199,9 @@ static uint forcemousemod = ShiftMask;
+  * Beware that overloading Button1 will disable the selection.
+  */
+ static MouseShortcut mshortcuts[] = {
+-	/* mask                 button   function        argument       release */
++	/* mask                 button   function        argument       release  altscrn */
++	{ XK_ANY_MOD,           Button4, kscrollup,      {.i = 1},      0,       -1 },
++	{ XK_ANY_MOD,           Button5, kscrolldown,    {.i = 1},      0,       -1 },
+ 	{ XK_ANY_MOD,           Button2, selpaste,       {.i = 0},      1 },
+ 	{ ShiftMask,            Button4, ttysend,        {.s = "\033[5;2~"} },
+ 	{ XK_ANY_MOD,           Button4, ttysend,        {.s = "\031"} },
+@@ -185,7 +211,12 @@ static MouseShortcut mshortcuts[] = {
+ 
+ /* Internal keyboard shortcuts. */
+ #define MODKEY Mod1Mask
+-#define TERMMOD (ControlMask|ShiftMask)
++#define TERMMOD (Mod1Mask|ShiftMask)
++
++/* commands for externalpipe, which pipes them the scrollback */
++static char *openurlcmd[] = { "st-urlhandler", "-o", NULL };
++static char *copyurlcmd[] = { "st-urlhandler", "-c", NULL };
++static char *copyoutput[] = { "st-copyout", NULL };
+ 
+ static Shortcut shortcuts[] = {
+ 	/* mask                 keysym          function        argument */
+@@ -198,9 +229,31 @@ static Shortcut shortcuts[] = {
+ 	{ TERMMOD,              XK_Home,        zoomreset,      {.f =  0} },
+ 	{ TERMMOD,              XK_C,           clipcopy,       {.i =  0} },
+ 	{ TERMMOD,              XK_V,           clippaste,      {.i =  0} },
+-	{ TERMMOD,              XK_Y,           selpaste,       {.i =  0} },
+-	{ ShiftMask,            XK_Insert,      selpaste,       {.i =  0} },
++	{ MODKEY,               XK_c,           clipcopy,       {.i =  0} },
++	{ ShiftMask,            XK_Insert,      clippaste,      {.i =  0} },
++	{ MODKEY,               XK_v,           clippaste,      {.i =  0} },
+ 	{ TERMMOD,              XK_Num_Lock,    numlock,        {.i =  0} },
++	{ ShiftMask,            XK_Page_Up,     kscrollup,      {.i = -1} },
++	{ ShiftMask,            XK_Page_Down,   kscrolldown,    {.i = -1} },
++	{ MODKEY,               XK_Page_Up,     kscrollup,      {.i = -1} },
++	{ MODKEY,               XK_Page_Down,   kscrolldown,    {.i = -1} },
++	{ MODKEY,               XK_k,           kscrollup,      {.i =  1} },
++	{ MODKEY,               XK_j,           kscrolldown,    {.i =  1} },
++	{ MODKEY,               XK_Up,          kscrollup,      {.i =  1} },
++	{ MODKEY,               XK_Down,        kscrolldown,    {.i =  1} },
++	{ MODKEY,               XK_u,           kscrollup,      {.i = -1} },
++	{ MODKEY,               XK_d,           kscrolldown,    {.i = -1} },
++	{ MODKEY,               XK_s,           changealpha,    {.f = -0.05} },
++	{ MODKEY,               XK_a,           changealpha,    {.f = +0.05} },
++	{ TERMMOD,              XK_Up,          zoom,           {.f = +1} },
++	{ TERMMOD,              XK_Down,        zoom,           {.f = -1} },
++	{ TERMMOD,              XK_K,           zoom,           {.f = +1} },
++	{ TERMMOD,              XK_J,           zoom,           {.f = -1} },
++	{ TERMMOD,              XK_U,           zoom,           {.f = +2} },
++	{ TERMMOD,              XK_D,           zoom,           {.f = -2} },
++	{ MODKEY,               XK_l,           externalpipe,   {.v = openurlcmd } },
++	{ MODKEY,               XK_y,           externalpipe,   {.v = copyurlcmd } },
++	{ MODKEY,               XK_o,           externalpipe,   {.v = copyoutput } },
+ };
+ 
+ /*
+diff --git a/st-copyout b/st-copyout
+new file mode 100755
+index 0000000..487232f
+--- /dev/null
++++ b/st-copyout
+@@ -0,0 +1,36 @@
++#!/bin/sh
++# Copy the output of a command from the scrollback that st pipes in (Alt+o).
++# The last non-blank line is the current prompt. A line is a prompt if it starts
++# with that prompt's first word, or with any word followed by the rest of the
++# prompt: with PS1='%~ %% ', both "~ % ls" and "/tmp % make" are prompts.
++# Commands are listed newest first; a repeated one copies its latest output.
++tmp=`mktemp` || exit
++trap 'rm -f "$tmp"' EXIT
++cat >"$tmp"
++
++prompts='
++function isprompt(s, i) {
++	if (index(s, w1) == 1 && (length(s) == length(w1) || substr(s, length(w1) + 1, 1) == " "))
++		return 1
++	i = index(s, " ")
++	return rest != "" && i > 1 && substr(s, i, length(rest)) == rest &&
++		(length(s) == i + length(rest) - 1 || substr(s, i + length(rest), 1) == " ")
++}
++NR == FNR { if (NF) p = $0; next }
++FNR == 1 { w1 = p; sub(/ .*/, "", w1); rest = substr(p, length(w1) + 1) }
++'
++# the prompt lines whose command printed something
++cmds=`awk "$prompts"'
++isprompt($0) { cmd = $0; next }
++cmd != "" && NF { out[++n] = cmd; cmd = "" }
++END { for (; n; n--) if (!seen[out[n]]++) print out[n] }
++' "$tmp" "$tmp"`
++test "$cmds" || exit
++chosen=`printf '%s\n' "$cmds" | dmenu -i -l 10 -p "Copy which command's output?"` || exit
++
++out=`chosen=$chosen awk "$prompts"'
++isprompt($0) { if (copy = $0 == ENVIRON["chosen"]) text = ""; next }
++copy { text = text $0 "\n" }
++END { printf "%s", text }
++' "$tmp" "$tmp"`
++printf %s "$out" | xclip -selection clipboard
+diff --git a/st-sixel.c b/st-sixel.c
+new file mode 100644
+index 0000000..fa38659
+--- /dev/null
++++ b/st-sixel.c
+@@ -0,0 +1,121 @@
++/* See LICENSE for license details. */
++#include <fcntl.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <sys/ioctl.h>
++#include <Imlib2.h>
++
++#define MAX(a, b)	((a) < (b) ? (b) : (a))
++#define REGISTERS	1024
++
++/*
++ * A color in percent, as sixels have it, seven bits per channel; 0 if it is
++ * transparent. Percents are 2.55 times coarser than the picture's colors, which
++ * shows in gradients unless t, from 0 to 254, varies what gets rounded up.
++ */
++static uint32_t
++percent(uint32_t c, int t)
++{
++	uint32_t a = c >> 24, p = a > 0;
++	int i;
++
++	for (i = 16; i >= 0; i -= 8)
++		p = p << 7 | ((c >> i & 255) * a / 255 * 100 + t) / 255;
++	return p;
++}
++
++/*
++ * Whether the pixels 3 away from x, y in all eight directions, if any, have its
++ * color: it is then in a flat area, not in a gentle gradient's run of a color.
++ */
++static int
++flat(uint32_t *data, int w, int h, int x, int y)
++{
++	int i, j;
++
++	for (i = x - 3; i <= x + 3; i += 3)
++		for (j = y - 3; j <= y + 3; j += 3)
++			if (i >= 0 && j >= 0 && i < w && j < h && data[j * w + i] != data[y * w + x])
++				return 0;
++	return 1;
++}
++
++/*
++ * st-sixel file cols rows: print a picture as sixels, shrunk to fit the cells.
++ *
++ * Sixels come in bands six pixels high, drawn in passes from left to right. The
++ * usual encoders choose 256 colors for the whole picture and draw one per pass.
++ * But st draws with a color as soon as it is set, so a pass can change it at any
++ * column, and six passes are enough for all the colors a band has.
++ */
++int
++main(int argc, char *argv[])
++{
++	static int def[1 << 22]; /* the number of each color's last definition, if any */
++	struct winsize ws;
++	uint32_t *data, *band, *p, c = 0, next;
++	int w, h, maxw, maxh, top, x, y, i, left, bits;
++	int n = REGISTERS; /* definitions, counted from here so that 0 is too long ago */
++
++	if (argc != 4 || ioctl(open("/dev/tty", O_RDONLY), TIOCGWINSZ, &ws) < 0)
++		return 1;
++	imlib_context_set_image(imlib_load_image_immediately(argv[1]));
++	if (!imlib_context_get_image())
++		return 1;
++
++	x = w = imlib_image_get_width();
++	y = h = imlib_image_get_height();
++	maxw = atoi(argv[2]) * (ws.ws_xpixel / ws.ws_col);
++	maxh = atoi(argv[3]) * (ws.ws_ypixel / ws.ws_row);
++	if (w > maxw)
++		h = MAX(h * maxw / w, 1), w = maxw;
++	if (h > maxh)
++		w = MAX(w * maxh / h, 1), h = maxh;
++	imlib_context_set_image(imlib_create_cropped_scaled_image(0, 0, x, y, w, h));
++	data = imlib_image_get_data_for_reading_only();
++	band = malloc(w * 6 * sizeof(*band));
++
++	printf("\033Pq\"1;1;%d;%d", w, h);
++	for (top = 0; top < h; top += 6, putchar('-')) {
++		/*
++		 * The band column by column, 0 where there is nothing (left) to draw.
++		 * 63 and 109 (the quasi-random sequence R2) vary the rounding without
++		 * a visible pattern. In flat areas that would only add grain, so their
++		 * colors are rounded to the nearest.
++		 */
++		for (left = i = 0; i < w * 6; i++) {
++			x = i / 6;
++			y = top + i % 6;
++			band[i] = y < h ? percent(data[y * w + x], flat(data, w, h, x, y) ?
++					127 : (x * 63 + y * 109) % 255) : 0;
++			left += band[i] > 0;
++		}
++		for (; left; putchar('$'))
++			for (p = band; p < band + w * 6; p += 6) {
++				/* stay with the color if the column has it, else take its first */
++				for (next = i = 0; i < 6; i++)
++					if (p[i] && (!next || p[i] == c))
++						next = p[i];
++				if (next && next != c) {
++					c = next;
++					if (n - def[c] < REGISTERS) { /* still in its register */
++						printf("#%d", def[c] % REGISTERS);
++					} else {
++						def[c] = ++n;
++						printf("#%d;2;%d;%d;%d", n % REGISTERS,
++								c >> 14 & 127, c >> 7 & 127, c & 127);
++					}
++				}
++				for (bits = i = 0; next && i < 6; i++)
++					if (p[i] == c) {
++						bits |= 1 << i;
++						p[i] = 0;
++						left--;
++					}
++				putchar('?' + bits);
++			}
++	}
++	printf("\033\\");
++	return 0;
++}
+diff --git a/st-urlhandler b/st-urlhandler
+new file mode 100755
+index 0000000..7cae222
+--- /dev/null
++++ b/st-urlhandler
+@@ -0,0 +1,16 @@
++#!/bin/sh
++# Pick a URL from the scrollback that st pipes in (Alt+l/Alt+y), newest first.
++# -o opens it with xdg-open, -c copies it to the clipboard.
++# A URL ends at a character URLs can't contain (space, quote, box drawing...);
++# trailing punctuation is dropped, and a closing ")" unless the URL opened one.
++urls=`grep -aEo '((https?|gopher|gemini|ftps?|git)://|www\.|magnet:\?)[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+' |
++	sed -E 's/[.,:;!?]+$//; /\(/!s/\)+$//; s/^www\./http:\/\/www./' |
++	tac | awk '!seen[$0]++'`
++test "$urls" || exit
++
++case $1 in
++-o)	url=`printf '%s\n' "$urls" | dmenu -i -l 10 -p 'Follow which url?'` &&
++	setsid -f xdg-open "$url" >/dev/null 2>&1 ;;
++-c)	url=`printf '%s\n' "$urls" | dmenu -i -l 10 -p 'Copy which url?'` &&
++	printf %s "$url" | xclip -selection clipboard
++esac
+diff --git a/st.1 b/st.1
+index 39120b4..b0db35a 100644
+--- a/st.1
++++ b/st.1
+@@ -142,23 +142,48 @@ Print the full screen to the
+ Print the selection to the
+ .I iofile.
+ .TP
+-.B Ctrl-Shift-Page Up
+-Increase font size.
++.B Alt-Shift-Page Up, Alt-Shift-Up, Alt-Shift-k
++Increase font size (Alt-Shift-u: twice as much).
+ .TP
+-.B Ctrl-Shift-Page Down
+-Decrease font size.
++.B Alt-Shift-Page Down, Alt-Shift-Down, Alt-Shift-j
++Decrease font size (Alt-Shift-d: twice as much).
+ .TP
+-.B Ctrl-Shift-Home
++.B Alt-Shift-Home
+ Reset to default font size.
+ .TP
+-.B Ctrl-Shift-y
+-Paste from primary selection (middle mouse button).
+-.TP
+-.B Ctrl-Shift-c
++.B Alt-c, Alt-Shift-c
+ Copy the selected text to the clipboard selection.
+ .TP
+-.B Ctrl-Shift-v
++.B Alt-v, Alt-Shift-v, Shift-Insert
+ Paste from the clipboard selection.
++.TP
++.B Alt-k, Alt-Up, mouse wheel up
++Scroll back one line.
++.TP
++.B Alt-j, Alt-Down, mouse wheel down
++Scroll forward one line.
++.TP
++.B Alt-u, Alt-Page Up, Shift-Page Up
++Scroll back one page.
++.TP
++.B Alt-d, Alt-Page Down, Shift-Page Down
++Scroll forward one page.
++.TP
++.B Alt-s, Alt-a
++Decrease/increase background opacity (needs a compositor).
++.TP
++.B Alt-l
++Open a URL from the scrollback, chosen with
++.BR dmenu (1).
++.TP
++.B Alt-y
++Copy a URL from the scrollback.
++.TP
++.B Alt-o
++Copy the output of a command from the scrollback.
++.P
++In programs using the alternate screen (less, vim, ...), the mouse wheel
++scrolls the program instead of the scrollback.
+ .SH CUSTOMIZATION
+ .B st
+ can be customized by creating a custom config.h and (re)compiling the source
+@@ -172,6 +197,4 @@ See the LICENSE file for the terms of redistribution.
+ .BR utmp (1),
+ .BR stty (1),
+ .BR scroll (1)
+-.SH BUGS
+-See the TODO file in the distribution.
+ 
+diff --git a/st.c b/st.c
+index c289072..3b7f25c 100644
+--- a/st.c
++++ b/st.c
+@@ -43,6 +43,10 @@
+ #define ISCONTROL(c)		(ISCONTROLC0(c) || ISCONTROLC1(c))
+ #define ISDELIM(u)		(u && wcschr(worddelimiters, u))
+ 
++#define TSCREEN term.screen[IS_SET(MODE_ALTSCREEN)]
++#define TLINEOFFSET(y) (((y) + TSCREEN.cur - TSCREEN.off + TSCREEN.size) % TSCREEN.size)
++#define TLINE(y) (TSCREEN.buffer[TLINEOFFSET(y)])
++
+ enum term_mode {
+ 	MODE_WRAP        = 1 << 0,
+ 	MODE_INSERT      = 1 << 1,
+@@ -109,12 +113,21 @@ typedef struct {
+ 	int alt;
+ } Selection;
+ 
++/* Screen lines */
++typedef struct {
++	Line* buffer;  /* ring buffer */
++	int size;      /* size of buffer */
++	int cur;       /* start of active screen */
++	int off;       /* scrollback line offset */
++	TCursor sc;    /* saved cursor */
++} LineBuffer;
++
+ /* Internal representation of the screen */
+ typedef struct {
+ 	int row;      /* nb row */
+ 	int col;      /* nb col */
+-	Line *line;   /* screen */
+-	Line *alt;    /* alternate screen */
++	LineBuffer screen[2]; /* screen and alternate screen */
++	int linelen;  /* allocated line length */
+ 	int *dirty;   /* dirtyness of lines */
+ 	TCursor c;    /* cursor */
+ 	int ocx;      /* old cursor col */
+@@ -191,6 +204,7 @@ static void tsetattr(const int *, int);
+ static void tsetchar(Rune, const Glyph *, int, int);
+ static void tsetdirt(int, int);
+ static void tsetscroll(int, int);
++static void tsixel(void);
+ static void tswapscreen(void);
+ static void tsetmode(int, int, const int *, int);
+ static int twrite(const char *, int, int);
+@@ -203,6 +217,8 @@ static void tdeftran(char);
+ static void tstrsequence(uchar);
+ 
+ static void drawregion(int, int, int, int);
++static void clearline(Line, Glyph, int, int);
++static Line ensureline(Line);
+ 
+ static void selnormalize(void);
+ static void selscroll(int, int);
+@@ -404,20 +420,26 @@ selinit(void)
+ 	sel.ob.x = -1;
+ }
+ 
+-int
+-tlinelen(int y)
++static int
++linelen(const Line line)
+ {
+ 	int i = term.col;
+ 
+-	if (term.line[y][i - 1].mode & ATTR_WRAP)
++	if (line[i - 1].mode & ATTR_WRAP)
+ 		return i;
+ 
+-	while (i > 0 && term.line[y][i - 1].u == ' ')
++	while (i > 0 && line[i - 1].u == ' ')
+ 		--i;
+ 
+ 	return i;
+ }
+ 
++int
++tlinelen(int y)
++{
++	return linelen(TLINE(y));
++}
++
+ void
+ selstart(int col, int row, int snap)
+ {
+@@ -521,7 +543,7 @@ selsnap(int *x, int *y, int direction)
+ 		 * Snap around if the word wraps around at the end or
+ 		 * beginning of a line.
+ 		 */
+-		prevgp = &term.line[*y][*x];
++		prevgp = &TLINE(*y)[*x];
+ 		prevdelim = ISDELIM(prevgp->u);
+ 		for (;;) {
+ 			newx = *x + direction;
+@@ -536,14 +558,14 @@ selsnap(int *x, int *y, int direction)
+ 					yt = *y, xt = *x;
+ 				else
+ 					yt = newy, xt = newx;
+-				if (!(term.line[yt][xt].mode & ATTR_WRAP))
++				if (!(TLINE(yt)[xt].mode & ATTR_WRAP))
+ 					break;
+ 			}
+ 
+ 			if (newx >= tlinelen(newy))
+ 				break;
+ 
+-			gp = &term.line[newy][newx];
++			gp = &TLINE(newy)[newx];
+ 			delim = ISDELIM(gp->u);
+ 			if (!(gp->mode & ATTR_WDUMMY) && (delim != prevdelim
+ 					|| (delim && gp->u != prevgp->u)))
+@@ -564,14 +586,14 @@ selsnap(int *x, int *y, int direction)
+ 		*x = (direction < 0) ? 0 : term.col - 1;
+ 		if (direction < 0) {
+ 			for (; *y > 0; *y += direction) {
+-				if (!(term.line[*y-1][term.col-1].mode
++				if (!(TLINE(*y-1)[term.col-1].mode
+ 						& ATTR_WRAP)) {
+ 					break;
+ 				}
+ 			}
+ 		} else if (direction > 0) {
+ 			for (; *y < term.row-1; *y += direction) {
+-				if (!(term.line[*y][term.col-1].mode
++				if (!(TLINE(*y)[term.col-1].mode
+ 						& ATTR_WRAP)) {
+ 					break;
+ 				}
+@@ -602,13 +624,13 @@ getsel(void)
+ 		}
+ 
+ 		if (sel.type == SEL_RECTANGULAR) {
+-			gp = &term.line[y][sel.nb.x];
++			gp = &TLINE(y)[sel.nb.x];
+ 			lastx = sel.ne.x;
+ 		} else {
+-			gp = &term.line[y][sel.nb.y == y ? sel.nb.x : 0];
++			gp = &TLINE(y)[sel.nb.y == y ? sel.nb.x : 0];
+ 			lastx = (sel.ne.y == y) ? sel.ne.x : term.col-1;
+ 		}
+-		last = &term.line[y][MIN(lastx, linelen-1)];
++		last = &TLINE(y)[MIN(lastx, linelen-1)];
+ 		while (last >= gp && last->u == ' ')
+ 			--last;
+ 
+@@ -808,7 +830,7 @@ ttynew(const char *line, char *cmd, const char *out, char **args)
+ 		break;
+ 	default:
+ #ifdef __OpenBSD__
+-		if (pledge("stdio rpath tty proc", NULL) == -1)
++		if (pledge("stdio rpath tty proc exec", NULL) == -1)
+ 			die("pledge\n");
+ #endif
+ 		close(s);
+@@ -954,17 +976,35 @@ int
+ tattrset(int attr)
+ {
+ 	int i, j;
++	int y = TLINEOFFSET(0);
+ 
+ 	for (i = 0; i < term.row-1; i++) {
++		Line line = TSCREEN.buffer[y];
+ 		for (j = 0; j < term.col-1; j++) {
+-			if (term.line[i][j].mode & attr)
++			if (line[j].mode & attr)
+ 				return 1;
+ 		}
++		y = (y+1) % TSCREEN.size;
+ 	}
+ 
+ 	return 0;
+ }
+ 
++/* mark the images that some cell, scrollback included, still shows */
++void
++timagesused(char *used)
++{
++	int i, j, x;
++	Line line;
++
++	for (i = 0; i < 2; i++)
++		for (j = 0; j < term.screen[i].size; j++)
++			if ((line = term.screen[i].buffer[j]))
++				for (x = 0; x < term.linelen; x++)
++					if (line[x].mode & ATTR_IMAGE)
++						used[line[x].fg >> 16 & 0xff] = 1;
++}
++
+ void
+ tsetdirt(int top, int bot)
+ {
+@@ -984,14 +1024,17 @@ void
+ tsetdirtattr(int attr)
+ {
+ 	int i, j;
++	int y = TLINEOFFSET(0);
+ 
+ 	for (i = 0; i < term.row-1; i++) {
++		Line line = TSCREEN.buffer[y];
+ 		for (j = 0; j < term.col-1; j++) {
+-			if (term.line[i][j].mode & attr) {
++			if (line[j].mode & attr) {
+ 				tsetdirt(i, i);
+ 				break;
+ 			}
+ 		}
++		y = (y+1) % TSCREEN.size;
+ 	}
+ }
+ 
+@@ -1004,27 +1047,19 @@ tfulldirt(void)
+ void
+ tcursor(int mode)
+ {
+-	static TCursor c[2];
+-	int alt = IS_SET(MODE_ALTSCREEN);
+-
+ 	if (mode == CURSOR_SAVE) {
+-		c[alt] = term.c;
++		TSCREEN.sc = term.c;
+ 	} else if (mode == CURSOR_LOAD) {
+-		term.c = c[alt];
+-		tmoveto(c[alt].x, c[alt].y);
++		term.c = TSCREEN.sc;
++		tmoveto(term.c.x, term.c.y);
+ 	}
+ }
+ 
+ void
+ treset(void)
+ {
+-	uint i;
+-
+-	term.c = (TCursor){{
+-		.mode = ATTR_NULL,
+-		.fg = defaultfg,
+-		.bg = defaultbg
+-	}, .x = 0, .y = 0, .state = CURSOR_DEFAULT};
++	int i, j;
++	Glyph g = (Glyph){ .fg = defaultfg, .bg = defaultbg};
+ 
+ 	memset(term.tabs, 0, term.col * sizeof(*term.tabs));
+ 	for (i = tabspaces; i < term.col; i += tabspaces)
+@@ -1036,32 +1071,86 @@ treset(void)
+ 	term.charset = 0;
+ 
+ 	for (i = 0; i < 2; i++) {
+-		tmoveto(0, 0);
+-		tcursor(CURSOR_SAVE);
+-		tclearregion(0, 0, term.col-1, term.row-1);
+-		tswapscreen();
++		term.screen[i].sc = (TCursor){{
++			.fg = defaultfg,
++			.bg = defaultbg
++		}};
++		term.screen[i].cur = 0;
++		term.screen[i].off = 0;
++		for (j = 0; j < term.row; ++j) {
++			/* may be NULL: after a reverse scroll, a taller window leaves gaps here */
++			term.screen[i].buffer[j] = xrealloc(term.screen[i].buffer[j], term.col * sizeof(Glyph));
++			clearline(term.screen[i].buffer[j], g, 0, term.col);
++		}
++		for (j = term.row; j < term.screen[i].size; ++j) {
++			free(term.screen[i].buffer[j]);
++			term.screen[i].buffer[j] = NULL;
++		}
+ 	}
++	tcursor(CURSOR_LOAD);
++	term.linelen = term.col;
++	tfulldirt();
+ }
+ 
+ void
+ tnew(int col, int row)
+ {
+-	term = (Term){ .c = { .attr = { .fg = defaultfg, .bg = defaultbg } } };
++	int i;
++	term = (Term){};
++	term.screen[0].buffer = xmalloc(HISTSIZE * sizeof(Line));
++	term.screen[0].size = HISTSIZE;
++	term.screen[1].buffer = NULL;
++	for (i = 0; i < HISTSIZE; ++i) term.screen[0].buffer[i] = NULL;
++
+ 	tresize(col, row);
+ 	treset();
+ }
+ 
++int
++tisaltscr(void)
++{
++	return IS_SET(MODE_ALTSCREEN);
++}
++
+ void
+ tswapscreen(void)
+ {
+-	Line *tmp = term.line;
+-
+-	term.line = term.alt;
+-	term.alt = tmp;
+ 	term.mode ^= MODE_ALTSCREEN;
+ 	tfulldirt();
+ }
+ 
++void
++kscrollup(const Arg *a)
++{
++	int n = a->i;
++
++	if (IS_SET(MODE_ALTSCREEN))
++		return;
++
++	if (n < 0) n += term.row; /* a page, keeping one line of context */
++	if (n > TSCREEN.size - term.row - TSCREEN.off) n = TSCREEN.size - term.row - TSCREEN.off;
++	while (!TLINE(-n)) --n;
++	TSCREEN.off += n;
++	selscroll(0, n);
++	tfulldirt();
++}
++
++void
++kscrolldown(const Arg *a)
++{
++
++	int n = a->i;
++
++	if (IS_SET(MODE_ALTSCREEN))
++		return;
++
++	if (n < 0) n += term.row; /* a page, keeping one line of context */
++	if (n > TSCREEN.off) n = TSCREEN.off;
++	TSCREEN.off -= n;
++	selscroll(0, -n);
++	tfulldirt();
++}
++
+ void
+ tscrolldown(int orig, int n)
+ {
+@@ -1070,15 +1159,29 @@ tscrolldown(int orig, int n)
+ 
+ 	LIMIT(n, 0, term.bot-orig+1);
+ 
+-	tsetdirt(orig, term.bot-n);
+-	tclearregion(0, term.bot-n+1, term.col-1, term.bot);
++	/* Ensure that lines are allocated */
++	for (i = -n; i < 0; i++) {
++		TLINE(i) = ensureline(TLINE(i));
++	}
+ 
+-	for (i = term.bot; i >= orig+n; i--) {
+-		temp = term.line[i];
+-		term.line[i] = term.line[i-n];
+-		term.line[i-n] = temp;
++	/* Shift non-scrolling areas in ring buffer */
++	for (i = term.bot+1; i < term.row; i++) {
++		temp = TLINE(i);
++		TLINE(i) = TLINE(i-n);
++		TLINE(i-n) = temp;
++	}
++	for (i = 0; i < orig; i++) {
++		temp = TLINE(i);
++		TLINE(i) = TLINE(i-n);
++		TLINE(i-n) = temp;
+ 	}
+ 
++	/* Scroll buffer */
++	TSCREEN.cur = (TSCREEN.cur + TSCREEN.size - n) % TSCREEN.size;
++	/* Clear lines that have entered the view */
++	tclearregion(0, orig, term.linelen-1, orig+n-1);
++	/* Redraw portion of the screen that has scrolled */
++	tsetdirt(orig+n-1, term.bot);
+ 	selscroll(orig, n);
+ }
+ 
+@@ -1090,15 +1193,29 @@ tscrollup(int orig, int n)
+ 
+ 	LIMIT(n, 0, term.bot-orig+1);
+ 
+-	tclearregion(0, orig, term.col-1, orig+n-1);
+-	tsetdirt(orig+n, term.bot);
++	/* Ensure that lines are allocated */
++	for (i = term.row; i < term.row + n; i++) {
++		TLINE(i) = ensureline(TLINE(i));
++	}
+ 
+-	for (i = orig; i <= term.bot-n; i++) {
+-		temp = term.line[i];
+-		term.line[i] = term.line[i+n];
+-		term.line[i+n] = temp;
++	/* Shift non-scrolling areas in ring buffer */
++	for (i = orig-1; i >= 0; i--) {
++		temp = TLINE(i);
++		TLINE(i) = TLINE(i+n);
++		TLINE(i+n) = temp;
++	}
++	for (i = term.row-1; i >term.bot; i--) {
++		temp = TLINE(i);
++		TLINE(i) = TLINE(i+n);
++		TLINE(i+n) = temp;
+ 	}
+ 
++	/* Scroll buffer */
++	TSCREEN.cur = (TSCREEN.cur + n) % TSCREEN.size;
++	/* Clear lines that have entered the view */
++	tclearregion(0, term.bot-n+1, term.linelen-1, term.bot);
++	/* Redraw portion of the screen that has scrolled */
++	tsetdirt(orig, term.bot-n+1);
+ 	selscroll(orig, -n);
+ }
+ 
+@@ -1205,6 +1322,7 @@ tsetchar(Rune u, const Glyph *attr, int x, int y)
+ 		"⎻", "─", "⎼", "⎽", "├", "┤", "┴", "┬", /* p - w */
+ 		"│", "≤", "≥", "π", "≠", "£", "·", /* x - ~ */
+ 	};
++	Line line = TLINE(y);
+ 
+ 	/*
+ 	 * The table is proudly stolen from rxvt.
+@@ -1213,27 +1331,30 @@ tsetchar(Rune u, const Glyph *attr, int x, int y)
+ 	   BETWEEN(u, 0x41, 0x7e) && vt100_0[u - 0x41])
+ 		utf8decode(vt100_0[u - 0x41], &u, UTF_SIZ);
+ 
+-	if (term.line[y][x].mode & ATTR_WIDE) {
++	if (line[x].mode & ATTR_WIDE) {
+ 		if (x+1 < term.col) {
+-			term.line[y][x+1].u = ' ';
+-			term.line[y][x+1].mode &= ~ATTR_WDUMMY;
++			line[x+1].u = ' ';
++			line[x+1].mode &= ~ATTR_WDUMMY;
+ 		}
+-	} else if (term.line[y][x].mode & ATTR_WDUMMY) {
++	} else if (line[x].mode & ATTR_WDUMMY) {
+ 		if (x > 0) {
+-			term.line[y][x-1].u = ' ';
+-			term.line[y][x-1].mode &= ~ATTR_WIDE;
++			line[x-1].u = ' ';
++			line[x-1].mode &= ~ATTR_WIDE;
+ 		}
+ 	}
+ 
+ 	term.dirty[y] = 1;
+-	term.line[y][x] = *attr;
+-	term.line[y][x].u = u;
++	line[x] = *attr;
++	line[x].u = u;
++
++	if (isboxdraw(u))
++		line[x].mode |= ATTR_BOXDRAW;
+ }
+ 
+ void
+ tclearregion(int x1, int y1, int x2, int y2)
+ {
+-	int x, y, temp;
++	int x, y, L, temp;
+ 	Glyph *gp;
+ 
+ 	if (x1 > x2)
+@@ -1241,15 +1362,16 @@ tclearregion(int x1, int y1, int x2, int y2)
+ 	if (y1 > y2)
+ 		temp = y1, y1 = y2, y2 = temp;
+ 
+-	LIMIT(x1, 0, term.col-1);
+-	LIMIT(x2, 0, term.col-1);
++	LIMIT(x1, 0, term.linelen-1);
++	LIMIT(x2, 0, term.linelen-1);
+ 	LIMIT(y1, 0, term.row-1);
+ 	LIMIT(y2, 0, term.row-1);
+ 
++	L = TLINEOFFSET(y1);
+ 	for (y = y1; y <= y2; y++) {
+ 		term.dirty[y] = 1;
+ 		for (x = x1; x <= x2; x++) {
+-			gp = &term.line[y][x];
++			gp = &TSCREEN.buffer[L][x];
+ 			if (selected(x, y))
+ 				selclear();
+ 			gp->fg = term.c.attr.fg;
+@@ -1257,6 +1379,7 @@ tclearregion(int x1, int y1, int x2, int y2)
+ 			gp->mode = 0;
+ 			gp->u = ' ';
+ 		}
++		L = (L + 1) % TSCREEN.size;
+ 	}
+ }
+ 
+@@ -1271,7 +1394,7 @@ tdeletechar(int n)
+ 	dst = term.c.x;
+ 	src = term.c.x + n;
+ 	size = term.col - src;
+-	line = term.line[term.c.y];
++	line = TLINE(term.c.y);
+ 
+ 	memmove(&line[dst], &line[src], size * sizeof(Glyph));
+ 	tclearregion(term.col-n, term.c.y, term.col-1, term.c.y);
+@@ -1288,7 +1411,7 @@ tinsertblank(int n)
+ 	dst = term.c.x + n;
+ 	src = term.c.x;
+ 	size = term.col - dst;
+-	line = term.line[term.c.y];
++	line = TLINE(term.c.y);
+ 
+ 	memmove(&line[dst], &line[src], size * sizeof(Glyph));
+ 	tclearregion(src, term.c.y, dst - 1, term.c.y);
+@@ -1903,6 +2026,10 @@ strhandle(void)
+ 	};
+ 
+ 	term.esc &= ~(ESC_STR_END|ESC_STR);
++	if (strescseq.type == 'P') { /* DCS -- Device Control String */
++		tsixel();
++		return;
++	}
+ 	strparse();
+ 	par = (narg = strescseq.narg) ? atoi(strescseq.args[0]) : 0;
+ 
+@@ -1995,7 +2122,6 @@ strhandle(void)
+ 	case 'k': /* old title set compatibility */
+ 		xsettitle(strescseq.args[0]);
+ 		return;
+-	case 'P': /* DCS -- Device Control String */
+ 	case '_': /* APC -- Application Program Command */
+ 	case '^': /* PM -- Privacy Message */
+ 		return;
+@@ -2027,6 +2153,79 @@ strparse(void)
+ 	}
+ }
+ 
++/*
++ * Show a sixel image at the cursor. Each cell it covers holds its piece of it,
++ * so scrolling, clearing and overwriting work as they do for text.
++ */
++void
++tsixel(void)
++{
++	int id, cols, rows, x, y;
++
++	strescseq.buf[strescseq.len] = '\0';
++	if ((id = xsixel(strescseq.buf, term.c.x, &cols, &rows)) < 0)
++		return;
++	for (y = 0; y < rows; y++) {
++		if (y)
++			tnewline(0);
++		for (x = term.c.x; x < MIN(term.c.x + cols, term.col); x++)
++			tsetchar(' ', &(Glyph){ .mode = ATTR_IMAGE, .bg = defaultbg,
++					.fg = TRUECOLOR(id, 0, 0) | y }, x, term.c.y);
++	}
++}
++
++/* pipe the scrollback and screen, oldest line first, to the command arg->v */
++void
++externalpipe(const Arg *arg)
++{
++	int to[2], i, n, y, len;
++	char buf[UTF_SIZ];
++	void (*oldsigpipe)(int);
++	pid_t child;
++	FILE *f;
++	Line line;
++
++	if (pipe(to) == -1)
++		return;
++	switch ((child = fork())) {
++	case -1:
++		close(to[0]);
++		close(to[1]);
++		return;
++	case 0:
++		/* the grandchild runs the command, so st has no zombie to reap */
++		if (fork())
++			_exit(0);
++		dup2(to[0], STDIN_FILENO);
++		close(to[0]);
++		close(to[1]);
++		execvp(((char **)arg->v)[0], (char **)arg->v);
++		fprintf(stderr, "st: execvp %s: %s\n", ((char **)arg->v)[0], strerror(errno));
++		_exit(1);
++	}
++	waitpid(child, NULL, 0);
++	close(to[0]);
++	/* ignore sigpipe for now, in case child exits early */
++	oldsigpipe = signal(SIGPIPE, SIG_IGN);
++	f = fdopen(to[1], "w");
++
++	/* scrollback lines are allocated on demand: count the ones in use */
++	for (n = 0; n < TSCREEN.size - term.row &&
++	     TSCREEN.buffer[(TSCREEN.cur - n - 1 + TSCREEN.size) % TSCREEN.size]; n++);
++	for (y = -n; y < term.row; y++) {
++		line = TSCREEN.buffer[(TSCREEN.cur + y + TSCREEN.size) % TSCREEN.size];
++		len = linelen(line);
++		for (i = 0; i < len; i++)
++			if (!(line[i].mode & ATTR_WDUMMY))
++				fwrite(buf, 1, utf8encode(line[i].u, buf), f);
++		/* a line wrapped by the terminal continues on the next one */
++		if (!len || !(line[len - 1].mode & ATTR_WRAP))
++			fputc('\n', f);
++	}
++	fclose(f);
++	signal(SIGPIPE, oldsigpipe);
++}
++
+ void
+ strdump(void)
+ {
+@@ -2115,7 +2314,7 @@ tdumpline(int n)
+ 	char buf[UTF_SIZ];
+ 	const Glyph *bp, *end;
+ 
+-	bp = &term.line[n][0];
++	bp = &TLINE(n)[0];
+ 	end = &bp[MIN(tlinelen(n), term.col) - 1];
+ 	if (bp != end || bp->u != ' ') {
+ 		for ( ; bp <= end; ++bp)
+@@ -2503,11 +2702,11 @@ check_control_code:
+ 	if (selected(term.c.x, term.c.y))
+ 		selclear();
+ 
+-	gp = &term.line[term.c.y][term.c.x];
++	gp = &TLINE(term.c.y)[term.c.x];
+ 	if (IS_SET(MODE_WRAP) && (term.c.state & CURSOR_WRAPNEXT)) {
+ 		gp->mode |= ATTR_WRAP;
+ 		tnewline(1);
+-		gp = &term.line[term.c.y][term.c.x];
++		gp = &TLINE(term.c.y)[term.c.x];
+ 	}
+ 
+ 	if (IS_SET(MODE_INSERT) && term.c.x+width < term.col) {
+@@ -2520,7 +2719,7 @@ check_control_code:
+ 			tnewline(1);
+ 		else
+ 			tmoveto(term.col - width, term.c.y);
+-		gp = &term.line[term.c.y][term.c.x];
++		gp = &TLINE(term.c.y)[term.c.x];
+ 	}
+ 
+ 	tsetchar(u, &term.c.attr, term.c.x, term.c.y);
+@@ -2551,7 +2750,20 @@ twrite(const char *buf, int buflen, int show_ctrl)
+ 	Rune u;
+ 	int n;
+ 
++	if (TSCREEN.off) {
++		TSCREEN.off = 0;
++		tfulldirt();
++	}
++
+ 	for (n = 0; n < buflen; n += charsize) {
++		/* what tputc does to a string's plain characters: an image has a million */
++		if (term.esc & ESC_STR && !IS_SET(MODE_PRINT)) {
++			while (n < buflen && BETWEEN(buf[n], ' ', '~') &&
++			       strescseq.len + 1 < strescseq.siz)
++				strescseq.buf[strescseq.len++] = buf[n++];
++			if (n == buflen)
++				break;
++		}
+ 		if (IS_SET(MODE_UTF8)) {
+ 			/* process a complete utf8 char */
+ 			charsize = utf8decode(buf + n, &u, buflen - n);
+@@ -2577,56 +2789,86 @@ twrite(const char *buf, int buflen, int show_ctrl)
+ }
+ 
+ void
+-tresize(int col, int row)
++clearline(Line line, Glyph g, int x, int xend)
+ {
+ 	int i;
++	g.mode = 0;
++	g.u = ' ';
++	for (i = x; i < xend; ++i) {
++		line[i] = g;
++	}
++}
++
++Line
++ensureline(Line line)
++{
++	if (!line) {
++		line = xmalloc(term.linelen * sizeof(Glyph));
++	}
++	return line;
++}
++
++void
++tresize(int col, int row)
++{
++	int i, j;
++	/* blank, not term.c.attr: that holds the colors a full-screen program last used */
++	Glyph g = { .fg = defaultfg, .bg = defaultbg };
+ 	int minrow = MIN(row, term.row);
+-	int mincol = MIN(col, term.col);
++	int linelen = MAX(col, term.linelen);
+ 	int *bp;
+-	TCursor c;
+ 
+-	if (col < 1 || row < 1) {
++	if (col < 1 || row < 1 || row > HISTSIZE) {
+ 		fprintf(stderr,
+ 		        "tresize: error resizing to %dx%d\n", col, row);
+ 		return;
+ 	}
+ 
+-	/*
+-	 * slide screen to keep cursor where we expect it -
+-	 * tscrollup would work here, but we can optimize to
+-	 * memmove because we're freeing the earlier lines
+-	 */
+-	for (i = 0; i <= term.c.y - row; i++) {
+-		free(term.line[i]);
+-		free(term.alt[i]);
++	/* Shift buffer to keep the cursor where we expect it */
++	if (row <= term.c.y) {
++		term.screen[0].cur = (term.screen[0].cur - row + term.c.y + 1) % term.screen[0].size;
++	}
++
++	/* Resize and clear line buffers as needed */
++	if (linelen > term.linelen) {
++		for (i = 0; i < term.screen[0].size; ++i) {
++			if (term.screen[0].buffer[i]) {
++				term.screen[0].buffer[i] = xrealloc(term.screen[0].buffer[i], linelen * sizeof(Glyph));
++				clearline(term.screen[0].buffer[i], g, term.linelen, linelen);
++			}
++		}
++		for (i = 0; i < minrow; ++i) {
++			term.screen[1].buffer[i] = xrealloc(term.screen[1].buffer[i], linelen * sizeof(Glyph));
++			clearline(term.screen[1].buffer[i], g, term.linelen, linelen);
++		}
++	}
++	/* Allocate all visible lines for regular line buffer */
++	for (j = term.screen[0].cur, i = 0; i < row; ++i, j = (j + 1) % term.screen[0].size)
++	{
++		if (!term.screen[0].buffer[j]) {
++			term.screen[0].buffer[j] = xmalloc(linelen * sizeof(Glyph));
++		}
++		if (i >= term.row) {
++			clearline(term.screen[0].buffer[j], g, 0, linelen);
++		}
+ 	}
+-	/* ensure that both src and dst are not NULL */
+-	if (i > 0) {
+-		memmove(term.line, term.line + i, row * sizeof(Line));
+-		memmove(term.alt, term.alt + i, row * sizeof(Line));
++	/* Resize alt screen */
++	term.screen[1].cur = 0;
++	term.screen[1].size = row;
++	for (i = row; i < term.row; ++i) {
++		free(term.screen[1].buffer[i]);
+ 	}
+-	for (i += row; i < term.row; i++) {
+-		free(term.line[i]);
+-		free(term.alt[i]);
++	term.screen[1].buffer = xrealloc(term.screen[1].buffer, row * sizeof(Line));
++	for (i = term.row; i < row; ++i) {
++		term.screen[1].buffer[i] = xmalloc(linelen * sizeof(Glyph));
++		clearline(term.screen[1].buffer[i], g, 0, linelen);
+ 	}
+ 
+ 	/* resize to new height */
+-	term.line = xrealloc(term.line, row * sizeof(Line));
+-	term.alt  = xrealloc(term.alt,  row * sizeof(Line));
+ 	term.dirty = xrealloc(term.dirty, row * sizeof(*term.dirty));
+ 	term.tabs = xrealloc(term.tabs, col * sizeof(*term.tabs));
+ 
+-	/* resize each row to new width, zero-pad if needed */
+-	for (i = 0; i < minrow; i++) {
+-		term.line[i] = xrealloc(term.line[i], col * sizeof(Glyph));
+-		term.alt[i]  = xrealloc(term.alt[i],  col * sizeof(Glyph));
+-	}
+-
+-	/* allocate any new rows */
+-	for (/* i = minrow */; i < row; i++) {
+-		term.line[i] = xmalloc(col * sizeof(Glyph));
+-		term.alt[i] = xmalloc(col * sizeof(Glyph));
+-	}
++	/* fix tabstops */
+ 	if (col > term.col) {
+ 		bp = term.tabs + term.col;
+ 
+@@ -2636,26 +2878,16 @@ tresize(int col, int row)
+ 		for (bp += tabspaces; bp < term.tabs + col; bp += tabspaces)
+ 			*bp = 1;
+ 	}
++
+ 	/* update terminal size */
+ 	term.col = col;
+ 	term.row = row;
++	term.linelen = linelen;
+ 	/* reset scrolling region */
+ 	tsetscroll(0, row-1);
+ 	/* make use of the LIMIT in tmoveto */
+ 	tmoveto(term.c.x, term.c.y);
+-	/* Clearing both screens (it makes dirty all lines) */
+-	c = term.c;
+-	for (i = 0; i < 2; i++) {
+-		if (mincol < col && 0 < minrow) {
+-			tclearregion(mincol, 0, col - 1, minrow - 1);
+-		}
+-		if (0 < col && minrow < row) {
+-			tclearregion(0, minrow, col - 1, row - 1);
+-		}
+-		tswapscreen();
+-		tcursor(CURSOR_LOAD);
+-	}
+-	term.c = c;
++	tfulldirt();
+ }
+ 
+ void
+@@ -2667,14 +2899,15 @@ resettitle(void)
+ void
+ drawregion(int x1, int y1, int x2, int y2)
+ {
+-	int y;
++	int y, L;
+ 
++	L = TLINEOFFSET(y1);
+ 	for (y = y1; y < y2; y++) {
+-		if (!term.dirty[y])
+-			continue;
+-
+-		term.dirty[y] = 0;
+-		xdrawline(term.line[y], x1, y, x2);
++		if (term.dirty[y]) {
++			term.dirty[y] = 0;
++			xdrawline(TSCREEN.buffer[L], x1, y, x2);
++		}
++		L = (L + 1) % TSCREEN.size;
+ 	}
+ }
+ 
+@@ -2689,14 +2922,15 @@ draw(void)
+ 	/* adjust cursor position */
+ 	LIMIT(term.ocx, 0, term.col-1);
+ 	LIMIT(term.ocy, 0, term.row-1);
+-	if (term.ocx > 0 && (term.line[term.ocy][term.ocx].mode & ATTR_WDUMMY))
++	if (term.ocx > 0 && (TLINE(term.ocy)[term.ocx].mode & ATTR_WDUMMY))
+ 		term.ocx--;
+-	if (cx > 0 && (term.line[term.c.y][cx].mode & ATTR_WDUMMY))
++	if (cx > 0 && (TLINE(term.c.y)[cx].mode & ATTR_WDUMMY))
+ 		cx--;
+ 
+ 	drawregion(0, 0, term.col, term.row);
+-	xdrawcursor(cx, term.c.y, term.line[term.c.y][cx],
+-			term.ocx, term.ocy, term.line[term.ocy][term.ocx]);
++	if (TSCREEN.off == 0)
++		xdrawcursor(cx, term.c.y, TLINE(term.c.y)[cx],
++			term.ocx, term.ocy, TLINE(term.ocy)[term.ocx]);
+ 	term.ocx = cx;
+ 	term.ocy = term.c.y;
+ 	xfinishdraw();
+diff --git a/st.h b/st.h
+index fd3b0d8..9dc5196 100644
+--- a/st.h
++++ b/st.h
+@@ -19,6 +19,7 @@
+ 
+ #define TRUECOLOR(r,g,b)	(1 << 24 | (r) << 16 | (g) << 8 | (b))
+ #define IS_TRUECOL(x)		(1 << 24 & (x))
++#define HISTSIZE            2000
+ 
+ enum glyph_attribute {
+ 	ATTR_NULL       = 0,
+@@ -33,6 +34,8 @@ enum glyph_attribute {
+ 	ATTR_WRAP       = 1 << 8,
+ 	ATTR_WIDE       = 1 << 9,
+ 	ATTR_WDUMMY     = 1 << 10,
++	ATTR_BOXDRAW    = 1 << 11,
++	ATTR_IMAGE      = 1 << 12, /* fg: TRUECOLOR(image, 0, 0) | row of the image */
+ 	ATTR_BOLD_FAINT = ATTR_BOLD | ATTR_FAINT,
+ };
+ 
+@@ -81,12 +84,17 @@ void die(const char *, ...);
+ void redraw(void);
+ void draw(void);
+ 
++void externalpipe(const Arg *);
++void kscrolldown(const Arg *);
++void kscrollup(const Arg *);
+ void printscreen(const Arg *);
+ void printsel(const Arg *);
+ void sendbreak(const Arg *);
+ void toggleprinter(const Arg *);
+ 
+ int tattrset(int);
++void timagesused(char *);
++int tisaltscr(void);
+ void tnew(int, int);
+ void tresize(int, int);
+ void tsetdirtattr(int);
+@@ -111,6 +119,14 @@ void *xmalloc(size_t);
+ void *xrealloc(void *, size_t);
+ char *xstrdup(const char *);
+ 
++int isboxdraw(Rune);
++ushort boxdrawindex(const Glyph *);
++#ifdef XFT_VERSION
++/* only exposed to x.c, otherwise we'll need Xft.h for the types */
++void boxdraw_xinit(Display *, Colormap, XftDraw *, Visual *);
++void drawboxes(int, int, int, int, XftColor *, XftColor *, const XftGlyphFontSpec *, int);
++#endif
++
+ /* config.h globals */
+ extern char *utmp;
+ extern char *scroll;
+@@ -124,3 +140,4 @@ extern unsigned int tabspaces;
+ extern unsigned int defaultfg;
+ extern unsigned int defaultbg;
+ extern unsigned int defaultcs;
++extern const int boxdraw, boxdraw_bold, boxdraw_braille;
+diff --git a/win.h b/win.h
+index 6de960d..426cb0d 100644
+--- a/win.h
++++ b/win.h
+@@ -39,3 +39,4 @@ void xsetpointermotion(int);
+ void xsetsel(char *);
+ int xstartdraw(void);
+ void xximspot(int, int);
++int xsixel(char *, int, int *, int *);
+diff --git a/x.c b/x.c
+index 76f572d..5db98dd 100644
+--- a/x.c
++++ b/x.c
+@@ -34,6 +34,7 @@ typedef struct {
+ 	void (*func)(const Arg *);
+ 	const Arg arg;
+ 	uint  release;
++	int  altscrn;  /* 0: any screen, -1: normal screen only, 1: alt screen only */
+ } MouseShortcut;
+ 
+ typedef struct {
+@@ -55,6 +56,7 @@ static void clipcopy(const Arg *);
+ static void clippaste(const Arg *);
+ static void numlock(const Arg *);
+ static void selpaste(const Arg *);
++static void changealpha(const Arg *);
+ static void zoom(const Arg *);
+ static void zoomabs(const Arg *);
+ static void zoomreset(const Arg *);
+@@ -105,6 +107,7 @@ typedef struct {
+ 	XSetWindowAttributes attrs;
+ 	int scr;
+ 	int isfixed; /* is fixed geometry? */
++	int depth; /* bit depth */
+ 	int l, t; /* left and top offset */
+ 	int gm; /* geometry mask */
+ } XWindow;
+@@ -154,9 +157,12 @@ static void xinit(int, int);
+ static void cresize(int, int);
+ static void xresize(int, int);
+ static void xhints(void);
++static void xloadalpha(void);
+ static int xloadcolor(int, const char *, Color *);
+ static int xloadfont(Font *, FcPattern *);
+ static void xloadfonts(const char *, double);
++static int xloadsparefont(FcPattern *, int);
++static void xloadsparefonts(void);
+ static void xunloadfont(Font *);
+ static void xunloadfonts(void);
+ static void xsetenv(void);
+@@ -221,6 +227,12 @@ static XWindow xw;
+ static XSelection xsel;
+ static TermWindow win;
+ 
++/* sixel images, drawn by the cells that cover them */
++static struct {
++	Pixmap pm;
++	int col; /* leftmost column */
++} images[256];
++
+ /* Font Ring Cache */
+ enum {
+ 	FRC_NORMAL,
+@@ -292,6 +304,16 @@ numlock(const Arg *dummy)
+ 	win.mode ^= MODE_NUMLOCK;
+ }
+ 
++void
++changealpha(const Arg *arg)
++{
++	alpha += arg->f;
++	LIMIT(alpha, 0.0, 1.0);
++	xloadalpha();
++	xclear(0, 0, win.w, win.h); /* the border too */
++	redraw();
++}
++
+ void
+ zoom(const Arg *arg)
+ {
+@@ -306,6 +328,7 @@ zoomabs(const Arg *arg)
+ {
+ 	xunloadfonts();
+ 	xloadfonts(usedfont, arg->f);
++	xloadsparefonts();
+ 	cresize(0, 0);
+ 	redraw();
+ 	xhints();
+@@ -455,6 +478,7 @@ mouseaction(XEvent *e, uint release)
+ 	for (ms = mshortcuts; ms < mshortcuts + LEN(mshortcuts); ms++) {
+ 		if (ms->release == release &&
+ 		    ms->button == e->xbutton.button &&
++		    (!ms->altscrn || ms->altscrn == (tisaltscr() ? 1 : -1)) &&
+ 		    (match(ms->mod, state) ||  /* exact or forced */
+ 		     match(ms->mod, state & ~forcemousemod))) {
+ 			ms->func(&(ms->arg));
+@@ -752,7 +776,7 @@ xresize(int col, int row)
+ 
+ 	XFreePixmap(xw.dpy, xw.buf);
+ 	xw.buf = XCreatePixmap(xw.dpy, xw.win, win.w, win.h,
+-			DefaultDepth(xw.dpy, xw.scr));
++			xw.depth);
+ 	XftDrawChange(xw.draw, xw.buf);
+ 	xclear(0, 0, win.w, win.h);
+ 
+@@ -790,6 +814,15 @@ xloadcolor(int i, const char *name, Color *ncolor)
+ 	return XftColorAllocName(xw.dpy, xw.vis, xw.cmap, name, ncolor);
+ }
+ 
++/* make the default background translucent (visible with a compositor) */
++void
++xloadalpha(void)
++{
++	dc.col[defaultbg].color.alpha = (unsigned short)(0xffff * alpha);
++	dc.col[defaultbg].pixel &= 0x00FFFFFF;
++	dc.col[defaultbg].pixel |= (unsigned long)(0xff * alpha) << 24;
++}
++
+ void
+ xloadcols(void)
+ {
+@@ -812,6 +845,8 @@ xloadcols(void)
+ 			else
+ 				die("could not allocate color %d\n", i);
+ 		}
++
++	xloadalpha();
+ 	loaded = 1;
+ }
+ 
+@@ -842,6 +877,9 @@ xsetcolorname(int x, const char *name)
+ 	XftColorFree(xw.dpy, xw.vis, xw.cmap, &dc.col[x]);
+ 	dc.col[x] = ncolor;
+ 
++	if (x == defaultbg)
++		xloadalpha();
++
+ 	return 0;
+ }
+ 
+@@ -859,8 +897,8 @@ xclear(int x1, int y1, int x2, int y2)
+ void
+ xhints(void)
+ {
+-	XClassHint class = {opt_name ? opt_name : termname,
+-	                    opt_class ? opt_class : termname};
++	XClassHint class = {opt_name ? opt_name : "st",
++	                    opt_class ? opt_class : "St"};
+ 	XWMHints wm = {.flags = InputHint, .input = 1};
+ 	XSizeHints *sizeh;
+ 
+@@ -1050,6 +1088,75 @@ xloadfonts(const char *fontstr, double fontsize)
+ 	FcPatternDestroy(pattern);
+ }
+ 
++int
++xloadsparefont(FcPattern *pattern, int flags)
++{
++	FcPattern *match;
++	FcResult result;
++
++	if (!(match = FcFontMatch(NULL, pattern, &result)))
++		return 1;
++	if (!(frc[frclen].font = XftFontOpenPattern(xw.dpy, match))) {
++		FcPatternDestroy(match);
++		return 1;
++	}
++	frc[frclen].flags = flags;
++	/* Believe U+0000 glyph will present in each default font */
++	frc[frclen].unicodep = 0;
++	frclen++;
++	return 0;
++}
++
++/* put the font2 fonts first in the fallback font cache, in all four styles */
++void
++xloadsparefonts(void)
++{
++	static const struct { const char *prop; int val, flags; } styles[] = {
++		{ FC_SLANT,  FC_SLANT_ITALIC, FRC_ITALIC },
++		{ FC_WEIGHT, FC_WEIGHT_BOLD,  FRC_ITALICBOLD },
++		{ FC_SLANT,  FC_SLANT_ROMAN,  FRC_BOLD },
++	};
++	FcPattern *pattern;
++	double fontval;
++	int i;
++	char **fp;
++
++	if (frccap < 4 * LEN(font2)) {
++		frccap = 4 * LEN(font2);
++		frc = xrealloc(frc, frccap * sizeof(Fontcache));
++	}
++
++	for (fp = font2; fp < font2 + LEN(font2); fp++) {
++		if (**fp == '-')
++			pattern = XftXlfdParse(*fp, False, False);
++		else
++			pattern = FcNameParse((FcChar8 *)*fp);
++		if (!pattern)
++			die("can't open spare font %s\n", *fp);
++
++		/* follow zoom */
++		if (defaultfontsize > 0 && usedfontsize != defaultfontsize &&
++		    FcPatternGetDouble(pattern, FC_PIXEL_SIZE, 0, &fontval) == FcResultMatch) {
++			FcPatternDel(pattern, FC_PIXEL_SIZE);
++			FcPatternDel(pattern, FC_SIZE);
++			FcPatternAddDouble(pattern, FC_PIXEL_SIZE, fontval + usedfontsize - defaultfontsize);
++		}
++		FcPatternAddBool(pattern, FC_SCALABLE, 1);
++		FcConfigSubstitute(NULL, pattern, FcMatchPattern);
++		XftDefaultSubstitute(xw.dpy, xw.scr, pattern);
++
++		if (xloadsparefont(pattern, FRC_NORMAL))
++			die("can't open spare font %s\n", *fp);
++		for (i = 0; i < LEN(styles); i++) {
++			FcPatternDel(pattern, styles[i].prop);
++			FcPatternAddInteger(pattern, styles[i].prop, styles[i].val);
++			if (xloadsparefont(pattern, styles[i].flags))
++				die("can't open spare font %s\n", *fp);
++		}
++		FcPatternDestroy(pattern);
++	}
++}
++
+ void
+ xunloadfont(Font *f)
+ {
+@@ -1134,11 +1241,25 @@ xinit(int cols, int rows)
+ 	Window parent, root;
+ 	pid_t thispid = getpid();
+ 	XColor xmousefg, xmousebg;
++	XWindowAttributes attr;
++	XVisualInfo vis;
+ 
+ 	if (!(xw.dpy = XOpenDisplay(NULL)))
+ 		die("can't open display\n");
+ 	xw.scr = XDefaultScreen(xw.dpy);
+-	xw.vis = XDefaultVisual(xw.dpy, xw.scr);
++
++	root = XRootWindow(xw.dpy, xw.scr);
++	if (!(opt_embed && (parent = strtol(opt_embed, NULL, 0))))
++		parent = root;
++
++	if (XMatchVisualInfo(xw.dpy, xw.scr, 32, TrueColor, &vis) != 0) {
++		xw.vis = vis.visual;
++		xw.depth = vis.depth;
++	} else {
++		XGetWindowAttributes(xw.dpy, parent, &attr);
++		xw.vis = attr.visual;
++		xw.depth = attr.depth;
++	}
+ 
+ 	/* font */
+ 	if (!FcInit())
+@@ -1147,8 +1268,11 @@ xinit(int cols, int rows)
+ 	usedfont = (opt_font == NULL)? font : opt_font;
+ 	xloadfonts(usedfont, 0);
+ 
++	/* spare fonts */
++	xloadsparefonts();
++
+ 	/* colors */
+-	xw.cmap = XDefaultColormap(xw.dpy, xw.scr);
++	xw.cmap = XCreateColormap(xw.dpy, parent, xw.vis, None);
+ 	xloadcols();
+ 
+ 	/* adjust fixed window geometry */
+@@ -1168,11 +1292,8 @@ xinit(int cols, int rows)
+ 		| ButtonMotionMask | ButtonPressMask | ButtonReleaseMask;
+ 	xw.attrs.colormap = xw.cmap;
+ 
+-	root = XRootWindow(xw.dpy, xw.scr);
+-	if (!(opt_embed && (parent = strtol(opt_embed, NULL, 0))))
+-		parent = root;
+ 	xw.win = XCreateWindow(xw.dpy, root, xw.l, xw.t,
+-			win.w, win.h, 0, XDefaultDepth(xw.dpy, xw.scr), InputOutput,
++			win.w, win.h, 0, xw.depth, InputOutput,
+ 			xw.vis, CWBackPixel | CWBorderPixel | CWBitGravity
+ 			| CWEventMask | CWColormap, &xw.attrs);
+ 	if (parent != root)
+@@ -1183,7 +1304,7 @@ xinit(int cols, int rows)
+ 	dc.gc = XCreateGC(xw.dpy, xw.win, GCGraphicsExposures,
+ 			&gcvalues);
+ 	xw.buf = XCreatePixmap(xw.dpy, xw.win, win.w, win.h,
+-			DefaultDepth(xw.dpy, xw.scr));
++			xw.depth);
+ 	XSetForeground(xw.dpy, dc.gc, dc.col[defaultbg].pixel);
+ 	XFillRectangle(xw.dpy, xw.buf, dc.gc, 0, 0, win.w, win.h);
+ 
+@@ -1240,6 +1361,8 @@ xinit(int cols, int rows)
+ 	xsel.xtarget = XInternAtom(xw.dpy, "UTF8_STRING", 0);
+ 	if (xsel.xtarget == None)
+ 		xsel.xtarget = XA_STRING;
++
++	boxdraw_xinit(xw.dpy, xw.cmap, xw.draw, xw.vis);
+ }
+ 
+ int
+@@ -1256,6 +1379,7 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
+ 	FcPattern *fcpattern, *fontpattern;
+ 	FcFontSet *fcsets[] = { NULL };
+ 	FcCharSet *fccharset;
++	FcBool color;
+ 	int i, f, numspecs = 0;
+ 
+ 	for (i = 0, xp = winx, yp = winy + font->ascent; i < len; ++i) {
+@@ -1286,8 +1410,13 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
+ 			yp = winy + font->ascent;
+ 		}
+ 
+-		/* Lookup character index with default font. */
+-		glyphidx = XftCharIndex(xw.dpy, font->match, rune);
++		if (mode & ATTR_BOXDRAW) {
++			/* minor shoehorning: boxdraw uses only this ushort */
++			glyphidx = boxdrawindex(&glyphs[i]);
++		} else {
++			/* Lookup character index with default font. */
++			glyphidx = XftCharIndex(xw.dpy, font->match, rune);
++		}
+ 		if (glyphidx) {
+ 			specs[numspecs].font = font->match;
+ 			specs[numspecs].glyph = glyphidx;
+@@ -1301,9 +1430,13 @@ xmakeglyphfontspecs(XftGlyphFontSpec *specs, const Glyph *glyphs, int len, int x
+ 		/* Fallback on font cache, search the font cache for match. */
+ 		for (f = 0; f < frclen; f++) {
+ 			glyphidx = XftCharIndex(xw.dpy, frc[f].font, rune);
+-			/* Everything correct. */
+-			if (glyphidx && frc[f].flags == frcflags)
+-				break;
++			if (glyphidx && frc[f].flags == frcflags) {
++				color = 0;
++				FcPatternGetBool(frc[f].font->pattern, FC_COLOR, 0, &color);
++				/* a color font is only right for one cell if it was loaded for this rune */
++				if (!color || mode & ATTR_WIDE || frc[f].unicodep == rune)
++					break;
++			}
+ 			/* We got a default font for a not found glyph. */
+ 			if (!glyphidx && frc[f].flags == frcflags
+ 					&& frc[f].unicodep == rune) {
+@@ -1379,7 +1512,7 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
+ {
+ 	int charlen = len * ((base.mode & ATTR_WIDE) ? 2 : 1);
+ 	int winx = borderpx + x * win.cw, winy = borderpx + y * win.ch,
+-	    width = charlen * win.cw;
++	    width = charlen * win.cw, id;
+ 	Color *fg, *bg, *temp, revfg, revbg, truefg, truebg;
+ 	XRenderColor colfg, colbg;
+ 	XRectangle r;
+@@ -1491,8 +1624,17 @@ xdrawglyphfontspecs(const XftGlyphFontSpec *specs, Glyph base, int len, int x, i
+ 	r.width = width;
+ 	XftDrawSetClipRectangles(xw.draw, winx, winy, &r, 1);
+ 
+-	/* Render the glyphs. */
+-	XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
++	if (base.mode & ATTR_BOXDRAW) {
++		drawboxes(winx, winy, width / len, win.ch, fg, bg, specs, len);
++	} else if (base.mode & ATTR_IMAGE) {
++		id = base.fg >> 16 & 0xff;
++		XCopyArea(xw.dpy, images[id].pm, xw.buf, dc.gc,
++				(x - images[id].col) * win.cw, (base.fg & 0xffff) * win.ch,
++				width, win.ch, winx, winy);
++	} else {
++		/* Render the glyphs. */
++		XftDrawGlyphFontSpec(xw.draw, fg, specs, len);
++	}
+ 
+ 	/* Render underline and strikethrough. */
+ 	if (base.mode & ATTR_UNDERLINE) {
+@@ -1535,7 +1677,7 @@ xdrawcursor(int cx, int cy, Glyph g, int ox, int oy, Glyph og)
+ 	/*
+ 	 * Select the right color for the right mode.
+ 	 */
+-	g.mode &= ATTR_BOLD|ATTR_ITALIC|ATTR_UNDERLINE|ATTR_STRUCK|ATTR_WIDE;
++	g.mode &= ATTR_BOLD|ATTR_ITALIC|ATTR_UNDERLINE|ATTR_STRUCK|ATTR_WIDE|ATTR_BOXDRAW;
+ 
+ 	if (IS_SET(MODE_REVERSE)) {
+ 		g.mode |= ATTR_REVERSE;
+@@ -1707,6 +1849,87 @@ xximspot(int x, int y)
+ 	XSetICValues(xw.ime.xic, XNPreeditAttributes, xw.ime.spotlist, NULL);
+ }
+ 
++/*
++ * Decode a sixel string into an image: whole cells, no larger than the window.
++ * Returns its index, or -1 if the string isn't a sixel that starts with its
++ * size, as those of all the usual encoders but netpbm's do.
++ */
++int
++xsixel(char *s, int col, int *cols, int *rows)
++{
++	static uint32_t pal[1024];
++	uint a[5] = {0}, w, h, x = 0, y = 0, n = 1, c = 0, i, j;
++	uint32_t *px;
++	XImage *im;
++	char cmd, used[LEN(images)] = {0};
++	int id = -1;
++
++	if (!(s = strchr(s, 'q')) || sscanf(s, "q \"%*u;%*u;%u;%u", &w, &h) != 2)
++		return -1;
++
++	/* free the images that no cell shows any more, and take the place of one */
++	timagesused(used);
++	for (i = 0; i < LEN(images); i++)
++		if (!used[i]) {
++			if (images[i].pm)
++				XFreePixmap(xw.dpy, images[i].pm);
++			images[i].pm = None;
++			id = i;
++		}
++	if (id < 0)
++		return -1;
++
++	LIMIT(w, 1, win.tw);
++	LIMIT(h, 1, win.th);
++	w = (*cols = DIVCEIL(w, win.cw)) * win.cw;
++	h = (*rows = DIVCEIL(h, win.ch)) * win.ch;
++	px = xmalloc(w * h * sizeof(*px));
++	for (i = 0; i < w * h; i++)
++		px[i] = dc.col[defaultbg].pixel;
++
++	for (s++; (cmd = *s++);) {
++		/* by hand: with strtoul the whole decoding takes half as long again */
++		for (i = a[0] = 0; BETWEEN(*s, '0', ';'); s++)
++			if (*s == ';')
++				a[++i % LEN(a)] = 0;
++			else
++				a[i % LEN(a)] = a[i % LEN(a)] * 10 + *s - '0';
++		switch (cmd) {
++		case '#': /* use a color, after setting it if RGB percentages follow */
++			c = a[0] % LEN(pal);
++			if (i == 4)
++				for (pal[c] = 0xff, i = 2; i < 5; i++)
++					pal[c] = pal[c] << 8 | (a[i] * 255 + 50) / 100;
++			break;
++		case '!': /* repeat the next sixel */
++			n = a[0];
++			break;
++		case '-': /* next line */
++			y += 6;
++			/* FALLTHROUGH */
++		case '$': /* same line again, for the next color */
++			x = 0;
++			break;
++		default: /* a column of six pixels, the lowest bit on top */
++			if (!BETWEEN(cmd, '?', '~'))
++				break;
++			for (i = y, cmd -= '?'; cmd && i < h; cmd >>= 1, i++)
++				if (cmd & 1)
++					for (j = x; j < x + n && j < w; j++)
++						px[i * w + j] = pal[c];
++			x += n;
++			n = 1;
++		}
++	}
++
++	images[id].pm = XCreatePixmap(xw.dpy, xw.win, w, h, xw.depth);
++	images[id].col = col;
++	im = XCreateImage(xw.dpy, xw.vis, xw.depth, ZPixmap, 0, (char *)px, w, h, 32, 0);
++	XPutImage(xw.dpy, images[id].pm, dc.gc, im, 0, 0, 0, 0, w, h);
++	XDestroyImage(im); /* and px */
++	return id;
++}
++
+ void
+ expose(XEvent *ev)
+ {
+-- 
+2.56.1
+

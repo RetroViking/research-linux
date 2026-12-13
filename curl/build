@@ -1,0 +1,5 @@
+git=https://github.com/curl/curl
+ref='tags/curl-*'
+deps='openssl zlib'
+static=1
+conf='--with-openssl --with-zlib --without-libpsl --disable-ldap --with-ca-bundle=/usr/lib/ssl/cert.pem'

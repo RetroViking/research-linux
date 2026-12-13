@@ -1,0 +1,16 @@
+# Without perl, python, gettext and Tcl. Its man pages come built, from kernel.org: building
+# them needs asciidoc.
+git=https://github.com/git/git
+ref='tags/v*'
+deps='curl zlib openssl'
+static=1
+build() {
+	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib mandir=/usr/man \
+		NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 \
+		CURL_LDFLAGS="`pkg-config --static --libs libcurl`" LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS $CPPFLAGS"
+	make "$@"
+	make "$@" install DESTDIR=$D
+	n=${v#refs/tags/v}
+	mkdir -p $D/usr/man
+	curl -fsL https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz | bsdtar -xf - -C $D/usr/man
+}

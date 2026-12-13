@@ -1,0 +1,10 @@
+# It runs from its source: meson.py, in /usr/lib/meson.
+git=https://github.com/mesonbuild/meson
+ref='tags/[0-9]*'
+deps=python
+build() {
+	mkdir -p $D/usr/lib/meson $D/usr/lib/build $D/usr/man/man1
+	cp -R meson.py mesonbuild $D/usr/lib/meson
+	ln -s ../meson/meson.py $D/usr/lib/build/meson
+	cp man/meson.1 $D/usr/man/man1
+}

@@ -1,0 +1,11 @@
+# TLS for curl, git and Python, without its 5,000 man pages. Mozilla's CA certificates, as
+# curl's site publishes them, go in its directory, where they all look.
+git=https://github.com/openssl/openssl
+ref='tags/openssl-[0-9]*'
+rm='bin/c_rehash usr/lib/ssl/misc usr/lib/ssl/*.dist'
+build() {
+	./Configure --prefix=/usr --libdir=/lib --openssldir=/usr/lib/ssl
+	make
+	make install_sw install_ssldirs DESTDIR=$D
+	curl -fsLo $D/usr/lib/ssl/cert.pem https://curl.se/ca/cacert.pem
+}

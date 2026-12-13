@@ -1,0 +1,9 @@
+git=https://github.com/Duncaen/OpenDoas
+ref='tags/v*'
+deps=libxcrypt
+static=1
+build() {
+	./configure --prefix=/usr --bindir=/bin --mandir=/usr/man --sysconfdir=/etc --without-pam --enable-static
+	make
+	make install DESTDIR=$D BINOWN=`id -u` BINGRP=`id -g`
+}

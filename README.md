@@ -1,156 +1,244 @@
-# archinstall
+# Research Linux
 
-One script that installs Arch Linux with my setup: these dotfiles, the dwm, st
-and dmenu in `local/src/`, and the programs they use.
+A Linux system in the shape of v7, the Research Unix of 1979: a couple of minutes
+of `ls` gives you the inventory of everything. Programs are in `/bin`, libraries in
+`/lib`, sources in `/usr/src`, man pages in `/usr/man` and your files in
+`/usr/<you>`, and nothing is there that you don't use.
 
-Inspired by [LARBS](https://github.com/LukeSmithxyz/LARBS) and the system it
-sets up, by Luke Smith ([LukeSmithxyz](https://github.com/LukeSmithxyz)).
-Licensed under the [GPLv3](LICENSE).
+This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of
+every package, `makeall`, which builds them all, the system's files (`root/`) and
+your dotfiles (`local/`). This README is its manual; `CLAUDE.md` imports it, so
+Claude Code started in `/usr/src` knows all of it, even on a fresh install.
 
-- Very useful scripts are in `~/local/bin/`
-- Settings for:
-	- vim/nvim (text editor)
-	- zsh (shell)
-	- lf (file manager; the st here draws its image previews). `L` reads a file in
-	  less, where `l` opens it in nvim. The icons file holds the icons and the
-	  colors; its first lines explain how
-	- mpd/ncmpcpp (music)
-	- nsxiv (image/gif viewer)
-	- mpv (video player)
-	- other stuff like xdg default programs, inputrc and more, etc.
-- I try to minimize what's directly in `~`, so everything lives in `~/local/`:
-	- `/etc/security/pam_env.conf` (written by `archinstall`) sets the XDG
-	  directories for every login: configs in `~/local/etc/`, data in
-	  `~/local/share/`, cache and state in `~/local/var/`, and `ZDOTDIR` to
-	  `~/local/etc/zsh/`.
-	- `~/local/etc/zsh/.zprofile` sets variables that move other programs'
-	  files there too.
-- Bookmarks in text files used by various scripts (like `~/local/bin/shortcuts`)
-	- File bookmarks in `~/local/etc/shell/bm-files`
-	- Directory bookmarks in `~/local/etc/shell/bm-dirs`
-- System files (sysctl, udev rules, pacman hooks, keyd...) sit in `root/` at the
-  path they get under `/`, where `archinstall` copies them.
-- Two prebuilt binaries:
-	- `root/usr/bin/jsh`, the Heirloom Bourne shell (Gunnar Ritter, 2009). `np`
-	  needs a real Bourne shell (it pipes with `^`), so dwm runs it with
-	  `jsh -c np`. It links only libc.
-	- `local/etc/mpv/scripts/ytrangefix/http-ytproxy`, a proxy (built from Rust;
-	  the source isn't kept here) that mpv starts for YouTube streams so they are
-	  fetched in 10 MB ranges, to avoid YouTube's throttling. `archinstall` makes
-	  its certificate. It links OpenSSL 3, so it stops working when OpenSSL's
-	  library version changes.
+It descends from [archinstall](https://github.com/RetroViking/archinstall), which
+installs Arch Linux with the same dotfiles. The two repos share their history, so a
+commit that both need can be cherry-picked across (`git remote` `archinstall`).
 
-## Usage
+## Rules
 
-The suckless programs live in `local/src/`, each with its own README:
-[dwm](local/src/dwm) (window manager), [st](local/src/st) (terminal) and
-[dmenu](local/src/dmenu) (menu). Install one with `sudo make install` in its
-directory. The status bar is `local/bin/status`.
+Two principles decide every choice:
 
-Each is a [git subtree](https://git.kernel.org/pub/scm/git/git.git/tree/contrib/subtree/git-subtree.adoc)
-of the upstream repository, with my patches committed on top. To update one to
-upstream's latest (dwm shown; clean working tree needed):
+- **As close to v7 as Linux and today's programs allow.** Anything v7 didn't have
+  exists only where something forces it, and this README says what forces it. A
+  departure goes when its reason does.
+- **Making or updating a package is as simple as it can be:** a recipe of a few
+  lines, and one command.
+
+Where a file may go:
+
+- A package installs only into the layout's directories (below): `makeall` refuses
+  one that puts a file anywhere else.
+- Every file that `find / -xdev` lists outside `/usr/<you>` and `/usr/src` is on a
+  package's `files` list, or is state named under "State". Anything else is junk:
+  delete it.
+- One program for each job. Where two packages install the same command, the
+  recipe of the one that loses deletes its copy (`rm=`), and says why.
+
+## Layout
 
 ```
-git subtree pull --prefix=local/src/dwm https://git.suckless.org/dwm master --squash
+/bin           every program (v7's /bin held all 154 of its commands; it had no /usr/bin)
+/boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
+/dev           device files, for the devices you have
+/etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
+               hosts, resolv.conf, zshenv, doas.conf, and programs' settings that you edit
+/lib           every library (v7's /lib held libc, libm and the C compiler's passes)
+/lib64         symlink to lib
+/mnt           for mounting other filesystems
+/proc /sys     the kernel's interfaces to processes and devices
+/tmp           a tmpfs, which also holds what other systems put in /run
+/usr/bin       symlink to /bin
+/usr/include   headers
+/usr/lib       what programs keep for themselves: their data, their helper programs,
+               the tools only builds run (/usr/lib/build), and each upstream binary's
+               own directory (v7's /usr/lib held troff's macros and helpers like atrun)
+/usr/man       man pages
+/usr/src       this repo, and each package's source
+/usr/<you>     your home; /usr/<you>/srv holds what you serve (v7 kept a user's files
+               under /usr/<name>)
 ```
 
-zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, is
-a subtree too, without patches, updated the same way from
-https://github.com/zdharma-continuum/fast-syntax-highlighting.
+What v7 didn't have, and why it's here anyway:
 
-Git merges upstream's changes into the patched code; fix any conflicts, then
-rebuild and test. A conflict on a deleted file like `config.def.h` means upstream
-changed it: port what matters into `config.h`, then `git rm` the file.
+- **`/proc` and `/sys`:** libc, mesa, `ps` and nearly everything else open them by
+  name. `/proc` itself comes from Research Unix's 8th Edition.
+- **`/lib64`:** the one name the x86-64 ABI fixes. Every glibc program has
+  `/lib64/ld-linux-x86-64.so.2` written into it.
+- **`/usr/bin`, as a link:** countless scripts start with `#!/usr/bin/env`, which the
+  kernel reads literally. v7's own `/etc/rc` put `/usr/bin` in `PATH`.
+- **The kernel on the ESP** (`/boot/linux`), not `/unix`: the firmware can read only
+  the ESP.
+- **glibc**, not a smaller libc: Firefox, LibreOffice and the other upstream
+  binaries are glibc programs.
 
-[simple-mtpfs](local/src/simple-mtpfs), which `mountctl` uses for phones, is
-built from upstream's git with a patch on top, so changes made on the phone
-show up without a remount. `archinstall` builds it; to update or rebuild it,
-run `makepkg -sif` in its directory (without `-f`, makepkg reinstalls the
-last build when upstream hasn't changed). Once upstream merges the patch
-([PR #101](https://github.com/phatina/simple-mtpfs/pull/101)), the build
-notices and carries on.
+What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
+(runtime files go in `/tmp`) and `/usr/share` (every package's data directory is
+`/usr/lib`). No translations, and no documentation besides man pages: `makeall`
+deletes them from every package. A package's default settings stay with it in
+`/usr/lib`; `/etc` holds only what you edit.
 
-[transmission](local/src/transmission) is built from Transmission's release
-with a patch on top, so a torrent no longer sits at 99.9% while slow peers
-hold its last blocks. `archinstall` builds it, and pacman never updates it:
-when `pacman -Si transmission-cli` shows a newer version than
-`pacman -Q transmission-cli-patched`, set that version as `pkgver` in its
-PKGBUILD, replace the tarball's checksum (`updpkgsums`), and run `makepkg -si`
-there. Once a release includes upstream's fix
-([PR #9103](https://github.com/transmission/transmission/pull/9103)), delete
-the directory and install `transmission-cli` instead.
+## State
+
+Files that no package installs, which the system or you write:
+
+- `/etc/shadow` (`passwd`) and `/etc/wpa_supplicant.conf` (`wpa_cli`), kept out of
+  the repo because they hold secrets;
+- `/usr/man/mandoc.db`, the index `apropos` reads, which `makeall` rebuilds.
+
+## Packages
+
+`/usr/src/<name>/` holds one package:
+
+- `build`, its recipe: a few lines of sh;
+- `*.patch`, your changes to it, if you've made any;
+- `src/`, its source: a git clone of upstream's release, with your changes as
+  commits on top;
+- `files`, the list of what it installed, and `version`, the release it was built
+  from.
+
+`makeall` writes `src/`, `files` and `version`; git keeps the rest. `root/` is a
+package too: the repo's own files, `/etc` and the `makeall` in `/bin`.
+
+### Recipes
+
+A recipe sets some of these, and nothing else is needed:
+
+| | |
+|---|---|
+| `git` | the upstream repository |
+| `ref` | which of its refs to follow: `'tags/v*'` follows its newest release (release candidates and other test tags aside), `heads/master` its development |
+| `url`, `ver` | for the few without usable git: the release tarball's address, with `$v` for the version, and a command printing the newest version |
+| `deps` | the packages it needs to build |
+| `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
+| `static` | `1` links its programs statically |
+| `rm` | what to delete from what it installs, relative to `/` |
+| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it |
+
+mpv's whole recipe will be:
+
+```
+git=https://github.com/mpv-player/mpv
+ref='tags/v*'
+deps='ffmpeg libass libplacebo libva'
+```
+
+The standard build is meson's, cmake's, `configure`'s (after `autoreconf` when git
+has only `configure.ac`) or make's, whichever the source has, given the layout's
+directories. `makeall` sets `CFLAGS` and `-j`, strips what it links, and
+`static=1` adds `-static`. Every library is built as a static archive as well as a
+shared one, so that the static programs can link it.
+
+Programs come in three kinds:
+
+1. **Static:** the base and the console programs, so that no library update can
+   break the console you'd repair the rest from. Static glibc looks up users and
+   host names without its shared files.
+2. **Dynamic:** everything that talks to X or loads plugins (GPU drivers, GTK's and
+   PipeWire's modules are loaded at run time).
+3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
+   LibreOffice), unpacked into its own directory in `/usr/lib`.
+
+### makeall
+
+- **`makeall`** goes through every package. It asks each upstream for its newest
+  release (`git ls-remote`, which only lists refs), and where that's newer than the
+  one built, fetches it, moves your commits onto it (`git rebase`), builds and
+  installs it. Then it rebuilds what depends on anything it built.
+- **`makeall dwm`** does the same for dwm, building it even when nothing is newer,
+  and for the first time if it's new. After changing dwm, commit, then run it.
+- **`makeall -n`** only says what has a newer release.
+
+It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
+(`doas`) only to install. A build first installs into an empty directory, `$D`,
+where `makeall` deletes what nothing here uses (translations, documentation other
+than man pages, systemd's and udev's files, other shells' completions, libtool's
+`.la` files), checks the layout, and records the rest as `files`. Then each file
+goes into place by a rename, so that running programs keep the old copy, and the
+files the previous version had that this one doesn't are deleted. A package that
+fails leaves the installed one as it was, and the packages that need it are skipped.
+
+### Changing a package
+
+1. Edit its source in `/usr/src/<name>/src`, and `git commit` there.
+2. `makeall <name>`.
+
+`makeall` then saves your commits as `<name>/*.patch` (`git format-patch`): commit
+those in `/usr/src`. A fresh clone gets them back with `git am`. `git log upstream..`
+in `src` lists your commits.
+
+When a new release conflicts with your commits, `makeall` stops in the middle of the
+rebase: fix the conflict in `src`, `git rebase --continue`, and run `makeall <name>`
+again.
+
+### Adding and removing a package
+
+To add one, write `/usr/src/<name>/build` (Claude can write it for you), run
+`makeall <name>`, and check that `files` holds only what you use.
+
+To remove one, delete the files on its list, then its directory:
+
+```
+doas sh -c 'sort -r files | while read -r f; do rm -f "$f" 2>/dev/null || rmdir "$f" 2>/dev/null; done'
+```
+
+## Building it from another Linux
+
+Another Linux builds the system in a directory, the staging root, which becomes the
+new system's `/`: `ROOT=<dir> makeall ...` builds against the libraries in `ROOT`
+and installs there. It needs that system's gcc, git, curl, bsdtar, doas and the
+autotools. Clone this repo into `<dir>/usr/src`, then, from there:
+
+```
+ROOT=<dir> ./makeall zlib libxcrypt ncurses sbase ubase sinit dash zsh mandoc e2fsprogs \
+	libnl wpa_supplicant sdhcp hotplugd acpid openntpd opendoas linux root
+```
+
+The kernel's `config` is this machine's. For another, make one: with every device in
+use, start from your distribution's config, run `make localyesconfig` in
+`linux/src`, then `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the
+firmware its drivers load (`dmesg` names it).
+
+## Your files
+
+`local/` holds your dotfiles, which go in `/usr/<you>/local`:
+
+- Very useful scripts are in `local/bin/`.
+- Settings for vim/nvim, zsh, lf (whose previews st draws), mpd, nsxiv, mpv and
+  more. In lf, `L` reads a file in less, where `l` opens it in nvim. lf's icons file
+  holds the icons and the colors; its first lines explain how.
+- Everything lives in `~/local`: `/etc/zshenv` puts settings in `~/local/etc`, data
+  in `~/local/share`, cache and state in `~/local/var`, and zsh's files in
+  `~/local/etc/zsh`, whose `.zprofile` moves other programs' files there too.
+- Bookmarks in text files that `shortcuts` turns into aliases: directories in
+  `~/local/etc/shell/bm-dirs`, files in `~/local/etc/shell/bm-files`.
+- zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, is a
+  git subtree of upstream's. To update it (clean working tree needed):
+
+  ```
+  git subtree pull --prefix=local/share/zsh/fast-syntax-highlighting \
+  	https://github.com/zdharma-continuum/fast-syntax-highlighting master --squash
+  ```
+- `local/etc/mpv/scripts/ytrangefix/http-ytproxy`, a proxy built from Rust (its
+  source isn't kept here) that mpv starts for YouTube streams, so they are fetched in
+  10 MB ranges, which avoids YouTube's throttling. It links OpenSSL 3, so it stops
+  working when OpenSSL's library version changes.
+
+The scripts and settings use only what sbase, ubase and POSIX offer, so they run
+unchanged here and on Arch.
 
 If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
-then tries fixes cheaper than a reboot (Wi-Fi off and on, reloading the ath9k
-driver, re-adding the Wi-Fi card) and stops at the first that works.
+then tries fixes cheaper than a reboot and stops at the first that works.
 
-## Install these dotfiles and all dependencies
+## Status
 
-This installs Arch Linux from scratch on a UEFI machine and **wipes the whole
-disk** you install it on.
+The system grows in a staging root on Arch, in phases:
 
-1. **Download Arch.** Get the ISO from [archlinux.org/download](https://archlinux.org/download/), or:
-
-   ```
-   curl -fLO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso
-   ```
-
-2. **Flash it to a USB stick.** This erases the stick. Find its name with
-   `lsblk` (the whole device like `/dev/sdb`, not a partition like `/dev/sdb1`),
-   then:
-
-   ```
-   sudo dd if=archlinux-x86_64.iso of=/dev/sdb bs=4M conv=fsync oflag=direct status=progress
-   ```
-
-   On Windows or macOS, use [balenaEtcher](https://etcher.balena.io) instead.
-
-3. **Boot from it.** Plug it in, restart, and tap the boot menu key while the
-   machine powers on (often F12, F11, F8 or Esc, depending on the maker). Pick
-   the USB stick's UEFI entry, then the first entry in Arch's menu, and you land
-   in a root shell. If it won't boot, disable Secure Boot in the firmware
-   settings (often F2 or Del).
-
-4. **Connect to the internet.** Ethernet works by itself. For Wi-Fi (the ISO has
-   `iwctl`, not `nmcli`):
-
-   ```
-   iwctl --passphrase 'password' station wlan0 connect 'network name'
-   ```
-
-   If your Wi-Fi device isn't `wlan0`, `iwctl device list` shows its name.
-
-5. **Run the install script.** Find the disk to install on with `lsblk` (e.g.
-   `/dev/nvme0n1` or `/dev/sda`), then:
-
-   ```
-   curl -fLo archinstall https://tinyurl.com/retroviking
-   disk=/dev/nvme0n1 sh archinstall
-   ```
-
-   Save it to a file like this instead of piping it into `sh`, because it reads
-   your answers from the keyboard and copies itself into the new system.
-
-   `disk` defaults to `/dev/sda`. You can override `hostname`, `timezone`,
-   `locale` and `swap_size_gib` the same way (defaults are near the top of the
-   script). The kernel options in the boot entry are for my machine
-   (`mitigations=off`, built-in display `eDP-1` disabled): edit them for yours.
-
-   It asks everything up front (disk confirmation, username, root and user
-   passwords), then runs unattended. It installs the base system, creates
-   your user (home is `/usr/<name>`, not `/home`), and installs the packages
-   (Intel graphics drivers included), these dotfiles and the suckless programs.
-
-6. **Reboot into the new system.** Remove the USB stick and log in as your user
-   on the first console: X starts by itself. The Wi-Fi network you joined in
-   step 4 carries over. To join another one, use NetworkManager, which
-   remembers it for later boots:
-
-   ```
-   sudo nmcli device wifi connect 'network name' password 'password'
-   ```
-
-If the script stops after installing the base system, reboot, log in as root
-and run `sh /root/archinstall <username>` to redo the rest.
+- [x] 0. The dotfiles run on sbase and ubase.
+- [ ] 1. The base and the kernel, built on Arch with its compiler.
+- [ ] 2. glibc, binutils and gcc, so the system builds itself, in a chroot.
+- [ ] 3. X: dwm, st and dmenu.
+- [ ] 4. Sound, Bluetooth and video.
+- [ ] 5. GTK and the upstream binaries.
+- [ ] 6. A partition of its own, dual-booting with Arch.
+- [ ] 7. The rest of the programs.

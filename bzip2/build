@@ -1,0 +1,16 @@
+# 1.0.8 is still the release: its development since has none.
+url='https://sourceware.org/pub/bzip2/bzip2-$v.tar.gz'
+ver='latest https://sourceware.org/pub/bzip2/ bzip2'
+build() {
+	make -f Makefile-libbz2_so CFLAGS="$CFLAGS -fPIC"
+	make bzip2 libbz2.a CFLAGS="$CFLAGS" LDFLAGS="$LDFLAGS -static"
+	mkdir -p $D/bin $D/lib $D/usr/include $D/usr/man/man1
+	cp bzip2 $D/bin
+	ln -s bzip2 $D/bin/bunzip2
+	ln -s bzip2 $D/bin/bzcat
+	cp libbz2.a libbz2.so.$v $D/lib
+	ln -s libbz2.so.$v $D/lib/libbz2.so.1.0
+	ln -s libbz2.so.1.0 $D/lib/libbz2.so
+	cp bzlib.h $D/usr/include
+	cp bzip2.1 $D/usr/man/man1
+}

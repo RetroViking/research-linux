@@ -1,0 +1,19 @@
+# The C library. Releases only: glibc-2.44.9000 marks the start of 2.45's development.
+# ld.so goes in /lib, which the ABI's /lib64 links to. One locale is made, en_US.UTF-8,
+# from the sources in the tree; ld.so.cache isn't: ld.so finds every library in /lib.
+git=https://sourceware.org/git/glibc.git
+ref='tags/glibc-2.[0-9][0-9]'
+deps=linux
+rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace'
+build() {
+	unset CPPFLAGS LDFLAGS
+	mkdir build
+	cd build
+	printf 'slibdir=/lib\nrtlddir=/lib\n' >configparms
+	../configure --prefix=/usr --libdir=/lib --libexecdir=/usr/lib --bindir=/bin --sbindir=/bin --sysconfdir=/etc \
+		--localstatedir=/var --datarootdir=/usr/lib --with-headers=$ROOT/usr/include --enable-kernel=6.12 \
+		--enable-stack-protector=strong --disable-werror --disable-nscd
+	make
+	make install DESTDIR=$D
+	I18NPATH=../localedata ./testrun.sh locale/localedef --no-archive --prefix=$D -i en_US -f UTF-8 en_US.UTF-8
+}

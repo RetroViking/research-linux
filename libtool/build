@@ -1,0 +1,4 @@
+url='https://ftp.gnu.org/gnu/libtool/libtool-$v.tar.xz'
+ver='latest https://ftp.gnu.org/gnu/libtool/ libtool'
+deps=autoconf
+conf=--bindir=/usr/lib/build

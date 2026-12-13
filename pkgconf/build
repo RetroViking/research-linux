@@ -1,0 +1,9 @@
+# configure, not meson, which needs pkgconf.
+git=https://github.com/pkgconf/pkgconf
+ref='tags/pkgconf-*'
+conf='--bindir=/usr/lib/build --with-system-libdir=/lib --with-system-includedir=/usr/include'
+build() {
+	rm meson.build
+	std
+	ln -s pkgconf $D/usr/lib/build/pkg-config
+}

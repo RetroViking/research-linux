@@ -1,0 +1,4 @@
+url='https://ftp.gnu.org/gnu/bison/bison-$v.tar.xz'
+ver='latest https://ftp.gnu.org/gnu/bison/ bison'
+deps=m4
+conf=--bindir=/usr/lib/build

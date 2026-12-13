@@ -1,0 +1,7 @@
+git=https://git.kernel.org/pub/scm/utils/dash/dash.git
+ref='tags/v*'
+static=1
+build() {
+	std
+	ln -s dash $D/bin/sh
+}

@@ -1,0 +1,3 @@
+git=https://github.com/libffi/libffi
+ref='tags/v*'
+conf=--disable-docs

@@ -1,0 +1,12 @@
+# Only e2fsck, which /etc/rc runs on the root at boot.
+git=https://git.kernel.org/pub/scm/fs/ext2/e2fsprogs.git
+ref='tags/v1.*'
+static=1
+build() {
+	./configure --disable-nls --disable-uuidd --disable-fsck --disable-fuse2fs
+	make libs
+	make -C e2fsck e2fsck e2fsck.8
+	mkdir -p $D/bin $D/usr/man/man8
+	cp e2fsck/e2fsck $D/bin
+	cp e2fsck/e2fsck.8 $D/usr/man/man8
+}

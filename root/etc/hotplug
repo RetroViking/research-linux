@@ -1,0 +1,15 @@
+#!/bin/sh
+# hotplugd runs this as root for each device event, with the event's variables:
+# it gives your groups the devices that X, sound and adb open, and sets up disks.
+test "$ACTION" = add || exit 0
+case $DEVNAME in
+dri/*)	chgrp video /dev/$DEVNAME; chmod 660 /dev/$DEVNAME;;
+input/*) chgrp input /dev/$DEVNAME; chmod 660 /dev/$DEVNAME;;
+snd/*)	chgrp audio /dev/$DEVNAME; chmod 660 /dev/$DEVNAME;;
+bus/usb/*) chgrp wheel /dev/$DEVNAME; chmod 664 /dev/$DEVNAME;;
+fuse)	chmod 666 /dev/$DEVNAME;;
+sd[a-z]|mmcblk[0-9])
+	echo bfq >/sys$DEVPATH/queue/scheduler
+	read r </sys$DEVPATH/queue/rotational
+	test $r = 0 || hdparm -B 254 -S 0 /dev/$DEVNAME
+esac

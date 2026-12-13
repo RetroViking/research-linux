@@ -1,0 +1,22 @@
+# C and C++, without the bootstrap's three passes. gmp, mpfr and mpc are built into it, as
+# its download_prerequisites fetches them. Its libraries go in /lib, not lib64.
+# c99 is POSIX's name for the compiler, which sbase's build calls.
+git=https://gcc.gnu.org/git/gcc.git
+ref='tags/releases/gcc-*'
+deps='glibc binutils zlib'
+rm='lib/*-gdb.py usr/lib/gcc-[0-9]*'
+build() {
+	sed '/m64=/s/lib64/lib/' gcc/config/i386/t-linux64 >t
+	mv t gcc/config/i386/t-linux64
+	contrib/download_prerequisites --no-graphite
+	mkdir build
+	cd build
+	../configure --prefix=/usr --bindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib --mandir=/usr/man \
+		--enable-languages=c,c++ --disable-multilib --disable-bootstrap --disable-libsanitizer --enable-default-pie \
+		--enable-default-ssp --with-system-zlib --disable-nls --disable-werror MAKEINFO=true
+	make
+	make install DESTDIR=$D
+	ln -s gcc $D/bin/cc
+	printf '#!/bin/sh\nexec gcc -std=c99 "$@"\n' >$D/bin/c99
+	chmod 755 $D/bin/c99
+}

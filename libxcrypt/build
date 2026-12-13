@@ -1,0 +1,3 @@
+git=https://github.com/besser82/libxcrypt
+ref='tags/v*'
+conf='--enable-hashes=strong,glibc --enable-obsolete-api=no --disable-failure-tokens --disable-werror'

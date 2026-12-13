@@ -1,0 +1,11 @@
+# dd and mknod are sbase's.
+git=https://git.suckless.org/ubase
+ref=heads/master
+deps=libxcrypt
+static=1
+conf='LDFLAGS="$LDFLAGS"'
+rm='bin/dd bin/mknod usr/man/man1/dd.1 usr/man/man8/mknod.8'
+build() {
+	std
+	chmod u+s $D/bin/su $D/bin/passwd
+}

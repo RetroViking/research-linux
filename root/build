@@ -1,0 +1,6 @@
+# The repo's own files: /etc, and makeall in /bin.
+build() {
+	cp -R etc $D
+	mkdir $D/bin
+	ln -s /usr/src/makeall $D/bin/makeall
+}

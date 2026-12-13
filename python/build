@@ -1,0 +1,7 @@
+# Builds run it (glibc's, meson), and so do you (yt-dlp). pip comes with it, to install
+# Python programs into your home.
+git=https://github.com/python/cpython
+ref='tags/v3.*'
+deps='zlib openssl libffi xz bzip2'
+conf='--with-ensurepip=install --disable-test-modules'
+rm='bin/idle3* lib/python3.*/idlelib lib/python3.*/tkinter lib/python3.*/turtledemo'

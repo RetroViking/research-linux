@@ -1,0 +1,12 @@
+#!/bin/sh
+# Run by init with poweroff or reboot: stop everything, unmount, then do it.
+PATH=/bin
+kill -s TERM -1
+sleep 2
+kill -s KILL -1
+umount -a
+mount -o remount,ro /
+case $1 in
+reboot)	halt -r;;
+*)	halt -p
+esac

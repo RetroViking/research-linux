@@ -1,0 +1,13 @@
+# Only libelf, which the kernel's build needs. A release: its git needs gettext.
+url='https://sourceware.org/elfutils/ftp/$v/elfutils-$v.tar.bz2'
+ver="curl -fsL https://sourceware.org/elfutils/ftp/ | sed -n 's|.*href=\"\(0\.[0-9]*\)/.*|\1|p' | sort -t. -k2n | tail -1"
+deps=zlib
+build() {
+	./configure --prefix=/usr --libdir=/lib --disable-debuginfod --disable-libdebuginfod --disable-nls \
+		--without-bzlib --without-lzma --without-zstd
+	make -C lib
+	make -C libelf
+	make -C libelf install DESTDIR=$D
+	mkdir -p $D/lib/pkgconfig
+	cp config/libelf.pc $D/lib/pkgconfig
+}

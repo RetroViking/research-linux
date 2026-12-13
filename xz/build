@@ -1,0 +1,4 @@
+# A release: its git needs gettext.
+url='https://github.com/tukaani-project/xz/releases/download/v$v/xz-$v.tar.xz'
+ver='tag https://github.com/tukaani-project/xz v'
+conf='--disable-doc --disable-scripts'

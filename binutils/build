@@ -1,0 +1,8 @@
+# as, ld and the rest, which v7 kept in /bin too. The copies in its tooldir go: ld has
+# its scripts built in.
+git=https://sourceware.org/git/binutils-gdb.git
+ref='tags/binutils-2_*'
+deps=zlib
+conf='--enable-plugins --enable-default-hash-style=gnu --with-system-zlib --disable-gold --disable-gdb \
+	--disable-gdbserver --disable-sim --disable-gprofng --disable-readline --disable-libdecnumber --disable-werror MAKEINFO=true'
+rm=usr/x86_64-pc-linux-gnu

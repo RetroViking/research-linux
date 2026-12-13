@@ -1,0 +1,8 @@
+git=https://github.com/michaelforney/sdhcp
+ref=heads/master
+static=1
+conf='LDFLAGS="$LDFLAGS"'
+build() {
+	std
+	mv $D/sbin $D/bin
+}

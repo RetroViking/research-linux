@@ -1,0 +1,21 @@
+# A release: mandoc has no git, and its site's https fails here.
+url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
+ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
+deps=zlib
+static=1
+build() {
+	cat >configure.local <<-EOF
+	PREFIX=/usr
+	BINDIR=/bin
+	SBINDIR=/bin
+	MANDIR=/usr/man
+	MANPATH_DEFAULT=/usr/man
+	MANPATH_BASE=/usr/man
+	CFLAGS="$CFLAGS $CPPFLAGS"
+	LDFLAGS="$LDFLAGS"
+	STATIC=-static
+	EOF
+	./configure
+	make
+	make install DESTDIR=$D
+}

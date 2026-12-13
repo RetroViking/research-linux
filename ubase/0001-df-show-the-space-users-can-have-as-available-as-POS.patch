@@ -1,0 +1,29 @@
+From d77c94d7af9eb5d706bf0062b6c059e32424866c Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 23:22:29 +0200
+Subject: [PATCH] df: show the space users can have as available, as POSIX says
+
+Avail counted the blocks reserved for root as free, so df said a full
+disk had room left.
+---
+ df.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/df.c b/df.c
+index 4d595d6..245cca3 100644
+--- a/df.c
++++ b/df.c
+@@ -65,8 +65,8 @@ mnt_show(const char *fsname, const char *dir)
+ 
+ 	bs = s.f_frsize / blksize;
+ 	total = s.f_blocks * bs;
+-	avail = s.f_bfree * bs;
+-	used = total - avail;
++	avail = s.f_bavail * bs;
++	used = total - s.f_bfree * bs;
+ 
+ 	if (used + avail) {
+ 		capacity = (used * 100) / (used + avail);
+-- 
+2.56.1
+

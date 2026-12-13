@@ -1,0 +1,17 @@
+# The console and st are the only terminals here, so the terminfo database keeps only
+# linux: st installs its own entries. clear is ubase's. The 900 pages of the curses API go:
+# nothing here is written against it but zsh.
+git=https://github.com/ThomasDickey/ncurses-snapshots
+ref='tags/v[0-9]_[0-9]'
+conf='--with-shared --with-normal --without-debug --without-ada --without-tests --without-cxx-binding \
+	--enable-widec --enable-pc-files --with-pkg-config-libdir=/lib/pkgconfig --with-default-terminfo-dir=/usr/lib/terminfo'
+rm='usr/man/man3 bin/clear bin/tabs bin/toe bin/captoinfo bin/infotocap bin/ncursesw6-config usr/lib/tabset
+	usr/man/man1/clear.1 usr/man/man1/tabs.1 usr/man/man1/toe.1 usr/man/man1/captoinfo.1 usr/man/man1/infotocap.1 usr/man/man1/ncursesw6-config.1'
+build() {
+	std
+	cd $D/usr/lib/terminfo
+	mv l/linux ..
+	rm -rf *
+	mkdir l
+	mv ../linux l
+}

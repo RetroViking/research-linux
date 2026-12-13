@@ -1,0 +1,10 @@
+# Only builds run it (autoconf's, openssl's), so it goes in /usr/lib/build, without its man
+# pages. Releases have an even minor version.
+git=https://github.com/Perl/perl5
+ref='tags/v5.[0-9][02468].*'
+build() {
+	sh Configure -des -Dprefix=/usr -Dbin=/usr/lib/build -Dscriptdir=/usr/lib/build -Dsitebin=/usr/lib/build \
+		-Dsitescript=/usr/lib/build -Dman1dir=none -Dman3dir=none -Dsiteman1dir=none -Dsiteman3dir=none
+	make
+	make install DESTDIR=$D
+}

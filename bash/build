@@ -1,0 +1,6 @@
+# The kernel's build needs it, and transadd. master is the newest release with its patches.
+git=https://git.savannah.gnu.org/git/bash.git
+ref=heads/master
+static=1
+conf='--without-bash-malloc --enable-static-link'
+rm='bin/bashbug usr/man/man1/bashbug.1 lib/bash lib/pkgconfig usr/include'

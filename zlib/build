@@ -1,0 +1,7 @@
+git=https://github.com/madler/zlib
+ref='tags/v*'
+build() {
+	./configure --prefix=/usr --libdir=/lib --includedir=/usr/include
+	make
+	make install DESTDIR=$D mandir=/usr/man
+}

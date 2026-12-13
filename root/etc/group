@@ -1,0 +1,5 @@
+root:x:0:
+wheel:x:998:
+audio:x:11:
+video:x:12:
+input:x:13:
