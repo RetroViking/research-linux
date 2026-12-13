@@ -1,6 +1,9 @@
-# The repo's own files: /etc, and makeall in /bin.
+# The repo's own files: /etc, the links and mount points of the layout, and makeall in /bin.
 build() {
 	cp -R etc $D
-	mkdir $D/bin
+	mkdir $D/bin $D/dev $D/mnt $D/proc $D/sys $D/tmp $D/usr
+	chmod 1777 $D/tmp
+	ln -s lib $D/lib64
+	ln -s ../bin $D/usr/bin
 	ln -s /usr/src/makeall $D/bin/makeall
 }

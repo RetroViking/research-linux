@@ -121,7 +121,7 @@ pkg() {
 	find . -name '*.la' -exec rm {} +
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games)|var/lib/bluetooth)(/|$)|^/(usr|var|var/lib)$' files.new ||
+	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games)|var/lib/bluetooth)(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin|var|var/lib)$' files.new ||
 		{ echo "$p: these files break the layout" >&2; exit 1; }
 	# chown clears the setuid bit
 	s=`find $D -type f -perm -4000`
