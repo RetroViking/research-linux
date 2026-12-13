@@ -85,18 +85,16 @@ std() {
 
 pkg() {
 	cd $p
-	if test ! "$git$url"
-	then	:
-	elif test ! -d src
-	then	git init -q src
+	test ! "$git$url" || {
+		test -d src || git init -q src
 		cd src
-		get
-		git checkout -q -B master $new
-		git branch upstream
-		set -- ../*.patch
-		test ! -f "$1" || git am -q "$@"
-	else	cd src
-		if test "$v" != "`git config makeall.version`"
+		if ! git rev-parse -q --verify upstream >/dev/null
+		then	get
+			git checkout -q -B master $new
+			git branch upstream
+			set -- ../*.patch
+			test ! -f "$1" || git am -q "$@"
+		elif test "$v" != "`git config makeall.version`"
 		then	rm -f ../*.patch
 			git format-patch -q -o .. upstream
 			o=`git rev-parse upstream`
@@ -104,14 +102,12 @@ pkg() {
 			git branch -f upstream $new
 			git rebase -q --onto upstream $o || { echo "$p: fix the conflict in $p/src, then git rebase --continue" >&2; exit 1; }
 		fi
-	fi
-	test ! -d .git || {
 		test ! -d .git/rebase-merge -a ! -d .git/rebase-apply && git merge-base --is-ancestor upstream HEAD ||
 			{ echo "$p: finish the rebase or git am in $p/src" >&2; exit 1; }
 		git clean -fdxq
+		# a release's generated files must not look older than their sources, as checkout times make them
+		test ! "$url" || find . -exec touch -r . {} +
 	}
-	# a release's generated files must not look older than their sources, as checkout times make them
-	test ! "$url" || find . -exec touch -r . {} +
 	D=`mktemp -d -p $S`
 	trap 'doas rm -rf $D' 0
 	chmod 755 $D
@@ -139,7 +135,7 @@ pkg() {
 		done; :' sh "$ROOT"
 	mv files.new files
 	echo "$v" >version
-	test ! -d src/.git || { rm -f *.patch; git -C src format-patch -q -o .. upstream; }
+	test ! "$git$url" || { rm -f *.patch; git -C src format-patch -q -o .. upstream; }
 }
 
 built= failed=
@@ -158,9 +154,9 @@ do	(
 	test $# -gt 0 -a ! "$why" && exit 2
 	v=`newest`
 	test "$v" || { echo "$p: no release found" >&2; exit 1; }
-	o=`cat $p/version 2>/dev/null`
-	test ! "$n" || { test "$v" = "$o" || echo "$p: $o -> $v"; exit 2; }
-	test "$why" -o "$v" != "$o" || exit 2
+	b=`cat $p/version 2>/dev/null`
+	test ! "$n" || { test "$v" = "$b" || echo "$p: $b -> $v"; exit 2; }
+	test "$why" -o "$v" != "$b" || exit 2
 	echo "== $p $v"
 	(set -e; pkg)
 	test $? = 0 || exit 1

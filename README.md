@@ -107,10 +107,10 @@ A recipe sets some of these, and nothing else is needed:
 |---|---|
 | `git` | the upstream repository |
 | `ref` | which of its refs to follow: `'tags/v*'` follows its newest release (release candidates and other test tags aside), `heads/master` its development |
-| `url`, `ver` | for the few without usable git: the release tarball's address, with `$v` for the version, and a command printing the newest version |
+| `url`, `ver` | for the few whose git won't build without more tools: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> <prefix>` a repository's tags |
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
-| `static` | `1` links its programs statically |
+| `static` | `1` links its programs statically, and builds its libraries only as static archives |
 | `rm` | what to delete from what it installs, relative to `/` |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it |
 
