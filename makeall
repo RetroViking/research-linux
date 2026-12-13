@@ -119,10 +119,18 @@ pkg() {
 	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion usr/lib/fish \
 		etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d $rm
 	find . -name '*.la' -exec rm {} +
+	# the *-config scripts that report a library's flags only serve builds
+	for f in bin/*-config; do test ! -e $f || { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
 	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games)|var/lib/bluetooth)(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin|var|var/lib)$' files.new ||
 		{ echo "$p: these files break the layout" >&2; exit 1; }
+	# one program for each job: a file that another package installs is a conflict
+	t=`mktemp`
+	for f in $S/*/files; do test $f = $S/$p/files || cat $f; done | sort >$t
+	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
+	rm $t
+	test -z "$c" || { echo "$p: other packages install these too:" $c >&2; exit 1; }
 	# chown clears the setuid bit
 	s=`find $D -type f -perm -4000`
 	doas chown -R 0:0 $D

@@ -4,7 +4,7 @@ ref=heads/master
 deps=libxcrypt
 static=1
 conf='LDFLAGS="$LDFLAGS"'
-rm='bin/dd bin/mknod usr/man/man1/dd.1 usr/man/man8/mknod.8'
+rm='bin/dd bin/mknod usr/man/man1/dd.1 usr/man/man1/mknod.1'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd

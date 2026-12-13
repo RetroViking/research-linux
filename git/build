@@ -7,7 +7,7 @@ static=1
 build() {
 	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib mandir=/usr/man \
 		NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 \
-		CURL_LDFLAGS="`pkg-config --static --libs libcurl`" LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS $CPPFLAGS"
+		CURL_LDFLAGS="`pkg-config --static --libs libcurl`" LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D
 	n=${v#refs/tags/v}
