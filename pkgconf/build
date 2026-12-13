@@ -1,9 +1,13 @@
-# configure, not meson, which needs pkgconf.
+# configure, not meson, which needs pkgconf. Its tools for software bills of materials go.
 git=https://github.com/pkgconf/pkgconf
 ref='tags/pkgconf-*'
-conf='--bindir=/usr/lib/build --with-system-libdir=/lib --with-system-includedir=/usr/include'
+rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic usr/man/man1/bomtool.1 usr/man/man1/spdxtool.1
+	usr/man/man1/pccritic.1'
 build() {
-	rm meson.build
-	std
+	autoreconf -fi
+	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man \
+		--with-system-libdir=/lib --with-system-includedir=/usr/include
+	make
+	make install DESTDIR=$D
 	ln -s pkgconf $D/usr/lib/build/pkg-config
 }

@@ -2,6 +2,6 @@ git=https://github.com/facebook/zstd
 ref='tags/v[0-9]*'
 build() {
 	make
-	make install DESTDIR=$D PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include MANDIR=/usr/man/man1 \
+	make install DESTDIR=$D PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include MAN1DIR=/usr/man/man1 \
 		PKGCONFIGDIR=/lib/pkgconfig
 }

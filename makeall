@@ -62,12 +62,6 @@ std() {
 			--datadir=/usr/lib --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var -Ddefault_library=both "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
-	elif test -f CMakeLists.txt
-	then	cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_BINDIR=/bin \
-			-DCMAKE_INSTALL_SBINDIR=/bin -DCMAKE_INSTALL_LIBDIR=/lib -DCMAKE_INSTALL_LIBEXECDIR=/usr/lib \
-			-DCMAKE_INSTALL_DATAROOTDIR=/usr/lib -DCMAKE_INSTALL_MANDIR=/usr/man -DCMAKE_INSTALL_SYSCONFDIR=/etc "$@"
-		cmake --build build
-		DESTDIR=$D cmake --install build
 	elif test -f configure -o -f configure.ac
 	then	test -f configure || autoreconf -fi
 		./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
@@ -78,6 +72,12 @@ std() {
 		else	make
 		fi
 		make install DESTDIR=$D
+	elif test -f CMakeLists.txt
+	then	cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_BINDIR=/bin \
+			-DCMAKE_INSTALL_SBINDIR=/bin -DCMAKE_INSTALL_LIBDIR=/lib -DCMAKE_INSTALL_LIBEXECDIR=/usr/lib \
+			-DCMAKE_INSTALL_DATAROOTDIR=/usr/lib -DCMAKE_INSTALL_MANDIR=/usr/man -DCMAKE_INSTALL_SYSCONFDIR=/etc "$@"
+		cmake --build build
+		DESTDIR=$D cmake --install build
 	else	make PREFIX= MANPREFIX=/usr/man "$@"
 		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D "$@"
 	fi
@@ -114,9 +114,10 @@ pkg() {
 	test ! "$static" || export LDFLAGS="$LDFLAGS -static" PKG_CONFIG='pkg-config --static'
 	build
 	cd $S/$p
-	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells' completions
+	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells'
+	# completions, and profile.d's scripts, as there's no /etc/profile
 	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion usr/lib/fish \
-		etc/bash_completion.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d $rm
+		etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d $rm
 	find . -name '*.la' -exec rm {} +
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new

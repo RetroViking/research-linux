@@ -5,3 +5,9 @@ ref='tags/v3.*'
 deps='zlib openssl libffi xz bzip2'
 conf='--with-ensurepip=install --disable-test-modules'
 rm='bin/idle3* lib/python3.*/idlelib lib/python3.*/tkinter lib/python3.*/turtledemo'
+build() {
+	std
+	# pip's scripts follow the prefix, not --bindir
+	mv $D/usr/bin/* $D/bin
+	rmdir $D/usr/bin
+}

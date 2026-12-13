@@ -114,6 +114,9 @@ A recipe sets some of these, and nothing else is needed:
 | `rm` | what to delete from what it installs, relative to `/` |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it |
 
+A recipe never edits its source: `src` stays as git has it, so that a new release can
+be rebased onto. A change to the source is a patch (see "Changing a package").
+
 mpv's whole recipe will be:
 
 ```
@@ -122,8 +125,8 @@ ref='tags/v*'
 deps='ffmpeg libass libplacebo libva'
 ```
 
-The standard build is meson's, cmake's, `configure`'s (after `autoreconf` when git
-has only `configure.ac`) or make's, whichever the source has, given the layout's
+The standard build is meson's, `configure`'s (after `autoreconf` when git has only
+`configure.ac`), cmake's or make's, the first the source has, given the layout's
 directories. `makeall` sets `CFLAGS` and `-j`, strips what it links, and
 `static=1` adds `-static`. Every library is built as a static archive as well as a
 shared one, so that the static programs can link it.
@@ -151,8 +154,8 @@ Programs come in three kinds:
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
 (`doas`) only to install. A build first installs into an empty directory, `$D`,
 where `makeall` deletes what nothing here uses (translations, documentation other
-than man pages, systemd's and udev's files, other shells' completions, libtool's
-`.la` files), checks the layout, and records the rest as `files`. Then each file
+than man pages, systemd's and udev's files, other shells' completions and
+`profile.d` scripts, libtool's `.la` files), checks the layout, and records the rest as `files`. Then each file
 goes into place by a rename, so that running programs keep the old copy, and the
 files the previous version had that this one doesn't are deleted. A package that
 fails leaves the installed one as it was, and the packages that need it are skipped.

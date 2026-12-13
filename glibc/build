@@ -15,5 +15,6 @@ build() {
 		--enable-stack-protector=strong --disable-werror --disable-nscd
 	make
 	make install DESTDIR=$D
+	mkdir $D/lib/locale
 	I18NPATH=../localedata ./testrun.sh locale/localedef --no-archive --prefix=$D -i en_US -f UTF-8 en_US.UTF-8
 }
