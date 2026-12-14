@@ -1,0 +1,12 @@
+# Only ip, with which /etc/rc brings up the loopback, and netdiag reads the network.
+git=https://git.kernel.org/pub/scm/network/iproute2/iproute2.git
+ref='tags/v6.*'
+deps=elfutils
+static=1
+build() {
+	./configure --libbpf_force off
+	make SUBDIRS='lib ip man'
+	mkdir -p $D/bin $D/usr/man/man8
+	cp ip/ip $D/bin
+	cp man/man8/ip.8 man/man8/ip-*.8 $D/usr/man/man8
+}
