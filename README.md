@@ -127,8 +127,8 @@ ref='tags/v*'
 deps='ffmpeg libass libplacebo libva'
 ```
 
-The standard build is meson's, `configure`'s (after `autoreconf` when git has only
-`configure.ac`), cmake's or make's, the first the source has, given the layout's
+The standard build is a release's generated `configure`, else meson's, else
+`configure`'s after `autoreconf` (git has only `configure.ac`), else cmake's, else make's, given the layout's
 directories. `makeall` sets `CFLAGS` and `-j`, strips what it links, and
 `static=1` adds `-static`. Every library is built as a static archive as well as a
 shared one, so that the static programs can link it.
@@ -220,7 +220,7 @@ and in `/usr/src`, in this order (the autotools' scripts name the other system's
 until they are rebuilt, and the toolchain must be its own before the rest):
 
 ```
-makeall perl m4 autoconf automake libtool bison flex sed gzip
+makeall perl m4 autoconf automake libtool bison flex sed gzip grep
 makeall glibc binutils gcc
 rm */version; makeall
 ```

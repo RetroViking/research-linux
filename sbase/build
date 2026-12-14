@@ -4,3 +4,9 @@ git=https://git.suckless.org/sbase
 ref=heads/master
 static=1
 rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/getconf usr/man/man1/bc.1 usr/man/man1/dc.1 usr/man/man1/make.1 usr/man/man1/flock.1 usr/man/man1/tar.1 usr/man/man1/getconf.1'
+build() {
+	std
+	# its install is called xinstall, which builds don't look for
+	ln -s xinstall $D/bin/install
+	ln -s xinstall.1 $D/usr/man/man1/install.1
+}

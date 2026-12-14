@@ -1,3 +1,7 @@
+# Only the library, which imlib2 reads GIFs with: its make builds HTML docs with xmlto.
 git=https://git.code.sf.net/p/giflib/code
 ref='tags/[0-9]*'
-conf='PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCDIR=/usr/include MANDIR=/usr/man'
+build() {
+	make shared-lib static-lib
+	make install-include install-lib PREFIX=/usr LIBDIR=/lib INCDIR=/usr/include DESTDIR=$D
+}

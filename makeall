@@ -59,7 +59,8 @@ get() {
 # the standard builds, with the recipe's conf: words, expanded when the build starts
 std() {
 	eval "set -- $conf"
-	if test -f meson.build
+	# a release's generated configure first: it's what its makers test
+	if test ! -f configure -a -f meson.build
 	then	meson setup build --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
 			--datadir=/usr/lib --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var -Ddefault_library=both "$@"
 		meson compile -C build
