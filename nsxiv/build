@@ -1,0 +1,4 @@
+git=https://codeberg.org/nsxiv/nsxiv
+ref='tags/v*'
+deps='imlib2 libXft fontconfig libexif'
+conf=EGPREFIX=/usr/lib/doc/nsxiv

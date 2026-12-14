@@ -1,0 +1,5 @@
+# The image loader nsxiv draws with, for the formats you view: PNG, JPEG, GIF and WebP.
+git=https://git.enlightenment.org/old/legacy-imlib2.git
+ref='tags/v*'
+deps='freetype libpng libjpeg-turbo giflib libwebp libX11 libXext'
+conf='--without-heif --without-jxl --without-j2k --without-svg --without-tiff --without-bz2 --without-lzma --without-id3 --without-ps --without-raw --without-y4m'

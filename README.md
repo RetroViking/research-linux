@@ -219,7 +219,7 @@ and in `/usr/src`, in this order (the autotools' scripts name the other system's
 until they are rebuilt, and the toolchain must be its own before the rest):
 
 ```
-makeall perl m4 autoconf automake libtool bison flex
+makeall perl m4 autoconf automake libtool bison flex sed
 makeall glibc binutils gcc
 rm */version; makeall
 ```

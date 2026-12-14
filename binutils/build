@@ -8,7 +8,8 @@ rm='usr/x86_64-pc-linux-gnu bin/strings usr/man/man1/strings.1'
 build() {
 	./configure --prefix=/usr --bindir=/bin --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man --enable-plugins \
 		--enable-default-hash-style=gnu --with-system-zlib --disable-gold --disable-gdb --disable-gdbserver --disable-sim \
-		--disable-gprofng --disable-readline --disable-libdecnumber --disable-nls --disable-werror MAKEINFO=true
-	make
-	make install DESTDIR=$D
+		--disable-gprofng --disable-readline --disable-libdecnumber --disable-nls --disable-werror
+	# its subdirectories' makefiles run makeinfo unless told not to
+	make MAKEINFO=true
+	make install MAKEINFO=true DESTDIR=$D
 }

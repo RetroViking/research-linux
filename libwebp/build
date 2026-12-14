@@ -1,0 +1,3 @@
+git=https://chromium.googlesource.com/webm/libwebp
+ref='tags/v*'
+deps='libpng libjpeg-turbo giflib'

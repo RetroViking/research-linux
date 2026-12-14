@@ -1,0 +1,6 @@
+# GNU's sed, which glibc's build runs: it uses commands that POSIX's sed lacks. It goes in
+# /usr/lib/build, so that /bin's sed stays sbase's.
+url='https://ftp.gnu.org/gnu/sed/sed-$v.tar.xz'
+ver='latest https://ftp.gnu.org/gnu/sed/ sed'
+conf=--bindir=/usr/lib/build
+rm=usr/man/man1/sed.1

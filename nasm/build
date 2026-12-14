@@ -1,0 +1,6 @@
+# The assembler that libjpeg-turbo's and ffmpeg's fast paths are written for. Only builds
+# run it.
+git=https://github.com/netwide-assembler/nasm
+ref='tags/nasm-*'
+deps=perl
+conf=--bindir=/usr/lib/build
