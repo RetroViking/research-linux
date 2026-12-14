@@ -6,6 +6,8 @@ status &
 xset r rate 300 50
 xrdb $XDG_CONFIG_HOME/x11/xresources
 unclutter &
+# PipeWire, unless the login started it (systemd does on Arch)
+test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
 
 for f in /etc/X11/xinit/xinitrc.d/?*.sh; do test -x "$f" && . "$f"; done
 
