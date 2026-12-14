@@ -74,7 +74,7 @@ What v7 didn't have, and why it's here anyway:
 
 What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
 (runtime files go in `/tmp`) and `/usr/share` (every package's data directory is
-`/usr/lib`). No translations, and no documentation besides man pages: `makeall`
+`/usr/lib`, and `/etc/zshenv` tells GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besides man pages: `makeall`
 deletes them from every package. A package's default settings stay with it in
 `/usr/lib`; `/etc` holds only what you edit.
 
@@ -84,7 +84,9 @@ Files that no package installs, which the system or you write:
 
 - `/etc/shadow` (`passwd`) and `/etc/wpa_supplicant.conf` (`wpa_cli`), kept out of
   the repo because they hold secrets;
-- `/usr/man/mandoc.db`, the index `apropos` reads, which `makeall` rebuilds.
+- `/usr/man/mandoc.db`, the index `apropos` reads, and
+  `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
+  one file GLib reads, both of which `makeall` rebuilds.
 
 ## Packages
 
@@ -109,7 +111,7 @@ A recipe sets some of these, and nothing else is needed:
 |---|---|
 | `git` | the upstream repository |
 | `ref` | which of its refs to follow: `'tags/v*'` follows its newest release (release candidates and other test tags aside), `heads/master` its development |
-| `url`, `ver` | for the few whose git won't build without more tools: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> <prefix>` a repository's tags |
+| `url`, `ver` | for the few whose git won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
 | `static` | `1` links its programs statically, and builds its libraries only as static archives |
@@ -119,17 +121,21 @@ A recipe sets some of these, and nothing else is needed:
 A recipe never edits its source: `src` stays as git has it, so that a new release can
 be rebased onto. A change to the source is a patch (see "Changing a package").
 
-mpv's whole recipe will be:
+libass's whole recipe (mpv draws subtitles with it) is:
 
 ```
-git=https://github.com/mpv-player/mpv
-ref='tags/v*'
-deps='ffmpeg libass libplacebo libva'
+git=https://github.com/libass/libass
+ref='tags/[0-9]*'
+deps='freetype fribidi harfbuzz fontconfig'
 ```
 
 The standard build is a release's generated `configure`, else meson's, else
-`configure`'s after `autoreconf` (git has only `configure.ac`), else cmake's, else make's, given the layout's
-directories. `makeall` sets `CFLAGS` and `-j`, strips what it links, and
+`configure`'s after `autoreconf` (git has only `configure.ac`), else cmake's, else
+make's, given the layout's directories. meson takes dependencies only from what's
+installed: one that's missing stays missing, rather than built from a copy meson
+downloads. So a recipe enables what you need (mpv's `-Dx11=enabled`), as an option
+left at `auto` is dropped quietly when a library it needs isn't there. `makeall` sets
+`CFLAGS` and `-j`, strips what it links, and
 `static=1` adds `-static`. Every library is built as a static archive as well as a
 shared one, so that the static programs can link it.
 
@@ -141,7 +147,9 @@ Programs come in three kinds:
 2. **Dynamic:** everything that talks to X or loads plugins (GPU drivers, GTK's and
    PipeWire's modules are loaded at run time).
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
-   LibreOffice), unpacked into its own directory in `/usr/lib`.
+   LibreOffice), or comes built anyway (emby, lf): unpacked into its own directory in
+   `/usr/lib`, with its commands linked into `/bin`, or straight into `/bin` when it's
+   a single program.
 
 ### makeall
 
@@ -164,7 +172,7 @@ to another, build the one that loses it first), and records the rest as `files`.
 Then each file goes into place by a rename, so that running programs keep the old
 copy, and the files the previous version had that this one doesn't are deleted. A
 package that fails leaves the installed one as it was, and the packages that need it
-are skipped.
+are skipped. Last, if it built anything, it rebuilds the indexes under "State".
 
 ### Changing a package
 
@@ -256,7 +264,11 @@ firmware its drivers load (`dmesg` names it).
   working when OpenSSL's library version changes.
 
 The scripts and settings use only what sbase, ubase and POSIX offer, so they run
-unchanged here and on Arch.
+unchanged here and on Arch. Where the two systems differ, they ask rather than assume:
+the xinitrc starts a session bus only when the login made none, and PipeWire only when
+its socket isn't there (systemd provides both on Arch). PipeWire then starts
+WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the realtime
+priority it takes, which rtkit grants elsewhere.
 
 Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
 `pip install --user` the Python programs you use (praw, curl_cffi, img2pdf, pipx).
@@ -271,7 +283,7 @@ The system grows in a staging root on Arch, in phases:
 
 - [x] 0. The dotfiles run on sbase and ubase.
 - [x] 1. The base and the kernel, built on Arch with its compiler.
-- [ ] 2. glibc, binutils and gcc, so the system builds itself, in a chroot.
+- [x] 2. glibc, binutils and gcc, so the system builds itself, in a chroot.
 - [x] 3. X: dwm, st and dmenu, tested in Xephyr.
 - [ ] 4. Sound, Bluetooth and video.
 - [ ] 5. GTK and the upstream binaries.
