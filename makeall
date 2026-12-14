@@ -171,7 +171,7 @@ do	(
 	test "$why" -o "$v" != "$b" || exit 2
 	echo "== $p $v"
 	(set -e; pkg)
-	test $? = 0 || exit 1
+	test $? = 0 || { echo "$p: failed" >&2; exit 1; }
 	)
 	case $? in
 	0)	built="$built $p";;
