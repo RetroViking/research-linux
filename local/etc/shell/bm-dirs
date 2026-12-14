@@ -9,8 +9,8 @@ dt  $XDG_DATA_HOME
 rr  $DOTS/src
 h   $HOME
 mn  /mnt
-tv  /srv/media/tv
-flm /srv/media/movies
+tv  $HOME/srv/media/tv
+flm $HOME/srv/media/movies
 pp  $XDG_PICTURES_DIR
 sc  $DOTS/bin
 src $DOTS/src

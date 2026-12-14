@@ -1,6 +1,6 @@
 {
-    "download-dir": "/srv/media/torrents",
-    "incomplete-dir": "/srv/media/torrents",
+    "download-dir": "/usr/m/srv/media/torrents",
+    "incomplete-dir": "/usr/m/srv/media/torrents",
     "rename-partial-files": false,
     "script-torrent-done-enabled": true,
     "script-torrent-done-filename": "tordone"

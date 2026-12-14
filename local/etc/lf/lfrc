@@ -99,5 +99,5 @@ map F
 map W $setsid -f $TERMINAL >/dev/null 2>&1
 map Y $printf "'%s' " $fx | xclip -sel c
 map t $nsxiv -t "`pwd`" # opens thumbnail mode
-nmap <esc> cd /srv/media/tv
+nmap <esc> cd ~/srv/media/tv
 source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script

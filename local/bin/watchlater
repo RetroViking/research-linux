@@ -2,7 +2,7 @@
 
 f() for f in * .[!.]* ..?*; do test -f "$f" -o -d "$f" && return; done
 
-chdir "${1:-/srv/media/torrents}" || exit
+chdir "${1:-$HOME/srv/media/torrents}" || exit
 f || exit
 
 export watch music
