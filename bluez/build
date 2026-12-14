@@ -3,7 +3,7 @@
 # which it has without them.
 git=https://git.kernel.org/pub/scm/bluetooth/bluez.git
 ref='tags/5.*'
-deps='dbus glib readline'
-conf='--disable-systemd --disable-udev --disable-tools --disable-monitor --disable-manpages --disable-cups --disable-obex \
+deps='dbus glib readline docutils'
+conf='--disable-systemd --disable-udev --disable-tools --disable-monitor --disable-cups --disable-obex \
 	--disable-mesh --disable-midi --enable-library --with-dbusconfdir=/usr/lib'
 rm=etc/bluetooth

@@ -1,4 +1,3 @@
 git=https://github.com/mpv-player/mpv
 ref='tags/v*'
-deps='ffmpeg libass libplacebo libva luajit pipewire alsa-lib libX11 libXrandr libXext libXinerama'
-conf='-Dlua=luajit -Dpipewire=enabled -Dvaapi=enabled -Dvulkan=disabled -Dmanpage-build=disabled'
+deps='ffmpeg libass libplacebo libva luajit pipewire docutils'
