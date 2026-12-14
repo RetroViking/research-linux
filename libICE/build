@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libice
+ref='tags/libICE-1.*'
+deps='xorgproto xtrans'
+conf=--disable-specs

@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxext
+ref='tags/libXext-1.*'
+deps=libX11
+conf=--disable-specs

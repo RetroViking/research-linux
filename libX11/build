@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libx11
+ref='tags/libX11-1.*'
+deps='libxcb xtrans'
+conf=--disable-specs

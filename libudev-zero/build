@@ -1,0 +1,5 @@
+# libudev for the programs that want it (libinput, PipeWire, BlueZ), without udev: it hears
+# of devices from hotplugd.
+git=https://github.com/illiliti/libudev-zero
+ref='tags/[0-9]*'
+conf='LIBDIR=/lib INCLUDEDIR=/usr/include PKGCONFIGDIR=/lib/pkgconfig'

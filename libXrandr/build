@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxrandr
+ref='tags/libXrandr-1.*'
+deps='libXext libXrender'

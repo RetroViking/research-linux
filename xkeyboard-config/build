@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config
+ref='tags/xkeyboard-config-2.*'
+deps=python
+conf=-Dxorg-rules-symlinks=true

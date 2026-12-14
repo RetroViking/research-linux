@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/app/xrandr
+ref='tags/xrandr-1.*'
+deps=libXrandr

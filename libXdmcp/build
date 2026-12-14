@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxdmcp
+ref='tags/libXdmcp-1.*'
+deps='xorgproto util-macros'

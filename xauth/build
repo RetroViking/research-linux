@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/app/xauth
+ref='tags/xauth-1.*'
+deps='libXmu libXau'

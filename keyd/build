@@ -1,0 +1,4 @@
+# The key remapper: caps lock as meta and escape, and the media keys.
+git=https://github.com/rvaiya/keyd
+ref='tags/v*'
+static=1

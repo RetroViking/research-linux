@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxmu
+ref='tags/libXmu-1.*'
+deps='libXt libXext'
+conf=--disable-docs

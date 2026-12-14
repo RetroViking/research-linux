@@ -1,0 +1,5 @@
+# Only the Intel driver's library.
+git=https://gitlab.freedesktop.org/mesa/drm
+ref='tags/libdrm-2.*'
+deps=libpciaccess
+conf='-Dintel=enabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled -Dvmwgfx=disabled -Dvalgrind=disabled -Dman-pages=disabled -Dtests=false -Dcairo-tests=disabled'

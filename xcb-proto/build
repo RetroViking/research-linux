@@ -1,0 +1,4 @@
+# The XML that libxcb is generated from, and the Python module that reads it.
+git=https://gitlab.freedesktop.org/xorg/proto/xcbproto
+ref='tags/xcb-proto-*'
+deps=python

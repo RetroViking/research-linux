@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxcb
+ref='tags/libxcb-*'
+deps='xcb-proto libXau libXdmcp'

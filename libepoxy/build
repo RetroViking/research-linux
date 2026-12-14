@@ -1,0 +1,4 @@
+git=https://github.com/anholt/libepoxy
+ref='tags/1.*'
+deps=libX11
+conf='-Dtests=false -Ddocs=false'

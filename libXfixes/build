@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxfixes
+ref='tags/libXfixes-6.*'
+deps=libX11

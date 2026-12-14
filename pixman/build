@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/pixman/pixman
+ref='tags/pixman-0.*'
+conf='-Dgtk=disabled -Dlibpng=disabled -Dtests=disabled -Ddemos=disabled'

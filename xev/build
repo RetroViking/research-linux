@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/app/xev
+ref='tags/xev-1.*'
+deps='libX11 libXrandr'

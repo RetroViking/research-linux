@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxshmfence
+ref='tags/libxshmfence-*'
+deps='xorgproto util-macros'

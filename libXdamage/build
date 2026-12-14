@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxdamage
+ref='tags/libXdamage-1.*'
+deps=libXfixes

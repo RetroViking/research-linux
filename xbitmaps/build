@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/data/bitmaps
+ref='tags/xbitmaps-1.*'
+deps=util-macros

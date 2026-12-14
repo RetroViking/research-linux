@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/driver/xf86-input-libinput
+ref='tags/xf86-input-libinput-1.*'
+deps='libinput xserver'

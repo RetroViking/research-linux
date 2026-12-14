@@ -1,0 +1,7 @@
+git=https://github.com/libexpat/libexpat
+ref='tags/R_2_*'
+conf='--without-docbook --without-examples --without-tests'
+build() {
+	cd expat
+	std
+}

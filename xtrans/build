@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxtrans
+ref='tags/xtrans-1.*'
+deps=util-macros

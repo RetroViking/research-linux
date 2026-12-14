@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/app/xkbcomp
+ref='tags/xkbcomp-1.*'
+deps=libxkbfile

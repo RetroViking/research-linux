@@ -1,0 +1,5 @@
+# startx and xinit. Its default xinitrc stays with it in /usr/lib: yours is in ~/local.
+git=https://gitlab.freedesktop.org/xorg/app/xinit
+ref='tags/xinit-1.*'
+deps=libX11
+conf=--with-xinitdir=/usr/lib/X11/xinit

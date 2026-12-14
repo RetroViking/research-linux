@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxft
+ref='tags/libXft-2.*'
+deps='libXrender fontconfig'

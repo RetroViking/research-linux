@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxfont
+ref='tags/libXfont2-2.*'
+deps='libfontenc freetype xtrans'
+conf=--disable-devel-docs

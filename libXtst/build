@@ -1,0 +1,4 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxtst
+ref='tags/libXtst-1.*'
+deps=libXi
+conf=--disable-specs

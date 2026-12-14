@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/app/xprop
+ref='tags/xprop-*'
+deps=libX11

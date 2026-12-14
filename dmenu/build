@@ -1,0 +1,4 @@
+git=https://git.suckless.org/dmenu
+ref=heads/master
+deps='libX11 libXft libXinerama'
+conf='X11INC=/usr/include X11LIB=/lib'

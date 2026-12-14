@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxcursor
+ref='tags/libXcursor-1.*'
+deps='libXrender libXfixes'
