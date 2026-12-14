@@ -1,13 +1,7 @@
-# Builds run it (glibc's, meson), and so do you (yt-dlp). pip comes with it, to install
-# Python programs into your home.
+# Builds run it (glibc's, meson), and so do you (yt-dlp). Without pip: python3 -m ensurepip
+# --user puts it in your home, where it installs your Python programs.
 git=https://github.com/python/cpython
 ref='tags/v3.*'
 deps='zlib openssl libffi xz bzip2'
-conf='--with-ensurepip=install --disable-test-modules'
+conf='--with-ensurepip=no --disable-test-modules'
 rm='bin/idle3* lib/python3.*/idlelib lib/python3.*/tkinter lib/python3.*/turtledemo'
-build() {
-	std
-	# pip's scripts follow the prefix, not --bindir
-	mv $D/usr/bin/* $D/bin
-	rmdir $D/usr/bin
-}

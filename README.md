@@ -258,6 +258,9 @@ firmware its drivers load (`dmesg` names it).
 The scripts and settings use only what sbase, ubase and POSIX offer, so they run
 unchanged here and on Arch.
 
+Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
+`pip install --user` the Python programs you use (praw, curl_cffi, img2pdf, pipx).
+
 If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
 then tries fixes cheaper than a reboot and stops at the first that works.
