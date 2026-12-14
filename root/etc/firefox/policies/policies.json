@@ -1,5 +1,6 @@
 {
     "policies": {
+        "DisableAppUpdate": true,
         "Extensions": {
             "Install": [
                 "https://addons.mozilla.org/firefox/downloads/latest/darkreader/latest.xpi",
