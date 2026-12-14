@@ -1,0 +1,3 @@
+# The icon theme your GTK settings name: the directories other packages put icons in.
+git=https://gitlab.freedesktop.org/xdg/default-icon-theme
+ref='tags/v*'

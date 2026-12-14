@@ -1,0 +1,7 @@
+# Releases have an even minor version; 1.90 was a preview of a Pango 2 that didn't come.
+# Without its tools.
+git=https://gitlab.gnome.org/GNOME/pango
+ref='tags/1.5[02468].*'
+deps='glib cairo harfbuzz fribidi fontconfig freetype'
+conf='-Dintrospection=disabled -Dbuild-testsuite=false -Dbuild-examples=false -Dlibthai=disabled -Dxft=disabled'
+rm='bin/pango-*'
