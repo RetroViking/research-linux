@@ -2,6 +2,6 @@
 # the last series in which these two build without it: from 26.0 they need OpenCL, so LLVM.
 git=https://gitlab.freedesktop.org/mesa/mesa
 ref='tags/mesa-25.3.*'
-deps='libdrm expat zlib zstd libX11 libxcb libXext libXfixes libXxf86vm libxshmfence libXrandr mako packaging'
+deps='libdrm expat zlib zstd libX11 libxcb libXext libXfixes libXxf86vm libxshmfence libXrandr mako packaging pyyaml'
 conf='-Dplatforms=x11 -Dgallium-drivers=crocus -Dvulkan-drivers=intel_hasvk -Dllvm=disabled -Dvalgrind=disabled \
 	-Dlibunwind=disabled -Dglx=dri -Dgles1=disabled -Dbuild-tests=false'
