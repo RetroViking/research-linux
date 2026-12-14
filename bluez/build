@@ -11,5 +11,5 @@ build() {
 	std
 	# bluetoothctl's pages, which BlueZ installs only with its tools
 	mkdir -p $D/usr/man/man1
-	for f in doc/bluetoothctl*.rst; do make `echo $f | sed 's/rst$/1/'`; cp ${f%rst}1 $D/usr/man/man1; done
+	for f in doc/bluetoothctl*.rst; do make ${f%rst}1; cp ${f%rst}1 $D/usr/man/man1; done
 }
