@@ -1,4 +1,5 @@
-# Only the library, which libpulse and pactl read sound files with.
-git=https://github.com/libsndfile/libsndfile
-ref='tags/1*'
+# Only the library, which libpulse and pactl read sound files with. A release: its git
+# needs GNU AutoGen.
+url='https://github.com/libsndfile/libsndfile/releases/download/1.$v/libsndfile-1.$v.tar.xz'
+ver='tag https://github.com/libsndfile/libsndfile 1.'
 conf='--disable-external-libs --disable-mpeg --disable-full-suite'
