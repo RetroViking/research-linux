@@ -39,7 +39,7 @@ tag() {
 newest() {
 	if test "$git"
 	then	release $git "$ref"
-	elif test "$url"
+	elif test "$ver"
 	then	eval "$ver"
 	else	git log -1 --format=%H -- $p
 	fi
