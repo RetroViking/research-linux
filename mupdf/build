@@ -1,7 +1,7 @@
 # Only its libraries, which zathura's PDF plugin links in, so built position-independent. A
 # release, which holds the libraries it builds in; its git has them as submodules.
-url='https://mupdf.com/downloads/archive/mupdf-1.$v-source.tar.gz'
-ver='tag https://github.com/ArtifexSoftware/mupdf 1.'
+url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
+ver='tag https://github.com/ArtifexSoftware/mupdf'
 build() {
 	make prefix=/usr libdir=/lib XCFLAGS=-fPIC install-libs DESTDIR=$D
 }

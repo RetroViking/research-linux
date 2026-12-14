@@ -32,7 +32,7 @@ release() {
 
 # the number of repository $1's newest release tag, named $2<number>
 tag() {
-	release $1 "tags/$2*" | sed "s|refs/tags/$2||; s| .*||"
+	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
 }
 
 # upstream's newest release: git's, ver's, or the repo's last commit to the package

@@ -1,5 +1,5 @@
 # Only the library, which libpulse and pactl read sound files with. A release: its git
 # needs GNU AutoGen. 1.2.2 defines its own bool, which C23, gcc's default, forbids.
-url='https://github.com/libsndfile/libsndfile/releases/download/1.$v/libsndfile-1.$v.tar.xz'
-ver='tag https://github.com/libsndfile/libsndfile 1.'
+url='https://github.com/libsndfile/libsndfile/releases/download/$v/libsndfile-$v.tar.xz'
+ver='tag https://github.com/libsndfile/libsndfile'
 conf='--disable-external-libs --disable-mpeg --disable-full-suite CFLAGS="$CFLAGS -std=gnu17"'
