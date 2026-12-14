@@ -58,6 +58,13 @@ get() {
 	git config makeall.version "$v"
 }
 
+# copies the Python module $1 into Python's site-packages, for a recipe's build
+pymod() {
+	d=$D`python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'`
+	mkdir -p $d
+	cp -R $1 $d
+}
+
 # the standard builds, with the recipe's conf: words, expanded when the build starts
 std() {
 	eval "set -- $conf"

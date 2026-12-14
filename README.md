@@ -114,7 +114,7 @@ A recipe sets some of these, and nothing else is needed:
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
 | `static` | `1` links its programs statically, and builds its libraries only as static archives |
 | `rm` | what to delete from what it installs, relative to `/` |
-| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it |
+| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's |
 
 A recipe never edits its source: `src` stays as git has it, so that a new release can
 be rebased onto. A change to the source is a patch (see "Changing a package").

@@ -1,9 +1,7 @@
-# Mesa's build needs it. A Python module, copied into Python's site-packages.
+# Mesa's build needs it.
 git=https://github.com/sqlalchemy/mako
 ref='tags/rel_*'
 deps='python markupsafe'
 build() {
-	d=$D`python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'`
-	mkdir -p $d
-	cp -R mako $d
+	pymod mako
 }
