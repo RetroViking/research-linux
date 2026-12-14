@@ -5,6 +5,15 @@ url='https://www.kernel.org/pub/linux/utils/util-linux/v`echo $v | cut -d. -f1,2
 ver='tag https://git.kernel.org/pub/scm/utils/util-linux/util-linux.git v'
 deps=ncurses
 static=1
-conf='--disable-all-programs --enable-lsblk --enable-findmnt --enable-rfkill --enable-waitpid --enable-flock \
+conf='--disable-all-programs --enable-lsblk --enable-rfkill --enable-waitpid \
 	--enable-schedutils --enable-libblkid --enable-libmount --enable-libsmartcols --without-systemd \
 	--without-udev --without-python --disable-bash-completion --without-tinfo --without-ncursesw'
+# of schedutils, keyd uses only chrt
+rm='bin/coresched bin/ionice bin/taskset bin/uclampset usr/man/man1/coresched.1 usr/man/man1/ionice.1 usr/man/man1/taskset.1
+	usr/man/man1/uclampset.1'
+build() {
+	std
+	# some go to /usr/bin and /usr/sbin whatever --bindir says
+	mv $D/usr/bin/* $D/usr/sbin/* $D/bin
+	rmdir $D/usr/bin $D/usr/sbin
+}

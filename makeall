@@ -21,7 +21,9 @@ latest() {
 # the newest release among repository $1's refs/$2, as "ref commit". A release's name ends
 # in its number: v2.0-rc1, 3.15.0a3 and 2_46-branchpoint aren't releases.
 release() {
-	l=`git ls-remote --sort=version:refname $1 "refs/$2" | grep -Eiv '[0-9][-_.]?[a-z]+[0-9.]*(\^\{})?$'`
+	# ls-remote matches the end of a name: refs/original/refs/heads/master is heads/master too
+	l=`git ls-remote --sort=version:refname $1 "refs/$2" | grep "	refs/${2%%/*}/" |
+		grep -Eiv '[0-9][-_.]?[a-z]+[0-9.]*(\^\{})?$'`
 	# the sort can put v1.0^{}, an annotated tag's commit, after v1.0.1
 	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
 	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`
