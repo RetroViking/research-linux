@@ -1,19 +1,16 @@
 # Only what sbase and ubase lack and your scripts use: lsblk, findmnt, rfkill, waitpid and
-# flock, and chrt, with which keyd's commands drop its real-time priority.
-# A release: its git needs gettext.
+# flock, and chrt, with which keyd's commands drop its real-time priority. Its configure
+# can't build only these, so make does. A release: its git needs gettext.
 url='https://www.kernel.org/pub/linux/utils/util-linux/v`echo $v | cut -d. -f1,2`/util-linux-$v.tar.xz'
 ver='tag https://git.kernel.org/pub/scm/utils/util-linux/util-linux.git v'
-deps=ncurses
 static=1
-conf='--disable-all-programs --enable-lsblk --enable-rfkill --enable-waitpid \
-	--enable-schedutils --enable-libblkid --enable-libmount --enable-libsmartcols --without-systemd \
-	--without-udev --without-python --disable-bash-completion --without-tinfo --without-ncursesw'
-# of schedutils, keyd uses only chrt
-rm='bin/coresched bin/ionice bin/taskset bin/uclampset usr/man/man1/coresched.1 usr/man/man1/ionice.1 usr/man/man1/taskset.1
-	usr/man/man1/uclampset.1'
 build() {
-	std
-	# some go to /usr/bin and /usr/sbin whatever --bindir says
-	mv $D/usr/bin/* $D/usr/sbin/* $D/bin
-	rmdir $D/usr/bin $D/usr/sbin
+	./configure --disable-shared --disable-nls --without-systemd --without-udev --without-python \
+		--without-tinfo --without-ncursesw --disable-bash-completion
+	set -- lsblk findmnt flock chrt rfkill waitpid
+	make LDFLAGS="$LDFLAGS -all-static" "$@"
+	mkdir -p $D/bin $D/usr/man/man1 $D/usr/man/man8
+	cp "$@" $D/bin
+	cp sys-utils/flock.1 schedutils/chrt.1 misc-utils/waitpid.1 $D/usr/man/man1
+	cp misc-utils/lsblk.8 misc-utils/findmnt.8 sys-utils/rfkill.8 $D/usr/man/man8
 }
