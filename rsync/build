@@ -3,4 +3,4 @@ url='https://download.samba.org/pub/rsync/src/rsync-$v.tar.gz'
 ver='latest https://download.samba.org/pub/rsync/src/ rsync'
 deps='zlib zstd'
 static=1
-conf='--disable-openssl --disable-xxhash --disable-lz4 --disable-md2man --with-included-popt'
+conf='--disable-openssl --disable-xxhash --disable-lz4 --disable-idn --disable-md2man --with-included-popt'
