@@ -1,5 +1,11 @@
 # Only the library, which zathura keeps its bookmarks in. A release: its git needs Tcl to
-# assemble it. Its version is the release's path.
+# assemble it. Its version is the release's path, and its configure autosetup's, which
+# takes only some of the standard options.
 url='https://sqlite.org/$v.tar.gz'
 ver='curl -fsL https://sqlite.org/download.html | sed -n "s|^PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,.*|\1|p"'
 rm='bin/sqlite3 usr/man/man1/sqlite3.1'
+build() {
+	./configure --prefix=/usr --bindir=/bin --libdir=/lib --mandir=/usr/man
+	make
+	make install DESTDIR=$D
+}
