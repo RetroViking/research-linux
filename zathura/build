@@ -1,4 +1,6 @@
-# Without its man pages, which need Sphinx.
+# Without its man pages, which need Sphinx, and its sandboxed twin, desktop file and metadata:
+# your pdf.desktop runs zathura.
 git=https://github.com/pwmt/zathura
 ref='tags/[0-9]*'
 deps='girara glib gtk4 json-glib cairo file sqlite xxhash gettext-tiny'
+rm='bin/zathura-sandbox usr/lib/applications usr/lib/dbus-1 usr/lib/metainfo'
