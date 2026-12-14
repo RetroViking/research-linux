@@ -7,4 +7,4 @@ unclutter &
 
 for f in /etc/X11/xinit/xinitrc.d/?*.sh; do test -x "$f" && . "$f"; done
 
-exec dwm
+exec dbus-run-session dwm

@@ -270,9 +270,9 @@ then tries fixes cheaper than a reboot and stops at the first that works.
 The system grows in a staging root on Arch, in phases:
 
 - [x] 0. The dotfiles run on sbase and ubase.
-- [ ] 1. The base and the kernel, built on Arch with its compiler.
+- [x] 1. The base and the kernel, built on Arch with its compiler.
 - [ ] 2. glibc, binutils and gcc, so the system builds itself, in a chroot.
-- [ ] 3. X: dwm, st and dmenu.
+- [x] 3. X: dwm, st and dmenu, tested in Xephyr.
 - [ ] 4. Sound, Bluetooth and video.
 - [ ] 5. GTK and the upstream binaries.
 - [ ] 6. A partition of its own, dual-booting with Arch.
