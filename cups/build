@@ -1,0 +1,5 @@
+# Only libcups, which LibreOffice links, and prints through.
+git=https://github.com/OpenPrinting/cups
+ref='tags/v2.*'
+deps='openssl zlib'
+conf='--with-components=libcups --with-tls=openssl --with-dnssd=no --disable-dbus'

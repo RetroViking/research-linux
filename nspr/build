@@ -1,0 +1,11 @@
+# NSS's portability layer. A release: its tags end in _RTM, as NSS's do. Its configure is
+# old and needs its own options.
+url='https://archive.mozilla.org/pub/nspr/releases/v$v/src/nspr-$v.tar.gz'
+ver='curl -fsL https://archive.mozilla.org/pub/nspr/releases/ | sed -n "s|.*>v\([0-9.]*\)/<.*|\1|p" | sort -t. -k1,1n -k2,2n | tail -1'
+rm=usr/share
+build() {
+	cd nspr
+	./configure --prefix=/usr --libdir=/lib --includedir=/usr/include/nspr --enable-64bit --enable-optimize --disable-debug
+	make
+	make install DESTDIR=$D
+}

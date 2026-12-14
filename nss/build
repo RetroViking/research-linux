@@ -1,0 +1,13 @@
+# Mozilla's TLS and certificates, which LibreOffice links: only the libraries, as nothing
+# here builds against them. A release, as its tags end in _RTM. Its make isn't parallel.
+url='https://archive.mozilla.org/pub/security/nss/releases/NSS_`echo $v | tr . _`_RTM/src/nss-$v.tar.gz'
+ver='curl -fsL https://archive.mozilla.org/pub/security/nss/releases/ | sed -n "s|.*>NSS_\([0-9_]*\)_RTM/<.*|\1|p" | tr _ . |
+	sort -t. -k1,1n -k2,2n -k3,3n | tail -1'
+deps='nspr sqlite zlib'
+build() {
+	cd nss
+	make -j1 BUILD_OPT=1 USE_64=1 NSPR_INCLUDE_DIR=/usr/include/nspr NSPR_LIB_DIR=/lib NSS_USE_SYSTEM_SQLITE=1 \
+		USE_SYSTEM_ZLIB=1 ZLIB_LIBS=-lz NSS_ENABLE_WERROR=0 NSS_DISABLE_GTESTS=1
+	mkdir -p $D/lib
+	cp ../dist/*.OBJ/lib/*.so $D/lib
+}
