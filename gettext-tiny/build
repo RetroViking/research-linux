@@ -1,0 +1,9 @@
+# Only msgfmt, which some builds run to merge translations into a desktop file: this one
+# copies the file, as there are no translations here.
+git=https://github.com/sabotage-linux/gettext-tiny
+ref='tags/v*'
+build() {
+	make LIBINTL=NONE
+	mkdir -p $D/usr/lib/build
+	cp msgfmt $D/usr/lib/build
+}
