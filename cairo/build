@@ -3,4 +3,4 @@ git=https://gitlab.freedesktop.org/cairo/cairo
 ref='tags/1.1[02468].*'
 deps='pixman freetype fontconfig libpng glib libX11 libXext libXrender libxcb'
 conf='-Dtests=disabled -Dsymbol-lookup=disabled'
-rm='bin/cairo-trace lib/cairo'
+rm='bin lib/cairo'

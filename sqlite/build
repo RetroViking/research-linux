@@ -3,7 +3,7 @@
 # takes only some of the standard options.
 url='https://sqlite.org/$v.tar.gz'
 ver='curl -fsL https://sqlite.org/download.html | sed -n "s|^PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,.*|\1|p"'
-rm='bin/sqlite3 usr/man/man1/sqlite3.1'
+rm='bin usr/man'
 build() {
 	./configure --prefix=/usr --bindir=/bin --libdir=/lib --mandir=/usr/man
 	make

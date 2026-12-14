@@ -2,4 +2,4 @@
 git=https://github.com/Cyan4973/xxHash
 ref='tags/v*'
 conf='PREFIX=/usr EXEC_PREFIX= MANDIR=/usr/man/man1'
-rm='bin/xxh* usr/man/man1/xxh*'
+rm='bin usr/man'

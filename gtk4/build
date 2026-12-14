@@ -5,4 +5,4 @@ deps='sassc glib cairo pango gdk-pixbuf graphene libepoxy fribidi harfbuzz libpn
 	libXi libXrandr libXcursor libXdamage libXfixes libXinerama hicolor-icon-theme'
 conf='-Dwayland-backend=false -Dmedia-gstreamer=disabled -Dvulkan=disabled -Dintrospection=disabled -Dbuild-demos=false \
 	-Dbuild-testsuite=false -Dbuild-examples=false -Dbuild-tests=false'
-rm='bin/gtk4-*'
+rm=bin

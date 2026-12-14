@@ -1,7 +1,7 @@
-# Firefox's toolkit. Without its developer tools.
+# Firefox's toolkit. Without its tools, and its input methods' settings.
 git=https://gitlab.gnome.org/GNOME/gtk
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11 libXext libXi libXrandr libXcursor
 	libXdamage libXfixes libXinerama hicolor-icon-theme'
 conf='-Dwayland_backend=false -Dintrospection=false -Ddemos=false -Dexamples=false -Dtests=false -Dprint_backends=file'
-rm='bin/gtk-builder-tool bin/gtk-launch bin/gtk-query-settings bin/gtk-encode-symbolic-svg'
+rm='bin etc'

@@ -2,4 +2,4 @@
 git=https://gitlab.gnome.org/GNOME/libxml2
 ref='tags/v2.*'
 conf='-Dpython=disabled'
-rm='bin/xml* usr/man/man1/xml*'
+rm='bin usr/man'
