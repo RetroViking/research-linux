@@ -5,7 +5,7 @@ git=https://gitlab.freedesktop.org/pipewire/pipewire
 ref='tags/1.*'
 deps='alsa-lib dbus libudev-zero bluez sbc'
 conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled -Drlimits-install=false -Dpipewire-jack=disabled \
-	-Dpipewire-v4l2=disabled -Dpw-cat=disabled -Dgsettings=disabled -Dgsettings-pulse-schema=disabled -Dflatpak=disabled'
+	-Dpipewire-v4l2=disabled -Dgsettings=disabled -Dgsettings-pulse-schema=disabled -Dflatpak=disabled'
 rm='bin/pipewire-aes67 bin/pipewire-avb bin/pw-* bin/spa-*'
 build() {
 	std
