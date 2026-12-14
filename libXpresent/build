@@ -1,0 +1,3 @@
+git=https://gitlab.freedesktop.org/xorg/lib/libxpresent
+ref='tags/libXpresent-1.*'
+deps='libXext libXfixes libXrandr'
