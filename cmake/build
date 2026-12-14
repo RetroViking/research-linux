@@ -1,0 +1,11 @@
+# Only builds run it, so it goes in /usr/lib/build. Its bootstrap builds it with the
+# libraries it carries, and openssl for its downloads.
+git=https://gitlab.kitware.com/cmake/cmake
+ref='tags/v4.*'
+deps=openssl
+build() {
+	./bootstrap --prefix=/usr --bindir=lib/build --datadir=lib/cmake --docdir=lib/doc/cmake --mandir=man \
+		--parallel=`grep -c ^processor /proc/cpuinfo` -- -DCMAKE_USE_OPENSSL=ON
+	make
+	make install DESTDIR=$D
+}

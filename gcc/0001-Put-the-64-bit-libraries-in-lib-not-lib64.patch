@@ -1,4 +1,4 @@
-From f9aefe9f9e9d90ec40deb58e1e3f8eacfc10d6d2 Mon Sep 17 00:00:00 2001
+From 72900267cb8de3203a0cafad2c8103616d1dd3a4 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 01:03:22 +0200
 Subject: [PATCH] Put the 64-bit libraries in lib, not lib64
@@ -9,7 +9,7 @@ The layout has no lib64 but the link the ABI needs.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/gcc/config/i386/t-linux64 b/gcc/config/i386/t-linux64
-index b843e0b..4060353 100644
+index b843e0bed..40603536a 100644
 --- a/gcc/config/i386/t-linux64
 +++ b/gcc/config/i386/t-linux64
 @@ -33,6 +33,6 @@

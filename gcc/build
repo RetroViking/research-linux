@@ -1,16 +1,18 @@
 # C and C++, without the bootstrap's three passes. gmp, mpfr and mpc are built into it, as
 # its download_prerequisites fetches them. Its patch puts its libraries in /lib, not lib64.
+# gcc finds its files relative to libdir, which must be $prefix/lib: so its prefix is /.
 # c99 is POSIX's name for the compiler, which sbase's build calls.
 git=https://gcc.gnu.org/git/gcc.git
 ref='tags/releases/gcc-*'
 deps='glibc binutils zlib'
-rm='lib/*-gdb.py usr/lib/gcc-[0-9]*'
+rm='lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-gnu-*'
 build() {
 	contrib/download_prerequisites --no-graphite
 	mkdir build
 	cd build
-	../configure --prefix=/usr --bindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib --mandir=/usr/man \
-		--enable-languages=c,c++ --disable-multilib --disable-bootstrap --disable-libsanitizer --enable-default-pie \
+	../configure --prefix=/ --bindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib --mandir=/usr/man \
+		--with-gxx-include-dir=/usr/include/c++/`cat ../gcc/BASE-VER` \
+		--enable-languages=c,c++ --disable-multilib --disable-bootstrap --disable-libsanitizer --enable-default-pie --without-isl \
 		--enable-default-ssp --with-system-zlib --disable-nls --disable-werror MAKEINFO=true
 	make
 	make install DESTDIR=$D
