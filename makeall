@@ -75,7 +75,8 @@ std() {
 	eval "set -- $conf"
 	# a release's generated configure first: it's what its makers test
 	if test ! -f configure -a -f meson.build
-	then	meson setup build --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
+	then	# nofallback: a dependency missing here is missing, not built from a copy meson downloads
+		meson setup build --wrap-mode=nofallback --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
 			--datadir=/usr/lib --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var -Ddefault_library=both "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
