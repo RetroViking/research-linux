@@ -5,7 +5,7 @@ deps=elfutils
 static=1
 build() {
 	./configure --libbpf_force off
-	make SUBDIRS='lib ip man'
+	make
 	mkdir -p $D/bin $D/usr/man/man8
 	cp ip/ip $D/bin
 	cp man/man8/ip.8 man/man8/ip-*.8 $D/usr/man/man8
