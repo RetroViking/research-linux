@@ -83,7 +83,7 @@ std() {
 	elif test -f configure -o -f configure.ac
 	then	test -f configure || autoreconf -fi
 		./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
-			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/var --runstatedir=/tmp --disable-nls ${static:+--disable-shared} "$@"
+			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/var --runstatedir=/tmp --disable-nls "$@"
 		# libtool drops -static: -all-static is its word for it
 		if test "$static" -a -f libtool
 		then	make LDFLAGS="$LDFLAGS -all-static"
