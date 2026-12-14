@@ -1,6 +1,6 @@
 # Accessibility: GTK 3 needs its bridge.
 git=https://gitlab.gnome.org/GNOME/at-spi2-core
 ref='tags/2.[0-9][02468].*'
-deps='dbus glib libXtst libXi'
+deps='dbus glib libXtst libXi libxml2'
 conf='-Duse_systemd=false -Ddefault_bus=dbus-daemon -Dintrospection=disabled -Dgtk2_atk_adaptor=false'
 rm=etc/xdg
