@@ -4,7 +4,7 @@ url='https://kerberos.org/dist/krb5/`echo $v | cut -d. -f1,2`/krb5-$v.tar.gz'
 ver='latest https://kerberos.org/dist/krb5/`curl -fsL https://kerberos.org/dist/krb5/ | sed -n "s|.*href=\"\([0-9.]*\)/\".*|\1|p" |
 	sort -t. -k1,1n -k2,2n | tail -1`/ krb5'
 conf='--with-tls-impl=no --with-crypto-impl=builtin --disable-pkinit'
-rm='bin usr/man tmp var/krb5kdc'
+rm='bin usr/man tmp var/krb5kdc usr/lib/et usr/lib/examples'
 build() {
 	cd src
 	std
