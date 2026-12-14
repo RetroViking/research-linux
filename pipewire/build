@@ -1,0 +1,10 @@
+# Sound, and pipewire-pulse for the programs that speak PulseAudio's protocol. The xinitrc
+# starts it.
+git=https://gitlab.freedesktop.org/pipewire/pipewire
+ref='tags/1.*'
+deps='alsa-lib dbus libudev-zero bluez sbc'
+conf='-Dsystemd=disabled -Dsystemd-system-service=disabled -Dsystemd-user-service=disabled -Dlogind=disabled \
+	-Dsession-managers=[] -Ddocs=disabled -Dman=disabled -Dtests=disabled -Dexamples=disabled -Djack=disabled \
+	-Dpipewire-jack=disabled -Dlibcamera=disabled -Dvulkan=disabled -Dgstreamer=disabled -Dsndfile=disabled \
+	-Dbluez5=enabled -Dbluez5-codec-aptx=disabled -Dbluez5-codec-ldac=disabled -Dbluez5-codec-lc3=disabled \
+	-Dbluez5-codec-lc3plus=disabled -Dbluez5-codec-opus=disabled -Dbluez5-codec-g722=disabled'

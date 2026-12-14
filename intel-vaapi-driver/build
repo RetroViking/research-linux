@@ -1,0 +1,4 @@
+# VA-API for Haswell's GPU, which decodes H.264, MPEG-2, VC-1 and JPEG.
+git=https://github.com/intel/intel-vaapi-driver
+ref='tags/2.*'
+deps='libva libdrm'

@@ -1,0 +1,4 @@
+# vainfo, which says what the GPU decodes.
+git=https://github.com/intel/libva-utils
+ref='tags/2.*'
+deps=libva

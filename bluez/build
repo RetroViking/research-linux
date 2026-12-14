@@ -1,0 +1,7 @@
+# Bluetooth: bluetoothd, which /etc/rc starts, and bluetoothctl. Its D-Bus policy goes where
+# D-Bus looks for the system's, in /usr/lib/dbus-1.
+git=https://git.kernel.org/pub/scm/bluetooth/bluez.git
+ref='tags/5.*'
+deps='dbus glib readline libudev-zero'
+conf='--disable-systemd --disable-manpages --disable-cups --disable-obex --disable-mesh --disable-midi \
+	--enable-library --with-dbusconfdir=/usr/lib'

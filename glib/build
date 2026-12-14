@@ -1,0 +1,6 @@
+# The library WirePlumber and GTK are written with. Releases have an even minor version.
+git=https://gitlab.gnome.org/GNOME/glib
+ref='tags/2.[0-9][02468].*'
+deps='pcre2 libffi zlib packaging'
+conf='-Dlibmount=disabled -Dselinux=disabled -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false \
+	-Dtests=false -Dsysprof=disabled -Dnls=disabled'

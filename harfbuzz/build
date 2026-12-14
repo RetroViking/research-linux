@@ -1,0 +1,4 @@
+git=https://github.com/harfbuzz/harfbuzz
+ref='tags/1*'
+deps=freetype
+conf='-Dtests=disabled -Ddocs=disabled -Dglib=disabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled'

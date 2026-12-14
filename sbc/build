@@ -1,0 +1,4 @@
+# The Bluetooth audio codec headsets all speak, for PipeWire.
+git=https://git.kernel.org/pub/scm/bluetooth/sbc.git
+ref='tags/2.*'
+conf='--disable-tester'

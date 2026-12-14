@@ -1,0 +1,6 @@
+# Only libpulse, the client library Firefox and others load, and pactl: the server is
+# pipewire-pulse.
+git=https://gitlab.freedesktop.org/pulseaudio/pulseaudio
+ref='tags/v1*'
+deps='dbus'
+conf='-Ddaemon=false -Dclient=true -Ddoxygen=false -Dman=false -Dtests=false -Dauto_features=disabled -Ddatabase=simple'

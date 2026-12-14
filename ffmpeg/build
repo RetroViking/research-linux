@@ -1,0 +1,11 @@
+# Without its HTML and text docs; its man pages stay.
+git=https://git.ffmpeg.org/ffmpeg.git
+ref='tags/n*'
+deps='nasm libva libdrm dav1d zlib'
+build() {
+	./configure --prefix=/usr --bindir=/bin --libdir=/lib --shlibdir=/lib --incdir=/usr/include --mandir=/usr/man \
+		--datadir=/usr/lib/ffmpeg --enable-shared --enable-gpl --enable-libdav1d --enable-vaapi --disable-htmlpages \
+		--disable-podpages --disable-txtpages
+	make
+	make install DESTDIR=$D
+}

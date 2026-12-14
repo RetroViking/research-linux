@@ -1,0 +1,5 @@
+# MPD is written with it.
+git=https://github.com/fmtlib/fmt
+ref='tags/[0-9]*'
+deps=cmake
+conf='-DFMT_TEST=OFF -DFMT_DOC=OFF -DBUILD_SHARED_LIBS=ON'
