@@ -191,14 +191,37 @@ doas sh -c 'sort -r files | while read -r f; do rm -f "$f" 2>/dev/null || rmdir 
 
 ## Building it from another Linux
 
-Another Linux builds the system in a directory, the staging root, which becomes the
-new system's `/`: `ROOT=<dir> makeall ...` builds against the libraries in `ROOT`
-and installs there. It needs that system's gcc, git, curl, bsdtar, doas and the
-autotools. Clone this repo into `<dir>/usr/src`, then, from there:
+The system is built in a directory, the staging root, which becomes its `/`. Another
+Linux, with gcc, git, curl, bsdtar, doas, perl, python, flex, bison, bc and the
+autotools, builds the base, the kernel and the toolchain into it. Clone this repo into
+`<dir>/usr/src`, then, from there:
 
 ```
-ROOT=<dir> ./makeall zlib libxcrypt ncurses sbase ubase sinit dash zsh mandoc e2fsprogs \
-	libnl wpa_supplicant sdhcp hotplugd acpid openntpd opendoas linux root
+ROOT=<dir> ./makeall root zlib libxcrypt ncurses sbase ubase sinit dash zsh mandoc e2fsprogs libnl \
+	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas linux glibc binutils gcc make gawk m4 perl \
+	autoconf automake libtool bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
+	openssl curl git python meson samurai elfutils
+```
+
+`ROOT=<dir>` makes `makeall` install into `<dir>`, and build against the libraries
+there, whose headers come after the package's own.
+
+Then the system rebuilds itself, so that nothing of the other one is left in it. Mount
+its kernel interfaces and your home, and run a shell in it as you:
+
+```
+mount --rbind /dev <dir>/dev; mount -t proc proc <dir>/proc; mount --rbind /sys <dir>/sys
+mount -t tmpfs tmpfs <dir>/tmp; mount --bind /usr/<you> <dir>/usr/<you>
+chroot --userspec=<you> <dir> /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/zsh
+```
+
+and in `/usr/src`, in this order (the autotools' scripts name the other system's perl
+until they are rebuilt, and the toolchain must be its own before the rest):
+
+```
+makeall perl m4 autoconf automake libtool bison flex
+makeall glibc binutils gcc
+rm */version; makeall
 ```
 
 The kernel's `config` is this machine's. For another, make one: with every device in
