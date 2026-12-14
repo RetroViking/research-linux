@@ -1,6 +1,6 @@
 # Mozilla's build, and the desktop file your mimeapps.list names.
 ver='curl -fsL https://product-details.mozilla.org/1.0/firefox_versions.json | sed -n "s/.*\"LATEST_FIREFOX_VERSION\": \"\(.*\)\".*/\1/p"'
-deps=gtk3
+deps='gtk3 libXcomposite'
 build() {
 	mkdir -p $D/bin $D/usr/lib/applications
 	curl -fL https://ftp.mozilla.org/pub/firefox/releases/$v/linux-x86_64/en-US/firefox-$v.tar.xz | bsdtar -xf - -C $D/usr/lib
