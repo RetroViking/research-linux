@@ -1,4 +1,4 @@
-From 86477479dc738244e7788f85e156f6b8a126a0dc Mon Sep 17 00:00:00 2001
+From eb9807508884b898dd72006f48524bf83ae66074 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:26:29 +0200
 Subject: [PATCH 2/2] Build with glibc, which shows SO_RCVBUFFORCE, being

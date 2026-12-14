@@ -1,4 +1,4 @@
-From d77c94d7af9eb5d706bf0062b6c059e32424866c Mon Sep 17 00:00:00 2001
+From c7165caa6e9a73847927399b72d9b326b4ebfe59 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:22:29 +0200
 Subject: [PATCH] df: show the space users can have as available, as POSIX says

@@ -1,4 +1,4 @@
-From dca7fada00c6bf3e483f26a2d44787e186480d25 Mon Sep 17 00:00:00 2001
+From aad789dbc16634c74c7e393af12f7fd2768051b1 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 15:46:23 +0200
 Subject: [PATCH 1/2] Mark sound cards initialized, as udev's rules do
