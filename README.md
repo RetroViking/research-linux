@@ -170,7 +170,8 @@ only builds run, to `/usr/lib/build`. It refuses a package that puts a file outs
 the layout, or one that another package installs (when a file moves from one package
 to another, build the one that loses it first), and records the rest as `files`.
 Then each file goes into place by a rename, so that running programs keep the old
-copy, and the files the previous version had that this one doesn't are deleted. A
+copy, the files the previous version had that this one doesn't are deleted, and the
+build's outputs are cleaned from `src`. A
 package that fails leaves the installed one as it was, and the packages that need it
 are skipped. Last, if it built anything, it rebuilds the indexes under "State".
 

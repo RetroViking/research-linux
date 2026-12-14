@@ -166,7 +166,8 @@ pkg() {
 	rm $t
 	mv files.new files
 	echo "$v" >version
-	test ! "$git$url" || { rm -f *.patch; git -C src format-patch -q -o .. upstream; }
+	# the build's outputs go: the next build starts clean anyway
+	test ! "$git$url" || { rm -f *.patch; git -C src format-patch -q -o .. upstream; git -C src clean -fdxq; }
 }
 
 built= failed=
