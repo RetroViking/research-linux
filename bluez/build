@@ -1,9 +1,15 @@
 # Bluetooth: bluetoothd, which /etc/rc starts, and bluetoothctl. Its D-Bus policy goes where
 # D-Bus looks for the system's, in /usr/lib/dbus-1. Its settings files hold only defaults,
-# which it has without them.
+# which it has without them; the pages of its programming interfaces go, as curses' do.
 git=https://git.kernel.org/pub/scm/bluetooth/bluez.git
 ref='tags/5.*'
 deps='dbus glib readline docutils'
 conf='--disable-systemd --disable-udev --disable-tools --disable-monitor --disable-cups --disable-obex \
 	--disable-mesh --disable-midi --enable-library --with-dbusconfdir=/usr/lib'
-rm=etc/bluetooth
+rm='etc/bluetooth usr/man/man5 usr/man/man7'
+build() {
+	std
+	# bluetoothctl's pages, which BlueZ installs only with its tools
+	mkdir -p $D/usr/man/man1
+	for f in doc/bluetoothctl*.rst; do make `echo $f | sed 's/rst$/1/'`; cp ${f%rst}1 $D/usr/man/man1; done
+}
