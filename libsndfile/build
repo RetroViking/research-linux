@@ -1,0 +1,4 @@
+# Only the library, which libpulse and pactl read sound files with.
+git=https://github.com/libsndfile/libsndfile
+ref='tags/1*'
+conf='--disable-external-libs --disable-mpeg --disable-full-suite'
