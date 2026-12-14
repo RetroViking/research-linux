@@ -77,7 +77,8 @@ std() {
 	if test ! -f configure -a -f meson.build
 	then	# nofallback: a dependency missing here is missing, not built from a copy meson downloads
 		meson setup build --wrap-mode=nofallback --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
-			--datadir=/usr/lib --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var -Ddefault_library=both "$@"
+			--datadir=/usr/lib --localedir=/usr/lib/locale --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var \
+			-Ddefault_library=both "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
 	elif test -f configure -o -f configure.ac
