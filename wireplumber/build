@@ -1,4 +1,4 @@
-# PipeWire's session manager, which the xinitrc starts. Its Lua is built in.
+# PipeWire's session manager, which pipewire starts. Its Lua is built in.
 git=https://gitlab.freedesktop.org/pipewire/wireplumber
 ref='tags/0.*'
 deps='pipewire glib'
