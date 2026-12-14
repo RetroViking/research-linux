@@ -1,9 +1,10 @@
-# The Lua that mpv runs your scripts with. Its development branch is its release.
+# The Lua that mpv runs your scripts with. Its development branch is its release. Its jit
+# modules, for debugging with luajit -j, go: it would look for them in /usr/share.
 git=https://github.com/LuaJIT/LuaJIT
 ref=heads/v2.1
+rm=usr/share
 build() {
 	make PREFIX=/usr
-	make install PREFIX=/usr DESTDIR=$D INSTALL_BIN=$D/bin INSTALL_LIB=$D/lib INSTALL_SHARE=$D/usr/lib/luajit \
-		INSTALL_INC=$D/usr/include/luajit-2.1 INSTALL_MAN=$D/usr/man/man1 INSTALL_PKGCONFIG=$D/lib/pkgconfig \
-		INSTALL_LMOD=$D/usr/lib/lua INSTALL_CMOD=$D/lib/lua
+	make install PREFIX=/usr DESTDIR=$D INSTALL_BIN=$D/bin INSTALL_LIB=$D/lib INSTALL_INC=$D/usr/include/luajit-2.1 \
+		INSTALL_MAN=$D/usr/man/man1 INSTALL_PKGCONFIG=$D/lib/pkgconfig INSTALL_LMOD=$D/usr/lib/lua INSTALL_CMOD=$D/lib/lua
 }
