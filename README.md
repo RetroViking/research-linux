@@ -286,6 +286,6 @@ The system grows in a staging root on Arch, in phases:
 - [x] 2. glibc, binutils and gcc, so the system builds itself, in a chroot.
 - [x] 3. X: dwm, st and dmenu, tested in Xephyr.
 - [x] 4. Sound, Bluetooth and video.
-- [ ] 5. GTK and the upstream binaries.
+- [x] 5. GTK and the upstream binaries.
 - [ ] 6. A partition of its own, dual-booting with Arch.
 - [ ] 7. The rest of the programs.
