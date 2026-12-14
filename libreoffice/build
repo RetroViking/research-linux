@@ -2,7 +2,7 @@
 # mimeapps.list names. The newest release is the one Arch calls libreoffice-fresh.
 ver='curl -fsL https://download.documentfoundation.org/libreoffice/stable/ | sed -n "s|.*href=\"\([0-9.]*\)/\".*|\1|p" |
 	sort -t. -k1,1n -k2,2n -k3,3n | tail -1'
-deps='gtk3 nss cups krb5'
+deps='gtk3 nss cups krb5 avahi'
 build() {
 	mkdir -p $D/t $D/bin $D/usr/lib/applications
 	curl -fL https://download.documentfoundation.org/libreoffice/stable/$v/rpm/x86_64/LibreOffice_${v}_Linux_x86-64_rpm.tar.gz |
