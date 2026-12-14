@@ -1,10 +1,11 @@
 # Only GNU's install, for builds that put options after its operands, as the kernel's tools do:
-# sbase's stops at the first operand. It goes in /usr/lib/build.
+# sbase's stops at the first operand. It goes in /usr/lib/build; the rest of coreutils, built
+# with it, is left out.
 url='https://ftp.gnu.org/gnu/coreutils/coreutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/coreutils/ coreutils'
 build() {
 	./configure --disable-nls
-	make src/ginstall
+	make
 	mkdir -p $D/usr/lib/build
 	cp src/ginstall $D/usr/lib/build/install
 }
