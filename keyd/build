@@ -1,4 +1,11 @@
-# The key remapper: caps lock as meta and escape, and the media keys.
+# The key remapper: caps lock as meta and escape, and the media keys. Only keyd and its man
+# page: its install puts its data under share, and nothing here uses it. Its socket goes in /tmp.
 git=https://github.com/rvaiya/keyd
 ref='tags/v*'
 static=1
+build() {
+	make SOCKET_PATH=/tmp/keyd.socket CONFIG_DIR=/etc/keyd
+	mkdir -p $D/bin $D/usr/man/man1
+	cp bin/keyd $D/bin
+	gzip -dc data/keyd.1.gz >$D/usr/man/man1/keyd.1
+}

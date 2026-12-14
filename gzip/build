@@ -1,0 +1,4 @@
+# glibc's install compresses with it, and you have .gz files.
+url='https://ftp.gnu.org/gnu/gzip/gzip-$v.tar.xz'
+ver='latest https://ftp.gnu.org/gnu/gzip/ gzip'
+static=1
