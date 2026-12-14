@@ -1,6 +1,7 @@
-# Only GNU's install, for builds that put options after its operands, as the kernel's tools do:
-# sbase's stops at the first operand. It goes in /usr/lib/build; the rest of coreutils, built
-# with it, is left out.
+# GNU's install and dd, for builds: the kernel's tools put install's options after its
+# operands, where sbase's stops, and its boot image is written with dd status=none, which
+# sbase's dd lacks. They go in /usr/lib/build; the rest of coreutils, built with them, is
+# left out.
 url='https://ftp.gnu.org/gnu/coreutils/coreutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/coreutils/ coreutils'
 build() {
@@ -8,4 +9,5 @@ build() {
 	make
 	mkdir -p $D/usr/lib/build
 	cp src/ginstall $D/usr/lib/build/install
+	cp src/dd $D/usr/lib/build
 }
