@@ -1,10 +1,10 @@
 # Only what sbase and ubase lack and your scripts use: lsblk, findmnt, rfkill, waitpid and
-# flock, and chrt and setpriv, with which keyd's commands drop its priority and root.
+# flock, and chrt, with which keyd's commands drop its real-time priority.
 # A release: its git needs gettext.
 url='https://www.kernel.org/pub/linux/utils/util-linux/v`echo $v | cut -d. -f1,2`/util-linux-$v.tar.xz'
 ver='tag https://git.kernel.org/pub/scm/utils/util-linux/util-linux.git v'
 deps=ncurses
 static=1
 conf='--disable-all-programs --enable-lsblk --enable-findmnt --enable-rfkill --enable-waitpid --enable-flock \
-	--enable-schedutils --enable-setpriv --enable-libblkid --enable-libmount --enable-libsmartcols --without-systemd \
+	--enable-schedutils --enable-libblkid --enable-libmount --enable-libsmartcols --without-systemd \
 	--without-udev --without-python --disable-bash-completion --without-tinfo --without-ncursesw'
