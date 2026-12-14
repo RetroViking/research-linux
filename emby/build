@@ -1,6 +1,6 @@
 # The media server, from Emby's Debian package, which holds everything it runs on, its own
 # glibc included. Its scripts name /opt.
-ver='curl -fsI https://github.com/MediaBrowser/Emby.Releases/releases/latest | sed -n "s|^location: .*/tag/\([^\r]*\).*|\1|p"'
+ver='curl -fsI https://github.com/MediaBrowser/Emby.Releases/releases/latest | sed -n "s|^[Ll]ocation: .*/tag/\([0-9.]*\).*|\1|p"'
 build() {
 	mkdir -p $D/t $D/bin $D/usr/lib
 	curl -fL https://github.com/MediaBrowser/Emby.Releases/releases/download/$v/emby-server-deb_${v}_amd64.deb |
