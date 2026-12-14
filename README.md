@@ -195,7 +195,7 @@ To add one, write `/usr/src/<name>/build` (Claude can write it for you), run
 To remove one, delete the files on its list, then its directory:
 
 ```
-doas sh -c 'sort -r files | while read -r f; do rm -f "$f" 2>/dev/null || rmdir "$f" 2>/dev/null; done'
+doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f "$f"; done'
 ```
 
 ## Building it from another Linux

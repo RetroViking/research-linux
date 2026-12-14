@@ -152,13 +152,15 @@ pkg() {
 	s=`find $D -type f -perm -4000`
 	doas chown -R 0:0 $D
 	test -z "$s" || doas chmod u+s $s
-	# each file goes into place by a rename, so that programs running it, or a library of it, keep the old copy
+	# each file goes into place by a rename, so that programs running it, or a library of it, keep the old copy; a
+	# link in the way goes first, as mv would move into the directory it points to
 	doas sh -c 'while read -r f
-		do	test ! -e "$1$f" -a ! -h "$1$f" || test -d "$1$f" -a -d "$2$f" -a ! -h "$1$f" || mv -f "$1$f" "$2$f"
+		do	test ! -e "$1$f" -a ! -h "$1$f" || test -d "$1$f" -a -d "$2$f" -a ! -h "$1$f" ||
+			{ test ! -h "$2$f" || rm "$2$f"; mv -f "$1$f" "$2$f"; }
 		done' sh $D "$ROOT" <files.new
 	# and the previous version's files go, but for those another package now installs
 	test ! -f files || comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
-		do	rm -f "$1$f" 2>/dev/null || rmdir "$1$f" 2>/dev/null
+		do	rmdir "$1$f" 2>/dev/null || rm -f "$1$f"
 		done; :' sh "$ROOT"
 	rm $t
 	mv files.new files
