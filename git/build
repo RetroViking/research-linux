@@ -1,12 +1,15 @@
-# Without perl, python, gettext and Tcl. Its man pages come built, from kernel.org: building
-# them needs asciidoc.
+# Without perl, python, gettext, Tcl and Rust. Its man pages come built, from kernel.org: building
+# them needs asciidoc. The sample hooks, which git init copies into every repository,
+# go, and so do the CVS server and scalar, for huge repositories.
 git=https://github.com/git/git
 ref='tags/v*'
 deps='curl zlib openssl'
 static=1
+rm='usr/lib/git-core/templates/hooks bin/git-cvsserver bin/scalar usr/lib/git-core/git-cvsserver usr/lib/git-core/scalar usr/man/man1/git-cvsserver.1 usr/man/man1/scalar.1'
 build() {
-	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib mandir=/usr/man \
-		NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 \
+	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib template_dir=/usr/lib/git-core/templates mandir=/usr/man \
+		bash_completion_dir=/usr/lib/bash-completion \
+		NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 NO_RUST=1 \
 		CURL_LDFLAGS="`pkg-config --static --libs libcurl`" LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D

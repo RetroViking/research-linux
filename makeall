@@ -7,8 +7,9 @@ n=
 test "$1" = -n && n=1 && shift
 for p do test -f $p/build || { echo "makeall: no package $p" >&2; exit 1; }; done
 export CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=-s MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
-# another system builds the new one in ROOT against its own libraries
-test "$ROOT" && export CPPFLAGS=-I$ROOT/usr/include LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
+# another system builds the new one in ROOT against its own libraries; their headers
+# come after a package's own, which can have the same names
+test "$ROOT" && export CPPFLAGS="-idirafter $ROOT/usr/include" LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
 	PKG_CONFIG_LIBDIR=$ROOT/lib/pkgconfig:$ROOT/usr/lib/pkgconfig
 
 # the newest version of the tarballs named $2-<version>.tar.* that the page at $1 lists

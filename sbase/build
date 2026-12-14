@@ -1,6 +1,6 @@
 # The system's bc and dc are Gavin Howard's (so bc's library in share goes too), its make is GNU's,
-# its tar bsdtar, and its flock util-linux's.
+# its tar bsdtar, its flock util-linux's, and its getconf glibc's, which knows all of sysconf.
 git=https://git.suckless.org/sbase
 ref=heads/master
 static=1
-rm='share bin/bc bin/dc bin/make bin/tar bin/flock usr/man/man1/bc.1 usr/man/man1/dc.1 usr/man/man1/make.1 usr/man/man1/flock.1 usr/man/man1/tar.1'
+rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/getconf usr/man/man1/bc.1 usr/man/man1/dc.1 usr/man/man1/make.1 usr/man/man1/flock.1 usr/man/man1/tar.1 usr/man/man1/getconf.1'

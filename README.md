@@ -97,7 +97,8 @@ Files that no package installs, which the system or you write:
   from.
 
 `makeall` writes `src/`, `files` and `version`; git keeps the rest. `root/` is a
-package too: the repo's own files, `/etc` and the `makeall` in `/bin`.
+package too: the repo's own files, `/etc`, the layout's links and mount points, and the
+`makeall` in `/bin`.
 
 ### Recipes
 
@@ -155,10 +156,14 @@ It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes 
 (`doas`) only to install. A build first installs into an empty directory, `$D`,
 where `makeall` deletes what nothing here uses (translations, documentation other
 than man pages, systemd's and udev's files, other shells' completions and
-`profile.d` scripts, libtool's `.la` files), checks the layout, and records the rest as `files`. Then each file
-goes into place by a rename, so that running programs keep the old copy, and the
-files the previous version had that this one doesn't are deleted. A package that
-fails leaves the installed one as it was, and the packages that need it are skipped.
+`profile.d` scripts, libtool's `.la` files) and moves the `*-config` scripts, which
+only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside
+the layout, or one that another package installs (when a file moves from one package
+to another, build the one that loses it first), and records the rest as `files`.
+Then each file goes into place by a rename, so that running programs keep the old
+copy, and the files the previous version had that this one doesn't are deleted. A
+package that fails leaves the installed one as it was, and the packages that need it
+are skipped.
 
 ### Changing a package
 

@@ -4,12 +4,12 @@
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
 deps=linux
-rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace'
+rm='etc/ld.so.cache etc/rpc var/db usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace'
 build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build
 	cd build
-	printf 'slibdir=/lib\nrtlddir=/lib\n' >configparms
+	printf 'slibdir=/lib\nrtlddir=/lib\nsbindir=/bin\nrootsbindir=/bin\n' >configparms
 	../configure --prefix=/usr --libdir=/lib --libexecdir=/usr/lib --bindir=/bin --sbindir=/bin --sysconfdir=/etc \
 		--localstatedir=/var --datarootdir=/usr/lib --with-headers=$ROOT/usr/include --enable-kernel=6.12 \
 		--enable-stack-protector=strong --disable-werror --disable-nscd
