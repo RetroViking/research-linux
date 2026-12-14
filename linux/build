@@ -3,7 +3,7 @@
 # config came from Arch's by make localyesconfig, as the README says.
 git=https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
 ref='tags/v6.18.*'
-deps=coreutils
+deps='coreutils rsync'
 build() {
 	l=https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain
 	for f in rtl_nic/rtl8168g-3.fw ar3k/AthrBT_0x31010000.dfu ar3k/ramps_0x31010000_40.dfu
