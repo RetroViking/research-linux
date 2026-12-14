@@ -131,7 +131,6 @@ pkg() {
 	t=`mktemp`
 	for f in $S/*/files; do test $f = $S/$p/files || cat $f; done | sort >$t
 	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
-	rm $t
 	test -z "$c" || { echo "$p: other packages install these too:" $c >&2; exit 1; }
 	# chown clears the setuid bit
 	s=`find $D -type f -perm -4000`
@@ -141,9 +140,11 @@ pkg() {
 	doas sh -c 'while read -r f
 		do	test ! -e "$1$f" -a ! -h "$1$f" || test -d "$1$f" -a -d "$2$f" -a ! -h "$1$f" || mv -f "$1$f" "$2$f"
 		done' sh $D "$ROOT" <files.new
-	test ! -f files || comm -23 files files.new | sort -r | doas sh -c 'while read -r f
+	# and the previous version's files go, but for those another package now installs
+	test ! -f files || comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
 		do	rm -f "$1$f" 2>/dev/null || rmdir "$1$f" 2>/dev/null
 		done; :' sh "$ROOT"
+	rm $t
 	mv files.new files
 	echo "$v" >version
 	test ! "$git$url" || { rm -f *.patch; git -C src format-patch -q -o .. upstream; }
