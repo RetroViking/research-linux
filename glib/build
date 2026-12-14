@@ -4,3 +4,8 @@ ref='tags/2.[0-9][02468].*'
 deps='pcre2 libffi zlib packaging'
 conf='-Dlibmount=disabled -Dselinux=disabled -Dintrospection=disabled -Dman-pages=disabled -Ddocumentation=false \
 	-Dtests=false -Dsysprof=disabled -Dnls=disabled'
+build() {
+	# gvdb is a git submodule
+	git submodule update -q --init --depth 1
+	std
+}
