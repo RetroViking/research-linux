@@ -193,5 +193,9 @@ do	(
 	1)	failed="$failed $p"
 	esac
 done
-test ! "$built" -o ! -x $ROOT/bin/makewhatis || doas $ROOT/bin/makewhatis $ROOT/usr/man
+# the indexes of every package's files: apropos's, and that of the settings' schemas, the only file GLib reads them from
+test ! "$built" || {
+	test ! -x $ROOT/bin/makewhatis || doas $ROOT/bin/makewhatis $ROOT/usr/man
+	test ! -d $ROOT/usr/lib/glib-2.0/schemas || doas $ROOT/bin/glib-compile-schemas $ROOT/usr/lib/glib-2.0/schemas
+}
 test ! "$failed" || { echo "makeall: failed:$failed" >&2; exit 1; }

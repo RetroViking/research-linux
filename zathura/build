@@ -1,0 +1,4 @@
+# Without its man pages, which need Sphinx.
+git=https://github.com/pwmt/zathura
+ref='tags/[0-9]*'
+deps='girara glib gtk4 json-glib cairo file sqlite xxhash'

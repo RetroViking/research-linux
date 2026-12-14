@@ -1,0 +1,9 @@
+# zathura's PDF plugin. The libraries mupdf builds in stay private to it, so that their
+# freetype and harfbuzz aren't mistaken for the system's.
+git=https://github.com/pwmt/zathura-pdf-mupdf
+ref='tags/[0-9]*'
+deps='zathura mupdf'
+build() {
+	export LDFLAGS="$LDFLAGS -Wl,--exclude-libs,ALL"
+	std
+}

@@ -1,0 +1,5 @@
+# Only the library, which zathura hashes files with.
+git=https://github.com/Cyan4973/xxHash
+ref='tags/v*'
+conf='PREFIX=/usr LIBDIR=/lib BINDIR=/bin MANDIR=/usr/man/man1'
+rm='bin/xxh* usr/man/man1/xxh*'
