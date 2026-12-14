@@ -2,4 +2,4 @@
 url='https://ftp.gnu.org/gnu/readline/readline-$v.tar.gz'
 ver='latest https://ftp.gnu.org/gnu/readline/ readline'
 deps=ncurses
-conf=--with-curses
+conf='--with-curses --with-shared-termcap-library'

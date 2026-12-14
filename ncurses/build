@@ -1,6 +1,6 @@
 # The console and st are the only terminals here, so the terminfo database keeps only
 # linux: st installs its own entries. clear is ubase's. The 900 pages of the curses API go:
-# nothing here is written against it but zsh.
+# they serve only whoever writes curses programs.
 git=https://github.com/ThomasDickey/ncurses-snapshots
 ref='tags/v[0-9]_[0-9]'
 conf='--with-shared --with-normal --without-debug --without-ada --without-tests --without-cxx-binding \
