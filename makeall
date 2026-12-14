@@ -48,7 +48,10 @@ newest() {
 # puts in new the commit of upstream's release v, without your commits
 get() {
 	if test "$git"
-	then	git fetch -q --depth 1 $git ${v% *}
+	then	# a release's tag too, for the builds that ask git describe for their version
+		r=${v% *}
+		case $r in refs/tags/*) r=+$r:$r; esac
+		git fetch -q --depth 1 $git $r
 		new=`git rev-parse FETCH_HEAD^{commit}`
 	else	t=`mktemp -d`
 		eval "curl -fL \"$url\"" | bsdtar -xf - --strip-components 1 -C $t
