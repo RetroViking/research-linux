@@ -1,7 +1,8 @@
 # zsh reads this before anything else: where your files go (what Arch's pam_env.conf
 # set), where programs keep their data (/usr/lib, where others have /usr/share), and
-# XDG_RUNTIME_DIR, which logind made on Arch.
-export DOTS=$HOME/local LANG=en_US.UTF-8 TZ=Europe/Bucharest XDG_DATA_DIRS=/usr/lib
+# XDG_RUNTIME_DIR, which logind made on Arch. TZ is the time zone's rule itself, as v7's
+# was (EST5EDT): Bucharest's, which needs no zoneinfo files.
+export DOTS=$HOME/local LANG=en_US.UTF-8 TZ=EET-2EEST,M3.5.0/3,M10.5.0/4 XDG_DATA_DIRS=/usr/lib
 export XDG_CACHE_HOME=$DOTS/var/cache XDG_CONFIG_HOME=$DOTS/etc XDG_DATA_HOME=$DOTS/share XDG_STATE_HOME=$DOTS/var/state
 export ZDOTDIR=$XDG_CONFIG_HOME/zsh XDG_RUNTIME_DIR=/tmp/$USER
 test -d $XDG_RUNTIME_DIR || mkdir -m 700 $XDG_RUNTIME_DIR
