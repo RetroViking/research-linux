@@ -9,7 +9,9 @@ build() {
 	make
 	make install DESTDIR=$D
 	for h in linux asm asm-generic mtd; do ln -s /usr/include/$h $D/usr/lib/musl/include; done
+	# its musl-gcc, but without the libatomic gcc links by default, which musl programs don't need
+	rm -r $D/usr/lib/musl/bin
 	mkdir $D/usr/lib/build
-	mv $D/usr/lib/musl/bin/musl-gcc $D/usr/lib/build
-	rmdir $D/usr/lib/musl/bin
+	printf '#!/bin/sh\nexec cc "$@" -fno-link-libatomic -specs /usr/lib/musl/lib/musl-gcc.specs\n' >$D/usr/lib/build/musl-gcc
+	chmod 755 $D/usr/lib/build/musl-gcc
 }
