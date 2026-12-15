@@ -1,0 +1,164 @@
+From 351fcb46e69f0bd284ad2e60116705c00497a6c7 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 21:23:25 +0200
+Subject: [PATCH 2/2] ps: -l, v7's long format, and -x, processes without a
+ terminal but not the kernel's threads, so ps -alx lists what v7's did;
+ numeric UIDs for users the passwd file lacks; no stray width when output is
+ not a terminal
+
+---
+ ps.c | 75 +++++++++++++++++++++++++++++++++++++++++++++---------------
+ 1 file changed, 57 insertions(+), 18 deletions(-)
+
+diff --git a/ps.c b/ps.c
+index 00405a5..f1c7b30 100644
+--- a/ps.c
++++ b/ps.c
+@@ -22,7 +22,9 @@ enum {
+ 	PS_aflag = 1 << 0,
+ 	PS_Aflag = 1 << 1,
+ 	PS_dflag = 1 << 2,
+-	PS_fflag = 1 << 3
++	PS_fflag = 1 << 3,
++	PS_lflag = 1 << 4,
++	PS_xflag = 1 << 5
+ };
+ 
+ static int flags;
+@@ -41,7 +43,14 @@ psout(struct procstat *ps)
+ 	char stimestr[sizeof("%H:%M")];
+ 	struct sysinfo info;
+ 	struct passwd *pw;
+-	struct winsize w;
++	struct winsize w = { 0 };
++	FILE *fp;
++	char wchan[64], user[32];
++
++	/* v7's x lists processes without a terminal too, but not the kernel's threads, which
++	 * v7's kernel didn't have: kthreadd, their parent, stands for the kernel, as swapper did */
++	if (flags & PS_xflag && ps->ppid == 2)
++		return;
+ 
+ 	/* Ignore session leaders */
+ 	if (flags & PS_dflag)
+@@ -53,7 +62,7 @@ psout(struct procstat *ps)
+ 
+ 	/* Only print processes that are associated with
+ 	 * a terminal and they are not session leaders */
+-	if (flags & PS_aflag)
++	if (flags & PS_aflag && !(flags & PS_xflag))
+ 		if (ps->pid == ps->sid || ttystr[0] == '?')
+ 			return;
+ 
+@@ -65,7 +74,9 @@ psout(struct procstat *ps)
+ 	 * euid as the current user */
+ 	if (!(flags & (PS_aflag | PS_Aflag | PS_dflag))) {
+ 		myttystr = ttyname(0);
+-		if (myttystr) {
++		if (flags & PS_xflag) {
++			;
++		} else if (myttystr) {
+ 			if (strcmp(myttystr + strlen("/dev/"), ttystr))
+ 				return;
+ 		} else {
+@@ -81,8 +92,34 @@ psout(struct procstat *ps)
+ 
+ 	sutime = (ps->stime + ps->utime) / sysconf(_SC_CLK_TCK);
+ 
++	/* For kthreads/zombies /proc/<pid>/cmdline will be
++	 * empty so use ps->comm in that case */
++	if (parsecmdline(ps->pid, cmdline, sizeof(cmdline)) < 0)
++		cmd = ps->comm;
++	else
++		cmd = cmdline;
++
+ 	ioctl(1, TIOCGWINSZ, &w);
+-	if (!(flags & PS_fflag)) {
++	if (flags & PS_lflag) {
++		/* v7's long format: what the process waits in, rather than its address, which
++		 * Linux doesn't show, and its size in core, in kilobytes */
++		snprintf(buf, sizeof(buf), "/proc/%d/wchan", ps->pid);
++		wchan[0] = '\0';
++		if ((fp = fopen(buf, "r"))) {
++			if (!fgets(wchan, sizeof(wchan), fp) || !strcmp(wchan, "0"))
++				wchan[0] = '\0';
++			fclose(fp);
++		}
++		if (sysinfo(&info) < 0)
++			eprintf("sysinfo:");
++		start = info.uptime - ps->starttime / sysconf(_SC_CLK_TCK);
++		snprintf(buf, sizeof(buf), "%2u %c %5u %5d %5d %3lu %3ld %4ld %5ld %-9.9s %-6s %3u:%02u %s",
++			 ps->flags >> 6 & 5, ps->state, pstatus.uid, ps->pid, ps->ppid,
++			 start > 0 ? sutime * 100UL / start : 0, ps->priority, ps->nice,
++			 ps->rss * sysconf(_SC_PAGESIZE) / 1024, wchan, ttystr,
++			 sutime / 60, sutime % 60, cmd);
++		printf("%.*s\n", w.ws_col ? w.ws_col : (int)sizeof(buf), buf);
++	} else if (!(flags & PS_fflag)) {
+ 		snprintf(buf, sizeof(buf), "%5d %-6s   %02u:%02u:%02u %s", ps->pid, ttystr,
+ 			 sutime / 3600, (sutime % 3600) / 60, sutime % 60,
+ 			 ps->comm);
+@@ -91,10 +128,11 @@ psout(struct procstat *ps)
+ 		else
+ 			printf("%s\n", buf);
+ 	} else {
+-		errno = 0;
+ 		pw = getpwuid(pstatus.uid);
+-		if (!pw)
+-			eprintf("getpwuid %d:", pstatus.uid);
++		if (pw)
++			snprintf(user, sizeof(user), "%s", pw->pw_name);
++		else
++			snprintf(user, sizeof(user), "%u", pstatus.uid);
+ 
+ 		if (sysinfo(&info) < 0)
+ 			eprintf("sysinfo:");
+@@ -104,15 +142,8 @@ psout(struct procstat *ps)
+ 		strftime(stimestr, sizeof(stimestr),
+ 			 "%H:%M", localtime(&start));
+ 
+-		/* For kthreads/zombies /proc/<pid>/cmdline will be
+-		 * empty so use ps->comm in that case */
+-		if (parsecmdline(ps->pid, cmdline, sizeof(cmdline)) < 0)
+-			cmd = ps->comm;
+-		else
+-			cmd = cmdline;
+-
+ 		snprintf(buf, sizeof(buf), "%-8s %5d %5d  ? %5s %-5s    %02u:%02u:%02u %s%s%s",
+-			 pw->pw_name, ps->pid,
++			 user, ps->pid,
+ 			 ps->ppid, stimestr, ttystr,
+ 			 sutime / 3600, (sutime % 3600) / 60, sutime % 60,
+ 			 (cmd == ps->comm) ? "[" : "", cmd,
+@@ -145,7 +176,7 @@ psr(const char *file)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-aAdef]\n", argv0);
++	eprintf("usage: %s [-aAdeflx]\n", argv0);
+ }
+ 
+ int
+@@ -167,11 +198,19 @@ main(int argc, char *argv[])
+ 	case 'f':
+ 		flags |= PS_fflag;
+ 		break;
++	case 'l':
++		flags |= PS_lflag;
++		break;
++	case 'x':
++		flags |= PS_xflag;
++		break;
+ 	default:
+ 		usage();
+ 	} ARGEND;
+ 
+-	if (!(flags & PS_fflag))
++	if (flags & PS_lflag)
++		printf(" F S   UID   PID  PPID CPU PRI NICE    SZ WCHAN     TTY      TIME CMD\n");
++	else if (!(flags & PS_fflag))
+ 		printf("  PID TTY          TIME CMD\n");
+ 	else
+ 		printf("UID        PID  PPID  C STIME TTY          TIME CMD\n");
+-- 
+2.56.1
+
