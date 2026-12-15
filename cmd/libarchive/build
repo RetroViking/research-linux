@@ -3,7 +3,6 @@
 git=https://github.com/libarchive/libarchive
 ref='tags/v*'
 deps='zlib xz bzip2 zstd'
-static=1
 conf='--without-xml2 --without-expat --without-openssl --without-lz4 --without-libb2 --disable-acl --disable-bsdcat --disable-bsdcpio --disable-bsdunzip'
 build() {
 	std

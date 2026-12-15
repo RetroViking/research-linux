@@ -1,6 +1,6 @@
 # X11 and VA-API are required, as meson would leave them out quietly if a library they
-# need were missing; curl's and libarchive's, static archives only, are left out: ffmpeg
-# fetches https.
+# need were missing; its libcurl and libarchive readers are left out: ffmpeg fetches https,
+# and nothing here plays a video from inside an archive.
 git=https://github.com/mpv-player/mpv
 ref='tags/v*'
 deps='ffmpeg libass libplacebo libva luajit pipewire docutils libXScrnSaver libXpresent'

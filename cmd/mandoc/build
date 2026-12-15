@@ -2,7 +2,6 @@
 url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
 ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
 deps=zlib
-static=1
 build() {
 	cat >configure.local <<-EOF
 	PREFIX=/usr
@@ -13,7 +12,6 @@ build() {
 	MANPATH_BASE=/usr/man
 	CFLAGS="$CFLAGS $CPPFLAGS"
 	LDFLAGS="$LDFLAGS"
-	STATIC=-static
 	EOF
 	./configure
 	make

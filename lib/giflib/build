@@ -2,6 +2,6 @@
 git=https://git.code.sf.net/p/giflib/code
 ref='tags/[0-9]*'
 build() {
-	make shared-lib static-lib
-	make install-include install-lib PREFIX=/usr LIBDIR=/lib INCDIR=/usr/include DESTDIR=$D
+	make shared-lib
+	make install-include install-shared-lib PREFIX=/usr LIBDIR=/lib INCDIR=/usr/include DESTDIR=$D
 }

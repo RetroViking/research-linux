@@ -3,7 +3,6 @@
 url='https://w1.fi/releases/wpa_supplicant-$v.tar.gz'
 ver='latest https://w1.fi/releases/ wpa_supplicant'
 deps=libnl
-static=1
 build() {
 	cd wpa_supplicant
 	cat >.config <<-EOF

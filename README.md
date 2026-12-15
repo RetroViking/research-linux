@@ -77,8 +77,8 @@ What v7 didn't have, and why it's here anyway:
 - **The kernel on the ESP** (`/boot/linux`), not `/unix`: the firmware can read only
   the ESP.
 - **glibc**, beside musl: Firefox, LibreOffice and the other upstream binaries are
-  glibc programs. The static programs that need nothing but the C library link musl
-  instead, which builds use and no program loads.
+  glibc programs. The static programs link musl instead, which builds use and no
+  program loads.
 
 What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
 and `/var` (runtime files and state go in `/tmp`, as builds are told, and the little
@@ -126,7 +126,7 @@ A recipe sets some of these, and nothing else is needed:
 | `url`, `ver` | for the few whose git won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
-| `static` | `1` links its programs statically against glibc, and builds its libraries only as static archives; `musl` links them against musl, for programs that need nothing but the C library, which then need musl without `deps` saying so |
+| `static` | `musl` links its programs statically against musl, and builds its libraries only as static archives: for programs that need nothing but the C library, which then need musl without `deps` saying so |
 | `rm` | what to delete from what it installs, relative to `/` |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's |
 
@@ -147,19 +147,17 @@ make's, given the layout's directories, and `/tmp` for the state they keep. meso
 takes dependencies only from what's installed: one that's missing stays missing,
 rather than built from a copy meson downloads. So a recipe enables what you need
 (mpv's `-Dx11=enabled`), as an option left at `auto` is dropped quietly when a library
-it needs isn't there. `makeall` sets `CFLAGS` and `-j`, strips what it links, and
-`static=1` adds `-static`. A library keeps its static archive only where a static
-program needs it, which `makeall` reads from the static recipes' `deps`, and their
-`deps` in turn: glibc's and gcc's always stay.
+it needs isn't there. `makeall` sets `CFLAGS` and `-j`, and strips what it links. A
+library's static archive goes where its shared library is, as only musl's programs
+link statically.
 
 Programs come in three kinds:
 
-1. **Static:** the base and the console programs, so that no library update can
-   break the console you'd repair the rest from. Those that need only the C library
-   link musl, which makes `cat` tens of kilobytes where static glibc makes it 700;
-   the rest link static glibc, which looks up users and host names without its shared
-   files: curl, git and zsh need its libraries.
-2. **Dynamic:** everything that talks to X or loads plugins (GPU drivers, GTK's and
+1. **Static:** the base and the console programs you'd repair the rest with, so that
+   no library update can break them. They link musl, which makes `cat` tens of
+   kilobytes where static glibc makes it 700.
+2. **Dynamic:** everything that needs a library besides the C one (git, curl, zsh),
+   and so everything that talks to X or loads plugins (GPU drivers, GTK's and
    PipeWire's modules are loaded at run time).
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
    LibreOffice), or comes built anyway (emby, lf): unpacked into its own directory in
@@ -177,19 +175,20 @@ Programs come in three kinds:
 - **`makeall -n`** only says what has a newer release.
 
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
-(`doas`) only to install. A build first installs into an empty directory, `$D`, where
-`makeall` deletes what nothing here uses (translations, documentation other than man
-pages, a library's section 3, its functions' pages, systemd's and udev's files, other shells' completions and `profile.d` scripts,
-libtool's `.la` files, the static archives no static program needs, what a build puts
-in `/tmp`, which its program makes as it runs) and moves the `*-config` scripts, which
-only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside
-the layout, or one that another package installs (when a file moves from one package
-to another, build the one that loses it first), and records the rest as `files`. Then
-each file goes into place by a rename, so that running programs keep the old copy, the
-files the previous version had that this one doesn't are deleted, and the build's
-outputs are cleaned from `src`. A package that fails leaves the installed one as it
-was, and the packages that need it are skipped. Last, if it built anything, it
-rebuilds the indexes under "State".
+(`doas`) only to install. A build first installs into an empty directory, `$D`,
+where `makeall` deletes what nothing here uses (translations, documentation other
+than man pages, a library's section 3, its functions' pages, systemd's and udev's
+files, other shells' completions and `profile.d` scripts, libtool's `.la` files, a
+static archive where its shared library is too, what a build puts in `/tmp`, which
+its program makes as it runs) and moves the `*-config` scripts, which only builds
+run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout,
+or one that another package installs (when a file moves from one package to another,
+build the one that loses it first), and records the rest as `files`. Then each file
+goes into place by a rename, so that running programs keep the old copy, the files the
+previous version had that this one doesn't are deleted, and the build's outputs are
+cleaned from `src`. A package that fails leaves the installed one as it was, and the
+packages that need it are skipped. Last, if it built anything, it rebuilds the indexes
+under "State".
 
 ### Changing a package
 

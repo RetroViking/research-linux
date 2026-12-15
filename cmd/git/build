@@ -5,7 +5,6 @@
 git=https://github.com/git/git
 ref='tags/v*'
 deps='curl zlib openssl'
-static=1
 x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport cvsexportcommit svn send-email'
 rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar usr/man/man1/scalar.1 bin/git-cvsserver bin/git-shell
 	`for c in $x; do echo usr/lib/git-core/git-$c usr/man/man1/git-$c.1; done`"
@@ -13,7 +12,7 @@ build() {
 	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib template_dir=/usr/lib/git-core/templates mandir=/usr/man \
 		bash_completion_dir=/usr/lib/bash-completion \
 		NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 NO_RUST=1 \
-		CURL_LDFLAGS="`pkg-config --static --libs libcurl`" LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
+		LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D
 	n=${v#refs/tags/v}
