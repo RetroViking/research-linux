@@ -97,7 +97,7 @@ while :; do
 	m=$(( (a-f)*100/a ))
 	read rc </sys/class/thermal/thermal_zone0/temp &&
 	cpu=$((rc/1000))°C
-	while read -r _ a _ f _ m; do test "$m" = / && break; done <<-!
+	while read -r _ a _ f _ d; do test "$d" = / && break; done <<-!
 	`df`
 	!
 	disk=$(( (a-f)*100/a ))
