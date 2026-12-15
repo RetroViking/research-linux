@@ -1,5 +1,6 @@
 # The system's bc and dc are Gavin Howard's (so bc's library in share goes too), its make is GNU's,
 # its tar bsdtar, its flock util-linux's, and its getconf glibc's, which knows all of sysconf.
+# Its ed takes v7's -, as -s.
 git=https://git.suckless.org/sbase
 ref=heads/master
 static=1
@@ -9,4 +10,7 @@ build() {
 	# its install is called xinstall, which builds don't look for
 	ln -s xinstall $D/bin/install
 	ln -s xinstall.1 $D/usr/man/man1/install.1
+	# only root makes device files: mknod goes in /etc, where v7 had it
+	mkdir $D/etc
+	mv $D/bin/mknod $D/etc
 }

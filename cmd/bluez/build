@@ -1,6 +1,7 @@
 # Bluetooth: bluetoothd, which /etc/rc starts, and bluetoothctl. Its D-Bus policy goes where
 # D-Bus looks for the system's, in /usr/lib/dbus-1. Its settings files hold only defaults,
-# which it has without them; the pages of its programming interfaces go, as curses' do.
+# which it has without them; the pages of its programming interfaces go, as curses' do. Its
+# patch keeps the pairings in /etc/bluetooth, which bluetoothd makes when it first pairs.
 git=https://git.kernel.org/pub/scm/bluetooth/bluez.git
 ref='tags/5.*'
 deps='dbus glib readline docutils'

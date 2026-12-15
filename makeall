@@ -87,14 +87,14 @@ std() {
 	if test ! -f configure -a -f meson.build
 	then	# nofallback: a dependency missing here is missing, not built from a copy meson downloads
 		meson setup build --wrap-mode=nofallback --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
-			--datadir=/usr/lib --localedir=/usr/lib/locale --mandir=/usr/man --sysconfdir=/etc --localstatedir=/var \
+			--datadir=/usr/lib --localedir=/usr/lib/locale --mandir=/usr/man --sysconfdir=/etc --localstatedir=/tmp \
 			-Ddefault_library=both "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
 	elif test -f configure -o -f configure.ac
 	then	test -f configure || autoreconf -fi
 		./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
-			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/var --runstatedir=/tmp --disable-nls ${static:+--disable-shared} "$@"
+			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/tmp --runstatedir=/tmp --disable-nls ${static:+--disable-shared} "$@"
 		# libtool drops -static: -all-static is its word for it, which builds libraries only as static archives
 		if test "$static" -a -f libtool
 		then	make LDFLAGS="$LDFLAGS -all-static"
@@ -144,9 +144,11 @@ pkg() {
 	build
 	cd $S/$d
 	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells'
-	# completions, and profile.d's scripts, as there's no /etc/profile
+	# completions, profile.d's scripts, as there's no /etc/profile, and what a build puts in /tmp, which its program
+	# makes as it runs
 	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion usr/lib/fish \
-		etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d $rm
+		etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d \
+		tmp/* $rm
 	find . -name '*.la' -exec rm {} +
 	# a static archive goes where its shared library is too, unless a static program needs it
 	case $keep in *" $p "*) ;; *) for a in `find . -name 'lib*.a'`; do test ! -e ${a%.a}.so || rm $a; done; esac
@@ -154,7 +156,7 @@ pkg() {
 	for f in bin/*-config; do test ! -e $f || { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games)|var/lib/bluetooth)(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin|var|var/lib)$' files.new ||
+	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games))(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new ||
 		{ echo "$p: these files break the layout" >&2; exit 1; }
 	# one program for each job: a file that another package installs is a conflict
 	t=`mktemp`

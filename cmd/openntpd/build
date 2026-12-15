@@ -2,5 +2,3 @@
 url='https://cdn.openbsd.org/pub/OpenBSD/OpenNTPD/openntpd-$v.tar.gz'
 ver='latest https://cdn.openbsd.org/pub/OpenBSD/OpenNTPD/ openntpd'
 static=1
-# its privilege separation directory is made at boot, in /tmp
-rm=tmp
