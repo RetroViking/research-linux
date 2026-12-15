@@ -3,7 +3,7 @@
 # from the sources in the tree; ld.so.cache isn't: ld.so finds every library in /lib.
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
-deps='linux sed gzip'
+deps='sys sed gzip'
 rm='etc/ld.so.cache etc/rpc var/db usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace'
 build() {
 	unset CPPFLAGS LDFLAGS
