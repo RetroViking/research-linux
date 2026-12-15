@@ -4,9 +4,10 @@ PATH=/bin
 kill -s TERM -1
 sleep 2
 kill -s KILL -1
-umount -a
-mount -o remount,ro /
+/etc/swapoff /dev/swap
+/etc/umount -a
+/etc/mount -o remount,ro /
 case $1 in
-reboot)	halt -r;;
-*)	halt -p
+reboot)	/etc/halt -r;;
+*)	/etc/halt -p
 esac

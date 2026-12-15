@@ -1,4 +1,8 @@
 # The root is the kernel's root=. While you dual-boot, sda2 holds Arch and your data.
+devpts	/dev/pts	devpts	mode=620	0 0
+tmpfs	/dev/shm	tmpfs	nosuid,nodev	0 0
+sysfs	/sys	sysfs	nosuid,nodev,noexec	0 0
+tmpfs	/tmp	tmpfs	nosuid,nodev	0 0
 /dev/sda1	/boot	vfat	rw,fmask=0022,dmask=0022	0 0
 /dev/sda2	/mnt	ext4	rw	0 0
 /mnt/usr/m	/usr/m	none	bind	0 0
