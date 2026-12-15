@@ -76,8 +76,9 @@ What v7 didn't have, and why it's here anyway:
   kernel reads literally. v7's own `/etc/rc` put `/usr/bin` in `PATH`.
 - **The kernel on the ESP** (`/boot/linux`), not `/unix`: the firmware can read only
   the ESP.
-- **glibc**, not a smaller libc: Firefox, LibreOffice and the other upstream
-  binaries are glibc programs.
+- **glibc**, beside musl: Firefox, LibreOffice and the other upstream binaries are
+  glibc programs. The static programs that need nothing but the C library link musl
+  instead, which builds use and no program loads.
 
 What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
 and `/var` (runtime files and state go in `/tmp`, as builds are told, and the little
@@ -125,7 +126,7 @@ A recipe sets some of these, and nothing else is needed:
 | `url`, `ver` | for the few whose git won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
-| `static` | `1` links its programs statically, and builds its libraries only as static archives |
+| `static` | `1` links its programs statically against glibc, and builds its libraries only as static archives; `musl` links them against musl, for programs that need nothing but the C library (and `deps` names musl) |
 | `rm` | what to delete from what it installs, relative to `/` |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's |
 
@@ -154,8 +155,11 @@ program needs it, which `makeall` reads from the static recipes' `deps`, and the
 Programs come in three kinds:
 
 1. **Static:** the base and the console programs, so that no library update can
-   break the console you'd repair the rest from. Static glibc looks up users and
-   host names without its shared files.
+   break the console you'd repair the rest from. Those that need only the C library
+   link musl, which makes `cat` tens of kilobytes where static glibc makes it 700;
+   the rest link static glibc, which looks up users and host names without its shared
+   files: curl, git and zsh need its libraries, and ubase and doas its libxcrypt, as
+   your passwords are hashed with yescrypt, which musl's `crypt` lacks.
 2. **Dynamic:** everything that talks to X or loads plugins (GPU drivers, GTK's and
    PipeWire's modules are loaded at run time).
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
@@ -224,12 +228,13 @@ autotools, builds the base, the kernel and the toolchain into it. Clone this rep
 ```
 ROOT=<dir> ./makeall sys
 ROOT=<dir> ./makeall root zlib libxcrypt ncurses sbase ubase sinit dash zsh mandoc e2fsprogs libnl \
-	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas glibc binutils gcc make gawk wak m4 perl \
+	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
 	autoconf automake libtool bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
 	openssl curl git python meson samurai elfutils
 ```
 
-The kernel comes first, as glibc's build reads its headers.
+The kernel comes first, as glibc's build reads its headers. The programs that link musl
+are built against glibc here, and linked with musl when the system rebuilds itself.
 
 `ROOT=<dir>` makes `makeall` install into `<dir>`, and build against the libraries
 there, whose headers come after the package's own.
