@@ -5,9 +5,10 @@ of `ls` gives you the inventory of everything. Programs are in `/bin`, libraries
 `/lib`, sources in `/usr/src`, man pages in `/usr/man` and your files in
 `/usr/<you>`, and nothing is there that you don't use.
 
-This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of
-every package, `makeall`, which builds them all, the system's files (`root/`) and
-your dotfiles (`local/`). This README is its manual; `CLAUDE.md` imports it, so
+This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of every
+package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as v7's
+`/usr/src` kept them), `makeall`, which builds them all, the system's files (`root/`)
+and your dotfiles (`local/`). This README is its manual; `CLAUDE.md` imports it, so
 Claude Code started in `/usr/src` knows all of it, even on a fresh install.
 
 It descends from [archinstall](https://github.com/RetroViking/archinstall), which
@@ -41,7 +42,10 @@ Where a file may go:
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
 /etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
-               hosts, resolv.conf, zshenv, doas.conf, and programs' settings that you edit
+               hosts, resolv.conf, zshenv, doas.conf, programs' settings that you edit,
+               and the commands only the system runs, or only root should: mount,
+               umount, mknod, getty, dmesg, e2fsck, swapon and the like, out of PATH, as
+               in v7 (scripts name them in full, or add /etc to their PATH)
 /lib           every library (v7's /lib held libc, libm and the C compiler's passes)
 /lib64         symlink to lib
 /mnt           for mounting other filesystems
@@ -50,10 +54,13 @@ Where a file may go:
 /usr/bin       symlink to /bin
 /usr/include   headers
 /usr/lib       what programs keep for themselves: their data, their helper programs,
-               the tools only builds run (/usr/lib/build), and each upstream binary's
-               own directory (v7's /usr/lib held troff's macros and helpers like atrun)
+               the tools only builds run (/usr/lib/build), the fonts (/usr/lib/font,
+               v7's name), and each upstream binary's own directory (v7's /usr/lib held
+               troff's macros and fonts and helpers like atrun)
 /usr/man       man pages
-/usr/src       this repo, and each package's source
+/usr/src       this repo, and each package's source: commands in cmd, libraries in lib,
+               the kernel in sys (v7 had it in /usr/sys; 4BSD moved it into /usr/src, which
+               keeps the system in one repo)
 /usr/<you>     your home; /usr/<you>/srv holds what you serve (v7 kept a user's files
                under /usr/<name>)
 ```
@@ -72,10 +79,12 @@ What v7 didn't have, and why it's here anyway:
   binaries are glibc programs.
 
 What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
-(runtime files go in `/tmp`) and `/usr/share` (every package's data directory is
-`/usr/lib`, and `/etc/zshenv` tells GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besides man pages: `makeall`
-deletes them from every package. A package's default settings stay with it in
-`/usr/lib`; `/etc` holds only what you edit.
+and `/var` (runtime files and state go in `/tmp`, as builds are told, and the little
+state that must last goes in `/etc`, as v7 kept `mtab` and `utmp` there), and
+`/usr/share` (every package's data directory is `/usr/lib`, and `/etc/zshenv` tells
+GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besides
+man pages: `makeall` deletes them from every package. A package's default settings
+stay with it in `/usr/lib`; `/etc` holds only what you edit.
 
 ## State
 
@@ -83,13 +92,15 @@ Files that no package installs, which the system or you write:
 
 - `/etc/shadow` (`passwd`) and `/etc/wpa_supplicant.conf` (`wpa_cli`), kept out of
   the repo because they hold secrets;
+- `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (BlueZ's patch puts
+  them there, not under `/var`);
 - `/usr/man/mandoc.db`, the index `apropos` reads, and
   `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
   one file GLib reads, both of which `makeall` rebuilds.
 
 ## Packages
 
-`/usr/src/<name>/` holds one package:
+`/usr/src/cmd/<name>/`, `/usr/src/lib/<name>/` or `/usr/src/sys/` holds one package:
 
 - `build`, its recipe: a few lines of sh;
 - `*.patch`, your changes to it, if you've made any;
@@ -130,13 +141,14 @@ deps='freetype fribidi harfbuzz fontconfig'
 
 The standard build is a release's generated `configure`, else meson's, else
 `configure`'s after `autoreconf` (git has only `configure.ac`), else cmake's, else
-make's, given the layout's directories. meson takes dependencies only from what's
-installed: one that's missing stays missing, rather than built from a copy meson
-downloads. So a recipe enables what you need (mpv's `-Dx11=enabled`), as an option
-left at `auto` is dropped quietly when a library it needs isn't there. `makeall` sets
-`CFLAGS` and `-j`, strips what it links, and
-`static=1` adds `-static`. Every library is built as a static archive as well as a
-shared one, so that the static programs can link it.
+make's, given the layout's directories, and `/tmp` for the state they keep. meson
+takes dependencies only from what's installed: one that's missing stays missing,
+rather than built from a copy meson downloads. So a recipe enables what you need
+(mpv's `-Dx11=enabled`), as an option left at `auto` is dropped quietly when a library
+it needs isn't there. `makeall` sets `CFLAGS` and `-j`, strips what it links, and
+`static=1` adds `-static`. A library keeps its static archive only where a static
+program needs it, which `makeall` reads from the static recipes' `deps`, and their
+`deps` in turn: glibc's and gcc's always stay.
 
 Programs come in three kinds:
 
@@ -161,27 +173,29 @@ Programs come in three kinds:
 - **`makeall -n`** only says what has a newer release.
 
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
-(`doas`) only to install. A build first installs into an empty directory, `$D`,
-where `makeall` deletes what nothing here uses (translations, documentation other
-than man pages, systemd's and udev's files, other shells' completions and
-`profile.d` scripts, libtool's `.la` files) and moves the `*-config` scripts, which
+(`doas`) only to install. A build first installs into an empty directory, `$D`, where
+`makeall` deletes what nothing here uses (translations, documentation other than man
+pages, systemd's and udev's files, other shells' completions and `profile.d` scripts,
+libtool's `.la` files, the static archives no static program needs, what a build puts
+in `/tmp`, which its program makes as it runs) and moves the `*-config` scripts, which
 only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside
 the layout, or one that another package installs (when a file moves from one package
-to another, build the one that loses it first), and records the rest as `files`.
-Then each file goes into place by a rename, so that running programs keep the old
-copy, the files the previous version had that this one doesn't are deleted, and the
-build's outputs are cleaned from `src`. A
-package that fails leaves the installed one as it was, and the packages that need it
-are skipped. Last, if it built anything, it rebuilds the indexes under "State".
+to another, build the one that loses it first), and records the rest as `files`. Then
+each file goes into place by a rename, so that running programs keep the old copy, the
+files the previous version had that this one doesn't are deleted, and the build's
+outputs are cleaned from `src`. A package that fails leaves the installed one as it
+was, and the packages that need it are skipped. Last, if it built anything, it
+rebuilds the indexes under "State".
 
 ### Changing a package
 
-1. Edit its source in `/usr/src/<name>/src`, and `git commit` there.
+1. Edit its source in its directory's `src` (`/usr/src/cmd/dwm/src`), and `git commit`
+   there.
 2. `makeall <name>`.
 
-`makeall` then saves your commits as `<name>/*.patch` (`git format-patch`): commit
-those in `/usr/src`. A fresh clone gets them back with `git am`. `git log upstream..`
-in `src` lists your commits.
+`makeall` then saves your commits as `*.patch` in the package's directory
+(`git format-patch`): commit those in `/usr/src`. A fresh clone gets them back with
+`git am`. `git log upstream..` in `src` lists your commits.
 
 When a new release conflicts with your commits, `makeall` stops in the middle of the
 rebase: fix the conflict in `src`, `git rebase --continue`, and run `makeall <name>`
@@ -189,8 +203,9 @@ again.
 
 ### Adding and removing a package
 
-To add one, write `/usr/src/<name>/build` (Claude can write it for you), run
-`makeall <name>`, and check that `files` holds only what you use.
+To add one, write `/usr/src/cmd/<name>/build`, or `lib/<name>/build` for a library
+(Claude can write it for you), run `makeall <name>`, and check that `files` holds only
+what you use.
 
 To remove one, delete the files on its list, then its directory:
 
@@ -206,11 +221,14 @@ autotools, builds the base, the kernel and the toolchain into it. Clone this rep
 `<dir>/usr/src`, then, from there:
 
 ```
+ROOT=<dir> ./makeall sys
 ROOT=<dir> ./makeall root zlib libxcrypt ncurses sbase ubase sinit dash zsh mandoc e2fsprogs libnl \
-	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas linux glibc binutils gcc make gawk m4 perl \
+	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas glibc binutils gcc make gawk wak m4 perl \
 	autoconf automake libtool bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
 	openssl curl git python meson samurai elfutils
 ```
+
+The kernel comes first, as glibc's build reads its headers.
 
 `ROOT=<dir>` makes `makeall` install into `<dir>`, and build against the libraries
 there, whose headers come after the package's own.
@@ -230,12 +248,12 @@ until they are rebuilt, and the toolchain must be its own before the rest):
 ```
 makeall perl m4 autoconf automake libtool bison flex sed gzip grep coreutils
 makeall glibc binutils gcc
-rm */version; makeall
+rm */version */*/version; makeall
 ```
 
 The kernel's `config` is this machine's. For another, make one: with every device in
 use, start from your distribution's config, run `make localyesconfig` in
-`linux/src`, then `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the
+`sys/src`, then `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the
 firmware its drivers load (`dmesg` names it).
 
 ## Your files
