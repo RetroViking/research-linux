@@ -1,0 +1,6 @@
+# A release: hdparm has no git. With it, /etc/hotplug keeps spinning disks from parking their
+# heads and spinning down while in use (APM 254, no standby timeout).
+url='https://downloads.sourceforge.net/hdparm/hdparm-$v.tar.gz'
+ver='latest https://sourceforge.net/projects/hdparm/files/hdparm/ hdparm'
+static=musl
+conf='sbindir=/etc mandir=/usr/man'

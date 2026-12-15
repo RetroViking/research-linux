@@ -11,5 +11,5 @@ fuse)	chmod 666 /dev/$DEVNAME;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler
 	read r </sys$DEVPATH/queue/rotational
-	test $r = 0 || hdparm -B 254 -S 0 /dev/$DEVNAME
+	test $r = 0 || /etc/hdparm -B 254 -S 0 /dev/$DEVNAME
 esac
