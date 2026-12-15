@@ -1,8 +1,9 @@
-# Builds run it (glibc's, meson), and so do you (yt-dlp). Without pip: python3 -m ensurepip
-# --user puts it in your home, where it installs your Python programs. Without readline and
-# sqlite, which are here for bluetoothctl and NSS, so that it doesn't depend on which came first.
+# Builds run it (glibc's, meson), and so do you (yt-dlp, whose --cookies-from-browser reads
+# Firefox's cookies with sqlite). Without pip: python3 -m ensurepip --user puts it in your home,
+# where it installs your Python programs. Without readline, which is here for bluetoothctl,
+# so that it doesn't depend on which came first.
 git=https://github.com/python/cpython
 ref='tags/v3.*'
-deps='zlib openssl libffi xz bzip2'
-conf='--with-ensurepip=no --disable-test-modules --without-static-libpython --without-readline py_cv_module__sqlite3=n/a'
+deps='zlib openssl libffi xz bzip2 sqlite'
+conf='--with-ensurepip=no --disable-test-modules --without-static-libpython --without-readline'
 rm='bin/idle3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter usr/lib/python3.*/turtledemo'

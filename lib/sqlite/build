@@ -1,6 +1,6 @@
-# Only the library, which NSS keeps its certificates in. A release: its git needs Tcl to
-# assemble it. Its version is the release's path, and its configure autosetup's, which
-# takes only some of the standard options.
+# Only the library, which NSS keeps its certificates in and Python's sqlite3 reads with. A
+# release: its git needs Tcl to assemble it. Its version is the release's path, and its
+# configure autosetup's, which takes only some of the standard options.
 url='https://sqlite.org/$v.tar.gz'
 ver='curl -fsL https://sqlite.org/download.html | sed -n "s|^PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,.*|\1|p"'
 rm='bin usr/man'

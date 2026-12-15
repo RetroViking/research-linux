@@ -46,13 +46,6 @@ transmission)
 	if pidof transmission-daemon >/dev/null
 	then	set off disabled 'pkill -x transmission-daemon'
 	else	set on enabled transd
-	fi ;;
-
-emby)
-	n=Emby s= i=emby
-	if systemctl is-active --quiet emby-server
-	then	set off disabled 'doas systemctl stop emby-server'
-	else	set on enabled 'doas systemctl start emby-server'
 	fi
 
 esac
@@ -60,4 +53,4 @@ esac
 : the toggles set n, the name of what they turn on or off
 test $n && test "`printf 'No\nYes' | dmenu -i -p "Turn $1 $n?"`" = Yes && $3 &&
 notify-send -i $PIX/$i.svg "$n $2" &&
-test $s && sleep 1 && pkill -$s status
+sleep 1 && pkill -$s status

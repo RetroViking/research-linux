@@ -160,7 +160,7 @@ Programs come in three kinds:
    and so everything that talks to X or loads plugins (GPU drivers, GTK's and
    PipeWire's modules are loaded at run time).
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
-   LibreOffice), or comes built anyway (emby, lf): unpacked into its own directory in
+   LibreOffice), or comes built anyway (lf): unpacked into its own directory in
    `/usr/lib`, with its commands linked into `/bin`, or straight into `/bin` when it's
    a single program.
 
@@ -315,8 +315,7 @@ WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the realti
 priority it takes, which rtkit grants elsewhere.
 
 Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
-`pip install --user` the Python programs you use (praw, curl_cffi, img2pdf, pipx). It has
-no sqlite3, so yt-dlp reads cookies from a file (`--cookies`), not from Firefox.
+`pip install --user` the Python programs you use (praw, curl_cffi, img2pdf, pipx).
 
 If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
