@@ -8,6 +8,8 @@ PATH=/bin
 /etc/e2fsck -p `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline` || test $? -lt 4 || sh
 /etc/mount -o remount,rw /
 mkdir -p /dev/pts /dev/shm
+# the links systemd makes elsewhere, which bash's <(…) and scripts' >/dev/stderr open
+ln -s /proc/self/fd /dev/fd; ln -s fd/0 /dev/stdin; ln -s fd/1 /dev/stdout; ln -s fd/2 /dev/stderr
 /etc/mount -a
 # v7's swap device: while you dual-boot, the file Arch swaps to
 ln -s /mnt/swapfile /dev/swap
