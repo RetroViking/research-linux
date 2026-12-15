@@ -51,7 +51,7 @@ newest() {
 	then	release $git "$ref"
 	elif test "$ver"
 	then	eval "$ver"
-	else	git log -1 --format=%H -- $d
+	else	git log -1 --format=%H -- $P
 	fi
 }
 
@@ -113,7 +113,7 @@ std() {
 }
 
 pkg() {
-	cd $d
+	cd $P
 	test ! "$git$url" || {
 		test -d src || git init -q src
 		cd src
@@ -129,10 +129,10 @@ pkg() {
 			o=`git rev-parse upstream`
 			get
 			git branch -f upstream $new
-			git rebase -q --onto upstream $o || { echo "$p: fix the conflict in $d/src, then git rebase --continue" >&2; exit 1; }
+			git rebase -q --onto upstream $o || { echo "$p: fix the conflict in $P/src, then git rebase --continue" >&2; exit 1; }
 		fi
 		test ! -d .git/rebase-merge -a ! -d .git/rebase-apply && git merge-base --is-ancestor upstream HEAD ||
-			{ echo "$p: finish the rebase or git am in $d/src" >&2; exit 1; }
+			{ echo "$p: finish the rebase or git am in $P/src" >&2; exit 1; }
 		git clean -fdxq
 		# a release's generated files must not look older than their sources, as checkout times make them
 		test ! "$url" || find . -exec touch -r . {} +
@@ -142,7 +142,7 @@ pkg() {
 	chmod 755 $D
 	test ! "$static" || export LDFLAGS="$LDFLAGS -static" PKG_CONFIG='pkg-config --static'
 	build
-	cd $S/$d
+	cd $S/$P
 	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells'
 	# completions, profile.d's scripts, as there's no /etc/profile, and what a build puts in /tmp, which its program
 	# makes as it runs
@@ -160,7 +160,7 @@ pkg() {
 		{ echo "$p: these files break the layout" >&2; exit 1; }
 	# one program for each job: a file that another package installs is a conflict
 	t=`mktemp`
-	for f in $S/*/files $S/*/*/files; do test $f = $S/$d/files || cat $f; done | sort >$t
+	for f in $S/*/files $S/*/*/files; do test $f = $S/$P/files || cat $f; done | sort >$t
 	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
 	test -z "$c" || { echo "$p: other packages install these too:" $c >&2; exit 1; }
 	# chown clears the setuid bit
@@ -189,8 +189,8 @@ for p in `for b in */build */*/build; do (deps=; . ./$b; p=${b%/build} p=${p#*/}
 do	(
 	git= ref= url= ver= deps= conf= static= rm=
 	build() { std; }
-	d=`dir $p`
-	. ./$d/build
+	P=`dir $p`
+	. ./$P/build
 	why=
 	for q in $deps
 	do	case " $failed " in *" $q "*) echo "$p: not built, as $q failed" >&2; exit 1; esac
@@ -201,7 +201,7 @@ do	(
 	test $# -gt 0 -a ! "$why" && exit 2
 	v=`newest`
 	test "$v" || { echo "$p: no release found" >&2; exit 1; }
-	b=`cat $d/version 2>/dev/null`
+	b=`cat $P/version 2>/dev/null`
 	test ! "$n" || { test "$v" = "$b" || echo "$p: $b -> $v"; exit 2; }
 	test "$why" -o "$v" != "$b" || exit 2
 	echo "== $p $v"
