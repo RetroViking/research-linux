@@ -266,7 +266,10 @@ firmware its drivers load (`dmesg` names it).
 
 Make an empty ext4 filesystem on the partition the system will have, unmount what's
 mounted in the staging root, and write its Wi-Fi settings, which hold your passphrase
-(`wpa_passphrase <network> >><dir>/etc/wpa_supplicant.conf`). Then, as root:
+(`wpa_passphrase <network> >><dir>/etc/wpa_supplicant.conf`). Your time zone is `TZ`
+in `root/etc/zshenv`, set to the zone's rule itself, as in v7, since the system keeps
+no zoneinfo files: the rule is the last line of the zone's file on the other Linux
+(`tail -1 /usr/share/zoneinfo/<zone>`). Then, as root:
 
 ```
 <dir>/usr/src/install <dir> /dev/sda3
