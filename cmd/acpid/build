@@ -1,3 +1,4 @@
 git=https://git.code.sf.net/p/acpid2/code
 ref='tags/2.*'
-static=1
+deps=musl
+static=musl

@@ -17,7 +17,7 @@ need() {
 # static programs link the C library, the compiler's runtime and the static archives of what they need: those archives stay
 keep=" glibc gcc `for b in */build */*/build; do (static=; . ./$b; p=${b%/build}; test ! "$static" || need ${p#*/}); done | sort -u` "
 # LC_ALL=C sorts the file lists the same way on every system, as comm needs
-export LC_ALL=C CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=-s MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
+export LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=-s MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 # another system builds the new one in ROOT against its own libraries; their headers
 # come after a package's own, which can have the same names
 test "$ROOT" && export CPPFLAGS="-idirafter $ROOT/usr/include" LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
@@ -107,8 +107,8 @@ std() {
 			-DCMAKE_INSTALL_DATAROOTDIR=/usr/lib -DCMAKE_INSTALL_MANDIR=/usr/man -DCMAKE_INSTALL_SYSCONFDIR=/etc "$@"
 		cmake --build build
 		DESTDIR=$D cmake --install build
-	else	make PREFIX= MANPREFIX=/usr/man "$@"
-		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D "$@"
+	else	make PREFIX= MANPREFIX=/usr/man CC=$CC "$@"
+		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D CC=$CC "$@"
 	fi
 }
 
@@ -141,6 +141,8 @@ pkg() {
 	trap 'doas rm -rf $D' 0
 	chmod 755 $D
 	test ! "$static" || export LDFLAGS="$LDFLAGS -static" PKG_CONFIG='pkg-config --static'
+	# a musl program links nothing of glibc's; from another system, glibc builds it until the chroot's rebuild
+	test "$static" != musl -o "$ROOT" || export CC=musl-gcc PKG_CONFIG=false CPPFLAGS= LDFLAGS='-s -static'
 	build
 	cd $S/$P
 	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells'

@@ -1,7 +1,8 @@
 # Gavin Howard's bc and dc: sbase's bc rejects the kernel's timeconst.bc.
 git=https://github.com/gavinhoward/bc
 ref='tags/[0-9]*'
-static=1
+deps=musl
+static=musl
 build() {
 	PREFIX=/usr BINDIR=/bin MANDIR=/usr/man ./configure.sh -GN
 	make

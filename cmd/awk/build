@@ -1,0 +1,13 @@
+# The system's awk: the one true awk, by Aho, Weinberger and Kernighan, whose first version
+# was v7's. Builds run gawk, which /usr/lib/build puts first. Its make takes no LDFLAGS, so
+# they go with CFLAGS.
+git=https://github.com/onetrueawk/awk
+ref='tags/2*'
+deps=musl
+static=musl
+build() {
+	make CC=$CC HOSTCC=$CC CFLAGS="$CFLAGS $LDFLAGS"
+	mkdir -p $D/bin $D/usr/man/man1
+	cp a.out $D/bin/awk
+	cp awk.1 $D/usr/man/man1
+}

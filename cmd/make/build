@@ -3,5 +3,6 @@
 # needs gettext and texinfo.
 url='https://ftp.gnu.org/gnu/make/make-$v.tar.gz'
 ver='latest https://ftp.gnu.org/gnu/make/ make'
-static=1
+deps=musl
+static=musl
 conf='--without-guile --disable-load'

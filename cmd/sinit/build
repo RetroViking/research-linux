@@ -2,8 +2,10 @@
 # signalled: poweroff and reboot send the signals.
 git=https://git.suckless.org/sinit
 ref='tags/v*'
+deps=musl
+static=musl
 build() {
-	make
+	make CC=$CC
 	mkdir -p $D/etc $D/bin $D/usr/man/man8
 	cp sinit $D/etc/init
 	cp sinit.8 $D/usr/man/man8

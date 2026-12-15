@@ -1,6 +1,7 @@
 git=https://github.com/michaelforney/sdhcp
 ref=heads/master
-static=1
+deps=musl
+static=musl
 conf='LDFLAGS="$LDFLAGS"'
 build() {
 	std
