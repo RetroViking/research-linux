@@ -68,7 +68,6 @@ What v7 didn't have, and why it's here anyway:
   kernel reads literally. v7's own `/etc/rc` put `/usr/bin` in `PATH`.
 - **The kernel on the ESP** (`/boot/linux`), not `/unix`: the firmware can read only
   the ESP.
-- **`nobody`**, in `passwd` and `group`: slock drops to it once the screen is locked.
 - **glibc**, not a smaller libc: Firefox, LibreOffice and the other upstream
   binaries are glibc programs.
 

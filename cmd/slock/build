@@ -1,5 +1,0 @@
-# Locks the screen. It runs as root to read your password, then becomes nobody.
-git=https://git.suckless.org/slock
-ref='tags/1.*'
-deps='libX11 libXext libXrandr libxcrypt'
-conf='X11INC=/usr/include X11LIB=/lib'
