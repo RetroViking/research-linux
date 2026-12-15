@@ -1,0 +1,11 @@
+# The PDF viewer, mupdf's own for X, which reads EPUB, XPS and CBZ too, with the libraries it
+# builds in. A release, which holds those libraries; its git has them as submodules.
+url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
+ver='tag https://github.com/ArtifexSoftware/mupdf'
+deps='libX11 libXext openssl'
+build() {
+	make build=release HAVE_GLUT=no build/release/mupdf-x11
+	mkdir -p $D/bin $D/usr/man/man1
+	cp build/release/mupdf-x11 $D/bin/mupdf
+	cp docs/man/mupdf.1 $D/usr/man/man1
+}

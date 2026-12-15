@@ -1,4 +1,4 @@
-# file, which lf's previews run, and libmagic, which zathura tells documents apart with.
+# file, which lf's previews and opener run.
 git=https://github.com/file/file
 ref='tags/FILE5_*'
 conf='--disable-zlib --disable-bzlib --disable-xzlib --disable-zstdlib --disable-lzlib'

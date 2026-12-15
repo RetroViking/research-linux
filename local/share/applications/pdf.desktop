@@ -1,4 +1,4 @@
 [Desktop Entry]
 Type=Application
 Name=PDF reader
-Exec=/usr/bin/zathura --mode fullscreen %u
+Exec=/usr/bin/mupdf -I %f

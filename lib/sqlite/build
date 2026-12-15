@@ -1,4 +1,4 @@
-# Only the library, which zathura keeps its bookmarks in. A release: its git needs Tcl to
+# Only the library, which NSS keeps its certificates in. A release: its git needs Tcl to
 # assemble it. Its version is the release's path, and its configure autosetup's, which
 # takes only some of the standard options.
 url='https://sqlite.org/$v.tar.gz'

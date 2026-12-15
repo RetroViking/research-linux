@@ -1,4 +1,0 @@
-# sassc's compiler, linked into it.
-git=https://github.com/sass/libsass
-ref='tags/[0-9]*'
-static=1

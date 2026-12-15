@@ -1,5 +1,0 @@
-# Only the library, which GTK 4 loads images with.
-git=https://gitlab.com/libtiff/libtiff
-ref='tags/v4.*'
-deps='libjpeg-turbo zlib'
-conf='--disable-tools --disable-tests --disable-contrib --disable-docs'

@@ -4,7 +4,7 @@ set statusbar-v-padding 0
 set selection-clipboard clipboard
 
 # A map without a mode binds normal mode only, and fullscreen is a mode of its
-# own (lf and pdf.desktop open zathura in it), so each map is made for both.
+# own (djvu.desktop opens zathura in it), so each map is made for both.
 map u scroll half-up
 map d scroll half-down
 map D toggle_page_mode

@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=DjVu reader
+Exec=/usr/bin/zathura --mode fullscreen %u

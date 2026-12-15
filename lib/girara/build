@@ -1,4 +1,0 @@
-# zathura's settings and commands.
-git=https://github.com/pwmt/girara
-ref='tags/[0-9]*'
-deps=glib

@@ -1,8 +1,0 @@
-# zathura's toolkit. Without its developer tools.
-git=https://gitlab.gnome.org/GNOME/gtk
-ref='tags/4.[0-9][02468].*'
-deps='sassc glib cairo pango gdk-pixbuf graphene libepoxy fribidi harfbuzz libpng libjpeg-turbo libtiff fontconfig libX11 libXext
-	libXi libXrandr libXcursor libXdamage libXfixes libXinerama hicolor-icon-theme'
-conf='-Dwayland-backend=false -Dmedia-gstreamer=disabled -Dvulkan=disabled -Dintrospection=disabled -Dbuild-demos=false \
-	-Dbuild-testsuite=false -Dbuild-examples=false -Dbuild-tests=false'
-rm=bin

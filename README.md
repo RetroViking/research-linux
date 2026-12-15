@@ -286,8 +286,10 @@ firmware's boot menu.
 
 - Very useful scripts are in `local/bin/`.
 - Settings for vim/nvim, zsh, lf (whose previews st draws), mpd, nsxiv, mpv and
-  more. In lf, `L` reads a file in less, where `l` opens it in nvim. lf's icons file
-  holds the icons and the colors; its first lines explain how.
+  more. In lf, `L` reads a file in less, where `l` opens it in nvim. PDFs and EPUBs
+  open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
+  files in zathura, which only Arch has. lf's icons file holds the icons and the
+  colors; its first lines explain how.
 - Everything lives in `~/local`: `/etc/zshenv` puts settings in `~/local/etc`, data
   in `~/local/share`, cache and state in `~/local/var`, and zsh's files in
   `~/local/etc/zsh`, whose `.zprofile` moves other programs' files there too.

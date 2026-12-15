@@ -1,5 +1,0 @@
-# GTK 4's geometry.
-git=https://github.com/ebassi/graphene
-ref='tags/[0-9]*'
-deps=glib
-conf='-Dtests=false -Dinstalled_tests=false -Dintrospection=disabled'

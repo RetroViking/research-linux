@@ -1,6 +1,0 @@
-# Only the library, which zathura reads its JSON with.
-git=https://gitlab.gnome.org/GNOME/json-glib
-ref='tags/1.1[02468].*'
-deps=glib
-conf='-Dintrospection=disabled -Dman=false -Dtests=false -Dconformance=false -Dnls=disabled -Dinstalled_tests=false'
-rm=bin
