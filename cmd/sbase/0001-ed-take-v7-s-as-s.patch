@@ -1,0 +1,31 @@
+From fb9dbe7bae1bfc9d166704180afc7ffe09927f3c Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 16:11:37 +0200
+Subject: [PATCH] ed: take v7's -, as -s
+
+v7's ed printed no byte counts with -, which POSIX later spelled -s.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ed.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/ed.c b/ed.c
+index afd94f9..aa3868d 100644
+--- a/ed.c
++++ b/ed.c
+@@ -1700,6 +1700,11 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND
+ 
++	/* v7's -, which -s replaced */
++	if (argc && !strcmp(*argv, "-")) {
++		optdiag = 0;
++		argc--, argv++;
++	}
+ 	if (argc > 1)
+ 		usage();
+ 
+-- 
+2.56.1
+
