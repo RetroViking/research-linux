@@ -1,9 +1,11 @@
 #!/bin/sh
 # Run by init with poweroff or reboot: stop everything, unmount, then do it.
 PATH=/bin
-kill -s TERM -1
+kill -s TERM -- -1
 sleep 2
-kill -s KILL -1
+# then KILL, again each second while anything is left (v7's init killed five times), at most 3:
+# the killed take a moment to close their files, which would keep umount from freeing their filesystem
+for i in 1 2 3; do kill -s KILL -- -1 2>/dev/null && sleep 1; done
 /etc/swapoff /dev/swap
 /etc/umount -a
 /etc/mount -o remount,ro /
