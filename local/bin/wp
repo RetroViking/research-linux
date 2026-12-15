@@ -30,11 +30,12 @@ d=${XDG_PICTURES_DIR:-$HOME/pictures}/scrape/$1/${R#*://}
 
 if test ! "$A"; then echo $p pages; read p; case $p in ''|*[!0-9]*) exit; esac fi
 
-: grep -o, which sbase lacks: each match of the ERE $1 on a line of its own
-o() { awk -v r="$1" '{ while (match($0, r)) { print substr($0, RSTART, RLENGTH); $0 = substr($0, RSTART + RLENGTH) } }'; }
+: grep -o, which sbase lacks: each match of the BRE $1 on a line of its own
+o() { sed "s/$1/\\
+&/g" | sed -n "s/^\($1\).*/\1/p"; }
 
 case $S in
-*1*)	f() o 'wp[^ ]+ [0-9]+w"' | cut -d' ' -f1;;
+*1*)	f() o 'wp[^ ][^ ]* [0-9][0-9]*w"' | cut -d' ' -f1;;
 *2*)	f() sed -nE 's|.*src=".*(wp.*)-[0-9x]+(\.[^ ]*)".*|\1\2|p';;
 *3*)	f() sed -En 's|.*thumb/([^"]*).*|files/src/\1|p';;
 *4*)	f() o 'wp[^"]*jpg'

@@ -1,6 +1,8 @@
 #!/bin/dash
 
 set -e
+: mount and umount, which only root runs, are in /etc where the system keeps them out of PATH, as v7 did
+PATH=$PATH:/etc
 
 case $1 in
 -u)
@@ -50,9 +52,8 @@ test "$list"
 chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
 askmp() {
-	mountpoint=`for d in /mnt /mnt/* /mnt/.[!.]* $HOME/* $HOME/.[!.]*
-		do	test -d "$d" && test -z "\`ls -A "$d" 2>/dev/null\`" && echo "$d"
-		done | dmenu -i -p 'Mount this device where?'`
+	mountpoint=`find /mnt $HOME ! -path /mnt ! -path "$HOME" -prune -type d -exec empty {} \; -print 2>/dev/null |
+		dmenu -i -p 'Mount this device where?'`
 	test "$mountpoint"
 	if [ ! -d "$mountpoint" ]; then
 		a=`printf 'No\nYes' | dmenu -i -p "$mountpoint does not exist. Create it?"`

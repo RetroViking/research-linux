@@ -1,9 +1,7 @@
 #! /bin/sh
 
-f() for f in * .[!.]* ..?*; do test -f "$f" -o -d "$f" && return; done
-
 chdir "${1:-$HOME/srv/media/torrents}" || exit
-f || exit
+empty . && exit
 
 export watch music
 watch=${WL?}
@@ -17,4 +15,4 @@ find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | gr
 
 find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | grep -qiE '\''\.(pdf|djvu|epub|mobi|zip|rar)$'\'' || rm -rf "$dir"; done' sh {} +
 
-if f; then notify-send leftovers; else notify-send sorted; fi
+if empty .; then notify-send sorted; else notify-send leftovers; fi

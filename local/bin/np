@@ -3,7 +3,7 @@ case $N in [!/]*) N=`pwd`/$N; esac
 
 log() { printf "\033[2K\r\033[1;${2:-33}m%b\033[0m" "$1"; }
 add() { printf '%s\n' "$*" >>$c && del; }
-del() { ed -s $N <<-\#
+del() { ed - $N <<-\#
 	1d
 	w
 	#

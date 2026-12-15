@@ -13,17 +13,12 @@ set previewer ~/local/etc/lf/previewer
 cmd open &{{
 	l=/tmp/lfopen$$
 	trap 'rm -f $l' 0
-	: put the files of one kind next to f in l, in natural order (ep2 before
-	: ep10: the sort key pads every number to 20 digits), and print where f is
-	: in it, listing f even when the pattern misses its extension
+	: put the names of the files of one kind next to f in l, numbered ones in
+	: their order, and print where f is in it, listing f even when the pattern
+	: misses its extension
 	list() {
-		for g in "${f%/*}"/* "${f%/*}"/.[!.]*; do test -f "$g" && printf '%s\n' "$g"; done |
-		awk -v f="$f" -v e="($1)\$" 'tolower($0) ~ e || $0 == f { k = ""; s = $0
-			while (match(s, /[0-9]+/)) {
-				k = k substr(s, 1, RSTART - 1) substr("00000000000000000000" substr(s, RSTART, RLENGTH), RLENGTH + 1)
-				s = substr(s, RSTART + RLENGTH)
-			}
-			print k s "\t" $0 }' | LC_ALL=C sort | cut -f2 | tee $l | grep -nxF "$f" | cut -d: -f1
+		cd "${f%/*}"
+		{ ls | grep -iE "\.($1)\$"; printf '%s\n' "${f##*/}"; } | sort -n | uniq | tee $l | grep -nxF "${f##*/}" | cut -d: -f1
 	}
 	case `file --mime-type -Lb "$f"` in
 	text/*|application/json|inode/x-empty|application/x-subrip)
