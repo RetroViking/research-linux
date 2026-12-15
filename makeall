@@ -151,10 +151,11 @@ pkg() {
 		CPPFLAGS= LDFLAGS='-s -static'
 	build
 	cd $S/$P
-	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells'
+	# what nothing here uses: translations, documentation other than man pages, a library's functions' pages
+	# (section 3), which only those who program against it read, systemd's and udev's files, other shells'
 	# completions, profile.d's scripts, as there's no /etc/profile, and what a build puts in /tmp, which its program
 	# makes as it runs
-	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion usr/lib/fish \
+	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/man/man3 usr/lib/bash-completion usr/lib/fish \
 		etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d \
 		tmp/* $rm
 	find . -name '*.la' -exec rm {} +

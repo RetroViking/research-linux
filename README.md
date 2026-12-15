@@ -179,7 +179,7 @@ Programs come in three kinds:
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
 (`doas`) only to install. A build first installs into an empty directory, `$D`, where
 `makeall` deletes what nothing here uses (translations, documentation other than man
-pages, systemd's and udev's files, other shells' completions and `profile.d` scripts,
+pages, a library's section 3, its functions' pages, systemd's and udev's files, other shells' completions and `profile.d` scripts,
 libtool's `.la` files, the static archives no static program needs, what a build puts
 in `/tmp`, which its program makes as it runs) and moves the `*-config` scripts, which
 only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside
