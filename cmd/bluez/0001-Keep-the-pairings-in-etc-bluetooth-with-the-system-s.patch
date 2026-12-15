@@ -1,0 +1,45 @@
+From a7867aa413f18cadaca9ab2393e740e1ae003821 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 16:13:23 +0200
+Subject: [PATCH] Keep the pairings in /etc/bluetooth, with the system's other
+ state, not under /var
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Makefile.am  | 2 +-
+ configure.ac | 6 +-----
+ 2 files changed, 2 insertions(+), 6 deletions(-)
+
+diff --git a/Makefile.am b/Makefile.am
+index 37302ed..17862b8 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -29,7 +29,7 @@ AM_CFLAGS = $(MISC_CFLAGS) $(WARNING_CFLAGS) $(UDEV_CFLAGS) $(LIBEBOOK_CFLAGS) \
+ AM_LDFLAGS = $(MISC_LDFLAGS)
+ 
+ confdir = $(sysconfdir)/bluetooth
+-statedir = $(localstatedir)/lib/bluetooth
++statedir = $(sysconfdir)/bluetooth
+ 
+ bluetoothd-fix-permissions:
+ 	install -dm755 $(DESTDIR)$(confdir)
+diff --git a/configure.ac b/configure.ac
+index d69b50f..0dd03ad 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -502,11 +502,7 @@ else
+ fi
+ AC_SUBST(PKGLIBEXECDIR, "${pkglibexecdir}")
+ 
+-if (test "$localstatedir" = '${prefix}/var'); then
+-	storagedir="${prefix}/var/lib/bluetooth"
+-else
+-	storagedir="${localstatedir}/lib/bluetooth"
+-fi
++storagedir="${sysconfdir}/bluetooth"
+ AC_DEFINE_UNQUOTED(STORAGEDIR, "${storagedir}",
+ 			[Directory for the storage files])
+ 
+-- 
+2.56.1
+

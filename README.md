@@ -7,8 +7,9 @@ of `ls` gives you the inventory of everything. Programs are in `/bin`, libraries
 
 This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of every
 package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as v7's
-`/usr/src` kept them), `makeall`, which builds them all, the system's files (`root/`)
-and your dotfiles (`local/`). This README is its manual; `CLAUDE.md` imports it, so
+`/usr/src` kept them), `makeall`, which builds them all, `install`, which puts the
+built system on its partition, the system's files (`root/`) and your dotfiles
+(`local/`). This README is its manual; `CLAUDE.md` imports it, so
 Claude Code started in `/usr/src` knows all of it, even on a fresh install.
 
 It descends from [archinstall](https://github.com/RetroViking/archinstall), which
@@ -255,6 +256,21 @@ The kernel's `config` is this machine's. For another, make one: with every devic
 use, start from your distribution's config, run `make localyesconfig` in
 `sys/src`, then `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the
 firmware its drivers load (`dmesg` names it).
+
+## Installing it
+
+Make an empty ext4 filesystem on the partition the system will have, unmount what's
+mounted in the staging root, and write its Wi-Fi settings, which hold your passphrase
+(`wpa_passphrase <network> >><dir>/etc/wpa_supplicant.conf`). Then, as root:
+
+```
+<dir>/usr/src/install <dir> /dev/sda3
+```
+
+`install` copies the system onto the partition, puts the kernel on the ESP, gives its
+users the passwords they have on the system you run it from, and adds the firmware's
+boot entry, which boots the kernel with no boot loader: choose Research Linux in the
+firmware's boot menu.
 
 ## Your files
 
