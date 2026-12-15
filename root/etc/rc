@@ -18,11 +18,15 @@ ln -s /mnt/swapfile /dev/swap
 hostname machine
 ip link set lo up
 hotplugd &
+keyd &
+# the lid suspends, the power button powers off, as on Arch
+acpid
 mkdir /tmp/dbus
 dbus-daemon --system
 /usr/lib/bluetooth/bluetoothd &
 wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
 sdhcp -d wlan0 &
+ntpd
 # the realtime priority PipeWire takes, which rtkit would grant: the logins inherit it
 ulimit -r 95
 /etc/respawn /etc/getty /dev/tty1 linux &

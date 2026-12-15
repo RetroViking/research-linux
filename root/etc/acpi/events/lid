@@ -1,0 +1,2 @@
+event=button/lid.*close
+action=echo mem >/sys/power/state

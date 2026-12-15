@@ -1,0 +1,2 @@
+event=button/power
+action=kill -USR1 1

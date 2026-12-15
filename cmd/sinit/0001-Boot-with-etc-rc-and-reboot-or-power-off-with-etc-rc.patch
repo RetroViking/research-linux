@@ -1,7 +1,7 @@
 From aeb4703332e53e7c4f512bea1babc1abd0ac0078 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:22:29 +0200
-Subject: [PATCH] Boot with /etc/rc, and reboot or power off with
+Subject: [PATCH 1/2] Boot with /etc/rc, and reboot or power off with
  /etc/rc.shutdown
 
 ---
