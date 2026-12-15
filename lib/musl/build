@@ -8,7 +8,7 @@ build() {
 	./configure --prefix=/usr/lib/musl --disable-shared
 	make
 	make install DESTDIR=$D
-	for h in linux asm asm-generic mtd; do ln -s /usr/include/$h $D/usr/lib/musl/include; done
+	for h in linux asm asm-generic; do ln -s /usr/include/$h $D/usr/lib/musl/include; done
 	# its musl-gcc, but static, as musl is here only as libc.a, even for a build's own helpers,
 	# and without the libatomic gcc links by default, which musl programs don't need
 	rm -r $D/usr/lib/musl/bin
