@@ -142,7 +142,7 @@ pkg() {
 	chmod 755 $D
 	test ! "$static" || export LDFLAGS="$LDFLAGS -static" PKG_CONFIG='pkg-config --static'
 	# a musl program links nothing of glibc's; from another system, glibc builds it until the chroot's rebuild
-	test "$static" != musl -o "$ROOT" || export CC=musl-gcc PKG_CONFIG=false CPPFLAGS= LDFLAGS='-s -static'
+	test "$static" != musl -o "$ROOT" || export CC=musl-gcc PKG_CONFIG=false
 	build
 	cd $S/$P
 	# what nothing here uses: translations, documentation other than man pages, systemd's and udev's files, other shells'
