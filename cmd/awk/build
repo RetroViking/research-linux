@@ -3,7 +3,6 @@
 # they go with CFLAGS.
 git=https://github.com/onetrueawk/awk
 ref='tags/2*'
-deps=musl
 static=musl
 build() {
 	make CC=$CC CFLAGS="$CFLAGS $LDFLAGS"

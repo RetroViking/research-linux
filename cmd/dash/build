@@ -1,6 +1,5 @@
 git=https://git.kernel.org/pub/scm/utils/dash/dash.git
 ref='tags/v*'
-deps=musl
 static=musl
 build() {
 	std

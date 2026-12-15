@@ -10,9 +10,13 @@ dir() {
 	for d in $1 */$1; do test -f $d/build && echo $d && return; done
 }
 for p do test "`dir $p`" || { echo "makeall: no package $p" >&2; exit 1; }; done
-# the packages a package needs to build, and those they need in turn
+# the packages package $1 needs to build: its deps, and musl for a program that links it
+needs() {
+	(deps= static=; . ./`dir $1`/build; echo $deps; test "$static" != musl || echo musl)
+}
+# and those they need in turn
 need() {
-	for q in `deps=; . ./\`dir $1\`/build; echo $deps`; do echo $q; need $q; done
+	for q in `needs $1`; do echo $q; need $q; done
 }
 # static programs link the C library, the compiler's runtime and the static archives of what they need: those archives stay
 keep=" glibc gcc `for b in */build */*/build; do (static=; . ./$b; p=${b%/build}; test ! "$static" || need ${p#*/}); done | sort -u` "
@@ -188,14 +192,14 @@ pkg() {
 }
 
 built= failed=
-for p in `for b in */build */*/build; do (deps=; . ./$b; p=${b%/build} p=${p#*/}; echo $p $p; for d in $deps; do echo $d $p; done); done | tsort`
+for p in `for b in */build */*/build; do p=${b%/build} p=${p#*/}; echo $p $p; for d in \`needs $p\`; do echo $d $p; done; done | tsort`
 do	(
 	git= ref= url= ver= deps= conf= static= rm=
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build
 	why=
-	for q in $deps
+	for q in `needs $p`
 	do	case " $failed " in *" $q "*) echo "$p: not built, as $q failed" >&2; exit 1; esac
 		case " $built " in *" $q "*) why=$q; esac
 	done

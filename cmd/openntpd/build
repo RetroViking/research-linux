@@ -1,5 +1,4 @@
 # A release: the portable git fetches OpenBSD's sources while it builds.
 url='https://cdn.openbsd.org/pub/OpenBSD/OpenNTPD/openntpd-$v.tar.gz'
 ver='latest https://cdn.openbsd.org/pub/OpenBSD/OpenNTPD/ openntpd'
-deps=musl
 static=musl

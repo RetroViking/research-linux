@@ -2,7 +2,6 @@
 # signalled: poweroff and reboot send the signals.
 git=https://git.suckless.org/sinit
 ref='tags/v*'
-deps=musl
 static=musl
 build() {
 	make CC=$CC

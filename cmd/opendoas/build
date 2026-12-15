@@ -1,7 +1,6 @@
 git=https://github.com/Duncaen/OpenDoas
 ref='tags/v*'
-deps=libxcrypt
-static=1
+static=musl
 build() {
 	./configure --prefix=/usr --bindir=/bin --mandir=/usr/man --sysconfdir=/etc --without-pam --enable-static
 	make

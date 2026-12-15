@@ -2,7 +2,6 @@
 # page: its install puts its data under share, and nothing here uses it. Its socket goes in /tmp.
 git=https://github.com/rvaiya/keyd
 ref='tags/v*'
-deps=musl
 static=musl
 build() {
 	make SOCKET_PATH=/tmp/keyd.socket CONFIG_DIR=/etc/keyd

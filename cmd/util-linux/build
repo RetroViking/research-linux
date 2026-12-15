@@ -3,7 +3,6 @@
 # can't build only these, so make does. A release: its git needs gettext.
 url='https://www.kernel.org/pub/linux/utils/util-linux/v`echo $v | cut -d. -f1,2`/util-linux-$v.tar.xz'
 ver='tag https://git.kernel.org/pub/scm/utils/util-linux/util-linux.git v'
-deps=musl
 static=musl
 build() {
 	./configure --disable-shared --disable-nls --without-systemd --without-udev --without-python \

@@ -1,6 +1,5 @@
 # For each device event, runs /etc/hotplug, then passes the event on to libudev-zero.
 git=https://github.com/oasislinux/hotplugd
 ref=heads/master
-deps=musl
 static=musl
 conf='BINDIR=/bin LIBEXECDIR=/usr/lib'

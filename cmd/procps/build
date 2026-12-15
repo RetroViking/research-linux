@@ -2,7 +2,6 @@
 # procps. A release: its git needs gettext.
 url='https://downloads.sourceforge.net/procps-ng/procps-ng-$v.tar.xz'
 ver='tag https://gitlab.com/procps-ng/procps v'
-deps=musl
 static=musl
 build() {
 	./configure --without-ncurses --without-systemd --disable-nls --disable-shared

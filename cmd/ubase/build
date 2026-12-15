@@ -2,8 +2,7 @@
 # system runs, or only root should, goes in /etc, out of your PATH, as v7 kept mount and getty.
 git=https://git.suckless.org/ubase
 ref=heads/master
-deps=libxcrypt
-static=1
+static=musl
 conf='LDFLAGS="$LDFLAGS"'
 rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk usr/man/man1/dd.1 usr/man/man1/mknod.1
 	usr/man/man8/insmod.8 usr/man/man8/lsmod.8 usr/man/man8/rmmod.8 usr/man/man8/freeramdisk.8'
