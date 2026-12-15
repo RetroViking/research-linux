@@ -1,8 +1,9 @@
-# This machine's kernel, with its drivers and firmware built in: no modules, no initramfs.
+# This machine's kernel, the newest stable release, with its drivers and firmware built in:
+# no modules, no initramfs.
 # The firmware: the Realtek NIC's, the Atheros Bluetooth's, and the CPU's microcode.
 # config came from Arch's by make localyesconfig, as the README says.
 git=https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
-ref='tags/v6.18.*'
+ref='tags/v*'
 deps='coreutils rsync'
 build() {
 	l=https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain
