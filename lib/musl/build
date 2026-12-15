@@ -8,11 +8,17 @@ build() {
 	./configure --prefix=/usr/lib/musl --disable-shared
 	make
 	make install DESTDIR=$D
-	for h in linux asm asm-generic; do ln -s /usr/include/$h $D/usr/lib/musl/include; done
+	for h in linux asm asm-generic; do ln -s ../../../include/$h $D/usr/lib/musl/include; done
+	# its paths start at %R, the root of the system it's in, so that another system builds with it too
+	sed -i 's|\([ L]\)/usr/lib/musl|\1%R/usr/lib/musl|g' $D/usr/lib/musl/lib/musl-gcc.specs
 	# its musl-gcc, but static, as musl is here only as libc.a, even for a build's own helpers,
 	# and without the libatomic gcc links by default, which musl programs don't need
 	rm -r $D/usr/lib/musl/bin
 	mkdir $D/usr/lib/build
-	printf '#!/bin/sh\nexec cc "$@" -static -fno-link-libatomic -specs /usr/lib/musl/lib/musl-gcc.specs\n' >$D/usr/lib/build/musl-gcc
+	cat >$D/usr/lib/build/musl-gcc <<-\!
+	#!/bin/sh
+	r=${0%/usr/lib/build/musl-gcc}
+	exec cc "$@" -static -fno-link-libatomic ${r:+--sysroot=$r} -specs $r/usr/lib/musl/lib/musl-gcc.specs
+	!
 	chmod 755 $D/usr/lib/build/musl-gcc
 }
