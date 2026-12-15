@@ -43,10 +43,10 @@ Where a file may go:
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
 /etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
-               hosts, resolv.conf, zshenv, doas.conf, programs' settings that you edit,
-               and the commands only the system runs, or only root should: mount,
-               umount, mknod, getty, dmesg, e2fsck, swapon and the like, out of PATH, as
-               in v7 (scripts name them in full, or add /etc to their PATH)
+               hosts, services, resolv.conf, zshenv, doas.conf, programs' settings that
+               you edit, and the commands only the system runs, or only root should:
+               mount, umount, mknod, getty, dmesg, e2fsck, swapon and the like, out of
+               PATH, as in v7 (scripts name them in full, or add /etc to their PATH)
 /lib           every library (v7's /lib held libc, libm and the C compiler's passes)
 /lib64         symlink to lib
 /mnt           for mounting other filesystems
