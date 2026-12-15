@@ -4,3 +4,5 @@ git=https://gitlab.freedesktop.org/pulseaudio/pulseaudio
 ref='tags/v1*'
 deps='dbus libsndfile'
 conf='-Ddaemon=false -Dclient=true -Ddoxygen=false -Dman=false -Dtests=false -Dauto_features=disabled -Ddatabase=simple'
+# its client.conf in /etc holds only comments
+rm=etc/pulse
