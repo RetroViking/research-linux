@@ -1,6 +1,7 @@
-# The system's awk, which glibc's build needs.
+# GNU's awk, which glibc's build needs, so it goes in /usr/lib/build, without its man pages:
+# the system's awk is wak.
 url='https://ftp.gnu.org/gnu/gawk/gawk-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/gawk/ gawk'
 static=1
-conf='--disable-extensions --without-readline'
-rm='bin/gawk-* bin/gawkbug lib/gawk usr/lib/awk usr/include usr/man/man1/gawkbug.1 usr/man/man3'
+conf='--bindir=/usr/lib/build --disable-extensions --without-readline'
+rm='usr/lib/build/gawk-* usr/lib/build/gawkbug lib/gawk usr/lib/awk usr/include usr/man'

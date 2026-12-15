@@ -2,7 +2,7 @@
 # Noto Sans CJK (dwm's), Noto Color Emoji, Font Awesome and the Nerd Font symbols (the bar's
 # and lf's icons), and Libertinus (sans and serif). makeall fonts fetches them anew.
 build() {
-	d=$D/usr/lib/fonts
+	d=$D/usr/lib/font
 	mkdir -p $d
 	g=https://github.com
 	for f in notofonts/notofonts.github.io/raw/main/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf \

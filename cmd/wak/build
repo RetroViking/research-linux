@@ -1,0 +1,12 @@
+# The system's awk: Ray Gardner's wak, a small POSIX awk, as suckless recommends (the one
+# true awk's repository is gone). Builds run gawk, which /usr/lib/build puts first. Its
+# make takes no LDFLAGS, so they go with CFLAGS.
+git=https://github.com/raygard/wak
+ref='tags/v*'
+static=1
+build() {
+	make CC=cc CFLAGS="$CFLAGS $LDFLAGS -funsigned-char -std=c99 -D_POSIX_C_SOURCE=200809L" wak
+	mkdir -p $D/bin $D/usr/man/man1
+	cp wak $D/bin/awk
+	cp wak.man $D/usr/man/man1/awk.1
+}

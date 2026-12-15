@@ -1,7 +1,8 @@
-# Its default settings stay with it, in /usr/lib/fonts, where the fonts are too. No system
-# cache: each user's is in their own cache directory. Releases only: 2.16.92 is a snapshot.
+# Its default settings stay with it, in /usr/lib/font, where the fonts are too, as v7 kept
+# troff's. No system cache: each user's is in their own cache directory. Releases only:
+# 2.16.92 is a snapshot.
 git=https://gitlab.freedesktop.org/fontconfig/fontconfig
 ref='tags/2.[0-9]*.[0-9]'
 deps='freetype expat gperf'
-conf='--sysconfdir=/usr/lib -Ddefault-fonts-dirs=/usr/lib/fonts -Dadditional-fonts-dirs= -Ddoc=disabled -Dtests=disabled -Dnls=disabled -Dcache-build=disabled'
-rm=var
+conf='-Dbaseconfig-dir=/usr/lib/font -Ddefault-fonts-dirs=/usr/lib/font -Dadditional-fonts-dirs= -Ddoc=disabled -Dtests=disabled \
+	-Dnls=disabled -Dcache-build=disabled'
