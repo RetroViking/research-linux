@@ -7,4 +7,4 @@ ver='latest https://www.zsh.org/pub/ zsh'
 deps=ncurses
 static=1
 conf='--disable-dynamic --enable-function-subdirs --enable-etcdir=/etc --with-term-lib=ncursesw --with-tcsetpgrp'
-rm='usr/lib/zsh/*/functions/Completion/[ACDMRSo]* usr/lib/zsh/*/functions/Completion/BSD'
+rm='bin/zsh-* usr/lib/zsh/*/functions/Completion/[ACDMRSo]* usr/lib/zsh/*/functions/Completion/BSD'
