@@ -2,7 +2,8 @@
 # where glibc's static floor is 700. Only builds use it, through musl-gcc, so no program
 # loads it and the system keeps one libc at run time. The kernel's headers, which programs
 # include beside musl's, are linked into its own.
-git=https://git.musl-libc.org/git/musl
+# Its GitHub mirror, whose release tags are musl's own: git.musl-libc.org is slow to answer.
+git=https://github.com/kraj/musl
 ref='tags/v1.*'
 build() {
 	./configure --prefix=/usr/lib/musl --disable-shared
