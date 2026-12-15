@@ -6,7 +6,7 @@ ref='tags/2*'
 deps=musl
 static=musl
 build() {
-	make CC=$CC HOSTCC=$CC CFLAGS="$CFLAGS $LDFLAGS"
+	make CC=$CC CFLAGS="$CFLAGS $LDFLAGS"
 	mkdir -p $D/bin $D/usr/man/man1
 	cp a.out $D/bin/awk
 	cp awk.1 $D/usr/man/man1
