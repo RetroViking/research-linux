@@ -25,7 +25,7 @@ keyd &
 acpid -c /etc/acpi
 mkdir /tmp/dbus
 dbus-daemon --system
-/usr/lib/bluetooth/bluetoothd &
+STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
 wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
 sdhcp -d wlan0 &
 ntpd

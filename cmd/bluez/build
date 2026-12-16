@@ -1,9 +1,9 @@
 # Bluetooth: bluetoothd, which /etc/rc starts, and bluetoothctl. Its D-Bus policy goes where
 # D-Bus looks for the system's, in /usr/lib/dbus-1. Its settings files hold only defaults,
-# which it has without them; the pages of its programming interfaces go, as curses' do. Its
-# patch keeps the pairings in /etc/bluetooth, which bluetoothd makes when it first pairs.
-git=https://git.kernel.org/pub/scm/bluetooth/bluez.git
-ref='tags/5.*'
+# which it has without them; the pages of its programming interfaces go, as curses' do. It keeps
+# the pairings where STATE_DIRECTORY says, /etc/bluetooth, as /etc/rc starts it.
+url='https://www.kernel.org/pub/linux/bluetooth/bluez-$v.tar.xz'
+ver='latest https://www.kernel.org/pub/linux/bluetooth/ bluez'
 deps='dbus glib readline docutils'
 conf='--disable-systemd --disable-udev --disable-tools --disable-monitor --disable-cups --disable-obex \
 	--disable-mesh --disable-midi --enable-library --with-dbusconfdir=/usr/lib'
