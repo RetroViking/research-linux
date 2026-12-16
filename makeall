@@ -4,22 +4,26 @@ ROOT=${ROOT%/}
 S=$ROOT/usr/src
 cd $S || exit
 n=
-test "$1" = -n && n=1 && shift
+case $1 in -n) n=1; shift; esac
 # the directory of package $1: commands are in cmd, libraries in lib, the kernel in sys
 dir() {
 	for d in $1 */$1; do test -f $d/build && echo $d && return; done
 }
-for p do test "`dir $p`" || { echo "makeall: no package $p" >&2; exit 1; }; done
+for p
+do	case `dir $p` in '') echo "makeall: no package $p" >&2; exit 1; esac
+done
 # the packages package $1 needs to build: its deps, and musl for a static program
 needs() {
-	(deps= static=; . ./`dir $1`/build; echo $deps; test ! "$static" || echo musl)
+	(deps= static=; . ./`dir $1`/build; echo $deps $static)
 }
 # LC_ALL=C sorts the file lists the same way on every system, as comm needs
 export LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=-s MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 # another system builds the new one in ROOT against its own libraries; their headers
 # come after a package's own, which can have the same names
-test "$ROOT" && export CPPFLAGS="-idirafter $ROOT/usr/include" LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
-	PKG_CONFIG_LIBDIR=$ROOT/lib/pkgconfig:$ROOT/usr/lib/pkgconfig
+case $ROOT in
+?*)	export CPPFLAGS="-idirafter $ROOT/usr/include" LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
+		PKG_CONFIG_LIBDIR=$ROOT/lib/pkgconfig:$ROOT/usr/lib/pkgconfig
+esac
 
 # the newest version of the tarballs named $2-<version>.tar.* that the page at $1 lists
 latest() {
@@ -113,15 +117,15 @@ std() {
 
 pkg() {
 	cd $P
-	test ! "$git$url" || {
-		test -d src || git init -q src
+	if test "$git$url"
+	then	test -d src || git init -q src
 		cd src
 		if ! git rev-parse -q --verify upstream >/dev/null
 		then	get
 			git checkout -q -B master $new
 			git branch upstream
 			set -- ../*.patch
-			test ! -f "$1" || git am -q "$@"
+			test -f "$1" && git am -q "$@"
 		elif test "$v" != "`git config makeall.version`"
 		then	rm -f ../*.patch
 			git format-patch -q -o .. upstream
@@ -134,57 +138,79 @@ pkg() {
 			{ echo "$p: finish the rebase or git am in $P/src" >&2; exit 1; }
 		git clean -fdxq
 		# a release's generated files must not look older than their sources, as checkout times make them
-		test ! "$url" || find . -exec touch -r . {} +
-	}
+		test "$url" && find . -exec touch -r . {} +
+	fi
 	D=`mktemp -d -p $S`
 	trap 'doas rm -rf $D' 0
 	chmod 755 $D
 	# a static program links musl, and nothing of glibc's: not its headers, nor its libraries, nor those
 	# pkg-config would offer, as it looks only in musl's directory, which has none
-	test ! "$static" || export CC=$ROOT/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig \
-		CPPFLAGS= LDFLAGS='-s -static'
+	case $static in
+	musl)	export CC=$ROOT/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig CPPFLAGS= LDFLAGS='-s -static'
+	esac
 	build
 	cd $S/$P
 	# what nothing here uses: translations, documentation other than man pages, a library's functions' pages
 	# (section 3), which only those who program against it read, systemd's and udev's files, other shells'
-	# completions, profile.d's scripts, as there's no /etc/profile, and what a build puts in /tmp, which its program
-	# makes as it runs
-	(cd $D; rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/man/man3 usr/lib/bash-completion usr/lib/fish \
-		etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d \
-		tmp/* $rm
+	# completions, profile.d's scripts, as there's no /etc/profile, what only other tools read (AppStream's
+	# metadata, gdb's scripts, gettext's rules, Vala's bindings), and what a build puts in /tmp, which its program
+	# makes as it runs; then the recipe's rm, and the man pages of the programs it deletes
+	(cd $D; for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
+	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/man/man3 usr/lib/bash-completion \
+		usr/lib/fish etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d \
+		usr/lib/tmpfiles.d usr/lib/metainfo usr/lib/gdb usr/lib/gettext usr/lib/vala tmp/* $rm
 	find . -name '*.la' -exec rm {} +
 	# a static archive goes where its shared library is too: only musl's programs link statically
-	for a in `find . -name 'lib*.a'`; do test ! -e ${a%.a}.so || rm $a; done
+	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done
+	# a library goes by its soname, the name ld.so looks for (libz.so.1), not by its version behind a link to it
+	for f in lib/lib*.so.*
+	do	test -h $f && continue
+		s=`readelf -d $f 2>/dev/null | sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`
+		test "`readlink lib/$s 2>/dev/null`" = ${f#lib/} || continue
+		# the link goes first: mv sees through it to the same file, and does nothing
+		rm lib/$s
+		mv $f lib/$s
+		for l in lib/*; do test "`readlink $l 2>/dev/null`" = ${f#lib/} && ln -sf $s $l; done
+	done
 	# the *-config scripts that report a library's flags only serve builds
-	for f in bin/*-config; do test ! -e $f || { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
+	for f in bin/*-config; do test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	! grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games))(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new ||
-		{ echo "$p: these files break the layout" >&2; exit 1; }
+	if grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games))(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new
+	then	echo "$p: these files break the layout" >&2
+		exit 1
+	fi
 	# one program for each job: a file that another package installs is a conflict
 	t=`mktemp`
 	for f in $S/*/files $S/*/*/files; do test $f = $S/$P/files || cat $f; done | sort >$t
 	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
-	test -z "$c" || { echo "$p: other packages install these too:" $c >&2; exit 1; }
+	case $c in ?*) echo "$p: other packages install these too:" $c >&2; exit 1; esac
 	# chown clears the setuid bit
 	s=`find $D -type f -perm -4000`
 	doas chown -R 0:0 $D
-	test -z "$s" || doas chmod u+s $s
-	# each file goes into place by a rename, so that programs running it, or a library of it, keep the old copy; a
-	# link in the way goes first, as mv would move into the directory it points to
+	case $s in ?*) doas chmod u+s $s; esac
+	# each file goes into place by a rename, so that programs running it, or a library of it, keep the old copy:
+	# a directory that is there already stays, and a file whose new directory was moved has gone with it; a link
+	# in the way goes first, as mv would move into the directory it points to
 	doas sh -c 'while read -r f
-		do	test ! -e "$1$f" -a ! -h "$1$f" || test -d "$1$f" -a -d "$2$f" -a ! -h "$1$f" ||
-			{ test ! -h "$2$f" || rm "$2$f"; mv -f "$1$f" "$2$f"; }
+		do	test -d "$2$f" -a -d "$1$f" -a ! -h "$1$f" && continue
+			test -e "$1$f" -o -h "$1$f" || continue
+			test -h "$2$f" && rm "$2$f"
+			mv -f "$1$f" "$2$f"
 		done' sh $D "$ROOT" <files.new
 	# and the previous version's files go, but for those another package now installs
-	test ! -f files || comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
+	test -f files && comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
 		do	rmdir "$1$f" 2>/dev/null || rm -f "$1$f"
 		done; :' sh "$ROOT"
 	rm $t
 	mv files.new files
 	echo "$v" >version
 	# the build's outputs go: the next build starts clean anyway
-	test ! "$git$url" || { rm -f *.patch; git -C src format-patch -q -o .. upstream; git -C src clean -fdxq; }
+	if test "$git$url"
+	then	rm -f *.patch
+		git -C src format-patch -q -o .. upstream
+		git -C src clean -fdxq
+	fi
 }
 
 built= failed=
@@ -201,11 +227,11 @@ do	(
 	done
 	case " $* " in *" $p "*) why=$p; esac
 	# 2: nothing to do
-	test $# -gt 0 -a ! "$why" && exit 2
+	test $# -gt 0 -a -z "$why" && exit 2
 	v=`newest`
-	test "$v" || { echo "$p: no release found" >&2; exit 1; }
+	case $v in '') echo "$p: no release found" >&2; exit 1; esac
 	b=`cat $P/version 2>/dev/null`
-	test ! "$n" || { test "$v" = "$b" || echo "$p: $b -> $v"; exit 2; }
+	case $n in 1) test "$v" = "$b" || echo "$p: $b -> $v"; exit 2; esac
 	test "$why" -o "$v" != "$b" || exit 2
 	echo "== $p $v"
 	(set -e; pkg)
@@ -217,8 +243,8 @@ do	(
 	esac
 done
 # the indexes of every package's files: apropos's, and that of the settings' schemas, the only file GLib reads them from
-test ! "$built" || {
-	test ! -x $ROOT/bin/makewhatis || doas $ROOT/bin/makewhatis $ROOT/usr/man
-	test ! -d $ROOT/usr/lib/glib-2.0/schemas || doas $ROOT/bin/glib-compile-schemas $ROOT/usr/lib/glib-2.0/schemas
-}
-test ! "$failed" || { echo "makeall: failed:$failed" >&2; exit 1; }
+case $built in
+?*)	test -x $ROOT/bin/makewhatis && doas $ROOT/bin/makewhatis $ROOT/usr/man
+	test -d $ROOT/usr/lib/glib-2.0/schemas && doas $ROOT/usr/lib/build/glib-compile-schemas $ROOT/usr/lib/glib-2.0/schemas
+esac
+case $failed in ?*) echo "makeall: failed:$failed" >&2; exit 1; esac

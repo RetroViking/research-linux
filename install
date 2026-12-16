@@ -6,7 +6,7 @@
 set -e
 test $# = 2 || { echo 'usage: install dir partition' >&2; exit 1; }
 # what's mounted in dir, your home first, would be copied too
-! findmnt -rno TARGET | grep -q "^${1%/}/" || { echo "install: unmount what's mounted in $1 first" >&2; exit 1; }
+findmnt -rno TARGET | grep -q "^${1%/}/" && { echo "install: unmount what's mounted in $1 first" >&2; exit 1; }
 # its users' passwords, which musl's crypt checks there: it reads SHA-512 hashes, not yescrypt, Arch's
 s=`for u in \`cut -d: -f1 "$1"/etc/passwd\`; do grep "^$u:" /etc/shadow; done`
 case $s in *:\$y\$*) echo 'install: hash the passwords with SHA-512 first, as README.md says' >&2; exit 1; esac

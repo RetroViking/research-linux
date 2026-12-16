@@ -127,7 +127,7 @@ A recipe sets some of these, and nothing else is needed:
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
 | `static` | `musl` links its programs statically against musl, and builds its libraries only as static archives: for programs that need nothing but the C library, which then need musl without `deps` saying so |
-| `rm` | what to delete from what it installs, relative to `/` |
+| `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`) |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's |
 
 A recipe never edits its source: `src` stays as git has it, so that a new release can
@@ -178,10 +178,13 @@ It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes 
 (`doas`) only to install. A build first installs into an empty directory, `$D`,
 where `makeall` deletes what nothing here uses (translations, documentation other
 than man pages, a library's section 3, its functions' pages, systemd's and udev's
-files, other shells' completions and `profile.d` scripts, libtool's `.la` files, a
-static archive where its shared library is too, what a build puts in `/tmp`, which
-its program makes as it runs) and moves the `*-config` scripts, which only builds
-run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout,
+files, other shells' completions and `profile.d` scripts, what only other tools read:
+AppStream's metadata, gdb's scripts, gettext's rules and Vala's bindings, libtool's
+`.la` files, a static archive where its shared library is too, what a build puts in
+`/tmp`, which its program makes as it runs), names each library by its soname, the
+name programs ask for (`libz.so.1`, where other systems keep `libz.so.1.3.1` behind a
+link of that name), and moves the `*-config` scripts, which only builds run, to
+`/usr/lib/build`. It refuses a package that puts a file outside the layout,
 or one that another package installs (when a file moves from one package to another,
 build the one that loses it first), and records the rest as `files`. Then each file
 goes into place by a rename, so that running programs keep the old copy, the files the
