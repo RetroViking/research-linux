@@ -294,11 +294,13 @@ firmware its drivers load (`dmesg` names it).
 ## Installing it
 
 Make an empty ext4 filesystem on the partition the system will have, unmount what's
-mounted in the staging root, and write its Wi-Fi settings, which hold your passphrase
-(`wpa_passphrase <network> >><dir>/etc/wpa_supplicant.conf`). Your time zone is `TZ`
-in `root/etc/zshenv`, set to the zone's rule itself, as in v7, since the system keeps
-no zoneinfo files: the rule is the last line of the zone's file on the other Linux
-(`tail -1 /usr/share/zoneinfo/<zone>`). Its passwords are yours from the other Linux,
+mounted in the staging root, and write its Wi-Fi settings, which hold your passphrase,
+in `<dir>/etc/wpa_supplicant.conf`: the lines
+`ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel` and `update_config=1`, so that
+`wpa_cli` can add networks to it, then a network, from `wpa_passphrase <network>`.
+Your time zone is `TZ` in `root/etc/zshenv`, set to the zone's rule itself, as in v7,
+since the system keeps no zoneinfo files: the rule is the last line of the zone's file
+on the other Linux (`tail -1 /usr/share/zoneinfo/<zone>`). Its passwords are yours from the other Linux,
 checked by musl's `crypt`, which reads SHA-512 hashes, not yescrypt, Arch's: there,
 `doas chpasswd -c SHA512` hashes them anew (type `<user>:<password>` for root and for
 you, then Ctrl-D). Then, as root:
@@ -309,8 +311,9 @@ you, then Ctrl-D). Then, as root:
 
 `install` copies the system onto the partition, puts the kernel on the ESP, gives its
 users the passwords they have on the system you run it from, and adds the firmware's
-boot entry, which boots the kernel with no boot loader: choose Research Linux in the
-firmware's boot menu.
+boot entry, first in its boot order, which boots the kernel with no boot loader. The
+firmware's boot menu starts the other systems; `efibootmgr -o` reorders the entries,
+and `efibootmgr -n <entry>` boots one once.
 
 ## Your files
 
