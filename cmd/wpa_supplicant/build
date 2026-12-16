@@ -15,6 +15,7 @@ build() {
 	CONFIG_SME=y
 	CONFIG_GETRANDOM=y
 	CONFIG_ELOOP_POLL=y
+	CFLAGS += -DCONFIG_CTRL_IFACE_DIR=\"/tmp/wpa_supplicant\"
 	EOF
 	make
 	make install DESTDIR=$D BINDIR=/bin
