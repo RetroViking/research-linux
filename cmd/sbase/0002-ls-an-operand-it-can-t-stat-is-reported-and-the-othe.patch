@@ -1,0 +1,82 @@
+From 15a03f58c92f2c1f6640167fe8787ad77d07f9b7 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 21:32:21 +0200
+Subject: [PATCH 2/2] ls: an operand it can't stat is reported, and the others
+ are listed, as POSIX says
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ls.c | 23 +++++++++++++++--------
+ 1 file changed, 15 insertions(+), 8 deletions(-)
+
+diff --git a/ls.c b/ls.c
+index f6ff434..42964a9 100644
+--- a/ls.c
++++ b/ls.c
+@@ -60,16 +60,19 @@ static int showdirs;
+ 
+ static void ls(const char *, const struct entry *, int);
+ 
+-static void
++static int
+ mkent(struct entry *ent, char *path, int dostat, int follow)
+ {
+ 	struct stat st;
+ 
+ 	ent->name = path;
+ 	if (!dostat)
+-		return;
+-	if ((follow ? stat : lstat)(path, &st) < 0)
+-		eprintf("%s %s:", follow ? "stat" : "lstat", path);
++		return 0;
++	if ((follow ? stat : lstat)(path, &st) < 0) {
++		weprintf("%s %s:", follow ? "stat" : "lstat", path);
++		ret = 1;
++		return -1;
++	}
+ 	ent->mode  = st.st_mode;
+ 	ent->nlink = st.st_nlink;
+ 	ent->uid   = st.st_uid;
+@@ -93,6 +96,7 @@ mkent(struct entry *ent, char *path, int dostat, int follow)
+ 			ent->tmode = ent->tino = 0;
+ 		}
+ 	}
++	return 0;
+ }
+ 
+ static char *
+@@ -267,8 +271,9 @@ lsdir(const char *path, const struct entry *dir)
+ 				continue;
+ 
+ 		ents = ereallocarray(ents, ++n, sizeof(*ents));
+-		mkent(&ents[n - 1], estrdup(d->d_name), Fflag || iflag ||
+-		    lflag || pflag || Rflag || sort, Lflag);
++		if (mkent(&ents[n - 1], estrdup(d->d_name), Fflag || iflag ||
++		    lflag || pflag || Rflag || sort, Lflag) < 0)
++			free(ents[--n].name);
+ 	}
+ 
+ 	closedir(dp);
+@@ -451,7 +456,8 @@ main(int argc, char *argv[])
+ 	case 0: /* fallthrough */
+ 		*--argv = ".", ++argc;
+ 	case 1:
+-		mkent(&ent, argv[0], 1, Hflag || Lflag);
++		if (mkent(&ent, argv[0], 1, Hflag || Lflag) < 0)
++			break;
+ 		ls("", &ent, (!dflag && S_ISDIR(ent.mode)) ||
+ 		    (S_ISLNK(ent.mode) && S_ISDIR(ent.tmode) &&
+ 		     !(dflag || Fflag || lflag)));
+@@ -459,7 +465,8 @@ main(int argc, char *argv[])
+ 		break;
+ 	default:
+ 		for (i = ds = fs = 0, fents = dents = NULL; i < argc; ++i) {
+-			mkent(&ent, argv[i], 1, Hflag || Lflag);
++			if (mkent(&ent, argv[i], 1, Hflag || Lflag) < 0)
++				continue;
+ 
+ 			if ((!dflag && S_ISDIR(ent.mode)) ||
+ 			    (S_ISLNK(ent.mode) && S_ISDIR(ent.tmode) &&
+-- 
+2.56.1
+
