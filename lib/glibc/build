@@ -22,4 +22,8 @@ build() {
 	make install DESTDIR=$D
 	mkdir $D/lib/locale
 	I18NPATH=../localedata ./testrun.sh locale/localedef --no-archive --prefix=$D -i en_US -f UTF-8 en_US.UTF-8
+	# iconv's converters for mainframes' EBCDIC and IBM's other codepages go; DOS's stay, which old zip files'
+	# names use, and so do those of every other script, Asian ones included
+	cd $D/lib/gconv
+	for m in EBCDIC*.so IBM[0-9]*.so; do case $m in IBM437.so|IBM850.so|IBM852.so|IBM866.so) ;; *) rm $m; esac; done
 }
