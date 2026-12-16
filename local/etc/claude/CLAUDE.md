@@ -1,6 +1,12 @@
 # Every session
 Don't end with "do you also want me to…?" when, given what I asked, the answer is obviously yes: just do it. Ask only about decisions that are genuinely mine.
 
+# Compiling
+My laptop has 2 cores and 3.7 GiB of RAM, with swap on a spinning disk: a build that fills the RAM freezes it for hours.
+- One build at a time. Never start a compile beside one that's running, however light it seems; queue them in one background run.
+- Check cheaply before building: a change to a build is tried with its configure step, `make -n` and a search of its build files, which take minutes, before a full build is trusted to find the problem in its second hour.
+- A build that takes hours waits for my bedtime: say that it's needed and why, and I'll start it then.
+
 # Writing code
 Follow the suckless philosophy (KISS, YAGNI, DRY): choose the implementation that needs the least code, one so simple and direct it's almost embarrassing. When the over-engineered version does the same thing in the real world, the extra effort buys nothing but future revisions and refactors.
 
