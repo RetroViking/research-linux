@@ -36,6 +36,22 @@ Where a file may go:
 - One program for each job. Where two packages install the same command, the
   recipe of the one that loses deletes its copy (`rm=`), and says why.
 
+Not used, on principle (the suckless and cat-v case against them), and what does
+their work instead:
+
+- **systemd** and its parts (udev, logind, journald): sinit runs `/etc/rc`, the
+  kernel's devtmpfs and hotplugd make and own the devices, and libudev-zero answers
+  the programs that ask udev;
+- **autoconf, automake and libtool:** a package whose git has only `configure.ac`
+  comes as its release, whose `configure` is already made (`makeall` imports it as a
+  commit, so your patches move to each release as before);
+- **CMake:** a package that builds only with it is built directly (fmt), or
+  replaced (the IJG's libjpeg, for libjpeg-turbo);
+- **PAM:** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
+
+A package that would bring one of these back is a reason to look for another package,
+or another way to build it, before it's a reason to add the tool.
+
 ## Layout
 
 ```
