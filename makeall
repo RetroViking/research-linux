@@ -134,10 +134,11 @@ pkg() {
 			git branch -f upstream $new
 			git rebase -q --onto upstream $o || { echo "$p: fix the conflict in $P/src, then git rebase --continue" >&2; exit 1; }
 		fi
-		# what its build never reads stays out of src: skip's paths are patterns, as git takes them, not the shell
+		# what its build never reads stays out of src: skip's paths are patterns, as git takes them, not the shell,
+		# and one that starts with ! is kept after all
 		case $skip in
 		?*)	set -f
-			git sparse-checkout set --no-cone '/*' `for s in $skip; do echo "!/$s/"; done`
+			git sparse-checkout set --no-cone '/*' `for s in $skip; do case $s in !*) echo /${s#!};; *) echo "!/$s/*"; esac; done`
 			set +f
 		esac
 		test ! -d .git/rebase-merge -a ! -d .git/rebase-apply && git merge-base --is-ancestor upstream HEAD ||

@@ -127,7 +127,7 @@ A recipe sets some of these, and nothing else is needed:
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
 | `static` | `musl` links its programs statically against musl, and builds its libraries only as static archives: for programs that need nothing but the C library, which then need musl without `deps` saying so |
-| `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's are 143,000 of its 165,000 files), as git's patterns (`*/testsuite`) |
+| `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's is 124,000 of its 165,000 files), as git's patterns (`arch/[!x]*`); one that starts with `!` is kept after all |
 | `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`) |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's |
 
