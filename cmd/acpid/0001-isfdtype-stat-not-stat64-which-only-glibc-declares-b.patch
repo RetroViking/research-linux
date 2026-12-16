@@ -1,4 +1,4 @@
-From e5a031b3f5da400e465598aa472c4bdbd5b3b9ff Mon Sep 17 00:00:00 2001
+From 8ca1496086d7d6019d3d1e3ae290fc9127cf1c7d Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 16:44:00 +0200
 Subject: [PATCH 1/2] isfdtype: stat, not stat64, which only glibc declares by

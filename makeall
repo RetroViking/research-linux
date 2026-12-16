@@ -216,8 +216,8 @@ pkg() {
 		do	rmdir "$1$f" 2>/dev/null || rm -f "$1$f"
 		done; :' sh "$ROOT"
 	rm $t
-	# the sonames it gained or lost: what needs it is built again, as a release that keeps its sonames serves what
-	# was built against the one before
+	# the sonames it gained or lost: what then misses a library is built again, as a release that keeps its sonames
+	# serves what was built against the one before
 	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null | sort | uniq -u`
 	mv files.new files
 	echo "$v" >version
@@ -242,10 +242,15 @@ do	(
 	why=
 	for q in `needs $p`
 	do	case " $failed " in *" $q "*) echo "$p: not built, as $q failed" >&2; exit 1; esac
-		case " $abi " in *" $q "*) why=$q; esac
 		# a static program holds a copy of what it links
 		case $static in musl) case " $built " in *" $q "*) why=$q; esac; esac
 	done
+	# once a soname has changed, what misses a library is rebuilt, whatever its deps say (mpv links libjpeg
+	# without naming it), but for upstream's binaries, which carry their own
+	case $abi in
+	?*)	test "$git$url" && for f in `grep -E '^/(bin|lib)/' $P/files 2>/dev/null`; do ldd $ROOT$f 2>/dev/null; done |
+			grep -q 'not found' && why=soname
+	esac
 	case " $* " in *" $p "*) why=$p; esac
 	# 2: nothing to do
 	test $# -gt 0 -a -z "$why" && exit 2
