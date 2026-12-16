@@ -138,7 +138,8 @@ pkg() {
 		# and one that starts with ! is kept after all
 		case $skip in
 		?*)	set -f
-			git sparse-checkout set --no-cone '/*' `for s in $skip; do case $s in !*) echo /${s#!};; *) echo "!/$s/*"; esac; done`
+			k=`for s in $skip; do case $s in !*) echo /${s#!};; *) echo "!/$s/*"; esac; done`
+			git sparse-checkout set --no-cone '/*' $k
 			set +f
 		esac
 		test ! -d .git/rebase-merge -a ! -d .git/rebase-apply && git merge-base --is-ancestor upstream HEAD ||
@@ -153,7 +154,8 @@ pkg() {
 	# a static program links musl, and nothing of glibc's: not its headers, nor its libraries, nor those
 	# pkg-config would offer, as it looks only in musl's directory, which has none
 	case $static in
-	musl)	export CC=$ROOT/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig CPPFLAGS= LDFLAGS='-s -static'
+	musl)	export CC=$ROOT/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig \
+			CPPFLAGS= LDFLAGS='-s -static'
 	esac
 	build
 	cd $S/$P
