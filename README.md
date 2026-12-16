@@ -243,8 +243,8 @@ Then the system rebuilds itself, so that nothing of the other one is left in it.
 its kernel interfaces and your home, and run a shell in it as you:
 
 ```
-mount --rbind /dev <dir>/dev; mount -t proc proc <dir>/proc; mount --rbind /sys <dir>/sys
-mount -t tmpfs tmpfs <dir>/tmp; mount --bind /usr/<you> <dir>/usr/<you>
+mount --rbind /dev <dir>/dev; mount --make-rslave <dir>/dev; mount --rbind /sys <dir>/sys; mount --make-rslave <dir>/sys
+mount -t proc proc <dir>/proc; mount -t tmpfs tmpfs <dir>/tmp; mount --bind /usr/<you> <dir>/usr/<you>
 chroot --userspec=<you> <dir> /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/zsh
 ```
 
@@ -256,6 +256,11 @@ makeall perl m4 autoconf automake libtool bison flex sed gzip grep coreutils
 makeall glibc binutils gcc
 rm */version */*/version; makeall
 ```
+
+To leave the shell, `exit`, then `umount -R <dir>/dev <dir>/sys <dir>/proc <dir>/tmp <dir>/usr/<you>`.
+The `--make-rslave` above matters: without it, unmounting `<dir>/sys` also unmounts the other
+system's own `/sys/firmware/efi/efivars`, `/sys/kernel/debug` and the rest, as the two share
+their mounts.
 
 The kernel's `config` is this machine's. For another, make one: with every device in
 use, start from your distribution's config, run `make localyesconfig` in
