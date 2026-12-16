@@ -1,9 +1,0 @@
-# Only its client libraries, which LibreOffice's Impress and Draw link for their remote
-# control. A release: its git needs intltool.
-url='https://github.com/avahi/avahi/releases/download/v$v/avahi-$v.tar.gz'
-ver='tag https://github.com/avahi/avahi v'
-deps=dbus
-conf='--disable-libdaemon --with-xml=none --with-distro=none --disable-glib --disable-gobject --disable-gtk --disable-gtk3 \
-	--disable-qt3 --disable-qt4 --disable-qt5 --disable-python --disable-mono --disable-monodoc --disable-libevent \
-	--disable-gdbm --disable-autoipd --disable-manpages --disable-xmltoman --disable-doxygen-doc --disable-introspection'
-rm='bin usr/man etc run lib/avahi lib/libavahi-core* lib/pkgconfig/avahi-core.pc usr/include/avahi-core'

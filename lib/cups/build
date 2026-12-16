@@ -1,4 +1,4 @@
-# Only libcups, which LibreOffice links, and prints through.
+# Only libcups, which OnlyOffice's Chromium links, and prints through.
 git=https://github.com/OpenPrinting/cups
 ref='tags/v2.*'
 deps='openssl zlib'

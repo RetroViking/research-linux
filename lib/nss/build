@@ -1,4 +1,4 @@
-# Mozilla's TLS and certificates, which LibreOffice links: only the libraries, as nothing
+# Mozilla's TLS and certificates, which OnlyOffice's Chromium links: only the libraries, as nothing
 # here builds against them. A release, as its tags end in _RTM. Its make isn't parallel.
 url='https://archive.mozilla.org/pub/security/nss/releases/NSS_`echo $v | tr . _`_RTM/src/nss-$v.tar.gz'
 ver='curl -fsL https://archive.mozilla.org/pub/security/nss/releases/ | sed -n "s|.*>NSS_\([0-9_]*\)_RTM/<.*|\1|p" | tr _ . |
