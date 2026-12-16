@@ -13,13 +13,17 @@ build() {
 	# its paths start at %R, the root of the system it's in, so that another system builds with it too
 	sed -i 's|\([ L]\)/usr/lib/musl|\1%R/usr/lib/musl|g' $D/usr/lib/musl/lib/musl-gcc.specs
 	# its musl-gcc, but static, as musl is here only as libc.a, even for a build's own helpers,
-	# and without the libatomic gcc links by default, which musl programs don't need
+	# and without the libatomic gcc links by default, which musl programs don't need. Its programs are
+	# made small, whatever their makefiles ask: optimised for size, without the tables for unwinding,
+	# which C doesn't use, and the functions nothing calls, and with no page of padding between code
+	# and data (true is 5 KB, not 13)
 	rm -r $D/usr/lib/musl/bin
 	mkdir $D/usr/lib/build
 	cat >$D/usr/lib/build/musl-gcc <<-\!
 	#!/bin/sh
 	r=${0%/usr/lib/build/musl-gcc}
-	exec cc "$@" -static -fno-link-libatomic ${r:+--sysroot=$r} -specs $r/usr/lib/musl/lib/musl-gcc.specs
+	exec cc "$@" -static -fno-link-libatomic -Os -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections \
+		-Wl,--gc-sections,-z,noseparate-code ${r:+--sysroot=$r} -specs $r/usr/lib/musl/lib/musl-gcc.specs
 	!
 	chmod 755 $D/usr/lib/build/musl-gcc
 }
