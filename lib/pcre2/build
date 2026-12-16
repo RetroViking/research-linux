@@ -1,2 +1,4 @@
+# Without its tools, pcre2grep and pcre2test.
 git=https://github.com/PCRE2Project/pcre2
 ref='tags/pcre2-*'
+rm='bin/pcre2grep bin/pcre2test'

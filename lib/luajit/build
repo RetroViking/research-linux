@@ -1,8 +1,9 @@
 # The Lua that mpv runs your scripts with. Its development branch is its release. Its jit
-# modules, for debugging with luajit -j, go: it would look for them in /usr/share.
+# modules, for debugging with luajit -j, go: it would look for them in /usr/share. So does the
+# luajit command, which nothing runs: mpv links the library.
 git=https://github.com/LuaJIT/LuaJIT
 ref=heads/v2.1
-rm=usr/share
+rm='usr/share bin/*'
 build() {
 	make PREFIX=/usr
 	make install PREFIX=/usr DESTDIR=$D INSTALL_BIN=$D/bin INSTALL_LIB=$D/lib INSTALL_INC=$D/usr/include/luajit-2.1 \

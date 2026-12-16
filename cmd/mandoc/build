@@ -1,7 +1,9 @@
-# A release: mandoc has no git, and its site's https fails here.
+# A release: mandoc has no git, and its site's https fails here. Without demandoc, which strips
+# a page to its words.
 url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
 ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
 deps=zlib
+rm=bin/demandoc
 build() {
 	cat >configure.local <<-EOF
 	PREFIX=/usr

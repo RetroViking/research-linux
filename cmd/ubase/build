@@ -1,15 +1,13 @@
 # dd and mknod are sbase's, and what nothing here runs goes: the module tools, as the kernel has
-# none, and the tools of an initramfs, of which there's none, among others. What only the
+# none, the tools of an initramfs, of which there's none, and last and lastlog, which read logs
+# in /var, among others. What only the
 # system runs, or only root should, goes in /etc, out of your PATH, as v7 kept mount and getty.
 git=https://git.suckless.org/ubase
 ref=heads/master
 static=musl
 conf='LDFLAGS="$LDFLAGS"'
 rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk bin/blkdiscard bin/ctrlaltdel bin/fsfreeze
-	bin/hwclock bin/killall5 bin/pivot_root bin/swaplabel bin/switch_root bin/vtallow usr/man/man1/dd.1
-	usr/man/man1/mknod.1 usr/man/man1/vtallow.1 usr/man/man8/insmod.8 usr/man/man8/lsmod.8 usr/man/man8/rmmod.8
-	usr/man/man8/freeramdisk.8 usr/man/man8/ctrlaltdel.8 usr/man/man8/fsfreeze.8 usr/man/man8/hwclock.8
-	usr/man/man8/killall5.8 usr/man/man8/pivot_root.8 usr/man/man8/swaplabel.8 usr/man/man8/switch_root.8'
+	bin/hwclock bin/killall5 bin/pivot_root bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd

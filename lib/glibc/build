@@ -4,10 +4,12 @@
 # build reads the kernel's headers and runs GNU sed and gzip, but a new kernel, sed or gzip
 # needs no new glibc, which would rebuild everything: so it has no deps, and those come
 # first only when you build the system from another Linux. makeall drops the static libm.a, a
-# script naming libm-2.44.a, which goes with it.
+# script naming libm-2.44.a, which goes with it. What nothing here runs goes: the tools for the
+# cache, the zoneinfo files and the translations the system doesn't keep, and for debugging.
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
-rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace lib/libm-*.a'
+rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace lib/libm-*.a bin/ldconfig bin/sln
+	bin/iconvconfig bin/makedb bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd bin/sprof'
 build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build

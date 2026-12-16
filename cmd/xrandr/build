@@ -1,3 +1,5 @@
+# xrandr, without xkeystone, a script for the nickle interpreter.
 git=https://gitlab.freedesktop.org/xorg/app/xrandr
 ref='tags/xrandr-1.*'
 deps=libXrandr
+rm=bin/xkeystone

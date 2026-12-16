@@ -1,4 +1,10 @@
-# vainfo, which says what the GPU decodes.
+# vainfo, which says what the GPU decodes, and only it: the rest are demos of encoding.
 git=https://github.com/intel/libva-utils
 ref='tags/2.*'
 deps=libva
+build() {
+	meson setup build
+	meson compile -C build vainfo
+	mkdir $D/bin
+	cp build/vainfo/vainfo $D/bin
+}

@@ -1,3 +1,5 @@
+# Without its converters, cwebp and the like.
 git=https://chromium.googlesource.com/webm/libwebp
 ref='tags/v*'
 deps='libpng libjpeg-turbo giflib'
+rm='bin/*'

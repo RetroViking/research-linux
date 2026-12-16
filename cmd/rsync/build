@@ -1,5 +1,7 @@
-# A release: its git makes the man pages with a Python Markdown module.
+# A release: its git makes the man pages with a Python Markdown module. Without rsync-ssl,
+# which needs openssl or stunnel to tunnel through.
 url='https://download.samba.org/pub/rsync/src/rsync-$v.tar.gz'
 ver='latest https://download.samba.org/pub/rsync/src/ rsync'
 deps='zlib zstd'
 conf='--disable-openssl --disable-xxhash --disable-lz4 --disable-idn --disable-md2man --with-included-popt'
+rm=bin/rsync-ssl

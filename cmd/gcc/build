@@ -2,11 +2,14 @@
 # its download_prerequisites fetches them. Its patch puts its libraries in /lib, not lib64.
 # gcc finds its files relative to libdir, which must be $prefix/lib: so its prefix is /.
 # c99 is POSIX's name for the compiler, which sbase's build calls.
-# lto-dump, a 42 MB tool for debugging link-time optimisation, goes.
+# What nothing here uses goes: lto-dump, a 42 MB tool for debugging link-time optimisation, gcov,
+# the headers for writing gcc plugins, gdb's plugins, the tools that redo fixincludes, and the
+# licences' pages.
 git=https://gcc.gnu.org/git/gcc.git
 ref='tags/releases/gcc-*'
 deps='glibc binutils zlib'
-rm='lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-gnu-* bin/lto-dump usr/man/man1/lto-dump.1'
+rm='lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-gnu-* bin/lto-dump bin/gcov* lib/libcc1.* lib/gcc/*/*/plugin
+	usr/lib/gcc/*/*/plugin lib/gcc/*/*/install-tools usr/lib/gcc/*/*/install-tools usr/man/man7'
 build() {
 	contrib/download_prerequisites --no-graphite
 	mkdir build

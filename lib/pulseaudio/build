@@ -1,8 +1,8 @@
 # Only libpulse, the client library Firefox and others load, and pactl: the server is
-# pipewire-pulse.
+# pipewire-pulse. pacat and the rest of its commands go.
 git=https://gitlab.freedesktop.org/pulseaudio/pulseaudio
 ref='tags/v1*'
 deps='dbus libsndfile'
 conf='-Ddaemon=false -Dclient=true -Ddoxygen=false -Dman=false -Dtests=false -Dauto_features=disabled -Ddatabase=simple'
 # its client.conf in /etc holds only comments
-rm=etc/pulse
+rm='etc/pulse bin/pa-info bin/pacat bin/pamon bin/paplay bin/parec bin/parecord'

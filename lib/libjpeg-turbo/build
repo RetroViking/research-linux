@@ -1,3 +1,5 @@
+# Without its converters, cjpeg and the like.
 git=https://github.com/libjpeg-turbo/libjpeg-turbo
 ref='tags/[0-9]*'
 deps='nasm cmake'
+rm='bin/*'

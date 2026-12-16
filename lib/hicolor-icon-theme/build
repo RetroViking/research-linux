@@ -1,3 +1,8 @@
-# The icon theme your GTK settings name: the directories other packages put icons in.
+# The icon theme your GTK settings name: only its index.theme, as the 643 directories it would
+# make, all empty, are for other packages, which make their own.
 git=https://gitlab.freedesktop.org/xdg/default-icon-theme
 ref='tags/v*'
+build() {
+	mkdir -p $D/usr/lib/icons/hicolor
+	cp index.theme $D/usr/lib/icons/hicolor
+}

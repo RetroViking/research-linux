@@ -1,3 +1,5 @@
+# Without acpi_listen and kacpimon, for watching events by hand.
 git=https://git.code.sf.net/p/acpid2/code
 ref='tags/2.*'
 static=musl
+rm='bin/acpi_listen bin/kacpimon'

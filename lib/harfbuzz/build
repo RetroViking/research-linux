@@ -1,4 +1,6 @@
+# Without its tools, hb-shape and the like.
 git=https://github.com/harfbuzz/harfbuzz
 ref='tags/1*'
 deps='freetype glib'
 conf='-Dtests=disabled -Ddocs=disabled -Dglib=enabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled'
+rm='bin/*'

@@ -2,3 +2,9 @@ git=https://gitlab.freedesktop.org/xorg/lib/libx11
 ref='tags/libX11-1.*'
 deps='libxcb xtrans'
 conf=--disable-specs
+build() {
+	std
+	# the input data of one locale, en_US.UTF-8, and of C, as the system has only those
+	cd $D/usr/lib/X11/locale
+	for d in */; do case $d in C/|en_US.UTF-8/) ;; *) rm -r $d; esac; done
+}

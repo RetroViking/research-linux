@@ -1,3 +1,5 @@
+# Without aserver, its server for a network protocol nothing speaks.
 git=https://github.com/alsa-project/alsa-lib
 ref='tags/v1.*'
 conf='--without-debug --disable-python'
+rm='bin/*'

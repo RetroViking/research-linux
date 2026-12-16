@@ -1,5 +1,5 @@
 git=https://github.com/thom311/libnl
 ref='tags/libnl3_*'
 conf=--disable-cli
-# the tables of names that only libnl-route's tools read
-rm=etc/libnl
+# the tables of names that only libnl-route's tools read, and the pages of those tools
+rm='etc/libnl usr/man/man8'

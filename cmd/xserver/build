@@ -1,6 +1,7 @@
 # Xorg from git's main: only the development branch has TearFree, which its modesetting
 # driver turns on. Xephyr, Xnest and Xvfb come from the same build. Xorg runs through its
-# setuid wrapper, as there's no logind; its log and compiled keymaps go in /tmp.
+# setuid wrapper, as there's no logind; its log and compiled keymaps go in /tmp. gtf, which X
+# doesn't need to compute modes, goes.
 git=https://gitlab.freedesktop.org/xorg/xserver
 ref=heads/main
 deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence libXau libXdmcp xtrans libpciaccess
@@ -9,3 +10,4 @@ deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
 conf='-Dxorg=true -Dxephyr=true -Dxnest=true -Dxvfb=true -Dglamor=true -Dudev=true -Dudev_kms=true \
 	-Dsystemd_logind=false -Dsuid_wrapper=true -Dxwayland=false -Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp \
 	-Dlog_dir=/tmp'
+rm=bin/gtf

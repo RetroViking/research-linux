@@ -1,3 +1,4 @@
+# Without zstdgrep, zstdless and zstdmt, scripts and a link for what zstd does.
 git=https://github.com/facebook/zstd
 ref='tags/v[0-9]*'
 build() {
@@ -5,3 +6,4 @@ build() {
 	make install DESTDIR=$D PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include MAN1DIR=/usr/man/man1 \
 		PKGCONFIGDIR=/lib/pkgconfig
 }
+rm='bin/zstdgrep bin/zstdless bin/zstdmt'

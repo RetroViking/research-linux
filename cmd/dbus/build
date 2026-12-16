@@ -1,6 +1,6 @@
 # The session bus, for notifications and the like, and the system bus, for BlueZ. Releases
 # have an even minor version. Its sockets go in /tmp, and it runs as root: v7 had no users
-# for daemons.
+# for daemons. Of its commands, the daemon and dbus-run-session, which the xinitrc runs, stay.
 git=https://gitlab.freedesktop.org/dbus/dbus
 ref='tags/dbus-1.1[02468].*'
 deps=expat
@@ -8,4 +8,5 @@ conf='-Dsystemd=disabled -Dx11_autolaunch=disabled -Ddoxygen_docs=disabled -Dxml
 	-Dapparmor=disabled -Dlibaudit=disabled -Dselinux=disabled -Druntime_dir=/tmp -Ddbus_user=root \
 	-Dsystem_socket=/tmp/dbus/system_bus_socket'
 # its files in /etc only say they may be removed: its settings are in /usr/lib/dbus-1
-rm=etc/dbus-1
+rm='etc/dbus-1 bin/dbus-cleanup-sockets bin/dbus-launch bin/dbus-monitor bin/dbus-send bin/dbus-test-tool
+	bin/dbus-update-activation-environment bin/dbus-uuidgen'

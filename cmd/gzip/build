@@ -1,4 +1,5 @@
-# glibc's install compresses with it, and you have .gz files.
+# glibc's install compresses with it, and you have .gz files. Its z* scripts go, but zcat.
 url='https://ftp.gnu.org/gnu/gzip/gzip-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/gzip/ gzip'
 static=musl
+rm='bin/gzexe bin/uncompress bin/zcmp bin/zdiff bin/zegrep bin/zfgrep bin/zforce bin/zgrep bin/zmore bin/znew'

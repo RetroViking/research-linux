@@ -1,13 +1,15 @@
 # Without perl, python, gettext, Tcl and Rust. Its man pages come built, from kernel.org: building
 # them needs asciidoc. The sample hooks, which git init copies into every repository,
 # go, and so do what nothing here runs: scalar, for huge repositories, the servers, imap-send,
-# and the commands that would run perl, which git built without it only refuses.
+# the commands that would run perl or python, which git built without them only refuses, and the
+# pages of what it builds without Tcl and expat: gitk, git gui, gitweb and http-push.
 git=https://github.com/git/git
 ref='tags/v*'
 deps='curl zlib openssl'
-x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport cvsexportcommit svn send-email'
-rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar usr/man/man1/scalar.1 bin/git-cvsserver bin/git-shell
-	`for c in $x; do echo usr/lib/git-core/git-$c usr/man/man1/git-$c.1; done`"
+x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport cvsexportcommit svn send-email p4'
+rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar bin/git-cvsserver bin/git-shell usr/man/man1/gitk.1
+	usr/man/man1/git-gui.1 usr/man/man1/git-citool.1 usr/man/man1/gitweb.1 usr/man/man5/gitweb.conf.5 usr/man/man1/git-http-push.1
+	`for c in $x; do echo usr/lib/git-core/git-$c; done`"
 build() {
 	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib template_dir=/usr/lib/git-core/templates mandir=/usr/man \
 		bash_completion_dir=/usr/lib/bash-completion \

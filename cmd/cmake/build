@@ -3,8 +3,8 @@
 git=https://gitlab.kitware.com/cmake/cmake
 ref='tags/v4.*'
 deps=openssl
-# its completions and editor modes, which it puts in share, go
-rm=usr/share
+# its completions and editor modes, which it puts in share, go, and so do its help pages
+rm='usr/share usr/lib/cmake/Help'
 build() {
 	./bootstrap --prefix=/usr --bindir=lib/build --datadir=lib/cmake --docdir=lib/doc/cmake --mandir=man \
 		--parallel=`grep -c ^processor /proc/cpuinfo` -- -DCMAKE_USE_OPENSSL=ON
