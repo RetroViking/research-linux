@@ -6,6 +6,7 @@
 git=https://github.com/python/cpython
 ref='tags/v3.*'
 deps='zlib openssl libffi xz bzip2 sqlite'
+skip='Lib/test Doc'
 conf='--with-ensurepip=no --disable-test-modules --without-static-libpython --without-readline'
 rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter usr/lib/python3.*/turtledemo'
 build() {
