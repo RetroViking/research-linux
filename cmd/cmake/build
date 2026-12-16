@@ -4,7 +4,8 @@ git=https://gitlab.kitware.com/cmake/cmake.git
 ref='tags/v4.*'
 deps=openssl
 # its tests, but for the files its build reads even without them
-skip='Tests !Tests/CMakeLists.txt !Tests/CheckFortran.cmake !Tests/CheckSwift.cmake'
+skip='Tests !Tests/CMakeLists.txt !Tests/CheckFortran.cmake !Tests/CheckSwift.cmake !Tests/EnforceConfig.cmake.in
+	!Tests/.NoDartCoverage'
 # its completions and editor modes, which it puts in share, go, and so do its help pages
 rm='usr/share usr/lib/cmake/Help'
 build() {

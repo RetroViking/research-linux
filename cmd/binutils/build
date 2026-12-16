@@ -5,9 +5,9 @@
 git=https://sourceware.org/git/binutils-gdb.git
 ref='tags/binutils-2_*'
 deps=zlib
-# the test suites that configure doesn't read, and what its release tarballs leave out too: gdb and
-# the simulators, and gold and gprofng, which it is built without
-skip='gas/testsuite ld/testsuite binutils/testsuite gdb gdbserver gdbsupport sim readline libdecnumber gnulib gold gprofng'
+# the assembler's and linker's test suites, which its build doesn't read, and what its release
+# tarballs leave out too: gdb and the simulators, and gold and gprofng, which it is built without
+skip='gas/testsuite ld/testsuite gdb gdbserver gdbsupport sim readline libdecnumber gnulib gold gprofng'
 rm='usr/x86_64-pc-linux-gnu bin/strings bin/ld.bfd bin/gprof bin/elfedit usr/man/man1/dlltool.1 usr/man/man1/windmc.1
 	usr/man/man1/windres.1'
 build() {
