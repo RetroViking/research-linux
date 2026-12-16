@@ -223,7 +223,9 @@ under "State".
 2. `makeall <name>`.
 
 `makeall` then saves your commits as `*.patch` in the package's directory
-(`git format-patch`): commit those in `/usr/src`. A fresh clone gets them back with
+(`git format-patch`): commit those in `/usr/src`. It won't build a package whose `src`
+holds changes you haven't committed, as it would build them, then lose them: after a
+build, `src` returns to its commits. A fresh clone gets them back with
 `git am`. `git log upstream..` in `src` lists your commits.
 
 When a new release conflicts with your commits, `makeall` stops in the middle of the

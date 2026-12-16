@@ -113,6 +113,8 @@ pkg() {
 	if test "$git$url"
 	then	test -d src || git init -q src
 		cd src
+		# a change of yours is a commit: one left uncommitted would be built, then lost
+		case `git status --porcelain --untracked-files=no` in ?*) echo "$p: commit or undo your changes in $P/src" >&2; exit 1; esac
 		if ! git rev-parse -q --verify upstream >/dev/null
 		then	get
 			git checkout -q -B master $new
@@ -223,7 +225,9 @@ pkg() {
 	if test "$git$url"
 	then	rm -f *.patch
 		git -C src format-patch -q -o .. upstream
+		# its files as the commits have them, not as the build left them
 		git -C src clean -fdxq
+		git -C src checkout -q -- .
 	fi
 	case $a in ?*) exit 3; esac
 }
