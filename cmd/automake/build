@@ -1,4 +1,0 @@
-url='https://ftp.gnu.org/gnu/automake/automake-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/automake/ automake'
-deps=autoconf
-conf=--bindir=/usr/lib/build

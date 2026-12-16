@@ -123,9 +123,9 @@ A recipe sets some of these, and nothing else is needed:
 |---|---|
 | `git` | the upstream repository |
 | `ref` | which of its refs to follow: `'tags/v*'` follows its newest release (release candidates and other test tags aside), `heads/master` its development |
-| `url`, `ver` | for the few whose git won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
+| `url`, `ver` | for those whose git has no `configure` (it would take autoconf, automake and libtool to make one), or won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
 | `deps` | the packages it needs to build |
-| `conf` | options for its build: `configure`'s, meson's, cmake's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
+| `conf` | options for its build: `configure`'s, meson's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
 | `static` | `musl` links its programs statically against musl, and builds its libraries only as static archives: for programs that need nothing but the C library, which then need musl without `deps` saying so |
 | `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's is 124,000 of its 165,000 files), as git's patterns (`arch/[!x]*`); one that starts with `!` is kept after all |
 | `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`) |
@@ -142,9 +142,8 @@ ref='tags/[0-9]*'
 deps='freetype fribidi harfbuzz fontconfig'
 ```
 
-The standard build is a release's generated `configure`, else meson's, else
-`configure`'s after `autoreconf` (git has only `configure.ac`), else cmake's, else
-make's, given the layout's directories, and `/tmp` for the state they keep. meson
+The standard build is a release's generated `configure`, else meson's, else make's,
+given the layout's directories, and `/tmp` for the state they keep. meson
 takes dependencies only from what's installed: one that's missing stays missing,
 rather than built from a copy meson downloads. So a recipe enables what you need
 (mpv's `-Dx11=enabled`), as an option left at `auto` is dropped quietly when a library
@@ -183,12 +182,12 @@ It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes 
 where `makeall` deletes what nothing here uses (translations, documentation other
 than man pages, a library's section 3, its functions' pages, systemd's and udev's
 files, other shells' completions and `profile.d` scripts, what only other tools read:
-AppStream's metadata, gdb's scripts, gettext's rules and Vala's bindings, libtool's
-`.la` files, a static archive where its shared library is too, what a build puts in
-`/tmp`, which its program makes as it runs), names each library by its soname, the
-name programs ask for (`libz.so.1`, where other systems keep `libz.so.1.3.1` behind a
-link of that name), and moves the `*-config` scripts, which only builds run, to
-`/usr/lib/build`. It refuses a package that puts a file outside the layout,
+AppStream's metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package
+files and autoconf's macros, libtool's `.la` files, a static archive where its shared library is too,
+what a build puts in `/tmp`, which its program makes as it runs), names each library by
+its soname, the name programs ask for (`libz.so.1`, where other systems keep
+`libz.so.1.3.1` behind a link of that name), and moves the `*-config` scripts, which
+only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout,
 or one that another package installs (when a file moves from one package to another,
 build the one that loses it first), and records the rest as `files`. Then each file
 goes into place by a rename, so that running programs keep the old copy, the files the
@@ -226,15 +225,15 @@ doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f 
 ## Building it from another Linux
 
 The system is built in a directory, the staging root, which becomes its `/`. Another
-Linux, with gcc, git, curl, bsdtar, doas, perl, python, flex, bison, bc and the
-autotools, builds the base, the kernel and the toolchain into it. Clone this repo into
+Linux, with gcc, git, curl, bsdtar, doas, perl, python, flex, bison and bc, builds
+the base, the kernel and the toolchain into it. Clone this repo into
 `<dir>/usr/src`, then, from there:
 
 ```
 ROOT=<dir> ./makeall sys
 ROOT=<dir> ./makeall root musl zlib ncurses sbase ubase sinit dash zsh mandoc e2fsprogs libnl \
 	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
-	autoconf automake libtool bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
+	bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
 	openssl curl git python meson samurai elfutils
 ```
 
@@ -252,11 +251,11 @@ mount -t proc proc <dir>/proc; mount -t tmpfs tmpfs <dir>/tmp; mount --bind /usr
 chroot --userspec=<you> <dir> /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/zsh
 ```
 
-and in `/usr/src`, in this order (the autotools' scripts name the other system's perl
-until they are rebuilt, and the toolchain must be its own before the rest):
+and in `/usr/src`, in this order (first the tools that glibc's build runs, then the toolchain,
+so that the rest is built by the system's own):
 
 ```
-makeall perl m4 autoconf automake libtool bison flex sed gzip grep coreutils
+makeall perl m4 bison flex sed gzip grep coreutils
 makeall glibc binutils gcc
 rm */version */*/version; makeall
 ```

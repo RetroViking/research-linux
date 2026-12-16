@@ -1,9 +1,8 @@
 # configure, not meson, which needs pkgconf. Its tools for software bills of materials go.
-git=https://github.com/pkgconf/pkgconf
-ref='tags/pkgconf-*'
+url='https://distfiles.ariadne.space/pkgconf/pkgconf-$v.tar.xz'
+ver='latest https://distfiles.ariadne.space/pkgconf/ pkgconf'
 rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic'
 build() {
-	autoreconf -fi
 	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man \
 		--with-system-libdir=/lib --with-system-includedir=/usr/include
 	make

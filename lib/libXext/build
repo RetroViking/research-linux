@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxext.git
-ref='tags/libXext-1.*'
+url='https://www.x.org/releases/individual/lib/libXext-$v.tar.xz'
+ver='latest https://www.x.org/releases/individual/lib/ libXext'
 deps=libX11
 conf=--disable-specs

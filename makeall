@@ -94,9 +94,8 @@ std() {
 			-Ddefault_library=shared "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
-	elif test -f configure -o -f configure.ac
-	then	test -f configure || autoreconf -fi
-		./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
+	elif test -f configure
+	then	./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
 			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/tmp --runstatedir=/tmp --disable-nls ${static:+--disable-shared} "$@"
 		# libtool drops -static: -all-static is its word for it, which builds libraries only as static archives
 		if test "$static" -a -f libtool
@@ -104,12 +103,6 @@ std() {
 		else	make
 		fi
 		make install DESTDIR=$D
-	elif test -f CMakeLists.txt
-	then	cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_BINDIR=/bin \
-			-DCMAKE_INSTALL_SBINDIR=/bin -DCMAKE_INSTALL_LIBDIR=/lib -DCMAKE_INSTALL_LIBEXECDIR=/usr/lib \
-			-DCMAKE_INSTALL_DATAROOTDIR=/usr/lib -DCMAKE_INSTALL_MANDIR=/usr/man -DCMAKE_INSTALL_SYSCONFDIR=/etc "$@"
-		cmake --build build
-		DESTDIR=$D cmake --install build
 	else	make PREFIX= MANPREFIX=/usr/man CC=$CC "$@"
 		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D CC=$CC "$@"
 	fi
@@ -162,12 +155,13 @@ pkg() {
 	# what nothing here uses: translations, documentation other than man pages, a library's functions' pages
 	# (section 3), which only those who program against it read, systemd's and udev's files, other shells'
 	# completions, profile.d's scripts, as there's no /etc/profile, what only other tools read (AppStream's
-	# metadata, gdb's scripts, gettext's rules, Vala's bindings), and what a build puts in /tmp, which its program
-	# makes as it runs; then the recipe's rm, and the man pages of the programs it deletes
+	# metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package files, autoconf's macros), and
+	# what a build puts in /tmp, which its program makes as it runs; then the recipe's rm, and the man pages of
+	# the programs it deletes
 	(cd $D; for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
 	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/man/man3 usr/lib/bash-completion \
 		usr/lib/fish etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d \
-		usr/lib/tmpfiles.d usr/lib/metainfo usr/lib/gdb usr/lib/gettext usr/lib/vala tmp/* $rm
+		usr/lib/tmpfiles.d usr/lib/metainfo usr/lib/gdb usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal tmp/* $rm
 	find . -name '*.la' -exec rm {} +
 	# a static archive goes where its shared library is too: only musl's programs link statically
 	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done

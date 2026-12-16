@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxmu.git
-ref='tags/libXmu-1.*'
+url='https://www.x.org/releases/individual/lib/libXmu-$v.tar.xz'
+ver='latest https://www.x.org/releases/individual/lib/ libXmu'
 deps='libXt libXext'
 conf=--disable-docs

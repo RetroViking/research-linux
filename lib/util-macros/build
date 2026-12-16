@@ -1,3 +1,0 @@
-# The autoconf macros X.Org's packages build with.
-git=https://gitlab.freedesktop.org/xorg/util/macros.git
-ref='tags/util-macros-1.*'

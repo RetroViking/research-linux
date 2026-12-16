@@ -1,5 +1,5 @@
-git=https://git.kernel.org/pub/scm/utils/dash/dash.git
-ref='tags/v*'
+url='http://gondor.apana.org.au/~herbert/dash/files/dash-$v.tar.gz'
+ver='latest http://gondor.apana.org.au/~herbert/dash/files/ dash'
 static=musl
 build() {
 	std

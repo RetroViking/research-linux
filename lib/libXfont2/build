@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxfont.git
-ref='tags/libXfont2-2.*'
+url='https://www.x.org/releases/individual/lib/libXfont2-$v.tar.xz'
+ver='latest https://www.x.org/releases/individual/lib/ libXfont2'
 deps='libfontenc freetype xtrans'
 conf=--disable-devel-docs

@@ -1,5 +1,5 @@
-git=https://github.com/curl/curl
-ref='tags/curl-*'
+url='https://curl.se/download/curl-$v.tar.xz'
+ver='latest https://curl.se/download/ curl'
 deps='openssl zlib'
 # wcurl, a script that runs curl to download, goes
 rm=bin/wcurl

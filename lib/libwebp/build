@@ -1,5 +1,5 @@
 # Without its converters, cwebp and the like.
-git=https://chromium.googlesource.com/webm/libwebp
-ref='tags/v*'
-deps='libpng libjpeg-turbo giflib'
+url='https://storage.googleapis.com/downloads.webmproject.org/releases/webp/libwebp-$v.tar.gz'
+ver='latest https://storage.googleapis.com/downloads.webmproject.org/releases/webp/index.html libwebp'
+deps='libpng libjpeg giflib'
 rm='bin/*'

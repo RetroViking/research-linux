@@ -3,7 +3,7 @@
 # 2.90 tags are GTK+'s, from before the split.
 git=https://gitlab.gnome.org/GNOME/gdk-pixbuf.git
 ref='tags/2.4[02468].*'
-deps='glib libpng libjpeg-turbo'
+deps='glib libpng libjpeg'
 rm=bin
 conf='-Dtiff=disabled -Dglycin=disabled -Dbuiltin_loaders=all -Dgio_sniffing=false -Dthumbnailer=disabled -Dman=false \
 	-Dintrospection=disabled -Dtests=false -Dinstalled_tests=false'

@@ -1,4 +1,0 @@
-url='https://ftp.gnu.org/gnu/autoconf/autoconf-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/autoconf/ autoconf'
-deps='m4 perl'
-conf=--bindir=/usr/lib/build

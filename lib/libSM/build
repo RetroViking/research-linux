@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libsm.git
-ref='tags/libSM-1.*'
+url='https://www.x.org/releases/individual/lib/libSM-$v.tar.xz'
+ver='latest https://www.x.org/releases/individual/lib/ libSM'
 deps=libICE
 conf='--without-libuuid --disable-docs'

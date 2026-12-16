@@ -1,7 +1,7 @@
 # bsdtar, which is also the system's tar: it reads every archive (sbase's reads only tar). Its
 # cat, cpio and unzip don't build, as nothing here runs them.
-git=https://github.com/libarchive/libarchive
-ref='tags/v*'
+url='https://github.com/libarchive/libarchive/releases/download/v$v/libarchive-$v.tar.xz'
+ver='tag https://github.com/libarchive/libarchive v'
 deps='zlib xz bzip2 zstd'
 conf='--without-xml2 --without-expat --without-openssl --without-lz4 --without-libb2 --disable-acl --disable-bsdcat --disable-bsdcpio --disable-bsdunzip'
 build() {

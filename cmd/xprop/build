@@ -1,3 +1,3 @@
-git=https://gitlab.freedesktop.org/xorg/app/xprop.git
-ref='tags/xprop-*'
+url='https://www.x.org/releases/individual/app/xprop-$v.tar.xz'
+ver='latest https://www.x.org/releases/individual/app/ xprop'
 deps=libX11
