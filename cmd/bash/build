@@ -1,5 +1,5 @@
 # The kernel's build needs it, and transadd. master is the newest release with its patches.
-git=https://git.savannah.gnu.org/git/bash.git
+git=https://https.git.savannah.gnu.org/git/bash.git
 ref=heads/master
 static=musl
 conf='--without-bash-malloc --enable-static-link'

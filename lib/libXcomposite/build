@@ -1,4 +1,4 @@
 # Firefox links it.
-git=https://gitlab.freedesktop.org/xorg/lib/libxcomposite
+git=https://gitlab.freedesktop.org/xorg/lib/libxcomposite.git
 ref='tags/libXcomposite-0.*'
 deps=libXfixes

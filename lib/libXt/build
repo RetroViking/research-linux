@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxt
+git=https://gitlab.freedesktop.org/xorg/lib/libxt.git
 ref='tags/libXt-1.*'
 deps='libSM libX11'
 conf=--disable-specs

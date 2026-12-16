@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxi
+git=https://gitlab.freedesktop.org/xorg/lib/libxi.git
 ref='tags/libXi-1.*'
 deps='libXext libXfixes'
 conf=--disable-specs

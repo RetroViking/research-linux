@@ -1,5 +1,5 @@
 # mpv draws with it. Parts of it are git submodules, which build fetches.
-git=https://code.videolan.org/videolan/libplacebo
+git=https://code.videolan.org/videolan/libplacebo.git
 ref='tags/v*'
 deps='mesa'
 conf='-Dvulkan=disabled -Dopengl=enabled -Dglslang=disabled -Dshaderc=disabled -Dlcms=disabled -Ddemos=false -Dtests=false'

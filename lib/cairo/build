@@ -1,5 +1,5 @@
 # Releases have an even minor version. Without cairo-trace, its debugging tool.
-git=https://gitlab.freedesktop.org/cairo/cairo
+git=https://gitlab.freedesktop.org/cairo/cairo.git
 ref='tags/1.1[02468].*'
 deps='pixman freetype fontconfig libpng glib libX11 libXext libXrender libxcb'
 conf='-Dtests=disabled -Dsymbol-lookup=disabled'

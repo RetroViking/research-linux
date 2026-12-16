@@ -15,6 +15,7 @@ build() {
 	for f in Free-Solid-900 Free-Regular-400 Brands-Regular-400
 	do	curl -fsLo "$d/Font Awesome 7 $f.otf" "$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
 	done
-	v=`tag $g/alerque/libertinus v`
-	curl -fsL $g/alerque/libertinus/releases/download/v$v/Libertinus-$v.zip | bsdtar -xf - -C $d --strip-components 3 '*/static/OTF/*'
+	# n, not v, which holds the version makeall records
+	n=`tag $g/alerque/libertinus v`
+	curl -fsL $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip | bsdtar -xf - -C $d --strip-components 3 '*/static/OTF/*'
 }

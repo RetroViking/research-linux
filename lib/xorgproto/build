@@ -1,2 +1,2 @@
-git=https://gitlab.freedesktop.org/xorg/proto/xorgproto
+git=https://gitlab.freedesktop.org/xorg/proto/xorgproto.git
 ref='tags/xorgproto-*'

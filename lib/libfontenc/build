@@ -1,3 +1,3 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libfontenc
+git=https://gitlab.freedesktop.org/xorg/lib/libfontenc.git
 ref='tags/libfontenc-1.*'
 deps='xorgproto util-macros zlib'

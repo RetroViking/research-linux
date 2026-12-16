@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libsm
+git=https://gitlab.freedesktop.org/xorg/lib/libsm.git
 ref='tags/libSM-1.*'
 deps=libICE
 conf='--without-libuuid --disable-docs'

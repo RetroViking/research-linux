@@ -1,6 +1,6 @@
 # OpenGL through crocus, Haswell's Gallium driver, and Vulkan through hasvk; no LLVM. 25.3 is
 # the last series in which these two build without it: from 26.0 they need OpenCL, so LLVM.
-git=https://gitlab.freedesktop.org/mesa/mesa
+git=https://gitlab.freedesktop.org/mesa/mesa.git
 ref='tags/mesa-25.3.*'
 deps='libdrm expat zlib zstd libX11 libxcb libXext libXfixes libXxf86vm libxshmfence libXrandr mako packaging pyyaml'
 conf='-Dplatforms=x11 -Dgallium-drivers=crocus -Dvulkan-drivers=intel_hasvk -Dllvm=disabled -Dvalgrind=disabled \

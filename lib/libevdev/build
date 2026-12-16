@@ -1,5 +1,5 @@
 # Without its tools, for debugging input devices.
-git=https://gitlab.freedesktop.org/libevdev/libevdev
+git=https://gitlab.freedesktop.org/libevdev/libevdev.git
 ref='tags/libevdev-1.*'
 deps=python
 conf='-Dtests=disabled -Ddocumentation=disabled'

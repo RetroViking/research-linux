@@ -1,4 +1,4 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxtst
+git=https://gitlab.freedesktop.org/xorg/lib/libxtst.git
 ref='tags/libXtst-1.*'
 deps=libXi
 conf=--disable-specs

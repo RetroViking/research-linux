@@ -1,7 +1,7 @@
 # Sound, and pipewire-pulse for the programs that speak PulseAudio's protocol. The xinitrc
 # starts pipewire, which starts WirePlumber and pipewire-pulse, as systemd would elsewhere.
 # Without its tools: wpctl and pactl do what you do.
-git=https://gitlab.freedesktop.org/pipewire/pipewire
+git=https://gitlab.freedesktop.org/pipewire/pipewire.git
 ref='tags/1.*'
 deps='alsa-lib dbus libudev-zero bluez sbc'
 conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled -Drlimits-install=false -Dpipewire-jack=disabled \
