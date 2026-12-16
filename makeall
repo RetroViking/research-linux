@@ -175,6 +175,14 @@ pkg() {
 		mv $f lib/$s
 		for l in lib/*; do test "`readlink $l 2>/dev/null`" = ${f#lib/} && ln -sf $s $l; done
 	done
+	# a command that links to another shows that one's page too: man sh is dash's
+	for f in bin/*
+	do	test -h $f || continue
+		t=`readlink $f`
+		for m in usr/man/man?/${t##*/}.[0-9]*; do n=${m%/*}/${f#bin/}.${m##*.}; test -f $m -a ! -e $n && ln -s ${m##*/} $n; done
+	done
+	# an empty directory goes, as each package makes its own, but for the layout's, at the top
+	find ./*/* -depth -type d -exec rmdir {} + 2>/dev/null || :
 	# the *-config scripts that report a library's flags only serve builds
 	for f in bin/*-config; do test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)

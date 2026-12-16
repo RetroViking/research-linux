@@ -9,7 +9,7 @@
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
 rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace lib/libm-*.a bin/ldconfig bin/sln
-	bin/iconvconfig bin/makedb bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd bin/sprof'
+	bin/iconvconfig bin/makedb bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd bin/sprof lib/audit'
 build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build

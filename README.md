@@ -204,7 +204,9 @@ AppStream's metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's p
 files and autoconf's macros, libtool's `.la` files, a static archive where its shared library is too,
 what a build puts in `/tmp`, which its program makes as it runs), names each library by
 its soname, the name programs ask for (`libz.so.1`, where other systems keep
-`libz.so.1.3.1` behind a link of that name), and moves the `*-config` scripts, which
+`libz.so.1.3.1` behind a link of that name), gives a command that links to another
+that one's page (`man sh` shows dash's), deletes the empty directories, as each package
+makes its own (the layout's, at the top, stay), and moves the `*-config` scripts, which
 only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout,
 or one that another package installs (when a file moves from one package to another,
 build the one that loses it first), and records the rest as `files`. Then each file
