@@ -2,6 +2,6 @@ git=https://github.com/curl/curl
 ref='tags/curl-*'
 deps='openssl zlib'
 # wcurl, a script that runs curl to download, goes
-rm='bin/wcurl usr/man/man1/wcurl.1'
+rm=bin/wcurl
 conf='--with-openssl --with-zlib --without-libpsl --without-brotli --without-nghttp2 --without-libssh2 --without-libidn2 \
 	--disable-ldap --with-ca-bundle=/usr/lib/ssl/cert.pem'

@@ -3,4 +3,4 @@ git=https://git.savannah.gnu.org/git/bash.git
 ref=heads/master
 static=musl
 conf='--without-bash-malloc --enable-static-link'
-rm='bin/bashbug usr/man/man1/bashbug.1 lib/bash lib/pkgconfig usr/include'
+rm='bin/bashbug lib/bash lib/pkgconfig usr/include'

@@ -1,8 +1,7 @@
 # configure, not meson, which needs pkgconf. Its tools for software bills of materials go.
 git=https://github.com/pkgconf/pkgconf
 ref='tags/pkgconf-*'
-rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic usr/man/man1/bomtool.1 usr/man/man1/spdxtool.1
-	usr/man/man1/pccritic.1'
+rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic'
 build() {
 	autoreconf -fi
 	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man \
