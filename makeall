@@ -206,10 +206,9 @@ pkg() {
 		do	rmdir "$1$f" 2>/dev/null || rm -f "$1$f"
 		done; :' sh "$ROOT"
 	rm $t
-	# what links a library whose soname changed is built again, and so is all that needs it in turn: a is set for
-	# those, and for a package whose own sonames changed. A release that keeps its sonames serves what was built
-	# against the one before.
-	a=$a`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null | sort | uniq -u`
+	# the sonames it gained or lost: what needs it is built again, as a release that keeps its sonames serves what
+	# was built against the one before
+	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null | sort | uniq -u`
 	mv files.new files
 	echo "$v" >version
 	# the build's outputs go: the next build starts clean anyway
@@ -228,10 +227,10 @@ do	(
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build
-	why= a=
+	why=
 	for q in `needs $p`
 	do	case " $failed " in *" $q "*) echo "$p: not built, as $q failed" >&2; exit 1; esac
-		case " $abi " in *" $q "*) why=$q a=$q; esac
+		case " $abi " in *" $q "*) why=$q; esac
 		# a static program holds a copy of what it links
 		case $static in musl) case " $built " in *" $q "*) why=$q; esac; esac
 	done

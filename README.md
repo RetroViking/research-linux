@@ -169,10 +169,12 @@ Programs come in three kinds:
 - **`makeall`** goes through every package. It asks each upstream for its newest
   release (`git ls-remote`, which only lists refs), and where that's newer than the
   one built, fetches it, moves your commits onto it (`git rebase`), builds and
-  installs it. Then it rebuilds what needs a library whose soname changed, and all
-  that needs that in turn: a release that keeps its sonames serves the programs built
-  against the one before, so a new libpng rebuilds nothing else. A static program is
-  rebuilt whenever anything it links is, as it holds a copy of it.
+  installs it. Then it rebuilds what needs a library whose soname changed, but not
+  what needs that in turn, which links only it: a release that keeps its sonames
+  serves the programs built against the one before, so a new libpng rebuilds nothing
+  else. A static program is rebuilt whenever anything it links is, as it holds a copy
+  of it. Should a program then miss the old library (`ldd` says "not found"), its
+  recipe's `deps` lacks the library it links: add it.
 - **`makeall dwm`** does the same for dwm, building it even when nothing is newer,
   and for the first time if it's new. After changing dwm, commit, then run it.
 - **`makeall -n`** only says what has a newer release.
