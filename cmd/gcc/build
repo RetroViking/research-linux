@@ -8,9 +8,9 @@
 git=https://gcc.gnu.org/git/gcc.git
 ref='tags/releases/gcc-*'
 deps='glibc binutils zlib'
-# the compiler's test suite (its libraries' have makefiles that configure writes), and the languages
-# and libraries it isn't built with
-skip='gcc/testsuite libgo gotools gcc/go libphobos gcc/d gcc/ada libada gcc/fortran libgfortran gcc/m2 libgm2 gcc/rust libgrust
+# the compiler's test suite, but for the selftests its build runs (its libraries' suites have
+# makefiles that configure writes), and the languages and libraries it isn't built with
+skip='gcc/testsuite !gcc/testsuite/selftests libgo gotools gcc/go libphobos gcc/d gcc/ada libada gcc/fortran libgfortran gcc/m2 libgm2 gcc/rust libgrust
 	gcc/cobol libgcobol libobjc gcc/objc gcc/objcp libsanitizer'
 rm='lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-gnu-* bin/lto-dump bin/gcov* lib/libcc1.* lib/gcc/*/*/plugin
 	usr/lib/gcc/*/*/plugin lib/gcc/*/*/install-tools usr/lib/gcc/*/*/install-tools usr/man/man7'
