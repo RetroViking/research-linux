@@ -61,7 +61,7 @@ http://*|https://*)
 				"$url"`;;
 		d)	id=`tsp curl -fsSLOJ --no-clobber --output-dir "${oarg:-$WL}" "$url"`
 		esac
-		notify-send -i $PIX/dlpending.svg 'Queuing download' "[$o] $name"
+		notify-send -i $PIX/dlpending.png 'Queuing download' "[$o] $name"
 		pkill -10 status
 		{
 			if tsp -w $id
@@ -71,7 +71,7 @@ http://*|https://*)
 					*)	name=`tsp -c $id | tr '\015' '\012' | tail -1`
 					esac
 				esac
-				notify-send -i $PIX/dlcomplete.svg 'Download complete' "[$o] $name"
+				notify-send -i $PIX/dlcomplete.png 'Download complete' "[$o] $name"
 			else	msg=`tsp -c $id | tail -3`
 				N=`notify-send -u critical -A copy "[$o] $name" "${msg:-Download failed}"`
 				test $N && echo "$url" | xclip -sel c

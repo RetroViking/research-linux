@@ -52,5 +52,5 @@ esac
 
 : the toggles set n, the name of what they turn on or off
 test $n && test "`printf 'No\nYes' | dmenu -i -p "Turn $1 $n?"`" = Yes && $3 &&
-notify-send -i $PIX/$i.svg "$n $2" &&
+notify-send -i $PIX/$i.png "$n $2" &&
 sleep 1 && pkill -$s status

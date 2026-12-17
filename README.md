@@ -340,6 +340,9 @@ once.
 `local/` holds your dotfiles, which go in `/usr/<you>/local`:
 
 - Very useful scripts are in `local/bin/`.
+- The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
+  gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
+  icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`.
 - Settings for vim, zsh, lf (whose previews st draws), cmus, nsxiv, mpv and
   more. In lf, `L` reads a file in less, where `l` opens it in vim. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu

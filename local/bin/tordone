@@ -1,5 +1,5 @@
 #!/bin/sh
 
-notify-send -a Transmission -i "$PIX/transmission.svg" "Torrent complete" "$TR_TORRENT_NAME"
+notify-send -a Transmission -i "$PIX/transmission.png" "Torrent complete" "$TR_TORRENT_NAME"
 transmission-remote -t "$TR_TORRENT_ID" -r
 pkill -12 status

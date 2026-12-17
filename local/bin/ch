@@ -30,9 +30,9 @@ vol)
 
 	case $v in
 	*MUTED*)
-		exec notify-send -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.svg Volume Muted;;
+		exec notify-send -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.png Volume Muted;;
 	*)
-		exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.svg Volume $p%
+		exec notify-send -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.png Volume $p%
 	esac;;
 
 br)
@@ -47,7 +47,7 @@ br)
 	test $n = $c && n=$((c$31)) n=$((n<0?0:n>m?m:n))
 	echo $n >brightness
 	pc $n
-	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:$p -i $PIX/brightness.svg Brightness $p% ;;
+	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:$p -i $PIX/brightness.png Brightness $p% ;;
 
 kb)
 	setxkbmap -query | grep -q ro && exec setxkbmap us

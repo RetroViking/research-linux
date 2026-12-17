@@ -1,7 +1,7 @@
 #! /bin/bash
 : bash, not sh: dash chokes on Japanese characters, and adding the torrent fails
 T=$XDG_DATA_HOME/trackers
-I=$PIX/transmission.svg
+I=$PIX/transmission.png
 D=https://nyaa.si
 S=https://example.com/search
 : P lists GB:seeders tiers, best first. A search takes the best-seeded result
