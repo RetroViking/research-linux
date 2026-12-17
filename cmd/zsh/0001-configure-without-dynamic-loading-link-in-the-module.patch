@@ -1,0 +1,61 @@
+From 92f9a1b36695ebf2f071f9498e96058c6fe953c8 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 22:03:22 +0200
+Subject: [PATCH] configure: without dynamic loading, link in the modules it
+ would load
+
+--disable-dynamic linked in only the modules marked either, and left out
+those marked dynamic: zsh/system, zsh/regex (=~), zsh/mathfunc, zsh/stat,
+zsh/zpty and the rest. They now get linked in the same way.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ configure    | 10 +---------
+ configure.ac | 10 +---------
+ 2 files changed, 2 insertions(+), 18 deletions(-)
+
+diff --git a/configure b/configure
+index d4d6b06..9eaf80e 100755
+--- a/configure
++++ b/configure
+@@ -15730,15 +15730,7 @@ for modfile in `cd ${srcdir}; echo */*.mdd */*/*.mdd`; do
+     case "$link" in
+       static) result="name=$name modfile=$modfile link=static auto=yes${load}$f"
+ 	      ;;
+-      dynamic) if test x$dynamic != xno; then
+-		  result="name=$name modfile=$modfile link=dynamic\
+- auto=yes${load}$f"
+-	       else
+-		 result="name=$name modfile=$modfile link=no\
+- auto=yes load=no$f"
+-	       fi
+-	       ;;
+-      either) if test x$dynamic != xno; then
++      dynamic|either) if test x$dynamic != xno; then
+ 		result="name=$name modfile=$modfile link=dynamic\
+  auto=yes${load}$f"
+ 	      else
+diff --git a/configure.ac b/configure.ac
+index 2769410..b289489 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -2929,15 +2929,7 @@ for modfile in `cd ${srcdir}; echo */*.mdd */*/*.mdd`; do
+     case "$link" in
+       static) result="name=$name modfile=$modfile link=static auto=yes${load}$f"
+ 	      ;;
+-      dynamic) if test x$dynamic != xno; then
+-		  result="name=$name modfile=$modfile link=dynamic\
+- auto=yes${load}$f"
+-	       else
+-		 result="name=$name modfile=$modfile link=no\
+- auto=yes load=no$f"
+-	       fi
+-	       ;;
+-      either) if test x$dynamic != xno; then
++      dynamic|either) if test x$dynamic != xno; then
+ 		result="name=$name modfile=$modfile link=dynamic\
+  auto=yes${load}$f"
+ 	      else
+-- 
+2.56.1
+
