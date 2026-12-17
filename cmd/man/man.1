@@ -1,0 +1,31 @@
+.TH MAN 1 2026-12-17
+.SH NAME
+man \- print sections of this manual
+.SH SYNOPSIS
+.B man
+[
+.I section
+]
+.I title ...
+.SH DESCRIPTION
+.I Man
+prints the pages of this manual named by each
+.IR title :
+from every section, or, once a
+.I section
+number is given, from that section only.
+.IR Mandoc (1)
+formats them, and
+.IR less (1)
+pages them.
+.PP
+.I Man
+is a shell script: read
+.B /bin/man
+to see how it works.
+.SH FILES
+/usr/man/man?*/*
+.SH SEE ALSO
+mandoc(1), less(1), apropos(1)
+.SH DIAGNOSTICS
+`title not found'
