@@ -36,9 +36,18 @@ vol)
 	esac;;
 
 br)
-	b=`brightnessctl -e4 set $2%$3 -m`
-	b=${b#*,*,*,}
-	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:${b%%%*} -i $PIX/brightness.svg Brightness ${b%%,*} ;;
+	# brightnessctl -e4's scale, where p% is (p/100)^4 of the maximum; a step moves at least one unit
+	cd /sys/class/backlight/*
+	read m <max_brightness
+	read c <brightness
+	pc() { p=0; while test $((p*p*p*p*m)) -lt $(($1*100000000)); do p=$((p+1)); done; }
+	pc $c
+	p=$((p$3$2)) p=$((p<0?0:p>100?100:p))
+	n=$((p*p*p*p*m/100000000))
+	test $n = $c && n=$((c$31)) n=$((n<0?0:n>m?m:n))
+	echo $n >brightness
+	pc $n
+	exec notify-send -a backlight -u low -t 1000 -r 9994 -h int:value:$p -i $PIX/brightness.svg Brightness $p% ;;
 
 kb)
 	setxkbmap -query | grep -q ro && exec setxkbmap us

@@ -1,8 +1,11 @@
 #!/bin/sh
 # hotplugd runs this as root for each device event, with the event's variables:
-# it gives your groups the devices that X, sound and adb open, and sets up disks.
+# it gives your groups the devices that X, sound and adb open and the backlight ch sets,
+# and sets up disks.
 case $ACTION in add) ;; *) exit; esac
-own() { chgrp $1 /dev/$DEVNAME; chmod $2 /dev/$DEVNAME; }
+f=/dev/$DEVNAME
+own() { chgrp $1 $f; chmod $2 $f; }
+test $SUBSYSTEM = backlight && f=/sys$DEVPATH/brightness && own video 664
 case $DEVNAME in
 dri/*)	own video 660;;
 input/*) own input 660;;
