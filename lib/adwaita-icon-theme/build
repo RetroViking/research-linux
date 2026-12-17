@@ -1,0 +1,12 @@
+# Adwaita's cursors, which GTK's settings name (~/local/etc/gtk-3.0/settings.ini), as Arch had
+# them: without them Firefox's pointer stays an arrow over links, as GTK finds no "pointer". Only
+# its cursors, which its git holds made, and the default theme, which gives them to X's own
+# programs too (dwm, st). Releases are numbered, as GNOME's are.
+git=https://gitlab.gnome.org/GNOME/adwaita-icon-theme.git
+ref='tags/[0-9]*'
+build() {
+	d=$D/usr/lib/icons
+	mkdir -p $d/Adwaita $d/default
+	cp -RP Adwaita/cursors $d/Adwaita
+	printf '[Icon Theme]\nInherits=Adwaita\n' >$d/default/index.theme
+}
