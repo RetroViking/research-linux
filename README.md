@@ -288,12 +288,23 @@ The `--make-rslave` above matters: without it, unmounting `<dir>/sys` also unmou
 system's own `/sys/firmware/efi/efivars`, `/sys/kernel/debug` and the rest, as the two share
 their mounts.
 
-The kernel's `config` is this machine's. For another, make one: with every device in
-use, start from your distribution's config, run `make localyesconfig` in
-`sys/src`, then `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the
-firmware its drivers load (`dmesg` names it). Build in the options your boot loader
-gives the kernel, as the system's boot entry gives only `root=` (Arch's
-`mitigations=off` is `-d CPU_MITIGATIONS`).
+The kernel's `config` is this machine's, holding only what differs from the kernel's
+defaults. To change an option, in `sys/src`:
+
+```
+PATH=/usr/lib/build:$PATH         # GNU sed, flex and bison
+cp ../config .config
+scripts/config -e <option>        # -d turns it off
+make olddefconfig savedefconfig
+cp defconfig ../config
+```
+
+For another machine, make one: with every device in use, start from your
+distribution's config, run `make localyesconfig` in `sys/src`, then
+`scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the firmware its drivers
+load (`dmesg` names it). Build in the options your boot loader gives the kernel, as
+the system's boot entry gives only `root=` (Arch's `mitigations=off` is
+`-d CPU_MITIGATIONS`). Then `make savedefconfig`, and copy `defconfig` to `config`.
 
 ## Installing it
 
