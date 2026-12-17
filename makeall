@@ -243,7 +243,8 @@ do	(
 	. ./$P/build
 	why=
 	for q in `needs $p`
-	do	case " $failed " in *" $q "*) echo "$p: not built, as $q failed" >&2; exit 1; esac
+	do	# -n builds nothing: a dependency whose release wasn't found doesn't keep it from looking for this one's
+		case " $failed " in *" $q "*) test "$n" || { echo "$p: not built, as $q failed" >&2; exit 1; }; esac
 		# a static program holds a copy of what it links
 		case $static in musl) case " $built " in *" $q "*) why=$q; esac; esac
 	done
