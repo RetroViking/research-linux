@@ -41,7 +41,9 @@ their work instead:
 
 - **systemd** and its parts (udev, logind, journald): sinit runs `/etc/rc`, the
   kernel's devtmpfs and hotplugd make and own the devices, `login` gives you your
-  terminal, which X opens as you, and libudev-zero answers the programs that ask udev;
+  terminal, which X opens as you, and libudev-zero answers the programs that ask udev.
+  There's no log: the daemons' errors reach the console, and `/etc/rc` sends the rest
+  of what they say to `/dev/null` (run one by hand to see it all);
 - **autoconf, automake and libtool:** a package whose git has only `configure.ac`
   comes as its release, whose `configure` is already made (`makeall` imports it as a
   commit, so your patches move to each release as before);
@@ -110,8 +112,8 @@ Files that no package installs, which the system or you write:
 
 - `/etc/shadow` (`passwd`) and `/etc/wpa_supplicant.conf` (`wpa_cli`), kept out of
   the repo because they hold secrets;
-- `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (BlueZ's patch puts
-  them there, not under `/var`);
+- `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (`/etc/rc` gives it
+  that directory as `STATE_DIRECTORY`, as there's no `/var`);
 - `/usr/man/mandoc.db`, the index `apropos` reads, and
   `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
   one file GLib reads, both of which `makeall` rebuilds.
@@ -289,7 +291,9 @@ their mounts.
 The kernel's `config` is this machine's. For another, make one: with every device in
 use, start from your distribution's config, run `make localyesconfig` in
 `sys/src`, then `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the
-firmware its drivers load (`dmesg` names it).
+firmware its drivers load (`dmesg` names it). Build in the options your boot loader
+gives the kernel, as the system's boot entry gives only `root=` (Arch's
+`mitigations=off` is `-d CPU_MITIGATIONS`).
 
 ## Installing it
 
