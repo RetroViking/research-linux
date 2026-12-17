@@ -276,9 +276,8 @@ do	(
 	3)	built="$built $p" abi="$abi $p"
 	esac
 done
-# the indexes of every package's files: apropos's, and that of the settings' schemas, the only file GLib reads them from
+# the settings' schemas, compiled into the only file GLib reads them from
 case $built in
-?*)	test -x $ROOT/bin/makewhatis && doas $ROOT/bin/makewhatis $ROOT/usr/man
-	test -d $ROOT/usr/lib/glib-2.0/schemas && doas $ROOT/usr/lib/build/glib-compile-schemas $ROOT/usr/lib/glib-2.0/schemas
+?*)	test -d $ROOT/usr/lib/glib-2.0/schemas && doas $ROOT/usr/lib/build/glib-compile-schemas $ROOT/usr/lib/glib-2.0/schemas
 esac
 case $failed in ?*) echo "makeall: failed:$failed" >&2; exit 1; esac

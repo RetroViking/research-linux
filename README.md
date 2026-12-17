@@ -114,9 +114,8 @@ Files that no package installs, which the system or you write:
   the repo because they hold secrets;
 - `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (`/etc/rc` gives it
   that directory as `STATE_DIRECTORY`, as there's no `/var`);
-- `/usr/man/mandoc.db`, the index `apropos` reads, and
-  `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
-  one file GLib reads, both of which `makeall` rebuilds.
+- `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
+  one file GLib reads, which `makeall` rebuilds.
 
 ## Packages
 
@@ -215,7 +214,7 @@ build the one that loses it first), and records the rest as `files`. Then each f
 goes into place by a rename, so that running programs keep the old copy, the files the
 previous version had that this one doesn't are deleted, and the build's outputs are
 cleaned from `src`. A package that fails leaves the installed one as it was, and the
-packages that need it are skipped. Last, if it built anything, it rebuilds the indexes
+packages that need it are skipped. Last, if it built anything, it rebuilds GLib's index
 under "State".
 
 ### Changing a package

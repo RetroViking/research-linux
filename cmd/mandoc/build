@@ -1,18 +1,17 @@
-# A release: mandoc has no git, and its site's https fails here. Without demandoc, which strips
-# a page to its words, and its man, whose place v7's shell script takes (cmd/man): its page goes by
-# hand, as rm would take man(7) with it.
+# A release: mandoc has no git, and its site's https fails here. Only the formatter, in nroff's
+# place, for v7's man, a shell script (cmd/man): not its own man, apropos, whatis and makewhatis,
+# nor soelim and demandoc, which nothing here runs. man's page goes by hand, as rm would take
+# man(7) with it.
 url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
 ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
 deps=zlib
-rm=bin/demandoc
+rm='bin/apropos bin/whatis bin/makewhatis bin/soelim bin/demandoc usr/man/man5'
 build() {
 	cat >configure.local <<-EOF
 	PREFIX=/usr
 	BINDIR=/bin
 	SBINDIR=/bin
 	MANDIR=/usr/man
-	MANPATH_DEFAULT=/usr/man
-	MANPATH_BASE=/usr/man
 	CFLAGS="$CFLAGS $CPPFLAGS"
 	LDFLAGS="$LDFLAGS"
 	EOF
