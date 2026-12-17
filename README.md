@@ -352,12 +352,18 @@ once.
   `~/local/etc/zsh`, whose `.zprofile` moves other programs' files there too.
 - Bookmarks in text files that `shortcuts` turns into aliases: directories in
   `~/local/etc/shell/bm-dirs`, files in `~/local/etc/shell/bm-files`.
-- zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, is a
-  git subtree of upstream's. To update it (clean working tree needed):
+- zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, and
+  vim's plugins, goyo and vimwiki, in `local/etc/vim/pack/plugins/start/`, are git
+  subtrees of upstream's (`:helptags ALL` in vim, once, finds their help). To update
+  one (clean working tree needed):
 
   ```
   git subtree pull --prefix=local/share/zsh/fast-syntax-highlighting \
   	https://github.com/zdharma-continuum/fast-syntax-highlighting master --squash
+  git subtree pull --prefix=local/etc/vim/pack/plugins/start/goyo.vim \
+  	https://github.com/junegunn/goyo.vim master --squash
+  git subtree pull --prefix=local/etc/vim/pack/plugins/start/vimwiki \
+  	https://github.com/vimwiki/vimwiki dev --squash
   ```
 - `local/etc/mpv/scripts/ytrangefix/http-ytproxy`, a proxy built from Rust (its
   source isn't kept here) that mpv starts for YouTube streams, so they are fetched in
