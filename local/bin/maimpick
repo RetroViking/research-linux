@@ -3,16 +3,16 @@
 : time to reopen whatever the dmenu prompt closed, a drop-down menu say
 
 d=${XDG_PICTURES_DIR?} t=`date '+%Y%m%d_%H%M%S'`.png
-test ! -d $d && mkdir -p $d
-s="-u -s -d ${1:-0}" q="-q -d ${1:-0.2}"
+mkdir -p $d
+a=${1+-d $1}
 
 case `printf 'a selected area\ncurrent window\nfull screen\na selected area (copy)\ncurrent window (copy)\nfull screen (copy)\ncopy selected image to text' \
 	| dmenu -l 7 -i -p "Screenshot which area${1+ in $1 s}?"` in
-'a selected area')	maim $s $d/pic-selected-$t ;;
-'current window')	maim -B $q -i `xdotool getactivewindow` $d/pic-window-$t ;;
-'full screen')	maim $q $d/pic-full-$t ;;
-'a selected area (copy)')	maim $s | xclip -sel clip -t image/png ;;
-'current window (copy)')	maim $q -i `xdotool getactivewindow` | xclip -sel clip -t image/png ;;
-'full screen (copy)')	maim $q | xclip -sel clip -t image/png ;;
-'copy selected image to text')	maim $s | tesseract stdin - -l eng | xclip -sel clip
+'a selected area')	scrot -s $a $d/pic-selected-$t ;;
+'current window')	scrot -u $a $d/pic-window-$t ;;
+'full screen')	scrot $a $d/pic-full-$t ;;
+'a selected area (copy)')	scrot -s $a - | xclip -sel clip -t image/png ;;
+'current window (copy)')	scrot -u $a - | xclip -sel clip -t image/png ;;
+'full screen (copy)')	scrot $a - | xclip -sel clip -t image/png ;;
+'copy selected image to text')	scrot -s $a - | tesseract stdin - -l eng | xclip -sel clip
 esac
