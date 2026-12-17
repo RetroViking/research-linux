@@ -304,11 +304,11 @@ distribution's config, run `make localyesconfig` in `sys/src`, then
 `scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the firmware its drivers
 load (`dmesg` names it). `localyesconfig` keeps all that the distribution builds in, so
 turn off what the machine can't use: support for running under a hypervisor, other
-CPUs' and boards' drivers, the security modules missing from `CONFIG_LSM`. Some of
-them turn on `PCI_MSI`, which the machine needs: `-e PCI_MSI` keeps it. Build in the
-options your boot loader gives the kernel, as the system's boot entry gives only
-`root=` (Arch's `mitigations=off` is `-d CPU_MITIGATIONS`). Then `make savedefconfig`,
-and copy `defconfig` to `config`.
+CPUs' and boards' drivers, the security modules missing from `CONFIG_LSM`, and lockdown,
+which locks nothing without Secure Boot. Some of them turn on `PCI_MSI`, which the
+machine needs: `-e PCI_MSI` keeps it. Build in the options your boot loader gives the
+kernel, as the system's boot entry gives only `root=` (Arch's `mitigations=off` is
+`-d CPU_MITIGATIONS`). Then `make savedefconfig`, and copy `defconfig` to `config`.
 
 ## Installing it
 
