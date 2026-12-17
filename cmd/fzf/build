@@ -1,0 +1,7 @@
+# The fuzzy finder, which np, wp, se and zsh's Ctrl+F pick with: its static Go build, and its man page.
+ver='tag https://github.com/junegunn/fzf v'
+build() {
+	mkdir -p $D/bin $D/usr/man/man1
+	curl -fL https://github.com/junegunn/fzf/releases/download/v$v/fzf-$v-linux_amd64.tar.gz | bsdtar -xf - -C $D/bin
+	curl -fLo $D/usr/man/man1/fzf.1 https://raw.githubusercontent.com/junegunn/fzf/v$v/man/man1/fzf.1
+}
