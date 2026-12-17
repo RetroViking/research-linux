@@ -2,7 +2,8 @@
 # them needs asciidoc. The sample hooks, which git init copies into every repository,
 # go, and so do what nothing here runs: scalar, for huge repositories, the servers, imap-send,
 # the commands that would run perl or python, which git built without them only refuses, and the
-# pages of what it builds without Tcl and expat: gitk, git gui, gitweb and http-push.
+# pages of what it builds without Tcl and expat: gitk, git gui, gitweb and http-push. With git
+# subtree, which the README's updates of the dotfiles' plugins use: a script in contrib, as it is.
 git=https://github.com/git/git
 ref='tags/v*'
 deps='curl zlib openssl'
@@ -17,6 +18,7 @@ build() {
 		LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D
+	cp contrib/subtree/git-subtree.sh $D/usr/lib/git-core/git-subtree
 	n=${v#refs/tags/v}
 	mkdir -p $D/usr/man
 	curl -fsL https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz | bsdtar -xf - -C $D/usr/man
