@@ -9,7 +9,7 @@ case $url in
 		f=/tmp/${url##*/}
 		curl -sL -o $f $url && xdg-open $f >/dev/null 2>&1 & ;;
 	*.mp3|*.flac|*.opus|*.mp3?source*)
-		dl -c aria2c $url >/dev/null 2>&1 ;;
+		dl -o . -d $url >/dev/null 2>&1 ;;
 	magnet:\?*|*.torrent)
 		transadd $url >/dev/null 2>&1 & ;;
 	*)

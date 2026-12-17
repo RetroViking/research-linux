@@ -59,9 +59,7 @@ http://*|https://*)
 				--cookies-from-browser firefox \
 				-d "${oarg:-$XDG_PICTURES_DIR}" \
 				"$url"`;;
-		d)	id=`tsp aria2c \
-				-d "${oarg:-$WL}" \
-				"$url"`
+		d)	id=`tsp curl -fsSLOJ --no-clobber --output-dir "${oarg:-$WL}" "$url"`
 		esac
 		notify-send -i $PIX/dlpending.svg 'Queuing download' "[$o] $name"
 		pkill -10 status

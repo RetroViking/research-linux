@@ -492,7 +492,6 @@ node_modules/          
 *.pacsave                00;90
 *.part                   00;90
 *.crdownload             00;90
-*.aria2                  00;90
 *.ytdl                   00;90
 *.!qb                    00;90
 *.lock                   00;90
