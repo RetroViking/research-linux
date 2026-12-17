@@ -366,10 +366,6 @@ once.
   git subtree pull --prefix=local/etc/vim/pack/plugins/start/vimwiki \
   	https://github.com/vimwiki/vimwiki dev --squash
   ```
-- `local/etc/mpv/scripts/ytrangefix/http-ytproxy`, a proxy built from Rust (its
-  source isn't kept here) that mpv starts for YouTube streams, so they are fetched in
-  10 MB ranges, which avoids YouTube's throttling. It links OpenSSL 3, so it stops
-  working when OpenSSL's library version changes.
 
 The scripts and settings use only what sbase, ubase and POSIX offer, so they run
 unchanged here and on Arch. Where the two systems differ, they ask rather than assume:
