@@ -32,14 +32,22 @@ thumb() {
 		mkdir -p "$XDG_CACHE_HOME/lf" && "$@" && touch -r "$file" "$CACHE.jpg"
 	draw "$CACHE.jpg"
 }
+# a frame a tenth of the way in, where ffmpegthumbnailer took it; the first when ffprobe
+# finds no duration, as in a download still going
+frame() {
+	d=`ffprobe -show_entries format=duration -of csv=p=0 "$file"`
+	case $d in [0-9]*) ;; *) d=0; esac
+	ffmpeg -ss $((${d%.*} / 10)) -i "$file" -frames:v 1 -y "$CACHE.jpg"
+}
 
 case `file -Lb --mime-type -- "$1"` in
-	image/*) draw "$1"; c; thumb magick "$1[0]" "$CACHE.jpg" ;;
+	image/*) draw "$1"; c; thumb ffmpeg -i "$1" -frames:v 1 -y "$CACHE.jpg" ;;
 	text/troff) COLUMNS=$((w - 2)) man "$1" | pad; exit ;;
 	text/*|*/xml|application/*json) pad <"$1"; exit ;;
-	audio/*|application/octet-stream) mediainfo "$1" | pad && exit ;;
-	video/*) c; thumb ffmpegthumbnailer -i "$1" -o "$CACHE.jpg" -s 0 ;;
-	*/pdf) c; thumb pdftoppm -f 1 -singlefile -jpeg "$1" "$CACHE" ;;
+	audio/*|application/octet-stream) ffprobe -hide_banner "$1" 2>&1 | pad && exit ;;
+	video/*) c; thumb frame ;;
+	# a PNG, as mutool writes no JPEG, which st-sixel reads all the same
+	*/pdf) c; thumb mutool draw -q -r 150 -F png -o "$CACHE.jpg" "$1" 1 ;;
 	application/*zip*|application/*tar|application/x-xz|application/x-7z-compressed|application/*rar*) bsdtar -tf "$1" | pad; exit
 esac
 file -Lb -- "$1" | fold -s -w $((w - 2)) | pad
