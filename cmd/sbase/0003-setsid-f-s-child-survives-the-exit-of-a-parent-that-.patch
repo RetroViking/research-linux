@@ -1,0 +1,50 @@
+From 271f680d6b9edc932909bfaa7d4c02e55bd5e7bb Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 14:18:30 +0200
+Subject: [PATCH] setsid: -f's child survives the exit of a parent that leads
+ the session, as sh -c does in st: it ignores SIGHUP until its own setsid()
+
+---
+ setsid.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/setsid.c b/setsid.c
+index 9a154d1..36cdd1d 100644
+--- a/setsid.c
++++ b/setsid.c
+@@ -1,5 +1,6 @@
+ /* See LICENSE file for copyright and license details. */
+ #include <errno.h>
++#include <signal.h>
+ #include <unistd.h>
+ 
+ #include "util.h"
+@@ -16,6 +17,7 @@ int
+ main(int argc, char *argv[])
+ {
+ 	int savederrno;
++	void (*hup)(int);
+ 
+ 	ARGBEGIN {
+ 	case 'f':
+@@ -28,6 +30,9 @@ main(int argc, char *argv[])
+ 	if (!argc)
+ 		usage();
+ 
++	/* until its setsid(), the child is in our session: if we lead it, our exit
++	 * hangs up the terminal, and the SIGHUP would kill the child (sh -c in st) */
++	hup = signal(SIGHUP, SIG_IGN);
+ 	if (fflag || getpgrp() == getpid()) {
+ 		switch (fork()) {
+ 		case -1:
+@@ -40,6 +45,7 @@ main(int argc, char *argv[])
+ 	}
+ 	if (setsid() < 0)
+ 		eprintf("setsid:");
++	signal(SIGHUP, hup);
+ 	execvp(argv[0], argv);
+ 	savederrno = errno;
+ 	weprintf("execvp %s:", argv[0]);
+-- 
+2.56.1
+
