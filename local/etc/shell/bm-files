@@ -14,8 +14,7 @@ cfa	$XDG_CONFIG_HOME/shell/aliasrc		# aliases used by zsh (and potentially other
 cfp	$XDG_CONFIG_HOME/zsh/.zprofile		# profile file for login settings for zsh
 cfn	$XDG_CONFIG_HOME/newsraft/config	# newsraft (RSS reader)
 cfu	$XDG_CONFIG_HOME/newsraft/feeds	# RSS feeds for newsraft
-cfmb	$XDG_CONFIG_HOME/ncmpc/keys		# ncmpc (music player) keys
-cfmc	$XDG_CONFIG_HOME/ncmpc/config		# ncmpc (music player) config
+cfmc	$XDG_CONFIG_HOME/cmus/rc		# cmus (music player) settings and keys
 cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
 cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
 cfX	$XDG_CONFIG_HOME/nsxiv/exec/key-handler	# nsxiv (image viewer) key/script handler

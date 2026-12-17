@@ -1,5 +1,0 @@
-# MPD's own client, which replaces ncmpcpp: that needs Boost, 16,888 files.
-git=https://github.com/MusicPlayerDaemon/ncmpc
-ref='tags/v*'
-deps='libmpdclient ncurses fmt'
-conf='-Ddocumentation=disabled -Dlirc=disabled'

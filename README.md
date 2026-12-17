@@ -47,8 +47,8 @@ their work instead:
 - **autoconf, automake and libtool:** a package whose git has only `configure.ac`
   comes as its release, whose `configure` is already made (`makeall` imports it as a
   commit, so your patches move to each release as before);
-- **CMake:** a package that builds only with it is built directly (fmt), or
-  replaced (the IJG's libjpeg, for libjpeg-turbo);
+- **CMake:** a package that builds only with it is built directly, or replaced (the
+  IJG's libjpeg, for libjpeg-turbo; scrot, for maim);
 - **PAM:** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
 
 A package that would bring one of these back is a reason to look for another package,
@@ -341,7 +341,7 @@ once.
 `local/` holds your dotfiles, which go in `/usr/<you>/local`:
 
 - Very useful scripts are in `local/bin/`.
-- Settings for vim, zsh, lf (whose previews st draws), mpd, nsxiv, mpv and
+- Settings for vim, zsh, lf (whose previews st draws), cmus, nsxiv, mpv and
   more. In lf, `L` reads a file in less, where `l` opens it in vim. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
   files in zathura, which only Arch has. Other files open with what

@@ -1,0 +1,17 @@
+# ~/music, and what's new in it, at each start, as mpd's rescan did
+add ~/music
+# ncmpcpp's keys, as you had them, where cmus has the command
+bind -f common d win-page-down
+bind -f common u win-page-up
+bind -f common ^D win-page-down
+bind -f common ^U win-page-up
+bind -f common l win-activate
+bind -f common h win-next
+bind -f browser h browser-up
+bind -f common p player-pause
+bind -f common P view playlist
+bind -f common f view browser
+bind -f common m view tree
+bind -f common s search-start
+bind -f common x win-remove
+bind -f common U update-cache

@@ -1,5 +1,0 @@
-git=https://github.com/MusicPlayerDaemon/MPD
-ref='tags/v*'
-deps='ffmpeg pipewire alsa-lib fmt'
-conf='-Dsystemd=disabled -Ddocumentation=disabled -Dhtml_manual=false -Dmanpages=false -Dsqlite=disabled \
-	-Dzeroconf=disabled -Dcurl=disabled -Dpipewire=enabled -Dalsa=enabled -Dffmpeg=enabled -Dtest=false'

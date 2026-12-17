@@ -1,0 +1,12 @@
+# The music player, in place of mpd, mpc and ncmpc: one C program, which plays while its window
+# is open, through ffmpeg's decoders (and its cue sheets' reader) and PulseAudio's output, which
+# pipewire-pulse serves. Its own configure takes prefix=… words; its docs and examples go.
+git=https://github.com/cmus/cmus
+ref='tags/v*'
+deps='ffmpeg pulseaudio ncurses'
+build() {
+	./configure prefix=/usr bindir=/bin datadir=/usr/lib libdir=/usr/lib mandir=/usr/man docdir=/usr/lib/doc \
+		CONFIG_ALSA=n CONFIG_OSS=n CONFIG_WAV=n
+	make
+	make install DESTDIR=$D
+}
