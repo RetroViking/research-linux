@@ -1,0 +1,13 @@
+# The clipboard from the command line, which linkhandler, newsboat and the menus use. Its
+# configure isn't in git, and it's three files: they're compiled directly, given the name and
+# version configure would define.
+git=https://github.com/astrand/xclip
+ref='tags/*'
+deps='libXmu'
+build() {
+	t=${v%% *}
+	$CC $CFLAGS $LDFLAGS -DPACKAGE_NAME='"xclip"' -DPACKAGE_VERSION="\"${t##*/}\"" -o xclip xclip.c xclib.c xcprint.c -lXmu -lX11
+	mkdir -p $D/bin $D/usr/man/man1
+	cp xclip $D/bin
+	cp xclip.1 $D/usr/man/man1
+}
