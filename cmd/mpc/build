@@ -1,0 +1,6 @@
+# MPD's client for the command line, which dwm's music keys run. Without its man page, which
+# needs Sphinx.
+git=https://github.com/MusicPlayerDaemon/mpc
+ref='tags/v*'
+deps=libmpdclient
+conf='-Ddocumentation=disabled'

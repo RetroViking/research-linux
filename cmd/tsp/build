@@ -1,0 +1,11 @@
+# The task queue that dl's downloads go through, which the status bar counts: task-spooler,
+# whose ts is named tsp, as Arch names it and your scripts call it.
+url='https://viric.name/soft/ts/ts-$v.tar.gz'
+ver='latest https://viric.name/soft/ts/ ts'
+static=musl
+build() {
+	make CC=$CC
+	mkdir -p $D/bin $D/usr/man/man1
+	cp ts $D/bin/tsp
+	cp ts.1 $D/usr/man/man1/tsp.1
+}
