@@ -2,3 +2,4 @@
 --cookies-from-browser firefox
 --restrict-filenames
 --ignore-errors
+--js-runtimes node
