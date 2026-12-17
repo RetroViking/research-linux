@@ -1,0 +1,6 @@
+# The image library tesseract reads its pictures with. A release, as its git has only configure.ac;
+# without its test programs.
+url='https://github.com/DanBloomberg/leptonica/releases/download/$v/leptonica-$v.tar.gz'
+ver='tag https://github.com/DanBloomberg/leptonica'
+deps='zlib libpng libjpeg giflib libwebp'
+conf='--disable-programs'

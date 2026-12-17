@@ -1,0 +1,32 @@
+# OCR, which maimpick runs on a screenshot to copy its text, with English's and Italian's data, the
+# ones Arch had. Its git builds only with autotools or CMake: it's compiled directly, every source
+# but the training tools', each SIMD file with its instructions (which one runs is picked as it
+# starts), and the version configure would write into version.h. Without the font of its debug
+# images' captions, which leptonica keeps as a TIFF, and reads only with libtiff, which isn't here.
+git=https://github.com/tesseract-ocr/tesseract
+ref='tags/[0-9]*'
+deps=leptonica
+build() {
+	IFS=. read -r a b c <VERSION
+	sed "s/@GENERIC_MAJOR_VERSION@/$a/; s/@GENERIC_MINOR_VERSION@/$b/; s/@GENERIC_MICRO_VERSION@/$c/; s/@PACKAGE_VERSION@/$a.$b.$c/" \
+		include/tesseract/version.h.in >include/tesseract/version.h
+	o=`ls src/tesseract.cpp src/*/*.cpp | sed '\|^src/training/|d; s/cpp$/o/'`
+	set -- -Iinclude `ls -d src/*/ | sed '\|^src/training/|d; s/^/-I/'` `pkg-config --cflags lept`
+	make -f - $o <<-EOF
+	CPPFLAGS += $* -DTESSDATA_PREFIX='"/usr/lib"' -DTESSERACT_DISABLE_DEBUG_FONTS
+	CPPFLAGS += -DHAVE_SSE4_1 -DHAVE_AVX -DHAVE_AVX2 -DHAVE_FMA -DHAVE_AVX512F
+	%sse.o: CXXFLAGS += -msse4.1
+	%avx.o: CXXFLAGS += -mavx
+	%avx2.o: CXXFLAGS += -mavx2
+	%fma.o: CXXFLAGS += -mfma
+	%avx512.o: CXXFLAGS += -mavx512f
+	%/dotproduct.o: CXXFLAGS += -O3 -ffast-math -fopenmp-simd -DOPENMP_SIMD
+	EOF
+	c++ $LDFLAGS -o tesseract $o `pkg-config --libs lept`
+	t=$D/usr/lib/tessdata
+	mkdir -p $D/bin $t
+	cp tesseract $D/bin
+	cp -R tessdata/configs tessdata/tessconfigs tessdata/pdf.ttf $t
+	rm $t/*/Makefile.am
+	for l in eng ita; do curl -fLo $t/$l.traineddata https://github.com/tesseract-ocr/tessdata/raw/4.1.0/$l.traineddata; done
+}
