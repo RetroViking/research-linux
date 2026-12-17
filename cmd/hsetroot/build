@@ -1,0 +1,11 @@
+# The wallpaper setter that setbg runs: -cover scales an image to fill the screen, cropping it.
+# It reads images with imlib2, as nsxiv does; xwallpaper's own JPEG loader needs libjpeg-turbo.
+git=https://github.com/himdel/hsetroot
+ref='tags/*'
+deps='imlib2 libXinerama'
+build() {
+	make hsetroot
+	mkdir -p $D/bin $D/usr/man/man1
+	cp hsetroot $D/bin
+	cp hsetroot.1 $D/usr/man/man1
+}

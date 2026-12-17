@@ -19,6 +19,6 @@ case `file -iL "$f"` in
 		exit 1
 esac
 
-xwallpaper --zoom "$b" &&
+hsetroot -cover "$b" &&
 test "$f" -a $n = yes &&
 notify-send -i "$b" 'Wallpaper changed'
