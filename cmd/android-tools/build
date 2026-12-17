@@ -1,0 +1,12 @@
+# adb, which your aliasrc runs with its keys in ~/local/share/android, and fastboot: Google's
+# platform-tools, which build only inside Android's own tree. Its version is in Google's list of
+# what its SDK manager downloads. A zip read from a pipe has no modes (they are at its end), so
+# they are made executable.
+ver='curl -fsL https://dl.google.com/android/repository/repository2-3.xml |
+	sed -n "s/.*platform-tools_r\([0-9.]*\)-linux\.zip.*/\1/p" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1'
+build() {
+	mkdir $D/bin
+	curl -fL https://dl.google.com/android/repository/platform-tools_r$v-linux.zip |
+		bsdtar -xf - -C $D/bin --strip-components 1 platform-tools/adb platform-tools/fastboot
+	chmod 755 $D/bin/*
+}
