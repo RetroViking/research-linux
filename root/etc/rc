@@ -3,9 +3,11 @@
 # has mounted /dev already, so that init has a console. What only the system runs is in
 # /etc, out of PATH, as in v7, and named in full.
 PATH=/bin
+# the daemons' reports go; what goes wrong, their stderr, reaches the console
+exec >/dev/null
 /etc/mount -t proc proc /proc
 # check the root, which the kernel mounted read-only, then make it writable; a shell if it needs you
-/etc/e2fsck -p `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline` || test $? -lt 4 || sh
+/etc/e2fsck -p `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline` || test $? -lt 4 || sh >&2
 /etc/mount -o remount,rw /
 mkdir -p /dev/pts /dev/shm
 # the links systemd makes elsewhere, which bash's <(…) and scripts' >/dev/stderr open
@@ -21,8 +23,9 @@ hostname machine
 ip link set lo up
 hotplugd &
 keyd &
-# the lid suspends, the power button powers off, as on Arch
-acpid -c /etc/acpi
+# the lid suspends, the power button powers off, as on Arch. -f logs to stderr: its syslog
+# goes, with no syslogd to take it, to the console
+acpid -f -c /etc/acpi 2>/dev/null &
 mkdir /tmp/dbus
 dbus-daemon --system
 STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
