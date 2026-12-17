@@ -255,7 +255,7 @@ the base, the kernel and the toolchain into it. Clone this repo into
 ```
 ROOT=<dir> ./makeall sys
 ROOT=<dir> ./makeall root musl zlib ncurses sbase ubase sinit dash zsh mandoc e2fsprogs libnl \
-	wpa_supplicant sdhcp hotplugd acpid openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
+	wpa_supplicant sdhcp hotplugd openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
 	bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
 	openssl curl git python meson samurai elfutils
 ```

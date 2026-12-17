@@ -23,9 +23,6 @@ hostname machine
 ip link set lo up
 hotplugd &
 keyd &
-# the lid suspends, the power button powers off, as on Arch. -f logs to stderr: its syslog
-# goes, with no syslogd to take it, to the console
-acpid -f -c /etc/acpi 2>/dev/null &
 mkdir /tmp/dbus
 dbus-daemon --system
 STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &

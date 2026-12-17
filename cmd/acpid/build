@@ -1,5 +1,0 @@
-# Without acpi_listen and kacpimon, for watching events by hand.
-url='https://downloads.sourceforge.net/acpid2/acpid-$v.tar.xz'
-ver='latest https://sourceforge.net/projects/acpid2/files/ acpid'
-static=musl
-rm='bin/acpi_listen bin/kacpimon'

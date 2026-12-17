@@ -1,5 +1,6 @@
-# The key remapper: caps lock as meta and escape, and the media keys. Only keyd and its man
-# page: its install puts its data under share, and nothing here uses it. Its socket goes in /tmp.
+# The key remapper: caps lock as meta and escape, the media keys and the power button. Only
+# keyd and its man page: its install puts its data under share, and nothing here uses it.
+# Its socket goes in /tmp.
 git=https://github.com/rvaiya/keyd
 ref='tags/v*'
 static=musl
