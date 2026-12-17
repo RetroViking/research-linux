@@ -36,8 +36,8 @@ bt)
 wifi)
 	n=Wi-Fi s=35
 	if [ "`cat /sys/class/net/w*/operstate`" = up ]
-	then	set off disabled 'nmcli r wifi off'
-	else	set on enabled 'nmcli r wifi on'
+	then	set off disabled 'rfkill block wlan'
+	else	set on enabled 'rfkill unblock wlan'
 	fi
 	i=wifi-$1 ;;
 

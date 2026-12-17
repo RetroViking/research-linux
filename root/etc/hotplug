@@ -1,7 +1,7 @@
 #!/bin/sh
 # hotplugd runs this as root for each device event, with the event's variables:
-# it gives your groups the devices that X, sound and adb open and the backlight ch sets,
-# and sets up disks.
+# it gives your groups the devices that X, sound and adb open, the backlight ch sets and
+# rfkill, which menu's Wi-Fi and Bluetooth switches use, and sets up disks.
 case $ACTION in add) ;; *) exit; esac
 f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
@@ -12,6 +12,7 @@ input/*) own input 660;;
 snd/*)	own audio 660;;
 bus/usb/*) own wheel 664;;
 fuse)	own root 666;;
+rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler
 	read r </sys$DEVPATH/queue/rotational
