@@ -300,10 +300,10 @@ in `<dir>/etc/wpa_supplicant.conf`: the lines
 `wpa_cli` can add networks to it, then a network, from `wpa_passphrase <network>`.
 Your time zone is `TZ` in `root/etc/zshenv`, set to the zone's rule itself, as in v7,
 since the system keeps no zoneinfo files: the rule is the last line of the zone's file
-on the other Linux (`tail -1 /usr/share/zoneinfo/<zone>`). Its passwords are yours from the other Linux,
-checked by musl's `crypt`, which reads SHA-512 hashes, not yescrypt, Arch's: there,
-`doas chpasswd -c SHA512` hashes them anew (type `<user>:<password>` for root and for
-you, then Ctrl-D). Then, as root:
+on the other Linux (`tail -1 /usr/share/zoneinfo/<zone>`). Its passwords are yours
+from the other Linux, checked by musl's `crypt`, which reads SHA-512 hashes, not
+yescrypt, Arch's: there, `doas chpasswd -c SHA512` hashes them anew (type
+`<user>:<password>` for root and for you, then Ctrl-D). Then, as root:
 
 ```
 <dir>/usr/src/install <dir> /dev/sda3
