@@ -1,4 +1,4 @@
-# The clipboard from the command line, which linkhandler, newsboat and the menus use. Its
+# The clipboard from the command line, which linkhandler, newsraft and the menus use. Its
 # configure isn't in git, and it's three files: they're compiled directly, given the name and
 # version configure would define.
 git=https://github.com/astrand/xclip
