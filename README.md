@@ -198,8 +198,7 @@ Programs come in three kinds:
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
 (`doas`) only to install. A build first installs into an empty directory, `$D`, where
 `makeall` deletes what nothing here uses (translations, documentation other than man
-pages, a library's section 3, its functions' pages, but for the C library's, from the
-man-pages project, systemd's and udev's files, other shells' completions and
+pages, a library's section 3, its functions' pages, systemd's and udev's files, other shells' completions and
 `profile.d` scripts, what only other tools read: AppStream's metadata, gdb's scripts,
 gettext's rules, Vala's bindings, CMake's package files and autoconf's macros,
 libtool's `.la` files, a static archive where its shared library is too, what a build
