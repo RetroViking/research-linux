@@ -1,0 +1,33 @@
+From b1f1d6bc3fc51eaf538db07c834a95867ed0e6e2 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 17:45:04 +0200
+Subject: [PATCH] version: a release imported into git, with no jq-* tag, has
+ its own version, not its branch and commit (jq-master-438b765-dirty)
+
+---
+ scripts/version | 12 +++---------
+ 1 file changed, 3 insertions(+), 9 deletions(-)
+
+diff --git a/scripts/version b/scripts/version
+index f24a18d..e39fe5e 100755
+--- a/scripts/version
++++ b/scripts/version
+@@ -2,12 +2,6 @@
+ set -eu
+ 
+ cd "$(dirname "$0")/../"
+-test -e .git || exit 1
+-
+-if git describe --tags --match 'jq-*' >/dev/null 2>&1; then
+-  git describe --tags --match 'jq-*' --dirty | sed 's/^jq-//'
+-else
+-  branch=$(git rev-parse --abbrev-ref HEAD)
+-  commit=$(git describe --always --dirty)
+-  echo "${branch}-${commit}"
+-fi
++# without a jq-* tag, as in a release imported into git, the release's own version
++git describe --tags --match 'jq-*' >/dev/null 2>&1 || exit 1
++git describe --tags --match 'jq-*' --dirty | sed 's/^jq-//'
+-- 
+2.56.1
+
