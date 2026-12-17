@@ -40,8 +40,8 @@ Not used, on principle (the suckless and cat-v case against them), and what does
 their work instead:
 
 - **systemd** and its parts (udev, logind, journald): sinit runs `/etc/rc`, the
-  kernel's devtmpfs and hotplugd make and own the devices, and libudev-zero answers
-  the programs that ask udev;
+  kernel's devtmpfs and hotplugd make and own the devices, `login` gives you your
+  terminal, which X opens as you, and libudev-zero answers the programs that ask udev;
 - **autoconf, automake and libtool:** a package whose git has only `configure.ac`
   comes as its release, whose `configure` is already made (`makeall` imports it as a
   commit, so your patches move to each release as before);

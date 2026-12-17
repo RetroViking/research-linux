@@ -1,0 +1,26 @@
+From fb208e242e9238484fd8d981188b61138dcac518 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 07:54:57 +0200
+Subject: [PATCH 4/4] config: utmp in /tmp, as the system has no /var
+
+/tmp is emptied at each boot, as v7's rc emptied /etc/utmp.
+---
+ config.def.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config.def.h b/config.def.h
+index 257cfac..0144f84 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -3,7 +3,7 @@
+ #define ENV_PATH	"/bin"
+ #define PW_CIPHER	"$6$"	/* SHA-512 */
+ #undef UTMP_PATH
+-#define UTMP_PATH	"/var/run/utmp"
++#define UTMP_PATH	"/tmp/utmp"
+ #undef BTMP_PATH
+ #define BTMP_PATH	"/var/log/btmp"
+ #undef WTMP_PATH
+-- 
+2.56.1
+
