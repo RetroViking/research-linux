@@ -1,0 +1,8 @@
+# The pager: man's, git's and lf's (L). A release, as its git needs autoconf, Perl and nroff to make
+# its configure, help text and man pages. Searches with glibc's regular expressions, not pcre2's.
+# Not lesskey, which only compiled the key files that less now reads itself.
+url='https://www.greenwoodsoftware.com/less/less-$v.tar.gz'
+ver='latest https://www.greenwoodsoftware.com/less/download.html less'
+deps=ncurses
+conf='--with-regex=posix'
+rm=bin/lesskey
