@@ -42,8 +42,8 @@ their work instead:
 - **systemd** and its parts (udev, logind, journald): sinit runs `/etc/rc`, the
   kernel's devtmpfs and hotplugd make and own the devices, `login` gives you your
   terminal, which X opens as you, and libudev-zero answers the programs that ask udev.
-  There's no log: the daemons' errors reach the console, and `/etc/rc` sends the rest
-  of what they say to `/dev/null` (run one by hand to see it all);
+  There's no log: `/etc/rc` sends what the daemons print to `/dev/null`, but for their
+  stderr, mostly errors, which reaches the console (run one by hand to see it all);
 - **autoconf, automake and libtool:** a package whose git has only `configure.ac`
   comes as its release, whose `configure` is already made (`makeall` imports it as a
   commit, so your patches move to each release as before);

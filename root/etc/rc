@@ -3,7 +3,7 @@
 # has mounted /dev already, so that init has a console. What only the system runs is in
 # /etc, out of PATH, as in v7, and named in full.
 PATH=/bin
-# the daemons' reports go; what goes wrong, their stderr, reaches the console
+# what the daemons print goes, but for their stderr, mostly errors, which reaches the console
 exec >/dev/null
 /etc/mount -t proc proc /proc
 # check the root, which the kernel mounted read-only, then make it writable; a shell if it needs you
