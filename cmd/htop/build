@@ -1,0 +1,9 @@
+# The process viewer, with the vim keys of the AUR's htop-vim, as Arch had it: hjkl move, g and G go
+# to the top and bottom, x kills, L lists open files and X file locks. A release, as its git has only
+# configure.ac. The CPU temperature your htoprc shows comes from libsensors, which htop loads as it
+# starts. Not its desktop file and icons.
+url='https://github.com/htop-dev/htop/releases/download/$v/htop-$v.tar.xz'
+ver='tag https://github.com/htop-dev/htop'
+deps='ncurses lm-sensors'
+conf='--enable-sensors'
+rm='usr/lib/applications usr/lib/icons usr/lib/pixmaps'
