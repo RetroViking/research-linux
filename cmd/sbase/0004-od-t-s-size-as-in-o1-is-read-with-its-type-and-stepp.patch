@@ -1,0 +1,28 @@
+From 6b3542a51ce61d0cbd1f44056974dd9ba903408f Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 17:42:32 +0200
+Subject: [PATCH] od: -t's size, as in o1, is read with its type and stepped
+ over, not read again as a type, which made od reject every sized type (jq's
+ build, -t o1, got an empty table of builtins)
+
+---
+ od.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/od.c b/od.c
+index d0ff13f..520fd9f 100644
+--- a/od.c
++++ b/od.c
+@@ -282,6 +282,9 @@ main(int argc, char *argv[])
+ 					}
+ 				}
+ 				addtype(*s, len);
++				/* a size, if given, was read with its type */
++				if (s[1] && strchr("123456789CSIL", s[1]))
++					s++;
+ 				break;
+ 			default:
+ 				usage();
+-- 
+2.56.1
+
