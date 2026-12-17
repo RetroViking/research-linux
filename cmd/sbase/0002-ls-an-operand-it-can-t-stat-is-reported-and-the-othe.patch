@@ -1,8 +1,8 @@
 From 15a03f58c92f2c1f6640167fe8787ad77d07f9b7 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 21:32:21 +0200
-Subject: [PATCH 2/2] ls: an operand it can't stat is reported, and the others
- are listed, as POSIX says
+Subject: [PATCH] ls: an operand it can't stat is reported, and the others are
+ listed, as POSIX says
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---

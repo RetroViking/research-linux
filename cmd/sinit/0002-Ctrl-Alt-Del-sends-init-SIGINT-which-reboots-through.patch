@@ -1,7 +1,7 @@
 From ee3b4aed89283e04753e392c67592ae5c91f8ff2 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 21:11:02 +0200
-Subject: [PATCH 2/2] Ctrl-Alt-Del sends init SIGINT, which reboots through
+Subject: [PATCH] Ctrl-Alt-Del sends init SIGINT, which reboots through
  rc.shutdown
 
 ---

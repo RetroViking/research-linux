@@ -123,7 +123,7 @@ pkg() {
 			test -f "$1" && git am -q "$@"
 		elif test "$v" != "`git config makeall.version`"
 		then	rm -f ../*.patch
-			git format-patch -q -o .. upstream
+			git format-patch -N -q -o .. upstream
 			o=`git rev-parse upstream`
 			get
 			git branch -f upstream $new
@@ -224,7 +224,7 @@ pkg() {
 	# the build's outputs go: the next build starts clean anyway
 	if test "$git$url"
 	then	rm -f *.patch
-		git -C src format-patch -q -o .. upstream
+		git -C src format-patch -N -q -o .. upstream
 		# its files as the commits have them, not as the build left them
 		git -C src clean -fdxq
 		git -C src checkout -q -- .

@@ -1,7 +1,7 @@
 From 932bf648eb2ac50c39d9690d5786c4f37e5cc2f4 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 07:54:57 +0200
-Subject: [PATCH 3/4] login: give the user their terminal, as v7's login did
+Subject: [PATCH] login: give the user their terminal, as v7's login did
 
 getty leaves the tty root's, mode 600. A shell gets by on the descriptors
 it inherits, but what opens the terminal by name, as X opens its VT

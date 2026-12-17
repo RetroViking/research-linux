@@ -1,7 +1,7 @@
 From 02c70507d80e0df7244777b48aa3df9abace4a38 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 21:11:02 +0200
-Subject: [PATCH 2/2] Socket, pid and lock files in /tmp, as there is no /var
+Subject: [PATCH] Socket, pid and lock files in /tmp, as there is no /var
 
 ---
  acpid.h | 6 +++---
