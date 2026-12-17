@@ -1,0 +1,35 @@
+From e95991f1de7d4ae64b0ecfa47584967158c44b5f Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 08:35:59 +0200
+Subject: [PATCH] Bluetooth: ath3k before btusb, which built in then finds an
+ AR3012 with its firmware
+
+Built in, the drivers register in link order, and the first registered
+probes a new device first. btusb asked an AR3012 still without its
+firmware for its version, which it never gave, and the boot waited 5 s
+for the request to time out before ath3k loaded the firmware.
+---
+ drivers/bluetooth/Makefile | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/bluetooth/Makefile b/drivers/bluetooth/Makefile
+index 8b436c6de..66ac6c6ad 100644
+--- a/drivers/bluetooth/Makefile
++++ b/drivers/bluetooth/Makefile
+@@ -10,12 +10,12 @@ obj-$(CONFIG_BT_HCIBCM4377)	+= hci_bcm4377.o
+ obj-$(CONFIG_BT_HCIBPA10X)	+= bpa10x.o
+ obj-$(CONFIG_BT_HCIBFUSB)	+= bfusb.o
+ 
++obj-$(CONFIG_BT_ATH3K)		+= ath3k.o
+ obj-$(CONFIG_BT_HCIBTUSB)	+= btusb.o
+ obj-$(CONFIG_BT_HCIBTSDIO)	+= btsdio.o
+ 
+ obj-$(CONFIG_BT_INTEL)		+= btintel.o
+ obj-$(CONFIG_BT_INTEL_PCIE)	+= btintel_pcie.o btintel.o
+-obj-$(CONFIG_BT_ATH3K)		+= ath3k.o
+ obj-$(CONFIG_BT_MRVL)		+= btmrvl.o
+ obj-$(CONFIG_BT_MRVL_SDIO)	+= btmrvl_sdio.o
+ obj-$(CONFIG_BT_MTKSDIO)	+= btmtksdio.o
+-- 
+2.56.1
+
