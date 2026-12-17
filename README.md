@@ -197,19 +197,20 @@ Programs come in three kinds:
 - **`makeall -n`** only says what has a newer release.
 
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
-(`doas`) only to install. A build first installs into an empty directory, `$D`,
-where `makeall` deletes what nothing here uses (translations, documentation other
-than man pages, a library's section 3, its functions' pages, systemd's and udev's
-files, other shells' completions and `profile.d` scripts, what only other tools read:
-AppStream's metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package
-files and autoconf's macros, libtool's `.la` files, a static archive where its shared library is too,
-what a build puts in `/tmp`, which its program makes as it runs), names each library by
-its soname, the name programs ask for (`libz.so.1`, where other systems keep
-`libz.so.1.3.1` behind a link of that name), gives a command that links to another
-that one's page (`man sh` shows dash's), deletes the empty directories, as each package
-makes its own (the layout's, at the top, stay), and moves the `*-config` scripts, which
-only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout,
-or one that another package installs (when a file moves from one package to another,
+(`doas`) only to install. A build first installs into an empty directory, `$D`, where
+`makeall` deletes what nothing here uses (translations, documentation other than man
+pages, a library's section 3, its functions' pages, but for the C library's, from the
+man-pages project, systemd's and udev's files, other shells' completions and
+`profile.d` scripts, what only other tools read: AppStream's metadata, gdb's scripts,
+gettext's rules, Vala's bindings, CMake's package files and autoconf's macros,
+libtool's `.la` files, a static archive where its shared library is too, what a build
+puts in `/tmp`, which its program makes as it runs), names each library by its soname,
+the name programs ask for (`libz.so.1`, where other systems keep `libz.so.1.3.1`
+behind a link of that name), gives a command that links to another that one's page
+(`man sh` shows dash's), deletes the empty directories, as each package makes its own
+(the layout's, at the top, stay), and moves the `*-config` scripts, which only builds
+run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout, or
+one that another package installs (when a file moves from one package to another,
 build the one that loses it first), and records the rest as `files`. Then each file
 goes into place by a rename, so that running programs keep the old copy, the files the
 previous version had that this one doesn't are deleted, and the build's outputs are

@@ -155,15 +155,17 @@ pkg() {
 	build
 	cd $S/$P
 	# what nothing here uses: translations, documentation other than man pages, a library's functions' pages
-	# (section 3), which only those who program against it read, systemd's and udev's files, other shells'
+	# (section 3), which only those who program against it read (but for the C library's, the man-pages
+	# project's, which v7 had too), systemd's and udev's files, other shells'
 	# completions, profile.d's scripts, as there's no /etc/profile, what only other tools read (AppStream's
 	# metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package files, autoconf's macros), and
 	# what a build puts in /tmp, which its program makes as it runs; then the recipe's rm, and the man pages of
 	# the programs it deletes
 	(cd $D; for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
-	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/man/man3 usr/lib/bash-completion \
+	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion \
 		usr/lib/fish etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d \
 		usr/lib/tmpfiles.d usr/lib/metainfo usr/lib/gdb usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal tmp/* $rm
+	test $p = man-pages || rm -rf usr/man/man3
 	find . -name '*.la' -exec rm {} +
 	# a static archive goes where its shared library is too: only musl's programs link statically
 	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done
