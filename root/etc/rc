@@ -1,8 +1,9 @@
 #!/bin/sh
 # Boot: init runs this, as v7's did. It starts the daemons and leaves them be. The kernel
 # has mounted /dev already, so that init has a console. What only the system runs is in
-# /etc, out of PATH, as in v7, and named in full.
-PATH=/bin
+# /etc, out of PATH, as in v7, and named in full. PATH is exported, as the daemons' doas
+# (keyd's volume keys) finds commands only through it.
+export PATH=/bin
 # what the daemons print goes, but for their stderr, mostly errors, which reaches the console
 exec >/dev/null
 /etc/mount -t proc proc /proc

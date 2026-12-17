@@ -372,7 +372,9 @@ once.
 The scripts and settings use only what sbase, ubase and POSIX offer, so they run
 unchanged here and on Arch. Where the two systems differ, they ask rather than assume:
 the xinitrc starts a session bus only when the login made none, and PipeWire only when
-its socket isn't there (systemd provides both on Arch). PipeWire then starts
+its socket isn't there (systemd provides both on Arch). The bus listens at
+`$XDG_RUNTIME_DIR/bus`, as systemd's does, which is how keyd's volume keys, run through
+doas with a cleared environment, still reach dunst. PipeWire then starts
 WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the realtime
 priority it takes, which rtkit grants elsewhere.
 
