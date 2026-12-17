@@ -342,8 +342,8 @@ once.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
   icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`.
-- Settings for vim, zsh, lf (whose previews st draws), cmus, nsxiv, mpv and
-  more. In lf, `L` reads a file in less, where `l` opens it in vim. PDFs and EPUBs
+- Settings for vis, zsh, lf (whose previews st draws), cmus, nsxiv, mpv and
+  more. In lf, `L` reads a file in less, where `l` opens it in vis. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
   files in zathura, which only Arch has. Other files open with what
   `~/local/etc/mimeapps.list` names for their type: `local/bin/xdg-open` reads it,
@@ -354,18 +354,12 @@ once.
   `~/local/etc/zsh`, whose `.zprofile` moves other programs' files there too.
 - Bookmarks in text files that `shortcuts` turns into aliases: directories in
   `~/local/etc/shell/bm-dirs`, files in `~/local/etc/shell/bm-files`.
-- zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, and
-  vim's plugins, goyo and vimwiki, in `local/etc/vim/pack/plugins/start/`, are git
-  subtrees of upstream's (`:helptags ALL` in vim, once, finds their help). To update
-  one (clean working tree needed):
+- zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, is a git
+  subtree of upstream's. To update it (clean working tree needed):
 
   ```
   git subtree pull --prefix=local/share/zsh/fast-syntax-highlighting \
   	https://github.com/zdharma-continuum/fast-syntax-highlighting master --squash
-  git subtree pull --prefix=local/etc/vim/pack/plugins/start/goyo.vim \
-  	https://github.com/junegunn/goyo.vim master --squash
-  git subtree pull --prefix=local/etc/vim/pack/plugins/start/vimwiki \
-  	https://github.com/vimwiki/vimwiki dev --squash
   ```
 
 The scripts and settings use only what sbase, ubase and POSIX offer, so they run

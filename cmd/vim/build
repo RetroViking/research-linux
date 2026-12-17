@@ -1,8 +1,0 @@
-# The editor, as vim's standard build: its normal features, which keep Vimscript and all goyo
-# and vimwiki use, with X only for the clipboard; no GUI, language bindings or translations.
-# Its runtime, help and tutor included, goes in /usr/lib/vim; not its desktop file and icons.
-git=https://github.com/vim/vim
-ref='tags/v*'
-deps='ncurses libXt'
-conf='--with-features=normal --enable-gui=no --with-x --disable-xsmp --with-tlib=ncursesw --disable-canberra --disable-libsodium'
-rm='usr/lib/applications usr/lib/icons'

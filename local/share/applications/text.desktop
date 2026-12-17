@@ -1,4 +1,4 @@
 [Desktop Entry]
 Type=Application
 Name=Text editor
-Exec=st -e vim %u
+Exec=st -e vis %u

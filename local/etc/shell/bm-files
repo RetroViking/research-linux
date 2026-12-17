@@ -8,7 +8,7 @@ cfx	$XDG_CONFIG_HOME/x11/xresources		# Colors, themes and variables for X11
 
 # These do not update automatically, but on the next new instance of a program:
 
-cfv	$XDG_CONFIG_HOME/vim/vimrc		# vim config
+cfv	$XDG_CONFIG_HOME/vis/visrc.lua	# vis config
 cfz	$ZDOTDIR/.zshrc				# zsh (shell) config
 cfa	$XDG_CONFIG_HOME/shell/aliasrc		# aliases used by zsh (and potentially other shells)
 cfp	$XDG_CONFIG_HOME/zsh/.zprofile		# profile file for login settings for zsh
@@ -18,5 +18,5 @@ cfmc	$XDG_CONFIG_HOME/cmus/rc		# cmus (music player) settings and keys
 cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
 cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
 cfX	$XDG_CONFIG_HOME/nsxiv/exec/key-handler	# nsxiv (image viewer) key/script handler
-cfd	$DOTS/src/dwm/config.h		# dwm config, used after sudo make install
+cfd	/usr/src/cmd/dwm/src/config.h	# dwm config: commit it in src, then makeall dwm
 tt	$NOTES_FILE

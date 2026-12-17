@@ -1,0 +1,28 @@
+From 59a07c5d86d65fa896b7e0485c30f09cc803d95d Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 17 Dec 2026 23:49:28 +0200
+Subject: [PATCH] Mod+n opens the wiki's index in vis, which replaced vim and
+ vimwiki; Mod+Shift+n's podboat went with newsboat
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ config.h | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/config.h b/config.h
+index 305a93e..71c7d89 100644
+--- a/config.h
++++ b/config.h
+@@ -150,8 +150,7 @@ static const Key keys[] = {
+ 	{ MODKEY,                       XK_b,                     togglebar,      {0} },
+ 	{ MODKEY|ShiftMask,             XK_BackSpace,             spawn,          RUN("menu", "kill") },
+ 	{ MODKEY,                       XK_t,                     spawn,          RUN("menu", "tsp") },
+-	{ MODKEY,                       XK_n,                     spawn,          RUN(TERMINAL, "-e", "vim", "-c", "VimwikiIndex") },
+-	{ MODKEY|ShiftMask,             XK_n,                     spawn,          RUN(TERMINAL, "-e", "podboat") },
++	{ MODKEY,                       XK_n,                     spawn,          SHCMD("exec $TERMINAL -e vis $XDG_DATA_HOME/vimwiki/index.md") },
+ 	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsraft") },
+ 	{ MODKEY,                       XK_comma,                 spawn,          RUN("cmus-remote", "-r") },
+ 	{ MODKEY|ShiftMask,             XK_comma,                 spawn,          RUN("cmus-remote", "-k", "0") },
+-- 
+2.56.1
+

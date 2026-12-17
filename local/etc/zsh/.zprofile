@@ -2,7 +2,7 @@ set -a
 
 : DOTS, XDG dirs and ZDOTDIR are set in /etc/security/pam_env.conf
 PATH=$PATH:`find "$DOTS/bin" -type d -print | paste -sd ':' -`
-EDITOR=vim
+EDITOR=vis
 TERMINAL=st
 BROWSER=firefox
 

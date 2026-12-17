@@ -1,0 +1,11 @@
+# LPeg, the pattern matcher vis's syntax highlighting runs on, as a library vis links: its C
+# files alone, as its makefile builds a module for a Lua interpreter to load. A release: it has no git.
+url='https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-$v.tar.gz'
+ver='latest https://www.inf.puc-rio.br/~roberto/lpeg/ lpeg'
+deps=lua
+build() {
+	$CC $CFLAGS -c lp*.c
+	ar rc liblpeg.a lp*.o
+	mkdir $D/lib
+	cp liblpeg.a $D/lib
+}

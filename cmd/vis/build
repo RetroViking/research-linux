@@ -1,0 +1,8 @@
+# The editor: vi's keys with sam's structural regular expressions, set up in Lua (your
+# ~/local/etc/vis/visrc.lua draws airline's line). Its development branch, which has its own
+# libtermkey and draws with escape codes, without curses; Lua and LPeg linked in. Its makefile puts
+# commands in the prefix's bin, so the prefix is empty.
+git=https://github.com/martanne/vis
+ref=heads/master
+deps='lua lpeg'
+conf='--prefix= --sharedir=/usr/lib --docdir=/usr/lib/doc --disable-curses --enable-lpeg-static --disable-tre --disable-selinux --disable-acl'
