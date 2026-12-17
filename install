@@ -1,8 +1,9 @@
 #!/bin/sh
 # install dir partition: copies the system built in dir, a staging root, onto partition, an
 # empty ext4 filesystem; puts its kernel on the ESP, which /boot mounts; gives its users the
-# passwords this system has; and adds the firmware's boot entry, which boots the kernel with
-# no boot loader. Run it as root, on the system that built it.
+# passwords this system has; takes the Bluetooth devices paired here; and adds the firmware's
+# boot entry, which boots the kernel with no boot loader. Run it as root, on the system that
+# built it.
 set -e
 test $# = 2 || { echo 'usage: install dir partition' >&2; exit 1; }
 # what's mounted in dir, your home first, would be copied too
@@ -17,6 +18,8 @@ cp -a "$1"/. $t
 mv $t/boot/linux /boot/linux
 printf '%s\n' "$s" >$t/etc/shadow
 chmod 600 $t/etc/shadow
+# a device paired anew in one system would lose its pairing with the other
+test -d /var/lib/bluetooth && cp -a /var/lib/bluetooth $t/etc
 umount $t
 e=`findmnt -no SOURCE /boot`
 efibootmgr -q -c -d ${e%[0-9]*} -p ${e##*[!0-9]} -L 'Research Linux' -l '\linux' -u "root=$2 ro"

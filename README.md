@@ -325,10 +325,11 @@ yescrypt, Arch's: there, `doas chpasswd -c SHA512` hashes them anew (type
 ```
 
 `install` copies the system onto the partition, puts the kernel on the ESP, gives its
-users the passwords they have on the system you run it from, and adds the firmware's
-boot entry, first in its boot order, which boots the kernel with no boot loader. The
-firmware's boot menu starts the other systems; `efibootmgr -o` reorders the entries,
-and `efibootmgr -n <entry>` boots one once.
+users the passwords they have on the system you run it from, takes the Bluetooth
+devices paired there, and adds the firmware's boot entry, first in its boot order,
+which boots the kernel with no boot loader. The firmware's boot menu starts the other
+systems; `efibootmgr -o` reorders the entries, and `efibootmgr -n <entry>` boots one
+once.
 
 ## Your files
 
