@@ -1,0 +1,87 @@
+From 19c544bd5d1f86d456ff5e40579d74ba32ea31ef Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 00:26:25 +0200
+Subject: [PATCH] vt: no vcs, vcsa and vcsu devices
+
+vc_screen.c made three devices per console, and three for the current
+one, that read and write the consoles' screens, for screen readers and
+screen dumps. Nothing here uses them: it is no longer built.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ drivers/tty/vt/Makefile | 2 +-
+ drivers/tty/vt/vt.c     | 4 ----
+ include/linux/console.h | 2 --
+ include/linux/tty.h     | 1 -
+ 4 files changed, 1 insertion(+), 8 deletions(-)
+
+diff --git a/drivers/tty/vt/Makefile b/drivers/tty/vt/Makefile
+index ae746dcde..d9c1946a7 100644
+--- a/drivers/tty/vt/Makefile
++++ b/drivers/tty/vt/Makefile
+@@ -4,7 +4,7 @@
+ #
+ FONTMAPFILE = cp437.uni
+ 
+-obj-$(CONFIG_VT)			+= vt_ioctl.o vc_screen.o \
++obj-$(CONFIG_VT)			+= vt_ioctl.o \
+ 					   selection.o keyboard.o \
+ 					   vt.o defkeymap.o
+ obj-$(CONFIG_CONSOLE_TRANSLATIONS)	+= consolemap.o consolemap_deftbl.o \
+diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
+index f8b7710fb..26f6dfbad 100644
+--- a/drivers/tty/vt/vt.c
++++ b/drivers/tty/vt/vt.c
+@@ -1128,7 +1128,6 @@ int vc_allocate(unsigned int currcons)	/* return 0 on success */
+ 		global_cursor_default = 1;
+ 
+ 	vc_init(vc, 1);
+-	vcs_make_sysfs(currcons);
+ 	atomic_notifier_call_chain(&vt_notifier_list, VT_ALLOCATE, &param);
+ 
+ 	return 0;
+@@ -1364,7 +1363,6 @@ struct vc_data *vc_deallocate(unsigned int currcons)
+ 
+ 		param.vc = vc = vc_cons[currcons].d;
+ 		atomic_notifier_call_chain(&vt_notifier_list, VT_DEALLOCATE, &param);
+-		vcs_remove_sysfs(currcons);
+ 		visual_deinit(vc);
+ 		con_free_unimap(vc);
+ 		put_pid(vc->vt_pid);
+@@ -3964,8 +3962,6 @@ int __init vty_init(const struct file_operations *console_fops)
+ 	if (IS_ERR(tty0dev))
+ 		tty0dev = NULL;
+ 
+-	vcs_init();
+-
+ 	console_driver = tty_alloc_driver(MAX_NR_CONSOLES, TTY_DRIVER_REAL_RAW |
+ 			TTY_DRIVER_RESET_TERMIOS);
+ 	if (IS_ERR(console_driver))
+diff --git a/include/linux/console.h b/include/linux/console.h
+index df2314898..040337add 100644
+--- a/include/linux/console.h
++++ b/include/linux/console.h
+@@ -733,8 +733,6 @@ extern bool console_suspend_enabled;
+ extern void console_suspend_all(void);
+ extern void console_resume_all(void);
+ 
+-void vcs_make_sysfs(int index);
+-void vcs_remove_sysfs(int index);
+ 
+ /* Some debug stub to catch some of the obvious races in the VT code */
+ #define WARN_CONSOLE_UNLOCKED()						\
+diff --git a/include/linux/tty.h b/include/linux/tty.h
+index 833bb7b97..7858fdcce 100644
+--- a/include/linux/tty.h
++++ b/include/linux/tty.h
+@@ -381,7 +381,6 @@ static inline int tty_dev_name_to_number(const char *name, dev_t *number)
+ 
+ extern struct ktermios tty_std_termios;
+ 
+-int vcs_init(void);
+ 
+ extern const struct class tty_class;
+ 
+-- 
+2.56.1
+
