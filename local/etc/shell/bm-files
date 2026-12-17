@@ -12,10 +12,10 @@ cfv	$XDG_CONFIG_HOME/vim/vimrc		# vim config
 cfz	$ZDOTDIR/.zshrc				# zsh (shell) config
 cfa	$XDG_CONFIG_HOME/shell/aliasrc		# aliases used by zsh (and potentially other shells)
 cfp	$XDG_CONFIG_HOME/zsh/.zprofile		# profile file for login settings for zsh
-cfn	$XDG_CONFIG_HOME/newsboat/config	# newsboat (RSS reader)
-cfu	$XDG_CONFIG_HOME/newsboat/urls		# RSS urls for newsboat
-cfmb	$XDG_CONFIG_HOME/ncmpcpp/bindings	# ncmpcpp (music player) keybinds file
-cfmc	$XDG_CONFIG_HOME/ncmpcpp/config		# ncmpcpp (music player) config
+cfn	$XDG_CONFIG_HOME/newsraft/config	# newsraft (RSS reader)
+cfu	$XDG_CONFIG_HOME/newsraft/feeds	# RSS feeds for newsraft
+cfmb	$XDG_CONFIG_HOME/ncmpc/keys		# ncmpc (music player) keys
+cfmc	$XDG_CONFIG_HOME/ncmpc/config		# ncmpc (music player) config
 cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
 cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
 cfX	$XDG_CONFIG_HOME/nsxiv/exec/key-handler	# nsxiv (image viewer) key/script handler

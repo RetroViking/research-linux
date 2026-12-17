@@ -1,0 +1,33 @@
+# newsboat's feeds, under their tags: a section's explore mode (tab) lists all its news,
+# as newsboat's "Unread Articles" and "YLYL" queries did
+
+@ Art
+https://www.youtube.com/feeds/videos.xml?channel_id=UCt7fwAhXDy3oNFTAzF2o8Pw
+https://feeds.simplecast.com/p7Q9jZ0K
+https://publicfeeds.net/f/6562/poetry
+https://publicfeeds.net/f/6232/new-yorker-fiction
+https://www.youtube.com/feeds/videos.xml?channel_id=UCtRkmSO4PrhJ4TzNOmFIwjw
+https://pitchfork.com/feed/reviews/best/albums/rss
+https://pitchfork.com/feed/reviews/best/tracks/rss
+
+@ Tech
+https://unix.stackexchange.com/feeds/user/22565
+https://utcc.utoronto.ca/~cks/space/blog/unix/?atom
+https://hnrss.org/newest?q=bourne+shell
+
+@ Learn
+$(~/local/etc/newsraft/fortunerss) "Fortune"
+https://www.reddit.com/r/Nootropics/top/.rss?t=year
+https://www.youtube.com/feeds/videos.xml?channel_id=UCpcvPcHJVOkO9Qp79BOagTg
+https://www.youtube.com/feeds/videos.xml?channel_id=UCXft1hOjbuFq3C6Ne_IsD4A
+https://www.youtube.com/feeds/videos.xml?channel_id=UCddBETK7I59iZ3a0zJBqj2A
+https://www.youtube.com/feeds/videos.xml?channel_id=UCjhNHxK1S3vDo5htMjJ_odQ
+
+@ Relax
+https://www.youtube.com/feeds/videos.xml?channel_id=UCqFzWxSCi39LnW1JKFR3efg
+
+@ News
+https://audiobookbay.lu/audio-books/tag/economist-audio-edition/rss
+
+@ Ylyl
+https://www.youtube.com/feeds/videos.xml?channel_id=UCzC-UXOUfSMTA0k6UeQD8dQ

@@ -1,4 +1,4 @@
-From 957ce0ae6775cd31634c871beeeaf1bc060d46c3 Mon Sep 17 00:00:00 2001
+From bfbeef134501cf75622090edab2ac3c08268a837 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:29:19 +0200
 Subject: [PATCH] Patches and settings, which README.md describes
@@ -297,7 +297,7 @@ index d759236..0000000
 -
 diff --git a/config.h b/config.h
 new file mode 100644
-index 0000000..5bfe5e4
+index 0000000..16481d7
 --- /dev/null
 +++ b/config.h
 @@ -0,0 +1,215 @@
@@ -407,9 +407,9 @@ index 0000000..5bfe5e4
 +	{ MODKEY|ShiftMask,             XK_equal,                 spawn,          RUN("ch", "vol", "15", "+") },
 +
 +	/* mpd only notices changes in ~/music while it runs: rescan when starting it */
-+	{ MODKEY,                       XK_m,                     spawn,          SHCMD("if pidof mpd >/dev/null || { mpd && mpc -q update; }; then $TERMINAL -e ncmpcpp; fi") },
++	{ MODKEY,                       XK_m,                     spawn,          SHCMD("if pidof mpd >/dev/null || { mpd && mpc -q update; }; then $TERMINAL -e ncmpc; fi") },
 +	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
-+	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetui") },
++	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetoothctl") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
 +	{ Mod1Mask,                     XK_space,                 spawn,          RUN("menu", "sybil") },
 +	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no `xclip -o`") },
@@ -421,7 +421,7 @@ index 0000000..5bfe5e4
 +	{ MODKEY,                       XK_q,                     killclient,     {0} },
 +	{ MODKEY,                       XK_x,                     spawn,          RUN("dl", "-i") },
 +	{ MODKEY,                       XK_w,                     spawn,          RUN(BROWSER) },
-+	{ MODKEY|ShiftMask,             XK_w,                     spawn,          RUN(TERMINAL, "-e", "doas", "nmtui") },
++	{ MODKEY|ShiftMask,             XK_w,                     spawn,          RUN(TERMINAL, "-e", "wpa_cli") },
 +	{ MODKEY,                       XK_r,                     spawn,          RUN(TERMINAL, "-e", "lf") },
 +	{ MODKEY|ShiftMask,             XK_r,                     spawn,          RUN(TERMINAL, "-e", "htop") },
 +	{ MODKEY,                       XK_p,                     spawn,          RUN("mpc", "toggle") },
@@ -455,7 +455,7 @@ index 0000000..5bfe5e4
 +	{ MODKEY,                       XK_t,                     spawn,          RUN("menu", "tsp") },
 +	{ MODKEY,                       XK_n,                     spawn,          RUN(TERMINAL, "-e", "vim", "-c", "VimwikiIndex") },
 +	{ MODKEY|ShiftMask,             XK_n,                     spawn,          RUN(TERMINAL, "-e", "podboat") },
-+	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsboat") },
++	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsraft") },
 +	{ MODKEY,                       XK_comma,                 spawn,          RUN("mpc", "prev") },
 +	{ MODKEY|ShiftMask,             XK_comma,                 spawn,          RUN("mpc", "seek", "0%") },
 +	{ MODKEY,                       XK_period,                spawn,          RUN("mpc", "next") },
@@ -487,7 +487,7 @@ index 0000000..5bfe5e4
 +	{ 0,                            XF86XK_AudioStop,         spawn,          RUN("mpc", "stop") },
 +	{ 0,                            XF86XK_AudioRewind,       spawn,          RUN("mpc", "seek", "-10") },
 +	{ 0,                            XF86XK_AudioForward,      spawn,          RUN("mpc", "seek", "+10") },
-+	{ 0,                            XF86XK_AudioMedia,        spawn,          RUN(TERMINAL, "-e", "ncmpcpp") },
++	{ 0,                            XF86XK_AudioMedia,        spawn,          RUN(TERMINAL, "-e", "ncmpc") },
 +	{ 0,                            XF86XK_AudioMicMute,      spawn,          RUN("pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle") },
 +	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd `xclip -o`") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },

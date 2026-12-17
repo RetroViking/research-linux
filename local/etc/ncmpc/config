@@ -1,0 +1,18 @@
+# ncmpcpp's settings, where ncmpc has them
+screen-list = playlist browse
+welcome-screen-list = no
+auto-center = yes
+wrap-around = yes
+bell-on-wrap = no
+status-message-time = 1
+list-format = "%name%|[%artist% - ][%title%|%shortfile%]"
+enable-colors = yes
+color title = blue
+color title-bold = blue,bold
+color list = yellow
+color list-bold = yellow,bold
+color browser-directory = yellow
+color progressbar = yellow,bold
+color status-state = red,bold
+color status-song = red
+color status-time = red

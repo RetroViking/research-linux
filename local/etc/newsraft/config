@@ -1,0 +1,13 @@
+# newsboat's settings and keys, where newsraft has them
+item-limit 20
+scrolloff 10
+reload-period 60
+open-in-browser-command linkhandler "%l"
+bind d select-next-page
+bind u select-prev-page
+bind a toggle-read
+# newsboat's macros, which a , before the key ran: play in mpv, download the video or its
+# sound (dl queues it and returns); newsraft's c copies the link, as ,c did
+bind , exec-quiet setsid -f mpv --terminal=no "%l"
+bind t exec-quiet dl -v "%l"
+bind m exec-quiet dl -a "%l"
