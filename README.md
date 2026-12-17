@@ -340,8 +340,8 @@ once.
 `local/` holds your dotfiles, which go in `/usr/<you>/local`:
 
 - Very useful scripts are in `local/bin/`.
-- Settings for vim/nvim, zsh, lf (whose previews st draws), mpd, nsxiv, mpv and
-  more. In lf, `L` reads a file in less, where `l` opens it in nvim. PDFs and EPUBs
+- Settings for vim, zsh, lf (whose previews st draws), mpd, nsxiv, mpv and
+  more. In lf, `L` reads a file in less, where `l` opens it in vim. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
   files in zathura, which only Arch has. lf's icons file holds the icons and the
   colors; its first lines explain how.

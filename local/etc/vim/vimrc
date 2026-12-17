@@ -1,0 +1,50 @@
+" vim's defaults (syntax, filetypes, backspace over everything), which a vimrc of
+" your own turns off, and neovim's that vim's lack
+unlet! skip_defaults_vim
+source $VIMRUNTIME/defaults.vim
+set hlsearch autoindent belloff=all
+let mapleader =","
+
+set title
+set clipboard=unnamedplus
+set noshowmode
+set noruler
+set noshowcmd
+hi tabline cterm=NONE gui=NONE
+
+" vim's files go in ~/local/var, not the home
+call mkdir($XDG_STATE_HOME . '/vim/swap', 'p')
+set viminfofile=$XDG_STATE_HOME/vim/viminfo directory=$XDG_STATE_HOME/vim/swap//
+let g:netrw_home = $XDG_STATE_HOME . '/vim'
+
+" Some basics:
+	set number relativenumber
+" Disables automatic commenting on newline:
+	autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o
+" Goyo plugin makes text more readable when writing prose:
+	map <leader>f :Goyo \| set linebreak<CR>
+" Spell-check set to <leader>o, 'o' for 'orthography':
+	map <leader>o :setlocal spell! spelllang=en_us<CR>
+
+" airline's line, without airline: the mode in its colour, the file, then its type,
+" encoding and position
+	let g:modes = {'n': 'NORMAL', 'i': 'INSERT', 'R': 'REPLACE', 'v': 'VISUAL', 'V': 'V-LINE', "\<C-v>": 'V-BLOCK', 'c': 'COMMAND', 't': 'TERMINAL'}
+	let s:colours = {'i': 45, 't': 45, 'R': 124, 'v': 214, 'V': 214, "\<C-v>": 214}
+	autocmd ModeChanged * exe 'hi StlMode ctermfg=17 cterm=bold ctermbg=' . get(s:colours, mode(), 190)
+	hi StlMode ctermfg=17 cterm=bold ctermbg=190
+	hi StlInfo ctermfg=255 ctermbg=238
+	hi StatusLine ctermfg=85 ctermbg=234 cterm=NONE
+	hi StatusLineNC ctermfg=244 ctermbg=234 cterm=NONE
+	set laststatus=2 statusline=%#StlMode#\ %{get(g:modes,mode(),mode())}\ %#StlInfo#\ %f%m\ %*%=%{&ft}\ \ %{&fenc}[%{&ff}]\ %#StlInfo#\ %p%%\ L:%l/%LM\ \ C:%v\
+
+" Ensure files are read as what I want:
+	let g:vimwiki_ext2syntax = {'.Rmd': 'markdown', '.rmd': 'markdown','.md': 'markdown', '.markdown': 'markdown', '.mdown': 'markdown'}
+	map <leader>v :VimwikiIndex<CR>
+	let g:vimwiki_list = [{'path': $XDG_DATA_HOME . '/vimwiki', 'syntax': 'markdown', 'ext': '.md'}]
+	let g:vimwiki_folding='list'
+
+" When the bookmark files are saved, regenerate the zsh and lf shortcuts:
+	autocmd BufWritePost bm-files,bm-dirs !shortcuts
+" Run xrdb whenever xresources is saved:
+	autocmd BufRead,BufNewFile xresources set filetype=xdefaults
+	autocmd BufWritePost xresources !xrdb %

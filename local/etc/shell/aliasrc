@@ -1,6 +1,5 @@
 # vim: filetype=sh
 
-alias vim=nvim vimdiff='nvim -d'
 alias wget='wget --hsts-file=$XDG_STATE_HOME/wget-hsts'
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 

@@ -1,4 +1,4 @@
-From 3ec7afa9b85d884ed67f51c863370fede8ce9026 Mon Sep 17 00:00:00 2001
+From 957ce0ae6775cd31634c871beeeaf1bc060d46c3 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:29:19 +0200
 Subject: [PATCH] Patches and settings, which README.md describes
@@ -297,7 +297,7 @@ index d759236..0000000
 -
 diff --git a/config.h b/config.h
 new file mode 100644
-index 0000000..46d235a
+index 0000000..5bfe5e4
 --- /dev/null
 +++ b/config.h
 @@ -0,0 +1,215 @@
@@ -453,7 +453,7 @@ index 0000000..46d235a
 +	{ MODKEY,                       XK_b,                     togglebar,      {0} },
 +	{ MODKEY|ShiftMask,             XK_BackSpace,             spawn,          RUN("menu", "kill") },
 +	{ MODKEY,                       XK_t,                     spawn,          RUN("menu", "tsp") },
-+	{ MODKEY,                       XK_n,                     spawn,          RUN(TERMINAL, "-e", "nvim", "-c", "VimwikiIndex") },
++	{ MODKEY,                       XK_n,                     spawn,          RUN(TERMINAL, "-e", "vim", "-c", "VimwikiIndex") },
 +	{ MODKEY|ShiftMask,             XK_n,                     spawn,          RUN(TERMINAL, "-e", "podboat") },
 +	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsboat") },
 +	{ MODKEY,                       XK_comma,                 spawn,          RUN("mpc", "prev") },

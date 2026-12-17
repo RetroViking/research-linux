@@ -8,7 +8,7 @@ cfx	$XDG_CONFIG_HOME/x11/xresources		# Colors, themes and variables for X11
 
 # These do not update automatically, but on the next new instance of a program:
 
-cfv	$XDG_CONFIG_HOME/nvim/init.vim		# vim/neovim config
+cfv	$XDG_CONFIG_HOME/vim/vimrc		# vim config
 cfz	$ZDOTDIR/.zshrc				# zsh (shell) config
 cfa	$XDG_CONFIG_HOME/shell/aliasrc		# aliases used by zsh (and potentially other shells)
 cfp	$XDG_CONFIG_HOME/zsh/.zprofile		# profile file for login settings for zsh
