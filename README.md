@@ -375,7 +375,10 @@ WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the realti
 priority it takes, which rtkit grants elsewhere.
 
 Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
-`pip install --user` the Python programs you use (praw, curl_cffi, img2pdf, pipx).
+`pip3 install --user --only-binary=:all:` the Python programs you use (praw, curl_cffi,
+img2pdf, pipx), as ready-made wheels. A program pipx installed under the other Linux's
+Python names that interpreter, so reinstall it with this one:
+`pipx reinstall --assume-no-preinstalls <name>`.
 
 If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
