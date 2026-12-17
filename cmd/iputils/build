@@ -1,0 +1,12 @@
+# Only its ping, which the status bar and netdiag run. ping needs no setuid: it uses
+# the ICMP sockets that /etc/rc's ping_group_range opens to everyone. Its man page is
+# DocBook, which would take xsltproc.
+git=https://github.com/iputils/iputils
+ref='tags/[0-9]*'
+static=musl
+conf='-DBUILD_ARPING=false -DBUILD_CLOCKDIFF=false -DBUILD_TRACEPATH=false -DBUILD_MANS=false -DUSE_CAP=false -DUSE_IDN=false -DUSE_GETTEXT=false -DSKIP_TESTS=true'
+build() {
+	# its configure is no autoconf one: it runs meson without the options
+	rm configure
+	std
+}
