@@ -1,0 +1,8 @@
+# FUSE 2, whose API simple-mtpfs is written for: the library alone. Its commands (fusermount,
+# setuid, for mounts by users) aren't needed, as mountctl mounts as root; and its
+# ulockmgr_server doesn't build with a glibc that has closefrom. Nor their pages, nor ulockmgr's
+# library, which nothing uses.
+url='https://github.com/libfuse/libfuse/releases/download/fuse-2.$v/fuse-2.$v.tar.gz'
+ver='tag https://github.com/libfuse/libfuse fuse-2.'
+conf='--disable-util --disable-example'
+rm='usr/man lib/libulockmgr.* usr/include/ulockmgr.h'
