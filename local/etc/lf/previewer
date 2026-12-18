@@ -42,7 +42,9 @@ frame() {
 
 case `file -Lb --mime-type -- "$1"` in
 	image/*) draw "$1"; c; thumb ffmpeg -i "$1" -frames:v 1 -y "$CACHE.jpg" ;;
-	text/troff) COLUMNS=$((w - 2)) man "$1" | pad; exit ;;
+	# man takes names, not paths; mandoc marks bold and underline with backspaces (X^HX, _^HX),
+	# which awk drops, as sbase's sed would split a UTF-8 character
+	text/troff) mandoc -O width=$((w - 2)) "$1" | awk '{ gsub(/.\b/, ""); print "  " $0 }'; exit ;;
 	text/*|*/xml|application/*json) pad <"$1"; exit ;;
 	audio/*|application/octet-stream) ffprobe -hide_banner "$1" 2>&1 | pad && exit ;;
 	video/*) c; thumb frame ;;
