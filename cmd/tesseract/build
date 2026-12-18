@@ -24,8 +24,9 @@ build() {
 	EOF
 	c++ $LDFLAGS -o tesseract $o `pkg-config --libs lept`
 	t=$D/usr/lib/tessdata
-	mkdir -p $D/bin $t
+	mkdir -p $D/bin $t $D/usr/man/man1
 	cp tesseract $D/bin
+	cp ../tesseract.1 $D/usr/man/man1
 	cp -R tessdata/configs tessdata/tessconfigs tessdata/pdf.ttf $t
 	rm $t/*/Makefile.am
 	for l in eng ita; do curl -fLo $t/$l.traineddata https://github.com/tesseract-ocr/tessdata/raw/4.1.0/$l.traineddata; done

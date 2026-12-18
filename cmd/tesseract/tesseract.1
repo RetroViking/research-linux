@@ -1,0 +1,72 @@
+.TH TESSERACT 1 2026-12-18
+.SH NAME
+tesseract \- read the text in a picture
+.SH SYNOPSIS
+.B tesseract
+.I picture output
+[
+.B \-l
+.I lang
+] [
+.B \-\-psm
+.I n
+] [
+.I config ...
+]
+.br
+.B tesseract \-\-list\-langs
+.SH DESCRIPTION
+.I Tesseract
+reads the text in
+.I picture
+and writes it to
+.IR output .txt,
+or to the standard output if
+.I output
+is
+.BR \- .
+A
+.I picture
+named
+.B \-
+is read from the standard input.
+A file that isn't a picture is taken as a list of pictures, one name per line.
+.PP
+.B \-l
+names the language:
+.B eng
+(the default),
+.BR ita ,
+or both as
+.BR eng+ita .
+.B \-\-list\-langs
+lists those installed.
+.PP
+.B \-\-psm
+says how the text is laid out:
+3, the default, finds the columns and blocks itself;
+6 is one block, 7 one line, 8 one word.
+.B \-\-help\-psm
+lists the others.
+.PP
+Each
+.I config
+names a file in
+.B /usr/lib/tessdata/configs
+that makes another output in the text's place:
+.B pdf
+(the picture, with the text under it to search and copy),
+.B hocr
+(HTML, with each word's place),
+.B tsv
+(a table of the words, their places and confidence).
+Naming
+.B txt
+too keeps the text as well.
+.SH FILES
+/usr/lib/tessdata/*.traineddata
+.br
+/usr/lib/tessdata/configs/*
+.SH SEE ALSO
+.B tesseract \-\-help\-extra
+lists the other options.
