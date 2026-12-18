@@ -1,4 +1,4 @@
-From 5e8e23e3aa815b926e14fa0091d86e74c1e6dbf8 Mon Sep 17 00:00:00 2001
+From e95b71dd97e37521febf59b1ae82e2cc042557d7 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:29:20 +0200
 Subject: [PATCH] Patches and settings, which README.md describes
@@ -19,11 +19,11 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  st-sixel.c               | 121 ++++++++++
  st-urlhandler            |  16 ++
  st.1                     |  47 +++-
- st.c                     | 486 +++++++++++++++++++++++++++++----------
+ st.c                     | 489 +++++++++++++++++++++++++++++----------
  st.h                     |  17 ++
  win.h                    |   3 +-
  x.c                      | 370 +++++++++++++++++++++++------
- 18 files changed, 1427 insertions(+), 569 deletions(-)
+ 18 files changed, 1430 insertions(+), 569 deletions(-)
  create mode 100644 .gitignore
  delete mode 100644 FAQ
  delete mode 100644 LEGACY
@@ -1338,7 +1338,7 @@ index 39120b4..b0db35a 100644
 -See the TODO file in the distribution.
  
 diff --git a/st.c b/st.c
-index c289072..831e912 100644
+index c289072..58216a2 100644
 --- a/st.c
 +++ b/st.c
 @@ -43,6 +43,10 @@
@@ -2050,7 +2050,11 @@ index c289072..831e912 100644
 +	/* Shift buffer to keep the cursor where we expect it */
 +	if (row <= term.c.y) {
 +		term.screen[0].cur = (term.screen[0].cur - row + term.c.y + 1) % term.screen[0].size;
-+	}
+ 	}
+-	/* ensure that both src and dst are not NULL */
+-	if (i > 0) {
+-		memmove(term.line, term.line + i, row * sizeof(Line));
+-		memmove(term.alt, term.alt + i, row * sizeof(Line));
 +
 +	/* Resize and clear line buffers as needed */
 +	if (linelen > term.linelen) {
@@ -2064,7 +2068,10 @@ index c289072..831e912 100644
 +			term.screen[1].buffer[i] = xrealloc(term.screen[1].buffer[i], linelen * sizeof(Glyph));
 +			clearline(term.screen[1].buffer[i], g, term.linelen, linelen);
 +		}
-+	}
+ 	}
+-	for (i += row; i < term.row; i++) {
+-		free(term.line[i]);
+-		free(term.alt[i]);
 +	/* Allocate all visible lines for regular line buffer */
 +	for (j = term.screen[0].cur, i = 0; i < row; ++i, j = (j + 1) % term.screen[0].size)
 +	{
@@ -2074,20 +2081,13 @@ index c289072..831e912 100644
 +		if (i >= term.row) {
 +			clearline(term.screen[0].buffer[j], g, 0, linelen);
 +		}
- 	}
--	/* ensure that both src and dst are not NULL */
--	if (i > 0) {
--		memmove(term.line, term.line + i, row * sizeof(Line));
--		memmove(term.alt, term.alt + i, row * sizeof(Line));
++	}
 +	/* Resize alt screen */
 +	term.screen[1].cur = 0;
 +	term.screen[1].size = row;
 +	for (i = row; i < term.row; ++i) {
 +		free(term.screen[1].buffer[i]);
- 	}
--	for (i += row; i < term.row; i++) {
--		free(term.line[i]);
--		free(term.alt[i]);
++	}
 +	term.screen[1].buffer = xrealloc(term.screen[1].buffer, row * sizeof(Line));
 +	for (i = term.row; i < row; ++i) {
 +		term.screen[1].buffer[i] = xmalloc(linelen * sizeof(Glyph));
@@ -2167,7 +2167,7 @@ index c289072..831e912 100644
  	}
  }
  
-@@ -2687,16 +2920,15 @@ draw(void)
+@@ -2687,16 +2920,18 @@ draw(void)
  		return;
  
  	/* adjust cursor position */
@@ -2179,7 +2179,10 @@ index c289072..831e912 100644
 +	if (cx > 0 && (TLINE(term.c.y)[cx].mode & ATTR_WDUMMY))
  		cx--;
  
-+	/* the old cursor's line is drawn again whole, as a glyph wider than its cell may reach into the cursor's */
++	/*
++	 * the old cursor's line is drawn again whole: a glyph wider than its
++	 * cell may reach into the cursor's
++	 */
 +	term.dirty[term.ocy] = 1;
  	drawregion(0, 0, term.col, term.row);
 -	xdrawcursor(cx, term.c.y, term.line[term.c.y][cx],
@@ -2267,7 +2270,7 @@ index 6de960d..9fbf54a 100644
  void xximspot(int, int);
 +int xsixel(char *, int, int *, int *);
 diff --git a/x.c b/x.c
-index 76f572d..2f48e60 100644
+index 76f572d..982d599 100644
 --- a/x.c
 +++ b/x.c
 @@ -34,6 +34,7 @@ typedef struct {
@@ -2663,7 +2666,7 @@ index 76f572d..2f48e60 100644
 +		return;
  
 -	/* Set the clip region because Xft is sometimes dirty. */
-+	/* A glyph may reach into the cells beside it, drawn already, but not into other rows. */
++	/* a glyph may reach into the cells beside it, but not into other rows */
  	r.x = 0;
  	r.y = 0;
  	r.height = win.ch;
@@ -2748,7 +2751,7 @@ index 76f572d..2f48e60 100644
 +	XftGlyphFontSpec *specs;
 +
 +	n = xmakeglyphfontspecs(xw.specbuf, &line[x1], x2 - x1, x1, y1);
-+	/* backgrounds first, so that a glyph wider than its cells isn't cut off by the next ones' */
++	/* backgrounds first: a glyph wider than its cells overlaps the next */
 +	for (dmode = DRAW_BG; dmode <= DRAW_FG; dmode <<= 1) {
 +		specs = xw.specbuf;
 +		numspecs = n;
