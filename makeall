@@ -16,13 +16,16 @@ needs() {
 	(deps= static=; . ./`dir $1`/build; echo $deps $static)
 }
 # puts package $p, as installed, in the repo's release named packages, which install unpacks: its
-# files, and its list and version here
+# files, and its list and version here. One that fails is marked unsent, for the next makeall
 up() {
 	t=`mktemp -d`
-	{ sed s/.// $P/files; echo usr/src/$P/files; echo usr/src/$P/version; } |
+	if { sed s/.// $P/files; echo usr/src/$P/files; echo usr/src/$P/version; } |
 		bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst -C / -T - &&
-		gh release upload packages $t/$p.tar.zst --clobber ||
-		echo "$p: not uploaded: makeall -u $p sends it" >&2
+		gh release upload packages $t/$p.tar.zst --clobber
+	then	rm -f $P/unsent
+	else	touch $P/unsent
+		echo "$p: not uploaded: the next makeall sends it" >&2
+	fi
 	rm -r $t
 }
 # LC_ALL=C sorts the file lists the same way on every system, as comm needs
@@ -265,6 +268,8 @@ do	(
 			grep -q 'not found' && why=soname
 	esac
 	case " $* " in *" $p "*) why=$p; esac
+	# what an upload left unsent goes now, on any run but -n
+	test -f $P/unsent -a -z "$n$u" && up
 	# 2: nothing to do
 	test $# -gt 0 -a -z "$why" && exit 2
 	case $u in 1) up; exit 2; esac

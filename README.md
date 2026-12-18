@@ -193,9 +193,9 @@ Files that no package installs, which the system or you write:
 - `files`, the list of what it installed, and `version`, the release it was built
   from.
 
-`makeall` writes `src/`, `files` and `version`; git keeps the rest. `root/` is a
-package too: the repo's own files, `/etc`, the layout's links and mount points, and the
-`makeall` in `/bin`.
+`makeall` writes `src/`, `files`, `version` and, for an upload that failed, `unsent`;
+git keeps the rest. `root/` is a package too: the repo's own files, `/etc`, the
+layout's links and mount points, and the `makeall` in `/bin`.
 
 ### Recipes
 
@@ -263,7 +263,7 @@ Programs come in three kinds:
   and for the first time if it's new. After changing dwm, commit, then run it.
 - **`makeall -n`** only says what has a newer release.
 - **`makeall -u`** builds nothing: it sends what's installed to the repo's release, as a
-  build does for its package (see below), to resend one whose upload failed, or all.
+  build does for its package (see below): all of it, into a release made anew.
 
 Run one `makeall` at a time: each uses every processor (`-j`), and two side by side
 overrun a small machine's RAM. On a laptop with 3.7 GiB and its swap on a spinning
@@ -290,9 +290,10 @@ package goes to GitHub, as `install` unpacks it from there: its files, its `file
 its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
 the one before, with `gh`, logged in as the repo's owner (`gh auth login`; a fork
 makes its release once, `gh release create packages`, fills it with `makeall -u`, and
-names itself in `install`'s `r=`). A package that fails leaves the installed one as it
-was, and the packages that need it are skipped. Last, if it built anything, it
-rebuilds GLib's index under "State".
+names itself in `install`'s `r=`). An upload that fails, as offline, marks the package
+`unsent`, and every `makeall` but `-n` sends it again, until it goes. A package that
+fails leaves the installed one as it was, and the packages that need it are skipped.
+Last, if it built anything, it rebuilds GLib's index under "State".
 
 ### Changing a package
 
