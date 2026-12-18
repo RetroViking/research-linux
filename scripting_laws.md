@@ -248,7 +248,7 @@ The shell is very human. It has many undocumented things:
   var=`command
   ```
 - Some shells accept `for i do` but not `for i; do`, in complete contradiction to other kinds of commands. `"$@"` and `${1+"$@"}` behave differently too, on purpose (no, not a bug).
-- `chdir` is an undocumented alias for `cd`: present in the first edition and in v7, disabled in the next edition, and re-added in the one after, where it has stayed: even dash and zsh have it. It can be used sparingly, e.g. where it fits well beside `mkdir` and `rmdir`.
+- `chdir` is an undocumented alias for `cd`: the Thompson shell's name for it since the first edition, kept in v7 for compatibility, deactivated in System III, and reactivated in SunOS 4 and SVR4, where it has stayed: even dash and zsh have it, though OpenBSD's ksh doesn't ([Sven Mascheck's history of the Bourne shell](https://www.in-ulm.de/~mascheck/bourne/index.html)). It can be used sparingly, e.g. where it fits well beside `mkdir` and `rmdir`.
 - `trap` was sometimes used for locks: `trap "" 1 2 3 15`, then `trap 1 2 3 15` to reset.
 
 And so on. Flaunting these too often is bad, as it looks try-hard, but a well-timed quirk is gold. A work in progress: to show, across all the scripts combined, every wonderful facet of the shell, known and unknown.
