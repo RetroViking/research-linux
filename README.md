@@ -272,9 +272,10 @@ puts in `/tmp`, which its program makes as it runs), names each library by its s
 alone, with no link to it but from another name (see "Layout"), gives a command that
 links to another that one's page (`man sh` shows dash's), deletes the empty
 directories, as each package makes its own (the layout's, at the top, stay), and moves
-the `*-config` scripts, which only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout, or
-one that another package installs (when a file moves from one package to another,
-build the one that loses it first), and records the rest as `files`. Then each file
+the `*-config` scripts, which only builds run, to `/usr/lib/build`. It refuses a
+package that puts a file outside the layout, or one that another package installs
+(when a file moves from one package to another, build the one that loses it first),
+and records the rest as `files`. Then each file
 goes into place by a rename, so that running programs keep the old copy, the files the
 previous version had that this one doesn't are deleted, and the build's outputs are
 cleaned from `src`. A package that fails leaves the installed one as it was, and the
