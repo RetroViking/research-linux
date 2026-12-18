@@ -1,5 +1,4 @@
-#! /bin/bash
-: bash, not sh: dash chokes on Japanese characters, and adding the torrent fails
+#! /bin/sh
 T=$XDG_DATA_HOME/trackers
 I=$PIX/transmission.png
 D=https://nyaa.si
