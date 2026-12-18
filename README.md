@@ -43,8 +43,9 @@ environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
 4. **Static linking, with musl.** A static program starts without searching for its
    libraries, and reads less of a spinning disk. No missing library can break it, and
    it runs on another computer as it is, without a list of dependencies. It's the
-   suckless way. (Today only the programs that need nothing but the C library are
-   static: see "Programs come in three kinds".)
+   suckless way. (But never at the cost of a library stored twice: today only the
+   programs that need nothing but the C library are static. See "Programs come in
+   three kinds".)
 5. **Beautiful code, of barely a few lines,** wherever possible.
 6. **v7, as closely as possible, down to the details.** The biggest work in progress,
    as there's a lot to weigh at once.
@@ -237,7 +238,10 @@ Programs come in three kinds:
    kilobytes where static glibc makes it 700.
 2. **Dynamic:** everything that needs a library besides the C one (git, curl),
    and so everything that talks to X or loads plugins (GPU drivers, GTK's and
-   PipeWire's modules are loaded at run time).
+   PipeWire's modules are loaded at run time). dwm, st and dmenu could be static, but
+   only with a second copy of X's libraries, as musl archives, beside the shared ones
+   that Firefox and mpv can't do without: a library is stored once, so they link it
+   shared too.
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
    OnlyOffice), or comes built anyway (lf): unpacked into its own directory in
    `/usr/lib`, with its commands linked into `/bin`, or straight into `/bin` when it's
