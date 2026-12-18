@@ -1,6 +1,6 @@
 set -a
 
-: DOTS and the XDG dirs come from /etc/profile, which reads this file, and on Arch from pam_env.conf
+: DOTS and the XDG dirs come from /etc/profile, which reads this file
 : ~/.local/bin holds what pip3 install --user and Claude Code install
 PATH=$PATH:`find "$DOTS/bin" -type d -print | paste -sd ':' -`:$HOME/.local/bin
 EDITOR=vis
@@ -38,7 +38,6 @@ FZF_DEFAULT_OPTS='--layout=reverse --height 40%'
 LF_COLORS=`awk '$3 ~ /^..;..$/ { printf "%s=%s:", $1, $3 }' $XDG_CONFIG_HOME/lf/icons` # see the top of that file
 MOZ_USE_XINPUT2=1			# Mozilla smooth scrolling/touchpads.
 _JAVA_AWT_WM_NONREPARENTING=1		# Fix for Java applications in dwm
-#wmname LG3D				# Older fix (pacman -S wmname) if Java windows stay blank
 
 shortcuts 2>/dev/null
 

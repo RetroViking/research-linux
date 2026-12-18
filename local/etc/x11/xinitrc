@@ -1,12 +1,12 @@
 #!/bin/sh
-# a session bus, unless the login made one (systemd does on Arch)
+# a session bus, which runs this file again with the bus's address set
 test "$DBUS_SESSION_BUS_ADDRESS" || exec dbus-run-session "$0"
 setbg &
 status &
 xset r rate 300 50
 xrdb $XDG_CONFIG_HOME/x11/xresources
 xbanish -t 5 &
-# PipeWire, unless the login started it (systemd does on Arch)
+# PipeWire, unless it still runs from an earlier X session
 test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
 
 for f in /etc/X11/xinit/xinitrc.d/?*.sh; do test -x "$f" && . "$f"; done

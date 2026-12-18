@@ -14,7 +14,7 @@ mkdir -p /dev/pts /dev/shm
 # the links systemd makes elsewhere, which bash's <(…) and scripts' >/dev/stderr open
 ln -s /proc/self/fd /dev/fd; ln -s fd/0 /dev/stdin; ln -s fd/1 /dev/stdout; ln -s fd/2 /dev/stderr
 /etc/mount -a
-# v7's swap device: while you dual-boot, the file Arch swaps to
+# v7's swap device: the swap file on sda2
 ln -s /mnt/swapfile /dev/swap
 /etc/swapon /dev/swap
 /etc/sysctl vm.dirty_ratio=40 vm.vfs_cache_pressure=50 net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr \

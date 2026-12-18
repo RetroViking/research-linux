@@ -4,7 +4,7 @@ alias wget='wget --hsts-file=$XDG_STATE_HOME/wget-hsts'
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 
 for command in \
-	mount umount pacman su shutdown poweroff reboot
+	mount umount su shutdown poweroff reboot
 do
 	alias $command="doas $command"
 done; unset command
@@ -35,9 +35,6 @@ alias \
 	ka='pkill -x' \
 	trem=transmission-remote \
 	e='$EDITOR' \
-	v='$EDITOR' \
-	p=pacman \
-	cl='pacman -Qdtq | pacman -Rns - ; pacman -Qqd | pacman -Rsu -' \
-	z='pacman -Syu'
+	v='$EDITOR'
 
 alias ref='shortcuts; . ${XDG_CONFIG_HOME?}/shell/shortcutrc'

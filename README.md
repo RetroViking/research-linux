@@ -12,9 +12,8 @@ built system on its partition, the system's files (`root/`) and your dotfiles
 (`local/`). This README is its manual; `CLAUDE.md` imports it, so
 Claude Code started in `/usr/src` knows all of it, even on a fresh install.
 
-It descends from [archinstall](https://github.com/RetroViking/archinstall), which
-installs Arch Linux with the same dotfiles. The two repos share their history, so a
-commit that both need can be cherry-picked across (`git remote` `archinstall`).
+It descends from archinstall, which installed Arch Linux with the same dotfiles, and
+carries its history.
 
 ## Rules
 
@@ -345,7 +344,7 @@ once.
 - Settings for vis, ksh, lf (whose previews st draws), cmus, nsxiv, mpv and
   more. In lf, `L` reads a file in less, where `l` opens it in vis. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
-  files in zathura, which only Arch has. Other files open with what
+  files don't open, as mupdf doesn't read them. Other files open with what
   `~/local/etc/mimeapps.list` names for their type: `local/bin/xdg-open` reads it,
   as there's no xdg-utils. lf's icons file holds the icons and the colors; its first
   lines explain how.
@@ -365,10 +364,9 @@ once.
   a second Tab lists the choices. Every ksh you open shares one history,
   `~/local/var/state/ksh_history`.
 
-The scripts and settings use only what sbase, ubase and POSIX offer, so they run
-unchanged here and on Arch. Where the two systems differ, they ask rather than assume:
-the xinitrc starts a session bus only when the login made none, and PipeWire only when
-its socket isn't there (systemd provides both on Arch). The bus listens at
+The scripts and settings use only what sbase, ubase and POSIX offer. The xinitrc
+starts a session bus, and PipeWire unless it still runs from an earlier X session.
+The bus listens at
 `$XDG_RUNTIME_DIR/bus`, as systemd's does, which is how keyd's volume keys, run through
 doas with a cleared environment, still reach dunst. PipeWire then starts
 WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the realtime

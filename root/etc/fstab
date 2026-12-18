@@ -1,4 +1,4 @@
-# The root is the kernel's root=. While you dual-boot, sda2 holds Arch and your data.
+# The root is the kernel's root=. sda2 holds your home and the swap file.
 devpts	/dev/pts	devpts	mode=620	0 0
 tmpfs	/dev/shm	tmpfs	nosuid,nodev	0 0
 sysfs	/sys	sysfs	nosuid,nodev,noexec	0 0
