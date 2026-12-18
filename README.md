@@ -9,15 +9,60 @@ This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of
 package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as v7's
 `/usr/src` kept them), `makeall`, which builds them all, `install`, which puts the
 built system on its partition, the system's files (`root/`) and your dotfiles
-(`local/`). This README is its manual; `CLAUDE.md` imports it, so
-Claude Code started in `/usr/src` knows all of it, even on a fresh install.
+(`local/`). This README is its manual; `CLAUDE.md` imports it and
+`scripting_laws.md`, so Claude Code started in `/usr/src` knows all of it, even on a
+fresh install.
 
 It descends from archinstall, which installed Arch Linux with the same dotfiles, and
 carries its history.
 
+## Principles (TODO)
+
+What the system aims at, above every rule below. It doesn't meet them all yet, and the
+list is a work in progress too.
+
+1. **No cognitive overload: the files on the disk are for you, not for a developer.**
+   Like the minimalist whose belongings fit in a backpack, or who can list all hundred
+   of them on paper, the system keeps only what it uses. Your bedroom holds a bed, books
+   and a desk, not screwdrivers, sewing kits and boxes untouched since the Reagan
+   administration, which block the floor and bury what you look for. When `/dev` or
+   `/lib` holds only what matters to you (`/dev` went from 162 entries to 35), seeing a
+   file there means it's worth learning and remembering. Speed is a side effect: this
+   is the point, and most distributions and the BSDs break it with every disk they fill.
+2. **You don't depend on the developer.** Built from source, any program can be patched
+   today, instead of waiting for its developers to see sense. transmission's downloads
+   have stuck at 99% for nine months (as of December 2026) with no release that fixes
+   them, which makes it useless at the one thing it's for. Never again: you take your
+   freedom back.
+3. **Programs as small as they can be.** A fix to a 10-line program can be checked
+   whole, by a person or an LLM, to break nothing; a fix to a 41-million-line one
+   can't. When every part of the system is small, and there are few of them, how they
+   interact is easy to know too. And small programs compile in seconds, not hours.
+4. **Static linking, with musl.** A static program starts without searching for its
+   libraries, and reads less of a spinning disk. No missing library can break it, and
+   it runs on another computer as it is, without a list of dependencies. It's the
+   suckless way. (Today only the programs that need nothing but the C library are
+   static: see "Programs come in three kinds".)
+5. **Beautiful code, of barely a few lines,** wherever possible.
+6. **v7, as closely as possible, down to the details.** The biggest work in progress,
+   as there's a lot to weigh at once.
+7. **Brevity never at the expense of sense:** short code still follows
+   [scripting_laws.md](scripting_laws.md).
+8. **Administration a grandma could do:** adding a program, removing one, updating.
+9. **Beat oasis, Morpheus, CRUX and KISS,** in minimalism (all of the above) and in ease
+   of use, by coming closer than any of them to v7, which still beats them all, Research
+   Linux included. That takes studying them, learning from them, and determination.
+10. **Limits are good.** v7 is good design because its makers, after Multics, had to
+    draw water from stone on a PDP-7 and a PDP-11. Today the limits are chosen: POSIX
+    tools only, strict rules about what sucks and what rocks (suckless's terms), and a
+    blacklist of what's [harmful](https://harmful.cat-v.org/software/): systemd, GNU,
+    autoconf, CMake, Clang, GLib (GLib and parts of GNU still unavoidable, for now).
+    Like the PDP's, they stop bad habits before they start, and leave computing that's
+    fast, secure and easy.
+
 ## Rules
 
-Two principles decide every choice:
+In practice, two of those principles decide every choice:
 
 - **As close to v7 as Linux and today's programs allow.** Anything v7 didn't have
   exists only where something forces it, and this README says what forces it. A
