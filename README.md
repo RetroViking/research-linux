@@ -7,8 +7,8 @@ of `ls` gives you the inventory of everything. Programs are in `/bin`, libraries
 
 This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of every
 package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as v7's
-`/usr/src` kept them), `makeall`, which builds them all, `install`, which puts the
-built system on its partition, the system's files (`root/`) and your dotfiles
+`/usr/src` kept them), `makeall`, which builds them all, `install`, which installs it
+on a computer from Arch's ISO, the system's files (`root/`) and your dotfiles
 (`local/`). This README is its manual; `CLAUDE.md` imports it and
 `scripting_laws.md`, so Claude Code started in `/usr/src` knows all of it, even on a
 fresh install.
@@ -177,6 +177,8 @@ Files that no package installs, which the system or you write:
   the repo because they hold secrets;
 - `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (`/etc/rc` gives it
   that directory as `STATE_DIRECTORY`, as there's no `/var`);
+- `/swapfile`, which `/etc/rc` links to `/dev/swap`, v7's swap device, on a system
+  that `install` put on a disk of its own (here it's on sda2, mounted at `/mnt`);
 - `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
   one file GLib reads, which `makeall` rebuilds.
 
@@ -317,52 +319,70 @@ doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f 
 Then `find local root -type f -exec grep -l <name> {} +` finds its settings and what still
 calls it, which go too.
 
-## Building it from another Linux
+## Installing it
 
-The system is built in a directory, the staging root, which becomes its `/`. Another
-Linux, with gcc, git, curl, bsdtar, doas, perl, python, flex, bison and bc, builds
-the base, the kernel and the toolchain into it. Clone this repo into
-`<dir>/usr/src`, then, from there:
-
-```
-ROOT=<dir> ./makeall sys
-ROOT=<dir> ./makeall root musl zlib ncurses sbase ubase sinit dash oksh mandoc less man e2fsprogs \
-	libnl wpa_supplicant sdhcp hotplugd openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
-	bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
-	openssl curl git python meson samurai elfutils
-```
-
-The kernel comes first, as glibc's build reads its headers.
-
-`ROOT=<dir>` makes `makeall` install into `<dir>`, and build against the libraries
-there, whose headers come after the package's own. It keeps their `lib*.so` links
-there, which the other system's linker needs; the rebuild below drops them.
-
-Then the system rebuilds itself, so that nothing of the other one is left in it. Mount
-its kernel interfaces and your home, and run a shell in it as you:
+`install` puts the system on a computer's whole disk, built from source there. Boot
+Arch's ISO on it in UEFI mode, join a Wi-Fi network (`iwctl station wlan0 connect
+<network>`), and run:
 
 ```
-mount --rbind /dev <dir>/dev; mount --make-rslave <dir>/dev; mount --rbind /sys <dir>/sys; mount --make-rslave <dir>/sys
-mount -t proc proc <dir>/proc; mount -t tmpfs tmpfs <dir>/tmp; mount --bind /usr/<you> <dir>/usr/<you>
-chroot --userspec=<you> <dir> /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/ksh -l
+curl -fLo install https://raw.githubusercontent.com/RetroViking/research-linux/master/install
+sh install
 ```
 
-and in `/usr/src`, in this order (first the tools that glibc's build runs, then the toolchain,
-so that the rest is built by the system's own):
+It's saved to a file, not piped into `sh`, as it reads your answers from the keyboard.
+It asks which disk to erase (40 GB at least), your user name, and root's password and
+yours, then runs alone for hours: a night with two cores, so keep a laptop plugged in.
+The screen shows each package `makeall` builds, and `/usr/<you>/install.log` all of it.
+If it stops, the end of the log says why: fix that, and run it again, which starts over.
+
+What it does, as you would by hand:
+
+1. It makes the ESP (512 MB), which `/boot` mounts and the kernel lives on, then the
+   root, which holds your home and an 8 GB swap file, `/swapfile`.
+2. It notes what the machine needs, which the ISO knows: the modules its kernel loaded,
+   the firmware they read, the CPU's microcode, and the Wi-Fi networks iwd joined, which
+   go in `/etc/wpa_supplicant.conf`.
+3. It puts an Arch in the root's `/host` (`pacstrap`), clones this repo into `/usr/src`,
+   and fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name
+   for `m`'s in `passwd`, `group` and keyd's volume keys. From that Arch, with
+   `ROOT=<dir>`, it builds the kernel, whose headers glibc's build reads, then the base
+   and the toolchain. `ROOT` makes `makeall` install into `<dir>`, and build against the
+   libraries there, whose headers come after the package's own; it keeps their `lib*.so`
+   links, which Arch's linker needs.
+4. It adds the machine's drivers and firmware to `sys/config` (see "The kernel"),
+   deletes the Arch, and has the system rebuild itself, chrooted in it as you, so that
+   nothing of Arch is left: first the tools that glibc's build runs, then the toolchain,
+   so that the rest is built by the system's own, then everything.
+5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
+   with no boot loader. The firmware's boot menu starts other systems; `efibootmgr -o`
+   reorders the entries, and `efibootmgr -n <entry>` boots one once.
+
+Then it's yours. What it changed for the machine is uncommitted in `/usr/src`: commit
+it. A package that failed is named in the log (`makeall: failed:`): fix it, then
+`makeall <name>`. Your time zone is `TZ` in `root/etc/profile`, set to the zone's rule
+itself, as in v7, since the system keeps no zoneinfo files: the rule is the last line of
+the zone's file (`tail -1 /usr/share/zoneinfo/<zone>`, on the ISO).
+
+To work in the system from the ISO, as to finish an install that stopped, mount it, then
+its kernel interfaces, and run a shell in it as you (`rslave`, or unmounting them would
+unmount the ISO's own):
 
 ```
-makeall perl m4 bison flex sed gzip grep coreutils
-makeall glibc binutils gcc
-rm */version */*/version; makeall
+mount /dev/<disk>2 /mnt; mount /dev/<disk>1 /mnt/boot
+for d in dev sys; do mount --rbind /$d /mnt/$d; mount --make-rslave /mnt/$d; done
+mount -t proc proc /mnt/proc; mount -t tmpfs tmpfs /mnt/tmp
+chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/ksh -l
 ```
 
-To leave the shell, `exit`, then `umount -R <dir>/dev <dir>/sys <dir>/proc <dir>/tmp <dir>/usr/<you>`.
-The `--make-rslave` above matters: without it, unmounting `<dir>/sys` also unmounts the other
-system's own `/sys/firmware/efi/efivars`, `/sys/kernel/debug` and the rest, as the two share
-their mounts.
+To leave, `exit`, then `umount -R /mnt`.
 
-The kernel's `config` is this machine's, holding only what differs from the kernel's
-defaults. To change an option, in `sys/src`:
+### The kernel
+
+`sys/config` is this machine's, holding only what differs from the kernel's defaults.
+Its `EXTRA_FIRMWARE` names the firmware built in, which `sys/build` fetches from
+linux-firmware, but for Intel's microcode, which comes from Intel. To change an option,
+in `sys/src`:
 
 ```
 PATH=/usr/lib/build:$PATH         # GNU sed, flex and bison
@@ -372,45 +392,18 @@ make olddefconfig savedefconfig
 cp defconfig ../config
 ```
 
-For another machine, make one: with every device in use, start from your
-distribution's config, run `make localyesconfig` in `sys/src`, then
-`scripts/config -d MODULES`, and set `EXTRA_FIRMWARE` to the firmware its drivers
-load (`dmesg` names it). `localyesconfig` keeps all that the distribution builds in, so
-turn off what the machine can't use: support for running under a hypervisor, other
-CPUs' and boards' drivers, the security modules missing from `CONFIG_LSM`, and lockdown,
-which locks nothing without Secure Boot. Some of them turn on `PCI_MSI`, which the
-machine needs: `-e PCI_MSI` keeps it. Build in the options your boot loader gives the
-kernel, as the system's boot entry gives only `root=` (Arch's `mitigations=off` is
-`-d CPU_MITIGATIONS`). Then `make savedefconfig`, and copy `defconfig` to `config`.
-
-## Installing it
-
-Make an empty ext4 filesystem on the partition the system will have, unmount what's
-mounted in the staging root, and write its Wi-Fi settings, which hold your passphrase,
-in `<dir>/etc/wpa_supplicant.conf`: the lines
-`ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel` and `update_config=1`, so that
-`wpa_cli` can add networks to it, then a network, from `wpa_passphrase <network>`.
-Your time zone is `TZ` in `root/etc/profile`, set to the zone's rule itself, as in v7,
-since the system keeps no zoneinfo files: the rule is the last line of the zone's file
-on the other Linux (`tail -1 /usr/share/zoneinfo/<zone>`). Its passwords are yours
-from the other Linux, checked by musl's `crypt`, which reads SHA-512 hashes, not
-yescrypt, Arch's: there, `doas chpasswd -c SHA512` hashes them anew (type
-`<user>:<password>` for root and for you, then Ctrl-D). Then, as root:
-
-```
-<dir>/usr/src/install <dir> /dev/sda3
-```
-
-`install` copies the system onto the partition, puts the kernel on the ESP, gives its
-users the passwords they have on the system you run it from, takes the Bluetooth
-devices paired there, and adds the firmware's boot entry, first in its boot order,
-which boots the kernel with no boot loader. The firmware's boot menu starts the other
-systems; `efibootmgr -o` reorders the entries, and `efibootmgr -n <entry>` boots one
-once.
+`install` adds a new machine's drivers to it: each module the ISO loaded, with the
+options it needs (`streamline_config.pl`, which `make localyesconfig` runs, finds them),
+and the firmware they read. The log names what it couldn't add: an option that needs one
+`config` turns off, and firmware that linux-firmware lacks. Its `override` lines name
+what `config` turned off and the machine turned back on (Intel's MEI, on any Intel
+machine): turn off again what you don't use. A driver loaded from the ISO's initramfs
+(the GPU's) that doesn't name its firmware in `dmesg`, as amdgpu, gets none: add its
+firmware to `EXTRA_FIRMWARE`.
 
 ## Your files
 
-`local/` holds your dotfiles, which go in `/usr/<you>/local`:
+`local/` holds your dotfiles, which `install` copies to `/usr/<you>/local`:
 
 - Very useful scripts are in `local/bin/`.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
