@@ -168,7 +168,8 @@ pkg() {
 	# a static archive goes where its shared library is too: only musl's programs link statically
 	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done
 	# a library goes by its soname, the name ld.so looks for (libz.so.1), not by its version behind a link to it
-	for f in lib/lib*.so.*
+	# (libz.so.1.3.1, libelf-0.197.so)
+	for f in lib/lib*.so*
 	do	test -h $f && continue
 		s=`readelf -d $f 2>/dev/null | sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`
 		test "`readlink lib/$s 2>/dev/null`" = ${f#lib/} || continue
@@ -177,6 +178,17 @@ pkg() {
 		mv $f lib/$s
 		for l in lib/*; do test "`readlink $l 2>/dev/null`" = ${f#lib/} && ln -sf $s $l; done
 	done
+	# and no lib*.so link names it for builds: ld (binutils, patched) takes -lz to the newest libz.so.N. An alias
+	# to another name (libpng.so, for libpng16) stays, pointing at the library itself. Another system building
+	# this one in ROOT keeps them, as its ld needs them: the rebuild inside drops them
+	test "$ROOT" || {
+		g=
+		for l in lib/lib*.so
+		do	t=`readlink $l 2>/dev/null` || continue
+			case $t in ${l#lib/}.[0-9]*) g="$g $l";; *) t=`readlink -f $l` && ln -sf ${t##*/} $l; esac
+		done
+		rm -f $g
+	}
 	# a command that links to another shows that one's page too: man sh is dash's
 	for f in bin/*
 	do	test -h $f || continue

@@ -1,0 +1,52 @@
+From e23b03c0f76e3feb78daa48c8e35e9791e2d6a01 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 18:46:41 +0200
+Subject: [PATCH] ld: -l<name> without a lib<name>.so takes the newest
+ lib<name>.so.<version>, so a system needs no link of that name for builds
+
+Research Linux keeps each library under its soname alone. Where
+lib<name>.so is missing, ld globs lib<name>.so.[0-9]* in the same
+directory and opens the highest version (strverscmp). The output is the
+same as through a link: DT_NEEDED is the library's soname either way.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ld/ldelf.c | 21 ++++++++++++++++++++-
+ 1 file changed, 20 insertions(+), 1 deletion(-)
+
+diff --git a/ld/ldelf.c b/ld/ldelf.c
+index 17629b83..3d438fd1 100644
+--- a/ld/ldelf.c
++++ b/ld/ldelf.c
+@@ -1967,8 +1967,27 @@ ldelf_open_dynamic_archive (const char *arch, search_dirs_type *search,
+ 
+   if (!opened && !ldfile_try_open_bfd (string, entry))
+     {
++      /* No lib<name>.so link to say which library -l<name> means: the
++	 newest lib<name>.so.<version> there is.  */
++      char *pattern = concat (string, ".[0-9]*", NULL);
++      glob_t g;
++      size_t i, n = 0;
++
+       free (string);
+-      return false;
++      string = NULL;
++      if (!entry->flags.full_name_provided
++	  && glob (pattern, 0, NULL, &g) == 0)
++	{
++	  for (i = 1; i < g.gl_pathc; i++)
++	    if (strverscmp (g.gl_pathv[i], g.gl_pathv[n]) > 0)
++	      n = i;
++	  if (ldfile_try_open_bfd (g.gl_pathv[n], entry))
++	    string = xstrdup (g.gl_pathv[n]);
++	  globfree (&g);
++	}
++      free (pattern);
++      if (string == NULL)
++	return false;
+     }
+ 
+   entry->filename = string;
+-- 
+2.56.1
+

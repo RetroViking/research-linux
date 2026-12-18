@@ -254,7 +254,9 @@ gettext's rules, Vala's bindings, CMake's package files and autoconf's macros,
 libtool's `.la` files, a static archive where its shared library is too, what a build
 puts in `/tmp`, which its program makes as it runs), names each library by its soname,
 the name programs ask for (`libz.so.1`, where other systems keep `libz.so.1.3.1`
-behind a link of that name), gives a command that links to another that one's page
+behind a link of that name), with no `libz.so` link for builds (ld, patched, takes
+`-lz` to the newest `libz.so.N` itself; an alias to another name, like `libpng.so`
+for libpng16, stays), gives a command that links to another that one's page
 (`man sh` shows dash's), deletes the empty directories, as each package makes its own
 (the layout's, at the top, stay), and moves the `*-config` scripts, which only builds
 run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout, or
@@ -315,7 +317,8 @@ ROOT=<dir> ./makeall root musl zlib ncurses sbase ubase sinit dash oksh mandoc l
 The kernel comes first, as glibc's build reads its headers.
 
 `ROOT=<dir>` makes `makeall` install into `<dir>`, and build against the libraries
-there, whose headers come after the package's own.
+there, whose headers come after the package's own. It keeps their `lib*.so` links
+there, which the other system's linker needs; the rebuild below drops them.
 
 Then the system rebuilds itself, so that nothing of the other one is left in it. Mount
 its kernel interfaces and your home, and run a shell in it as you:
