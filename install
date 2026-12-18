@@ -1,17 +1,30 @@
 #!/bin/sh
 # install: installs Research Linux, built from source, on a whole disk. Run it on Arch's ISO,
-# booted in UEFI mode and online (iwctl joins a Wi-Fi network). It asks the disk, your name and
-# the passwords, then runs alone, for hours: README.md says what it does.
+# booted in UEFI mode with firmware_class.dyndbg=+p on its kernel's line, and online (iwctl joins
+# a Wi-Fi network). It asks the disk, your name and the passwords, then runs alone, for hours:
+# README.md says what it does. Run again on the same disk, it goes on where it stopped.
 set -e
 die() { echo "install: $*" >&2; exit 1; }
 test -d /sys/firmware/efi || die 'boot the ISO in UEFI mode'
+# with it the kernel logs each firmware file a driver loads, which the new kernel must hold
+grep -q 'firmware_class\.dyndbg=+p' /proc/cmdline || die 'boot the ISO with firmware_class.dyndbg=+p (README.md says how)'
 # what a run that stopped left mounted
 swapoff -a
 umount -R /mnt 2>/dev/null || :
 lsblk -dpo NAME,SIZE,MODEL -e 7
-printf 'The disk to erase and install on: '
+printf 'The disk to install on: '
 read -r disk
 test -b "$disk" || die "$disk is no disk"
+case $disk in *[0-9]) p=${disk}p;; *) p=$disk; esac
+# an install that stopped on it goes on; else all of it is erased
+if mount ${p}2 /mnt 2>/dev/null && test -f /mnt/installing
+then	echo 'An install stopped on it: this one goes on from there.'
+else	umount /mnt 2>/dev/null || :
+	lsblk -po NAME,SIZE,FSTYPE,LABEL $disk
+	printf 'All of it will be erased: type yes to go on: '
+	read -r a
+	test "$a" = yes || exit 1
+fi
 printf 'Your user name: '
 read -r user
 case $user in ''|[!a-z]*|*[!a-z0-9_-]*) die 'a name is lowercase letters, digits, - and _'; esac
@@ -32,79 +45,83 @@ pw $user
 stty echo
 
 # run dir [name=value ...] <script: runs the script as you in the system at dir, with the kernel's
-# interfaces mounted there; rslave, or unmounting them would unmount the ISO's own (efivars)
+# interfaces mounted there (rslave, or unmounting them would unmount the ISO's own) and build
+build='build() { set -- `for p; do test -f $p/version -o -f */$p/version || echo $p; done`; test $# = 0 || ./makeall "$@"; }'
 run() {
 	r=$1
 	shift
 	for d in dev sys; do mount --rbind /$d $r/$d; mount --make-rslave $r/$d; done
 	mount -t proc proc $r/proc
 	mount -t tmpfs tmpfs $r/tmp
-	chroot --userspec=1000:998 $r /bin/env -i HOME=/usr/$user USER=$user PATH=/bin TERM=$TERM "$@" sh -ec "`cat`"
+	chroot --userspec=1000:998 $r /bin/env -i HOME=/usr/$user USER=$user PATH=/bin TERM=$TERM "$@" sh -ec "$build
+`cat`"
 	umount -R $r/dev $r/sys $r/proc $r/tmp
 }
 
-# the ESP, then the root, which holds your home and the swap file
-case $disk in *[0-9]) p=${disk}p;; *) p=$disk; esac
-sfdisk -q --wipe always $disk <<EOF
+if test -f /mnt/installing
+then	test -d /mnt/usr/$user || die 'the install that stopped was for another name'
+	mount ${p}1 /mnt/boot
+	swapon /mnt/swapfile
+else	# the ESP, then the root, which holds your home and the swap file
+	sfdisk -q --wipe always $disk <<EOF
 label: gpt
 size=512M, type=U
 type=L
 EOF
-udevadm settle
-mkfs.fat -F 32 ${p}1 >/dev/null
-mkfs.ext4 -qF ${p}2
-mount ${p}2 /mnt
-mkdir /mnt/boot
-mount ${p}1 /mnt/boot
-mkswap --size 8G --file /mnt/swapfile >/dev/null
-swapon /mnt/swapfile
-mkdir -p /mnt/usr/src /mnt/usr/$user
-chown 1000:998 /mnt/usr/src /mnt/usr/$user
+	udevadm settle
+	mkfs.fat -F 32 ${p}1 >/dev/null
+	mkfs.ext4 -qF ${p}2
+	mount ${p}2 /mnt
+	mkdir /mnt/boot
+	mount ${p}1 /mnt/boot
+	mkswap --size 8G --file /mnt/swapfile >/dev/null
+	swapon /mnt/swapfile
+	mkdir -p /mnt/usr/src /mnt/usr/$user
+	chown 1000:998 /mnt/usr/src /mnt/usr/$user
+	touch /mnt/installing
+fi
 log=/mnt/usr/$user/install.log
 echo "It runs alone now, for hours (a night with 2 cores): $log has the details."
 
 set +e
 (
 set -e
+# the first pass, from an Arch, unless it's done: the Arch goes when it is
 h=/mnt/host i=/mnt/host/iso
-mkdir -p $i
-chown 1000:998 $i
-zcat /proc/config.gz >$i/config
-# the ISO's own (its squashfs, overlay and loop) aside
-lsmod | grep -Ev '^(squashfs|overlay|loop) ' >$i/lsmod
-# The firmware the ISO's drivers loaded, which the kernel holds, as it loads no modules: what's in
-# the page cache of the ISO's files, under its overlay, as only the kernel reads them (a driver
-# asks for a link by its name, so its target goes), and what dmesg names, for the drivers loaded
-# from the initramfs (the GPU's); the CPU's microcode; less what linux-firmware lacks
-cd `findmnt -no OPTIONS / | sed 's/.*lowerdir=\([^,:]*\).*/\1/'`/usr/lib/firmware
-find . ! -type d -exec fincore -rno PAGES,FILE {} + 2>/dev/null | sed -n 's|^[1-9][0-9]* \./||p' >$i/read
-for f in `cat $i/read`; do test -h $f && realpath --relative-to=. $f; done >$i/targets
-{	grep -Fxv -f $i/targets $i/read || :
-	for w in `dmesg`; do test -f "$w" -o -f "$w.zst" && echo "$w"; done
-} | sed 's/\.zst$//' | sort -u >$i/firmware
-set -- `sed -n 's/^\(cpu family\|model\|stepping\)\t*: //p' /proc/cpuinfo`
-case `grep -m1 vendor_id /proc/cpuinfo` in
-*Intel)	printf 'intel-ucode/%02x-%02x-%02x\n' $1 $2 $3;;
-*AMD)	printf 'amd-ucode/microcode_amd_fam%02xh.bin\n' $1
-esac >>$i/firmware
-curl -fsL https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE |
-	sed -n 's/^\(Raw\)\{0,1\}File: //p; s/^Link: \(.*\) -> .*/\1/p' >$i/whence
-fw=`while read -r f
-do	case $f in
-	intel-ucode/*) curl -fsILo /dev/null https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main/$f;;
-	*)	grep -Fxq "$f" $i/whence
-	esac && echo $f || echo "install: $f is nowhere to fetch: the kernel goes without it" >&2
-done <$i/firmware`
+if test -d $h -o ! -d /mnt/usr/src/.git
+then	mkdir -p $i
+	chown 1000:998 $i
+	zcat /proc/config.gz >$i/config
+	# the ISO's own (its squashfs, overlay and loop) aside
+	lsmod | grep -Ev '^(squashfs|overlay|loop) ' >$i/lsmod
+	# the firmware its drivers loaded, which the kernel holds, as it loads no modules, and the
+	# CPU's microcode, less what is nowhere to fetch
+	journalctl -kb -o cat | sed -n 's/.*Loaded FW: \([^,]*\), sha256.*/\1/p' | sort -u >$i/firmware
+	set -- `sed -n 's/^\(cpu family\|model\|stepping\)\t*: //p' /proc/cpuinfo`
+	case `grep -m1 vendor_id /proc/cpuinfo` in
+	*Intel)	printf 'intel-ucode/%02x-%02x-%02x\n' $1 $2 $3;;
+	*AMD)	printf 'amd-ucode/microcode_amd_fam%02xh.bin\n' $1
+	esac >>$i/firmware
+	curl -fsL https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE |
+		sed -n 's/^\(Raw\)\{0,1\}File: //p; s/^Link: \(.*\) -> .*/\1/p' >$i/whence
+	fw=`while read -r f
+	do	case $f in
+		intel-ucode/*) curl -fsILo /dev/null https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main/$f;;
+		*)	grep -Fxq "$f" $i/whence
+		esac && echo $f || echo "install: $f is nowhere to fetch: the kernel goes without it" >&2
+	done <$i/firmware`
 
-echo 'install: an Arch to build it with'
-pacstrap -K $h base base-devel git opendoas python bc libelf rsync
-cp -L --remove-destination /etc/resolv.conf $h/etc
-echo "$user:x:1000:998::/:/bin/sh" >>$h/etc/passwd
-echo 'permit nopass :wheel' >$h/etc/doas.conf
-mount ${p}2 $h/mnt
-mount ${p}1 $h/mnt/boot
-run $h fw="$fw" esp=${p}1 <<'EOF'
-git clone -q https://github.com/RetroViking/research-linux /mnt/usr/src
+	echo 'install: an Arch to build it with'
+	test -d $h/usr || {
+		pacstrap -K $h base base-devel git opendoas python bc libelf rsync
+		cp -L --remove-destination /etc/resolv.conf $h/etc
+		echo "$user:x:1000:998::/:/bin/sh" >>$h/etc/passwd
+		echo 'permit nopass :wheel' >$h/etc/doas.conf
+	}
+	mount ${p}2 $h/mnt
+	mount ${p}1 $h/mnt/boot
+	run $h fw="$fw" esp=${p}1 <<'EOF'
+test -d /mnt/usr/src/.git || git clone -q https://github.com/RetroViking/research-linux /mnt/usr/src
 cd /mnt/usr/src
 # this machine's: its ESP, its swap file, and your name for the account named m here
 sed -i "/sda2\|^\/mnt/d; s|/dev/sda1|$esp|" root/etc/fstab
@@ -113,43 +130,55 @@ sed -Ei "s#(^|[ :/])m([ :/]|\$)#\1$USER\2#g" root/etc/passwd root/etc/group root
 	local/etc/transmission-daemon/settings.json
 cp -R local /mnt/usr/$USER
 # the kernel first, as glibc's build reads its headers
-ROOT=/mnt ./makeall sys
-ROOT=/mnt ./makeall root musl zlib ncurses sbase ubase sinit dash oksh mandoc less man e2fsprogs \
+export ROOT=/mnt
+build sys
+build root musl zlib ncurses sbase ubase sinit dash oksh mandoc less man e2fsprogs \
 	libnl wpa_supplicant sdhcp hotplugd openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
 	bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
 	openssl curl git python meson samurai elfutils
 # The kernel builds in the modules the ISO loaded, and holds their firmware. streamline_config
 # keeps their options and every option their Makefile lines and dependencies name, even where an
 # object is shared or an || makes it needless: an option goes if the driver it builds, the first
-# object of its line (libahci follows ahci_brcm), wasn't loaded, and a menu, which builds none,
-# stays.
+# object of its line (libahci follows ahci_brcm), wasn't loaded, or is one sys/config turns off
+# (Intel's MEI, which any Intel machine loads); a menu, which builds none, stays, even turned
+# off (I2C_HID, for a touchpad).
 cd sys/src
 cp /iso/config .config
 LSMOD=/iso/lsmod SRCARCH=x86 perl scripts/kconfig/streamline_config.pl --localyesconfig . Kconfig >/iso/kept
 grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch '^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 |
-	awk 'BEGIN { while ((getline l <"/iso/lsmod") > 0) { split(l, f); up[f[1]] } }
+	awk 'BEGIN {
+		while ((getline l <"/iso/lsmod") > 0) { split(l, f); up[f[1]] }
+		while ((getline l <"../config") > 0) if (l ~ / is not set$/) { split(l, f); off[f[2]] }
+	}
 	{	c = $1; sub(/^obj-\$\(/, "", c); sub(/\).*/, "", c)
 		for (i = 1; i <= NF && $i !~ /\.o$/; i++);
 		m = $i; sub(/.*[\/=]/, "", m); sub(/\.o$/, "", m); gsub(/-/, "_", m)
-		if (m != "" && !(m in up)) print c "=y"
-	}' >/iso/unloaded
-sed -n 's/=m$/=y/p' /iso/config | grep -Fx -f - /iso/kept | grep -Fxv -f /iso/unloaded | grep -Fxv -f ../config |
+		if (m != "" && (!(m in up) || c in off)) print c "=y"
+	}' >/iso/out
+sed -n 's/=m$/=y/p' /iso/config | grep -Fx -f - /iso/kept | grep -Fxv -f /iso/out | grep -Fxv -f ../config |
 	sort -u >/iso/want || :
 o=`sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
 for f in $fw; do case " $o " in *" $f "*) ;; *) o="$o $f"; esac; done
-{ sed "s|^CONFIG_EXTRA_FIRMWARE=.*|CONFIG_EXTRA_FIRMWARE=\"$o\"|" ../config; cat /iso/want; } >.config
+{ sed "s|^CONFIG_EXTRA_FIRMWARE=.*|CONFIG_EXTRA_FIRMWARE=\"$o\"|" ../config; cat /iso/want; } >/iso/merged
+cp /iso/merged .config
 make olddefconfig savedefconfig >/dev/null
 cp defconfig ../config
+# for the log: what it can't build in even with what sys/config turns off left at its default
+grep -v ' is not set$' /iso/merged >.config
+make olddefconfig >/dev/null
 EOF
-# the options that didn't take, as one they need is off (one with no prompt comes only when
-# another option selects it, as none here does)
-k=/mnt/usr/src/sys/src
-grep -Fxv -f $k/.config $i/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read -r c
-do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" $k | grep -q '"' &&
-		echo "install: the kernel goes without $c, as an option it needs is off"
-done
-umount -R $h/mnt
-rm -rf --one-file-system $h
+	# what it can't build in, of what you could turn on (an option with no prompt comes only
+	# when another selects it, as none here does)
+	k=/mnt/usr/src/sys/src
+	grep -Fxv -f $k/.config $i/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read -r c
+	do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" $k | grep -q '"' &&
+			echo "install: the kernel goes without $c, as an option it needs is off"
+	done
+	# the system rebuilds all of it with its own toolchain
+	(cd /mnt/usr/src && rm -f */version */*/version)
+	umount -R $h/mnt
+	rm -rf --one-file-system $h
+fi
 
 printf %s "$s" >/mnt/etc/shadow
 chmod 600 /mnt/etc/shadow
@@ -169,13 +198,13 @@ run /mnt <<'EOF'
 cd /usr/src
 # first the tools that glibc's build runs, then the toolchain, so that the rest is built by the
 # system's own; a package that fails is left for you to fix, as makeall says
-makeall perl m4 bison flex sed gzip grep coreutils
-makeall glibc binutils gcc
-rm */version */*/version
-makeall || :
+build perl m4 bison flex sed gzip grep coreutils
+build glibc binutils gcc
+./makeall || :
 EOF
 test -f /mnt/usr/src/sys/version || die 'the kernel failed to build'
 efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' -l '\linux' -u "root=${p}2 ro"
+rm /mnt/installing
 echo "install: done: reboot, and log in as $user"
 ) 2>&1 | tee $log | grep -E '^(==|install:)|failed|override'
 tail -1 $log | grep -q '^install: done' || tail $log

@@ -322,8 +322,10 @@ calls it, which go too.
 ## Installing it
 
 `install` puts the system on a computer's whole disk, built from source there. Boot
-Arch's ISO on it in UEFI mode, join a Wi-Fi network (`iwctl station wlan0 connect
-<network>`), and run:
+Arch's ISO on it in UEFI mode, with `firmware_class.dyndbg=+p` added to its kernel's
+line, which has the kernel log each firmware file a driver loads: at its boot menu,
+press `e`, type it at the end of the line, and boot (Enter, or Ctrl-x in GRUB). Then
+join a Wi-Fi network (`iwctl station wlan0 connect <network>`), and run:
 
 ```
 curl -fLo install https://raw.githubusercontent.com/RetroViking/research-linux/master/install
@@ -331,10 +333,12 @@ sh install
 ```
 
 It's saved to a file, not piped into `sh`, as it reads your answers from the keyboard.
-It asks which disk to erase (40 GB at least), your user name, and root's password and
-yours, then runs alone for hours: a night with two cores, so keep a laptop plugged in.
-The screen shows each package `makeall` builds, and `/usr/<you>/install.log` all of it.
-If it stops, the end of the log says why: fix that, and run it again, which starts over.
+It asks which disk to install on (40 GB at least), which it erases once you type `yes`,
+your user name, and root's password and yours, then runs alone for hours: a night with
+two cores, so keep a laptop plugged in. The screen shows each package `makeall` builds,
+and `/usr/<you>/install.log` all of it. If it stops, the end of the log says why: fix
+that, and run it again on the same disk, which goes on where it stopped, building only
+what isn't built yet (`wipefs -a` the disk first to start over).
 
 What it does, as you would by hand:
 
@@ -342,7 +346,8 @@ What it does, as you would by hand:
    root, which holds your home and an 8 GB swap file, `/swapfile`.
 2. It notes what the machine needs, which the ISO knows: the modules its kernel loaded,
    the firmware they read, the CPU's microcode, and the Wi-Fi networks iwd joined, which
-   go in `/etc/wpa_supplicant.conf`.
+   go in `/etc/wpa_supplicant.conf` (the system goes online by Wi-Fi alone: `/etc/rc`
+   runs DHCP on `wlan0`).
 3. It puts an Arch in the root's `/host` (`pacstrap`), clones this repo into `/usr/src`,
    and fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name
    for `m`'s in `passwd`, `group` and keyd's volume keys. From that Arch, with
@@ -364,9 +369,9 @@ it. A package that failed is named in the log (`makeall: failed:`): fix it, then
 itself, as in v7, since the system keeps no zoneinfo files: the rule is the last line of
 the zone's file (`tail -1 /usr/share/zoneinfo/<zone>`, on the ISO).
 
-To work in the system from the ISO, as to finish an install that stopped, mount it, then
-its kernel interfaces, and run a shell in it as you (`rslave`, or unmounting them would
-unmount the ISO's own):
+To work in the system from the ISO, as to fix a package that stopped the install, mount
+it, then its kernel interfaces, and run a shell in it as you (`rslave`, or unmounting
+them would unmount the ISO's own):
 
 ```
 mount /dev/<disk>2 /mnt; mount /dev/<disk>1 /mnt/boot
@@ -394,12 +399,13 @@ cp defconfig ../config
 
 `install` adds a new machine's drivers to it: each module the ISO loaded, with the
 options it needs (`streamline_config.pl`, which `make localyesconfig` runs, finds them),
-and the firmware they read. The log names what it couldn't add: an option that needs one
-`config` turns off, and firmware that linux-firmware lacks. Its `override` lines name
-what `config` turned off and the machine turned back on (Intel's MEI, on any Intel
-machine): turn off again what you don't use. A driver loaded from the ISO's initramfs
-(the GPU's) that doesn't name its firmware in `dmesg`, as amdgpu, gets none: add its
-firmware to `EXTRA_FIRMWARE`.
+and the firmware they read. What `config` turns off stays off, as a choice: a driver
+(Intel's MEI, which any Intel machine loads), and what needs it. But a menu it turns
+off, which only gathers drivers, opens for the one the machine needs (`I2C_HID`, for a
+touchpad), as the log's `override` lines say. The log also names what it couldn't add:
+an option that needs one that's off for no choice of `config`'s (support for running
+under a hypervisor, for a virtual machine's drivers), and firmware that's nowhere to
+fetch.
 
 ## Your files
 
