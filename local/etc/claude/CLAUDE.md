@@ -27,7 +27,7 @@ I used to ask for all of this after every task. Do it unasked, before reporting 
 2. Update every doc the change affects. A README must let a stranger who found the repo five minutes ago set up everything on their own (for SIByL: the Dropbox sync and the Claude routine). Document what they can't see for themselves (e.g. the Shift+N shortcut), not what they can (that the app has an inbox and a projects page).
 3. Review your own work critically. If complexity crept in, remove it and suggest a small workflow change that would have prevented it. If a file has grown substantially since its last whole-file cleanup, suggest one.
 4. Report, keeping it lean: the fixes, worst first, one entry each with `file:line`, the pattern(s), line count before → after, and a one-line description. List separately what you left alone because fixing it would change behaviour or appearance. End with one paragraph: is bloat a recurring habit in this codebase, or a few isolated spots?
-5. Never run a deploy script yourself (it gets blocked, e.g. on its force-push). If there's something to deploy, end by asking me to run it.
+5. Push finished commits yourself, without asking. But never run a deploy script yourself (it gets blocked, e.g. on its force-push): if there's something to deploy, end by asking me to run it.
 
 # Cleanliness checklist
 The habit to hunt: solving a simple problem with a pile of special cases instead of one general rule. Reference example, a function that splits `a: number, b: {x: 1, y: 2}; c: () => void` into its top-level items:
