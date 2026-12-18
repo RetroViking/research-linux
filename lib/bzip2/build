@@ -8,9 +8,7 @@ build() {
 	cp bzip2-shared $D/bin/bzip2
 	ln -s bzip2 $D/bin/bunzip2
 	ln -s bzip2 $D/bin/bzcat
-	cp libbz2.so.$v $D/lib
-	ln -s libbz2.so.$v $D/lib/libbz2.so.1.0
-	ln -s libbz2.so.1.0 $D/lib/libbz2.so
+	cp libbz2.so.$v $D/lib/libbz2.so.1.0
 	cp bzlib.h $D/usr/include
 	cp bzip2.1 $D/usr/man/man1
 }
