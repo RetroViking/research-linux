@@ -1,0 +1,95 @@
+From 7ebc4f2a6e98f586381e7dc65f945533a49eacc9 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 19:27:46 +0200
+Subject: [PATCH] The bottom line is kept for the prompt and messages, blank
+ without them, as vim's command line: the windows and their status lines no
+ longer move up a line whenever the prompt opens or a message shows
+
+ui_arrange always leaves it; the loop that cleared it for a message is
+shared, and also blanks it when neither is shown. A command that fails
+closes the prompt, as vim's does, rather than keeping it open above its
+message, which took a second line: the command stays the history's last,
+for : and <Up>.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ui-terminal.c | 32 ++++++++++++++++++++------------
+ vis-prompt.c  |  5 +++--
+ 2 files changed, 23 insertions(+), 14 deletions(-)
+
+diff --git a/ui-terminal.c b/ui-terminal.c
+index 4006e12..d4b1693 100644
+--- a/ui-terminal.c
++++ b/ui-terminal.c
+@@ -419,6 +419,20 @@ ui_window_status(Vis *vis, Win *win, const char *status)
+ 	ui_draw_string(&vis->ui, win->x, win->y + win->height - 1, status, style);
+ }
+ 
++static void
++ui_bottom_line_clear(Ui *ui, u16 style_id)
++{
++	VisCellData  cd    = {.data = {' '}, .data_length = 1, .width = 1};
++	VisCellStyle style = vis_cell_style_merge(ui->styles[UI_STYLE_DEFAULT], ui->styles[style_id]);
++
++	VisCellData  *cells  = ui->cell_buffer.cells  + (ui->height - 1) * ui->width;
++	VisCellStyle *styles = ui->cell_buffer.styles + (ui->height - 1) * ui->width;
++	for (s32 x = 0; x < ui->width; x++) {
++		cells[x]  = cd;
++		styles[x] = style;
++	}
++}
++
+ VIS_INTERNAL void
+ ui_arrange(Vis *vis, enum UiLayout layout)
+ {
+@@ -431,7 +445,11 @@ ui_arrange(Vis *vis, enum UiLayout layout)
+ 		else
+ 			n++;
+ 	}
+-	int max_height = tui->height - m;
++	/* the bottom line is the prompt's and the messages', blank without them, as vim's
++	 * command line: the windows, and their status lines, stay where they are */
++	if (!m)
++		ui_bottom_line_clear(tui, UI_STYLE_DEFAULT);
++	int max_height = tui->height - MAX(m, 1);
+ 	int width = (tui->width / MAX(1, n)) - 1;
+ 	int height = max_height / MAX(1, n);
+ 	for (Win *win = vis->windows; win; win = win->next) {
+@@ -592,17 +610,7 @@ bool ui_window_init(Ui *tui, Win *w, enum UiOption options) {
+ VIS_INTERNAL void
+ ui_info_show(Ui *ui, const char *msg, va_list ap)
+ {
+-	// NOTE(rnp): clear info line cells
+-	VisCellData  cd    = {.data = {' '}, .data_length = 1, .width = 1};
+-	VisCellStyle style = vis_cell_style_merge(ui->styles[UI_STYLE_DEFAULT], ui->styles[UI_STYLE_INFO]);
+-
+-	VisCellData  *cells  = ui->cell_buffer.cells  + (ui->height - 1) * ui->width;
+-	VisCellStyle *styles = ui->cell_buffer.styles + (ui->height - 1) * ui->width;
+-	for (s32 x = 0; x < ui->width; x++) {
+-		cells[x]  = cd;
+-		styles[x] = style;
+-	}
+-
++	ui_bottom_line_clear(ui, UI_STYLE_INFO);
+ 	s64 length = vsnprintf(ui->info, sizeof(ui->info), msg, ap);
+ 	ui->info_length = MIN(length, countof(ui->info));
+ }
+diff --git a/vis-prompt.c b/vis-prompt.c
+index c75c1e6..58f1721 100644
+--- a/vis-prompt.c
++++ b/vis-prompt.c
+@@ -96,8 +96,9 @@ vis_prompt_enter(Vis *vis, const char *keys, const Arg *arg)
+ 			text_appendf(vis, txt, "%s\n", cmd);
+ 		}
+ 	} else {
+-		vis->win  = prompt;
+-		vis->mode = vis_modes + VIS_MODE_INSERT;
++		/* as vim's: the message takes the bottom line, and the command is
++		 * the history's last, for : and <Up> */
++		vis_prompt_hide(prompt);
+ 	}
+ 	free(cmd);
+ 	return keys;
+-- 
+2.56.1
+

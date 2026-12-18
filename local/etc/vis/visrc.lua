@@ -28,6 +28,10 @@ vis.events.subscribe(vis.events.INIT, function()
 		vis:map(m, 'p', '"+<vis-put-after>')
 		vis:map(m, 'P', '"+<vis-put-before>')
 	end
+	-- Escape leaves the cursor on the last character typed, as vim's does, not after it
+	for _, m in ipairs{vis.modes.INSERT, vis.modes.REPLACE} do
+		vis:map(m, '<Escape>', '<vis-mode-normal><vis-motion-line-char-prev>')
+	end
 	vis:map(vis.modes.NORMAL, ',v', function()
 		vis:command('e ' .. os.getenv('XDG_DATA_HOME') .. '/vimwiki/index.md')
 	end, 'Open the wiki')
