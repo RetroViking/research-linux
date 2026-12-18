@@ -157,8 +157,7 @@ chmod 600 /mnt/etc/shadow
 	# the networks the ISO joined: iwd names a file after the SSID, or = and its hex
 	for f in /var/lib/iwd/*.psk
 	do	test -f "$f" || continue
-		n=${f##*/}
-		n=${n%.psk}
+		n=`basename "$f" .psk`
 		case $n in =*) n=${n#=};; *) n=\"$n\"; esac
 		printf 'network={\n\tssid=%s\n\t%s\n}\n' "$n" "`sed -n 's/^Passphrase=\(.*\)/psk="\1"/p' "$f"`"
 	done
