@@ -294,6 +294,8 @@ To remove one, delete the files on its list, then its directory:
 doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f "$f"; done'
 ```
 
+Then `grep -rl <name> local root` finds its settings and what still calls it, which go too.
+
 ## Building it from another Linux
 
 The system is built in a directory, the staging root, which becomes its `/`. Another
