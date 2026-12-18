@@ -8,13 +8,11 @@ S=https://example.com/search
 : of at most 3 GB with 10 seeders or more, else of at most 6 GB with 15 or more.
 P='3:10 6:15'
 
-if pidof transmission-daemon >/dev/null; then
-	:
-else
+pidof transmission-daemon >/dev/null || {
 	transd
 	notify-send -i $I Transmission Starting...
 	sleep 2
-fi
+}
 
 find "$T" -mtime +0 -exec rm {} \; 2>/dev/null
 
