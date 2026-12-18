@@ -1,20 +1,27 @@
 # This machine's kernel, the newest stable release, with its drivers and firmware built in:
 # no modules, no initramfs.
-# The firmware: the Realtek NIC's, the Atheros Bluetooth's, and the CPU's microcode.
 # config, made from Arch's by make localyesconfig, holds only what differs from the kernel's
-# defaults (make savedefconfig), as the README says.
+# defaults (make savedefconfig), as the README says. Its EXTRA_FIRMWARE names the firmware:
+# here the Realtek NIC's, the Atheros Bluetooth's, and the CPU's microcode.
 git=https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
 ref='tags/v*'
 deps='coreutils rsync'
 # the kernel's own tests (its other architectures stay: crypto/Kconfig reads theirs)
 skip=tools/testing
 build() {
+	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
+	# links that its install makes: a driver asks for the link, which gets its target
 	l=https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain
-	for f in rtl_nic/rtl8168g-3.fw ar3k/AthrBT_0x31010000.dfu ar3k/ramps_0x31010000_40.dfu
-	do	curl -fsL --create-dirs -o firmware/$f $l/$f
+	curl -fsL -o whence $l/WHENCE
+	for f in `sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
+	do	case $f in
+		intel-ucode/*) u=https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main/$f;;
+		*)	u=$l/$f
+			t=`sed -n "s|^Link: $f -> ||p" whence`
+			test "$t" && u=$l/`dirname $f`/$t
+		esac
+		curl -fsL --create-dirs -o firmware/$f $u
 	done
-	curl -fsL --create-dirs -o firmware/intel-ucode/06-45-01 \
-		https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main/intel-ucode/06-45-01
 	cp ../config .config
 	make olddefconfig
 	make
