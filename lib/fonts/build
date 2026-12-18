@@ -1,7 +1,7 @@
 # The fonts you use, as their makers publish them: Noto Sans Mono (st's, and monospace),
 # Noto Sans CJK (dwm's), Noto Sans Symbols 2 (what those lack, such as Claude Code's ✻ and ⏵),
-# Noto Color Emoji, Font Awesome and the Nerd Font symbols (the bar's and lf's icons), and
-# Libertinus (sans and serif). makeall fonts fetches them anew.
+# Noto Color Emoji, Font Awesome and the Nerd Font symbols (the bar's and lf's icons),
+# Libertinus (sans and serif) and Adwaita Sans (GTK's). makeall fonts fetches them anew.
 build() {
 	d=$D/usr/lib/font
 	mkdir -p $d
@@ -11,7 +11,8 @@ build() {
 		notofonts/notofonts.github.io/raw/main/fonts/NotoSansSymbols2/hinted/ttf/NotoSansSymbols2-Regular.ttf \
 		notofonts/noto-cjk/raw/main/Sans/OTC/NotoSansCJK-Regular.ttc notofonts/noto-cjk/raw/main/Sans/OTC/NotoSansCJK-Bold.ttc \
 		googlefonts/noto-emoji/raw/main/2D/fonts/NotoColorEmoji.ttf \
-		ryanoasis/nerd-fonts/raw/master/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFont-Regular.ttf
+		ryanoasis/nerd-fonts/raw/master/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFont-Regular.ttf \
+		GNOME/adwaita-fonts/raw/main/sans/AdwaitaSans-Regular.ttf GNOME/adwaita-fonts/raw/main/sans/AdwaitaSans-Italic.ttf
 	do	curl -fsLo $d/${f##*/} $g/$f
 	done
 	for f in Free-Solid-900 Free-Regular-400 Brands-Regular-400
