@@ -239,6 +239,10 @@ Programs come in three kinds:
   and for the first time if it's new. After changing dwm, commit, then run it.
 - **`makeall -n`** only says what has a newer release.
 
+Run one `makeall` at a time: each uses every processor (`-j`), and two side by side
+overrun a small machine's RAM. On a laptop with 3.7 GiB and its swap on a spinning
+disk, that froze everything for two hours.
+
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
 (`doas`) only to install. A build first installs into an empty directory, `$D`, where
 `makeall` deletes what nothing here uses (translations, documentation other than man
