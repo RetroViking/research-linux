@@ -1,0 +1,36 @@
+From 140f2932bb4c9fe304095000b0a5abe4fab39abc Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 17:32:35 +0200
+Subject: [PATCH] The adapter is named after the kernel's hostname where no
+ hostnamed answers, as on a system without systemd, where it was "BlueZ 5.88"
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ plugins/hostname.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/plugins/hostname.c b/plugins/hostname.c
+index 5a04df8..f29e661 100644
+--- a/plugins/hostname.c
++++ b/plugins/hostname.c
+@@ -52,7 +52,7 @@ static guint hostname_id = 0;
+ 
+ /*
+  * Fallback to static hostname only if empty pretty hostname was already
+- * received.
++ * received, and to the kernel's where no hostnamed answers.
+  */
+ static const char *get_hostname(void)
+ {
+@@ -69,7 +69,7 @@ static const char *get_hostname(void)
+ 			return transient_hostname;
+ 	}
+ 
+-	return NULL;
++	return transient_hostname;
+ }
+ 
+ static void update_name(struct btd_adapter *adapter, gpointer user_data)
+-- 
+2.56.1
+
