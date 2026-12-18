@@ -1,16 +1,18 @@
 -- vis's settings: what the vimrc set, and airline's line
 require('vis')
 
--- airline's line, in the vimrc's colours: the mode in its colour, the file, then its type and position
+-- airline's line, in the vimrc's colours: the mode in its colour, the file, then its type and position.
+-- The third value is the cursor nvim had in that mode, the terminal's: a bar (6) or an underline (4);
+-- in the others it's vis's own block.
 local modes = {
 	[vis.modes.NORMAL] = {'NORMAL', '#d7ff00'},
 	[vis.modes.OPERATOR_PENDING] = {'NORMAL', '#d7ff00'},
-	[vis.modes.INSERT] = {'INSERT', '#00d7ff'},
-	[vis.modes.REPLACE] = {'REPLACE', '#af0000'},
+	[vis.modes.INSERT] = {'INSERT', '#00d7ff', 6},
+	[vis.modes.REPLACE] = {'REPLACE', '#af0000', 4},
 	[vis.modes.VISUAL] = {'VISUAL', '#ffaf00'},
 	[vis.modes.VISUAL_LINE] = {'V-LINE', '#ffaf00'},
 }
-local style, info, title = {}
+local style, info, title, shape = {}
 
 vis.events.subscribe(vis.events.INIT, function()
 	local ui = vis.ui
@@ -29,6 +31,19 @@ vis.events.subscribe(vis.events.INIT, function()
 	vis:map(vis.modes.NORMAL, ',v', function()
 		vis:command('e ' .. os.getenv('XDG_DATA_HOME') .. '/vimwiki/index.md')
 	end, 'Open the wiki')
+end)
+
+-- vis hides the terminal's cursor, and moves it where its own is: in insert and replace modes it is shown,
+-- shaped, and vis's own is not drawn, neither the cursor nor the selection of the character under it
+vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function()
+	local s = modes[vis.mode][3]
+	if s == shape then return end
+	shape = s
+	for _, k in ipairs{'CURSOR_PRIMARY', 'SELECTION'} do
+		vis.ui:style_define(vis.ui.style_ids[k], s and 'keep_attribute' or vis.lexers['STYLE_' .. k])
+	end
+	io.write(s and '\27[?25h\27[' .. s .. ' q' or '\27[?25l\27[2 q')
+	io.flush()
 end)
 
 vis.events.subscribe(vis.events.WIN_OPEN, function()
