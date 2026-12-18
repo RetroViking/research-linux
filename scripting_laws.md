@@ -288,3 +288,5 @@ A short script, like the ones in oasis's `/etc`, always brings more delight to t
 ## After all of this is considered
 
 The golfing metaphor of CLAUDE.md is still valid, but fairly useless without knowing these rules (and more that I can't remember now). This file is therefore probably a work in progress.
+
+For what POSIX sh can do without bash, and the traps on the way, read Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html). The site is often down: a copy is saved in `~/projects/distro`.

@@ -19,7 +19,9 @@ carries its history.
 ## Principles (TODO)
 
 What the system aims at, above every rule below. It doesn't meet them all yet, and the
-list is a work in progress too.
+list is a work in progress too. Their founding text, by which the system's progress is
+judged, is Rob Pike and Brian Kernighan's [Program design in the UNIX
+environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
 
 1. **No cognitive overload: the files on the disk are for you, not for a developer.**
    Like the minimalist whose belongings fit in a backpack, or who can list all hundred
