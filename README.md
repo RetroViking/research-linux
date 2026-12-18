@@ -369,6 +369,12 @@ it. A package that failed is named in the log (`makeall: failed:`): fix it, then
 itself, as in v7, since the system keeps no zoneinfo files: the rule is the last line of
 the zone's file (`tail -1 /usr/share/zoneinfo/<zone>`, on the ISO).
 
+It fits the kernel and its firmware to the machine, but not mesa, whose recipe builds
+Haswell's GPU drivers alone (crocus and hasvk): on another GPU, X draws without it until
+you name its drivers in `lib/mesa/build` (most need LLVM) and `makeall mesa`. Firmware
+that linux-firmware lacks, like the SOF sound firmware of Intel laptops since about 2019,
+the log names as `nowhere to fetch`.
+
 To work in the system from the ISO, as to fix a package that stopped the install, mount
 it, then its kernel interfaces, and run a shell in it as you (`rslave`, or unmounting
 them would unmount the ISO's own):
