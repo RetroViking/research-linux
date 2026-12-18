@@ -1,10 +1,9 @@
 #!/bin/sh
-# makeall [-n] [package ...]: builds and installs the packages in /usr/src. README.md says how.
-ROOT=${ROOT%/}
-S=$ROOT/usr/src
+# makeall [-n | -u] [package ...]: builds and installs the packages in /usr/src. README.md says how.
+S=/usr/src
 cd $S || exit
-n=
-case $1 in -n) n=1; shift; esac
+n= u=
+case $1 in -n) n=1; shift;; -u) u=1; shift; esac
 # the directory of package $1: commands are in cmd, libraries in lib, the kernel in sys
 dir() {
 	for d in $1 */$1; do test -f $d/build && echo $d && return; done
@@ -16,14 +15,18 @@ done
 needs() {
 	(deps= static=; . ./`dir $1`/build; echo $deps $static)
 }
+# puts package $p, as installed, in the repo's release named packages, which install unpacks: its
+# files, and its list and version here
+up() {
+	t=`mktemp -d`
+	{ sed s/.// $P/files; echo usr/src/$P/files; echo usr/src/$P/version; } |
+		bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst -C / -T - &&
+		gh release upload packages $t/$p.tar.zst --clobber ||
+		echo "$p: not uploaded: makeall -u $p sends it" >&2
+	rm -r $t
+}
 # LC_ALL=C sorts the file lists the same way on every system, as comm needs
 export LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=-s MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
-# another system builds the new one in ROOT against its own libraries; their headers
-# come after a package's own, which can have the same names
-case $ROOT in
-?*)	export CPPFLAGS="-idirafter $ROOT/usr/include" LDFLAGS="$LDFLAGS -L$ROOT/lib" PKG_CONFIG_SYSROOT_DIR=$ROOT \
-		PKG_CONFIG_LIBDIR=$ROOT/lib/pkgconfig:$ROOT/usr/lib/pkgconfig
-esac
 
 # the newest version of the tarballs named $2-<version>.tar.* that the page at $1 lists
 latest() {
@@ -149,7 +152,7 @@ pkg() {
 	# a static program links musl, and nothing of glibc's: not its headers, nor its libraries, nor those
 	# pkg-config would offer, as it looks only in musl's directory, which has none
 	case $static in
-	musl)	export CC=$ROOT/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig \
+	musl)	export CC=/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig \
 			CPPFLAGS= LDFLAGS='-s -static'
 	esac
 	build
@@ -179,16 +182,13 @@ pkg() {
 		for l in lib/*; do test "`readlink $l 2>/dev/null`" = ${f#lib/} && ln -sf $s $l; done
 	done
 	# and no lib*.so link names it for builds: ld (binutils, patched) takes -lz to the newest libz.so.N. An alias
-	# to another name (libpng.so, for libpng16) stays, pointing at the library itself. Another system building
-	# this one in ROOT keeps them, as its ld needs them: the rebuild inside drops them
-	test "$ROOT" || {
-		g=
-		for l in lib/lib*.so
-		do	t=`readlink $l 2>/dev/null` || continue
-			case $t in ${l#lib/}.[0-9]*) g="$g $l";; *) t=`readlink -f $l` && ln -sf ${t##*/} $l; esac
-		done
-		rm -f $g
-	}
+	# to another name (libpng.so, for libpng16) stays, pointing at the library itself
+	g=
+	for l in lib/lib*.so
+	do	t=`readlink $l 2>/dev/null` || continue
+		case $t in ${l#lib/}.[0-9]*) g="$g $l";; *) t=`readlink -f $l` && ln -sf ${t##*/} $l; esac
+	done
+	rm -f $g
 	# a command that links to another shows that one's page too: man sh is dash's
 	for f in bin/*
 	do	test -h $f || continue
@@ -218,15 +218,15 @@ pkg() {
 	# a directory that is there already stays, and a file whose new directory was moved has gone with it; a link
 	# in the way goes first, as mv would move into the directory it points to
 	doas sh -c 'while read -r f
-		do	test -d "$2$f" -a -d "$1$f" -a ! -h "$1$f" && continue
+		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -e "$1$f" -o -h "$1$f" || continue
-			test -h "$2$f" && rm "$2$f"
-			mv -f "$1$f" "$2$f"
-		done' sh $D "$ROOT" <files.new
+			test -h "$f" && rm "$f"
+			mv -f "$1$f" "$f"
+		done' sh $D <files.new
 	# and the previous version's files go, but for those another package now installs
 	test -f files && comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
-		do	rmdir "$1$f" 2>/dev/null || rm -f "$1$f"
-		done; :' sh "$ROOT"
+		do	rmdir "$f" 2>/dev/null || rm -f "$f"
+		done; :'
 	rm $t
 	# the sonames it gained or lost: what then misses a library is built again, as a release that keeps its sonames
 	# serves what was built against the one before
@@ -261,12 +261,13 @@ do	(
 	# once a soname has changed, what misses a library is rebuilt, whatever its deps say (mpv links libjpeg
 	# without naming it), but for upstream's binaries, which carry their own
 	case $abi in
-	?*)	test "$git$url" && for f in `grep -E '^/(bin|lib)/' $P/files 2>/dev/null`; do ldd $ROOT$f 2>/dev/null; done |
+	?*)	test "$git$url" && for f in `grep -E '^/(bin|lib)/' $P/files 2>/dev/null`; do ldd $f 2>/dev/null; done |
 			grep -q 'not found' && why=soname
 	esac
 	case " $* " in *" $p "*) why=$p; esac
 	# 2: nothing to do
 	test $# -gt 0 -a -z "$why" && exit 2
+	case $u in 1) up; exit 2; esac
 	v=`newest`
 	case $v in '') echo "$p: no release found" >&2; exit 1; esac
 	b=`cat $P/version 2>/dev/null`
@@ -275,8 +276,8 @@ do	(
 	echo "== $p $v"
 	(set -e; pkg)
 	case $? in
-	0)	;;
-	3)	exit 3;;
+	0)	up;;
+	3)	up; exit 3;;
 	*)	echo "$p: failed" >&2; exit 1
 	esac
 	)
@@ -288,6 +289,6 @@ do	(
 done
 # the settings' schemas, compiled into the only file GLib reads them from
 case $built in
-?*)	test -d $ROOT/usr/lib/glib-2.0/schemas && doas $ROOT/usr/lib/build/glib-compile-schemas $ROOT/usr/lib/glib-2.0/schemas
+?*)	test -d /usr/lib/glib-2.0/schemas && doas /usr/lib/build/glib-compile-schemas /usr/lib/glib-2.0/schemas
 esac
 case $failed in ?*) echo "makeall: failed:$failed" >&2; exit 1; esac

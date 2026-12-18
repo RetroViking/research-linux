@@ -262,6 +262,8 @@ Programs come in three kinds:
 - **`makeall dwm`** does the same for dwm, building it even when nothing is newer,
   and for the first time if it's new. After changing dwm, commit, then run it.
 - **`makeall -n`** only says what has a newer release.
+- **`makeall -u`** builds nothing: it sends what's installed to the repo's release, as a
+  build does for its package (see below), to resend one whose upload failed, or all.
 
 Run one `makeall` at a time: each uses every processor (`-j`), and two side by side
 overrun a small machine's RAM. On a laptop with 3.7 GiB and its swap on a spinning
@@ -270,23 +272,27 @@ disk, that froze everything for two hours.
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
 (`doas`) only to install. A build first installs into an empty directory, `$D`, where
 `makeall` deletes what nothing here uses (translations, documentation other than man
-pages, a library's section 3, its functions' pages, systemd's and udev's files, other shells' completions and
-`profile.d` scripts, what only other tools read: AppStream's metadata, gdb's scripts,
-gettext's rules, Vala's bindings, CMake's package files and autoconf's macros,
-libtool's `.la` files, a static archive where its shared library is too, what a build
-puts in `/tmp`, which its program makes as it runs), names each library by its soname
-alone, with no link to it but from another name (see "Layout"), gives a command that
-links to another that one's page (`man sh` shows dash's), deletes the empty
-directories, as each package makes its own (the layout's, at the top, stay), and moves
-the `*-config` scripts, which only builds run, to `/usr/lib/build`. It refuses a
-package that puts a file outside the layout, or one that another package installs
-(when a file moves from one package to another, build the one that loses it first),
-and records the rest as `files`. Then each file
-goes into place by a rename, so that running programs keep the old copy, the files the
-previous version had that this one doesn't are deleted, and the build's outputs are
-cleaned from `src`. A package that fails leaves the installed one as it was, and the
-packages that need it are skipped. Last, if it built anything, it rebuilds GLib's index
-under "State".
+pages, a library's section 3, its functions' pages, systemd's and udev's files, other
+shells' completions and `profile.d` scripts, what only other tools read: AppStream's
+metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package files and
+autoconf's macros, libtool's `.la` files, a static archive where its shared library is
+too, what a build puts in `/tmp`, which its program makes as it runs), names each
+library by its soname alone, with no link to it but from another name (see "Layout"),
+gives a command that links to another that one's page (`man sh` shows dash's), deletes
+the empty directories, as each package makes its own (the layout's, at the top, stay),
+and moves the `*-config` scripts, which only builds run, to `/usr/lib/build`. It
+refuses a package that puts a file outside the layout, or one that another package
+installs (when a file moves from one package to another, build the one that loses it
+first), and records the rest as `files`. Then each file goes into place by a rename, so
+that running programs keep the old copy, the files the previous version had that this
+one doesn't are deleted, and the build's outputs are cleaned from `src`. Then the
+package goes to GitHub, as `install` unpacks it from there: its files, its `files` and
+its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
+the one before, with `gh`, logged in as the repo's owner (`gh auth login`; a fork
+makes its release once, `gh release create packages`, fills it with `makeall -u`, and
+names itself in `install`'s `r=`). A package that fails leaves the installed one as it
+was, and the packages that need it are skipped. Last, if it built anything, it
+rebuilds GLib's index under "State".
 
 ### Changing a package
 
@@ -316,12 +322,15 @@ To remove one, delete the files on its list, then its directory:
 doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f "$f"; done'
 ```
 
-Then `find local root -type f -exec grep -l <name> {} +` finds its settings and what still
-calls it, which go too.
+Then `find local root -type f -exec grep -l <name> {} +` finds its settings and what
+still calls it, which go too, and `gh release delete-asset packages <name>.tar.zst`
+keeps `install` from unpacking it.
 
 ## Installing it
 
-`install` puts the system on a computer's whole disk, built from source there. Boot
+`install` puts the system on a computer's whole disk: the packages as built here, one
+archive each in the repo's release named `packages` (see "makeall"), and a kernel built
+there for the machine, as a kernel holds only its own machine's drivers. Boot
 Arch's ISO on it in UEFI mode, with `firmware_class.dyndbg=+p` added to its kernel's
 line, which has the kernel log each firmware file a driver loads: at its boot menu,
 press `e`, type it at the end of the line, and boot (Enter, or Ctrl-x in GRUB). Then
@@ -334,11 +343,10 @@ sh install
 
 It's saved to a file, not piped into `sh`, as it reads your answers from the keyboard.
 It asks which disk to install on (40 GB at least), which it erases once you type `yes`,
-your user name, and root's password and yours, then runs alone for hours: a night with
-two cores, so keep a laptop plugged in. The screen shows each package `makeall` builds,
-and `/usr/<you>/install.log` all of it. If it stops, the end of the log says why: fix
-that, and run it again on the same disk, which goes on where it stopped, building only
-what isn't built yet (`wipefs -a` the disk first to start over).
+your user name, and root's password and yours, then runs alone for an hour or so, most
+of it the kernel's build. The screen shows what it does, and `/usr/<you>/install.log`
+all of it. If it stops, the end of the log says why: fix that, and run it again on the
+same disk, which goes on where it stopped (`wipefs -a` the disk first to start over).
 
 What it does, as you would by hand:
 
@@ -348,17 +356,14 @@ What it does, as you would by hand:
    the firmware they read, the CPU's microcode, and the Wi-Fi networks iwd joined, which
    go in `/etc/wpa_supplicant.conf` (the system goes online by Wi-Fi alone: `/etc/rc`
    runs DHCP on `wlan0`).
-3. It puts an Arch in the root's `/host` (`pacstrap`), clones this repo into `/usr/src`,
-   and fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name
-   for `m`'s in `passwd`, `group` and keyd's volume keys. From that Arch, with
-   `ROOT=<dir>`, it builds the kernel, whose headers glibc's build reads, then the base
-   and the toolchain. `ROOT` makes `makeall` install into `<dir>`, and build against the
-   libraries there, whose headers come after the package's own; it keeps their `lib*.so`
-   links, which Arch's linker needs.
-4. It adds the machine's drivers and firmware to `sys/config` (see "The kernel"),
-   deletes the Arch, and has the system rebuild itself, chrooted in it as you, so that
-   nothing of Arch is left: first the tools that glibc's build runs, then the toolchain,
-   so that the rest is built by the system's own, then everything.
+3. It unpacks every package's archive into the root, which brings each one's `files`
+   and `version` in `/usr/src` too, and writes your passwords.
+4. In the new system, as you, it clones this repo into `/usr/src`, around those, and
+   fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name for
+   `m`'s in `passwd`, `group` and keyd's volume keys. Then `makeall root` installs that
+   `/etc`, and `makeall sys` builds the kernel with the system's own compiler, the
+   machine's drivers and firmware added to `sys/config` (see "The kernel"). Nothing of
+   Arch is written to the disk.
 5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
    with no boot loader. The firmware's boot menu starts other systems; `efibootmgr -o`
    reorders the entries, and `efibootmgr -n <entry>` boots one once.
@@ -403,7 +408,8 @@ make olddefconfig savedefconfig
 cp defconfig ../config
 ```
 
-`install` adds a new machine's drivers to it: each module the ISO loaded, with the
+On a new machine, `sys/fit` adds its drivers to it, as `sys/build` runs it first when
+`install` left the ISO's notes in `/iso`: each module the ISO loaded, with the
 options it needs (`streamline_config.pl`, which `make localyesconfig` runs, finds them),
 and the firmware they read. What `config` turns off stays off, as a choice: a driver
 (Intel's MEI, which any Intel machine loads), and what needs it. But a menu it turns

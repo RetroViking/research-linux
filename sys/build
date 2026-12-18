@@ -9,6 +9,7 @@ deps='coreutils rsync'
 # the kernel's own tests (its other architectures stay: crypto/Kconfig reads theirs)
 skip=tools/testing
 build() {
+	test -d /iso && . ../fit
 	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
 	# links that its install makes: a driver asks for the link, which gets its target
 	l=https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain
