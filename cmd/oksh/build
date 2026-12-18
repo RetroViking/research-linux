@@ -1,0 +1,8 @@
+# The shell you type in: OpenBSD's ksh, made portable, as ksh. Its vi mode, by a patch, does what
+# zsh's did with the zshrc: it colours the line as fast-syntax-highlighting did, takes the arrow
+# keys in insert mode too, types an alias for a Ctrl key and shows the mode in the cursor's shape.
+# Without curses, whose only use was clearing the screen, it needs only the C library.
+git=https://github.com/ibara/oksh
+ref='tags/oksh-*'
+static=musl
+conf='--enable-ksh --disable-curses'

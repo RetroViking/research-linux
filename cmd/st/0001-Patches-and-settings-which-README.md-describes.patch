@@ -1,4 +1,4 @@
-From 62fc4bdc3f99eee917c6aa9b347f6d40e927e49e Mon Sep 17 00:00:00 2001
+From 8fd0330092598aaa81763e37a17bb6da9d290346 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:29:20 +0200
 Subject: [PATCH] Patches and settings, which README.md describes
@@ -435,7 +435,7 @@ index 6a846ed..0000000
 -
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..e5e6919
+index 0000000..75debcc
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,54 @@
@@ -458,7 +458,7 @@ index 0000000..e5e6919
 +  - `st-urlhandler`: <kbd>alt+l</kbd> opens and <kbd>alt+y</kbd> copies a URL, newest first.
 +  - `st-copyout`: <kbd>alt+o</kbd> copies the output of a command. It recognises prompt
 +    lines by comparing them with the current prompt, which works when the prompt
-+    starts with one word that varies (like zsh's `%~ %% `) or with a fixed one.
++    starts with one word that varies (like ksh's `\w % `) or with a fixed one.
 +- [boxdraw](https://st.suckless.org/patches/boxdraw/): box drawing and block characters
 +  are drawn by st, so they line up.
 +- [font2](https://st.suckless.org/patches/font2/): `Noto Color Emoji` for emoji and
@@ -1073,7 +1073,7 @@ index fd2bd87..4a955c4 100644
  /*
 diff --git a/st-copyout b/st-copyout
 new file mode 100755
-index 0000000..487232f
+index 0000000..f05eacd
 --- /dev/null
 +++ b/st-copyout
 @@ -0,0 +1,36 @@
@@ -1081,7 +1081,7 @@ index 0000000..487232f
 +# Copy the output of a command from the scrollback that st pipes in (Alt+o).
 +# The last non-blank line is the current prompt. A line is a prompt if it starts
 +# with that prompt's first word, or with any word followed by the rest of the
-+# prompt: with PS1='%~ %% ', both "~ % ls" and "/tmp % make" are prompts.
++# prompt: with PS1='\w % ', both "~ % ls" and "/tmp % make" are prompts.
 +# Commands are listed newest first; a repeated one copies its latest output.
 +tmp=`mktemp` || exit
 +trap 'rm -f "$tmp"' EXIT

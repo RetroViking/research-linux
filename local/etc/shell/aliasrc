@@ -40,4 +40,4 @@ alias \
 	cl='pacman -Qdtq | pacman -Rns - ; pacman -Qqd | pacman -Rsu -' \
 	z='pacman -Syu'
 
-alias ref='shortcuts; source ${XDG_CONFIG_HOME?}/shell/shortcutrc ; source ${XDG_CONFIG_HOME?}/shell/zshnameddirrc'
+alias ref='shortcuts; . ${XDG_CONFIG_HOME?}/shell/shortcutrc'

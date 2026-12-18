@@ -1,17 +1,14 @@
 #! /bin/sh
 
 c=${XDG_CONFIG_HOME?}
-exec 3>$c/shell/shortcutrc 4>$c/shell/zshnameddirrc 5>$c/lf/shortcutrc
-printf '# vim: set filetype=sh:\nalias ' >&3
-printf '# vim: set filetype=sh:\nexport ' >&4
+exec 3>$c/shell/shortcutrc 4>$c/lf/shortcutrc
 sed 's/#.*//; /^[ 	]*$/d' $c/shell/bm-dirs | while read -r k d
 do	eval d=\"$d\"
-	printf "%s='cd %s && ls -A' \\\\\n" $k "$d" >&3
-	printf '%s=%s \\\n' $k "$d" >&4
-	printf 'map f%s cd "%s"\n' $k "$d" >&5
+	printf "alias %s='cd %s && ls -A'\nexport %s=%s\n" $k "$d" $k "$d" >&3
+	printf 'map f%s cd "%s"\n' $k "$d" >&4
 done
 sed 's/#.*//; /^[ 	]*$/d' $c/shell/bm-files | while read -r k f
 do	eval f=\"$f\"
-	printf "%s='\$EDITOR %s' \\\\\n" $k "$f" >&3
-	printf 'map F%s $$EDITOR "%s"\n' $k "$f" >&5
+	printf "alias %s='\$EDITOR %s'\n" $k "$f" >&3
+	printf 'map F%s $$EDITOR "%s"\n' $k "$f" >&4
 done

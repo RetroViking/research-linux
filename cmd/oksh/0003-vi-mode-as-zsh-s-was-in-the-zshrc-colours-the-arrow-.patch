@@ -1,0 +1,364 @@
+From 7418547f68b7433182352e8c63fd7a2023442104 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 18 Dec 2026 02:05:06 +0200
+Subject: [PATCH] vi mode as zsh's was in the zshrc: colours, the arrow keys,
+ Ctrl keys
+
+- The line is coloured as zsh's fast-syntax-highlighting coloured it:
+  a command green, or bold red if there's none of its name, keywords
+  and quotes yellow, options cyan, files magenta, directories
+  underlined too, comments grey. Each byte of the window buffers keeps
+  its colour, and a byte whose colour changes is written again.
+- The arrow keys move and go through the history, and st's Delete
+  (ESC [ P) deletes, in insert mode as in command mode. What follows
+  ESC within 10 ms belongs to the same key, the zshrc's KEYTIMEOUT.
+- In insert mode, Ctrl+O types the alias _O as keys, as @O does in
+  command mode.
+- The cursor is a block in command mode, and a bar elsewhere.
+- Ctrl+S doesn't stop the terminal while you type (no IXON).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ edit.c |   3 +-
+ vi.c   | 165 +++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 162 insertions(+), 6 deletions(-)
+
+diff --git a/edit.c b/edit.c
+index 862adaa..3b62521 100644
+--- a/edit.c
++++ b/edit.c
+@@ -182,7 +182,8 @@ x_mode(bool onoff)
+ #ifdef VWERASE
+ 		edchars.werase = cb.c_cc[VWERASE];
+ #endif
+-		cb.c_iflag &= ~(INLCR|ICRNL);
++		/* without IXON, Ctrl+S doesn't stop the terminal while you type */
++		cb.c_iflag &= ~(INLCR|ICRNL|IXON);
+ 		cb.c_lflag &= ~(ISIG|ICANON|ECHO);
+ #ifdef VLNEXT
+ 		/* osf/1 processes lnext when ~icanon */
+diff --git a/vi.c b/vi.c
+index dae6d5e..9efd773 100644
+--- a/vi.c
++++ b/vi.c
+@@ -12,8 +12,11 @@
+ #include <sys/stat.h>		/* completion */
+ 
+ #include <ctype.h>
++#include <poll.h>
++#include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <unistd.h>
+ #if !defined(SMALL) && !defined(NO_CURSES)
+ #ifdef HAVE_CURSES
+ # include <term.h>
+@@ -71,6 +74,8 @@ static void	refresh_line(int);
+ static int	outofwin(void);
+ static void	rewindow(void);
+ static int	newcol(int, int);
++static void	colour_line(void);
++static void	set_colour(int);
+ static void	display(char *, char *, int);
+ static void	ed_mov_opt(int, char *);
+ static int	expand_word(int);
+@@ -187,6 +192,13 @@ static int	hlast;			/* 1 past last position in history */
+ static int	modified;		/* buffer has been "modified" */
+ static int	state;
+ 
++/* the line's colours, as zsh's fast-syntax-highlighting gave them, and the arrow keys */
++enum { HL_PLAIN, HL_COMMAND, HL_NOTFOUND, HL_KEYWORD, HL_QUOTED, HL_OPTION, HL_FILE, HL_DIR, HL_COMMENT };
++static const char *const colours[] = { "\033[m", "\033[0;32m", "\033[0;1;31m",
++    "\033[0;33m", "\033[0;33m", "\033[0;36m", "\033[0;35m", "\033[0;4;35m", "\033[0;1;30m" };
++static char	hl[LINE];		/* the colour of each byte of cbuf */
++#define KEY	0x100			/* plus the letter ending an arrow key */
++
+ /* Information for keeping track of macros that are being expanded.
+  * The format of buf is the alias contents followed by a null byte followed
+  * by the name (letter) of the alias.  The end of the buffer is marked by
+@@ -206,10 +218,12 @@ static enum expand_mode expanded = NONE;/* last input was expanded */
+ int
+ x_vi(char *buf, size_t len)
+ {
+-	int	c;
++	int	c, block = 0;
++	struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
+ 
+ 	vi_reset(buf, len > LINE ? LINE : len);
+ 	vi_pprompt(1);
++	x_puts("\033[5 q");	/* the cursor is a bar, and a block in command mode */
+ 	x_flush();
+ 	while (1) {
+ 		if (macro.p) {
+@@ -226,6 +240,17 @@ x_vi(char *buf, size_t len)
+ 		} else
+ 			c = x_getc();
+ 
++		/* An arrow key, or st's Delete, sends ESC [ and a letter at once, where ESC
++		 * alone ends insert mode: what follows within 10 ms, KEYTIMEOUT in the zshrc,
++		 * belongs to the same key, which vi_hook gets as KEY and its letter */
++		if (c == CTRL('[') && !macro.p && state == VNORMAL && poll(&pfd, 1, 10) == 1) {
++			if ((c = x_getc()) == '[') {
++				while ((c = x_getc()) >= '0' && c <= '?')
++					continue;
++				c |= KEY;
++			} else if (vi_hook(CTRL('[')))
++				break;
++		}
+ 		if (c == -1)
+ 			break;
+ 		if (state != VLIT) {
+@@ -247,8 +272,13 @@ x_vi(char *buf, size_t len)
+ 		}
+ 		if (vi_hook(c))
+ 			break;
++		if (block != !insert)
++			x_puts((block = !insert) ? "\033[1 q" : "\033[5 q");
+ 		x_flush();
+ 	}
++	if (block)
++		x_puts("\033[5 q");
++	set_colour(HL_PLAIN);
+ 
+ 	x_putc('\r'); x_putc('\n'); x_flush();
+ 
+@@ -269,10 +299,47 @@ vi_hook(int ch)
+ 	static char	curcmd[MAXVICMD], locpat[SRCHLEN];
+ 	static int	cmdlen, argc1, argc2;
+ 
++	/* The arrow keys and Delete do what h, l, k, j and x do in command mode, and in
++	 * insert mode, as in zsh, where the cursor may stand after the line's end, and
++	 * goes there with each line from the history */
++	if (ch & KEY) {
++		static const char keys[] = "DCABPhlkjx";
++		const char *k = memchr(keys, ch & 0xff, 5);
++
++		if (k == NULL)
++			return 0;
++		if (!insert)
++			return vi_hook(k[5]);
++		if (k[5] == 'h')
++			while (es->cursor > 0 && isu8cont(es->cbuf[--es->cursor]))
++				continue;
++		else if (k[5] == 'l')
++			es->cursor = domove(1, "l", 1);
++		else if (k[5] == 'x')
++			del_range(es->cursor, domove(1, "l", 1));
++		else if (vi_cmd(1, k + 5) < 0)
++			vi_error();
++		else
++			es->cursor = es->linelen;
++		refresh_line(1);
++		return 0;
++	}
++
+ 	switch (state) {
+ 
+ 	case VNORMAL:
+ 		if (insert != 0) {
++			/* Ctrl+O types the alias _O, as @O does in command mode */
++			if (ch < ' ') {
++				char	name[] = { '_', ch ^ '@', '\0' };
++				struct tbl *ap = ktsearch(&aliases, name, hash(name));
++
++				if (ap != NULL && ap->flag & ISSET) {
++					*name = '@';
++					vi_cmd(1, name);
++					return 0;
++				}
++			}
+ 			if (ch == CTRL('v')) {
+ 				state = VLIT;
+ 				ch = '^';
+@@ -1377,6 +1444,7 @@ static int	wbuf_len;		/* length of window buffers (x_cols-3)*/
+ /* their size: a byte for each column, UTF-8's continuation bytes, which take
+  * none, at most a line's, and the byte after the window */
+ #define WBUF_SIZE	(wbuf_len + LINE + 1)
++#define COLOUR(p)	((p)[WBUF_SIZE])	/* window byte p's, kept after the bytes */
+ static int	win;			/* number of window buffer in use */
+ static char	morec;			/* more character at right of window */
+ static char	holdbuf[LINE];		/* place to hold last edit buffer */
+@@ -1458,11 +1526,13 @@ edit_reset(char *buf, size_t len)
+ 		prompt_trunc = 0;
+ 	if (!wbuf_len || wbuf_len != x_cols - 3) {
+ 		wbuf_len = x_cols - 3;
+-		wbuf[0] = aresize(wbuf[0], WBUF_SIZE, APERM);
+-		wbuf[1] = aresize(wbuf[1], WBUF_SIZE, APERM);
++		wbuf[0] = aresize(wbuf[0], 2 * WBUF_SIZE, APERM);
++		wbuf[1] = aresize(wbuf[1], 2 * WBUF_SIZE, APERM);
+ 	}
+ 	(void) memset(wbuf[0], ' ', WBUF_SIZE);
+ 	(void) memset(wbuf[1], ' ', WBUF_SIZE);
++	(void) memset(&COLOUR(wbuf[0]), HL_PLAIN, WBUF_SIZE);
++	(void) memset(&COLOUR(wbuf[1]), HL_PLAIN, WBUF_SIZE);
+ 	winwidth = x_cols - pwidth - 3;
+ 	win = 0;
+ 	morec = ' ';
+@@ -1769,6 +1839,7 @@ static void
+ redraw_line(int neednl, int full)
+ {
+ 	(void) memset(wbuf[win], ' ', WBUF_SIZE);
++	(void) memset(&COLOUR(wbuf[win]), HL_PLAIN, WBUF_SIZE);
+ 	if (neednl) {
+ 		x_putc('\r');
+ 		x_putc('\n');
+@@ -1874,10 +1945,82 @@ newcol(int ch, int col)
+ 	return col + char_len(ch);
+ }
+ 
++/* Colours the line as fast-syntax-highlighting did: a command, or a word where the
++ * shell looks for one, green, or bold red if there's no such command; keywords and
++ * quotes yellow, options cyan, files magenta, directories underlined too, comments grey */
++static void
++colour_line(void)
++{
++	static const char sep[] = " \t\n;&|()<>";
++	char	word[PATH_MAX], *b = es->cbuf, *s = b, *e = b + es->linelen, *w, *home;
++	int	cmd = 1, q, c;
++	struct tbl *tp;
++	struct stat sb;
++
++	memset(hl, HL_PLAIN, es->linelen);
++	if (state == VSEARCH)
++		return;
++	while (s < e) {
++		if (strchr(sep, *s)) {
++			/* a command follows ; & | ( and a newline, but not the & of >& */
++			cmd |= strchr(";&|(\n", *s) && (s == b || !strchr("<>", s[-1]));
++			s++;
++			continue;
++		}
++		if (*s == '#') {
++			memset(hl + (s - b), HL_COMMENT, e - s);
++			return;
++		}
++		for (w = s, q = 0; s < e && (q || !strchr(sep, *s)); s++) {
++			if (q)
++				hl[s - b] = HL_QUOTED;
++			if (*s == '\\' && q != '\'' && s + 1 < e)
++				hl[s + 1 - b] = hl[s - b], s++;
++			else if (q ? *s == q : *s == '\'' || *s == '"')
++				hl[s - b] = HL_QUOTED, q = q ? 0 : *s;
++		}
++		home = *w == '~' && (s - w == 1 || w[1] == '/') ? str_val(global("HOME")) : "";
++		snprintf(word, sizeof word, "%s%.*s", home, (int)(s - w) - !!*home, w + !!*home);
++		if (cmd && *skip_varname(word, true) == '=')
++			c = HL_PLAIN;	/* an assignment, which a command may follow */
++		else if (strpbrk(word, "$`'\"\\"))
++			c = HL_PLAIN, cmd = 0;	/* what it stands for is known when it runs */
++		else if (cmd && ktsearch(&keywords, word, hash(word))) {
++			c = HL_KEYWORD;
++			/* the words after for, function, select, case and [[ are no commands */
++			cmd = !strchr("fsc[", *word);
++		} else if (cmd) {
++			tp = ktsearch(&aliases, word, hash(word));
++			c = (tp && tp->flag & ISSET) || findcom(word, FC_BI|FC_FUNC) ||
++			    search(word, search_path, X_OK, NULL) ? HL_COMMAND : HL_NOTFOUND;
++			cmd = 0;
++		} else if (*word == '-')
++			c = HL_OPTION;
++		else if (stat(word, &sb) == 0)
++			c = S_ISDIR(sb.st_mode) ? HL_DIR : HL_FILE;
++		else
++			c = HL_PLAIN;
++		for (; w < s; w++)
++			if (hl[w - b] == HL_PLAIN)
++				hl[w - b] = c;
++	}
++}
++
++/* Makes the terminal write in colour c */
++static void
++set_colour(int c)
++{
++	static int	now;
++
++	if (c != now)
++		x_puts(colours[now = c]);
++}
++
+ /* Display wb1 assuming that wb2 is currently displayed. */
+ static void
+ display(char *wb1, char *wb2, int leftside)
+ {
++	char	*t;	/* where the current byte's columns start in wb1 */
+ 	char	*twb1;	/* pointer into the buffer to display */
+ 	char	*twb2;	/* pointer into the previous display buffer */
+ 	static int lastb = -1; /* last byte# written from wb1, if UTF-8 */
+@@ -1898,7 +2041,10 @@ display(char *wb1, char *wb2, int leftside)
+ 	cur = es->winleft;
+ 	moreright = 0;
+ 	twb1 = wb1;
++	colour_line();
++	memset(&COLOUR(wb1), HL_PLAIN, WBUF_SIZE);
+ 	while (col < winwidth && cur < es->linelen) {
++		t = twb1;
+ 		if (cur == es->cursor && leftside)
+ 			ncol = col + pwidth;
+ 		if ((ch = es->cbuf[cur]) == '\t') {
+@@ -1930,6 +2076,7 @@ display(char *wb1, char *wb2, int leftside)
+ 		}
+ 		if (cur == es->cursor && !leftside)
+ 			ncol = col + pwidth - 1;
++		memset(&COLOUR(t), hl[cur], twb1 - t);
+ 		cur++;
+ 	}
+ 	if (cur == es->cursor)
+@@ -1954,7 +2101,7 @@ display(char *wb1, char *wb2, int leftside)
+ 	col = pwidth;
+ 	cnt = winwidth;
+ 	for (twb1 = wb1, twb2 = wb2; cnt; twb1++, twb2++) {
+-		if (*twb1 != *twb2) {
++		if (*twb1 != *twb2 || COLOUR(twb1) != COLOUR(twb2)) {
+ 
+ 			/*
+ 			 * When a byte changes in the middle of a UTF-8
+@@ -1981,6 +2128,7 @@ display(char *wb1, char *wb2, int leftside)
+ 			 * advance all pointers accordingly.
+ 			 */
+ 
++			set_colour(COLOUR(twb1));
+ 			x_putc(*twb1);
+ 			while (isu8cont(twb1[1])) {
+ 				x_putc(*++twb1);
+@@ -2016,6 +2164,7 @@ display(char *wb1, char *wb2, int leftside)
+ 		mc = ' ';
+ 	if (mc != morec) {
+ 		ed_mov_opt(pwidth + winwidth + 1, wb1);
++		set_colour(HL_PLAIN);
+ 		x_putc(mc);
+ 		cur_col++;
+ 		morec = mc;
+@@ -2028,6 +2177,9 @@ display(char *wb1, char *wb2, int leftside)
+ 		ed_mov_opt(ncol, wb1);
+ 		lastb = -1;
+ 	}
++	/* back to plain, but not between the bytes of a character, which come one by one */
++	if (lastb < 0)
++		set_colour(HL_PLAIN);
+ }
+ 
+ /* Move the display cursor to display column number col. */
+@@ -2046,6 +2198,7 @@ ed_mov_opt(int col, char *wb)
+ 	if (cur_col > col) {
+ 		if (cur_col > 2 * col + 1) {
+ 			/* Much too far right, redraw from scratch. */
++			set_colour(HL_PLAIN);
+ 			x_putc('\r');
+ 			vi_pprompt(0);
+ 			cur_col = pwidth;
+@@ -2065,8 +2218,10 @@ ed_mov_opt(int col, char *wb)
+ 		ci = newcol((unsigned char)*wb, ci);
+ 		if (ci == pwidth)
+ 			ci++;
+-		if (ci > cur_col)
++		if (ci > cur_col) {
++			set_colour(COLOUR(wb));
+ 			x_putc(*wb);
++		}
+ 		wb++;
+ 	}
+ 	cur_col = ci;
+-- 
+2.56.1
+

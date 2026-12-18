@@ -1,7 +1,8 @@
 set -a
 
-: DOTS, XDG dirs and ZDOTDIR are set in /etc/security/pam_env.conf
-PATH=$PATH:`find "$DOTS/bin" -type d -print | paste -sd ':' -`
+: DOTS and the XDG dirs come from /etc/profile, which reads this file, and on Arch from pam_env.conf
+: ~/.local/bin holds what pip3 install --user and Claude Code install
+PATH=$PATH:`find "$DOTS/bin" -type d -print | paste -sd ':' -`:$HOME/.local/bin
 EDITOR=vis
 TERMINAL=st
 BROWSER=firefox

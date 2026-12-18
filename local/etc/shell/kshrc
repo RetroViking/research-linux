@@ -1,0 +1,17 @@
+# ksh reads this as it starts, as ENV in /etc/profile says. Its vi mode is patched to do what
+# zsh's did: it colours the line, takes the arrow keys, and types an alias for a Ctrl key.
+
+PS1='\[\e[1;35m\]\w\[\e[m\] % '
+HISTSIZE=100000 HISTFILE=$XDG_STATE_HOME/ksh_history
+set -o vi -o vi-tabcomplete
+
+. $XDG_CONFIG_HOME/shell/shortcutrc
+. $XDG_CONFIG_HOME/shell/aliasrc
+
+# lf's last directory becomes the shell's
+lfcd() { cd "`lf -print-last-dir "$@"`"; }
+
+# In insert mode, Ctrl+O, Ctrl+A, Ctrl+F and Ctrl+E type these: Ctrl+U clears what's before
+# the cursor, Ctrl+M runs the line, Esc v edits it in $EDITOR, which runs it when you quit.
+alias _O="$(printf '\025lfcd\r')" _A="$(printf '\025bc\r')" _E="$(printf '\033v')" \
+	_F="$(printf '\025cd "$(dirname "$(fzf)")"\r')"

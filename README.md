@@ -61,7 +61,7 @@ or another way to build it, before it's a reason to add the tool.
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
 /etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
-               hosts, services, resolv.conf, zshenv, doas.conf, programs' settings that
+               hosts, services, resolv.conf, profile, doas.conf, programs' settings that
                you edit, and the commands only the system runs, or only root should:
                mount, umount, mknod, getty, dmesg, e2fsck, swapon and the like, out of
                PATH, as in v7 (scripts name them in full, or add /etc to their PATH)
@@ -101,7 +101,7 @@ What v7 didn't have, and why it's here anyway:
 What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
 and `/var` (runtime files and state go in `/tmp`, as builds are told, and the little
 state that must last goes in `/etc`, as v7 kept `mtab` and `utmp` there), and
-`/usr/share` (every package's data directory is `/usr/lib`, and `/etc/zshenv` tells
+`/usr/share` (every package's data directory is `/usr/lib`, and `/etc/profile` tells
 GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besides
 man pages: `makeall` deletes them from every package. A package's default settings
 stay with it in `/usr/lib`; `/etc` holds only what you edit.
@@ -173,7 +173,7 @@ Programs come in three kinds:
 1. **Static:** the base and the console programs you'd repair the rest with, so that
    no library update can break them. They link musl, which makes `cat` tens of
    kilobytes where static glibc makes it 700.
-2. **Dynamic:** everything that needs a library besides the C one (git, curl, zsh),
+2. **Dynamic:** everything that needs a library besides the C one (git, curl),
    and so everything that talks to X or loads plugins (GPU drivers, GTK's and
    PipeWire's modules are loaded at run time).
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
@@ -253,7 +253,7 @@ the base, the kernel and the toolchain into it. Clone this repo into
 
 ```
 ROOT=<dir> ./makeall sys
-ROOT=<dir> ./makeall root musl zlib ncurses sbase ubase sinit dash zsh mandoc less man e2fsprogs \
+ROOT=<dir> ./makeall root musl zlib ncurses sbase ubase sinit dash oksh mandoc less man e2fsprogs \
 	libnl wpa_supplicant sdhcp hotplugd openntpd opendoas glibc binutils gcc make gawk awk m4 perl \
 	bison flex diffutils pkgconf bc bash xz bzip2 zstd libarchive libffi \
 	openssl curl git python meson samurai elfutils
@@ -270,7 +270,7 @@ its kernel interfaces and your home, and run a shell in it as you:
 ```
 mount --rbind /dev <dir>/dev; mount --make-rslave <dir>/dev; mount --rbind /sys <dir>/sys; mount --make-rslave <dir>/sys
 mount -t proc proc <dir>/proc; mount -t tmpfs tmpfs <dir>/tmp; mount --bind /usr/<you> <dir>/usr/<you>
-chroot --userspec=<you> <dir> /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/zsh
+chroot --userspec=<you> <dir> /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin TERM=$TERM /bin/ksh -l
 ```
 
 and in `/usr/src`, in this order (first the tools that glibc's build runs, then the toolchain,
@@ -316,7 +316,7 @@ mounted in the staging root, and write its Wi-Fi settings, which hold your passp
 in `<dir>/etc/wpa_supplicant.conf`: the lines
 `ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel` and `update_config=1`, so that
 `wpa_cli` can add networks to it, then a network, from `wpa_passphrase <network>`.
-Your time zone is `TZ` in `root/etc/zshenv`, set to the zone's rule itself, as in v7,
+Your time zone is `TZ` in `root/etc/profile`, set to the zone's rule itself, as in v7,
 since the system keeps no zoneinfo files: the rule is the last line of the zone's file
 on the other Linux (`tail -1 /usr/share/zoneinfo/<zone>`). Its passwords are yours
 from the other Linux, checked by musl's `crypt`, which reads SHA-512 hashes, not
@@ -342,25 +342,28 @@ once.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
   icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`.
-- Settings for vis, zsh, lf (whose previews st draws), cmus, nsxiv, mpv and
+- Settings for vis, ksh, lf (whose previews st draws), cmus, nsxiv, mpv and
   more. In lf, `L` reads a file in less, where `l` opens it in vis. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
   files in zathura, which only Arch has. Other files open with what
   `~/local/etc/mimeapps.list` names for their type: `local/bin/xdg-open` reads it,
   as there's no xdg-utils. lf's icons file holds the icons and the colors; its first
   lines explain how.
-- Everything lives in `~/local`: `/etc/zshenv` puts settings in `~/local/etc`, data
-  in `~/local/share`, cache and state in `~/local/var`, and zsh's files in
-  `~/local/etc/zsh`, whose `.zprofile` moves other programs' files there too.
+- Everything lives in `~/local`: `/etc/profile` puts settings in `~/local/etc`, data
+  in `~/local/share`, cache and state in `~/local/var`, and the shell's files in
+  `~/local/etc/shell`, whose `profile` moves other programs' files there too.
 - Bookmarks in text files that `shortcuts` turns into aliases: directories in
-  `~/local/etc/shell/bm-dirs`, files in `~/local/etc/shell/bm-files`.
-- zsh's syntax highlighting, in `local/share/zsh/fast-syntax-highlighting/`, is a git
-  subtree of upstream's. To update it (clean working tree needed):
-
-  ```
-  git subtree pull --prefix=local/share/zsh/fast-syntax-highlighting \
-  	https://github.com/zdharma-continuum/fast-syntax-highlighting master --squash
-  ```
+  `~/local/etc/shell/bm-dirs` (each also a variable: `cd $d`), files in
+  `~/local/etc/shell/bm-files`.
+- Your shell is OpenBSD's ksh, in vi mode: Esc leaves insert mode, and the cursor is a
+  block until you're back in it. Its patches (`cmd/oksh`) give it what zsh had here: the
+  line in colour (a command green, or bold red if there's none of that name), the arrow
+  keys in insert mode too, and Ctrl keys that type an alias: Ctrl+O types `_O` of
+  `~/local/etc/shell/kshrc`, which runs lf and moves to the directory you leave it in,
+  Ctrl+A starts bc, Ctrl+F moves to the directory of a file fzf picks, and Ctrl+E edits
+  the line in vis, running it when you quit. Tab completes a command or a file name, and
+  a second Tab lists the choices. Every ksh you open shares one history,
+  `~/local/var/state/ksh_history`.
 
 The scripts and settings use only what sbase, ubase and POSIX offer, so they run
 unchanged here and on Arch. Where the two systems differ, they ask rather than assume:
