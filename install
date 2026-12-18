@@ -203,7 +203,8 @@ build glibc binutils gcc
 ./makeall || :
 EOF
 test -f /mnt/usr/src/sys/version || die 'the kernel failed to build'
-efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' -l '\linux' -u "root=${p}2 ro"
+# rootwait, as a USB disk appears only after the kernel first looks for its root
+efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' -l '\linux' -u "root=${p}2 ro rootwait"
 rm /mnt/installing
 echo "install: done: reboot, and log in as $user"
 ) 2>&1 | tee $log | grep -E '^(==|install:)|failed|override'
