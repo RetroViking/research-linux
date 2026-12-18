@@ -152,6 +152,22 @@ GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besi
 man pages: `makeall` deletes them from every package. A package's default settings
 stay with it in `/usr/lib`; `/etc` holds only what you edit.
 
+**A library has one name**, its soname, the one programs ask for: `libX11.so.6`.
+Other systems give it two more. One is its full version, `libX11.so.6.4.0`, which
+nothing asks for. The other, `libX11.so`, is a link that only the linker reads, when
+a build says `-lX11`: a choice made in advance, when the library was installed, of
+which of the versions installed side by side builds get, the one whose headers are in
+`/usr/include`. Here a library is only ever installed in one version, so there is
+nothing to choose in advance: ld, patched, takes `-lX11` to the newest `libX11.so.N`
+itself, and `/lib` holds 271 entries where it held 461, one of them a link where 191
+were. That's two principles at once: a file that no program reads, and only builds
+do, is a file for a developer (1), and the tool that needed it is patched instead (2).
+OpenBSD does the same: its libraries have only versioned names (`libc.so.100.3`), and
+its linker, lld patched in its tree, takes `-lc` to the highest version, after
+looking for `libc.so` and before `libc.a`, as here. A link to another name stays, as
+it says something the version doesn't: `libpng.so` means libpng16. v7 had no shared
+libraries at all: a program copied what it needed from `/lib/libc.a` as it was built.
+
 ## State
 
 Files that no package installs, which the system or you write:
@@ -252,14 +268,11 @@ pages, a library's section 3, its functions' pages, systemd's and udev's files, 
 `profile.d` scripts, what only other tools read: AppStream's metadata, gdb's scripts,
 gettext's rules, Vala's bindings, CMake's package files and autoconf's macros,
 libtool's `.la` files, a static archive where its shared library is too, what a build
-puts in `/tmp`, which its program makes as it runs), names each library by its soname,
-the name programs ask for (`libz.so.1`, where other systems keep `libz.so.1.3.1`
-behind a link of that name), with no `libz.so` link for builds (ld, patched, takes
-`-lz` to the newest `libz.so.N` itself; an alias to another name, like `libpng.so`
-for libpng16, stays), gives a command that links to another that one's page
-(`man sh` shows dash's), deletes the empty directories, as each package makes its own
-(the layout's, at the top, stay), and moves the `*-config` scripts, which only builds
-run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout, or
+puts in `/tmp`, which its program makes as it runs), names each library by its soname
+alone, with no link to it but from another name (see "Layout"), gives a command that
+links to another that one's page (`man sh` shows dash's), deletes the empty
+directories, as each package makes its own (the layout's, at the top, stay), and moves
+the `*-config` scripts, which only builds run, to `/usr/lib/build`. It refuses a package that puts a file outside the layout, or
 one that another package installs (when a file moves from one package to another,
 build the one that loses it first), and records the rest as `files`. Then each file
 goes into place by a rename, so that running programs keep the old copy, the files the
