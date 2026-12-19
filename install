@@ -60,7 +60,7 @@ EOF
 	udevadm settle
 	mkfs.fat -F 32 ${p}1 >/dev/null
 	mkfs.ext4 -qF ${p}2
-	mount ${p}2 /mnt
+	mount -t ext4 ${p}2 /mnt
 	mkdir /mnt/boot
 	mount ${p}1 /mnt/boot
 	mkswap --size 8G --file /mnt/swapfile >/dev/null

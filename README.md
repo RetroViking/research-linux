@@ -365,7 +365,7 @@ Arch's current ISO on it (one older than April 2024 has no `mkswap --file`, and 
 kernel names some modules as ours no longer does) in UEFI mode, with
 `firmware_class.dyndbg=+p` added to its kernel's line, which has the kernel log each
 firmware file a driver loads: at its boot menu, press `e`, type it at the end of the
-line, and boot (Enter, or Ctrl-x in GRUB). Then join a Wi-Fi network
+line, and press Enter. Then join a Wi-Fi network
 (`iwctl station wlan0 connect <network>`), and run:
 
 ```
