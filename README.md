@@ -373,7 +373,7 @@ line, and press Enter. Then join a Wi-Fi network
 (`iwctl station wlan0 connect <network>`), and run:
 
 ```
-curl -fLo install https://raw.githubusercontent.com/RetroViking/research-linux/master/install
+curl -fLo install https://tinyurl.com/researchlinux
 sh install
 ```
 
