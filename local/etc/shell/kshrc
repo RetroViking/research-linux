@@ -13,4 +13,4 @@ lfcd() { cd "`lf -print-last-dir "$@"`"; }
 
 # In insert mode, Ctrl+O, Ctrl+A and Ctrl+E type these: Ctrl+U clears what's before
 # the cursor, Ctrl+M runs the line, Esc v edits it in $EDITOR, which runs it when you quit.
-alias _O="$(printf '\025lfcd\r')" _A="$(printf '\025bc\r')" _E="$(printf '\033v')"
+alias _O="`printf '\025lfcd\r'`" _A="`printf '\025bc\r'`" _E="`printf '\033v'`"
