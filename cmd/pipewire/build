@@ -1,11 +1,13 @@
 # Sound, and pipewire-pulse for the programs that speak PulseAudio's protocol. The xinitrc
 # starts pipewire, which starts WirePlumber and pipewire-pulse, as systemd would elsewhere.
-# Without its tools: wpctl and pactl do what you do.
+# Without its tools: wpctl and pactl do what you do. Nor its AirPlay sink: only its
+# discovery would load it, which needs Avahi.
 git=https://gitlab.freedesktop.org/pipewire/pipewire.git
 ref='tags/1.*'
 deps='alsa-lib dbus libudev-zero bluez sbc'
 conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled -Drlimits-install=false -Dpipewire-jack=disabled \
-	-Dpipewire-v4l2=disabled -Dgsettings=disabled -Dgsettings-pulse-schema=disabled -Dflatpak=disabled -Davahi=disabled'
+	-Dpipewire-v4l2=disabled -Dgsettings=disabled -Dgsettings-pulse-schema=disabled -Dflatpak=disabled -Davahi=disabled \
+	-Draop=disabled'
 rm='bin/pipewire-aes67 bin/pipewire-avb bin/pw-* bin/spa-*'
 build() {
 	std

@@ -1,12 +1,12 @@
-# Without perl, python, gettext, Tcl and Rust. Its man pages come built, from kernel.org: building
-# them needs asciidoc. The sample hooks, which git init copies into every repository,
+# Without perl, python, OpenSSL, gettext, Tcl and Rust. Its man pages come built, from kernel.org:
+# building them needs asciidoc. The sample hooks, which git init copies into every repository,
 # go, and so do what nothing here runs: scalar, for huge repositories, the servers, imap-send,
 # the commands that would run perl or python, which git built without them only refuses, and the
 # pages of what it builds without Tcl and expat: gitk, git gui, gitweb and http-push. With git
 # subtree, which the README's updates of the dotfiles' plugins use: a script in contrib, as it is.
 git=https://github.com/git/git
 ref='tags/v*'
-deps='curl zlib openssl'
+deps='curl zlib'
 x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport cvsexportcommit svn send-email p4'
 rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar bin/git-cvsserver bin/git-shell usr/man/man1/gitk.1
 	usr/man/man1/git-gui.1 usr/man/man1/git-citool.1 usr/man/man1/gitweb.1 usr/man/man5/gitweb.conf.5 usr/man/man1/git-http-push.1
@@ -14,7 +14,7 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar bin/git-
 build() {
 	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core sharedir=/usr/lib template_dir=/usr/lib/git-core/templates mandir=/usr/man \
 		bash_completion_dir=/usr/lib/bash-completion \
-		NO_PERL=1 NO_PYTHON=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 NO_RUST=1 \
+		NO_PERL=1 NO_PYTHON=1 NO_OPENSSL=1 NO_TCLTK=1 NO_GETTEXT=1 NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 NO_RUST=1 \
 		LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D

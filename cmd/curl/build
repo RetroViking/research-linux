@@ -1,6 +1,6 @@
 url='https://curl.se/download/curl-$v.tar.xz'
 ver='latest https://curl.se/download/ curl'
-deps='openssl zlib'
+deps='libressl zlib'
 # wcurl, a script that runs curl to download, goes
 rm=bin/wcurl
 conf='--with-openssl --with-zlib --without-libpsl --without-brotli --without-nghttp2 --without-libssh2 --without-libidn2 \

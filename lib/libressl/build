@@ -1,0 +1,12 @@
+# OpenBSD's TLS, whose release builds without perl, with libtls, its simple interface, through
+# which ffmpeg speaks https. Mozilla's CA certificates, as curl's site publishes them, go in its
+# directory, where they all look, in place of OpenBSD's. Without ocspcheck and the extensions'
+# sample settings, which nothing here reads.
+url='https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-$v.tar.gz'
+ver='tag https://github.com/libressl/portable v'
+conf=--with-openssldir=/usr/lib/ssl
+rm='bin/ocspcheck usr/lib/ssl/x509v3.cnf'
+build() {
+	std
+	curl -fsSLo $D/usr/lib/ssl/cert.pem https://curl.se/ca/cacert.pem
+}

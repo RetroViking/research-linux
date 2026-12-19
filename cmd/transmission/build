@@ -7,7 +7,7 @@
 # and icons, without the source maps that only a browser's developer tools read.
 url='https://github.com/transmission/transmission/releases/download/$v/transmission-$v.tar.xz'
 ver='tag https://github.com/transmission/transmission'
-deps='curl openssl libevent python'
+deps='curl libressl libevent python'
 build() {
 	t=third-party p=third-party/libpsl u=third-party/miniupnp/miniupnpc
 	# version.h, whose peer ID holds the version's numbers in base 62

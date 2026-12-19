@@ -3,7 +3,7 @@
 # libraries; its git has them as submodules.
 url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
 ver='tag https://github.com/ArtifexSoftware/mupdf'
-deps='libX11 libXext openssl'
+deps='libX11 libXext libressl'
 build() {
 	make build=release HAVE_GLUT=no build/release/mupdf-x11 build/release/mutool
 	mkdir -p $D/bin $D/usr/man/man1

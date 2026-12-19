@@ -162,7 +162,7 @@ a build says `-lX11`: a choice made in advance, when the library was installed, 
 which of the versions installed side by side builds get, the one whose headers are in
 `/usr/include`. Here a library is only ever installed in one version, so there is
 nothing to choose in advance: ld, patched, takes `-lX11` to the newest `libX11.so.N`
-itself, and `/lib` holds 271 entries where it held 461, one of them a link where 191
+itself, and `/lib` holds 220 entries where it held 461, three of them links where 191
 were. That's two principles at once: a file that no program reads, and only builds
 do, is a file for a developer (1), and the tool that needed it is patched instead (2).
 OpenBSD does the same: its libraries have only versioned names (`libc.so.100.3`), and
@@ -261,7 +261,7 @@ must stay glibc's shared ones, held there by two kinds of program: those that lo
 code at run time, which a static program can't (mesa's and libva's GPU drivers,
 PipeWire's and GTK's modules, imlib2's image loaders, cmus's plugins, Python's C
 extensions), and the upstream binaries, glibc programs that link `/lib`'s libraries
-(Firefox, OnlyOffice, Claude Code). Through them, zlib, zstd, xz, OpenSSL, ncurses,
+(Firefox, OnlyOffice, Claude Code). Through them, zlib, zstd, xz, LibreSSL, ncurses,
 SQLite, expat and X's libraries are all shared, and so is every program on top of
 them. Half the recipes are libraries, so the share of static recipes looks small;
 counted as programs, most of `/bin` is: 155 of its 266 (December 2026).

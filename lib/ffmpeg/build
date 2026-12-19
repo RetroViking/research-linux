@@ -1,15 +1,16 @@
 # Without its HTML and text docs, and its data directory: examples, and presets for encoders
-# that aren't built; its man pages stay. OpenSSL, for https, needs its GPL's
-# version 3.
+# that aren't built; its man pages stay. https goes through LibreSSL's libtls, which its GPL
+# build refuses, so it's LGPL, without the GPL's filters (hqdn3d, pullup...), which nothing
+# here runs.
 git=https://git.ffmpeg.org/ffmpeg.git
 ref='tags/n*'
-deps='nasm libva libdrm dav1d zlib openssl'
+deps='nasm libva libdrm dav1d zlib libressl'
 # the expected outputs of its tests
 skip=tests/ref
 rm=usr/lib/ffmpeg
 build() {
 	./configure --prefix=/usr --bindir=/bin --libdir=/lib --shlibdir=/lib --incdir=/usr/include --mandir=/usr/man \
-		--datadir=/usr/lib/ffmpeg --enable-shared --enable-gpl --enable-version3 --enable-openssl --enable-libdav1d \
+		--datadir=/usr/lib/ffmpeg --enable-shared --enable-libtls --enable-libdav1d \
 		--enable-vaapi --disable-htmlpages --disable-podpages --disable-txtpages
 	make
 	make install DESTDIR=$D

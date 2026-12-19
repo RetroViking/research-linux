@@ -1,5 +1,5 @@
 # Only libcups, which OnlyOffice's Chromium links, and prints through.
 git=https://github.com/OpenPrinting/cups
 ref='tags/v2.*'
-deps='openssl zlib'
+deps='libressl zlib'
 conf='--with-components=libcups --with-tls=openssl --with-dnssd=no --disable-dbus'
