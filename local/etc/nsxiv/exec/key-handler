@@ -5,7 +5,7 @@ rotate() {
 	while IFS= read -r f; do readlink -f "$f"; done | sort -u | while IFS= read -r f
 	do	case `file -bi "$f"` in
 		image/jpeg*)	jpegtran -rotate $1 -copy all -outfile "$f" "$f" ;;
-		*)	mogrify -rotate $1 "$f"
+		*)	ffmpeg -v error -i "$f" -vf $2 -y "$f.${f##*.}" && mv "$f.${f##*.}" "$f"
 		esac
 	done
 }
@@ -18,9 +18,9 @@ y) xclip -in -filter | while read -r file; do escape "`readlink -f "$file"`"; do
 # a job sent to the background reads /dev/null, so the files are read before it
 g) IFS='
 '; set -f; set -- `cat`; gimp "$@" & ;;
-l) rotate 270 ;;
-r) rotate  90 ;;
-f) rotate 180 ;;
+l) rotate 270 transpose=2 ;;
+r) rotate  90 transpose=1 ;;
+f) rotate 180 hflip,vflip ;;
 m) sendto mv ;;
 c) sendto cp ;;
 esac
