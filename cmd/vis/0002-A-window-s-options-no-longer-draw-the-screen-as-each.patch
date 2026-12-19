@@ -1,0 +1,29 @@
+From cd610f98a71c125ec57052b7f51538d54829d89f Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 21:33:24 +0200
+Subject: [PATCH] A window's options no longer draw the screen as each is set:
+ the main loop draws it before it waits for a key. A new window's visrc set
+ three in turn (numbers, relative numbers, their width), after the window's
+ own first draw, so a file opened in four frames whose text slid right, column
+ by column
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ ui-terminal.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/ui-terminal.c b/ui-terminal.c
+index d4b1693..2693c55 100644
+--- a/ui-terminal.c
++++ b/ui-terminal.c
+@@ -595,7 +595,6 @@ ui_window_options_set(Win *win, enum UiOption options)
+ 			win->next  = 0;
+ 		}
+ 	}
+-	ui_draw(vis);
+ }
+ 
+ bool ui_window_init(Ui *tui, Win *w, enum UiOption options) {
+-- 
+2.56.1
+
