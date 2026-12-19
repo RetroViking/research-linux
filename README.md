@@ -197,7 +197,9 @@ Files that no package installs, which the system or you write:
 
 `makeall` writes `src/`, `files`, `version` and, for an upload that failed, `unsent`;
 git keeps the rest. `root/` is a package too: the repo's own files, `/etc`, the
-layout's links and mount points, and the `makeall` in `/bin`.
+layout's links and mount points, and the `makeall` in `/bin`. So is a program written
+here, as `cmd/clipkeep`: with neither `git` nor `url`, a recipe builds what its
+directory holds, and its version is the repo's last commit to it.
 
 ### Recipes
 
@@ -487,12 +489,12 @@ fetch.
   `~/local/var/state/ksh_history`.
 
 The scripts and settings use only what sbase, ubase and POSIX offer. The xinitrc
-starts a session bus, and PipeWire unless it still runs from an earlier X session.
-The bus listens at
-`$XDG_RUNTIME_DIR/bus`, as systemd's does, which is how keyd's volume keys, run through
-doas with a cleared environment, still reach dunst. PipeWire then starts
-WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the realtime
-priority it takes, which rtkit grants elsewhere.
+starts a session bus, PipeWire unless it still runs from an earlier X session, and
+clipkeep, which keeps what you copy once you close the program you copied it from (X
+forgets it then). The bus listens at `$XDG_RUNTIME_DIR/bus`, as systemd's does, which
+is how keyd's volume keys, run through doas with a cleared environment, still reach
+dunst. PipeWire then starts WirePlumber and pipewire-pulse itself, and `/etc/rc` gives
+the logins the realtime priority it takes, which rtkit grants elsewhere.
 
 Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
 `pip3 install --user --only-binary=:all:` the Python programs you use (praw, curl_cffi,

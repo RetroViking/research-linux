@@ -1,0 +1,16 @@
+.TH CLIPKEEP 1
+.SH NAME
+clipkeep \- keep the clipboard's text when its program exits
+.SH SYNOPSIS
+.B clipkeep
+.SH DESCRIPTION
+.I Clipkeep
+reads the text of each copy to the X clipboard while the program it was
+copied from runs, and serves that text itself once the program exits or
+lets the clipboard go, so that it can still be pasted.
+Until then the program serves its own copy, in all its forms.
+.SH SEE ALSO
+xclip(1)
+.SH BUGS
+Only text is kept: a copied image goes with its program.
+A text larger than one X request, 16 MB, is read but not served.
