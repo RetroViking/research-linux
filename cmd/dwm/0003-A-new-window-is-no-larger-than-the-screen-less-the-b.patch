@@ -1,0 +1,46 @@
+From 82119f1e5d8f081e7f4b1106f4b9da29aa224fdc Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 16:15:15 +0200
+Subject: [PATCH] A new window is no larger than the screen less the bar: GTK's
+ file chooser asks for 45 lines of its font, 936 pixels of Adwaita Sans 11,
+ and centered on a 768-pixel screen it lost its name field above and its
+ buttons below. GTK then saved a negative position, which made it ignore the
+ size it saved with it, so it came back as tall each time
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md | 3 ++-
+ dwm.c     | 3 +++
+ 2 files changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/README.md b/README.md
+index c434133..a56c247 100644
+--- a/README.md
++++ b/README.md
+@@ -24,7 +24,8 @@ and key bindings are in `config.h`; `man ./dwm.1` lists the window management ke
+ - [systray](https://dwm.suckless.org/patches/systray/), cut down to one tray at the right end of
+   the focused monitor's bar. Unlike upstream's, it answers a GTK3 icon's resize request even
+   when the size stays the same, so an icon that docks alone isn't left blank.
+-- New windows open centered.
++- New windows open centered, no larger than the screen less the bar: GTK's file chooser
++  asks for 45 lines of its font, taller than a 768-pixel screen.
+ - Programs are started with `posix_spawn` instead of `fork`.
+ - `drw.c` draws every font on the first font's baseline, so icons and emoji line up with the
+   text, and looks up a fallback font once: upstream's second lookup lets a `fonts.conf` that
+diff --git a/dwm.c b/dwm.c
+index 5b80a71..8ecd3d9 100644
+--- a/dwm.c
++++ b/dwm.c
+@@ -1182,6 +1182,9 @@ manage(Window w, XWindowAttributes *wa)
+ 	setclienttagprop(c);
+ 
+ 	c->bw = borderpx;
++	/* no larger than the space the bar leaves: GTK's file chooser asks for 45 lines */
++	c->w = MIN(c->w, c->mon->ww - 2 * c->bw);
++	c->h = MIN(c->h, c->mon->wh - 2 * c->bw);
+ 	c->x = c->mon->mx + (c->mon->mw - WIDTH(c)) / 2;
+ 	c->y = c->mon->my + (c->mon->mh - HEIGHT(c)) / 2;
+ 
+-- 
+2.56.1
+
