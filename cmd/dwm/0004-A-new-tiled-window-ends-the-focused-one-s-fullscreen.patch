@@ -1,0 +1,45 @@
+From e74a1a94c8097d386402b6f6b14bb9d836111dcf Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 23:02:12 +0200
+Subject: [PATCH] A new tiled window ends the focused one's fullscreen only if
+ it opens where you see it: one sent to another tag by a rule, as GIMP is to
+ tag 9, left nsxiv out of fullscreen for nothing, as the new window didn't
+ show
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ README.md | 2 +-
+ dwm.c     | 4 +++-
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/README.md b/README.md
+index 7fa7ecc..4fd86ca 100644
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,7 @@ and key bindings are in `config.h`; `man ./dwm.1` lists the window management ke
+ - [stacker](https://dwm.suckless.org/patches/stacker/): <kbd>super+shift+j/k</kbd> move a
+   window down/up the stack, <kbd>super+v</kbd> focuses the master window.
+ - [actualfullscreen](https://dwm.suckless.org/patches/actualfullscreen/) (<kbd>super+f</kbd>).
+-  A new tiled window ends fullscreen on the focused one.
++  A new tiled window ends fullscreen on the focused one, if it opens where you see it.
+ - [hide vacant tags](https://dwm.suckless.org/patches/hide_vacant_tags/) and
+   [underlined tags](https://dwm.suckless.org/patches/underlinetags/) in the bar.
+ - [restartsig](https://dwm.suckless.org/patches/restartsig/) and
+diff --git a/dwm.c b/dwm.c
+index 96ca5ea..eb6fcb4 100644
+--- a/dwm.c
++++ b/dwm.c
+@@ -1207,7 +1207,9 @@ manage(Window w, XWindowAttributes *wa)
+ 		(unsigned char *) &(c->win), 1);
+ 	XMoveResizeWindow(dpy, c->win, c->x + 2 * sw, c->y, c->w, c->h); /* some windows require this */
+ 	setclientstate(c, NormalState);
+-	if (selmon->sel && selmon->sel->isfullscreen && !c->isfloating)
++	/* only where the new window shows: one opened on another tag leaves it */
++	if (selmon->sel && selmon->sel->isfullscreen && !c->isfloating &&
++	    c->mon == selmon && ISVISIBLE(c))
+ 		setfullscreen(selmon->sel, 0);
+ 	if (c->mon == selmon)
+ 		unfocus(selmon->sel, 0);
+-- 
+2.56.1
+
