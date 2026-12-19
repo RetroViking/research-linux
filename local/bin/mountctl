@@ -51,6 +51,9 @@ list=`
 test "$list"
 chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
+: a mount that fails says so: started from dwm, its errors go unseen
+fail() { notify-send "$1 not mounted" "$2"; exit 1; }
+
 askmp() {
 	mountpoint=`find /mnt $HOME ! -path /mnt ! -path "$HOME" -prune -type d -exec empty {} \; -print 2>/dev/null |
 		dmenu -i -p 'Mount this device where?'`
@@ -70,7 +73,7 @@ case $chosen in
 		vfat) doas mount -t vfat "$device" "$mountpoint" -o rw,umask=0000 ;;
 		exfat|ntfs*) doas mount "$device" "$mountpoint" -o uid=`id -u`,gid=`id -g` ;;
 		*) doas mount "$device" "$mountpoint"
-	esac
+	esac || fail "💾 $device"
 	notify-send "💾 Device Mounted" "$device mounted to $mountpoint"
 	;;
 📱*)	mtpnum=${chosen#📱}
@@ -78,6 +81,6 @@ case $chosen in
 	mountdroid() { doas simple-mtpfs -o allow_other -o fsname="simple-mtpfs-$mtpnum" --device "$mtpnum" "$mountpoint"; }
 	notify-send '❗ Note' 'Remember to allow file access on your Android now.'
 	askmp
-	mountdroid || { sleep 5; mountdroid; }
+	mountdroid || { sleep 5; mountdroid; } || fail '🤖 Android' 'Unlock it, allow file access, and try again.'
 	notify-send "🤖 Android Mounted" "Android device mounted to $mountpoint"
 esac
