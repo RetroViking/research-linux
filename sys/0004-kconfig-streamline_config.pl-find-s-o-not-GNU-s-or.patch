@@ -1,0 +1,32 @@
+From 812b01b0e033338d08a5de5ee88465decc6d5dff Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 18:52:59 +0200
+Subject: [PATCH] kconfig: streamline_config.pl: find's -o, not GNU's -or
+
+streamline_config.pl found the Makefiles with find's -or, which only
+GNU's find and bfs know: sbase's find refused it, and its error went
+to /dev/null, so the script read no Makefile, found no module's option,
+and printed "config not found!" for each one loaded. -o is POSIX's,
+and every find's.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ scripts/kconfig/streamline_config.pl | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/kconfig/streamline_config.pl b/scripts/kconfig/streamline_config.pl
+index 8677d1ca0..46c4b88ce 100755
+--- a/scripts/kconfig/streamline_config.pl
++++ b/scripts/kconfig/streamline_config.pl
+@@ -136,7 +136,7 @@ my $ksource = ($ARGV[0] ? $ARGV[0] : '.');
+ my $kconfig = $ARGV[1];
+ my $lsmod_file = $ENV{'LSMOD'};
+ 
+-my @makefiles = `find $ksource -name Makefile -or -name Kbuild 2>/dev/null`;
++my @makefiles = `find $ksource -name Makefile -o -name Kbuild 2>/dev/null`;
+ chomp @makefiles;
+ 
+ my %depends;
+-- 
+2.56.1
+

@@ -31,14 +31,15 @@ printf 'Your user name: '
 read -r user
 case $user in ''|[!a-z]*|*[!a-z0-9_-]*) die 'a name is lowercase letters, digits, - and _'; esac
 
-# $1's password, as /etc/shadow holds it: SHA-512, which musl's crypt reads
+# $1's password, as /etc/shadow holds it: SHA-512, which musl's crypt reads. Not in p, the
+# disk's partitions' prefix: the shell has no local variables
 pw() {
-	until	printf 'Password for %s: ' $1; read -r p
+	until	printf 'Password for %s: ' $1; read -r w
 		printf '\nAgain: '; read -r q; echo
-		test "$p" = "$q" && test -n "$p"
+		test "$w" = "$q" && test -n "$w"
 	do	echo 'They differ, or are empty.'
 	done
-	s="$s$1:`printf '%s\n' "$p" | openssl passwd -6 -stdin`:::::::
+	s="$s$1:`printf '%s\n' "$w" | openssl passwd -6 -stdin`:::::::
 "
 }
 stty -echo
@@ -76,7 +77,7 @@ set +e
 set -e
 # what the machine needs, which the ISO knows, for sys/fit: the modules its kernel loaded (but its
 # own squashfs, overlay and loop), the firmware they read, which the kernel holds, as it loads no
-# modules, and the CPU's microcode, less what is nowhere to fetch
+# modules, and the CPU's microcode
 i=/mnt/iso
 mkdir -p $i
 zcat /proc/config.gz >$i/config
@@ -87,19 +88,13 @@ case `grep -m1 vendor_id /proc/cpuinfo` in
 *Intel)	printf 'intel-ucode/%02x-%02x-%02x\n' $1 $2 $3;;
 *AMD)	printf 'amd-ucode/microcode_amd_fam%02xh.bin\n' $1
 esac >>$i/loaded
-curl -fsL https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain/WHENCE |
-	sed -n 's/^\(Raw\)\{0,1\}File: //p; s/^Link: \(.*\) -> .*/\1/p' >$i/whence
-while read -r f
-do	case $f in
-	intel-ucode/*) curl -fsILo /dev/null https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main/$f;;
-	*)	grep -Fxq "$f" $i/whence
-	esac && echo $f || echo "install: $f is nowhere to fetch: the kernel goes without it" >&2
-done <$i/loaded >$i/firmware
 
 echo 'install: the packages'
-curl -fsL https://api.github.com/repos/$r/releases/tags/packages |
+# each saved first: piped, one that failed to come would be an empty archive, skipped in silence
+curl -fsSL https://api.github.com/repos/$r/releases/tags/packages |
 	sed -n 's/.*"browser_download_url": "\(.*\)"/\1/p' | while read -r u
-	do	curl -fsL $u | bsdtar -xpf - --numeric-owner -C /mnt
+	do	curl -fsSLo $i/a $u
+		bsdtar -xpf $i/a --numeric-owner -C /mnt
 	done
 test -x /mnt/bin/sh || die "no packages: $r has no release named packages"
 chown -R 1000:998 /mnt/usr/src $i
@@ -121,8 +116,9 @@ echo 'install: the kernel, and your /etc'
 for d in dev sys; do mount --rbind /$d /mnt/$d; mount --make-rslave /mnt/$d; done
 mount -t proc proc /mnt/proc
 mount -t tmpfs tmpfs /mnt/tmp
+# a committer's name, for git am, which puts sys's patches on the kernel: you have none in git yet
 chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/$user USER=$user PATH=/usr/lib/build:/bin TERM=$TERM \
-	r=$r esp=${p}1 sh -e <<'EOF'
+	GIT_COMMITTER_NAME=$user GIT_COMMITTER_EMAIL=$user@localhost r=$r esp=${p}1 sh -e <<'EOF'
 cd /usr/src
 # the repo, around the lists and versions the packages brought; then this machine's: its ESP, its
 # swap file, and your name for the account named m here

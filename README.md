@@ -361,10 +361,12 @@ rebuild (glibc's and gcc's take hours), delete what it matches from `/` and from
 `install` puts the system on a computer's whole disk: the packages as built here, one
 archive each in the repo's release named `packages` (see "makeall"), and a kernel built
 there for the machine, as a kernel holds only its own machine's drivers. Boot
-Arch's ISO on it in UEFI mode, with `firmware_class.dyndbg=+p` added to its kernel's
-line, which has the kernel log each firmware file a driver loads: at its boot menu,
-press `e`, type it at the end of the line, and boot (Enter, or Ctrl-x in GRUB). Then
-join a Wi-Fi network (`iwctl station wlan0 connect <network>`), and run:
+Arch's current ISO on it (one older than April 2024 has no `mkswap --file`, and an old
+kernel names some modules as ours no longer does) in UEFI mode, with
+`firmware_class.dyndbg=+p` added to its kernel's line, which has the kernel log each
+firmware file a driver loads: at its boot menu, press `e`, type it at the end of the
+line, and boot (Enter, or Ctrl-x in GRUB). Then join a Wi-Fi network
+(`iwctl station wlan0 connect <network>`), and run:
 
 ```
 curl -fLo install https://raw.githubusercontent.com/RetroViking/research-linux/master/install

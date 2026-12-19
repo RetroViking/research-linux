@@ -11,19 +11,21 @@ deps='coreutils rsync'
 # the kernel's own tests (its other architectures stay: crypto/Kconfig reads theirs)
 skip=tools/testing
 build() {
-	test -d /iso && . ../fit
 	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
-	# links that its install makes: a driver asks for the link, which gets its target
-	l=https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git/plain
-	curl -fsL -o whence $l/WHENCE
+	# links that its install makes: a driver asks for the link, which gets its target. Its GitLab
+	# home, as git.kernel.org's copy can stall, or answer 502
+	l=https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main
+	i=https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main
+	curl -fsSLo whence $l/WHENCE
+	test -d /iso && . ../fit
 	for f in `sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
 	do	case $f in
-		intel-ucode/*) u=https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main/$f;;
+		intel-ucode/*) u=$i/$f;;
 		*)	u=$l/$f
 			t=`sed -n "s|^Link: $f -> ||p" whence`
 			test "$t" && u=$l/`dirname $f`/$t
 		esac
-		curl -fsL --create-dirs -o firmware/$f $u
+		curl -fsSL --create-dirs -o firmware/$f $u
 	done
 	cp ../config .config
 	make olddefconfig
