@@ -1,6 +1,8 @@
 # Only ip, with which /etc/rc brings up the loopback, and netdiag reads the network.
-git=https://git.kernel.org/pub/scm/network/iproute2/iproute2.git
-ref='tags/v6.*'
+# Its GitHub mirror, whose tags are kernel.org's: git.kernel.org is slow to answer. Its
+# versions follow the kernel's.
+git=https://github.com/iproute2/iproute2
+ref='tags/v*'
 static=musl
 build() {
 	./configure --libbpf_force off

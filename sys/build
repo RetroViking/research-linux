@@ -3,7 +3,9 @@
 # config, made from Arch's by make localyesconfig, holds only what differs from the kernel's
 # defaults (make savedefconfig), as the README says. Its EXTRA_FIRMWARE names the firmware:
 # here the Realtek NIC's, the Atheros Bluetooth's, and the CPU's microcode.
-git=https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git
+# The stable tree's GitHub mirror, its maintainer's, whose tags are kernel.org's: git.kernel.org
+# takes seconds to list them.
+git=https://github.com/gregkh/linux
 ref='tags/v*'
 deps='coreutils rsync'
 # the kernel's own tests (its other architectures stay: crypto/Kconfig reads theirs)

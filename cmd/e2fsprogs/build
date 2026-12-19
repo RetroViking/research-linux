@@ -1,5 +1,6 @@
 # Only e2fsck, which /etc/rc runs on the root at boot, and which goes in /etc, with mount.
-git=https://git.kernel.org/pub/scm/fs/ext2/e2fsprogs.git
+# Its maintainer's GitHub mirror, whose tags are kernel.org's: git.kernel.org is slow to answer.
+git=https://github.com/tytso/e2fsprogs
 ref='tags/v1.*'
 static=musl
 build() {
