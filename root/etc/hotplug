@@ -17,5 +17,11 @@ rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler
 	read r </sys$DEVPATH/queue/rotational
-	test $r = 0 || /etc/hdparm -B 254 -S 0 /dev/$DEVNAME
+	# a spinning disk: hdparm keeps it from parking its heads while in use, where its bridge lets
+	# it (the external HDD's USB one doesn't), and the kernel stops it before a power-off, as it
+	# does unasked for SATA disks alone: a USB disk lost its power spinning, its heads retracting hard
+	test $r = 0 || {
+		/etc/hdparm -B 254 -S 0 $f 2>/dev/null
+		for m in /sys$DEVPATH/device/scsi_disk/*/manage_shutdown; do echo 1 >$m; done
+	}
 esac
