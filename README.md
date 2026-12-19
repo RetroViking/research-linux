@@ -346,15 +346,16 @@ To add one, write `/usr/src/cmd/<name>/build`, or `lib/<name>/build` for a libra
 (Claude can write it for you), run `makeall <name>`, and check that `files` holds only
 what you use.
 
-To remove one, delete the files on its list, then its directory:
+To remove one, delete the files on its list, in its directory, then the directory:
 
 ```
 doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f "$f"; done'
 ```
 
-Then `find local root -type f -exec grep -l <name> {} +` finds its settings and what
-still calls it, which go too, and `gh release delete-asset packages <name>.tar.zst`
-keeps `install` from unpacking it.
+Then, in `/usr/src`, `find local root -type f -exec grep -l <name> {} +` finds its
+settings and what still calls it, which go too, and `gh release delete-asset packages
+<name>.tar.zst` keeps `install` from unpacking it (gh finds the repo from the directory
+it runs in, so elsewhere it fails: "not a git repository").
 
 An `rm` added to a recipe takes effect at its next build. To apply it now without a
 rebuild (glibc's and gcc's take hours), delete what it matches from `/` and from
