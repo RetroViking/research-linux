@@ -1,0 +1,162 @@
+From 01a12d4cd80bd1b14b9831c6ff525d18e17bd021 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 00:16:19 +0200
+Subject: [PATCH] Ask for a lease again when the link comes back up
+
+The kernel drops a link's routes when it goes down, as when its radio
+is switched off, and sdhcp never noticed: back up, the link had its
+address but no default route until the lease was renewed, hours later.
+sdhcp now listens for link events and starts over when its link is
+running again. A packet it can't send, as while the link is down, is
+lost instead of ending sdhcp, which a renewal due then did.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ sdhcp.1 |  2 ++
+ sdhcp.c | 36 ++++++++++++++++++++++++++++++------
+ 2 files changed, 32 insertions(+), 6 deletions(-)
+
+diff --git a/sdhcp.1 b/sdhcp.1
+index ba964a1..3b4ea95 100644
+--- a/sdhcp.1
++++ b/sdhcp.1
+@@ -17,6 +17,8 @@
+ is a simple, tiny DHCP client. It runs until it enters the "Bound"
+ state, then forks to the background and runs as a daemon to keep
+ the lease alive.
++When the link comes back up, as after a radio switch, it asks for a lease
++again: the route went with the link.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl d
+diff --git a/sdhcp.c b/sdhcp.c
+index 0a16124..6f3836f 100644
+--- a/sdhcp.c
++++ b/sdhcp.c
+@@ -6,6 +6,8 @@
+ #include <net/if.h>
+ #include <net/route.h>
+ 
++#include <linux/rtnetlink.h>
++
+ #include <errno.h>
+ #include <fcntl.h>
+ #include <limits.h>
+@@ -52,6 +54,7 @@ enum {
+ 	Timeout0 =         200,
+ 	Timeout1,
+ 	Timeout2,
++	Linkup, /* the link came up again: its route went when it went down */
+ 
+ 	Bootrequest =        1,
+ 	Bootreply =          2,
+@@ -95,7 +98,7 @@ static time_t starttime;
+ static char *ifname = "eth0";
+ static unsigned char cid[16];
+ static char *program = "";
+-static int sock, timers[3];
++static int sock, timers[3], nl, ifindex, running = 1;
+ /* sav */
+ static unsigned char server[4];
+ static unsigned char client[4];
+@@ -136,13 +139,10 @@ udpsend(unsigned char ip[4], int fd, void *data, size_t n)
+ {
+ 	struct sockaddr addr;
+ 	socklen_t addrlen = sizeof(addr);
+-	ssize_t sent;
+ 
+ 	iptoaddr(&addr, ip, 67); /* bootp server */
+-	if ((sent = sendto(fd, data, n, 0, &addr, addrlen)) == -1)
+-		eprintf("sendto:");
+-
+-	return sent;
++	/* one sent while the link is down is lost, as on the air, and the timeouts send it again */
++	return sendto(fd, data, n, 0, &addr, addrlen);
+ }
+ 
+ /* recvfrom UDP wrapper */
+@@ -314,8 +314,12 @@ dhcprecv(void)
+ 		{ .fd = timers[0], .events = POLLIN },
+ 		{ .fd = timers[1], .events = POLLIN },
+ 		{ .fd = timers[2], .events = POLLIN },
++		{ .fd = nl, .events = POLLIN },
+ 	};
+ 	uint64_t n;
++	struct nlmsghdr buf[512], *h;
++	struct ifinfomsg *ifi;
++	int len, up;
+ 
+ 	if (poll(pfd, LEN(pfd), -1) == -1)
+ 		eprintf("poll:");
+@@ -325,6 +329,16 @@ dhcprecv(void)
+ 		optget(&bp, &type, ODtype, sizeof(type));
+ 		return type;
+ 	}
++	if (pfd[4].revents) {
++		up = running;
++		len = recv(nl, buf, sizeof(buf), 0);
++		for (h = buf; NLMSG_OK(h, len); h = NLMSG_NEXT(h, len)) {
++			ifi = NLMSG_DATA(h);
++			if (ifi->ifi_index == ifindex)
++				running = ifi->ifi_flags & IFF_RUNNING;
++		}
++		return running && !up ? Linkup : 0;
++	}
+ 	if (pfd[1].revents) {
+ 		type = Timeout0;
+ 		read(timers[0], &n, sizeof(n));
+@@ -461,6 +475,7 @@ Bound:
+ 			goto Renewing;
+ 		case Timeout1: /* t2 elapsed */
+ 			goto Rebinding;
++		case Linkup:
+ 		case Timeout2: /* lease expired */
+ 			goto Init;
+ 		}
+@@ -477,6 +492,7 @@ Renewing:
+ 			goto Renewing;
+ 		case Timeout1: /* t2 elapsed */
+ 			goto Rebinding;
++		case Linkup:
+ 		case Timeout2:
+ 		case DHCPnak:
+ 			goto Init;
+@@ -492,6 +508,7 @@ Rebinding:
+ 			goto Bound;
+ 		case Timeout0: /* resend request */
+ 			goto Rebinding;
++		case Linkup:
+ 		case Timeout2: /* lease expired */
+ 		case DHCPnak:
+ 			goto Init;
+@@ -519,6 +536,7 @@ main(int argc, char *argv[])
+ 	int bcast = 1;
+ 	struct ifreq ifreq;
+ 	struct sockaddr addr;
++	struct sockaddr_nl nladdr = { .nl_family = AF_NETLINK, .nl_groups = RTMGRP_LINK };
+ 	int rnd;
+ 	size_t i;
+ 
+@@ -558,6 +576,7 @@ main(int argc, char *argv[])
+ 
+ 	strlcpy(ifreq.ifr_name, ifname, IF_NAMESIZE);
+ 	ioctl(sock, SIOCGIFINDEX, &ifreq);
++	ifindex = ifreq.ifr_ifindex;
+ 	if (setsockopt(sock, SOL_SOCKET, SO_BINDTODEVICE, &ifreq, sizeof(ifreq)) == -1)
+ 		eprintf("setsockopt:");
+ 	iptoaddr(&addr, IP(255, 255, 255, 255), 68);
+@@ -573,6 +592,11 @@ main(int argc, char *argv[])
+ 	read(rnd, xid, sizeof(xid));
+ 	close(rnd);
+ 
++	if ((nl = socket(AF_NETLINK, SOCK_RAW, NETLINK_ROUTE)) == -1)
++		eprintf("netlink socket:");
++	if (bind(nl, (void *)&nladdr, sizeof(nladdr)) == -1)
++		eprintf("netlink bind:");
++
+ 	for (i = 0; i < LEN(timers); ++i) {
+ 		timers[i] = timerfd_create(CLOCK_BOOTTIME, TFD_CLOEXEC);
+ 		if (timers[i] == -1)
+-- 
+2.56.1
+
