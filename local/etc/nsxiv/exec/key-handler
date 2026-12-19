@@ -15,8 +15,9 @@ w) read -r file; setbg "$file" & ;;
 s) while read -r file; do xclip -sel c -target image/png "$file"; done && notify-send Done 'Image(s) copied to clipboard' ;;
 d) test "`printf 'Yes\nNo\n' | dmenu -i -p 'Delete selection?'`" = Yes && while read -r file; do rm -f "$file"; done && notify-send Done 'Image(s) deleted' ;;
 y) xclip -in -filter | while read -r file; do escape "`readlink -f "$file"`"; done | xclip -in -selection clipboard && notify-send Copied Filename\(s\) ;;
+# a job sent to the background reads /dev/null, so the files are read before it
 g) IFS='
-'; set -f; gimp `cat` & ;;
+'; set -f; set -- `cat`; gimp "$@" & ;;
 l) rotate 270 ;;
 r) rotate  90 ;;
 f) rotate 180 ;;
