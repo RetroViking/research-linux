@@ -13,10 +13,12 @@ set color_win_inactive_sel_fg=black
 set color_win_inactive_sel_bg=magenta
 set color_win_cur=yellow
 set color_win_cur_attr=bold
-set color_win_cur_sel_fg=black
+# the playing track's row, bold: st draws bold black (0) as its bright black, gray50, faint on
+# yellow, where 16, also black, it leaves as it is
+set color_win_cur_sel_fg=16
 set color_win_cur_sel_bg=yellow
 set color_win_cur_sel_attr=bold
-set color_win_inactive_cur_sel_fg=black
+set color_win_inactive_cur_sel_fg=16
 set color_win_inactive_cur_sel_bg=magenta
 set color_win_inactive_cur_sel_attr=bold
 set color_titleline_fg=yellow
@@ -49,3 +51,4 @@ bind -f common m view tree
 bind -f common s search-start
 bind -f common x win-remove
 bind -f common U update-cache
+bind -f common q quit
