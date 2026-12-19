@@ -11,7 +11,6 @@ set -o vi -o vi-tabcomplete
 # lf's last directory becomes the shell's
 lfcd() { cd "`lf -print-last-dir "$@"`"; }
 
-# In insert mode, Ctrl+O, Ctrl+A, Ctrl+F and Ctrl+E type these: Ctrl+U clears what's before
+# In insert mode, Ctrl+O, Ctrl+A and Ctrl+E type these: Ctrl+U clears what's before
 # the cursor, Ctrl+M runs the line, Esc v edits it in $EDITOR, which runs it when you quit.
-alias _O="$(printf '\025lfcd\r')" _A="$(printf '\025bc\r')" _E="$(printf '\033v')" \
-	_F="$(printf '\025cd "$(dirname "$(fzf)")"\r')"
+alias _O="$(printf '\025lfcd\r')" _A="$(printf '\025bc\r')" _E="$(printf '\033v')"

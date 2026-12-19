@@ -1,4 +1,4 @@
-# The fuzzy finder, which np, wp, se and the shell's Ctrl+F pick with: its static Go build, and its man page.
+# The fuzzy finder, which np, wp and se pick with: its static Go build, and its man page.
 ver='tag https://github.com/junegunn/fzf v'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1

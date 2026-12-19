@@ -489,10 +489,9 @@ fetch.
   line in colour (a command green, or bold red if there's none of that name), the arrow
   keys in insert mode too, and Ctrl keys that type an alias: Ctrl+O types `_O` of
   `~/local/etc/shell/kshrc`, which runs lf and moves to the directory you leave it in,
-  Ctrl+A starts bc, Ctrl+F moves to the directory of a file fzf picks, and Ctrl+E edits
-  the line in vis, running it when you quit. Tab completes a command or a file name, and
-  a second Tab lists the choices. Every ksh you open shares one history,
-  `~/local/var/state/ksh_history`.
+  Ctrl+A starts bc, and Ctrl+E edits the line in vis, running it when you quit. Tab
+  completes a command or a file name, and a second Tab lists the choices. Every ksh you
+  open shares one history, `~/local/var/state/ksh_history`.
 
 The scripts and settings use only what sbase, ubase and POSIX offer. The xinitrc
 starts a session bus, PipeWire unless it still runs from an earlier X session, and
