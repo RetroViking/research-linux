@@ -44,7 +44,7 @@ wifi)
 transmission)
 	n=Transmission s=12 i=transmission
 	if pidof transmission-daemon >/dev/null
-	then	set off disabled 'pkill -x transmission-daemon'
+	then	set off disabled 'transmission-remote --exit'
 	else	set on enabled transd
 	fi
 
