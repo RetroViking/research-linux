@@ -8,5 +8,5 @@ build() {
 	make
 	make install_sw install_ssldirs DESTDIR=$D
 	mv $D/usr/bin $D/bin
-	curl -fsLo $D/usr/lib/ssl/cert.pem https://curl.se/ca/cacert.pem
+	curl -fsSLo $D/usr/lib/ssl/cert.pem https://curl.se/ca/cacert.pem
 }

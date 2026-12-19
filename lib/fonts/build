@@ -13,12 +13,12 @@ build() {
 		googlefonts/noto-emoji/raw/main/2D/fonts/NotoColorEmoji.ttf \
 		ryanoasis/nerd-fonts/raw/master/patched-fonts/NerdFontsSymbolsOnly/SymbolsNerdFont-Regular.ttf \
 		GNOME/adwaita-fonts/raw/main/sans/AdwaitaSans-Regular.ttf GNOME/adwaita-fonts/raw/main/sans/AdwaitaSans-Italic.ttf
-	do	curl -fsLo $d/${f##*/} $g/$f
+	do	curl -fsSLo $d/${f##*/} $g/$f
 	done
 	for f in Free-Solid-900 Free-Regular-400 Brands-Regular-400
-	do	curl -fsLo "$d/Font Awesome 7 $f.otf" "$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
+	do	curl -fsSLo "$d/Font Awesome 7 $f.otf" "$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
 	done
 	# n, not v, which holds the version makeall records
 	n=`tag $g/alerque/libertinus v`
-	curl -fsL $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip | bsdtar -xf - -C $d --strip-components 3 '*/static/OTF/*'
+	curl -fsSL $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip | bsdtar -xf - -C $d --strip-components 3 '*/static/OTF/*'
 }
