@@ -4,7 +4,8 @@
 # c99 is POSIX's name for the compiler, which sbase's build calls.
 # What nothing here uses goes: lto-dump, a 42 MB tool for debugging link-time optimisation, gcov,
 # the headers for writing gcc plugins, gdb's plugins, the tools that redo fixincludes, and the
-# licences' pages.
+# licences' pages; and the libraries for transactional memory (-fgnu-tm), quad-precision maths
+# (glibc has _Float128) and the stack protector (glibc has its own).
 git=https://gcc.gnu.org/git/gcc.git
 ref='tags/releases/gcc-*'
 deps='glibc binutils zlib'
@@ -21,7 +22,7 @@ build() {
 	../configure --prefix=/ --bindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib --mandir=/usr/man \
 		--includedir=/usr/include --with-gxx-include-dir=/usr/include/c++/`cat ../gcc/BASE-VER` \
 		--enable-languages=c,c++ --disable-multilib --disable-bootstrap --disable-libsanitizer --enable-default-pie --without-isl \
-		--enable-default-ssp --with-system-zlib --disable-nls --disable-werror
+		--enable-default-ssp --with-system-zlib --disable-nls --disable-werror --disable-libitm --disable-libquadmath --disable-libssp
 	# its subdirectories' makefiles run makeinfo unless told not to
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D

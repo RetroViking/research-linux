@@ -5,11 +5,18 @@
 # needs no new glibc, which would rebuild everything: so it has no deps, and those come
 # first only when you build the system from another Linux. makeall drops the static libm.a, a
 # script naming libm-2.44.a, which goes with it. What nothing here runs goes: the tools for the
-# cache, the zoneinfo files and the translations the system doesn't keep, and for debugging.
+# cache, the zoneinfo files and the translations the system doesn't keep, and for debugging; and
+# the libraries nothing links or loads: libanl's and libnss_dns's empty stubs (libc holds them
+# now), the lookups through NIS, Hesiod and Berkeley DB, which only an nsswitch.conf would name
+# (there's none), and libBrokenLocale, for programs that assume ASCII. libnss_compat and
+# libnss_files stay, as OnlyOffice's Chromium loads them.
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
 rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace lib/libm-*.a bin/ldconfig bin/sln
-	bin/iconvconfig bin/makedb bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd bin/sprof lib/audit'
+	bin/iconvconfig bin/makedb bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd bin/sprof lib/audit
+	lib/libmemusage.so lib/libpcprofile.so lib/libc_malloc_debug.* lib/libmcheck.a usr/include/mcheck.h lib/libg.a
+	lib/libthread_db.* usr/include/thread_db.h usr/include/proc_service.h lib/libanl.* lib/libnss_dns.* lib/libnsl.*
+	lib/libnss_hesiod.* lib/libnss_db.* lib/libBrokenLocale.*'
 build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build

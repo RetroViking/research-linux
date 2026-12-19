@@ -1,6 +1,6 @@
-# Without its tools, pcre2grep and pcre2test; with the library for 32-bit characters, which fdupes'
-# ncurses prompt matches its commands with.
+# Without its tools, pcre2grep and pcre2test, nor its POSIX regex.h layer, which nothing links;
+# with the library for 32-bit characters, which fdupes' ncurses prompt matches its commands with.
 git=https://github.com/PCRE2Project/pcre2
 ref='tags/pcre2-*'
 conf='--enable-pcre2-32'
-rm='bin/pcre2grep bin/pcre2test'
+rm='bin/pcre2grep bin/pcre2test lib/libpcre2-posix.* lib/pkgconfig/libpcre2-posix.pc usr/include/pcre2posix.h'

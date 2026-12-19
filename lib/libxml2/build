@@ -1,5 +1,0 @@
-# Only the library: at-spi2-core's build requires it, for its tests.
-git=https://gitlab.gnome.org/GNOME/libxml2.git
-ref='tags/v2.*'
-conf='-Dpython=disabled'
-rm='bin usr/man'

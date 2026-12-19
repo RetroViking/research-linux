@@ -1,7 +1,9 @@
-# Without its tools, hb-shape and the like.
+# Without its tools, hb-shape and the like, and the libraries nothing here links: its subsetter,
+# which cuts fonts down for PDFs, and its rasteriser, vector and GPU drawing.
 git=https://github.com/harfbuzz/harfbuzz
 ref='tags/1*'
 deps='freetype glib'
 skip=test
-conf='-Dtests=disabled -Ddocs=disabled -Dglib=enabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled'
+conf='-Dtests=disabled -Ddocs=disabled -Dglib=enabled -Dgobject=disabled -Dcairo=disabled -Dicu=disabled \
+	-Dsubset=disabled -Draster=disabled -Dvector=disabled -Dgpu=disabled'
 rm='bin/*'

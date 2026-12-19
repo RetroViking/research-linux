@@ -163,7 +163,8 @@ pkg() {
 	trap 'doas rm -rf $D' 0
 	chmod 755 $D
 	# a static program links musl, and nothing of glibc's: not its headers, nor its libraries, nor those
-	# pkg-config would offer, as it looks only in musl's directory, which has none
+	# pkg-config would offer, as it looks only in musl's directory, which holds only the libraries no
+	# dynamic program needs (libnl)
 	case $static in
 	musl)	export CC=/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig \
 			CPPFLAGS= LDFLAGS='-s -static'
@@ -181,7 +182,7 @@ pkg() {
 		usr/lib/fish usr/lib/zsh etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d \
 		usr/lib/tmpfiles.d usr/lib/metainfo usr/lib/gdb usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal usr/man/man3 tmp/* $rm
 	find . -name '*.la' -exec rm {} +
-	# a static archive goes where its shared library is too: only musl's programs link statically
+	# a static archive goes when its shared library is there too: only musl's programs link statically
 	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done
 	# a library goes by its soname, the name ld.so looks for (libz.so.1), not by its version behind a link to it
 	# (libz.so.1.3.1, libelf-0.197.so)

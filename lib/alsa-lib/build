@@ -1,5 +1,6 @@
-# Without aserver, its server for a network protocol nothing speaks.
+# Without aserver, its server for a network protocol nothing speaks, and libatopology, for
+# the tools that load a sound card's firmware topology.
 url='https://www.alsa-project.org/files/pub/lib/alsa-lib-$v.tar.bz2'
 ver='latest https://www.alsa-project.org/files/pub/lib/ alsa-lib'
-conf='--without-debug --disable-python'
+conf='--without-debug --disable-python --disable-topology'
 rm='bin/*'

@@ -1,6 +1,7 @@
 # libevent, which transmission does its networking with, from its release, whose configure is
-# made; without its OpenSSL layer, which transmission doesn't use, and its RPC generator.
+# made; without its OpenSSL layer, which transmission doesn't use, and its RPC generator. Its
+# core and extra halves go too: transmission links libevent, which holds both.
 url='https://github.com/libevent/libevent/releases/download/release-$v-stable/libevent-$v-stable.tar.gz'
 ver='curl -fsL https://api.github.com/repos/libevent/libevent/releases/latest | sed -n "s/.*\"tag_name\": \"release-\(.*\)-stable\".*/\1/p"'
 conf='--disable-openssl --disable-samples --disable-libevent-regress'
-rm=bin/event_rpcgen.py
+rm='bin/event_rpcgen.py lib/libevent_core* lib/libevent_extra* lib/pkgconfig/libevent_core.pc lib/pkgconfig/libevent_extra.pc'

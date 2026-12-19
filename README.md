@@ -43,9 +43,10 @@ environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
 4. **Static linking, with musl.** A static program starts without searching for its
    libraries, and reads less of a spinning disk. No missing library can break it, and
    it runs on another computer as it is, without a list of dependencies. It's the
-   suckless way. (But never at the cost of a library stored twice: today only the
-   programs that need nothing but the C library are static. See "Programs come in
-   three kinds".)
+   suckless way. (But never at the cost of a library built twice, once for glibc and
+   once for musl: a program is static when no dynamic program needs its libraries,
+   which today means mostly the programs that need nothing but the C library. See
+   "Programs come in three kinds".)
 5. **Beautiful code, of barely a few lines,** wherever possible.
 6. **v7, as closely as possible, down to the details.** The biggest work in progress,
    as there's a lot to weigh at once.
@@ -208,9 +209,9 @@ A recipe sets some of these, and nothing else is needed:
 | `url`, `ver` | for those whose git has no `configure` (it would take autoconf, automake and libtool to make one), or won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works |
-| `static` | `musl` links its programs statically against musl, and builds its libraries only as static archives: for programs that need nothing but the C library, which then need musl without `deps` saying so |
+| `static` | `musl` links its programs statically against musl, which they then need without `deps` saying so, and builds its libraries only as static archives. A library that only static programs link is built so too, into musl's directory, `/usr/lib/musl` (libnl's `conf`), where musl's builds find it |
 | `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's is 124,000 of its 165,000 files), as git's patterns (`arch/[!x]*`); one that starts with `!` is kept after all |
-| `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`) |
+| `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`). A library goes as `lib/libfoo.*`, which takes its static archive too: `makeall` keeps a `.a` whose `.so` is gone |
 | `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's, or `appimage <url> <dir>`, which unpacks an AppImage there without running it |
 
 A recipe never edits its source: `src` stays as git has it, so that a new release can
@@ -229,26 +230,47 @@ given the layout's directories, and `/tmp` for the state they keep. meson
 takes dependencies only from what's installed: one that's missing stays missing,
 rather than built from a copy meson downloads. So a recipe enables what you need
 (mpv's `-Dx11=enabled`), as an option left at `auto` is dropped quietly when a library
-it needs isn't there. `makeall` sets `CFLAGS` and `-j`, and strips what it links. A
-library's static archive goes where its shared library is, as only musl's programs
-link statically.
+it needs isn't there. `makeall` sets `CFLAGS` and `-j`, and strips what it links. It
+deletes a library's static archive when its shared library is installed too, as only
+musl's programs link statically.
 
 Programs come in three kinds:
 
 1. **Static:** the base and the console programs you'd repair the rest with, so that
-   no library update can break them. They link musl, which makes `cat` tens of
-   kilobytes where static glibc makes it 700.
-2. **Dynamic:** everything that needs a library besides the C one (git, curl),
-   and so everything that talks to X or loads plugins (GPU drivers, GTK's and
-   PipeWire's modules are loaded at run time). dwm, st and dmenu could be static, but
-   only with a second copy of X's libraries, as musl archives, beside the shared ones
-   that Firefox and mpv can't do without: a library is stored once, so they link it
-   shared too.
+   no library update can break them, and any program whose libraries no dynamic
+   program needs (wpa_supplicant, with libnl; file, with libmagic). They link musl,
+   which makes `cat` tens of kilobytes where static glibc makes it 700.
+2. **Dynamic:** every other program built here (git, curl, less, dwm, st).
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
    OnlyOffice), or only with what's left out here, as CMake (GIMP and ScanTailor, whose
    AppImages a recipe unpacks without running), or comes built anyway (lf): unpacked
    into its own directory in `/usr/lib`, with its commands linked into `/bin`, or
    straight into `/bin` when it's a single program.
+
+Why the line falls there: a musl program can't link a library built for glibc, as its
+code calls glibc's own functions (binutils' `libbfd.a` calls `__isoc23_strtol`, glibc's
+name for `strtol` in C23, which musl lacks). So a static git needs zlib built a
+second time, against musl, and that second build is the duplicate this system
+refuses: not a `.a` beside a `.so`, which deleting files could undo. And most libraries
+must stay glibc's shared ones, held there by two kinds of program: those that load
+code at run time, which a static program can't (mesa's and libva's GPU drivers,
+PipeWire's and GTK's modules, imlib2's image loaders, cmus's plugins, Python's C
+extensions), and the upstream binaries, glibc programs that link `/lib`'s libraries
+(Firefox, OnlyOffice, Claude Code). Through them, zlib, zstd, xz, OpenSSL, ncurses,
+SQLite, expat and X's libraries are all shared, and so is every program on top of
+them. Half the recipes are libraries, so the share of static recipes looks small;
+counted as programs, most of `/bin` is: 155 of its 266 (December 2026).
+
+Linking more programs statically wouldn't shrink `/lib` either: a static git would
+leave `libz.so.1` there for mesa and libpng. What keeps `/lib` small is that every
+library in it is used. One that no program links (no file's `readelf -d` names it as
+NEEDED) and no file names (`grep -rlF libfoo.so /bin /etc /lib /usr/lib`, which
+finds what loads it by name) goes from its recipe, by its build's option or `rm`.
+Some stay though nothing links them: NSS's modules, which NSS loads; libGLESv2, which
+libepoxy, Firefox and OnlyOffice load; libnss_compat and libnss_files, which
+OnlyOffice's Chromium loads; mesa's Vulkan driver, which OnlyOffice's Vulkan loader
+can find; and libxcb-dri2, which mesa's `gl.pc` names, so builds that look OpenGL up
+need it.
 
 ### makeall
 
@@ -327,6 +349,10 @@ doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f 
 Then `find local root -type f -exec grep -l <name> {} +` finds its settings and what
 still calls it, which go too, and `gh release delete-asset packages <name>.tar.zst`
 keeps `install` from unpacking it.
+
+An `rm` added to a recipe takes effect at its next build. To apply it now without a
+rebuild (glibc's and gcc's take hours), delete what it matches from `/` and from
+`files`, the same way, then `makeall -u <name>` sends the package as it now is.
 
 ## Installing it
 

@@ -1,8 +1,10 @@
 # A release: git has no man pages, which need docbook to build.
-# Its own crypto does WPA2, so no TLS library is needed.
+# Its own crypto does WPA2, so no TLS library is needed. Static, with libnl linked in, so
+# that Wi-Fi works whatever happens to the libraries in /lib.
 url='https://w1.fi/releases/wpa_supplicant-$v.tar.gz'
 ver='latest https://w1.fi/releases/ wpa_supplicant'
 deps=libnl
+static=musl
 build() {
 	cd wpa_supplicant
 	cat >.config <<-EOF
