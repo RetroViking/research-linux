@@ -53,6 +53,8 @@ end)
 vis.events.subscribe(vis.events.WIN_OPEN, function()
 	vis:command('set numbers')
 	vis:command('set relativenumbers')
+	-- at least vim's width, 3 digits and a space, so the text doesn't shift when line 10 or 100 shows
+	vis:command('set numberwidth 4')
 end)
 
 vis.events.subscribe(vis.events.WIN_STATUS, function(win)
