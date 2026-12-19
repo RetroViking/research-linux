@@ -1,12 +1,14 @@
 # GIMP, its makers' AppImage, less its translations and its headers, which only plug-ins' builds
 # read: its source builds only beside libraries that only CMake or Rust build. Its AppRun, which
 # gimp links to, finds its own directory, and starts there, as its programs name their loader by
-# a path relative to it (.//usr/lib64/ld-linux-x86-64.so.2).
+# a path relative to it (.//usr/lib64/ld-linux-x86-64.so.2). It checks for no updates, which
+# makeall brings, and which it couldn't fetch: GIO reads https through GVFS's daemon, not here.
 ver='curl -fsL https://www.gimp.org/gimp_versions.json | sed -n "s/.*\"filename\": \"GIMP-\(.*\)-x86_64.AppImage\".*/\1/p" | head -1'
 deps=squashfs-tools
 build() {
 	appimage https://download.gimp.org/gimp/v${v%.*}/linux/GIMP-$v-x86_64.AppImage /usr/lib/gimp
 	rm -r $D/usr/lib/gimp/usr/share/locale $D/usr/lib/gimp/usr/include
+	echo '(check-updates no)' >>$D/usr/lib/gimp/usr/etc/gimp/3.0/gimprc
 	mkdir $D/bin
 	ln -s ../usr/lib/gimp/AppRun $D/bin/gimp
 }

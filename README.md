@@ -245,7 +245,9 @@ Programs come in three kinds:
    OnlyOffice), or only with what's left out here, as CMake (GIMP and ScanTailor, whose
    AppImages a recipe unpacks without running), or comes built anyway (lf): unpacked
    into its own directory in `/usr/lib`, with its commands linked into `/bin`, or
-   straight into `/bin` when it's a single program.
+   straight into `/bin` when it's a single program. One that brings its own
+   fontconfig finds its settings, in `/usr/lib/font`, through `FONTCONFIG_PATH`,
+   which `/etc/profile` sets.
 
 Why the line falls there: a musl program can't link a library built for glibc, as its
 code calls glibc's own functions (binutils' `libbfd.a` calls `__isoc23_strtol`, glibc's

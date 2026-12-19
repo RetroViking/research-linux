@@ -3,8 +3,7 @@
 # players, Qt Quick's virtual keyboard, and the setuid helper of Chromium's sandbox, which uses user
 # namespaces instead) and other languages' dictionaries and translations. Its font engine looks only
 # in fixed directories, so the one meant for Flatpak, /run/host/fonts, becomes /usr/lib/font, of the
-# same length; and its command sets the library path its Qt plugins need, and the directory of the
-# settings its Chromium's own fontconfig would look for in /etc.
+# same length; and its command sets the library path its Qt plugins need.
 ver='tag https://github.com/ONLYOFFICE/DesktopEditors v'
 deps='gtk3 nss cups libxkbcommon libnotify'
 build() {
@@ -17,7 +16,7 @@ build() {
 	for f in dictionaries/* locales/*; do case ${f#*/} in en_US|ro_RO|it_IT|en-US.pak) ;; *) rm -r $f; esac; done
 	perl -0777 -pi -e '($a, $b) = map { join "", map { "$_\0\0\0" } split //, $_ } "/run/host/fonts", "/usr/lib/font\0\0";
 		s/\Q$a\E/$b/ or die "onlyoffice: no /run/host/fonts to change\n"' converter/libgraphics.so
-	printf '#!/bin/sh\nLD_LIBRARY_PATH=/usr/lib/onlyoffice FONTCONFIG_PATH=/usr/lib/font exec /usr/lib/onlyoffice/DesktopEditors "$@"\n' >$D/bin/onlyoffice
+	printf '#!/bin/sh\nLD_LIBRARY_PATH=/usr/lib/onlyoffice exec /usr/lib/onlyoffice/DesktopEditors "$@"\n' >$D/bin/onlyoffice
 	chmod 755 $D/bin/onlyoffice
 	printf '[Desktop Entry]\nType=Application\nName=ONLYOFFICE\nExec=onlyoffice %%U\n' >$D/usr/lib/applications/onlyoffice.desktop
 }
