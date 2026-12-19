@@ -1,5 +1,34 @@
 # ~/music, and what's new in it, at each start, as mpd's rescan did
 add ~/music
+
+# ncmpcpp's look: no blue bars, the cursor's row yellow (magenta in the pane you're not in), the
+# playing track bold, the window titles blue, the status red, and the cursor kept centered. Its
+# columns, length, title, artist, album, but in one colour: cmus colours a row, not a column.
+set color_win_title_fg=blue
+set color_win_title_bg=default
+set color_win_title_attr=bold
+set color_win_sel_fg=black
+set color_win_sel_bg=yellow
+set color_win_inactive_sel_fg=black
+set color_win_inactive_sel_bg=magenta
+set color_win_cur=yellow
+set color_win_cur_attr=bold
+set color_win_cur_sel_fg=black
+set color_win_cur_sel_bg=yellow
+set color_win_cur_sel_attr=bold
+set color_win_inactive_cur_sel_fg=black
+set color_win_inactive_cur_sel_bg=magenta
+set color_win_inactive_cur_sel_attr=bold
+set color_titleline_fg=yellow
+set color_titleline_bg=default
+set color_titleline_attr=bold
+set color_statusline_fg=red
+set color_statusline_bg=default
+set scroll_offset=9999
+set format_playlist= %-7d  %-22%t %-22%a %l
+set format_playlist_va=
+set format_current= %a - %t%= %l%{?y? [%y]}
+
 # ncmpcpp's keys, as you had them, where cmus has the command
 bind -f common d win-page-down
 bind -f common u win-page-up
@@ -9,6 +38,11 @@ bind -f common l win-activate
 bind -f common h win-next
 bind -f browser h browser-up
 bind -f common p player-pause
+bind -f common > player-next
+bind -f common < player-prev
+bind -f common b seek -5
+bind -f common z toggle shuffle
+bind -f common o win-sel-cur
 bind -f common P view playlist
 bind -f common f view browser
 bind -f common m view tree

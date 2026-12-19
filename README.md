@@ -471,7 +471,9 @@ fetch.
   files don't open, as mupdf doesn't read them. Other files open with what
   `~/local/etc/mimeapps.list` names for their type: `local/bin/xdg-open` reads it,
   as there's no xdg-utils. lf's icons file holds the icons and the colors; its first
-  lines explain how.
+  lines explain how. cmus has ncmpcpp's colours and keys, where it has the command
+  (its `rc` lists them): `p` pauses, `>` and `<` skip, `b` seeks back, `o` finds the
+  playing track, and `y`, cmus's own, adds to the playlist.
 - Everything lives in `~/local`: `/etc/profile` puts settings in `~/local/etc`, data
   in `~/local/share`, cache and state in `~/local/var`, and the shell's files in
   `~/local/etc/shell`, whose `profile` moves other programs' files there too.
