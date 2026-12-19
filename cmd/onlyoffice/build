@@ -14,8 +14,8 @@ build() {
 	cd $l
 	rm -r mediaservice libqgsttools_p.so* platforminputcontexts/libqtvirtualkeyboardplugin.so chrome-sandbox
 	for f in dictionaries/* locales/*; do case ${f#*/} in en_US|ro_RO|it_IT|en-US.pak) ;; *) rm -r $f; esac; done
-	perl -0777 -pi -e '($a, $b) = map { join "", map { "$_\0\0\0" } split //, $_ } "/run/host/fonts", "/usr/lib/font\0\0";
-		s/\Q$a\E/$b/ or die "onlyoffice: no /run/host/fonts to change\n"' converter/libgraphics.so
+	python3 -c 'import sys; f = sys.argv[1]; d = open(f, "rb").read(); a, b = (s.encode("utf-32-le") for s in ("/run/host/fonts", "/usr/lib/font\0\0"))
+a in d or sys.exit("onlyoffice: no /run/host/fonts to change"); open(f, "wb").write(d.replace(a, b, 1))' converter/libgraphics.so
 	printf '#!/bin/sh\nLD_LIBRARY_PATH=/usr/lib/onlyoffice exec /usr/lib/onlyoffice/DesktopEditors "$@"\n' >$D/bin/onlyoffice
 	chmod 755 $D/bin/onlyoffice
 	printf '[Desktop Entry]\nType=Application\nName=ONLYOFFICE\nExec=onlyoffice %%U\n' >$D/usr/lib/applications/onlyoffice.desktop
