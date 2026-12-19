@@ -1,0 +1,141 @@
+From a2e9c175eb12521d92e08e04a7027fa411ff20d6 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 18:16:09 +0200
+Subject: [PATCH] peer-mgr: idle peers also ask for the blocks in flight, as
+ endgame did
+
+Transmission 4.1 dropped endgame: once every missing block is requested,
+nobody asks a second peer, so the last ones wait on slow peers, and a
+torrent sits at 99.9% while a fast seeder idles. Idle peers now ask for
+the blocks in flight too, and the first copy cancels the rest. Upstream's
+fix, https://github.com/transmission/transmission/pull/9103, targets the
+next major version and doesn't apply to 4.1: drop this once it's there.
+---
+ libtransmission/peer-mgr-wishlist.cc | 45 ++++++++++++++++++++++++----
+ libtransmission/peer-mgr-wishlist.h  |  3 +-
+ libtransmission/peer-mgr.cc          |  5 +++-
+ 3 files changed, 45 insertions(+), 8 deletions(-)
+
+diff --git a/libtransmission/peer-mgr-wishlist.cc b/libtransmission/peer-mgr-wishlist.cc
+index 5cb5732..f7c1f76 100644
+--- a/libtransmission/peer-mgr-wishlist.cc
++++ b/libtransmission/peer-mgr-wishlist.cc
+@@ -110,7 +110,8 @@ public:
+ 
+     [[nodiscard]] std::vector<tr_block_span_t> next(
+         size_t n_wanted_blocks,
+-        std::function<bool(tr_piece_index_t)> const& peer_has_piece);
++        std::function<bool(tr_piece_index_t)> const& peer_has_piece,
++        std::function<bool(tr_block_index_t)> const& peer_requested_block);
+ 
+ private:
+     TR_CONSTEXPR20 void dec_replication() noexcept
+@@ -194,6 +195,13 @@ private:
+             }
+ 
+             auto& unreq = it_p->unrequested;
++            block = it_p->block_span.end;
++
++            // endgame repeats requests, so the piece may have no unrequested block left
++            if (std::empty(unreq))
++            {
++                continue;
++            }
+ 
+             auto it_b_end = std::end(unreq);
+             it_b_end = *std::prev(it_b_end) >= block_span.begin ? it_b_end : unreq.upper_bound(block_span.begin);
+@@ -203,8 +211,6 @@ private:
+ 
+             unreq.erase(it_b_begin, it_b_end);
+ 
+-            block = it_p->block_span.end;
+-
+             resort_piece(it_p);
+         }
+     }
+@@ -574,7 +580,8 @@ Wishlist::Impl::Impl(Mediator& mediator_in)
+ 
+ std::vector<tr_block_span_t> Wishlist::Impl::next(
+     size_t const n_wanted_blocks,
+-    std::function<bool(tr_piece_index_t)> const& peer_has_piece)
++    std::function<bool(tr_piece_index_t)> const& peer_has_piece,
++    std::function<bool(tr_block_index_t)> const& peer_requested_block)
+ {
+     if (n_wanted_blocks == 0U)
+     {
+@@ -605,6 +612,31 @@ std::vector<tr_block_span_t> Wishlist::Impl::next(
+         std::copy_n(std::rbegin(candidate.unrequested), n_to_add, std::back_inserter(blocks));
+     }
+ 
++    // Endgame: once every missing block is requested, ask this peer for
++    // them too, or the last ones wait on whichever slow peer holds them.
++    // The first copy to arrive cancels the other requests.
++    if (std::empty(blocks) &&
++        std::all_of(std::begin(candidates_), std::end(candidates_), [](auto const& c) { return std::empty(c.unrequested); }))
++    {
++        for (auto const& candidate : candidates_)
++        {
++            if (!peer_has_piece(candidate.piece))
++            {
++                continue;
++            }
++
++            for (auto block = candidate.block_span.begin;
++                 block < candidate.block_span.end && std::size(blocks) < n_wanted_blocks;
++                 ++block)
++            {
++                if (!mediator_.client_has_block(block) && !peer_requested_block(block))
++                {
++                    blocks.push_back(block);
++                }
++            }
++        }
++    }
++
+     // Ensure the list of blocks are sorted
+     // The list needs to be unique as well, but that should come naturally
+     std::sort(std::begin(blocks), std::end(blocks));
+@@ -645,7 +677,8 @@ Wishlist::~Wishlist() = default;
+ 
+ std::vector<tr_block_span_t> Wishlist::next(
+     size_t const n_wanted_blocks,
+-    std::function<bool(tr_piece_index_t)> const& peer_has_piece)
++    std::function<bool(tr_piece_index_t)> const& peer_has_piece,
++    std::function<bool(tr_block_index_t)> const& peer_requested_block)
+ {
+-    return impl_->next(n_wanted_blocks, peer_has_piece);
++    return impl_->next(n_wanted_blocks, peer_has_piece, peer_requested_block);
+ }
+diff --git a/libtransmission/peer-mgr-wishlist.h b/libtransmission/peer-mgr-wishlist.h
+index ae2f5fb..3afcdb3 100644
+--- a/libtransmission/peer-mgr-wishlist.h
++++ b/libtransmission/peer-mgr-wishlist.h
+@@ -81,7 +81,8 @@ public:
+     // the next blocks that we should request from a peer
+     [[nodiscard]] std::vector<tr_block_span_t> next(
+         size_t n_wanted_blocks,
+-        std::function<bool(tr_piece_index_t)> const& peer_has_piece);
++        std::function<bool(tr_piece_index_t)> const& peer_has_piece,
++        std::function<bool(tr_block_index_t)> const& peer_requested_block);
+ 
+ private:
+     class Impl;
+diff --git a/libtransmission/peer-mgr.cc b/libtransmission/peer-mgr.cc
+index 2dd36d5..6192ef0 100644
+--- a/libtransmission/peer-mgr.cc
++++ b/libtransmission/peer-mgr.cc
+@@ -1319,7 +1319,10 @@ std::vector<tr_block_span_t> tr_peerMgrGetNextRequests(tr_torrent* torrent, tr_p
+     {
+         return {};
+     }
+-    return swarm.wishlist->next(numwant, [peer](tr_piece_index_t p) { return peer->has_piece(p); });
++    return swarm.wishlist->next(
++        numwant,
++        [peer](tr_piece_index_t p) { return peer->has_piece(p); },
++        [peer](tr_block_index_t b) { return peer->active_requests.test(b); });
+ }
+ 
+ namespace
+-- 
+2.56.1
+
