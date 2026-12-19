@@ -16,8 +16,10 @@ needs() {
 	(deps= static=; . ./`dir $1`/build; echo $deps $static)
 }
 # puts package $p, as installed, in the repo's release named packages, which install unpacks: its
-# files, and its list and version here. One that fails is marked unsent, for the next makeall
+# files, and its list and version here. One that fails is marked unsent, for the next makeall. Not
+# the kernel: install builds each machine's own, which replaced the one it unpacked
 up() {
+	test $p = sys && return
 	t=`mktemp -d`
 	if { sed s/.// $P/files; echo usr/src/$P/files; echo usr/src/$P/version; } |
 		bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst -C / -T - &&

@@ -313,9 +313,11 @@ that running programs keep the old copy, the files the previous version had that
 one doesn't are deleted, and the build's outputs are cleaned from `src`. Then the
 package goes to GitHub, as `install` unpacks it from there: its files, its `files` and
 its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
-the one before, with `gh`, logged in as the repo's owner (`gh auth login`; a fork
-makes its release once, `gh release create packages`, fills it with `makeall -u`, and
-names itself in `install`'s `r=`). An upload that fails, as offline, marks the package
+the one before, with `gh`, logged in as the repo's owner (`gh auth login`, on each
+machine that runs `makeall`, as any machine's packages serve the others; a fork makes
+its release once, `gh release create packages`, fills it with `makeall -u`, and names
+itself in `install`'s `r=`). The kernel stays out, as `install` builds each machine's
+own. An upload that fails, as offline, marks the package
 `unsent`, and every `makeall` but `-n` sends it again, until it goes. A package that
 fails leaves the installed one as it was, and the packages that need it are skipped.
 Last, if it built anything, it rebuilds GLib's index under "State".
