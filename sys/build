@@ -27,10 +27,14 @@ build() {
 		esac
 		curl -fsSL --create-dirs -o firmware/$f $u
 	done
-	cp ../config .config
+	# its objects stay in ../obj, beside src, which makeall cleans: a stable release then
+	# rebuilds only what it changed
+	export KBUILD_OUTPUT=../obj
+	mkdir -p $KBUILD_OUTPUT
+	cp ../config $KBUILD_OUTPUT/.config
 	make olddefconfig
 	make
 	make headers_install INSTALL_HDR_PATH=$D/usr
 	mkdir $D/boot
-	cp arch/x86/boot/bzImage $D/boot/linux
+	cp $KBUILD_OUTPUT/arch/x86/boot/bzImage $D/boot/linux
 }

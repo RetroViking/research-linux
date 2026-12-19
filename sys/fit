@@ -1,5 +1,7 @@
 # fit, which build runs in src, once it has fetched WHENCE, when install left the ISO's notes in
-# /iso: config gains the machine's drivers, the modules the ISO loaded, and their firmware.
+# /iso: config gains the machine's drivers, the modules the ISO loaded, and their firmware. It
+# works in src, as streamline_config reads its .config there, then cleans it but for WHENCE, as
+# build compiles in ../obj, which a src with a .config would stop.
 # streamline_config keeps their options and every option their Makefile lines and dependencies
 # name, even where an object is shared or an || makes it needless: an option goes if the driver
 # it builds, the first object of its line (libahci follows ahci_brcm), wasn't loaded, or is one
@@ -41,3 +43,4 @@ grep -Fxv -f .config /iso/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read -r c
 do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" . | grep -q '"' &&
 		echo "install: the kernel goes without $c, as an option it needs is off" || :
 done
+git clean -fdxq -e whence

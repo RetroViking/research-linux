@@ -444,6 +444,10 @@ make olddefconfig savedefconfig
 cp defconfig ../config
 ```
 
+The kernel compiles in `sys/obj`, beside `src`, which keeps its objects from one build to
+the next (1 to 2 GB): a stable release, weekly, then rebuilds only the files it changed,
+where a build from nothing takes 45 minutes here. Delete `sys/obj` to start from nothing.
+
 On a new machine, `sys/fit` adds its drivers to it, as `sys/build` runs it first when
 `install` left the ISO's notes in `/iso`: each module the ISO loaded, with the
 options it needs (`streamline_config.pl`, which `make localyesconfig` runs, finds them),
