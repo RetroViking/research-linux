@@ -1,0 +1,362 @@
+From c105a51566f5ff292f4929afa07ec9e8d17d3413 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 09:55:05 +0200
+Subject: [PATCH] vi mode: a wide character takes two columns, a zero-width one
+ none
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The window gave each character a column, where the terminal gives an
+emoji two and a variation selector or a joiner none, so the line drifted
+from where the shell thought it was: of two emoji, Backspace cleared the
+second from the screen, then never the first. A character's columns are
+now wcwidth's, and a wide one's second is a FILL byte in the window
+buffers, which so keep a column per character and are compared column by
+column, not byte by byte: a line recalled from the history could leave a
+letter of the one before (": abx", then k to ": éx", showed ": ébx").
+A zero-width character isn't written, as the terminal would put it over
+the next column. A character is copied whole, so the window's last one
+is no longer cut to its first byte. The line is redrawn once the last
+byte of a character has come, where lastb wrote them one by one.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ vi.c | 196 ++++++++++++++++++++++++++++++++++-------------------------
+ 1 file changed, 113 insertions(+), 83 deletions(-)
+
+diff --git a/vi.c b/vi.c
+index e20ec1a..e09e82a 100644
+--- a/vi.c
++++ b/vi.c
+@@ -17,6 +17,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
++#include <wchar.h>
+ #if !defined(SMALL) && !defined(NO_CURSES)
+ #ifdef HAVE_CURSES
+ # include <term.h>
+@@ -74,6 +75,9 @@ static void	refresh_line(int);
+ static int	outofwin(void);
+ static void	rewindow(void);
+ static int	newcol(int, int);
++static int	u8width(const char *, int);
++static char	*cellend(char *);
++static int	u8part(void);
+ static void	colour_line(void);
+ static void	set_colour(int);
+ static void	display(char *, char *, int);
+@@ -353,7 +357,7 @@ vi_hook(int ch)
+ 				if (state == VLIT) {
+ 					es->cursor--;
+ 					refresh_line(0);
+-				} else
++				} else if (!u8part())
+ 					refresh_line(insert != 0);
+ 				break;
+ 			case 1:
+@@ -527,7 +531,8 @@ vi_hook(int ch)
+ 					es->cbuf[es->linelen++] = ch;
+ 				}
+ 				es->cursor = es->linelen;
+-				refresh_line(0);
++				if (!u8part())
++					refresh_line(0);
+ 			}
+ 			return 0;
+ 		}
+@@ -1443,9 +1448,10 @@ static int	winwidth;		/* available column positions */
+ static char	*wbuf[2];		/* current & previous window buffer */
+ static int	wbuf_len;		/* length of window buffers (x_cols-3)*/
+ /* their size: a byte for each column, UTF-8's continuation bytes, which take
+- * none, at most a line's, and the byte after the window */
+-#define WBUF_SIZE	(wbuf_len + LINE + 1)
++ * none, at most a line's, and the byte after the window, and an end to it */
++#define WBUF_SIZE	(wbuf_len + LINE + 2)
+ #define COLOUR(p)	((p)[WBUF_SIZE])	/* window byte p's, kept after the bytes */
++#define FILL	'\0'			/* a wide character's second column */
+ static int	win;			/* number of window buffer in use */
+ static char	morec;			/* more character at right of window */
+ static char	holdbuf[LINE];		/* place to hold last edit buffer */
+@@ -1869,7 +1875,7 @@ outofwin(void)
+ 	col = 0;
+ 	cur = es->winleft;
+ 	while (cur < es->cursor)
+-		col = newcol((unsigned char) es->cbuf[cur++], col);
++		col = newcol(cur++, col);
+ 	if (col >= winwidth)
+ 		return 1;
+ 	return 0;
+@@ -1917,7 +1923,7 @@ rewindow(void)
+ 			tabc = 7;
+ 			continue;
+ 		}
+-		thisc = char_len(uc);
++		thisc = newcol(cur, 0);
+ 		if (tabc > 0) {
+ 			if (tabc > thisc) {
+ 				/* The character still fits in the tab. */
+@@ -1935,15 +1941,64 @@ rewindow(void)
+ 	es->winleft = cur;
+ }
+ 
+-/* Printing the byte ch at display column col moves to which column? */
++/* Printing the byte cbuf[cur] at display column col moves to which column? */
+ static int
+-newcol(int ch, int col)
++newcol(int cur, int col)
+ {
++	int	ch = (unsigned char)es->cbuf[cur];
++
+ 	if (ch == '\t')
+ 		return (col | 7) + 1;
+ 	if (isu8cont(ch))
+ 		return col;
+-	return col + char_len(ch);
++	if (ch < 0x80 || Flag(FVISHOW8))
++		return col + char_len(ch);
++	return col + u8width(es->cbuf + cur, es->linelen - cur);
++}
++
++/*
++ * The columns the terminal gives the UTF-8 character at s, of at most n
++ * bytes: wcwidth's, 2 if it's wide, 0 if it adds to the one before; and 1
++ * if it's incomplete or invalid, as the terminal writes a U+FFFD for it.
++ */
++static int
++u8width(const char *s, int n)
++{
++	const unsigned char *u = (const unsigned char *)s;
++	int	 c, i, w;
++
++	if (*u < 0xc2 || *u > 0xf4 || Flag(FVISHOW8))
++		return 1;
++	i = *u < 0xe0 ? 1 : *u < 0xf0 ? 2 : 3;	/* its continuation bytes */
++	if (i >= n)
++		return 1;
++	for (c = *u & 0x3f >> i; i--; c = c << 6 | (*u & 0x3f))
++		if (!isu8cont(*++u))
++			return 1;
++	return (w = wcwidth(c)) < 0 ? 1 : w;
++}
++
++/* Whether the character before the cursor still waits for bytes, which come
++ * one by one: the terminal would show none of them */
++static int
++u8part(void)
++{
++	int	i = es->cursor, c;
++
++	while (--i > 0 && isu8cont(es->cbuf[i]))
++		continue;
++	c = (unsigned char)es->cbuf[i];
++	return c >= 0xc2 && c <= 0xf4 &&
++	    es->cursor - i < (c < 0xe0 ? 2 : c < 0xf0 ? 3 : 4);
++}
++
++/* The end of the window buffer's column that starts at p */
++static char *
++cellend(char *p)
++{
++	while (isu8cont(*++p))
++		continue;
++	return p;
+ }
+ 
+ /* Colours the line as fast-syntax-highlighting did: a command, or a word where the
+@@ -2024,11 +2079,11 @@ display(char *wb1, char *wb2, int leftside)
+ 	char	*t;	/* where the current byte's columns start in wb1 */
+ 	char	*twb1;	/* pointer into the buffer to display */
+ 	char	*twb2;	/* pointer into the previous display buffer */
+-	static int lastb = -1; /* last byte# written from wb1, if UTF-8 */
++	char	*e1, *e2;	/* the ends of their columns */
+ 	int	 cur;	/* byte# in the main command line buffer */
+ 	int	 col;	/* display column loop variable */
+ 	int	 ncol;	/* display column of the cursor */
+-	int	 cnt;	/* remaining display columns to fill */
++	int	 n, w;	/* bytes and columns of the character being copied */
+ 	int	 moreright;
+ 	char	 mc;	/* new "more character" at the right of window */
+ 	unsigned char ch;
+@@ -2046,7 +2101,8 @@ display(char *wb1, char *wb2, int leftside)
+ 	memset(&COLOUR(wb1), HL_PLAIN, WBUF_SIZE);
+ 	while (col < winwidth && cur < es->linelen) {
+ 		t = twb1;
+-		if (cur == es->cursor && leftside)
++		n = 1;
++		if (cur == es->cursor)
+ 			ncol = col + pwidth;
+ 		if ((ch = es->cbuf[cur]) == '\t') {
+ 			do {
+@@ -2069,16 +2125,32 @@ display(char *wb1, char *wb2, int leftside)
+ 						col++;
+ 					}
+ 				} else {
+-					*twb1++ = ch;
+-					if (col == 0 || !isu8cont(ch))
+-						col++;
++					while (cur + n < es->linelen &&
++					    isu8cont(es->cbuf[cur + n]))
++						n++;
++					/* half a wide one won't fit; a zero-width
++					 * one isn't written, as the terminal would
++					 * put it over the next column */
++					if ((w = u8width(es->cbuf + cur, n)) == 2 &&
++					    col + 1 == winwidth)
++						ch = ' ', n = w = 1;
++					if (w > 0) {
++						*twb1++ = ch;
++						memcpy(twb1, es->cbuf + cur + 1, n - 1);
++						twb1 += n - 1;
++					}
++					if (w == 2)
++						*twb1++ = FILL;
++					col += w;
+ 				}
+ 			}
+ 		}
+-		if (cur == es->cursor && !leftside)
+-			ncol = col + pwidth - 1;
++		/* on its last column, but a wide one's first, as ed_mov_opt
++		 * can't stop on the second; a zero-width one's is the one before */
++		if (cur == es->cursor && !leftside && col > 0)
++			ncol = col + pwidth - 1 - (twb1[-1] == FILL);
+ 		memset(&COLOUR(t), hl[cur], twb1 - t);
+-		cur++;
++		cur += n;
+ 	}
+ 	if (cur == es->cursor)
+ 		ncol = col + pwidth;
+@@ -2092,62 +2164,28 @@ display(char *wb1, char *wb2, int leftside)
+ 		}
+ 	} else
+ 		moreright++;
+-	*twb1 = ' ';
++	/* the column after the window, and an end to it for cellend */
++	*twb1++ = ' ';
++	*twb1 = '\0';
+ 
+ 	/*
+ 	 * Update the terminal display with data from wb1.
+ 	 * In this final loop, col includes the prompt.
+ 	 */
+ 
+-	col = pwidth;
+-	cnt = winwidth;
+-	for (twb1 = wb1, twb2 = wb2; cnt; twb1++, twb2++) {
+-		if (*twb1 != *twb2 || COLOUR(twb1) != COLOUR(twb2)) {
+-
+-			/*
+-			 * When a byte changes in the middle of a UTF-8
+-			 * character, back up to the start byte, unless
+-			 * the previous byte was the last one written.
+-			 */
+-
+-			if (isu8cont(*twb1)) {
+-				if (col > pwidth)
+-					col--;
+-				if (lastb >= 0 && twb1 == wb1 + lastb + 1)
+-					cur_col = col;
+-				else while (twb1 > wb1 && isu8cont(*twb1)) {
+-					twb1--;
+-					twb2--;
+-				}
+-			}
+-
+-			if (cur_col != col)
+-				ed_mov_opt(col, wb1);
+-
+-			/*
+-			 * Always write complete characters, and
+-			 * advance all pointers accordingly.
+-			 */
+-
+-			set_colour(COLOUR(twb1));
+-			x_putc(*twb1);
+-			while (isu8cont(twb1[1])) {
+-				x_putc(*++twb1);
+-				twb2++;
+-			}
+-			lastb = *twb1 & 0x80 ? twb1 - wb1 : -1;
+-			cur_col++;
+-		} else if (twb1 > wb1 && isu8cont(*twb1))
++	for (col = pwidth, twb1 = wb1, twb2 = wb2; col < pwidth + winwidth;
++	    col++, twb1 = e1, twb2 = e2) {
++		e1 = cellend(twb1);
++		e2 = cellend(twb2);
++		/* a wide character's second column is written with its first */
++		if (*twb1 == FILL || (e1 - twb1 == e2 - twb2 &&
++		    !memcmp(twb1, twb2, e1 - twb1) && COLOUR(twb1) == COLOUR(twb2)))
+ 			continue;
+-
+-		/*
+-		 * For changed continuation bytes, we backed up.
+-		 * For unchanged ones, we jumped to the next byte.
+-		 * So, getting here, we had a real column.
+-		 */
+-
+-		col++;
+-		cnt--;
++		ed_mov_opt(col, wb1);
++		set_colour(COLOUR(twb1));
++		cur_col += u8width(twb1, e1 - twb1);
++		while (twb1 < e1)
++			x_putc(*twb1++);
+ 	}
+ 
+ 	/* Update the "more character". */
+@@ -2169,18 +2207,12 @@ display(char *wb1, char *wb2, int leftside)
+ 		x_putc(mc);
+ 		cur_col++;
+ 		morec = mc;
+-		lastb = -1;
+ 	}
+ 
+ 	/* Move the cursor to its new position. */
+ 
+-	if (cur_col != ncol) {
+-		ed_mov_opt(ncol, wb1);
+-		lastb = -1;
+-	}
+-	/* back to plain, but not between the bytes of a character, which come one by one */
+-	if (lastb < 0)
+-		set_colour(HL_PLAIN);
++	ed_mov_opt(ncol, wb1);
++	set_colour(HL_PLAIN);
+ }
+ 
+ /* Move the display cursor to display column number col. */
+@@ -2188,6 +2220,7 @@ static void
+ ed_mov_opt(int col, char *wb)
+ {
+ 	int ci;
++	char *e;
+ 
+ 	/* The cursor is already at the right place. */
+ 
+@@ -2214,16 +2247,13 @@ ed_mov_opt(int col, char *wb)
+ 
+ 	/* Advance the cursor. */
+ 
+-	ci = pwidth;
+-	while (ci < col || (ci > pwidth && isu8cont(*wb))) {
+-		ci = newcol((unsigned char)*wb, ci);
+-		if (ci == pwidth)
+-			ci++;
+-		if (ci > cur_col) {
++	for (ci = pwidth; ci < col; ci++, wb = e) {
++		e = cellend(wb);
++		if (ci >= cur_col && *wb != FILL) {
+ 			set_colour(COLOUR(wb));
+-			x_putc(*wb);
++			while (wb < e)
++				x_putc(*wb++);
+ 		}
+-		wb++;
+ 	}
+ 	cur_col = ci;
+ }
+-- 
+2.56.1
+

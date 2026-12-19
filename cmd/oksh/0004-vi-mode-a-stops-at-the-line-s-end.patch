@@ -1,0 +1,33 @@
+From 0252cf59d33b380be1448e4a93506b4b690b8f78 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 09:50:18 +0200
+Subject: [PATCH] vi mode: a stops at the line's end
+
+a moved the cursor over the continuation bytes of the character under
+it without looking where the line ends, so stale ones past it, which a
+deletion before a multibyte last character leaves (type a and U+FE0F,
+then Escape and X), took it past the end; the next key wrote outside
+the buffer and the shell crashed. OpenBSD's vi.c 1.73 has it too.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ vi.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/vi.c b/vi.c
+index 9efd773..e20ec1a 100644
+--- a/vi.c
++++ b/vi.c
+@@ -843,7 +843,8 @@ vi_cmd(int argcnt, const char *cmd)
+ 		case 'a':
+ 			modified = 1; hnum = hlast;
+ 			if (es->linelen != 0)
+-				while (isu8cont(es->cbuf[++es->cursor]))
++				while (++es->cursor < es->linelen &&
++				    isu8cont(es->cbuf[es->cursor]))
+ 					continue;
+ 			insert = INSERT;
+ 			break;
+-- 
+2.56.1
+
