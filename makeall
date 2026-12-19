@@ -88,6 +88,16 @@ pymod() {
 	cp -R $1 $l
 }
 
+# unpacks the AppImage at $1 into $D's directory $2 without running it: its files are a
+# squashfs image after its program, which ends with its section headers
+appimage() {
+	curl -fLo $D/a $1
+	o=$((`od -An -tu8 -j40 -N8 $D/a` + `od -An -tu2 -j58 -N2 $D/a` * `od -An -tu2 -j60 -N2 $D/a`))
+	mkdir -p $D${2%/*}
+	unsquashfs -q -no-progress -no-xattrs -o $o -d $D$2 $D/a
+	rm $D/a
+}
+
 # the standard builds, with the recipe's conf: words, expanded when the build starts
 std() {
 	eval "set -- $conf"

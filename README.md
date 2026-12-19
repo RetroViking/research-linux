@@ -211,7 +211,7 @@ A recipe sets some of these, and nothing else is needed:
 | `static` | `musl` links its programs statically against musl, and builds its libraries only as static archives: for programs that need nothing but the C library, which then need musl without `deps` saying so |
 | `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's is 124,000 of its 165,000 files), as git's patterns (`arch/[!x]*`); one that starts with `!` is kept after all |
 | `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`) |
-| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's |
+| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's, or `appimage <url> <dir>`, which unpacks an AppImage there without running it |
 
 A recipe never edits its source: `src` stays as git has it, so that a new release can
 be rebased onto. A change to the source is a patch (see "Changing a package").
@@ -245,9 +245,10 @@ Programs come in three kinds:
    that Firefox and mpv can't do without: a library is stored once, so they link it
    shared too.
 3. **Upstream binaries:** what doesn't build here in reasonable time (Firefox,
-   OnlyOffice), or comes built anyway (lf): unpacked into its own directory in
-   `/usr/lib`, with its commands linked into `/bin`, or straight into `/bin` when it's
-   a single program.
+   OnlyOffice), or only with what's left out here, as CMake (GIMP and ScanTailor, whose
+   AppImages a recipe unpacks without running), or comes built anyway (lf): unpacked
+   into its own directory in `/usr/lib`, with its commands linked into `/bin`, or
+   straight into `/bin` when it's a single program.
 
 ### makeall
 

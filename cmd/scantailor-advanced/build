@@ -1,0 +1,15 @@
+# ScanTailor Advanced, its makers' AppImage, less Qt's translations: its source builds only with
+# CMake. Its libdbus is the system's, as the one it brings links systemd's, and through it
+# libgcrypt's, which needs a libgpg-error nothing here has: those four go. scantailor-advanced
+# links to its program, which finds its libraries and Qt's beside itself; its AppRun, which looks
+# for them beside the link, only sets a GTK theme for GNOME and Xfce.
+ver='tag https://github.com/ScanTailor-Advanced/scantailor-advanced v'
+deps='squashfs-tools dbus'
+build() {
+	l=/usr/lib/scantailor-advanced
+	appimage https://github.com/ScanTailor-Advanced/scantailor-advanced/releases/download/v$v/scantailor-advanced-v$v-x86_64.AppImage $l
+	cd $D$l/usr
+	rm -r translations lib/libdbus-1.so.3 lib/libsystemd.so.0 lib/libgcrypt.so.20 lib/liblz4.so.1
+	mkdir $D/bin
+	ln -s ..$l/usr/bin/scantailor-advanced $D/bin
+}
