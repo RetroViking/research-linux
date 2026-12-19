@@ -1,0 +1,156 @@
+From f022a0e231086a582b89bfdc7237744bd7821420 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 19 Dec 2026 12:14:24 +0200
+Subject: [PATCH] crocus: build without mesa-clc, so without LLVM
+
+blorp's OpenCL kernels serve brw's drivers (iris, anv) alone: elk's
+blorp, which crocus links, uses only blorp_check_in_bounds, which is
+back in blorp_nir_builder.h as the C it was in 25.3. The kernels, and
+blorp_indirect_copy.c, which runs them, are built for brw's drivers
+only, and crocus leaves the list of drivers that need OpenCL.
+---
+ meson.build                         |  2 +-
+ src/intel/blorp/blorp_blit.c        |  1 -
+ src/intel/blorp/blorp_clear.c       |  1 -
+ src/intel/blorp/blorp_nir_builder.h | 21 +++++++++++++++++++++
+ src/intel/blorp/blorp_shaders.cl    | 10 ----------
+ src/intel/blorp/meson.build         |  9 +++++++--
+ 6 files changed, 29 insertions(+), 15 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index f676f572..b2427973 100644
+--- a/meson.build
++++ b/meson.build
+@@ -1021,7 +1021,7 @@ else
+ endif
+ 
+ with_driver_using_cl = [
+-  with_gallium_iris, with_gallium_crocus, with_intel_vk, with_intel_hasvk,
++  with_gallium_iris, with_intel_vk, with_intel_hasvk,
+   with_gallium_asahi, with_asahi_vk, with_tools.contains('asahi'),
+   with_gallium_panfrost, with_panfrost_vk,
+   with_gallium_rusticl,
+diff --git a/src/intel/blorp/blorp_blit.c b/src/intel/blorp/blorp_blit.c
+index 7be23337..6f6f3cf0 100644
+--- a/src/intel/blorp/blorp_blit.c
++++ b/src/intel/blorp/blorp_blit.c
+@@ -25,7 +25,6 @@
+ #include "compiler/nir/nir_format_convert.h"
+ 
+ #include "blorp_priv.h"
+-#include "blorp_shaders.h"
+ #include "dev/intel_debug.h"
+ #include "dev/intel_device_info.h"
+ 
+diff --git a/src/intel/blorp/blorp_clear.c b/src/intel/blorp/blorp_clear.c
+index ccd6d4f8..548b3dc0 100644
+--- a/src/intel/blorp/blorp_clear.c
++++ b/src/intel/blorp/blorp_clear.c
+@@ -29,7 +29,6 @@
+ #include "util/u_math.h"
+ 
+ #include "blorp_priv.h"
+-#include "blorp_shaders.h"
+ #include "dev/intel_debug.h"
+ #include "dev/intel_device_info.h"
+ 
+diff --git a/src/intel/blorp/blorp_nir_builder.h b/src/intel/blorp/blorp_nir_builder.h
+index e3702cbb..1dbd29b7 100644
+--- a/src/intel/blorp/blorp_nir_builder.h
++++ b/src/intel/blorp/blorp_nir_builder.h
+@@ -107,3 +107,24 @@ blorp_nir_mcs_is_clear_color(nir_builder *b,
+       UNREACHABLE("Invalid sample count");
+    }
+ }
++
++static inline nir_def *
++blorp_check_in_bounds(nir_builder *b,
++                      nir_def *bounds_rect,
++                      nir_def *pos)
++{
++   nir_def *x0 = nir_channel(b, bounds_rect, 0);
++   nir_def *x1 = nir_channel(b, bounds_rect, 1);
++   nir_def *y0 = nir_channel(b, bounds_rect, 2);
++   nir_def *y1 = nir_channel(b, bounds_rect, 3);
++
++   nir_def *c0 = nir_uge(b, nir_channel(b, pos, 0), x0);
++   nir_def *c1 = nir_ult(b, nir_channel(b, pos, 0), x1);
++   nir_def *c2 = nir_uge(b, nir_channel(b, pos, 1), y0);
++   nir_def *c3 = nir_ult(b, nir_channel(b, pos, 1), y1);
++
++   nir_def *in_bounds =
++      nir_iand(b, nir_iand(b, c0, c1), nir_iand(b, c2, c3));
++
++   return in_bounds;
++}
+diff --git a/src/intel/blorp/blorp_shaders.cl b/src/intel/blorp/blorp_shaders.cl
+index 27fce179..4fec003f 100644
+--- a/src/intel/blorp/blorp_shaders.cl
++++ b/src/intel/blorp/blorp_shaders.cl
+@@ -7,16 +7,6 @@
+ #include "compiler/nir/nir_defines.h"
+ #include "compiler/shader_enums.h"
+ 
+-bool
+-blorp_check_in_bounds(uint4 bounds_rect, uint2 pos)
+-{
+-   uint x0 = bounds_rect[0], x1 = bounds_rect[1];
+-   uint y0 = bounds_rect[2], y1 = bounds_rect[3];
+-
+-   return pos.x >= x0 && pos.x < x1 &&
+-          pos.y >= y0 && pos.y < y1;
+-}
+-
+ void nir_image_store(uint handle, int4 coords, uint sample_index,
+                      uint4 colors, uint lod, uint image_dim,
+                      uint image_array, uint format, uint access,
+diff --git a/src/intel/blorp/meson.build b/src/intel/blorp/meson.build
+index e03ee60b..3f2b91e0 100644
+--- a/src/intel/blorp/meson.build
++++ b/src/intel/blorp/meson.build
+@@ -1,6 +1,9 @@
+ # Copyright © 2017 Intel Corporation
+ # SPDX-License-Identifier: MIT
+ 
++# the OpenCL kernels, which mesa-clc (so LLVM) compiles, serve brw's drivers alone: elk's
++# (crocus) needs only blorp_check_in_bounds, which blorp_nir_builder.h builds in C
++if with_intel_vk or with_gallium_iris
+ blorp_shader_files = files(
+   'blorp_shaders.cl',
+ )
+@@ -31,13 +34,15 @@ idep_blorp_shaders = declare_dependency(
+   sources : [blorp_shaders],
+   include_directories : include_directories('.'),
+ )
++else
++  idep_blorp_shaders = null_dep
++endif
+ 
+ files_libblorp = files(
+   'blorp.c',
+   'blorp.h',
+   'blorp_blit.c',
+   'blorp_clear.c',
+-  'blorp_indirect_copy.c',
+   'blorp_nir_builder.h',
+   'blorp_priv.h',
+ )
+@@ -45,6 +50,7 @@ files_libblorp = files(
+ files_blorp_brw = files(
+   'blorp_genX_exec_brw.h',
+   'blorp_brw.c',
++  'blorp_indirect_copy.c',
+ )
+ 
+ files_blorp_elk = files(
+@@ -79,7 +85,6 @@ if with_intel_elk
+     gnu_symbol_visibility : 'hidden',
+     dependencies : [
+       idep_nir_headers, idep_genxml, idep_mesautil, idep_intel_dev,
+-      idep_blorp_shaders
+     ],
+     build_by_default: false,
+   )
+-- 
+2.56.1
+
