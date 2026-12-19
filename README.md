@@ -268,9 +268,8 @@ NEEDED) and no file names (`grep -rlF libfoo.so /bin /etc /lib /usr/lib`, which
 finds what loads it by name) goes from its recipe, by its build's option or `rm`.
 Some stay though nothing links them: NSS's modules, which NSS loads; libGLESv2, which
 libepoxy, Firefox and OnlyOffice load; libnss_compat and libnss_files, which
-OnlyOffice's Chromium loads; mesa's Vulkan driver, which OnlyOffice's Vulkan loader
-can find; and libxcb-dri2, which mesa's `gl.pc` names, so builds that look OpenGL up
-need it.
+OnlyOffice's Chromium loads; and libxcb-dri2, which mesa's `gl.pc` names, so builds
+that look OpenGL up need it.
 
 ### makeall
 
