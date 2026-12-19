@@ -458,7 +458,9 @@ fetch.
 - Very useful scripts are in `local/bin/`.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
-  icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`.
+  icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`. It
+  fills gradients black, though: `transmission.png`, which has them, was drawn by librsvg,
+  through the `gegl` that GIMP brings (`gegl:svg-load`, run by GIMP's own `ld-linux`).
 - Settings for vis, ksh, lf (whose previews st draws), cmus, nsxiv, mpv and
   more. In lf, `L` reads a file in less, where `l` opens it in vis. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
