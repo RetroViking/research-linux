@@ -3,7 +3,8 @@
 # it's compiled directly: libtransmission's sources but those for other systems and other crypto
 # libraries, and those of the libraries it brings, with the definitions CMake would give, the
 # headers CMake would write, and libpsl's table of public suffixes, which libpsl's script makes
-# from the list. Not its web interface, which nothing here opens.
+# from the list. Its web interface, which its release brings built, is its page, script, style
+# and icons, without the source maps that only a browser's developer tools read.
 url='https://github.com/transmission/transmission/releases/download/$v/transmission-$v.tar.xz'
 ver='tag https://github.com/transmission/transmission'
 deps='curl openssl libevent python'
@@ -55,7 +56,10 @@ build() {
 	l='tr.a -levent -levent_pthreads -lcurl -lssl -lcrypto'
 	c++ $LDFLAGS -o transmission-daemon daemon/daemon.o daemon/daemon-posix.o $l
 	c++ $LDFLAGS -o transmission-remote utils/remote.o $l
-	mkdir -p $D/bin $D/usr/man/man1
+	w=$D/usr/lib/transmission/public_html
+	mkdir -p $D/bin $D/usr/man/man1 $w
 	cp transmission-daemon transmission-remote $D/bin
 	cp daemon/transmission-daemon.1 utils/transmission-remote.1 $D/usr/man/man1
+	cd web/public_html
+	cp -R index.html images transmission-app.css transmission-app.js $w
 }
