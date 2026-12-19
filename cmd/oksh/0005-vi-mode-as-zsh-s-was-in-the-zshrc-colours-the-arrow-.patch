@@ -1,4 +1,4 @@
-From 7f8b9cb27feb90b5efecae5b6e63be906e47069a Mon Sep 17 00:00:00 2001
+From 1c14f2cb6310e07624823709d8a9588e96343c36 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 02:05:06 +0200
 Subject: [PATCH] vi mode as zsh's was in the zshrc: colours, the arrow keys,
@@ -9,6 +9,8 @@ Subject: [PATCH] vi mode as zsh's was in the zshrc: colours, the arrow keys,
   and quotes yellow, options cyan, files magenta, directories
   underlined too, comments grey. Each byte of the window buffers keeps
   its colour, and a byte whose colour changes is written again.
+  A word is looked up as the shell will see it, without its quotes
+  and backslashes: ~/a\ b is a directory if 'a b' is.
 - The arrow keys move and go through the history, and st's Delete
   (ESC [ P) deletes, in insert mode as in command mode. What follows
   ESC within 10 ms belongs to the same key, the zshrc's KEYTIMEOUT.
@@ -20,8 +22,8 @@ Subject: [PATCH] vi mode as zsh's was in the zshrc: colours, the arrow keys,
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
  edit.c |   3 +-
- vi.c   | 165 +++++++++++++++++++++++++++++++++++++++++++++++++++++++--
- 2 files changed, 162 insertions(+), 6 deletions(-)
+ vi.c   | 171 +++++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ 2 files changed, 168 insertions(+), 6 deletions(-)
 
 diff --git a/edit.c b/edit.c
 index ae004bf..e0db22d 100644
@@ -38,7 +40,7 @@ index ae004bf..e0db22d 100644
  #ifdef VLNEXT
  		/* osf/1 processes lnext when ~icanon */
 diff --git a/vi.c b/vi.c
-index ac5e1bc..597e4da 100644
+index ac5e1bc..02edce1 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -12,8 +12,11 @@
@@ -205,7 +207,7 @@ index ac5e1bc..597e4da 100644
  	if (neednl) {
  		x_putc('\r');
  		x_putc('\n');
-@@ -1884,10 +1955,82 @@ newcol(int ch, int col)
+@@ -1884,10 +1955,88 @@ newcol(int ch, int col)
  	return col + char_len(ch);
  }
  
@@ -216,7 +218,7 @@ index ac5e1bc..597e4da 100644
 +colour_line(void)
 +{
 +	static const char sep[] = " \t\n;&|()<>";
-+	char	word[PATH_MAX], *b = es->cbuf, *s = b, *e = b + es->linelen, *w, *home;
++	char	word[PATH_MAX], lit[PATH_MAX], *b = es->cbuf, *s = b, *e = b + es->linelen, *w, *d, *home;
 +	int	cmd = 1, q, c;
 +	struct tbl *tp;
 +	struct stat sb;
@@ -235,19 +237,25 @@ index ac5e1bc..597e4da 100644
 +			memset(hl + (s - b), HL_COMMENT, e - s);
 +			return;
 +		}
-+		for (w = s, q = 0; s < e && (q || !strchr(sep, *s)); s++) {
++		/* lit is the word as the shell will see it, without its quotes and backslashes */
++		for (w = s, d = lit, q = 0; s < e && (q || !strchr(sep, *s)); s++) {
 +			if (q)
 +				hl[s - b] = HL_QUOTED;
 +			if (*s == '\\' && q != '\'' && s + 1 < e)
 +				hl[s + 1 - b] = hl[s - b], s++;
-+			else if (q ? *s == q : *s == '\'' || *s == '"')
++			else if (q ? *s == q : *s == '\'' || *s == '"') {
 +				hl[s - b] = HL_QUOTED, q = q ? 0 : *s;
++				continue;
++			}
++			if (d < lit + sizeof lit - 1)
++				*d++ = *s;
 +		}
++		*d = '\0';
 +		home = *w == '~' && (s - w == 1 || w[1] == '/') ? str_val(global("HOME")) : "";
-+		snprintf(word, sizeof word, "%s%.*s", home, (int)(s - w) - !!*home, w + !!*home);
++		snprintf(word, sizeof word, "%s%s", home, lit + !!*home);
 +		if (cmd && *skip_varname(word, true) == '=')
 +			c = HL_PLAIN;	/* an assignment, which a command may follow */
-+		else if (strpbrk(word, "$`'\"\\"))
++		else if (strpbrk(word, "$`"))
 +			c = HL_PLAIN, cmd = 0;	/* what it stands for is known when it runs */
 +		else if (cmd && ktsearch(&keywords, word, hash(word))) {
 +			c = HL_KEYWORD;
@@ -288,7 +296,7 @@ index ac5e1bc..597e4da 100644
  	char	*twb1;	/* pointer into the buffer to display */
  	char	*twb2;	/* pointer into the previous display buffer */
  	static int lastb = -1; /* last byte# written from wb1, if UTF-8 */
-@@ -1910,9 +2053,12 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1910,9 +2059,12 @@ display(char *wb1, char *wb2, int leftside)
  	moreright = 0;
  	trailu8 = 0;
  	twb1 = wb1;
@@ -301,7 +309,7 @@ index ac5e1bc..597e4da 100644
  		if (cur == es->cursor && leftside)
  			ncol = col + pwidth;
  		if ((ch = es->cbuf[cur]) == '\t') {
-@@ -1947,6 +2093,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1947,6 +2099,7 @@ display(char *wb1, char *wb2, int leftside)
  		}
  		if (cur == es->cursor && !leftside)
  			ncol = col + pwidth - 1;
@@ -309,7 +317,7 @@ index ac5e1bc..597e4da 100644
  		cur++;
  	}
  	if (cur == es->cursor)
-@@ -1971,7 +2118,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1971,7 +2124,7 @@ display(char *wb1, char *wb2, int leftside)
  	col = pwidth;
  	cnt = winwidth;
  	for (twb1 = wb1, twb2 = wb2; cnt; twb1++, twb2++) {
@@ -318,7 +326,7 @@ index ac5e1bc..597e4da 100644
  
  			/*
  			 * When a byte changes in the middle of a UTF-8
-@@ -1998,6 +2145,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1998,6 +2151,7 @@ display(char *wb1, char *wb2, int leftside)
  			 * advance all pointers accordingly.
  			 */
  
@@ -326,7 +334,7 @@ index ac5e1bc..597e4da 100644
  			x_putc(*twb1);
  			while (isu8cont(twb1[1])) {
  				x_putc(*++twb1);
-@@ -2033,6 +2181,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2033,6 +2187,7 @@ display(char *wb1, char *wb2, int leftside)
  		mc = ' ';
  	if (mc != morec || trailu8) {
  		ed_mov_opt(pwidth + winwidth, wb1);
@@ -334,7 +342,7 @@ index ac5e1bc..597e4da 100644
  		x_putc(' ');
  		cur_col++;
  		x_putc(mc);
-@@ -2047,6 +2196,9 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2047,6 +2202,9 @@ display(char *wb1, char *wb2, int leftside)
  		ed_mov_opt(ncol, wb1);
  		lastb = -1;
  	}
@@ -344,7 +352,7 @@ index ac5e1bc..597e4da 100644
  }
  
  /* Move the display cursor to display column number col. */
-@@ -2065,6 +2217,7 @@ ed_mov_opt(int col, char *wb)
+@@ -2065,6 +2223,7 @@ ed_mov_opt(int col, char *wb)
  	if (cur_col > col) {
  		if (cur_col > 2 * col + 1) {
  			/* Much too far right, redraw from scratch. */
@@ -352,7 +360,7 @@ index ac5e1bc..597e4da 100644
  			x_putc('\r');
  			vi_pprompt(0);
  			cur_col = pwidth;
-@@ -2084,8 +2237,10 @@ ed_mov_opt(int col, char *wb)
+@@ -2084,8 +2243,10 @@ ed_mov_opt(int col, char *wb)
  		ci = newcol((unsigned char)*wb, ci);
  		if (ci == pwidth)
  			ci++;

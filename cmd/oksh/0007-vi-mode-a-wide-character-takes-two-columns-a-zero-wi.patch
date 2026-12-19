@@ -1,4 +1,4 @@
-From d6fce4ff26ce8a0d5e6ad965625816652a90235b Mon Sep 17 00:00:00 2001
+From f7633ca4c70c8d6bac9ea2c07d8842a9652e65a8 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 09:55:05 +0200
 Subject: [PATCH] vi mode: a wide character takes two columns, a zero-width one
@@ -26,7 +26,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 112 insertions(+), 91 deletions(-)
 
 diff --git a/vi.c b/vi.c
-index e8db6b0..21fc8e9 100644
+index e351145..a92604a 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -17,6 +17,7 @@
@@ -160,7 +160,7 @@ index e8db6b0..21fc8e9 100644
  }
  
  /* Colours the line as fast-syntax-highlighting did: a command, or a word where the
-@@ -2034,13 +2089,12 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2040,13 +2095,12 @@ display(char *wb1, char *wb2, int leftside)
  	char	*t;	/* where the current byte's columns start in wb1 */
  	char	*twb1;	/* pointer into the buffer to display */
  	char	*twb2;	/* pointer into the previous display buffer */
@@ -176,7 +176,7 @@ index e8db6b0..21fc8e9 100644
  	char	 mc;	/* new "more character" at the right of window */
  	unsigned char ch;
  
-@@ -2052,15 +2106,13 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2058,15 +2112,13 @@ display(char *wb1, char *wb2, int leftside)
  	ncol = col = 0;
  	cur = es->winleft;
  	moreright = 0;
@@ -195,7 +195,7 @@ index e8db6b0..21fc8e9 100644
  			ncol = col + pwidth;
  		if ((ch = es->cbuf[cur]) == '\t') {
  			do {
-@@ -2075,8 +2127,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2081,8 +2133,7 @@ display(char *wb1, char *wb2, int leftside)
  				}
  				ch &= 0x7f;
  			}
@@ -205,7 +205,7 @@ index e8db6b0..21fc8e9 100644
  				if (ch < ' ' || ch == 0x7f) {
  					*twb1++ = '^';
  					if (++col < winwidth) {
-@@ -2084,18 +2135,32 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2090,18 +2141,32 @@ display(char *wb1, char *wb2, int leftside)
  						col++;
  					}
  				} else {
@@ -246,7 +246,7 @@ index e8db6b0..21fc8e9 100644
  	}
  	if (cur == es->cursor)
  		ncol = col + pwidth;
-@@ -2116,55 +2181,19 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2122,55 +2187,19 @@ display(char *wb1, char *wb2, int leftside)
  	 * In this final loop, col includes the prompt.
  	 */
  
@@ -314,7 +314,7 @@ index e8db6b0..21fc8e9 100644
  	}
  
  	/* Update the "more character". */
-@@ -2180,7 +2209,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2186,7 +2215,7 @@ display(char *wb1, char *wb2, int leftside)
  		mc = '>';
  	else
  		mc = ' ';
@@ -323,7 +323,7 @@ index e8db6b0..21fc8e9 100644
  		ed_mov_opt(pwidth + winwidth, wb1);
  		set_colour(HL_PLAIN);
  		x_putc(' ');
-@@ -2188,18 +2217,12 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2194,18 +2223,12 @@ display(char *wb1, char *wb2, int leftside)
  		x_putc(mc);
  		cur_col++;
  		morec = mc;
@@ -344,7 +344,7 @@ index e8db6b0..21fc8e9 100644
  }
  
  /* Move the display cursor to display column number col. */
-@@ -2207,6 +2230,7 @@ static void
+@@ -2213,6 +2236,7 @@ static void
  ed_mov_opt(int col, char *wb)
  {
  	int ci;
@@ -352,7 +352,7 @@ index e8db6b0..21fc8e9 100644
  
  	/* The cursor is already at the right place. */
  
-@@ -2233,16 +2257,13 @@ ed_mov_opt(int col, char *wb)
+@@ -2239,16 +2263,13 @@ ed_mov_opt(int col, char *wb)
  
  	/* Advance the cursor. */
  
@@ -374,7 +374,7 @@ index e8db6b0..21fc8e9 100644
  	}
  	cur_col = ci;
  }
-@@ -2522,7 +2543,7 @@ x_vi_resize(void)
+@@ -2528,7 +2549,7 @@ x_vi_resize(void)
  	calc_winsize();
  
  	while (cur < es->linelen)
