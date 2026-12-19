@@ -97,10 +97,10 @@ while :; do
 	m=$(( (a-f)*100/a ))
 	read rc </sys/class/thermal/thermal_zone0/temp &&
 	cpu=$((rc/1000))°C
-	while read -r _ a _ f _ d; do test "$d" = / && break; done <<-!
+	# the filesystem your home is on: the last mount point that holds it
+	while read -r _ _ _ _ c d; do case $HOME/ in ${d%/}/*) disk=${c%\%}; esac; done <<-!
 	`df`
 	!
-	disk=$(( (a-f)*100/a ))
 	read bs <$BS
 	case $bs in
 	Full)	b='' ;;
