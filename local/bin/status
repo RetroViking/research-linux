@@ -5,12 +5,8 @@ trap 'rm -f $T; xsetroot -name ""; exit' 0 1 2 3 15
 
 : Paths
 B=`echo /sys/class/power_supply/BAT?*`
-BS=$B/status
-BC=$B/capacity
-BT=`echo /sys/class/bluetooth/hci0/rfkill*/state`
 E=`echo /sys/class/net/e*/operstate`
-W=`echo /sys/class/net/w*/operstate`
-WF=`echo /sys/class/net/w*/flags`
+W=`echo /sys/class/net/w*`
 
 : Functions
 tsk()
@@ -44,14 +40,11 @@ torr()
 	t="  TORR $t  ::" || t=''
 }
 
-btt() { read bt <$BT; test $bt -eq 1 && bt=on || bt=off; } ; btt
-
 netchk() { ping -c 1 -W 3 1.1.1.1 > /dev/null 2>&1; echo $? >$T; }
 
 : Signals
 trap tsk 10
 trap torr 12
-trap btt 34
 trap : 35
 
 : Initial values
@@ -63,7 +56,7 @@ torr
 while :; do
 	otd=$td
 	td=`date '+%d %b (%a), %R'`
-	read net <$W
+	read net <$W/operstate
 	case $net in
 	up)	read g <$T
 		if test $g -ne 0
@@ -71,18 +64,17 @@ while :; do
 			netchk &
 		elif test "$td" != "$otd"
 		then	netchk &
-			for i in /sys/class/net/[tw][ug]*/operstate
-			do	if test -e $i
-				then	vpn='::  VPN on  '
-				else	vpn=''
-				fi
-				break
-			done
+			set -- /sys/class/net/[tw][ug]*
+			test -e $1 && vpn='::  VPN on  ' || vpn=
 		fi ;;
-	down)	read fl < $WF
+	down)	read fl <$W/flags
 		test $fl = 0x1003 &&
 		net='[ w ]' || net='[ off ]'
 	esac
+	# found each pass: hci0 comes 7 s into boot, which a quick login beats
+	set -- /sys/class/bluetooth/hci0/rfkill*/state
+	read bt <$1
+	case $bt in 1) bt=on;; *) bt=off; esac
 	read eth <$E
 	case $eth in
 	up)	eth='::  ETH on  ' ;;
@@ -101,10 +93,10 @@ while :; do
 	while read -r _ _ _ _ c d; do case $HOME/ in ${d%/}/*) disk=${c%\%}; esac; done <<-!
 	`df`
 	!
-	read bs <$BS
+	read bs <$B/status
 	case $bs in
 	Full)	b='' ;;
-	*)	read c <$BC
+	*)	read c <$B/capacity
 		test $c -le 25 && c="[ ! ] $c"
 		b="  BATT $c% ($bs)  ::"
 	esac

@@ -26,7 +26,7 @@ sybil)
 	fi ;;
 
 bt)
-	n=Bluetooth s=34
+	n=Bluetooth s=35
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -eq 1 ]
 	then	set off disabled 'rfkill block bluetooth'
 	else	set on enabled 'rfkill unblock bluetooth'
@@ -35,7 +35,7 @@ bt)
 
 wifi)
 	n=Wi-Fi s=35
-	if [ "`cat /sys/class/net/w*/operstate`" = up ]
+	if [ "`cat /sys/class/net/w*/phy80211/rfkill*/state`" -eq 1 ]
 	then	set off disabled 'rfkill block wlan'
 	else	set on enabled 'rfkill unblock wlan'
 	fi
