@@ -1,26 +1,27 @@
-From ce638c9fee5d34440c2b04b378a65921a55ef889 Mon Sep 17 00:00:00 2001
+From c914ba24d95021e947417cbbd889acb220ae4a17 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 01:48:47 +0200
 Subject: [PATCH] Build without curses, which clears the screen: with ECMA-48's
  sequence
 
 --disable-curses defined NO_CURSES, which leaves out curses' headers, but
-initcurses() and both editors' Ctrl+L still called curses, so the build
-failed. Without curses, Ctrl+L now clears the screen with the sequence that
-every terminal since the VT100 reads.
+initcurses(), both editors' Ctrl+L and their redraw on a resize still
+called curses, so the build failed. Without curses, Ctrl+L now clears the
+screen with the sequence that every terminal since the VT100 reads, and a
+resize uses the carriage return and ESC [ J it falls back on.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- emacs.c | 5 ++++-
+ emacs.c | 7 +++++--
  var.c   | 2 +-
- vi.c    | 5 ++++-
- 3 files changed, 9 insertions(+), 3 deletions(-)
+ vi.c    | 7 +++++--
+ 3 files changed, 11 insertions(+), 5 deletions(-)
 
 diff --git a/emacs.c b/emacs.c
-index af864a2..52f2e4a 100644
+index ad2df26..88510de 100644
 --- a/emacs.c
 +++ b/emacs.c
-@@ -1040,13 +1040,16 @@ x_redraw(int limit)
+@@ -1048,13 +1048,16 @@ x_redraw(int limit)
  	x_adj_ok = 0;
  	if (limit == -2) {
  		int cleared = 0;
@@ -38,6 +39,15 @@ index af864a2..52f2e4a 100644
  #endif
  		if (!cleared)
  			x_e_putc('\n');
+@@ -2187,7 +2190,7 @@ x_emacs_resize(void)
+ {
+ 	int cr_done = 0, cleared = 0;
+ 
+-#ifndef SMALL
++#if !defined(SMALL) && !defined(NO_CURSES)
+ 	if (cur_term != NULL) {
+ 		if (carriage_return != NULL &&
+ 		    tputs(carriage_return, 1, x_putc) != ERR)
 diff --git a/var.c b/var.c
 index ea8beaf..8a70f2a 100644
 --- a/var.c
@@ -52,10 +62,10 @@ index ea8beaf..8a70f2a 100644
  initcurses(void)
  {
 diff --git a/vi.c b/vi.c
-index f77233d..ac1a80a 100644
+index 1502dfc..ac5e1bc 100644
 --- a/vi.c
 +++ b/vi.c
-@@ -1747,13 +1747,16 @@ do_clear_screen(void)
+@@ -1760,13 +1760,16 @@ do_clear_screen(void)
  {
  	int neednl = 1;
  
@@ -73,6 +83,15 @@ index f77233d..ac1a80a 100644
  #endif
  	/* Only print the full prompt if we cleared the screen. */
  	redraw_line(neednl, !neednl);
+@@ -2342,7 +2345,7 @@ x_vi_resize(void)
+ 	int cur = 0, col = 0;
+ 	int cr_done = 0, cleared = 0;
+ 
+-#ifndef SMALL
++#if !defined(SMALL) && !defined(NO_CURSES)
+ 	if (cur_term != NULL) {
+ 		if (carriage_return != NULL &&
+ 		    tputs(carriage_return, 1, x_putc) != ERR)
 -- 
 2.56.1
 

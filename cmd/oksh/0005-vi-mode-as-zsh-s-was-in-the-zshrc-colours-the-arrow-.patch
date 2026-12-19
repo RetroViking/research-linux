@@ -1,4 +1,4 @@
-From 7418547f68b7433182352e8c63fd7a2023442104 Mon Sep 17 00:00:00 2001
+From 7f8b9cb27feb90b5efecae5b6e63be906e47069a Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 02:05:06 +0200
 Subject: [PATCH] vi mode as zsh's was in the zshrc: colours, the arrow keys,
@@ -24,10 +24,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 162 insertions(+), 6 deletions(-)
 
 diff --git a/edit.c b/edit.c
-index 862adaa..3b62521 100644
+index ae004bf..e0db22d 100644
 --- a/edit.c
 +++ b/edit.c
-@@ -182,7 +182,8 @@ x_mode(bool onoff)
+@@ -190,7 +190,8 @@ x_mode(bool onoff)
  #ifdef VWERASE
  		edchars.werase = cb.c_cc[VWERASE];
  #endif
@@ -38,7 +38,7 @@ index 862adaa..3b62521 100644
  #ifdef VLNEXT
  		/* osf/1 processes lnext when ~icanon */
 diff --git a/vi.c b/vi.c
-index dae6d5e..9efd773 100644
+index ac5e1bc..597e4da 100644
 --- a/vi.c
 +++ b/vi.c
 @@ -12,8 +12,11 @@
@@ -53,7 +53,7 @@ index dae6d5e..9efd773 100644
  #if !defined(SMALL) && !defined(NO_CURSES)
  #ifdef HAVE_CURSES
  # include <term.h>
-@@ -71,6 +74,8 @@ static void	refresh_line(int);
+@@ -72,6 +75,8 @@ static void	refresh_line(int);
  static int	outofwin(void);
  static void	rewindow(void);
  static int	newcol(int, int);
@@ -62,7 +62,7 @@ index dae6d5e..9efd773 100644
  static void	display(char *, char *, int);
  static void	ed_mov_opt(int, char *);
  static int	expand_word(int);
-@@ -187,6 +192,13 @@ static int	hlast;			/* 1 past last position in history */
+@@ -190,6 +195,13 @@ static int	hlast;			/* 1 past last position in history */
  static int	modified;		/* buffer has been "modified" */
  static int	state;
  
@@ -76,7 +76,7 @@ index dae6d5e..9efd773 100644
  /* Information for keeping track of macros that are being expanded.
   * The format of buf is the alias contents followed by a null byte followed
   * by the name (letter) of the alias.  The end of the buffer is marked by
-@@ -206,10 +218,12 @@ static enum expand_mode expanded = NONE;/* last input was expanded */
+@@ -209,13 +221,15 @@ static enum expand_mode expanded = NONE;/* last input was expanded */
  int
  x_vi(char *buf, size_t len)
  {
@@ -84,13 +84,16 @@ index dae6d5e..9efd773 100644
 +	int	c, block = 0;
 +	struct pollfd pfd = { STDIN_FILENO, POLLIN, 0 };
  
+ 	x_resize_cb = NULL;
+ 	check_sigwinch();
+ 	x_resize_cb = x_vi_resize;
  	vi_reset(buf, len > LINE ? LINE : len);
  	vi_pprompt(1);
 +	x_puts("\033[5 q");	/* the cursor is a bar, and a block in command mode */
  	x_flush();
  	while (1) {
  		if (macro.p) {
-@@ -226,6 +240,17 @@ x_vi(char *buf, size_t len)
+@@ -232,6 +246,17 @@ x_vi(char *buf, size_t len)
  		} else
  			c = x_getc();
  
@@ -108,7 +111,7 @@ index dae6d5e..9efd773 100644
  		if (c == -1)
  			break;
  		if (state != VLIT) {
-@@ -247,8 +272,13 @@ x_vi(char *buf, size_t len)
+@@ -253,8 +278,13 @@ x_vi(char *buf, size_t len)
  		}
  		if (vi_hook(c))
  			break;
@@ -120,9 +123,9 @@ index dae6d5e..9efd773 100644
 +		x_puts("\033[5 q");
 +	set_colour(HL_PLAIN);
  
+ 	x_resize_cb = NULL;
  	x_putc('\r'); x_putc('\n'); x_flush();
- 
-@@ -269,10 +299,47 @@ vi_hook(int ch)
+@@ -276,10 +306,47 @@ vi_hook(int ch)
  	static char	curcmd[MAXVICMD], locpat[SRCHLEN];
  	static int	cmdlen, argc1, argc2;
  
@@ -170,39 +173,39 @@ index dae6d5e..9efd773 100644
  			if (ch == CTRL('v')) {
  				state = VLIT;
  				ch = '^';
-@@ -1377,6 +1444,7 @@ static int	wbuf_len;		/* length of window buffers (x_cols-3)*/
- /* their size: a byte for each column, UTF-8's continuation bytes, which take
-  * none, at most a line's, and the byte after the window */
- #define WBUF_SIZE	(wbuf_len + LINE + 1)
-+#define COLOUR(p)	((p)[WBUF_SIZE])	/* window byte p's, kept after the bytes */
+@@ -1379,6 +1446,7 @@ static int	prompt_skip;		/* how much of prompt to skip */
+ static int	winwidth;		/* available column positions */
+ static char	*wbuf[2];		/* current & previous window buffer */
+ static int	wbuf_len;		/* length of window buffers */
++#define COLOUR(p)	((p)[wbuf_len])	/* window byte p's, kept after the bytes */
  static int	win;			/* number of window buffer in use */
  static char	morec;			/* more character at right of window */
  static char	holdbuf[LINE];		/* place to hold last edit buffer */
-@@ -1458,11 +1526,13 @@ edit_reset(char *buf, size_t len)
- 		prompt_trunc = 0;
- 	if (!wbuf_len || wbuf_len != x_cols - 3) {
- 		wbuf_len = x_cols - 3;
--		wbuf[0] = aresize(wbuf[0], WBUF_SIZE, APERM);
--		wbuf[1] = aresize(wbuf[1], WBUF_SIZE, APERM);
-+		wbuf[0] = aresize(wbuf[0], 2 * WBUF_SIZE, APERM);
-+		wbuf[1] = aresize(wbuf[1], 2 * WBUF_SIZE, APERM);
+@@ -1471,11 +1539,13 @@ calc_winsize(void)
+ 	newlen = (x_cols - 3) * UTF8_MAXBYTES;
+ 	if (!wbuf_len || wbuf_len != newlen) {
+ 		wbuf_len = newlen;
+-		wbuf[0] = aresize(wbuf[0], wbuf_len, APERM);
+-		wbuf[1] = aresize(wbuf[1], wbuf_len, APERM);
++		wbuf[0] = aresize(wbuf[0], 2 * wbuf_len, APERM);
++		wbuf[1] = aresize(wbuf[1], 2 * wbuf_len, APERM);
  	}
- 	(void) memset(wbuf[0], ' ', WBUF_SIZE);
- 	(void) memset(wbuf[1], ' ', WBUF_SIZE);
-+	(void) memset(&COLOUR(wbuf[0]), HL_PLAIN, WBUF_SIZE);
-+	(void) memset(&COLOUR(wbuf[1]), HL_PLAIN, WBUF_SIZE);
+ 	(void) memset(wbuf[0], ' ', wbuf_len);
+ 	(void) memset(wbuf[1], ' ', wbuf_len);
++	(void) memset(&COLOUR(wbuf[0]), HL_PLAIN, wbuf_len);
++	(void) memset(&COLOUR(wbuf[1]), HL_PLAIN, wbuf_len);
  	winwidth = x_cols - pwidth - 3;
- 	win = 0;
- 	morec = ' ';
-@@ -1769,6 +1839,7 @@ static void
+ }
+ 
+@@ -1779,6 +1849,7 @@ static void
  redraw_line(int neednl, int full)
  {
- 	(void) memset(wbuf[win], ' ', WBUF_SIZE);
-+	(void) memset(&COLOUR(wbuf[win]), HL_PLAIN, WBUF_SIZE);
+ 	(void) memset(wbuf[win], ' ', wbuf_len);
++	(void) memset(&COLOUR(wbuf[win]), HL_PLAIN, wbuf_len);
  	if (neednl) {
  		x_putc('\r');
  		x_putc('\n');
-@@ -1874,10 +1945,82 @@ newcol(int ch, int col)
+@@ -1884,10 +1955,82 @@ newcol(int ch, int col)
  	return col + char_len(ch);
  }
  
@@ -285,18 +288,20 @@ index dae6d5e..9efd773 100644
  	char	*twb1;	/* pointer into the buffer to display */
  	char	*twb2;	/* pointer into the previous display buffer */
  	static int lastb = -1; /* last byte# written from wb1, if UTF-8 */
-@@ -1898,7 +2041,10 @@ display(char *wb1, char *wb2, int leftside)
- 	cur = es->winleft;
+@@ -1910,9 +2053,12 @@ display(char *wb1, char *wb2, int leftside)
  	moreright = 0;
+ 	trailu8 = 0;
  	twb1 = wb1;
 +	colour_line();
-+	memset(&COLOUR(wb1), HL_PLAIN, WBUF_SIZE);
- 	while (col < winwidth && cur < es->linelen) {
++	memset(&COLOUR(wb1), HL_PLAIN, wbuf_len);
+ 	while (cur < es->linelen &&
+ 	    (col < winwidth ||
+ 	    (col == winwidth && isu8cont(es->cbuf[cur])))) {
 +		t = twb1;
  		if (cur == es->cursor && leftside)
  			ncol = col + pwidth;
  		if ((ch = es->cbuf[cur]) == '\t') {
-@@ -1930,6 +2076,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1947,6 +2093,7 @@ display(char *wb1, char *wb2, int leftside)
  		}
  		if (cur == es->cursor && !leftside)
  			ncol = col + pwidth - 1;
@@ -304,7 +309,7 @@ index dae6d5e..9efd773 100644
  		cur++;
  	}
  	if (cur == es->cursor)
-@@ -1954,7 +2101,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1971,7 +2118,7 @@ display(char *wb1, char *wb2, int leftside)
  	col = pwidth;
  	cnt = winwidth;
  	for (twb1 = wb1, twb2 = wb2; cnt; twb1++, twb2++) {
@@ -313,7 +318,7 @@ index dae6d5e..9efd773 100644
  
  			/*
  			 * When a byte changes in the middle of a UTF-8
-@@ -1981,6 +2128,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -1998,6 +2145,7 @@ display(char *wb1, char *wb2, int leftside)
  			 * advance all pointers accordingly.
  			 */
  
@@ -321,15 +326,15 @@ index dae6d5e..9efd773 100644
  			x_putc(*twb1);
  			while (isu8cont(twb1[1])) {
  				x_putc(*++twb1);
-@@ -2016,6 +2164,7 @@ display(char *wb1, char *wb2, int leftside)
+@@ -2033,6 +2181,7 @@ display(char *wb1, char *wb2, int leftside)
  		mc = ' ';
- 	if (mc != morec) {
- 		ed_mov_opt(pwidth + winwidth + 1, wb1);
+ 	if (mc != morec || trailu8) {
+ 		ed_mov_opt(pwidth + winwidth, wb1);
 +		set_colour(HL_PLAIN);
- 		x_putc(mc);
+ 		x_putc(' ');
  		cur_col++;
- 		morec = mc;
-@@ -2028,6 +2177,9 @@ display(char *wb1, char *wb2, int leftside)
+ 		x_putc(mc);
+@@ -2047,6 +2196,9 @@ display(char *wb1, char *wb2, int leftside)
  		ed_mov_opt(ncol, wb1);
  		lastb = -1;
  	}
@@ -339,7 +344,7 @@ index dae6d5e..9efd773 100644
  }
  
  /* Move the display cursor to display column number col. */
-@@ -2046,6 +2198,7 @@ ed_mov_opt(int col, char *wb)
+@@ -2065,6 +2217,7 @@ ed_mov_opt(int col, char *wb)
  	if (cur_col > col) {
  		if (cur_col > 2 * col + 1) {
  			/* Much too far right, redraw from scratch. */
@@ -347,7 +352,7 @@ index dae6d5e..9efd773 100644
  			x_putc('\r');
  			vi_pprompt(0);
  			cur_col = pwidth;
-@@ -2065,8 +2218,10 @@ ed_mov_opt(int col, char *wb)
+@@ -2084,8 +2237,10 @@ ed_mov_opt(int col, char *wb)
  		ci = newcol((unsigned char)*wb, ci);
  		if (ci == pwidth)
  			ci++;

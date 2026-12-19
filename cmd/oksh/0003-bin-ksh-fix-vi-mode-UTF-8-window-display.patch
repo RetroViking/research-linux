@@ -1,0 +1,126 @@
+From 20e216a7d1eb567e0b21f0537be847a7d3e08fc4 Mon Sep 17 00:00:00 2001
+From: kirill <kirill@openbsd.org>
+Date: Wed, 9 Dec 2026 15:37:22 +0000
+Subject: [PATCH] bin/ksh: fix vi mode UTF-8 window display
+
+The vi line editor sizes its window buffers by column count and stops
+rendering at the right edge. With UTF-8 input, a continuation byte can
+land at the edge, producing garbage like "\\xb9<" and misplacing the
+indicator; small-window resizes can also overrun the window buffer.
+
+Size the window buffers for UTF-8 and allow trailing continuation bytes
+at the right edge. When a trailing UTF-8 byte is present, force the
+indicator to print as a space plus the marker in the usual position.
+
+Testing by many, thanks!
+
+OK: op@, sthen@ (some time ago)
+
+OpenBSD commit 5ea383f7c076aba5ae5a45f6c83252a3b8f73721, ahead of oksh's next release.
+---
+ vi.c | 28 ++++++++++++++++++++--------
+ 1 file changed, 20 insertions(+), 8 deletions(-)
+
+diff --git a/vi.c b/vi.c
+index 0522b99..1502dfc 100644
+--- a/vi.c
++++ b/vi.c
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: vi.c,v 1.72 2026/12/09 15:36:10 kirill Exp $	*/
++/*	$OpenBSD: vi.c,v 1.73 2026/12/09 15:37:22 kirill Exp $	*/
+ 
+ /*
+  *	vi command editing
+@@ -32,6 +32,7 @@
+ 
+ #undef CTRL
+ #define	CTRL(x)		((x) & 0x1F)	/* ASCII */
++#define UTF8_MAXBYTES	4
+ 
+ struct edstate {
+ 	char	*cbuf;		/* main buffer to build the command line */
+@@ -1377,7 +1378,7 @@ static int	prompt_trunc;		/* how much of prompt to truncate */
+ static int	prompt_skip;		/* how much of prompt to skip */
+ static int	winwidth;		/* available column positions */
+ static char	*wbuf[2];		/* current & previous window buffer */
+-static int	wbuf_len;		/* length of window buffers (x_cols-3)*/
++static int	wbuf_len;		/* length of window buffers */
+ static int	win;			/* number of window buffer in use */
+ static char	morec;			/* more character at right of window */
+ static char	holdbuf[LINE];		/* place to hold last edit buffer */
+@@ -1457,6 +1458,7 @@ static void
+ calc_winsize(void)
+ {
+ 	const char *p;
++	int newlen;
+ 
+ 	cur_col = pwidth = promptlen(prompt, &p);
+ 	prompt_skip = p - prompt;
+@@ -1466,8 +1468,9 @@ calc_winsize(void)
+ 		pwidth -= prompt_trunc;
+ 	} else
+ 		prompt_trunc = 0;
+-	if (!wbuf_len || wbuf_len != x_cols - 3) {
+-		wbuf_len = x_cols - 3;
++	newlen = (x_cols - 3) * UTF8_MAXBYTES;
++	if (!wbuf_len || wbuf_len != newlen) {
++		wbuf_len = newlen;
+ 		wbuf[0] = aresize(wbuf[0], wbuf_len, APERM);
+ 		wbuf[1] = aresize(wbuf[1], wbuf_len, APERM);
+ 	}
+@@ -1890,6 +1893,7 @@ display(char *wb1, char *wb2, int leftside)
+ 	int	 ncol;	/* display column of the cursor */
+ 	int	 cnt;	/* remaining display columns to fill */
+ 	int	 moreright;
++	int	 trailu8;
+ 	char	 mc;	/* new "more character" at the right of window */
+ 	unsigned char ch;
+ 
+@@ -1901,8 +1905,11 @@ display(char *wb1, char *wb2, int leftside)
+ 	ncol = col = 0;
+ 	cur = es->winleft;
+ 	moreright = 0;
++	trailu8 = 0;
+ 	twb1 = wb1;
+-	while (col < winwidth && cur < es->linelen) {
++	while (cur < es->linelen &&
++	    (col < winwidth ||
++	    (col == winwidth && isu8cont(es->cbuf[cur])))) {
+ 		if (cur == es->cursor && leftside)
+ 			ncol = col + pwidth;
+ 		if ((ch = es->cbuf[cur]) == '\t') {
+@@ -1918,7 +1925,8 @@ display(char *wb1, char *wb2, int leftside)
+ 				}
+ 				ch &= 0x7f;
+ 			}
+-			if (col < winwidth) {
++			if (col < winwidth ||
++			    (col == winwidth && isu8cont(ch))) {
+ 				if (ch < ' ' || ch == 0x7f) {
+ 					*twb1++ = '^';
+ 					if (++col < winwidth) {
+@@ -1926,6 +1934,8 @@ display(char *wb1, char *wb2, int leftside)
+ 						col++;
+ 					}
+ 				} else {
++					if (col == winwidth && isu8cont(ch))
++						trailu8 = 1;
+ 					*twb1++ = ch;
+ 					if (col == 0 || !isu8cont(ch))
+ 						col++;
+@@ -2018,8 +2028,10 @@ display(char *wb1, char *wb2, int leftside)
+ 		mc = '>';
+ 	else
+ 		mc = ' ';
+-	if (mc != morec) {
+-		ed_mov_opt(pwidth + winwidth + 1, wb1);
++	if (mc != morec || trailu8) {
++		ed_mov_opt(pwidth + winwidth, wb1);
++		x_putc(' ');
++		cur_col++;
+ 		x_putc(mc);
+ 		cur_col++;
+ 		morec = mc;
+-- 
+2.56.1
+

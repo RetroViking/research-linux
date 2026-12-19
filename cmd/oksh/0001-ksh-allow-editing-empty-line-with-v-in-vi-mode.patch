@@ -1,0 +1,34 @@
+From 5539b2be7128d981c8ab5fecd230314bf8d892f2 Mon Sep 17 00:00:00 2001
+From: jtt <jtt@openbsd.org>
+Date: Sat, 15 Aug 2026 11:54:18 +0000
+Subject: [PATCH] ksh: allow editing empty line with 'v' in vi-mode
+
+ok tb@
+
+OpenBSD commit 31f7a400eff3a80bebeccfc070eac1af14a825a4, ahead of oksh's next release.
+---
+ vi.c | 4 +---
+ 1 file changed, 1 insertion(+), 3 deletions(-)
+
+diff --git a/vi.c b/vi.c
+index f77233d..8cbc56f 100644
+--- a/vi.c
++++ b/vi.c
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: vi.c,v 1.70 2026/05/22 18:11:08 kirill Exp $	*/
++/*	$OpenBSD: vi.c,v 1.71 2026/08/15 11:54:18 jtt Exp $	*/
+ 
+ /*
+  *	vi command editing
+@@ -972,8 +972,6 @@ vi_cmd(int argcnt, const char *cmd)
+ 			break;
+ 
+ 		case 'v':
+-			if (es->linelen == 0 && argcnt == 0)
+-				return -1;
+ 			if (!argcnt) {
+ 				if (modified) {
+ 					es->cbuf[es->linelen] = '\0';
+-- 
+2.56.1
+

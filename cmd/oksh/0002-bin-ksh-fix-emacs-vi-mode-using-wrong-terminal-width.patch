@@ -1,0 +1,337 @@
+From 6bab7a846ce468eddf84869400d30728c59155ec Mon Sep 17 00:00:00 2001
+From: kirill <kirill@openbsd.org>
+Date: Wed, 9 Dec 2026 15:36:10 +0000
+Subject: [PATCH] bin/ksh: fix emacs/vi mode using wrong terminal width
+
+xterm and other terminal emulators resize the pty after starting the
+shell. x_init() queries the terminal size at startup before the resize
+occurs, so x_cols stays at the default 80 columns.
+
+SIGWINCH arrives, but check_sigwinch() isn't called until after command
+entry. This makes the line editor think the screen is 80 columns, which
+makes it show '<' and truncate input before the actual terminal edge on
+large windows, and causes weird behavior on small ones.
+
+Call check_sigwinch() when entering edit mode and on EINTR in x_getc().
+The callback lets emacs/vi mode recalculate display width and redraw.
+
+Regarding tests, the vi mode resize path is multi stage and can
+interleave with pending input, so the byte stream varies even when the
+final screen is correct; to make the test deterministic, edit.c waits
+for two consecutive quiet poll timeouts to ensure the child is idle
+before sending TIOCSWINSZ and SIGWINCH.
+
+Testing by many, thanks!
+
+OK: op@, sthen@ (some time ago)
+
+OpenBSD commit fdb623572b8f8956de8745748e62ba2bbfda4d3f, ahead of oksh's next release.
+---
+ edit.c  | 16 +++++++++++----
+ edit.h  |  4 +++-
+ emacs.c | 59 ++++++++++++++++++++++++++++++++++++++++++++++++++++--
+ vi.c    | 62 +++++++++++++++++++++++++++++++++++++++++++++++++++------
+ 4 files changed, 128 insertions(+), 13 deletions(-)
+
+diff --git a/edit.c b/edit.c
+index 862adaa..ae004bf 100644
+--- a/edit.c
++++ b/edit.c
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: edit.c,v 1.72 2026/05/22 18:11:08 kirill Exp $	*/
++/*	$OpenBSD: edit.c,v 1.73 2026/12/09 15:36:10 kirill Exp $	*/
+ 
+ /*
+  * Command line editing - common code
+@@ -26,7 +26,8 @@ X_chars edchars;
+ 
+ static void x_sigwinch(int);
+ volatile sig_atomic_t got_sigwinch;
+-static void check_sigwinch(void);
++void check_sigwinch(void);
++void (*x_resize_cb)(void);	/* callback for resize during edit */
+ 
+ static int	x_file_glob(int, const char *, int, char ***, int);
+ static char	*x_tilde_expand(const char *);
+@@ -64,7 +65,7 @@ x_sigwinch(int sig)
+ 	got_sigwinch = 1;
+ }
+ 
+-static void
++void
+ check_sigwinch(void)
+ {
+ 	if (got_sigwinch) {
+@@ -81,11 +82,16 @@ check_sigwinch(void)
+ 			 * see the change cause the environ doesn't change.
+ 			 */
+ 			if (ws.ws_col) {
++				int old_cols = x_cols;
++
+ 				x_cols = ws.ws_col < MIN_COLS ? MIN_COLS :
+ 				    ws.ws_col;
+ 
+ 				if ((vp = typeset("COLUMNS", 0, 0, 0, 0)))
+ 					setint(vp, (int64_t) ws.ws_col);
++
++				if (x_cols != old_cols && x_resize_cb)
++					(*x_resize_cb)();
+ 			}
+ 			if (ws.ws_row && (vp = typeset("LINES", 0, 0, 0, 0)))
+ 				setint(vp, (int64_t) ws.ws_row);
+@@ -126,12 +132,14 @@ x_getc(void)
+ 	char c;
+ 	int n;
+ 
+-	while ((n = blocking_read(STDIN_FILENO, &c, 1)) < 0 && errno == EINTR)
++	while ((n = blocking_read(STDIN_FILENO, &c, 1)) < 0 && errno == EINTR) {
++		check_sigwinch();
+ 		if (trap) {
+ 			x_mode(false);
+ 			runtraps(0);
+ 			x_mode(true);
+ 		}
++	}
+ 	if (n != 1)
+ 		return -1;
+ 	return (int) (unsigned char) c;
+diff --git a/edit.h b/edit.h
+index e1d200b..5d6e8d9 100644
+--- a/edit.h
++++ b/edit.h
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: edit.h,v 1.14 2026/05/22 18:11:08 kirill Exp $	*/
++/*	$OpenBSD: edit.h,v 1.15 2026/12/09 15:36:10 kirill Exp $	*/
+ 
+ /* NAME:
+  *      edit.h - globals for edit modes
+@@ -39,6 +39,8 @@ extern X_chars edchars;
+ #define XCF_COMMAND_FILE (XCF_COMMAND|XCF_FILE)
+ 
+ /* edit.c */
++void	check_sigwinch(void);
++extern void (*x_resize_cb)(void);
+ int	x_getc(void);
+ void	x_flush(void);
+ int	x_putc(int);
+diff --git a/emacs.c b/emacs.c
+index af864a2..ad2df26 100644
+--- a/emacs.c
++++ b/emacs.c
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: emacs.c,v 1.92 2026/05/22 18:11:08 kirill Exp $	*/
++/*	$OpenBSD: emacs.c,v 1.93 2026/12/09 15:36:10 kirill Exp $	*/
+ 
+ /*
+  *  Emacs-like command line editing and history
+@@ -113,6 +113,7 @@ static int	xlp_valid;
+ /* end from 4.9 edit.h } */
+ static	int	x_tty;		/* are we on a tty? */
+ static	int	x_bind_quiet;	/* be quiet when binding keys */
++static void	x_emacs_resize(void);
+ static int	(*x_last_command)(int);
+ 
+ static	char   **x_histp;	/* history position */
+@@ -294,6 +295,9 @@ x_emacs(char *buf, size_t len)
+ 	xmp = NULL;
+ 	x_histp = histptr + 1;
+ 
++	x_resize_cb = NULL;
++	check_sigwinch();
++	x_resize_cb = x_emacs_resize;
+ 	xx_cols = x_cols;
+ 	x_col = promptlen(prompt, &p);
+ 	prompt_skip = p - prompt;
+@@ -324,8 +328,11 @@ x_emacs(char *buf, size_t len)
+ 	x_last_command = NULL;
+ 	while (1) {
+ 		x_flush();
+-		if ((at = x_e_getu8(line, at)) < 0)
++		if ((at = x_e_getu8(line, at)) < 0) {
++			x_resize_cb = NULL;
+ 			return 0;
++		}
++
+ 		ntries++;
+ 
+ 		if (x_arg == -1) {
+@@ -386,6 +393,7 @@ x_emacs(char *buf, size_t len)
+ 				x_last_command = NULL;
+ 			break;
+ 		case KEOL:
++			x_resize_cb = NULL;
+ 			ret = xep - xbuf;
+ 			return (ret);
+ 			break;
+@@ -2174,4 +2182,51 @@ x_lastcp(void)
+ 	return (xlp);
+ }
+ 
++static void
++x_emacs_resize(void)
++{
++	int cr_done = 0, cleared = 0;
++
++#ifndef SMALL
++	if (cur_term != NULL) {
++		if (carriage_return != NULL &&
++		    tputs(carriage_return, 1, x_putc) != ERR)
++			cr_done = 1;
++		if (clr_eos != NULL &&
++		    tputs(clr_eos, 1, x_putc) != ERR)
++			cleared = 1;
++	}
++#endif
++	if (!cr_done)
++		x_putc('\r');
++	if (!cleared) {
++		x_putc('\033');
++		x_putc('[');
++		x_putc('J');
++	}
++
++	xx_cols = x_cols;
++	x_col = promptlen(prompt, NULL);
++	if (x_col > xx_cols)
++		x_col = x_col - (x_col / xx_cols) * xx_cols;
++	x_displen = xx_cols - 2 - x_col;
++	if (x_displen < 1) {
++		x_col = 0;
++		x_displen = xx_cols - 2;
++		prompt_redraw = 0;
++	} else {
++		xbp = xbuf;
++		xlp_valid = false;
++		if (xcp <= x_lastcp()) {
++			x_redraw(0);
++			x_flush();
++			return;
++		}
++	}
++
++	x_col = 0;
++	x_displen = xx_cols - 2;
++	x_adjust();
++}
++
+ #endif /* EMACS */
+diff --git a/vi.c b/vi.c
+index 8cbc56f..0522b99 100644
+--- a/vi.c
++++ b/vi.c
+@@ -1,4 +1,4 @@
+-/*	$OpenBSD: vi.c,v 1.71 2026/08/15 11:54:18 jtt Exp $	*/
++/*	$OpenBSD: vi.c,v 1.72 2026/12/09 15:36:10 kirill Exp $	*/
+ 
+ /*
+  *	vi command editing
+@@ -83,6 +83,8 @@ static void	vi_error(void);
+ static void	vi_macro_reset(void);
+ static int	x_vi_putbuf(const char *, size_t);
+ static int	isu8cont(unsigned char);
++static void	x_vi_resize(void);
++static void	calc_winsize(void);
+ 
+ #define C_	0x1		/* a valid command that isn't a M_, E_, U_ */
+ #define M_	0x2		/* movement command (h, l, etc.) */
+@@ -208,6 +210,9 @@ x_vi(char *buf, size_t len)
+ {
+ 	int	c;
+ 
++	x_resize_cb = NULL;
++	check_sigwinch();
++	x_resize_cb = x_vi_resize;
+ 	vi_reset(buf, len > LINE ? LINE : len);
+ 	vi_pprompt(1);
+ 	x_flush();
+@@ -250,6 +255,7 @@ x_vi(char *buf, size_t len)
+ 		x_flush();
+ 	}
+ 
++	x_resize_cb = NULL;
+ 	x_putc('\r'); x_putc('\n'); x_flush();
+ 
+ 	if (c == -1 || len <= (size_t)es->linelen)
+@@ -1431,8 +1437,6 @@ free_edstate(struct edstate *old)
+ static void
+ edit_reset(char *buf, size_t len)
+ {
+-	const char *p;
+-
+ 	es = &ebuf;
+ 	es->cbuf = buf;
+ 	es->cbufsize = len;
+@@ -1443,6 +1447,17 @@ edit_reset(char *buf, size_t len)
+ 	es->cursor = undo->cursor = 0;
+ 	es->winleft = undo->winleft = 0;
+ 
++	calc_winsize();
++	win = 0;
++	morec = ' ';
++	holdlen = 0;
++}
++
++static void
++calc_winsize(void)
++{
++	const char *p;
++
+ 	cur_col = pwidth = promptlen(prompt, &p);
+ 	prompt_skip = p - prompt;
+ 	if (pwidth > x_cols - 3 - MIN_EDIT_SPACE) {
+@@ -1459,9 +1474,6 @@ edit_reset(char *buf, size_t len)
+ 	(void) memset(wbuf[0], ' ', wbuf_len);
+ 	(void) memset(wbuf[1], ' ', wbuf_len);
+ 	winwidth = x_cols - pwidth - 3;
+-	win = 0;
+-	morec = ' ';
+-	holdlen = 0;
+ }
+ 
+ /*
+@@ -2311,4 +2323,42 @@ isu8cont(unsigned char c)
+ {
+ 	return !Flag(FVISHOW8) && (c & (0x80 | 0x40)) == 0x80;
+ }
++
++static void
++x_vi_resize(void)
++{
++	int cur = 0, col = 0;
++	int cr_done = 0, cleared = 0;
++
++#ifndef SMALL
++	if (cur_term != NULL) {
++		if (carriage_return != NULL &&
++		    tputs(carriage_return, 1, x_putc) != ERR)
++			cr_done = 1;
++		if (clr_eos != NULL &&
++		    tputs(clr_eos, 1, x_putc) != ERR)
++			cleared = 1;
++	}
++#endif
++	if (!cr_done)
++		x_putc('\r');
++	if (!cleared) {
++		x_putc('\033');
++		x_putc('[');
++		x_putc('J');
++	}
++
++	calc_winsize();
++
++	while (cur < es->linelen)
++		col = newcol((unsigned char) es->cbuf[cur++], col);
++	if (col <= winwidth)
++		es->winleft = 0;
++	else if (outofwin())
++		rewindow();
++
++	redraw_line(0, 0);
++	refresh_line(insert != 0);
++	x_flush();
++}
+ #endif	/* VI */
+-- 
+2.56.1
+
