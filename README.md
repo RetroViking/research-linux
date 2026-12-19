@@ -109,7 +109,8 @@ or another way to build it, before it's a reason to add the tool.
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
 /etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
-               hosts, services, resolv.conf, profile, doas.conf, programs' settings that
+               hosts, services, resolv.conf, profile, doas.conf, brightness (the
+               backlight's, kept from one boot to the next), programs' settings that
                you edit, and the commands only the system runs, or only root should:
                mount, umount, mknod, getty, dmesg, e2fsck, swapon and the like, out of
                PATH, as in v7 (scripts name them in full, or add /etc to their PATH)

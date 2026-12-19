@@ -1,6 +1,8 @@
 #!/bin/sh
 # Run by init with poweroff or reboot: stop everything, unmount, then do it.
 PATH=/bin
+# the backlight's brightness, which hotplug sets again at boot, as systemd-backlight did on Arch
+cat /sys/class/backlight/*/brightness >/etc/brightness
 kill -s TERM -- -1
 sleep 2
 # then KILL, again each second while anything is left (v7's init killed five times), at most 3:

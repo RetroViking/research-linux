@@ -1,11 +1,12 @@
 #!/bin/sh
 # hotplugd runs this as root for each device event, with the event's variables:
-# it gives your groups the devices that X, sound and adb open, the backlight ch sets and
-# rfkill, which menu's Wi-Fi and Bluetooth switches use, and sets up disks.
+# it gives your groups the devices that X, sound and adb open, the backlight ch sets, at the
+# brightness rc.shutdown saved, and rfkill, which menu's Wi-Fi and Bluetooth switches use, and
+# sets up disks.
 case $ACTION in add) ;; *) exit; esac
 f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
-test $SUBSYSTEM = backlight && f=/sys$DEVPATH/brightness && own video 664
+test $SUBSYSTEM = backlight && f=/sys$DEVPATH/brightness && own video 664 && cat /etc/brightness >$f 2>/dev/null
 case $DEVNAME in
 dri/*)	own video 660;;
 input/*) own input 660;;
