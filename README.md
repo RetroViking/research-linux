@@ -117,11 +117,12 @@ or another way to build it, before it's a reason to add the tool.
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
 /etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
-               hosts, services, resolv.conf, profile, doas.conf, brightness (the
-               backlight's, kept from one boot to the next), programs' settings that
-               you edit, and the commands only the system runs, or only root should:
-               mount, umount, mknod, getty, dmesg, e2fsck, swapon and the like, out of
-               PATH, as in v7 (scripts name them in full, or add /etc to their PATH)
+               mtab, utmp, crontab, hosts, services, resolv.conf, profile, doas.conf,
+               brightness (the backlight's, kept from one boot to the next), programs'
+               settings that you edit, and the commands only the system runs, or only
+               root should: mount, umount, mknod, getty, cron, dmesg, e2fsck, swapon and
+               the like, out of PATH, as in v7 (scripts name them in full, or add /etc to
+               their PATH)
 /lib           every library (v7's /lib held libc, libm and the C compiler's passes)
 /lib64         symlink to lib
 /mnt           for mounting other filesystems
@@ -141,6 +142,8 @@ or another way to build it, before it's a reason to add the tool.
                under /usr/<name>)
 ```
 
+`man hier` goes through it file by file, as v7's did.
+
 What v7 didn't have, and why it's here anyway:
 
 - **`/proc` and `/sys`:** libc, mesa, `ps` and nearly everything else open them by
@@ -157,12 +160,15 @@ What v7 didn't have, and why it's here anyway:
 
 What's left out, though Linux systems usually have it: `/sbin`, `/usr/local`, `/run`
 and `/var` (runtime files and state go in `/tmp`, as builds are told, and the little
-state that must last goes in `/etc`, as v7 kept `mtab` and `utmp` there), and
+state that must last goes in `/etc`, as v7 kept `mtab` and `utmp` there: `utmp` is
+there again, and `mtab` is a link to the kernel's list, `/proc/self/mounts`), and
 `/usr/share` (every package's data directory is `/usr/lib`, and `/etc/profile` tells
 GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besides
-man pages: `makeall` deletes them from every package. Nor the man pages a release
-leaves to a Perl or Python generator to make, rather than ship them written: curl's,
-ffmpeg's, dunst's, xdotool's and mpv's (each recipe says what shows its help instead).
+man pages: `makeall` deletes them from every package. What the repo writes has its
+page, as v7's commands and files had (`man rc`, `man makeall`, `man environ`). Not so
+the programs whose release leaves its man pages to a Perl or Python generator to make,
+rather than ship them written: curl, ffmpeg, dunst, xdotool and mpv (each recipe says
+what shows its help instead).
 A package's default settings stay with it in `/usr/lib`; `/etc` holds only what you edit.
 
 **A library has one name**, its soname, the one programs ask for: `libX11.so.6`.
@@ -191,6 +197,8 @@ Files that no package installs, which the system or you write:
   that directory as `STATE_DIRECTORY`, as there's no `/var`);
 - `/etc/brightness`, the backlight's, which `/etc/rc.shutdown` saves and `/etc/hotplug`
   sets again at boot;
+- `/etc/utmp`, who is logged in, which `login` writes and `/etc/rc` empties at boot, as
+  v7's did;
 - `/swapfile`, which `/etc/rc` links to `/dev/swap`, v7's swap device, on a system
   that `install` put on a disk of its own (here it's on sda2, mounted at `/mnt`);
 - `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
@@ -208,13 +216,12 @@ Files that no package installs, which the system or you write:
   from.
 
 `makeall` writes `src/`, `files`, `version` and, for an upload that failed, `unsent`;
-git keeps the rest. `root/` is a package too: the repo's own files, `/etc`, the
-layout's links and mount points, and the `makeall` in `/bin`. So is a program written
-here, as `cmd/clipkeep`: with neither `git` nor `url`, a recipe builds what its
-directory holds, and its version is the repo's last commit to it. As `makeall root`
-would undo a change made in `/etc` itself, it stops while a file there that changed
-since it installed it differs from `root/etc`'s: make the change in `root/etc` too, or
-undo it.
+git keeps the rest. `root/` is a package too: the repo's own files at their place
+under `/` (`/etc`, `true`, `false` and `nohup`, which are v7's shell scripts, and the
+pages of what the repo writes), the layout's links and mount points, and the
+`makeall` in `/bin`. So is a program written here, as `cmd/clipkeep`: with neither
+`git` nor `url`, a recipe builds what its directory holds, and its version is the
+repo's last commit to it.
 
 ### Recipes
 
@@ -346,6 +353,11 @@ Last, if it built anything, it rebuilds GLib's index under "State".
 
 ### Changing a package
 
+Before writing a patch, or a recipe, see how [KISS](https://github.com/kisslinux/repo),
+[Alpine](https://gitlab.alpinelinux.org/alpine/aports) and
+[oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package: they
+have often met its problem already, and solved it.
+
 1. Edit its source in its directory's `src` (`/usr/src/cmd/dwm/src`), and `git commit`
    there.
 2. `makeall <name>`.
@@ -360,11 +372,41 @@ When a new release conflicts with your commits, `makeall` stops in the middle of
 rebase: fix the conflict in `src`, `git rebase --continue`, and run `makeall <name>`
 again.
 
+### Changing a setting
+
+A setting in `/etc` is `root/etc`'s, which `makeall root` installs:
+
+1. Edit it in `/usr/src/root/etc`, and `git commit` in `/usr/src`.
+2. `makeall root`.
+
+A change made in `/etc` itself, the next `makeall root` would undo: so it stops while a
+file there that changed since it installed it differs from `root/etc`'s. Make the change
+in `root/etc` too, or undo it. To run a command at set times, add a line to
+`root/etc/crontab` the same way (`man cron`): cron reads it at boot, or at once after
+`doas pkill -HUP cron`. Your own settings, in `~/local/etc`, you edit where they are.
+
+### Undoing a bad update
+
+When a release breaks a package, go back to the one before: pin its recipe to it, `ref`
+to its tag alone (`ref=tags/v1.2.3`; `git ls-remote --tags <its git>` lists them), or
+`ver` to its number (`ver='echo 1.2.3'`), then `makeall <name>`, which builds it, with
+your commits moved back onto it. Take the pin out once a release fixes it: the next
+`makeall` builds that one. A package that follows a branch (`ref=heads/master`) has no
+release before, and its `src` holds only upstream's last commit, not its history: undo
+what upstream changed since the build before, as a commit of yours, in its `src`,
+
+```
+git diff upstream@{1} upstream | git apply -R --index && git commit -m 'Undo upstream'
+```
+
+then `makeall <name>`. Once upstream mends it, drop that commit (`git reset --hard
+HEAD^`, while it's your last), or the next `makeall` would undo upstream's changes again.
+
 ### Adding and removing a package
 
-To add one, write `/usr/src/cmd/<name>/build`, or `lib/<name>/build` for a library
-(Claude can write it for you), run `makeall <name>`, and check that `files` holds only
-what you use.
+To add one, see first how KISS, Alpine and oasis build it (above), write
+`/usr/src/cmd/<name>/build`, or `lib/<name>/build` for a library (Claude can write it
+for you), run `makeall <name>`, and check that `files` holds only what you use.
 
 To remove one, delete the files on its list, in its directory, then the directory:
 
@@ -385,25 +427,56 @@ rebuild (glibc's and gcc's take hours), delete what it matches from `/` and from
 
 `install` puts the system on a computer's whole disk: the packages as built here, one
 archive each in the repo's release named `packages` (see "makeall"), and a kernel built
-there for the machine, as a kernel holds only its own machine's drivers. Boot
-Arch's current ISO on it (one older than April 2024 has no `mkswap --file`, and an old
-kernel names some modules as ours no longer does) in UEFI mode, with
-`firmware_class.dyndbg=+p` added to its kernel's line, which has the kernel log each
-firmware file a driver loads: at its boot menu, press `e`, type it at the end of the
-line, and press Enter. Then join a Wi-Fi network
-(`iwctl station wlan0 connect <network>`), and run:
+there for the machine, as a kernel holds only its own machine's drivers. It runs on
+Arch Linux's installation image, which knows the machine:
+
+1. **Get Arch's ISO**, from [archlinux.org/download](https://archlinux.org/download/),
+   or `curl -fLO https://geo.mirror.pkgbuild.com/iso/latest/archlinux-x86_64.iso`.
+   The current one: one older than April 2024 has no `mkswap --file`, and an old
+   kernel names some modules as ours no longer does.
+2. **Write it to a USB stick**, which erases the stick. `lsblk` names the stick: the
+   whole device (`/dev/sdb`), not a partition (`/dev/sdb1`). Then, as root, on this
+   system or another Linux: `cat archlinux-x86_64.iso >/dev/sdb; sync`. On Windows or
+   macOS, [balenaEtcher](https://etcher.balena.io) does it.
+3. **Turn off Secure Boot** in the firmware's settings (a key as the machine powers
+   on, often F2 or Del): the kernel `install` builds isn't signed, and the firmware
+   would refuse to boot it.
+4. **Boot the stick.** Plug it in, restart, and tap the boot menu's key as the machine
+   powers on (often F12, F11, F8 or Esc, by maker); pick the stick's UEFI entry. At
+   Arch's menu, press `e`, type ` firmware_class.dyndbg=+p` at the end of the line,
+   which has the kernel log each firmware file a driver loads, and press Enter: you
+   land in a root shell.
+5. **Join the Wi-Fi network** you'll use: the new system goes online by Wi-Fi alone,
+   with the networks the ISO joined (`iwctl device list` names the device, if not
+   `wlan0`):
+
+   ```
+   iwctl --passphrase '<password>' station wlan0 connect '<network>'
+   ```
+
+6. **Run `install`:**
+
+   ```
+   curl -fLo install https://tinyurl.com/researchlinux
+   sh install
+   ```
+
+   It's saved to a file, not piped into `sh`, as it reads your answers from the
+   keyboard. It asks which disk to install on (40 GB at least), which it erases once
+   you type `yes`, your user name, and root's password and yours, then runs alone for
+   an hour or so, most of it the kernel's build. The screen shows what it does, and
+   `/usr/<you>/install.log` all of it. If it stops, the end of the log says why: fix
+   that, and run it again on the same disk, which goes on where it stopped (`wipefs -a`
+   the disk first to start over).
+7. **Reboot**, take the stick out, and log in as you on the first console: X starts.
+
+To join another Wi-Fi network later, add it to `/etc/wpa_supplicant.conf` and have
+wpa_supplicant read it again:
 
 ```
-curl -fLo install https://tinyurl.com/researchlinux
-sh install
+wpa_passphrase '<network>' '<password>' | doas sh -c 'cat >>/etc/wpa_supplicant.conf'
+wpa_cli reconfigure
 ```
-
-It's saved to a file, not piped into `sh`, as it reads your answers from the keyboard.
-It asks which disk to install on (40 GB at least), which it erases once you type `yes`,
-your user name, and root's password and yours, then runs alone for an hour or so, most
-of it the kernel's build. The screen shows what it does, and `/usr/<you>/install.log`
-all of it. If it stops, the end of the log says why: fix that, and run it again on the
-same disk, which goes on where it stopped (`wipefs -a` the disk first to start over).
 
 What it does, as you would by hand:
 
@@ -489,6 +562,11 @@ and firmware that's nowhere to fetch.
 `local/` holds your dotfiles, which `install` copies to `/usr/<you>/local`:
 
 - Very useful scripts are in `local/bin/`.
+- Super+Shift+C opens the Bluetooth menu (`menu bt`): it connects or disconnects each
+  paired device, with its battery if it says, pairs a new one (put it in pairing mode
+  first: the menu looks for 10 seconds), forgets one, or turns Bluetooth off, or on.
+  While a device is connected, the bar says `BT connected`. Super+Shift+I turns Wi-Fi
+  off, or on.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
   icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`. It
