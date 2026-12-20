@@ -1,4 +1,6 @@
-# The kernel's build needs it, and transadd. master is the newest release with its patches.
+# Claude Code's Bash tool runs it, as does the kernel's scripts/config, which the README's steps use:
+# the kernel's build itself doesn't (make -nk passes without it). master is the newest release
+# with its patches.
 git=https://https.git.savannah.gnu.org/git/bash.git
 ref=heads/master
 static=musl

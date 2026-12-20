@@ -286,7 +286,8 @@ extensions), and the upstream binaries, glibc programs that link `/lib`'s librar
 (Firefox, OnlyOffice, Claude Code). Through them, zlib, zstd, xz, LibreSSL, ncurses,
 SQLite, expat and X's libraries are all shared, and so is every program on top of
 them. Half the recipes are libraries, so the share of static recipes looks small;
-counted as programs, most of `/bin` is: 155 of its 266 (December 2026).
+counted as programs, most of `/bin` is: 147 of its 247 (December 2026), beside 22
+scripts and 23 links.
 
 Linking more programs statically wouldn't shrink `/lib` either: a static git would
 leave `libz.so.1` there for mesa and libpng. What keeps `/lib` small is that every
