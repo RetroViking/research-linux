@@ -25,8 +25,8 @@ in other jobs too (systemd, Emacs, a `cat` that numbers lines, which is `pr`'s j
 becomes a body inside the body, and makes the organs it replaces useless. So a principle
 or rule is that idea applied, not a law of its own: where one is unclear, or seems to
 go against the idea, the idea decides. The system doesn't meet all the principles below
-yet, and the list is a work in progress too. Their founding text, by which the system's progress is
-judged, is Rob Pike and Brian Kernighan's [Program design in the UNIX
+yet, and the list is a work in progress too. Their founding text, by which the system's
+progress is judged, is Rob Pike and Brian Kernighan's [Program design in the UNIX
 environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
 
 1. **No cognitive overload: the files on the disk are for you, not for a developer.**
