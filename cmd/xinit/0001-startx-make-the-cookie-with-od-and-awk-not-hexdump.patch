@@ -1,0 +1,36 @@
+From 8ac883f1d43fcd176ac0b6cfec555be2b715d926 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 15:31:47 +0200
+Subject: [PATCH] startx: make the cookie with od and awk, not hexdump
+
+When configure finds neither mcookie nor openssl, startx reads its
+cookie from /dev/urandom through hexdump, which POSIX doesn't have,
+and which a system without util-linux or BSD's hexdump lacks: startx
+then says "Couldn't create cookie" and exits, so no X starts.
+
+od and awk are POSIX's.  od -tx1 pads with spaces in some ods, which
+can't be told from the separators, so od prints decimal bytes and
+awk writes each as two hex digits.
+---
+ startx.in | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/startx.in b/startx.in
+index 9b224af..78dfaf4 100644
+--- a/startx.in
++++ b/startx.in
+@@ -271,9 +271,9 @@ if [ "$enable_xauth" = 1 ] ; then
+         mcookie=$($mk_cookie)
+     else
+         if [ -r /dev/urandom ]; then
+-            mcookie=$(dd if=/dev/urandom bs=16 count=1 2>/dev/null | hexdump -e \"%08x\")
++            mcookie=$(od -An -N16 -tu1 /dev/urandom | awk '{ for (i = 1; i <= NF; i++) printf "%02x", $i }')
+         else
+-            mcookie=$(dd if=/dev/random bs=16 count=1 2>/dev/null | hexdump -e \"%08x\")
++            mcookie=$(od -An -N16 -tu1 /dev/random | awk '{ for (i = 1; i <= NF; i++) printf "%02x", $i }')
+         fi
+     fi
+     if [ "$mcookie" = "" ]; then
+-- 
+2.56.1
+
