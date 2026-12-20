@@ -3,9 +3,10 @@
 # gcc finds its files relative to libdir, which must be $prefix/lib: so its prefix is /.
 # c99 is POSIX's name for the compiler, which sbase's build calls.
 # What nothing here uses goes: lto-dump, a 42 MB tool for debugging link-time optimisation, gcov,
-# the headers for writing gcc plugins, gdb's plugins, the tools that redo fixincludes, and the
-# licences' pages; and the libraries for transactional memory (-fgnu-tm), quad-precision maths
-# (glibc has _Float128) and the stack protector (glibc has its own).
+# the headers for writing gcc plugins, gdb's plugins, fixincludes' copies of other packages'
+# headers (X11's, Xorg's, Python's), which would hide theirs once they change, the tools that redo
+# fixincludes, and the licences' pages; and the libraries for transactional memory (-fgnu-tm),
+# quad-precision maths (glibc has _Float128) and the stack protector (glibc has its own).
 # A release, whose man pages come made: its git's need Perl.
 url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'
 ver='tag https://gcc.gnu.org/git/gcc.git releases/gcc-'
@@ -16,7 +17,7 @@ deps='glibc binutils zlib'
 skip='gcc/testsuite !gcc/testsuite/selftests libgo gotools gcc/go libffi libphobos gcc/ada libada gnattools gcc/fortran libgfortran gcc/m2 libgm2 libgrust
 	gcc/cobol libgcobol gcc/algol68 libga68 libobjc gcc/objc gcc/objcp libsanitizer libitm libquadmath libssp libvtv'
 rm='lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-gnu-* bin/lto-dump bin/gcov* lib/libcc1.* lib/gcc/*/*/plugin
-	usr/lib/gcc/*/*/plugin lib/gcc/*/*/install-tools usr/lib/gcc/*/*/install-tools usr/man/man7'
+	usr/lib/gcc/*/*/plugin lib/gcc/*/*/include-fixed lib/gcc/*/*/install-tools usr/lib/gcc/*/*/install-tools usr/man/man7'
 build() {
 	contrib/download_prerequisites --no-graphite
 	mkdir build

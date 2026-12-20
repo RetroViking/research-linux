@@ -1,7 +1,7 @@
-# Accessibility: GTK 3 needs its bridge. Without its file for GNOME's settings daemon, and
-# without its tests (patched), which alone need libxml2.
+# Accessibility: GTK 3 needs its bridge. Without its file for GNOME's settings daemon, its override
+# for GObject's Python bindings, which aren't here, and its tests (patched), which alone need libxml2.
 git=https://gitlab.gnome.org/GNOME/at-spi2-core.git
 ref='tags/2.[0-9][02468].*'
 deps='dbus glib libXtst libXi'
 conf='-Duse_systemd=false -Ddefault_bus=dbus-daemon -Dintrospection=disabled -Dgtk2_atk_adaptor=false'
-rm='etc/xdg lib/gnome-settings-daemon-3.0'
+rm='etc/xdg lib/gnome-settings-daemon-3.0 usr/lib/python3*'
