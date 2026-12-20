@@ -1,11 +1,11 @@
 # Keys sent as if typed: menu's emoji paste (Shift+Insert) and dwm's keypad + (Ctrl+C, for
-# transadd). With libxdo, its library, which nothing else uses, linked in.
+# transadd). With libxdo, its library, which nothing else uses, linked in. Without its man
+# page, which its release leaves to Perl's pod2man to make (xdotool help lists its commands).
 git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
-deps='libXtst libXinerama libxkbcommon pod2man'
+deps='libXtst libXinerama libxkbcommon'
 build() {
-	make xdotool.static xdotool.1
-	mkdir -p $D/bin $D/usr/man/man1
+	make xdotool.static
+	mkdir $D/bin
 	cp xdotool.static $D/bin/xdotool
-	cp xdotool.1 $D/usr/man/man1
 }
