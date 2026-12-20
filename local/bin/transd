@@ -1,4 +1,4 @@
 #! /bin/sh
-transmission-daemon || exit
+transmission-daemon -w $HOME/srv/media/torrents || exit
 : status reads transmission only when signaled, so tell it when the daemon exits
 waitpid `pidof -s transmission-daemon` && pkill -12 status &

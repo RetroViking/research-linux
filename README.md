@@ -397,10 +397,10 @@ What it does, as you would by hand:
    and `version` in `/usr/src` too, and writes your passwords.
 4. In the new system, as you, it clones this repo into `/usr/src`, around those, and
    fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name for
-   `m`'s in `passwd`, `group`, keyd's volume keys, rc's WebDAV server and transmission's
-   settings. Then `makeall root` installs that `/etc`, and `makeall sys` builds the
-   kernel with the system's own compiler, the machine's drivers and firmware added to
-   `sys/config` (see "The kernel"). Nothing of Arch is written to the disk.
+   `m`'s in `passwd`, `group` and rc's WebDAV server. Then `makeall root` installs that
+   `/etc`, and `makeall sys` builds the kernel with the system's own compiler, the
+   machine's drivers and firmware added to `sys/config` (see "The kernel"). Nothing of
+   Arch is written to the disk.
 5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
    with no boot loader. The firmware's boot menu starts other systems; `efibootmgr -o`
    reorders the entries, and `efibootmgr -n <entry>` boots one once.
@@ -501,8 +501,9 @@ starts a session bus, PipeWire unless it still runs from an earlier X session, a
 clipkeep, which keeps what you copy once you close the program you copied it from (X
 forgets it then). The bus listens at `$XDG_RUNTIME_DIR/bus`, as systemd's does, which
 is how keyd's volume keys, run through doas with a cleared environment, still reach
-dunst. PipeWire then starts WirePlumber and pipewire-pulse itself, and `/etc/rc` gives
-the logins the realtime priority it takes, which rtkit grants elsewhere.
+dunst: `/etc/vol` runs them as whoever is logged in on the VT on screen. PipeWire then
+starts WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the
+realtime priority it takes, which rtkit grants elsewhere.
 
 `/etc/rc` serves `~/srv/media/movies` and `~/srv/media/tv`, read-only, over WebDAV on
 port 8080, through rclone, which your cloud drives already use. Nothing else in

@@ -129,8 +129,7 @@ test -d .git || {
 	git checkout -q master
 	sed -i "/sda2\|^\/mnt/d; s|/dev/sda1|$esp|" root/etc/fstab
 	sed -i 's|^ln -s .* /dev/swap$|ln -s /swapfile /dev/swap|' root/etc/rc
-	sed -Ei "s#(^|[ :/])m([ :/]|\$)#\1$USER\2#g" root/etc/passwd root/etc/group root/etc/rc root/etc/keyd/default.conf \
-		local/etc/transmission-daemon/settings.json
+	sed -Ei "s#(^|[ :/])m([ :/]|\$)#\1$USER\2#g" root/etc/passwd root/etc/group root/etc/rc
 	cp -R local /usr/$USER
 }
 ./makeall root sys

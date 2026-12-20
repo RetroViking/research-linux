@@ -1,0 +1,9 @@
+#!/bin/sh
+# keyd's volume keys: ch vol as whoever owns the VT on screen, which login gives to who logs
+# in there, as logind gave the sound to the session on screen on Arch. keyd runs as root
+# with real-time priority, which its commands inherit and which starves PipeWire: hence
+# chrt, doas and env (doas, unlike runuser, opens no PAM session, which took ~110 ms a press).
+owner() { u=$3; }
+read t </sys/class/tty/tty0/active
+owner `ls -l /dev/$t`
+exec chrt -o 0 doas -u $u env XDG_RUNTIME_DIR=/tmp/$u XDG_CONFIG_HOME=/usr/$u/local/etc PIX=/usr/$u/local/share/icons /usr/$u/local/bin/ch vol "$@"
