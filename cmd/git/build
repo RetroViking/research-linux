@@ -21,5 +21,5 @@ build() {
 	cp contrib/subtree/git-subtree.sh $D/usr/lib/git-core/git-subtree
 	n=${v#refs/tags/v}
 	mkdir -p $D/usr/man
-	curl -fsSL https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz | bsdtar -xf - -C $D/usr/man
+	unpack https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz -C $D/usr/man
 }

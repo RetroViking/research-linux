@@ -66,24 +66,33 @@ newest() {
 	fi
 }
 
+# unpacks the archive at $1 with bsdtar's options $2...: saved first, as bsdtar takes a failed
+# download, piped in empty, for an empty archive; in the system's UTF-8 locale, as bsdtar fails
+# on a name it can't put in ASCII (gcc's tests have three)
+unpack() {
+	curl -fLo $D/a $1
+	shift
+	LC_ALL=en_US.UTF-8 bsdtar -xf $D/a "$@"
+	rm $D/a
+}
+
 # puts in new the commit of upstream's release v, without your commits
 get() {
 	if test "$git"
 	then	# upstream is origin, which submodules' relative URLs start from, and a release's
-		# tag is fetched too, for the builds that ask git describe for their version
+		# tag is fetched too, for the builds that ask git describe for their version: its alone,
+		# as the tags of those before would keep them for good
 		r=${v% *}
-		case $r in refs/tags/*) r=+$r:$r; esac
+		case $r in refs/tags/*) git tag | xargs git tag -d >/dev/null; r=+$r:$r; esac
 		git config remote.origin.url $git
 		git fetch -q --depth 1 origin $r
 		new=`git rev-parse FETCH_HEAD^{commit}`
-	else	# on disk, not in /tmp, a tmpfs, which gcc's source overfills; in the system's UTF-8
-		# locale, as bsdtar fails on a name it can't put in ASCII (gcc's tests have three); and
-		# all of it, though the paths skip names lie outside the sparse checkout, which git add
-		# leaves alone
-		t=`mktemp -d -p $S`
-		eval "curl -fL \"$url\"" | LC_ALL=en_US.UTF-8 bsdtar -xf - --strip-components 1 -C $t
-		new=`export GIT_INDEX_FILE=$t.i GIT_WORK_TREE=$t; git add --sparse -Af && git write-tree | xargs git commit-tree -m "$v"`
-		rm -rf $t $t.i
+	else	# in $D, on disk, not in /tmp, a tmpfs, which gcc's source overfills; all of it, though
+		# the paths skip names lie outside the sparse checkout, which git add leaves alone
+		mkdir $D/s
+		eval "unpack \"$url\" --strip-components 1 -C $D/s"
+		new=`export GIT_INDEX_FILE=$D/i GIT_WORK_TREE=$D/s; git add --sparse -Af && git write-tree | xargs git commit-tree -m "$v"`
+		rm -rf $D/s $D/i
 	fi
 	git config makeall.version "$v"
 }
@@ -132,6 +141,10 @@ std() {
 }
 
 pkg() {
+	# the build installs into $D, which goes when it ends, however it ends
+	D=`mktemp -d -p $S`
+	trap 'doas rm -rf $D' 0
+	chmod 755 $D
 	cd $P
 	if test "$git$url"
 	then	test -d src || git init -q src
@@ -166,9 +179,6 @@ pkg() {
 		# a release's generated files must not look older than their sources, as checkout times make them
 		test "$url" && find . -exec touch -r . {} +
 	fi
-	D=`mktemp -d -p $S`
-	trap 'doas rm -rf $D' 0
-	chmod 755 $D
 	# a static program links musl, and nothing of glibc's: not its headers, nor its libraries, nor those
 	# pkg-config would offer, as it looks only in musl's directory, which holds only the libraries no
 	# dynamic program needs (libnl)
@@ -248,6 +258,13 @@ pkg() {
 	test -f files && comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
 		do	rmdir "$f" 2>/dev/null || rm -f "$f"
 		done; :'
+	# a directory it no longer has, left behind as it holds the files of packages that need this one (Python's
+	# python3.15, once it's 3.16): makeall forgets their versions, so that it builds them again, into the new one
+	comm -23 files files.new 2>/dev/null | while read -r f; do test ! -d "$f" || echo "$f"; done >$t
+	(cd $S; grep -lxFf $t */files */*/files | while read -r f
+		do	f=${f%/files}
+			case " `needs $f` " in *" $p "*) rm -f $f/version; esac
+		done)
 	rm $t
 	# the sonames it gained or lost: what then misses a library is built again, as a release that keeps its sonames
 	# serves what was built against the one before
@@ -261,6 +278,8 @@ pkg() {
 		# its files as the commits have them, not as the build left them
 		git -C src clean -fdxq
 		git -C src checkout -q -- .
+		# what get added loose goes into a pack, and the releases before go once no reflog names them (90 days)
+		git -C src gc -q
 	fi
 	case $a in ?*) exit 3; esac
 }
@@ -276,8 +295,9 @@ do	(
 	for q in `needs $p`
 	do	# -n builds nothing: a dependency whose release wasn't found doesn't keep it from looking for this one's
 		case " $failed " in *" $q "*) test "$n" || { echo "$p: not built, as $q failed" >&2; exit 1; }; esac
-		# a static program holds a copy of what it links
-		case $static in musl) case " $built " in *" $q "*) why=$q; esac; esac
+		# what links a library that is only a static archive holds a copy of it, as a static program does of
+		# musl: it's built again with it
+		case " $built " in *" $q "*) f=`dir $q`/files; grep -q '\.a$' $f && ! grep -q '\.so[.0-9]*$' $f && why=$q; esac
 	done
 	# once a soname has changed, what misses a library is rebuilt, whatever its deps say (mpv links libjpeg
 	# without naming it), but for upstream's binaries, which carry their own

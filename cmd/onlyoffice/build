@@ -9,8 +9,8 @@ deps='gtk3 nss cups libxkbcommon libnotify'
 build() {
 	l=$D/usr/lib/onlyoffice
 	mkdir -p $l $D/bin $D/usr/lib/applications
-	curl -fL https://github.com/ONLYOFFICE/DesktopEditors/releases/download/v$v/onlyoffice-desktopeditors-x64.tar.xz |
-		bsdtar -xf - -C $l --strip-components 3 opt/onlyoffice/desktopeditors
+	unpack https://github.com/ONLYOFFICE/DesktopEditors/releases/download/v$v/onlyoffice-desktopeditors-x64.tar.xz \
+		-C $l --strip-components 3 opt/onlyoffice/desktopeditors
 	cd $l
 	rm -r mediaservice libqgsttools_p.so* platforminputcontexts/libqtvirtualkeyboardplugin.so chrome-sandbox
 	for f in dictionaries/* locales/*; do case ${f#*/} in en_US|ro_RO|it_IT|en-US.pak) ;; *) rm -r $f; esac; done

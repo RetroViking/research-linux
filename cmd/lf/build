@@ -2,6 +2,6 @@
 ver='tag https://github.com/gokcehan/lf r'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1
-	curl -fL https://github.com/gokcehan/lf/releases/download/r$v/lf-linux-amd64.tar.gz | bsdtar -xf - -C $D/bin
+	unpack https://github.com/gokcehan/lf/releases/download/r$v/lf-linux-amd64.tar.gz -C $D/bin
 	curl -fLo $D/usr/man/man1/lf.1 https://raw.githubusercontent.com/gokcehan/lf/r$v/lf.1
 }

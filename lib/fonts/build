@@ -20,5 +20,5 @@ build() {
 	done
 	# n, not v, which holds the version makeall records
 	n=`tag $g/alerque/libertinus v`
-	curl -fsSL $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip | bsdtar -xf - -C $d --strip-components 3 '*/static/OTF/*'
+	unpack $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip -C $d --strip-components 3 '*/static/OTF/*'
 }

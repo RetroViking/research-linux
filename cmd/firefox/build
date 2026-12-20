@@ -3,7 +3,7 @@ ver='curl -fsL https://product-details.mozilla.org/1.0/firefox_versions.json | s
 deps='gtk3 libXcomposite'
 build() {
 	mkdir -p $D/bin $D/usr/lib/applications
-	curl -fL https://ftp.mozilla.org/pub/firefox/releases/$v/linux-x86_64/en-US/firefox-$v.tar.xz | bsdtar -xf - -C $D/usr/lib
+	unpack https://ftp.mozilla.org/pub/firefox/releases/$v/linux-x86_64/en-US/firefox-$v.tar.xz -C $D/usr/lib
 	ln -s ../usr/lib/firefox/firefox $D/bin
 	printf '[Desktop Entry]\nType=Application\nName=Firefox\nExec=firefox %%u\n' >$D/usr/lib/applications/firefox.desktop
 }

@@ -8,5 +8,5 @@ build() {
 	mkdir -p $D/bin $D/usr/man/man1
 	curl -fLo $D/bin/yt-dlp $l/yt-dlp
 	chmod 755 $D/bin/yt-dlp
-	curl -fL $l/yt-dlp.tar.gz | bsdtar -xOf - yt-dlp/yt-dlp.1 >$D/usr/man/man1/yt-dlp.1
+	unpack $l/yt-dlp.tar.gz -O yt-dlp/yt-dlp.1 >$D/usr/man/man1/yt-dlp.1
 }
