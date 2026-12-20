@@ -189,6 +189,8 @@ Files that no package installs, which the system or you write:
   the repo because they hold secrets;
 - `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (`/etc/rc` gives it
   that directory as `STATE_DIRECTORY`, as there's no `/var`);
+- `/etc/brightness`, the backlight's, which `/etc/rc.shutdown` saves and `/etc/hotplug`
+  sets again at boot;
 - `/swapfile`, which `/etc/rc` links to `/dev/swap`, v7's swap device, on a system
   that `install` put on a disk of its own (here it's on sda2, mounted at `/mnt`);
 - `/usr/lib/glib-2.0/schemas/gschemas.compiled`, the settings' schemas compiled into the
@@ -209,7 +211,10 @@ Files that no package installs, which the system or you write:
 git keeps the rest. `root/` is a package too: the repo's own files, `/etc`, the
 layout's links and mount points, and the `makeall` in `/bin`. So is a program written
 here, as `cmd/clipkeep`: with neither `git` nor `url`, a recipe builds what its
-directory holds, and its version is the repo's last commit to it.
+directory holds, and its version is the repo's last commit to it. As `makeall root`
+would undo a change made in `/etc` itself, it stops while a file there that changed
+since it installed it differs from `root/etc`'s: make the change in `root/etc` too, or
+undo it.
 
 ### Recipes
 
@@ -225,7 +230,7 @@ A recipe sets some of these, and nothing else is needed:
 | `static` | `musl` links its programs statically against musl, which they then need without `deps` saying so, and builds its libraries only as static archives. A library that only static programs link is built so too, into musl's directory, `/usr/lib/musl` (libnl's `conf`), where musl's builds find it |
 | `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's is 123,000 of its 159,000 files), as git's patterns (`arch/[!x]*`); one that starts with `!` is kept after all |
 | `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`). A library goes as `lib/libfoo.*`, which takes its static archive too: `makeall` keeps a `.a` whose `.so` is gone |
-| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's, or `appimage <url> <dir>`, which unpacks an AppImage there without running it |
+| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's, `unpack <url> <option>...`, which downloads an archive and unpacks it with those options of bsdtar's, or `appimage <url> <dir>`, which unpacks an AppImage there without running it |
 
 A recipe never edits its source: `src` stays as git has it, so that a new release can
 be rebased onto. A change to the source is a patch (see "Changing a package").
@@ -294,8 +299,12 @@ that look OpenGL up need it.
   installs it. When a library's soname changed, it then rebuilds the packages whose
   programs `ldd` finds missing a library, whatever their recipes' `deps` say: a
   release that keeps its sonames serves the programs built against the one before,
-  so a new libpng rebuilds nothing else. A static program is rebuilt whenever
-  anything it links is, as it holds a copy of it.
+  so a new libpng rebuilds nothing else. What links a library that is only a static
+  archive holds a copy of it, so it's rebuilt whenever that library is: every static
+  program with musl, vis with Lua. And where a release leaves its old directory
+  behind, holding the files of packages that need it (`python3.15`, once Python is
+  3.16, with mako's and the other modules'), `makeall` forgets their versions, so that
+  it builds them again, as new ones, into the new directory.
 - **`makeall dwm`** does the same for dwm, building it even when nothing is newer,
   and for the first time if it's new. After changing dwm, commit, then run it.
 - **`makeall -n`** only says what has a newer release.
@@ -322,7 +331,9 @@ refuses a package that puts a file outside the layout, or one that another packa
 installs (when a file moves from one package to another, build the one that loses it
 first), and records the rest as `files`. Then each file goes into place by a rename, so
 that running programs keep the old copy, the files the previous version had that this
-one doesn't are deleted, and the build's outputs are cleaned from `src`. Then the
+one doesn't are deleted, and the build's outputs are cleaned from `src`, whose git
+packs what came loose (a release's tarball comes as loose files), and drops the
+releases before once no reflog names them (90 days). Then the
 package goes to GitHub, as `install` unpacks it from there: its files, its `files` and
 its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
 the one before, with `gh`, logged in as the repo's owner (`gh auth login`, on each
@@ -455,6 +466,9 @@ make olddefconfig savedefconfig
 cp defconfig ../config
 ```
 
+An option that a new release renamed or removed stops `sys/build`, where `olddefconfig`
+would drop it without a word, and its driver with it: rename it in `config`, or delete it.
+
 The kernel compiles in `sys/obj`, beside `src`, which keeps its objects from one build to
 the next (1 to 2 GB): a stable release, weekly, then rebuilds only the files it changed,
 where a build from nothing takes 45 minutes here. Delete `sys/obj` to start from nothing.
@@ -462,7 +476,8 @@ where a build from nothing takes 45 minutes here. Delete `sys/obj` to start from
 On a new machine, `sys/fit` adds its drivers to it, as `sys/build` runs it first when
 `install` left the ISO's notes in `/iso`: each module the ISO loaded, with the
 options it needs (`sys/streamline` finds them, as the kernel's `streamline_config.pl` does
-for `make localyesconfig`, in awk, as there's no Perl), and the firmware they read. What
+for `make localyesconfig`, in awk, as there's no Perl, and stops at a line of Kconfig it
+doesn't know rather than leave a driver out), and the firmware they read. What
 `config` turns off stays off, as a choice: a driver (Intel's MEI, which any Intel machine
 loads), and what needs it. But a menu it turns off, which only gathers drivers, opens for
 the one the machine needs (`I2C_HID`, for a touchpad), as the log's `override` lines say.
