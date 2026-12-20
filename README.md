@@ -295,16 +295,17 @@ that look OpenGL up need it.
 
 - **`makeall`** goes through every package. It asks each upstream for its newest
   release (`git ls-remote`, which only lists refs), and where that's newer than the
-  one built, fetches it, moves your commits onto it (`git rebase`), builds and
-  installs it. When a library's soname changed, it then rebuilds the packages whose
-  programs `ldd` finds missing a library, whatever their recipes' `deps` say: a
-  release that keeps its sonames serves the programs built against the one before,
-  so a new libpng rebuilds nothing else. What links a library that is only a static
-  archive holds a copy of it, so it's rebuilt whenever that library is: every static
-  program with musl, vis with Lua. And where a release leaves its old directory
-  behind, holding the files of packages that need it (`python3.15`, once Python is
-  3.16, with mako's and the other modules'), `makeall` forgets their versions, so that
-  it builds them again, as new ones, into the new directory.
+  one built, fetches it (git then packs it, as a tarball's files come loose, and drops
+  the releases before once no reflog names them, in 90 days), moves your commits onto
+  it (`git rebase`), builds and installs it. When a library's soname changed, it then
+  rebuilds the packages whose programs `ldd` finds missing a library, whatever their
+  recipes' `deps` say: a release that keeps its sonames serves the programs built
+  against the one before, so a new libpng rebuilds nothing else. What links a library
+  that is only a static archive holds a copy of it, so it's rebuilt whenever that
+  library is: every static program with musl, vis with Lua. And where a release leaves
+  its old directory behind, holding the files of packages that need it (`python3.15`,
+  once Python is 3.16, with mako's and the other modules'), `makeall` forgets their
+  versions, so that it builds them again, as new ones, into the new directory.
 - **`makeall dwm`** does the same for dwm, building it even when nothing is newer,
   and for the first time if it's new. After changing dwm, commit, then run it.
 - **`makeall -n`** only says what has a newer release.
@@ -331,9 +332,7 @@ refuses a package that puts a file outside the layout, or one that another packa
 installs (when a file moves from one package to another, build the one that loses it
 first), and records the rest as `files`. Then each file goes into place by a rename, so
 that running programs keep the old copy, the files the previous version had that this
-one doesn't are deleted, and the build's outputs are cleaned from `src`, whose git
-packs what came loose (a release's tarball comes as loose files), and drops the
-releases before once no reflog names them (90 days). Then the
+one doesn't are deleted, and the build's outputs are cleaned from `src`. Then the
 package goes to GitHub, as `install` unpacks it from there: its files, its `files` and
 its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
 the one before, with `gh`, logged in as the repo's owner (`gh auth login`, on each

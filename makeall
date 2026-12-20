@@ -95,6 +95,9 @@ get() {
 		rm -rf $D/s $D/i
 	fi
 	git config makeall.version "$v"
+	# what came goes into a pack (a tarball's files come loose), and the releases before go once no
+	# reflog names them (90 days)
+	git gc -q
 }
 
 # copies the Python module $1 into Python's site-packages, for a recipe's build
@@ -278,8 +281,6 @@ pkg() {
 		# its files as the commits have them, not as the build left them
 		git -C src clean -fdxq
 		git -C src checkout -q -- .
-		# what get added loose goes into a pack, and the releases before go once no reflog names them (90 days)
-		git -C src gc -q
 	fi
 	case $a in ?*) exit 3; esac
 }
