@@ -1,5 +1,11 @@
 # The repo's own files: /etc, the links and mount points of the layout, and makeall in /bin.
 build() {
+	# a file changed in /etc since makeall installed it (newer than files, written as it installed),
+	# where etc here differs, would be lost: makeall stops
+	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files 2>/dev/null | while read -r f
+		do	cmp -s $f .$f || echo $f
+		done`
+	case $e in ?*) echo root: you changed $e: put the change in $S/root/etc too, or undo it >&2; exit 1; esac
 	cp -R etc $D
 	mkdir $D/bin $D/dev $D/mnt $D/proc $D/sys $D/tmp $D/usr
 	chmod 1777 $D/tmp

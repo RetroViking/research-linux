@@ -4,8 +4,8 @@ ver='latest https://cdn.openbsd.org/pub/OpenBSD/OpenNTPD/ openntpd'
 static=musl
 # its network process runs as v7's daemon user
 conf=--with-privsep-user=daemon
-# its constraints check the time against HTTPS servers, which needs LibreSSL's libtls: without it they only warn
+# its settings are root's (/etc/ntpd.conf), so its own go, but not their page, which rm would take too
 build() {
 	std
-	sed -i /^constraint/d $D/etc/ntpd.conf
+	rm $D/etc/ntpd.conf
 }
