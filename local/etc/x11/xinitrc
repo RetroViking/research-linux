@@ -5,7 +5,7 @@ setbg &
 status &
 xset r rate 300 50 s 1800 dpms 1800 1800 1800
 xrdb $XDG_CONFIG_HOME/x11/xresources
-xbanish -t 5 &
+xhidecursor &
 clipkeep &
 # PipeWire, unless it still runs from an earlier X session
 test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &

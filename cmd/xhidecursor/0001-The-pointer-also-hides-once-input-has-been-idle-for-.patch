@@ -1,0 +1,114 @@
+From 490ffc891b3c078f912c379a7621dfd9a988a13c Mon Sep 17 00:00:00 2001
+From: PlaySomeJazz <otakusempai@gmail.com>
+Date: Sun, 20 Dec 2026 08:51:43 +0200
+Subject: [PATCH] The pointer also hides once input has been idle for 5 s, as
+ unclutter's did: an alarm on the X server's IDLETIME counter, which a
+ positive transition keeps armed, so moving the mouse wakes nothing; a key
+ press and the alarm share hide()
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Makefile      |  2 +-
+ xhidecursor.1 |  2 +-
+ xhidecursor.c | 30 +++++++++++++++++++++++++-----
+ 3 files changed, 27 insertions(+), 7 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index 2b8387a..1311a12 100644
+--- a/Makefile
++++ b/Makefile
+@@ -3,7 +3,7 @@ BINDIR     ?= $(PREFIX)/bin
+ MANDIR     ?= $(PREFIX)/share/man/man1
+ PKG_CONFIG ?= pkg-config
+ 
+-PKGS = x11 xfixes xi
++PKGS = x11 xext xfixes xi
+ 
+ CFLAGS += -std=c99
+ CFLAGS += -Wall
+diff --git a/xhidecursor.1 b/xhidecursor.1
+index f41c72e..9901335 100644
+--- a/xhidecursor.1
++++ b/xhidecursor.1
+@@ -5,7 +5,7 @@ xhidecursor \- hide the mouse cursor when typing
+ .B xhidecursor
+ .SH DESCRIPTION
+ .B xhidecursor
+-hides the mouse cursor on key presses and shows it again on mouse movement. Modifier keys are ignored.
++hides the mouse cursor on key presses and once there has been no input for 5 seconds, and shows it again on mouse movement. Modifier keys are ignored.
+ .SH REQUIREMENTS
+ XInput2 >= 2.1 and XFixes >= 4.0 are required.
+ .SH AUTHOR
+diff --git a/xhidecursor.c b/xhidecursor.c
+index 49547a3..ac0efff 100644
+--- a/xhidecursor.c
++++ b/xhidecursor.c
+@@ -3,8 +3,10 @@
+ #include <X11/Xutil.h>
+ #include <X11/extensions/Xfixes.h>
+ #include <X11/extensions/XInput2.h>
++#include <X11/extensions/sync.h>
+ 
+ #include <stdio.h>
++#include <string.h>
+ #ifdef __OpenBSD__
+ #include <unistd.h>
+ #endif
+@@ -23,6 +25,12 @@ static void xi_select_events(const int event) {
+     XISelectEvents(d, r, &event_mask, 1);
+ }
+ 
++static void hide(void) {
++    xi_select_events(XI_RawMotion);
++    XFixesHideCursor(d, r);
++    XSync(d, True);
++}
++
+ int main(void) {
+     // Check runtime requirements.
+     if (!(d = XOpenDisplay(NULL))) {
+@@ -50,12 +58,27 @@ int main(void) {
+         return 1;
+     }
+ #endif
++    // Hide the cursor once input has been idle for 5 s: the server's idle counter
++    // raises an alarm, so moving the mouse wakes nothing.
++    int sync_event, junk, n;
++    XSyncQueryExtension(d, &sync_event, &junk);
++    XSyncInitialize(d, &junk, &junk);
++    XSyncSystemCounter *counters = XSyncListSystemCounters(d, &n);
++    XSyncAlarmAttributes a = {.trigger.value_type = XSyncAbsolute, .trigger.test_type = XSyncPositiveTransition};
++    while (n--)
++        if (!strcmp(counters[n].name, "IDLETIME"))
++            a.trigger.counter = counters[n].counter;
++    XSyncFreeSystemCounterList(counters);
++    XSyncIntToValue(&a.trigger.wait_value, 5000);
++    XSyncCreateAlarm(d, XSyncCACounter | XSyncCAValueType | XSyncCAValue | XSyncCATestType | XSyncCADelta, &a);
+     // Process input events.
+     r = XDefaultRootWindow(d);
+     xi_select_events(XI_RawKeyPress);
+     while (True) {
+         XEvent e;
+         XNextEvent(d, &e);
++        if (e.type == sync_event + XSyncAlarmNotify)
++            hide();
+         if (e.type != GenericEvent || !XGetEventData(d, &e.xcookie))
+             continue;
+         XGenericEventCookie *c = &e.xcookie;
+@@ -65,11 +88,8 @@ int main(void) {
+                 const XIRawEvent *raw_e = c->data;
+                 const KeyCode keycode = (KeyCode)raw_e->detail;
+                 const KeySym keysym = XkbKeycodeToKeysym(d, keycode, 0, 0);
+-                if (!IsModifierKey(keysym)) {
+-                    xi_select_events(XI_RawMotion);
+-                    XFixesHideCursor(d, r);
+-                    XSync(d, True);
+-                }
++                if (!IsModifierKey(keysym))
++                    hide();
+                 break;
+             } case XI_RawMotion:
+                 xi_select_events(XI_RawKeyPress);
+-- 
+2.56.1
+
