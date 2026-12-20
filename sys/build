@@ -32,7 +32,9 @@ build() {
 	export KBUILD_OUTPUT=../obj
 	mkdir -p $KBUILD_OUTPUT
 	cp ../config $KBUILD_OUTPUT/.config
-	make olddefconfig
+	# an option that a release renamed or removed stops the build, where olddefconfig would drop it
+	# without a word, and its driver with it: rename it in config, or delete it
+	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 make olddefconfig
 	make
 	make headers_install INSTALL_HDR_PATH=$D/usr
 	mkdir $D/boot
