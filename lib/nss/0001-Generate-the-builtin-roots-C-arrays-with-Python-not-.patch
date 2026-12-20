@@ -1,0 +1,119 @@
+From b890b567fb4d71619f3785babc914a20fe87f8bb Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 01:33:49 +0200
+Subject: [PATCH] Generate the builtin roots' C arrays with Python, not Perl
+
+certdata.py ran certdata.perl; it now does its work itself, and the
+Makefiles run it, so make builds NSS without Perl. Both files are read
+and written as latin-1, one character per byte, so a label's size is its
+length in bytes, as Perl counted it. On certdata.txt and on the
+testlib's certdata, its output is the Perl script's, byte for byte.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ nss/lib/ckfw/builtins/Makefile         |  4 +-
+ nss/lib/ckfw/builtins/certdata.py      | 64 ++++++++++++++++++++++----
+ nss/lib/ckfw/builtins/testlib/Makefile |  2 +-
+ 3 files changed, 58 insertions(+), 12 deletions(-)
+
+diff --git a/nss/lib/ckfw/builtins/Makefile b/nss/lib/ckfw/builtins/Makefile
+index 2a633d2..0bf3fc8 100644
+--- a/nss/lib/ckfw/builtins/Makefile
++++ b/nss/lib/ckfw/builtins/Makefile
+@@ -66,5 +66,5 @@ ifndef NSS_CERTDATA_TXT
+ NSS_CERTDATA_TXT = certdata.txt
+ endif
+ 
+-$(OBJDIR)/certdata.c: $(NSS_CERTDATA_TXT) certdata.perl | $$(@D)/d
+-	$(PERL) certdata.perl $(NSS_CERTDATA_TXT) $@
++$(OBJDIR)/certdata.c: $(NSS_CERTDATA_TXT) certdata.py | $$(@D)/d
++	python3 certdata.py $(NSS_CERTDATA_TXT) $@
+diff --git a/nss/lib/ckfw/builtins/certdata.py b/nss/lib/ckfw/builtins/certdata.py
+index 15698e9..bc64349 100755
+--- a/nss/lib/ckfw/builtins/certdata.py
++++ b/nss/lib/ckfw/builtins/certdata.py
+@@ -4,15 +4,61 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-import subprocess
+-import os
++# certdata.py <certdata.txt> <certdata.c>: the builtin roots' objects as C arrays. Both files
++# are read and written as latin-1, one character for each byte, so a label's length is its size.
++import re
+ import sys
+ 
+-def main():
+-    args = [os.path.realpath(x) for x in sys.argv[1:]]
+-    script = os.path.dirname(os.path.abspath(__file__))+'/certdata.perl'
+-    subprocess.check_call([os.environ.get('PERL', 'perl'), script] + args,
+-                          env=os.environ)
++src = open(sys.argv[1], encoding='latin-1')
++const = {'CK_TRUE': 'static const CK_BBOOL ck_true = CK_TRUE;\n',
++         'CK_FALSE': 'static const CK_BBOOL ck_false = CK_FALSE;\n'}
++# each object starts at its CKA_CLASS: what comes before the first is never written
++objs = [[]]
++for l in src:
++    f = re.match(r'(?:[^"#]|"[^"]*")*', l).group().rstrip().split(None, 2)
++    if not f or 'BEGINDATA' in f[0]:
++        continue
++    t = f[1]
++    v = f[2] if len(f) > 2 else ''
++    n = ''
++    if 'MULTILINE' in t:
++        v = ''
++        for l in src:
++            if 'END' in l:
++                break
++            v += '"%s"\n' % l.rstrip('\n')
++    if 'UTF8' in t or 'OCTAL' in t:
++        if not v.startswith('"'):
++            v = '"%s"' % v
++        # a label is null-terminated; octal data, one byte per backslash, isn't
++        n = len(v) - 1 if 'UTF8' in t else v.count('\\')
++    if t.startswith('CK_'):
++        const.setdefault(v, 'static const %s %s = %s;\n' % (t, v.lower(), v))
++        n, v = 'sizeof(%s)' % t, '&' + v.lower()
++    if 'CKA_CLASS' in f[0]:
++        objs.append([])
++    objs[-1].append((f[0], v, n))
+ 
+-if __name__ == '__main__':
+-    main()
++objs = objs[1:]
++with open(sys.argv[2], 'w', encoding='latin-1') as out:
++    out.write('''/* THIS IS A GENERATED FILE */
++/* This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
++
++#ifndef BUILTINS_H
++#include "builtins.h"
++#endif /* BUILTINS_H */
++
++''')
++    out.write(''.join(sorted(const.values())))
++    for i, o in enumerate(objs, 1):
++        out.write('static const CK_ATTRIBUTE_TYPE nss_builtins_types_%d [] = {\n %s\n};\n' %
++                  (i, ',  '.join(a[0] for a in o)))
++    for i, o in enumerate(objs, 1):
++        out.write('static const NSSItem nss_builtins_items_%d [] = {\n%s\n};\n' %
++                  (i, ',\n'.join('  { (void *)%s, (PRUint32)%s }' % a[1:] for a in o)))
++    out.write('\nbuiltinsInternalObject\nnss_builtins_data[] = {\n%s\n};\n' %
++              ',\n'.join('  { %d, nss_builtins_types_%d, nss_builtins_items_%d, {NULL} }' % (len(o), i, i)
++                         for i, o in enumerate(objs, 1)))
++    out.write('const PRUint32\nnss_builtins_nObjects = %d;\n' % len(objs))
+diff --git a/nss/lib/ckfw/builtins/testlib/Makefile b/nss/lib/ckfw/builtins/testlib/Makefile
+index 9eb29dd..1ac703c 100644
+--- a/nss/lib/ckfw/builtins/testlib/Makefile
++++ b/nss/lib/ckfw/builtins/testlib/Makefile
+@@ -71,5 +71,5 @@ NSS_CERTDATA-TESTLIB_TXT = certdata-testlib.txt
+ endif
+ 
+ $(OBJDIR)/certdata-testlib.c: $(NSS_CERTDATA-TESTLIB_TXT) | $$(@D)/d
+-	$(PERL) ../certdata.perl $(NSS_CERTDATA-TESTLIB_TXT) $@
++	python3 ../certdata.py $(NSS_CERTDATA-TESTLIB_TXT) $@
+ 
+-- 
+2.56.1
+

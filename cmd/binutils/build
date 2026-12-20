@@ -3,12 +3,13 @@
 # strings is sbase's. ld.bfd, a second name for ld, goes, and so do the profiler, elfedit and
 # the pages of Windows' tools. Its libraries (libbfd and the rest) are static archives its tools
 # hold already, and their headers serve only programs built against them: nothing here is.
-git=https://sourceware.org/git/binutils-gdb.git
-ref='tags/binutils-2_*'
+# A release, whose man pages come made: its git's need Perl.
+url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
+ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
 deps=zlib
-# the assembler's and linker's test suites, which its build doesn't read, and what its release
-# tarballs leave out too: gdb and the simulators, and gold and gprofng, which it is built without
-skip='gas/testsuite ld/testsuite gdb gdbserver gdbsupport sim readline libdecnumber gnulib gold gprofng'
+# the assembler's and linker's test suites, which its build doesn't read, and gprofng, which it
+# is built without
+skip='gas/testsuite ld/testsuite gprofng'
 rm='usr/x86_64-pc-linux-gnu bin/strings bin/ld.bfd bin/gprof bin/elfedit usr/man/man1/dlltool.1 usr/man/man1/windmc.1
 	usr/man/man1/windres.1 lib/lib*.a usr/include'
 build() {

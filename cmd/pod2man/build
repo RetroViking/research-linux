@@ -1,0 +1,6 @@
+# The man pages of dunst and xdotool, which their builds make from POD: Perl's pod2man made the
+# same pages, but Perl isn't here.
+build() {
+	mkdir -p $D/usr/lib/build
+	cp pod2man $D/usr/lib/build
+}

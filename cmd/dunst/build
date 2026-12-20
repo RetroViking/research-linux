@@ -2,5 +2,5 @@
 # first one (its service file). Not its default dunstrc: ~/local/etc/dunst/dunstrc is read.
 git=https://github.com/dunst-project/dunst
 ref='tags/v*'
-deps='dbus pango gdk-pixbuf libXinerama libXrandr libXScrnSaver libnotify'
+deps='dbus pango gdk-pixbuf libXinerama libXrandr libXScrnSaver libnotify pod2man'
 rm=etc

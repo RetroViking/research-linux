@@ -451,14 +451,14 @@ where a build from nothing takes 45 minutes here. Delete `sys/obj` to start from
 
 On a new machine, `sys/fit` adds its drivers to it, as `sys/build` runs it first when
 `install` left the ISO's notes in `/iso`: each module the ISO loaded, with the
-options it needs (`streamline_config.pl`, which `make localyesconfig` runs, finds them),
-and the firmware they read. What `config` turns off stays off, as a choice: a driver
-(Intel's MEI, which any Intel machine loads), and what needs it. But a menu it turns
-off, which only gathers drivers, opens for the one the machine needs (`I2C_HID`, for a
-touchpad), as the log's `override` lines say. The log also names what it couldn't add:
-an option that needs one that's off for no choice of `config`'s (support for running
-under a hypervisor, for a virtual machine's drivers), and firmware that's nowhere to
-fetch.
+options it needs (`sys/streamline` finds them, as the kernel's `streamline_config.pl` does
+for `make localyesconfig`, in awk, as there's no Perl), and the firmware they read. What
+`config` turns off stays off, as a choice: a driver (Intel's MEI, which any Intel machine
+loads), and what needs it. But a menu it turns off, which only gathers drivers, opens for
+the one the machine needs (`I2C_HID`, for a touchpad), as the log's `override` lines say.
+The log also names what it couldn't add: an option that needs one that's off for no choice
+of `config`'s (support for running under a hypervisor, for a virtual machine's drivers),
+and firmware that's nowhere to fetch.
 
 ## Your files
 

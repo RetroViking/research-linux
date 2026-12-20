@@ -1,0 +1,159 @@
+# streamline: which of the ISO's modular options the modules it loaded need, as the kernel's
+# streamline_config.pl (make localyesconfig) finds them, for fit: the options of the Makefile
+# lines that name a module's object, then the modular ones that their depends on and defaults
+# name, and for one with no tristate prompt that something selects, the first modular option
+# that selects it, unless one built in or kept does, until none is added. Read in src, with the
+# Makefiles' names as its input; config and lsmod name the ISO's files. Each is printed =y.
+# a Kconfig file and those it sources: what each option depends on, its defaults as
+# dependencies, who selects it, and whether it has a tristate or prompt line
+function kconfig(f,   l, b, cont, st, c, i) {
+	st = "NONE"
+	while ((getline l <f) > 0) {
+		if (cont) l = b " " l
+		if (cont = sub(/\\$/, "", l)) {
+			b = l
+			continue
+		}
+		if (l ~ /^source[ \t]/) {
+			sub(/^source[ \t]+"?/, "", l)
+			sub(/".*/, "", l)
+			gsub(/\$\(SRCARCH\)/, "x86", l)
+			if (!(l in seen)) {
+				seen[l]
+				kconfig(l)
+			}
+		} else if (l ~ /^[ \t]*(menu)?config[ \t]+[^ \t]+[ \t]*$/) {
+			c = l
+			sub(/^[ \t]*(menu)?config[ \t]+/, "", c)
+			sub(/[ \t]+$/, "", c)
+			st = "NEW"
+			for (i = 0; i < nif; i++) {
+				dep[c] = (i ? dep[c] " " : "") ifs[i]
+				st = "DEP"
+			}
+		} else if (st != "NONE" && sub(/^[ \t]*depends[ \t]+on[ \t]+/, "", l)) {
+			dep[c] = (st == "NEW" ? "" : dep[c] " ") l
+			st = "DEP"
+		} else if (st != "NONE" && sub(/^[ \t]*def(_bool|_tristate|ault)[ \t]+/, "", l)) {
+			if (l !~ /^[ymn][ \t]*$/) {
+				sub(/.*[ \t]if[ \t]+/, "", l)
+				dep[c] = dep[c] " " l
+			}
+		} else if (st != "NONE" && sub(/^[ \t]*select[ \t]+/, "", l)) {
+			sub(/[ \t].*/, "", l)
+			sel[l] = sel[l] " " c
+		} else if (st != "NONE" && l ~ /^[ \t]*(tristate[ \t]+[^ \t]|prompt([^A-Za-z0-9_]|$))/)
+			prompt[c]
+		else if (sub(/^if[ \t]+/, "", l)) {
+			gsub(/^[^A-Za-z0-9_]+|[^A-Za-z0-9_]+$/, "", l)
+			gsub(/[^A-Za-z0-9_]+/, ":", l)
+			ifs[nif++] = l
+		} else if (l ~ /^endif/) {
+			if (nif) nif--
+		} else if (l ~ /^[ \t]*(---)?help(---)?[ \t]*$|^(comment|choice|menu)([^A-Za-z0-9_]|$)/)
+			st = "NONE"
+	}
+	close(f)
+}
+# the modular options that the words of p name, kept
+function need(p,   c) {
+	while (match(p, /[A-Za-z0-9_]+/)) {
+		c = "CONFIG_" substr(p, RSTART, RLENGTH)
+		p = substr(p, RSTART + RLENGTH)
+		if (c in orig && orig[c] == "m" && !(c in keep)) {
+			keep[c]
+			more = 1
+		}
+	}
+}
+# the first modular option of those that select one, kept, unless a built-in or a kept one does
+function pick(p,   c, f) {
+	while (match(p, /[A-Za-z0-9_]+/)) {
+		c = "CONFIG_" substr(p, RSTART, RLENGTH)
+		p = substr(p, RSTART + RLENGTH)
+		if (!(c in orig))
+			continue
+		if (orig[c] != "m" || c in keep)
+			return
+		if (f == "")
+			f = c
+	}
+	if (f != "") {
+		keep[f]
+		more = 1
+	}
+}
+# each Makefile: the options of the lines that name each object, with its variables expanded
+{
+	split("", var)
+	b = ""
+	while ((getline l <$0) > 0) {
+		if (sub(/\\$/, "", l)) {
+			b = b l
+			continue
+		}
+		l = b l
+		b = t = ""
+		while (match(l, /\$\([^)]*\)/)) {
+			v = substr(l, RSTART + 2, RLENGTH - 3)
+			t = t substr(l, 1, RSTART - 1) (v in var ? var[v] : substr(l, RSTART, RLENGTH))
+			l = substr(l, RSTART + RLENGTH)
+		}
+		l = t l
+		if (match(l, /obj-\$[({]CONFIG_[^})]*[)}][ \t]*[+:]?=/)) {
+			c = substr(l, RSTART + 6)
+			sub(/[)}].*/, "", c)
+			k = split(substr(l, RSTART + RLENGTH), a)
+			for (i = 1; i <= k; i++) {
+				gsub(/-/, "_", a[i])
+				if (sub(/\.o$/, "", a[i]))
+					obj[a[i]] = obj[a[i]] " " c
+			}
+		} else if (match(l, /^[ \t]*[^ \t]+[ \t]*:?=[ \t]*/)) {
+			v = substr(l, 1, RLENGTH)
+			t = substr(l, RLENGTH + 1)
+			gsub(/^[ \t]+|[ \t]*:?=[ \t]*$/, "", v)
+			sub(/[ \t]+$/, "", t)
+			if (t != "")
+				var[v] = t
+		}
+	}
+	close($0)
+}
+END {
+	kconfig("Kconfig")
+	while ((getline l <config) > 0)
+		if (match(l, /CONFIG_[A-Za-z0-9_]*=[my]/))
+			orig[substr(l, RSTART, RLENGTH - 2)] = substr(l, RSTART + RLENGTH - 1, 1)
+	while ((getline l <lsmod) > 0)
+		if (l ~ /^[^ \t]/ && l !~ /^Module/) {
+			sub(/[ \t].*/, "", l)
+			if (l in obj) {
+				k = split(obj[l], a)
+				for (i = 1; i <= k; i++)
+					keep[a[i]]
+			} else
+				print l " config not found!" | "cat >&2"
+		}
+	# the modular options that the kept ones depend on, then those that select them, until
+	# neither adds any
+	do {
+		do {
+			more = 0
+			for (c in keep) {
+				if (c in orig && orig[c] != "m")
+					continue
+				n = substr(c, 8)
+				if (n in dep)
+					need(dep[n])
+				if (!(n in prompt) && n in sel)
+					chosen[n]
+			}
+		} while (more)
+		for (n in chosen)
+			pick(sel[n])
+	} while (more)
+	for (c in keep)
+		if (c in orig && orig[c] == "m" && c !~ /IKCONFIG/)
+			print c "=y"
+}

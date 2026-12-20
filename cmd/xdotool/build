@@ -2,7 +2,7 @@
 # transadd). With libxdo, its library, which nothing else uses, linked in.
 git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
-deps='libXtst libXinerama libxkbcommon'
+deps='libXtst libXinerama libxkbcommon pod2man'
 build() {
 	make xdotool.static xdotool.1
 	mkdir -p $D/bin $D/usr/man/man1

@@ -1,7 +1,7 @@
-# Without its HTML and text docs, and its data directory: examples, and presets for encoders
-# that aren't built; its man pages stay. https goes through LibreSSL's libtls, which its GPL
-# build refuses, so it's LGPL, without the GPL's filters (hqdn3d, pullup...), which nothing
-# here runs.
+# Without its docs, whose man pages a Perl script makes (ffmpeg -h full prints their options),
+# and its data directory: examples, and presets for encoders that aren't built. https goes
+# through LibreSSL's libtls, which its GPL build refuses, so it's LGPL, without the GPL's
+# filters (hqdn3d, pullup...), which nothing here runs.
 git=https://git.ffmpeg.org/ffmpeg.git
 ref='tags/n*'
 deps='nasm libva libdrm dav1d zlib libressl'
@@ -9,9 +9,8 @@ deps='nasm libva libdrm dav1d zlib libressl'
 skip=tests/ref
 rm=usr/lib/ffmpeg
 build() {
-	./configure --prefix=/usr --bindir=/bin --libdir=/lib --shlibdir=/lib --incdir=/usr/include --mandir=/usr/man \
-		--datadir=/usr/lib/ffmpeg --enable-shared --enable-libtls --enable-libdav1d \
-		--enable-vaapi --disable-htmlpages --disable-podpages --disable-txtpages
+	./configure --prefix=/usr --bindir=/bin --libdir=/lib --shlibdir=/lib --incdir=/usr/include \
+		--datadir=/usr/lib/ffmpeg --enable-shared --enable-libtls --enable-libdav1d --enable-vaapi --disable-doc
 	make
 	make install DESTDIR=$D
 }

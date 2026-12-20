@@ -6,8 +6,9 @@
 # the headers for writing gcc plugins, gdb's plugins, the tools that redo fixincludes, and the
 # licences' pages; and the libraries for transactional memory (-fgnu-tm), quad-precision maths
 # (glibc has _Float128) and the stack protector (glibc has its own).
-git=https://gcc.gnu.org/git/gcc.git
-ref='tags/releases/gcc-*'
+# A release, whose man pages come made: its git's need Perl.
+url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'
+ver='tag https://gcc.gnu.org/git/gcc.git releases/gcc-'
 deps='glibc binutils zlib'
 # the compiler's test suite, but for the selftests its build runs (its libraries' suites have
 # makefiles that configure writes), and the languages and libraries it isn't built with

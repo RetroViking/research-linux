@@ -1,3 +1,4 @@
+# Without man pages, which its release leaves to Perl to make: curl --manual shows curl's.
 url='https://curl.se/download/curl-$v.tar.xz'
 ver='latest https://curl.se/download/ curl'
 deps='libressl zlib'

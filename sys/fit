@@ -1,14 +1,13 @@
 # fit, which build runs in src, once it has fetched WHENCE, when install left the ISO's notes in
 # /iso: config gains the machine's drivers, the modules the ISO loaded, and their firmware. It
-# works in src, as streamline_config reads its .config there, then cleans it but for WHENCE, as
+# works in src, where the Kconfig files and Makefiles are, then cleans it but for WHENCE, as
 # build compiles in ../obj, which a src with a .config would stop.
-# streamline_config keeps their options and every option their Makefile lines and dependencies
-# name, even where an object is shared or an || makes it needless: an option goes if the driver
-# it builds, the first object of its line (libahci follows ahci_brcm), wasn't loaded, or is one
+# streamline keeps their options and every option their Makefile lines and dependencies name,
+# even where an object is shared or an || makes it needless: an option goes if the driver it
+# builds, the first object of its line (libahci follows ahci_brcm), wasn't loaded, or is one
 # config turns off (Intel's MEI, which any Intel machine loads); a menu, which builds none,
 # stays, even turned off (I2C_HID, for a touchpad).
-cp /iso/config .config
-LSMOD=/iso/lsmod SRCARCH=x86 perl scripts/kconfig/streamline_config.pl --localyesconfig . Kconfig >/iso/kept
+find . -name Makefile -o -name Kbuild | awk -v config=/iso/config -v lsmod=/iso/lsmod -f ../streamline >/iso/kept
 grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch '^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 |
 	awk 'BEGIN {
 		while ((getline l <"/iso/lsmod") > 0) { split(l, f); up[f[1]] }
@@ -19,8 +18,7 @@ grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch '^obj-\$\(CONFI
 		m = $i; sub(/.*[\/=]/, "", m); sub(/\.o$/, "", m); gsub(/-/, "_", m)
 		if (m != "" && (!(m in up) || c in off)) print c "=y"
 	}' >/iso/out
-sed -n 's/=m$/=y/p' /iso/config | grep -Fx -f - /iso/kept | grep -Fxv -f /iso/out | grep -Fxv -f ../config |
-	sort -u >/iso/want || :
+grep -Fxv -f /iso/out /iso/kept | grep -Fxv -f ../config | sort -u >/iso/want || :
 # and the firmware the ISO loaded, but what is nowhere to fetch
 o=`sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
 for f in `cat /iso/loaded`
