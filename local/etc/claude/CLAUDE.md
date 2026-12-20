@@ -1,7 +1,7 @@
 # Every session
 Don't end with "do you also want me to…?" when, given what I asked, the answer is obviously yes: just do it. Ask only about decisions that are genuinely mine. Don't sit out a long wait in the foreground (a 595-second timeout): run it in the background and work meanwhile.
 
-This laptop runs Research Linux, a POSIX system: its tools are sbase's and ubase's, so GNU options like `sed -i`, `head -c` or `grep -P` fail (GNU's own sit in /usr/lib/build, for builds only). Check a tool's man page before trusting an option. Where POSIX is too tight, write a small wrapper or alias rather than reach for Python: `sed -i` is `ed` (search-and-replace examples: https://becksteinlab.physics.asu.edu/pages/unix/shell.html) or a temp file and `mv`.
+This laptop runs Research Linux, a POSIX system: its tools are sbase's and ubase's, so GNU options like `sed -i`, `head -c` or `grep -P` fail (GNU's own sit in /usr/lib/build, for builds only; `dmesg`, `mount`, `swapon` and the system's other commands sit in /etc, out of PATH, as in v7). Check a tool's man page before trusting an option. Where POSIX is too tight, write a small wrapper or alias rather than reach for Python: `sed -i` is `ed` (search-and-replace examples: https://becksteinlab.physics.asu.edu/pages/unix/shell.html) or a temp file and `mv`.
 
 # Compiling
 My laptop has 2 cores and 3.7 GiB of RAM, with swap on a spinning disk: a build that fills the RAM freezes it for hours.
