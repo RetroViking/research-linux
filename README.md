@@ -397,10 +397,10 @@ What it does, as you would by hand:
    and `version` in `/usr/src` too, and writes your passwords.
 4. In the new system, as you, it clones this repo into `/usr/src`, around those, and
    fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name for
-   `m`'s in `passwd`, `group` and rc's WebDAV server. Then `makeall root` installs that
-   `/etc`, and `makeall sys` builds the kernel with the system's own compiler, the
-   machine's drivers and firmware added to `sys/config` (see "The kernel"). Nothing of
-   Arch is written to the disk.
+   `m`'s in `passwd` and `group`. Then `makeall root` installs that `/etc`, and
+   `makeall sys` builds the kernel with the system's own compiler, the machine's drivers
+   and firmware added to `sys/config` (see "The kernel"). Nothing of Arch is written to
+   the disk.
 5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
    with no boot loader. The firmware's boot menu starts other systems; `efibootmgr -o`
    reorders the entries, and `efibootmgr -n <entry>` boots one once.
@@ -505,13 +505,13 @@ dunst: `/etc/vol` runs them as whoever is logged in on the VT on screen. PipeWir
 starts WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the
 realtime priority it takes, which rtkit grants elsewhere.
 
-`/etc/rc` serves `~/srv/media/movies` and `~/srv/media/tv`, read-only, over WebDAV on
-port 8080, through rclone, which your cloud drives already use. Nothing else in
-`srv/media` is listed or served, but anyone on the same network can browse and play
-those two. In NOVA, the Android video player (phone or TV), add a WebDAV share: the
-laptop's address (`ip -4 addr show wlan0`), port 8080, path `/`. NOVA knows an episode
-by `S01E05` or `1x05` in its file name, or by a `<show>/Season 1/` folder above it, and
-takes any other file for a film.
+While you're logged in, the xinitrc serves `~/srv/media/movies` and `~/srv/media/tv`,
+read-only, over WebDAV on port 8080, through rclone, which your cloud drives already
+use. Nothing else in `srv/media` is listed or served, but anyone on the same network
+can browse and play those two. In NOVA, the Android video player (phone or TV), add a
+WebDAV share: the laptop's address (`ip -4 addr show wlan0`), port 8080, path `/`.
+NOVA knows an episode by `S01E05` or `1x05` in its file name, or by a
+`<show>/Season 1/` folder above it, and takes any other file for a film.
 
 Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
 `pip3 install --user --only-binary=:all:` the Python programs you use (praw, curl_cffi,
