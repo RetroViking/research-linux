@@ -1,8 +1,8 @@
 # Concrete examples
 
-What [principles.md](principles.md) means in practice. Its idea, the system as one body whose programs are organs that each do their own job, is abstract, and hard to turn into code on its own: this file shows it applied. Everything here is an aid to understanding principles.md, not a law of its own: where a rule is unclear, seems to go against principles.md, or doesn't cover a case, principles.md decides.
+Approximations of [principles.md](principles.md), there only to orient you toward understanding it correctly. Its idea, the system as one body whose programs are organs that each do their own job, is abstract and hard to turn into code on its own: these rules and examples show it applied to the cases met so far. None is a law of its own, and none is complete. Where one is unclear, seems to go against principles.md, or doesn't cover a case, principles.md decides, and a rule followed to the letter against the idea is still a mistake.
 
-So before any change, ask what principles.md asks: which part of the system already does this job? Does the change make a part do another's, or bring in one that serves only itself? Where the answer points somewhere you weren't asked to look (a program doing another's job, two programs doing one, a dependency that brings its own copy of what the system has), say so and propose the change.
+The questions principles.md asks of every change, and of everything you come across: which part of the system already does this job? Does this make a part do another's, or bring in one that serves only itself? Do two parts do one job? Does a dependency bring its own copy of what the system has? Does a part exist for a reason that doesn't hold here (Xorg's setuid wrapper, kept "as there's no logind", while X drops root anyway on a kernel graphics driver)?
 
 ## Writing code
 
