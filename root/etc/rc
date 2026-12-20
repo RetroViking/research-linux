@@ -19,6 +19,10 @@ ln -s /mnt/swapfile /dev/swap
 /etc/swapon /dev/swap
 /etc/sysctl vm.dirty_ratio=40 vm.vfs_cache_pressure=50 net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr \
 	kernel.dmesg_restrict=0 kernel.core_pattern='|/bin/false' net.ipv4.ping_group_range='0 2147483647'
+# who is logged in, which login writes: no one yet, as v7's rc said
+cat /dev/null >/etc/utmp
+# the time zone, /etc/profile's, for the date below and cron's jobs
+export TZ=`sed -n 's/.* TZ=\([^ ]*\).*/\1/p' /etc/profile`
 
 hostname machine
 ip link set lo up
@@ -30,7 +34,11 @@ STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
 wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
 sdhcp -d wlan0 &
 ntpd
+# -n, as it's in the background already, and so that it prints what it ran to stdout and its errors
+# to stderr: else it sends both to syslog, which isn't here, and then to the console
+/etc/cron -n &
 # the realtime priority PipeWire takes, which rtkit would grant: the logins inherit it
 ulimit -r 95
+date >/dev/console
 /etc/respawn /etc/getty /dev/tty1 linux &
 /etc/respawn /etc/getty /dev/tty2 linux &

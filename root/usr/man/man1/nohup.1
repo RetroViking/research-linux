@@ -1,0 +1,29 @@
+.TH NOHUP 1
+.SH NAME
+nohup \- run a command immune to hangups
+.SH SYNOPSIS
+.B nohup
+command [ arguments ]
+.SH DESCRIPTION
+.I Nohup
+executes
+.I command
+immune to hangup and terminate signals from the controlling terminal.
+The priority is incremented by 5.
+If the standard output is a terminal, it and the standard error go to
+.I nohup.out
+in the current directory;
+else the standard error goes with the standard output.
+.I Nohup
+should be invoked from the shell with `&' in order to
+prevent it from responding to interrupts by or
+stealing the input from
+the next person who logs in on the same terminal.
+.SH FILES
+nohup.out standard output and standard error file under
+.I nohup
+.SH "SEE ALSO"
+nice(1), kill(1)
+.SH DIAGNOSTICS
+.I Nohup
+returns the exit status of the command.

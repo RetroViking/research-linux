@@ -1,0 +1,47 @@
+From accf86fa492154219cf0fa4cf29060258de57a9c Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 01:45:49 +0200
+Subject: [PATCH] cron.1: the crontab, which the page named without saying what
+ it holds: its six fields, after v7's cron(8), and what each of the first five
+ takes, as parsefield reads it
+
+---
+ cron.1 | 22 +++++++++++++++++++++-
+ 1 file changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/cron.1 b/cron.1
+index 1cb90a4..3fc2430 100644
+--- a/cron.1
++++ b/cron.1
+@@ -10,7 +10,27 @@
+ .Op Fl n
+ .Sh DESCRIPTION
+ .Nm
+-schedules commands to be run at specified dates and times.
++schedules commands to be run at specified dates and times,
++which it reads from
++.Pa /etc/crontab
++when it starts, and again when it gets SIGHUP.
++.Pp
++Each line of the file holds six fields, separated by spaces or tabs:
++the minute (0-59), the hour (0-23), the day of the month (1-31),
++the month (1-12), the day of the week (0-6, 0 being Sunday),
++and a command, which
++.Xr sh 1
++runs at those times.
++Each of the first five is a number;
++two numbers separated by a minus, meaning the range between them;
++numbers separated by commas, meaning any of them;
++an asterisk, meaning any value;
++or an asterisk, a slash and a number
++.Ar n ,
++meaning every
++.Ar n Ns th
++value.
++A line that starts with # is a comment.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl f Ar file
+-- 
+2.56.1
+

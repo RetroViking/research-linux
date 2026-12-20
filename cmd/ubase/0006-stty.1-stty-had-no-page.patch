@@ -1,0 +1,134 @@
+From fa27d45339e55d5232764a109f5678a1935a8e57 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 01:46:28 +0200
+Subject: [PATCH] stty.1: stty had no page
+
+---
+ Makefile |   1 +
+ stty.1   | 102 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 103 insertions(+)
+ create mode 100644 stty.1
+
+diff --git a/Makefile b/Makefile
+index 37c2048..d4eb39f 100644
+--- a/Makefile
++++ b/Makefile
+@@ -113,6 +113,7 @@ MAN1 = \
+ 	respawn.1           \
+ 	stat.1              \
+ 	su.1                \
++	stty.1              \
+ 	truncate.1          \
+ 	unshare.1           \
+ 	uptime.1            \
+diff --git a/stty.1 b/stty.1
+new file mode 100644
+index 0000000..ab55f3a
+--- /dev/null
++++ b/stty.1
+@@ -0,0 +1,102 @@
++.Dd December 21, 2026
++.Dt STTY 1
++.Os ubase
++.Sh NAME
++.Nm stty
++.Nd set the options of a terminal
++.Sh SYNOPSIS
++.Nm
++.Op Fl a | Fl g
++.Op Ar operand ...
++.Sh DESCRIPTION
++.Nm
++sets the options of the terminal on its standard input, as the
++.Ar operands
++say, or, given none, prints those that differ from the defaults.
++.Sh OPTIONS
++.Bl -tag -width Ds
++.It Fl a
++Print all of them.
++.It Fl g
++Print them as one operand, which
++.Nm
++takes back to restore them.
++.El
++.Sh OPERANDS
++.Bl -tag -width Ds
++.It Ar mode , Fl Ns Ar mode
++Turn a mode on, or off:
++.Cm echo ,
++.Cm icanon ,
++.Cm isig ,
++.Cm ixon ,
++.Cm icrnl ,
++.Cm onlcr ,
++.Cm opost
++and the others
++.Fl a
++lists.
++.It Cm raw , Cm cooked
++Pass each character to the program as it is typed, or edit lines and act
++on the special characters, as a terminal does at first.
++.It Cm sane
++Set the modes and the special characters to sane values.
++.It Ar char c
++Make
++.Ar c
++the special character
++.Ar char :
++.Cm intr ,
++.Cm quit ,
++.Cm erase ,
++.Cm kill ,
++.Cm eof ,
++.Cm werase ,
++.Cm susp
++and the others
++.Fl a
++lists.
++.Ar c
++is a character,
++.Li ^ Ns Ar x
++for Control-x,
++.Li ^?
++for Delete, or
++.Cm undef
++for none.
++.It Cm min Ar n
++In
++.Fl icanon
++mode, a read returns once
++.Ar n
++characters have come.
++.It Cm time Ar n
++In
++.Fl icanon
++mode, a read returns once
++.Ar n
++tenths of a second pass without a character.
++.It Cm rows Ar n , Cm cols Ar n
++Set the terminal's size.
++.It Cm size
++Print its rows and columns.
++.It Cm speed
++Print its speed.
++.It Ar baud , Cm ispeed Ar baud , Cm ospeed Ar baud
++Set its speed, or its input's or output's alone.
++.It Cm line Ar discipline
++Set its line discipline:
++.Cm tty ,
++.Cm ppp ,
++.Cm slip
++and the others the kernel knows.
++.It = Ns Ar hex
++Restore the options
++.Fl g
++printed.
++.El
++.Sh EXAMPLES
++Read a password without showing it:
++.Bd -literal -offset indent
++stty -echo; read -r p; stty echo
++.Ed
+-- 
+2.56.1
+

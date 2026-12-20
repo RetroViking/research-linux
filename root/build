@@ -1,4 +1,5 @@
-# The repo's own files: /etc, the links and mount points of the layout, and makeall in /bin.
+# The repo's own files, at their place under /: /etc, v7's scripts in /bin and the pages; the layout's
+# links and mount points, and makeall in /bin.
 build() {
 	# a file changed in /etc since makeall installed it (newer than files, written as it installed),
 	# where etc here differs, would be lost: makeall stops
@@ -6,10 +7,12 @@ build() {
 		do	cmp -s $f .$f || echo $f
 		done`
 	case $e in ?*) echo root: you changed $e: put the change in $S/root/etc too, or undo it >&2; exit 1; esac
-	cp -R etc $D
-	mkdir $D/bin $D/dev $D/mnt $D/proc $D/sys $D/tmp $D/usr
+	cp -R bin etc usr $D
+	mkdir $D/dev $D/mnt $D/proc $D/sys $D/tmp
 	chmod 1777 $D/tmp
 	ln -s lib $D/lib64
 	ln -s ../bin $D/usr/bin
 	ln -s /usr/src/makeall $D/bin/makeall
+	# what is mounted, which v7's mount wrote there, and the kernel lists
+	ln -s /proc/self/mounts $D/etc/mtab
 }
