@@ -1,4 +1,4 @@
-From 7ebc4f2a6e98f586381e7dc65f945533a49eacc9 Mon Sep 17 00:00:00 2001
+From 8dfab2fc973099d1cdbf4a78548a4bda73807a79 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 19:27:46 +0200
 Subject: [PATCH] The bottom line is kept for the prompt and messages, blank
@@ -18,10 +18,10 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  2 files changed, 23 insertions(+), 14 deletions(-)
 
 diff --git a/ui-terminal.c b/ui-terminal.c
-index 4006e12..d4b1693 100644
+index 22dcfec..2fbd850 100644
 --- a/ui-terminal.c
 +++ b/ui-terminal.c
-@@ -419,6 +419,20 @@ ui_window_status(Vis *vis, Win *win, const char *status)
+@@ -428,6 +428,20 @@ ui_window_status(Vis *vis, Win *win, const char *status)
  	ui_draw_string(&vis->ui, win->x, win->y + win->height - 1, status, style);
  }
  
@@ -42,7 +42,7 @@ index 4006e12..d4b1693 100644
  VIS_INTERNAL void
  ui_arrange(Vis *vis, enum UiLayout layout)
  {
-@@ -431,7 +445,11 @@ ui_arrange(Vis *vis, enum UiLayout layout)
+@@ -440,7 +454,11 @@ ui_arrange(Vis *vis, enum UiLayout layout)
  		else
  			n++;
  	}
@@ -55,7 +55,7 @@ index 4006e12..d4b1693 100644
  	int width = (tui->width / MAX(1, n)) - 1;
  	int height = max_height / MAX(1, n);
  	for (Win *win = vis->windows; win; win = win->next) {
-@@ -592,17 +610,7 @@ bool ui_window_init(Ui *tui, Win *w, enum UiOption options) {
+@@ -601,17 +619,7 @@ bool ui_window_init(Ui *tui, Win *w, enum UiOption options) {
  VIS_INTERNAL void
  ui_info_show(Ui *ui, const char *msg, va_list ap)
  {
