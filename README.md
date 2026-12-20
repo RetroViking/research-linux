@@ -10,8 +10,10 @@ package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as
 `/usr/src` kept them), `makeall`, which builds them all, `install`, which installs it
 on a computer from Arch's ISO, the system's files (`root/`) and your dotfiles
 (`local/`). This README is its manual, `principles.md` says why the system is as it
-is, and `scripting_laws.md` how its scripts are written. `CLAUDE.md` imports all three,
-so Claude Code started in `/usr/src` knows all of it, even on a fresh install.
+is, and `concrete_examples.md` what that means for code. Claude Code's instructions for
+every project, `local/etc/claude/CLAUDE.md`, load those two, and `CLAUDE.md` here adds
+this README, so Claude Code started in `/usr/src` knows all of it, even on a fresh
+install.
 
 It descends from archinstall, which installed Arch Linux with the same dotfiles, and
 carries its history.
@@ -57,7 +59,7 @@ environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
 6. **v7, as closely as possible, down to the details.** The biggest work in progress,
    as there's a lot to weigh at once.
 7. **Brevity never at the expense of sense:** short code still follows
-   [scripting_laws.md](scripting_laws.md).
+   [concrete_examples.md](concrete_examples.md).
 8. **Administration a grandma could do:** adding a program, removing one, updating.
 9. **Beat oasis, Morpheus, CRUX and KISS,** in minimalism (all of the above) and in ease
    of use, by coming closer than any of them to v7, which still beats them all, Research
