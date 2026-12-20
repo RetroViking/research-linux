@@ -1,4 +1,4 @@
-From f7b31f31128f18df0daec9b68fe712c334cd18ab Mon Sep 17 00:00:00 2001
+From 18701ba8f9d8f9603c16bd0e123ecd0a88f88ef5 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 12:15:22 +0200
 Subject: [PATCH] Bluetooth: btusb: don't ask an AR3012's second interface for
