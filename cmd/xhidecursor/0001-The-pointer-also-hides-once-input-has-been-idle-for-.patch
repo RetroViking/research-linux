@@ -1,4 +1,4 @@
-From 490ffc891b3c078f912c379a7621dfd9a988a13c Mon Sep 17 00:00:00 2001
+From 0ecf4f9ff2f19b7de1d91df697b4a0e5f66fe944 Mon Sep 17 00:00:00 2001
 From: PlaySomeJazz <otakusempai@gmail.com>
 Date: Sun, 20 Dec 2026 08:51:43 +0200
 Subject: [PATCH] The pointer also hides once input has been idle for 5 s, as
@@ -40,7 +40,7 @@ index f41c72e..9901335 100644
  XInput2 >= 2.1 and XFixes >= 4.0 are required.
  .SH AUTHOR
 diff --git a/xhidecursor.c b/xhidecursor.c
-index 49547a3..ac0efff 100644
+index 49547a3..ba73cdf 100644
 --- a/xhidecursor.c
 +++ b/xhidecursor.c
 @@ -3,8 +3,10 @@
@@ -71,19 +71,19 @@ index 49547a3..ac0efff 100644
          return 1;
      }
  #endif
-+    // Hide the cursor once input has been idle for 5 s: the server's idle counter
-+    // raises an alarm, so moving the mouse wakes nothing.
++    // Hide the cursor once input has been idle for 5 s: an alarm on the server's idle
++    // counter, which a transition with no delta keeps armed, so moving the mouse wakes nothing.
 +    int sync_event, junk, n;
 +    XSyncQueryExtension(d, &sync_event, &junk);
 +    XSyncInitialize(d, &junk, &junk);
 +    XSyncSystemCounter *counters = XSyncListSystemCounters(d, &n);
-+    XSyncAlarmAttributes a = {.trigger.value_type = XSyncAbsolute, .trigger.test_type = XSyncPositiveTransition};
++    XSyncAlarmAttributes a = {.trigger.test_type = XSyncPositiveTransition};
 +    while (n--)
 +        if (!strcmp(counters[n].name, "IDLETIME"))
 +            a.trigger.counter = counters[n].counter;
 +    XSyncFreeSystemCounterList(counters);
 +    XSyncIntToValue(&a.trigger.wait_value, 5000);
-+    XSyncCreateAlarm(d, XSyncCACounter | XSyncCAValueType | XSyncCAValue | XSyncCATestType | XSyncCADelta, &a);
++    XSyncCreateAlarm(d, XSyncCACounter | XSyncCAValue | XSyncCATestType | XSyncCADelta, &a);
      // Process input events.
      r = XDefaultRootWindow(d);
      xi_select_events(XI_RawKeyPress);
