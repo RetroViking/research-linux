@@ -1,0 +1,82 @@
+From c4e33ba00fbeb983a79839b2a0ceeb2e9b90d82a Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 20 Dec 2026 13:03:49 +0200
+Subject: [PATCH] var: Free a variable's old value after its hook has run
+
+Since 552c2b2 ("var: Call setlocale when LC variables are set"),
+assigning LANG or an LC_ variable hands its string to putenv, which
+keeps it in environ.  But setvareq and poplocalvars free the old
+string before they call the hook, so putenv, looking for the
+variable, reads an environ that still points at the freed string.
+With musl, which unmaps a large freed block at once, dash then
+segfaults in strncmp:
+
+	LANG=x`printf %0200000d 0`
+	LANG=C
+
+or, through poplocalvars:
+
+	f() { local LANG=x`printf %0200000d 0`; }
+	f
+	LANG=C
+
+libtool, which sets LANG=C after each compiler run, crashed dash
+this way in gcc's build, at the same file every time.
+
+Free the old value once the hook has run.
+---
+ src/var.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/var.c b/src/var.c
+index e76abe3..d964576 100644
+--- a/src/var.c
++++ b/src/var.c
+@@ -276,6 +276,7 @@ intmax_t setvarint(const char *name, intmax_t val, int flags)
+ struct var *setvareq(char *s, int flags)
+ {
+ 	struct var *vp, **vpp;
++	char *old = NULL;
+ 
+ 	flags |= (VEXPORT & (((unsigned) (1 - aflag)) - 1));
+ 	vpp = findvar(s);
+@@ -293,8 +294,10 @@ struct var *setvareq(char *s, int flags)
+ 				 n);
+ 		}
+ 
++		/* freed once the hook has run: changelocale's putenv
++		 * reads environ, which still points at it */
+ 		if ((vp->flags & (VTEXTFIXED|VSTACK)) == 0)
+-			ckfree(vp->text);
++			old = vp->text;
+ 
+ 		if ((flags & (VEXPORT|VREADONLY|VSTRFIXED|VUNSET)) != VUNSET)
+ 			bits = ~(VTEXTFIXED|VSTACK|VNOSAVE|VUNSET);
+@@ -328,6 +331,7 @@ out_free:
+ 		varfunc(vp);
+ 
+ out:
++	ckfree(old);
+ 	return vp;
+ }
+ 
+@@ -557,12 +561,15 @@ poplocalvars(void)
+ 			vp->flags &= ~(VSTRFIXED|VREADONLY);
+ 			unsetvar(vp->text);
+ 		} else {
++			char *old = NULL;
++
+ 			if ((vp->flags & (VTEXTFIXED|VSTACK)) == 0)
+-				ckfree(vp->text);
++				old = vp->text;
+ 			vp->flags = lvp->flags;
+ 			vp->text = lvp->text;
+ 			if (!(vp->flags & VNOFUNC))
+ 				varfunc(vp);
++			ckfree(old);
+ 		}
+ 		ckfree(lvp);
+ 	}
+-- 
+2.56.1
+
