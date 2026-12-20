@@ -502,6 +502,14 @@ is how keyd's volume keys, run through doas with a cleared environment, still re
 dunst. PipeWire then starts WirePlumber and pipewire-pulse itself, and `/etc/rc` gives
 the logins the realtime priority it takes, which rtkit grants elsewhere.
 
+`/etc/rc` serves `~/srv/media/movies` and `~/srv/media/tv`, read-only, over WebDAV on
+port 8080, through rclone, which your cloud drives already use. Nothing else in
+`srv/media` is listed or served, but anyone on the same network can browse and play
+those two. In NOVA, the Android video player (phone or TV), add a WebDAV share: the
+laptop's address (`ip -4 addr show wlan0`), port 8080, path `/`. NOVA knows an episode
+by `S01E05` or `1x05` in its file name, or by a `<show>/Season 1/` folder above it, and
+takes any other file for a film.
+
 Python comes without pip: `python3 -m ensurepip --user` puts pip in your home, and
 `pip3 install --user --only-binary=:all:` the Python programs you use (praw, curl_cffi,
 img2pdf, pipx), as ready-made wheels. A program pipx installed under the other Linux's

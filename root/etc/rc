@@ -30,6 +30,10 @@ STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
 wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
 sdhcp -d wlan0 &
 ntpd
+# your movies and TV shows, read-only, for the phone: WebDAV, which its players browse
+# as folders, on port 8080; nothing else in srv/media is listed or served. With no
+# config, rclone would make ~/.config/rclone
+doas -u m rclone serve webdav -q --config /dev/null --read-only --addr :8080 --include '/{movies,tv}/**' /usr/m/srv/media &
 # the realtime priority PipeWire takes, which rtkit would grant: the logins inherit it
 ulimit -r 95
 /etc/respawn /etc/getty /dev/tty1 linux &
