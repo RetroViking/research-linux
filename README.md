@@ -492,7 +492,9 @@ and firmware that's nowhere to fetch.
   `~/local/etc/shell/kshrc`, which runs lf and moves to the directory you leave it in,
   Ctrl+A starts bc, and Ctrl+E edits the line in vis, running it when you quit. Tab
   completes a command or a file name, and a second Tab lists the choices. Every ksh you
-  open shares one history, `~/local/var/state/ksh_history`.
+  open shares one history, `~/local/var/state/ksh_history`. Root logs in to ksh too,
+  but without your kshrc: Emacs keys, with the arrows, and a history that ends with the
+  login. dash, `/bin/sh`, runs the scripts only.
 
 The scripts and settings use only what sbase, ubase and POSIX offer. The xinitrc
 starts a session bus, PipeWire unless it still runs from an earlier X session, and
