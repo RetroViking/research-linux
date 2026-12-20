@@ -1,15 +1,16 @@
 # Xorg from git's main: only the development branch has TearFree, which its modesetting
-# driver turns on. Xephyr, Xnest and Xvfb come from the same build. Xorg runs through its
-# setuid wrapper, as there's no logind; its log and compiled keymaps go in /tmp. gtf, which X
-# doesn't need to compute modes, goes. Its fonts are the two built into it (fixed and cursor),
-# as there are no X font directories: the default path named six, missing at every start.
-# Nor does it ask acpid and APM about suspending: neither is here. Its SHA-1 is LibreSSL's.
+# driver turns on. Xephyr, Xnest and Xvfb come from the same build. Xorg runs as you, without
+# the setuid wrapper, which only drops root again where every GPU has a kernel driver; its log
+# and compiled keymaps go in /tmp. gtf, which X doesn't need to compute modes, goes. Its fonts
+# are the two built into it (fixed and cursor), as there are no X font directories: the default
+# path named six, missing at every start. Nor does it ask acpid and APM about suspending:
+# neither is here. Its SHA-1 is LibreSSL's.
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
 deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence libXau libXdmcp xtrans libpciaccess
 	libudev-zero mesa xkbcomp xkeyboard-config libX11 libXext xcb-util xcb-util-image xcb-util-keysyms
 	xcb-util-renderutil xcb-util-wm libressl'
-conf='-Dxorg=true -Dxephyr=true -Dxnest=true -Dxvfb=true -Dglamor=true -Dudev=true -Dudev_kms=true \
-	-Dsystemd_logind=false -Dsuid_wrapper=true -Dxwayland=false -Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp \
-	-Dlog_dir=/tmp -Ddefault_font_path=built-ins -Dlinux_apm=false -Dlinux_acpi=false'
+conf='-Dxorg=true -Dxephyr=true -Dxnest=true -Dglamor=true -Dsystemd_logind=false -Dxwayland=false \
+	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
+	-Dlinux_apm=false -Dlinux_acpi=false'
 rm=bin/gtf
