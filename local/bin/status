@@ -71,10 +71,12 @@ while :; do
 		test $fl = 0x1003 &&
 		net='[ w ]' || net='[ off ]'
 	esac
-	# found each pass: hci0 comes 7 s into boot, which a quick login beats
-	set -- /sys/class/bluetooth/hci0/rfkill*/state
+	# found each pass: hci0 comes 7 s into boot, which a quick login beats. A connection to a
+	# device is an hci0:<handle>, whose coming and going /etc/hotplug signals
+	set -- /sys/class/bluetooth/hci0/rfkill*/state /sys/class/bluetooth/hci0:*
 	read bt <$1
 	case $bt in 1) bt=on;; *) bt=off; esac
+	test -e $2 && bt=connected
 	read eth <$E
 	case $eth in
 	up)	eth='::  ETH on  ' ;;

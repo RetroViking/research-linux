@@ -4,6 +4,9 @@
 # brightness rc.shutdown saved, and rfkill, which menu's Wi-Fi and Bluetooth switches use, and
 # sets up disks. A phone unplugged while mounted stops the simple-mtpfs that held it, which
 # unmounts it: its mount stayed, and hid the phone from mountctl once plugged in again.
+# A Bluetooth controller that comes, or a device that connects or disconnects (the kernel adds
+# hci0:<handle> for each connection), wakes the bar, which shows it.
+case $SUBSYSTEM in bluetooth) exec pkill -35 status; esac
 case $ACTION,$DEVNAME in
 add,*)	;;
 remove,bus/usb/*)
