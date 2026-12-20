@@ -1,8 +1,10 @@
 # X11 and VA-API are required, as meson would leave them out quietly if a library they
 # need were missing; its libcurl and libarchive readers are left out: ffmpeg fetches https,
 # and nothing here plays a video from inside an archive. Nor libmpv, mpv as a library for
-# other players, which mpv itself doesn't link.
+# other players, which mpv itself doesn't link. Without its man page, which its sources
+# leave to docutils, Python's rst2man, to make: mpv --list-options lists its options.
 git=https://github.com/mpv-player/mpv
 ref='tags/v*'
-deps='ffmpeg libass libplacebo libva libjpeg luajit pipewire docutils libXScrnSaver libXpresent'
-conf='-Dx11=enabled -Dvaapi=enabled -Dlibcurl=disabled -Dlibarchive=disabled -Dlibmpv=false'
+deps='ffmpeg libass libplacebo libva libjpeg luajit pipewire libXScrnSaver libXpresent'
+conf='-Dx11=enabled -Dvaapi=enabled -Dlibcurl=disabled -Dlibarchive=disabled -Dlibmpv=false \
+	-Dmanpage-build=disabled'

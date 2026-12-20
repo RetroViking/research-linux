@@ -161,9 +161,9 @@ state that must last goes in `/etc`, as v7 kept `mtab` and `utmp` there), and
 `/usr/share` (every package's data directory is `/usr/lib`, and `/etc/profile` tells
 GLib and GTK so, in `XDG_DATA_DIRS`). No translations, and no documentation besides
 man pages: `makeall` deletes them from every package. Nor the man pages a release
-leaves to Perl to make, as Perl isn't here: curl's, ffmpeg's, dunst's and xdotool's
-(each recipe says what shows its help instead). A package's default settings stay
-with it in `/usr/lib`; `/etc` holds only what you edit.
+leaves to a Perl or Python generator to make, rather than ship them written: curl's,
+ffmpeg's, dunst's, xdotool's and mpv's (each recipe says what shows its help instead).
+A package's default settings stay with it in `/usr/lib`; `/etc` holds only what you edit.
 
 **A library has one name**, its soname, the one programs ask for: `libX11.so.6`.
 Other systems give it two more. One is its full version, `libX11.so.6.4.0`, which
