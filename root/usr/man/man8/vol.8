@@ -1,0 +1,33 @@
+.TH VOL 8
+.SH NAME
+vol \- the volume keys
+.SH SYNOPSIS
+.B /etc/vol
+.B mute
+.br
+.B /etc/vol
+.I step
+.B +
+|
+.B \-
+.SH DESCRIPTION
+.IR Keyd (1)
+runs
+.I vol
+as root, when a volume key is pressed, as /etc/keyd/default.conf says.
+.I Vol
+runs
+.I ch vol
+with its arguments,
+as the user who owns the virtual terminal on screen,
+which
+.IR login (1)
+gave to whoever logged in there,
+so that the sound changes, and the notification shows, in that user's session:
+at normal priority,
+as keyd's real-time one starves PipeWire,
+through
+.IR doas (1),
+with that user's XDG_RUNTIME_DIR, XDG_CONFIG_HOME and PIX.
+.SH "SEE ALSO"
+keyd(1)

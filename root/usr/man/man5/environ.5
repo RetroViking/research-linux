@@ -1,0 +1,69 @@
+.TH ENVIRON 5
+.SH NAME
+environ \- user environment
+.SH DESCRIPTION
+An array of strings called the `environment' is
+made available to each process as it begins.
+By convention these strings have the form
+`name=value'.
+.IR Getty (8)
+sets TERM;
+.IR login (1)
+sets HOME, SHELL, USER, LOGNAME and PATH, and keeps what it was given,
+as TZ, which
+.IR rc (8)
+takes from /etc/profile.
+Every login shell then reads /etc/profile,
+which sets the rest of the names below,
+and your own settings, $XDG_CONFIG_HOME/shell/profile.
+.TP
+PATH
+The directories in which
+.IR sh (1)
+and others look for a command given without its path:
+/bin, then $DOTS/bin and its directories, and ~/.local/bin.
+.TP
+HOME
+Your login directory, /usr/\fIyou\fP, from
+.IR passwd (5).
+.TP
+TERM
+The kind of terminal, for programs that use its abilities:
+linux on the console, st-256color in
+.IR st (1).
+.TP
+TZ
+The time zone: its rule itself, as v7's was (EST5EDT),
+so that no zoneinfo files are needed:
+the standard time's name, its offset west of UTC, and the summer time's name,
+then when summer time starts and ends;
+the last line of the zone's file in another system's /usr/share/zoneinfo.
+.TP
+LANG
+en_US.UTF-8, the one locale here.
+.TP
+DOTS
+Where your files live: $HOME/local.
+.TP
+XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_CACHE_HOME, XDG_STATE_HOME
+Where programs keep your settings, your data, their caches and their state:
+$DOTS/etc, $DOTS/share, $DOTS/var/cache and $DOTS/var/state.
+.TP
+XDG_RUNTIME_DIR
+Your session's sockets: /tmp/\fIyou\fP.
+.TP
+XDG_DATA_DIRS
+Where programs look for each other's data: /usr/lib.
+.TP
+ENV
+The file each
+.IR ksh (1)
+reads as it starts: $XDG_CONFIG_HOME/shell/kshrc.
+.TP
+SSL_CERT_FILE, FONTCONFIG_PATH
+The CA certificates, and fontconfig's settings, for the programs that
+look for them only where other systems keep them.
+.SH FILES
+/etc/profile, $XDG_CONFIG_HOME/shell/profile
+.SH "SEE ALSO"
+sh(1), ksh(1), login(1)

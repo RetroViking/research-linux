@@ -1,0 +1,44 @@
+.TH HOTPLUG 8
+.SH NAME
+hotplugd, hotplug \- set up devices as they come
+.SH SYNOPSIS
+.B hotplugd
+.br
+.B /etc/hotplug
+.SH DESCRIPTION
+.I Hotplugd,
+which
+.IR rc (8)
+starts,
+reads the kernel's device events,
+and runs
+.I hotplug
+for each, as root,
+with the event's variables in its environment
+(ACTION, SUBSYSTEM, DEVNAME, DEVPATH, ...);
+then it passes the event on to the programs that watch for devices,
+such as X,
+through libudev-zero.
+As it starts, it has the kernel send an event for every device already there.
+.PP
+.I Hotplug
+gives the devices to the groups that use them:
+the GPU and the backlight to video,
+input devices to input,
+sound cards to audio,
+USB devices and the radios' switches to wheel.
+It sets the backlight to the brightness
+.I rc.shutdown
+saved.
+It gives each disk the bfq scheduler,
+keeps a spinning one from parking its heads while in use,
+and has the kernel stop it before the power goes off.
+It stops the
+.I simple-mtpfs
+of a phone unplugged while mounted,
+which unmounts it.
+And it wakes the status bar
+when a Bluetooth controller comes,
+or a device connects or disconnects.
+.SH "SEE ALSO"
+rc(8)

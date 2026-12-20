@@ -1,0 +1,69 @@
+.TH MAKEALL 8
+.SH NAME
+makeall \- build and install the system
+.SH SYNOPSIS
+.B makeall
+[
+.B \-n
+|
+.B \-u
+] [
+.I package ...
+]
+.SH DESCRIPTION
+.I Makeall
+goes through every package: each directory of /usr/src/cmd and /usr/src/lib, and /usr/src/sys and /usr/src/root,
+in the order their recipes' deps put them.
+It asks each upstream for its newest release,
+and where that differs from the one built,
+fetches it, moves your commits onto it,
+builds it, installs it, and sends it to the repo's release,
+which
+.I install
+unpacks on a new machine.
+When a library's soname changed,
+it then builds again what misses a library.
+.PP
+Given packages, it does the same for them alone,
+and builds them even when nothing is newer:
+after a change to a package's source, commit it in its src, then run
+.I makeall
+on it.
+.TP
+.B \-n
+Only say what has a newer release.
+.TP
+.B \-u
+Build nothing:
+send what is installed to the repo's release.
+.PP
+It becomes root, with
+.IR doas (1),
+only to install.
+A package that fails leaves the installed one as it was,
+and the packages that need it are not built.
+.SH FILES
+.TP
+\fIpackage\fP/build
+a package's recipe
+.TP
+\fIpackage\fP/*.patch
+your changes to it, as makeall saves them
+.TP
+\fIpackage\fP/src
+its source
+.TP
+\fIpackage\fP/files
+what it installed
+.TP
+\fIpackage\fP/version
+the release it was built from
+.SH "SEE ALSO"
+/usr/src/README.md, which says how to write a recipe,
+and how to change, add or remove a package.
+.SH DIAGNOSTICS
+Each package that fails is named,
+with what to do when a rebase stops on a conflict;
+the exit status is then 1.
+.SH BUGS
+Run one at a time: each build uses every processor.

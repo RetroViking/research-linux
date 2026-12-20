@@ -1,0 +1,58 @@
+From ccefbfb499b28798a6bce1bfacfce5ddb0b87de7 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 01:49:54 +0200
+Subject: [PATCH] st.1: the helpers this st installs, st-urlhandler, st-copyout
+ and st-sixel, which had no page; theirs link to st.1
+
+---
+ Makefile |  1 +
+ st.1     | 21 +++++++++++++++++++++
+ 2 files changed, 22 insertions(+)
+
+diff --git a/Makefile b/Makefile
+index 9e59215..d6fc6bf 100644
+--- a/Makefile
++++ b/Makefile
+@@ -34,6 +34,7 @@ install: all
+ 	mkdir -p $(DESTDIR)$(MANPREFIX)/man1
+ 	sed "s/VERSION/$(VERSION)/g" < st.1 > $(DESTDIR)$(MANPREFIX)/man1/st.1
+ 	chmod 644 $(DESTDIR)$(MANPREFIX)/man1/st.1
++	cd $(DESTDIR)$(MANPREFIX)/man1 && for h in st-copyout st-sixel st-urlhandler; do ln -sf st.1 $$h.1; done
+ 	tic -sx st.info
+ 	@echo Please see the README file regarding the terminfo entry of st.
+ 
+diff --git a/st.1 b/st.1
+index b0db35a..59c3ef5 100644
+--- a/st.1
++++ b/st.1
+@@ -184,6 +184,27 @@ Copy the output of a command from the scrollback.
+ .P
+ In programs using the alternate screen (less, vim, ...), the mouse wheel
+ scrolls the program instead of the scrollback.
++.SH HELPERS
++.TP
++.BR st\-urlhandler " \-o | \-c"
++Offers the URLs of the scrollback that st pipes to it, newest first, in
++.BR dmenu (1):
++with \-o it opens the one picked with xdg\-open; with \-c it copies it.
++Alt-l and Alt-y run it.
++.TP
++.B st\-copyout
++Offers the commands of the scrollback that st pipes to it, newest first,
++and copies the output of the one picked.
++Alt-o runs it.
++.TP
++.BI st\-sixel " file columns rows"
++Draws the image
++.I file
++in the terminal, as sixels, at most
++.I columns
++wide and
++.I rows
++high, for previews (lf's).
+ .SH CUSTOMIZATION
+ .B st
+ can be customized by creating a custom config.h and (re)compiling the source
+-- 
+2.56.1
+

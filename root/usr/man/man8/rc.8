@@ -1,0 +1,69 @@
+.TH RC 8
+.SH NAME
+rc, rc.shutdown \- bring the system up, and down
+.SH SYNOPSIS
+.B /etc/rc
+.br
+.B /etc/rc.shutdown
+[
+.B reboot
+]
+.SH DESCRIPTION
+.IR Init (8)
+runs
+.I rc
+at boot.
+It checks the root file system, which the kernel mounted read-only,
+with
+.IR e2fsck (8),
+then mounts it writable;
+if
+.I e2fsck
+finds what it can't mend alone,
+.I rc
+gives you a shell on the console first:
+mend it, then type exit.
+It mounts the file systems
+.IR fstab (5)
+names, turns on the swap device, /dev/swap,
+empties /etc/utmp,
+and starts the daemons:
+.IR hotplugd (8),
+.IR keyd (1),
+D-Bus,
+.IR bluetoothd (8),
+.IR wpa_supplicant (8),
+sdhcp,
+.IR ntpd (8)
+and
+.IR cron (1).
+Then it prints the date on the console,
+and starts
+.IR getty (8)
+on tty1 and tty2,
+which
+.IR respawn (1)
+starts again as each login ends.
+The daemons get /etc/profile's TZ.
+What they print is lost,
+but for their errors, which reach the console.
+.PP
+.I Init
+runs
+.I rc.shutdown
+when
+.I poweroff
+or
+.I reboot
+signals it.
+It saves the backlight's brightness in /etc/brightness,
+for
+.IR hotplug (8)
+to set again at boot,
+stops every process,
+unmounts the file systems,
+and powers the machine off, or reboots it.
+.SH FILES
+/etc/fstab, /etc/utmp, /etc/brightness, /dev/swap
+.SH "SEE ALSO"
+init(8), hotplug(8), getty(8)

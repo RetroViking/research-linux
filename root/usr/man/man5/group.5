@@ -1,0 +1,38 @@
+.TH GROUP 5
+.SH NAME
+group \- group file
+.SH DESCRIPTION
+.I Group
+contains for each group the
+following information:
+.sp
+.PD 0
+.HP 10
+group name
+.HP 10
+x, or nothing: groups have no passwords here
+.HP 10
+numerical group ID
+.HP 10
+a comma separated list of all users allowed in the group
+.PD
+.PP
+This is an ASCII file.
+The fields are separated
+by colons.
+Each group is separated from the next by a new-line.
+.PP
+It can and does have general read
+permission and can be used, for example,
+to map numerical group ID's to names.
+Members of wheel may use USB devices and the radios' switches,
+and run any command as root with
+.IR doas (1);
+those of video, audio and input may use the GPU and the backlight,
+the sound cards, and the input devices, which
+.IR hotplug (8)
+gives those groups.
+.SH FILES
+/etc/group
+.SH "SEE ALSO"
+passwd(5), doas.conf(5)

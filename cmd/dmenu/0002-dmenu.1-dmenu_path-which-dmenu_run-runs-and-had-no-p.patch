@@ -1,0 +1,49 @@
+From f0b44ce72ac8828b0db84cd068fb9cd3368eeaec Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 01:50:06 +0200
+Subject: [PATCH] dmenu.1: dmenu_path, which dmenu_run runs, and had no page;
+ dmenu_run's and dmenu_path's link to dmenu.1
+
+---
+ Makefile | 1 +
+ dmenu.1  | 5 +++++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/Makefile b/Makefile
+index 026013c..231abb9 100644
+--- a/Makefile
++++ b/Makefile
+@@ -34,6 +34,7 @@ install: all
+ 	sed "s/VERSION/$(VERSION)/g" < stest.1 > $(DESTDIR)$(MANPREFIX)/man1/stest.1
+ 	chmod 644 $(DESTDIR)$(MANPREFIX)/man1/dmenu.1
+ 	chmod 644 $(DESTDIR)$(MANPREFIX)/man1/stest.1
++	cd $(DESTDIR)$(MANPREFIX)/man1 && ln -sf dmenu.1 dmenu_run.1 && ln -sf dmenu.1 dmenu_path.1
+ 
+ uninstall:
+ 	rm -f $(DESTDIR)$(PREFIX)/bin/dmenu\
+diff --git a/dmenu.1 b/dmenu.1
+index ed0e442..f0a9777 100644
+--- a/dmenu.1
++++ b/dmenu.1
+@@ -28,6 +28,8 @@ dmenu \- dynamic menu
+ .IR windowid ]
+ .P
+ .BR dmenu_run " ..."
++.P
++.B dmenu_path
+ .SH DESCRIPTION
+ .B dmenu
+ is a dynamic menu for X, which reads a list of newline\-separated items from
+@@ -39,6 +41,9 @@ matching the tokens in the input.
+ is a script used by
+ .IR dwm (1)
+ which lists programs in the user's $PATH and runs the result in their $SHELL.
++.B dmenu_path
++lists them for it, from a cache, $XDG_CACHE_HOME/dmenu_run,
++which it makes anew when a directory of $PATH is newer.
+ .SH OPTIONS
+ .TP
+ .B \-b
+-- 
+2.56.1
+

@@ -1,0 +1,38 @@
+.TH FSTAB 5
+.SH NAME
+fstab \- file systems to mount
+.SH DESCRIPTION
+.I Fstab
+names, one to a line, each file system that
+.IR rc (8)
+mounts at boot with
+.IR mount (8)
+.BR \-a ,
+but the root, which the kernel mounts as its root= says.
+Each line holds six fields, separated by spaces or tabs:
+.sp
+.PD 0
+.HP 10
+the device, or the kernel's name for a file system it makes, as tmpfs
+.HP 10
+the directory it is mounted on
+.HP 10
+its type: ext4, vfat, tmpfs, ...;
+none, with the option bind, for a directory mounted elsewhere too
+.HP 10
+options, separated by commas, as
+.IR mount (8)
+takes them
+.HP 10
+0, as nothing dumps file systems
+.HP 10
+0, as
+.I rc
+checks the root alone
+.PD
+.PP
+Lines that start with # are comments.
+.SH FILES
+/etc/fstab
+.SH "SEE ALSO"
+mount(8), rc(8)

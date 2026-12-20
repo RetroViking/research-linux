@@ -1,0 +1,46 @@
+.TH PASSWD 5
+.SH NAME
+passwd, shadow \- password files
+.SH DESCRIPTION
+.I Passwd
+contains for each user the
+following information:
+.sp
+.PD 0
+.HP 10
+name (login name, contains no upper case)
+.HP 10
+x: the password's hash is in /etc/shadow
+.HP 10
+numerical user ID
+.HP 10
+numerical group ID
+.HP 10
+any desired information, such as the user's full name
+.HP 10
+initial working directory
+.HP 10
+program to use as Shell
+.PD
+.PP
+This is an ASCII file.  Each field within each user's entry
+is separated from the next by a colon.
+Each user is separated from the next by a new-line.
+If the Shell field is null, the Shell itself
+is used.
+It can and does have general read
+permission and can be used, for example,
+to map numerical user ID's to names.
+.PP
+.I Shadow
+holds the passwords' hashes, which only root may read:
+for each user, the name, a colon, and the hash,
+SHA-512's,
+starting with $6$;
+then seven colons, as the fields other systems put there are unused here.
+.IR Passwd (1)
+writes it.
+.SH FILES
+/etc/passwd, /etc/shadow
+.SH "SEE ALSO"
+login(1), passwd(1), su(1), group(5)
