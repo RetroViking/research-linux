@@ -9,16 +9,22 @@ This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of
 package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as v7's
 `/usr/src` kept them), `makeall`, which builds them all, `install`, which installs it
 on a computer from Arch's ISO, the system's files (`root/`) and your dotfiles
-(`local/`). This README is its manual; `CLAUDE.md` imports it and
-`scripting_laws.md`, so Claude Code started in `/usr/src` knows all of it, even on a
-fresh install.
+(`local/`). This README is its manual, `principles.md` says why the system is as it
+is, and `scripting_laws.md` how its scripts are written. `CLAUDE.md` imports all three,
+so Claude Code started in `/usr/src` knows all of it, even on a fresh install.
 
 It descends from archinstall, which installed Arch Linux with the same dotfiles, and
 carries its history.
 
 ## Principles (TODO)
 
-What the system aims at, above every rule below. It doesn't meet them all yet, and the
+What the system aims at, above every rule below. Each follows from one idea, which
+[principles.md](principles.md) sets out: the system is the one program, and each program
+in it is an organ, which does its own job and leaves the others' to them. One that takes
+in other jobs too (systemd, Emacs, a `cat` that numbers lines, which is `pr`'s job)
+becomes a body inside the body, and makes the organs it replaces useless. So a principle
+or rule is that idea applied, not a law of its own: where one is unclear, or seems to
+go against the idea, the idea decides. The system doesn't meet them all yet, and the
 list is a work in progress too. Their founding text, by which the system's progress is
 judged, is Rob Pike and Brian Kernighan's [Program design in the UNIX
 environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
