@@ -397,10 +397,10 @@ What it does, as you would by hand:
    and `version` in `/usr/src` too, and writes your passwords.
 4. In the new system, as you, it clones this repo into `/usr/src`, around those, and
    fits it to the machine: the ESP in `fstab`, the swap file in `rc`, and your name for
-   `m`'s in `passwd`, `group` and keyd's volume keys. Then `makeall root` installs that
-   `/etc`, and `makeall sys` builds the kernel with the system's own compiler, the
-   machine's drivers and firmware added to `sys/config` (see "The kernel"). Nothing of
-   Arch is written to the disk.
+   `m`'s in `passwd`, `group`, keyd's volume keys, rc's WebDAV server and transmission's
+   settings. Then `makeall root` installs that `/etc`, and `makeall sys` builds the
+   kernel with the system's own compiler, the machine's drivers and firmware added to
+   `sys/config` (see "The kernel"). Nothing of Arch is written to the disk.
 5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
    with no boot loader. The firmware's boot menu starts other systems; `efibootmgr -o`
    reorders the entries, and `efibootmgr -n <entry>` boots one once.
