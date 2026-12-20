@@ -1,10 +1,10 @@
 # Mozilla's TLS and certificates, which OnlyOffice's Chromium links: only the libraries, as nothing
 # here builds against them. A release, as its tags end in _RTM. Its make isn't parallel. Its
-# patch writes its root certificates' C arrays with Python, where Perl did.
+# patch writes its root certificates' C arrays with awk, where Perl did.
 url='https://archive.mozilla.org/pub/security/nss/releases/NSS_`echo $v | tr . _`_RTM/src/nss-$v.tar.gz'
 ver='curl -fsL https://archive.mozilla.org/pub/security/nss/releases/ | sed -n "s|.*>NSS_\([0-9_]*\)_RTM/<.*|\1|p" | tr _ . |
 	sort -t. -k1,1n -k2,2n -k3,3n | tail -1'
-deps='nspr sqlite zlib python'
+deps='nspr sqlite zlib'
 rm=lib/libnssckbi-testlib.so
 build() {
 	cd nss
