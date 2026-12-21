@@ -87,10 +87,11 @@ get() {
 		git config remote.origin.url $git
 		git fetch -q --depth 1 origin $r
 		new=`git rev-parse FETCH_HEAD^{commit}`
-	else	# in $D, on disk, not in /tmp, a tmpfs, which gcc's source overfills; all of it, though
-		# the paths skip names lie outside the sparse checkout, which git add leaves alone
+	else	# in $D, on disk, not in /tmp, a tmpfs, which gcc's source overfills. All of it but its top
+		# directory, though the paths skip names lie outside the sparse checkout, which git add leaves
+		# alone; or, of a tarball without one (OpenBSD's whole tree), what tar says
 		mkdir $D/s
-		eval "unpack \"$url\" --strip-components 1 -C $D/s"
+		eval "unpack \"$url\" -C $D/s ${tar:---strip-components 1}"
 		new=`export GIT_INDEX_FILE=$D/i GIT_WORK_TREE=$D/s; git add --sparse -Af && git write-tree | xargs git commit-tree -m "$v"`
 		rm -rf $D/s $D/i
 	fi
@@ -288,7 +289,7 @@ pkg() {
 built= failed= abi=
 for p in `for b in */build */*/build; do p=${b%/build} p=${p#*/}; echo $p $p; for d in \`needs $p\`; do echo $d $p; done; done | tsort`
 do	(
-	git= ref= url= ver= deps= conf= static= rm= skip=
+	git= ref= url= ver= deps= conf= static= rm= skip= tar=
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build

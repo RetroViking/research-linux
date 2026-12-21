@@ -1,0 +1,25 @@
+From 45d160ec1bd9a0af46eae84187e7c8c7c2a1c315 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 02:28:00 +0200
+Subject: [PATCH] diff: include time.h, for ctime, which OpenBSD's headers
+ declare by the way and musl's don't, as oasis's 0006 does
+
+---
+ usr.bin/diff/diffreg.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/usr.bin/diff/diffreg.c b/usr.bin/diff/diffreg.c
+index c6b09e7..f3af03b 100644
+--- a/usr.bin/diff/diffreg.c
++++ b/usr.bin/diff/diffreg.c
+@@ -77,6 +77,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <time.h>
+ #include <unistd.h>
+ #include <limits.h>
+ 
+-- 
+2.56.1
+
