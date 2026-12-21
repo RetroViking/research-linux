@@ -7,6 +7,8 @@ makeall \- build and install the system
 .B \-n
 |
 .B \-u
+|
+.B \-d
 ] [
 .I package ...
 ]
@@ -36,10 +38,17 @@ Only say what has a newer release.
 .B \-u
 Build nothing:
 send what is installed to the repo's release.
+.TP
+.B \-d
+Remove the packages named:
+delete the files each installed, but for those another package installs too,
+its asset in the release, and its directory,
+then say what in /usr/src/local and /usr/src/root still names it.
+It refuses one that another recipe's deps names.
 .PP
 It becomes root, with
 .IR doas (1),
-only to install.
+only to install and remove.
 A package that fails leaves the installed one as it was,
 and the packages that need it are not built.
 .SH FILES
@@ -58,6 +67,9 @@ what it installed
 .TP
 \fIpackage\fP/version
 the release it was built from
+.TP
+\fIpackage\fP/time
+how long its last build took, in seconds
 .SH "SEE ALSO"
 /usr/src/README.md, which says how to write a recipe,
 and how to change, add or remove a package.

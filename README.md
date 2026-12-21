@@ -215,16 +215,16 @@ Files that no package installs, which the system or you write:
 - `*.patch`, your changes to it, if you've made any;
 - `src/`, its source: a git clone of upstream's release, with your changes as
   commits on top;
-- `files`, the list of what it installed, and `version`, the release it was built
-  from.
+- `files`, the list of what it installed, `version`, the release it was built from,
+  and `time`, how long its last build took, in seconds, from its fetch to its install.
 
-`makeall` writes `src/`, `files`, `version` and, for an upload that failed, `unsent`;
-git keeps the rest. `root/` is a package too: the repo's own files at their place
-under `/` (`/etc`, `true`, `false`, `nohup` and `man`, which are v7's shell scripts,
-v7's ASCII table, and the pages of what the repo writes), the layout's links and mount
-points, and the `makeall` in `/bin`. So is a program written here, as `cmd/clipkeep`:
-with neither `git` nor `url`, a recipe builds what its directory holds, and its version
-is the repo's last commit to it.
+`makeall` writes `src/`, `files`, `version`, `time` and, for an upload that failed,
+`unsent`; git keeps the rest. `root/` is a package too: the repo's own files at their
+place under `/` (`/etc`, `true`, `false`, `nohup` and `man`, which are v7's shell
+scripts, v7's ASCII table, and the pages of what the repo writes), the layout's links
+and mount points, and the `makeall` in `/bin`. So is a program written here, as
+`cmd/clipkeep`: with neither `git` nor `url`, a recipe builds what its directory holds,
+and its version is the repo's last commit to it.
 
 ### Recipes
 
@@ -324,38 +324,39 @@ that look OpenGL up need it.
 - **`makeall -n`** only says what has a newer release.
 - **`makeall -u`** builds nothing: it sends what's installed to the repo's release, as a
   build does for its package (see below): all of it, into a release made anew.
+- **`makeall -d dwm`** removes dwm (see "Adding and removing a package").
 
 Run one `makeall` at a time: each uses every processor (`-j`), and two side by side
 overrun a small machine's RAM. On a laptop with 3.7 GiB and its swap on a spinning
 disk, that froze everything for two hours.
 
 It builds in the order `tsort` puts the recipes' `deps` in, as you, and becomes root
-(`doas`) only to install. A build first installs into an empty directory, `$D`, where
-`makeall` deletes what nothing here uses (translations, documentation other than man
-pages, a library's section 3, its functions' pages, systemd's and udev's files, other
-shells' completions and `profile.d` scripts, what only other tools read: AppStream's
-metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package files and
-autoconf's macros, libtool's `.la` files, a static archive where its shared library is
-too, what a build puts in `/tmp`, which its program makes as it runs), names each
-library by its soname alone, with no link to it but from another name (see "Layout"),
-gives a command that links to another that one's page (`man sh` shows dash's), deletes
-the empty directories, as each package makes its own (the layout's, at the top, stay),
-and moves the `*-config` scripts, which only builds run, to `/usr/lib/build`. It
-refuses a package that puts a file outside the layout, or one that another package
-installs (when a file moves from one package to another, build the one that loses it
-first), and records the rest as `files`. Then each file goes into place by a rename, so
-that running programs keep the old copy, the files the previous version had that this
-one doesn't are deleted, and the build's outputs are cleaned from `src`. Then the
-package goes to GitHub, as `install` unpacks it from there: its files, its `files` and
-its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
+(`doas`) only to install and remove. A build first installs into an empty directory,
+`$D`, where `makeall` deletes what nothing here uses (translations, documentation other
+than man pages, a library's section 3, its functions' pages, systemd's and udev's files,
+other shells' completions and `profile.d` scripts, what only other tools read:
+AppStream's metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package
+files and autoconf's macros, libtool's `.la` files, a static archive where its shared
+library is too, what a build puts in `/tmp`, which its program makes as it runs), names
+each library by its soname alone, with no link to it but from another name (see
+"Layout"), gives a command that links to another that one's page (`man sh` shows
+dash's), deletes the empty directories, as each package makes its own (the layout's, at
+the top, stay), and moves the `*-config` scripts, which only builds run, to
+`/usr/lib/build`. It refuses a package that puts a file outside the layout, or one that
+another package installs (when a file moves from one package to another, build the one
+that loses it first), and records the rest as `files`. Then each file goes into place by
+a rename, so that running programs keep the old copy, the files the previous version had
+that this one doesn't are deleted, and the build's outputs are cleaned from `src`. Then
+the package goes to GitHub, as `install` unpacks it from there: its files, its `files`
+and its `version`, as `<name>.tar.zst` in the repo's release named `packages`, replacing
 the one before, with `gh`, logged in as the repo's owner (`gh auth login`, on each
 machine that runs `makeall`, as any machine's packages serve the others; a fork makes
 its release once, `gh release create packages`, fills it with `makeall -u`, and names
 itself in `install`'s `r=`). The kernel stays out, as `install` builds each machine's
-own. An upload that fails, as offline, marks the package
-`unsent`, and every `makeall` but `-n` sends it again, until it goes. A package that
-fails leaves the installed one as it was, and the packages that need it are skipped.
-Last, if it built anything, it rebuilds GLib's index under "State".
+own. An upload that fails, as offline, marks the package `unsent`, and every `makeall`
+but `-n` sends it again, until it goes. A package that fails leaves the installed one as
+it was, and the packages that need it are skipped. Last, if it built anything, it
+rebuilds GLib's index under "State".
 
 ### Changing a package
 
@@ -414,20 +415,15 @@ To add one, see first how KISS, Alpine and oasis build it (above), write
 `/usr/src/cmd/<name>/build`, or `lib/<name>/build` for a library (Claude can write it
 for you), run `makeall <name>`, and check that `files` holds only what you use.
 
-To remove one, delete the files on its list, in its directory, then the directory:
-
-```
-doas sh -c 'sort -r files | while read -r f; do rmdir "$f" 2>/dev/null || rm -f "$f"; done'
-```
-
-Then, in `/usr/src`, `find local root -type f -exec grep -l <name> {} +` finds its
-settings and what still calls it, which go too, and `gh release delete-asset packages
-<name>.tar.zst` keeps `install` from unpacking it (gh finds the repo from the directory
-it runs in, so elsewhere it fails: "not a git repository").
+To remove one, `makeall -d <name>`, then commit in `/usr/src`. It deletes the files on
+its list, but for those another package installs too, its asset in the release, which
+`install` would unpack, and its directory. It refuses while another recipe's `deps`
+names it, and says what in `local` and `root` still names it: its settings, and what
+calls it, which go too.
 
 An `rm` added to a recipe takes effect at its next build. To apply it now without a
-rebuild (glibc's and gcc's take hours), delete what it matches from `/` and from
-`files`, the same way, then `makeall -u <name>` sends the package as it now is.
+rebuild (glibc's and gcc's take hours), delete what it matches from `/` (`doas rm`)
+and its lines from `files`, then `makeall -u <name>` sends the package as it now is.
 
 ## Installing it
 
