@@ -6,7 +6,11 @@
 export PATH=/bin
 # the first text on the console, which the kernel's console waits for to take the screen from the
 # firmware's logo (sys/config's FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER), as the kernel prints only errors
-echo Research Linux booting
+echo '
+
+         Research Linux booting
+
+'
 # what the daemons print goes, but for their stderr, mostly errors, which reaches the console
 exec >/dev/null
 /etc/mount -t proc proc /proc

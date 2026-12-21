@@ -1,0 +1,126 @@
+From c5cb091c60bcb04f7ad2e13f2939faf08dd93bee Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 22:37:16 +0200
+Subject: [PATCH] init becomes /etc/shutdown for poweroff or reboot, not its
+ parent
+
+Replaced by a new build since boot, a running init holds its deleted
+file, so the root could not go read-only (Resource busy, twice), and the
+next boot had to recover its journal.  The script runs as process 1 now,
+so a second signal does nothing, where two scripts killed each other.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sinit.8 |  5 ++++-
+ sinit.c | 35 ++++++++++++++++++++---------------
+ 2 files changed, 24 insertions(+), 16 deletions(-)
+
+diff --git a/sinit.8 b/sinit.8
+index e322593..11167cf 100644
+--- a/sinit.8
++++ b/sinit.8
+@@ -56,7 +56,10 @@ v7's init took INT for this, which Ctrl-Alt-Del sends here.
+ Reap children, and run the getty of a line again.
+ .El
+ .Pp
+-Once poweroff or reboot has begun, no getty runs again.
++For poweroff or reboot,
++.Nm
++becomes the script, which runs as process 1:
++no getty runs again, and another signal does nothing.
+ .Ss General considerations
+ Running the
+ .Dq /etc/shutdown
+diff --git a/sinit.c b/sinit.c
+index ae97f0b..07239e9 100644
+--- a/sinit.c
++++ b/sinit.c
+@@ -15,6 +15,7 @@
+ #define NTTY	16
+ 
+ static void getty(int);
++static void run(char *const []);
+ static void sigpoweroff(void);
+ static void sigreap(void);
+ static void sigreboot(void);
+@@ -41,8 +42,6 @@ static struct {
+ 	pid_t pid;
+ } tty[NTTY];
+ static pid_t rcpid;
+-/* shutting down: no getty starts again */
+-static int down;
+ 
+ int
+ main(void)
+@@ -78,21 +77,31 @@ getty(int i)
+ {
+ 	char dev[sizeof "/dev/" + sizeof tty->name], *argv[LEN(gettycmd)];
+ 
+-	if (down) {
+-		tty[i].pid = 0;
+-		return;
+-	}
+ 	snprintf(dev, sizeof dev, "/dev/%s", tty[i].name);
+ 	memcpy(argv, gettycmd, sizeof argv);
+ 	argv[1] = dev;
+ 	tty[i].pid = spawn(argv);
+ }
+ 
++/* becomes argv: returns only if it can't */
++static void
++run(char *const argv[])
++{
++	sigprocmask(SIG_UNBLOCK, &set, NULL);
++	setsid();
++	execvp(argv[0], argv);
++	perror("execvp");
++	sigprocmask(SIG_BLOCK, &set, NULL);
++}
++
++/*
++ * init becomes the shutdown script: were it still running, and replaced
++ * since boot, its deleted file would keep the root from going read-only
++ */
+ static void
+ sigpoweroff(void)
+ {
+-	down = 1;
+-	spawn(rcpoweroffcmd);
++	run(rcpoweroffcmd);
+ }
+ 
+ static void
+@@ -117,8 +126,7 @@ sigreap(void)
+ static void
+ sigreboot(void)
+ {
+-	down = 1;
+-	spawn(rcrebootcmd);
++	run(rcrebootcmd);
+ }
+ 
+ /*
+@@ -133,7 +141,7 @@ sigttys(void)
+ 	FILE *fp;
+ 	int i, j, n = 0;
+ 
+-	if (rcpid || down || !(fp = fopen(ttys, "r")))
++	if (rcpid || !(fp = fopen(ttys, "r")))
+ 		return;
+ 	while (n < NTTY && fgets(line, sizeof line, fp)) {
+ 		line[strcspn(line, "\n")] = '\0';
+@@ -178,10 +186,7 @@ spawn(char *const argv[])
+ 
+ 	switch ((pid = fork())) {
+ 	case 0:
+-		sigprocmask(SIG_UNBLOCK, &set, NULL);
+-		setsid();
+-		execvp(argv[0], argv);
+-		perror("execvp");
++		run(argv);
+ 		_exit(1);
+ 	case -1:
+ 		perror("fork");
+-- 
+2.56.1
+
