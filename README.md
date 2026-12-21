@@ -256,9 +256,10 @@ given the layout's directories, and `/tmp` for the state they keep. meson
 takes dependencies only from what's installed: one that's missing stays missing,
 rather than built from a copy meson downloads. So a recipe enables what you need
 (mpv's `-Dx11=enabled`), as an option left at `auto` is dropped quietly when a library
-it needs isn't there. `makeall` sets `CFLAGS` and `-j`, and strips what it links. It
-deletes a library's static archive when its shared library is installed too, as only
-musl's programs link statically.
+it needs isn't there. `makeall` sets `CFLAGS` and `-j`, and strips the programs and
+libraries built here, whatever their builds pass the linker (libtool, glibc and gcc
+drop `-s`). It deletes a library's static archive when its shared library is installed
+too, as only musl's programs link statically.
 
 Programs come in three kinds:
 
