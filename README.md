@@ -569,8 +569,8 @@ and firmware that's nowhere to fetch.
   paired device, with its battery if it says, pairs a new one (put it in pairing mode
   first: the menu looks for 10 seconds), forgets one, or turns Bluetooth off, or on.
   While a device is connected, the bar says `BT connected`. Super+Shift+I opens the
-  Wi-Fi menu (`menu wifi`), after a 3-second scan: it leaves the network you're on,
-  joins one in range (asking a new one's password, which shows as you type it, and
+  Wi-Fi menu (`menu wifi`), after a 3-second scan: it leaves the network you're on, or
+  joins one in range, each with its signal, as the kernel rates it (asking a new one's password, which shows as you type it, and
   keeping it in `/etc/wpa_supplicant.conf`), forgets one, or turns Wi-Fi off, or on.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
