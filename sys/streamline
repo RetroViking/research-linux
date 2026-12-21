@@ -79,7 +79,7 @@ function kconfig(f,   l, b, cont, st, c, i, r) {
 			st = "NONE"
 		# what it ignores: the attributes of a menu, a choice or a comment, the types and
 		# lines that don't change what an option needs, and macros
-		else if (l !~ /^[ \t]*(bool|def_bool|def_tristate|default|depends|endchoice|endmenu|hex|imply)([^A-Za-z0-9_]|$)/ &&
+		else if (l !~ /^[ \t]*(bool|def_bool|def_string|def_tristate|default|depends|endchoice|endmenu|hex|imply)([^A-Za-z0-9_]|$)/ &&
 		    l !~ /^[ \t]*(int|mainmenu|modules|prompt|range|select|string|transitional|tristate|visible)([^A-Za-z0-9_]|$)/ &&
 		    l !~ /^[ \t]*([A-Za-z0-9_-]+[ \t]*[:+]?=|\$\(|$)/)
 			die(f ": " l)
