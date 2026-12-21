@@ -1,7 +1,7 @@
 # A release: mandoc has no git, and its site's https fails here. Only the formatter, in nroff's
-# place, for v7's man, a shell script (cmd/man): not its own man, apropos, whatis and makewhatis,
-# nor soelim and demandoc, which nothing here runs. man's page goes by hand, as rm would take
-# man(7) with it.
+# place, for v7's man, a shell script (root/bin/man): not its own man, apropos, whatis and
+# makewhatis, nor soelim and demandoc, which nothing here runs. man's page goes by hand, as rm
+# would take man(7) with it.
 url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
 ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
 deps=zlib

@@ -135,6 +135,7 @@ or another way to build it, before it's a reason to add the tool.
                v7's name), and each upstream binary's own directory (v7's /usr/lib held
                troff's macros and fonts and helpers like atrun)
 /usr/man       man pages
+/usr/pub       public files: ascii, v7's table of the character set
 /usr/src       this repo, and each package's source: commands in cmd, libraries in lib,
                the kernel in sys (v7 had it in /usr/sys; 4BSD moved it into /usr/src, which
                keeps the system in one repo)
@@ -217,9 +218,9 @@ Files that no package installs, which the system or you write:
 
 `makeall` writes `src/`, `files`, `version` and, for an upload that failed, `unsent`;
 git keeps the rest. `root/` is a package too: the repo's own files at their place
-under `/` (`/etc`, `true`, `false` and `nohup`, which are v7's shell scripts, and the
-pages of what the repo writes), the layout's links and mount points, and the
-`makeall` in `/bin`. So is a program written here, as `cmd/clipkeep`: with neither
+under `/` (`/etc`, `true`, `false`, `nohup` and `man`, which are v7's shell scripts,
+v7's ASCII table, and the pages of what the repo writes), the layout's links and mount
+points, and the `makeall` in `/bin`. So is a program written here, as `cmd/clipkeep`: with neither
 `git` nor `url`, a recipe builds what its directory holds, and its version is the
 repo's last commit to it.
 

@@ -241,7 +241,7 @@ pkg() {
 	for f in bin/*-config; do test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
 	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	if grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|games))(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new
+	if grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new
 	then	echo "$p: these files break the layout" >&2
 		exit 1
 	fi

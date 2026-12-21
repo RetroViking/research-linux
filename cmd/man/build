@@ -1,8 +1,0 @@
-# v7's man: a shell script, as v7's /bin/man was, which was its own source: v7's /usr/src holds none
-# of its scripts. Here with mandoc formatting the pages, in nroff's place, and less paging them.
-deps='mandoc less'
-build() {
-	mkdir -p $D/bin $D/usr/man/man1
-	cp man.sh $D/bin/man
-	cp man.1 $D/usr/man/man1
-}
