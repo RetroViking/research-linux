@@ -1,3 +1,2 @@
-# The ports that programs here look up by name: openntpd's, and sbase tftp's default
+# The ports that programs here look up by name: openntpd's
 ntp	123/udp
-tftp	69/udp
