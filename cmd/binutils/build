@@ -17,7 +17,8 @@ build() {
 	./configure --prefix=/usr --bindir=/bin --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man --enable-shared \
 		--enable-plugins --enable-default-hash-style=gnu --with-system-zlib --disable-gold --disable-gdb --disable-gdbserver \
 		--disable-sim --disable-gprofng --disable-readline --disable-libdecnumber --disable-nls --disable-werror
-	# its subdirectories' makefiles run makeinfo unless told not to
-	make MAKEINFO=true
-	make install MAKEINFO=true DESTDIR=$D
+	# its subdirectories' makefiles run makeinfo unless told not to, and make the pages again, which
+	# come made, with Perl's pod2man, which isn't here: they would be left empty, where exit stops them
+	make MAKEINFO=true POD2MAN='exit 1;'
+	make install MAKEINFO=true POD2MAN='exit 1;' DESTDIR=$D
 }
