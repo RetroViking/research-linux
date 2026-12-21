@@ -14,11 +14,14 @@ skip='gas/testsuite ld/testsuite gprofng'
 rm='usr/x86_64-pc-linux-gnu bin/strings bin/ld.bfd bin/gprof bin/elfedit usr/man/man1/dlltool.1 usr/man/man1/windmc.1
 	usr/man/man1/windres.1 lib/lib*.a lib/libbfd.so lib/libopcodes.so usr/include'
 build() {
+	# the pages come made, but their rules ask for the .dirstamp of their directory, which the build
+	# makes, newer: they would be made again, with Perl, which isn't here, and left empty. Stamps as old
+	# as the rest stop that (make's command line can't: the top makefile passes none of it down)
+	touch -r binutils/doc/binutils.texi binutils/doc/.dirstamp gas/doc/.dirstamp
 	./configure --prefix=/usr --bindir=/bin --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man --enable-shared \
 		--enable-plugins --enable-default-hash-style=gnu --with-system-zlib --disable-gold --disable-gdb --disable-gdbserver \
 		--disable-sim --disable-gprofng --disable-readline --disable-libdecnumber --disable-nls --disable-werror
-	# its subdirectories' makefiles run makeinfo unless told not to, and make the pages again, which
-	# come made, with Perl's pod2man, which isn't here: they would be left empty, where exit stops them
-	make MAKEINFO=true POD2MAN='exit 1;'
-	make install MAKEINFO=true POD2MAN='exit 1;' DESTDIR=$D
+	# its subdirectories' makefiles run makeinfo unless told not to
+	make MAKEINFO=true
+	make install MAKEINFO=true DESTDIR=$D
 }
