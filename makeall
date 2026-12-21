@@ -267,14 +267,16 @@ pkg() {
 	test -f files && comm -23 files files.new | comm -23 - $t | sort -r | doas sh -c 'while read -r f
 		do	rmdir "$f" 2>/dev/null || rm -f "$f"
 		done; :'
-	# a directory it no longer has, left behind as it holds the files of packages that need this one (Python's
-	# python3.15, once it's 3.16): makeall forgets their versions, so that it builds them again, into the new one
-	comm -23 files files.new 2>/dev/null | while read -r f; do test ! -d "$f" || echo "$f"; done >$t
-	(cd $S; grep -lxFf $t */files */*/files | while read -r f
-		do	f=${f%/files}
-			case " `needs $f` " in *" $p "*) rm -f $f/version; esac
-		done)
 	rm $t
+	# a directory it no longer has, left behind as it holds the files of packages that need this one (Python's
+	# python3.15, once it's 3.16): makeall forgets their versions, so that it builds them again, into the new one.
+	# Not one that packages that don't need it have too (/usr/lib), which stays anyway
+	comm -23 files files.new 2>/dev/null | (cd $S; while read -r d
+	do	test -d "$d" || continue
+		q=`grep -lxF "$d" */files */*/files | sed "\|^$P/files$|d; s|/files$||"`
+		for f in $q; do case " `needs $f` " in *" $p "*) ;; *) continue 2; esac; done
+		for f in $q; do rm -f $f/version; done
+	done)
 	# the sonames it gained or lost: what then misses a library is built again, as a release that keeps its sonames
 	# serves what was built against the one before
 	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null | sort | uniq -u`
