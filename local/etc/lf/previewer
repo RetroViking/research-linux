@@ -46,7 +46,8 @@ case `file -Lb --mime-type -- "$1"` in
 	# which awk drops, as sbase's sed would split a UTF-8 character
 	text/troff) mandoc -O width=$((w - 2)) "$1" | awk '{ gsub(/.\b/, ""); print "  " $0 }'; exit ;;
 	text/*|*/xml|application/*json) pad <"$1"; exit ;;
-	audio/*|application/octet-stream) ffprobe -hide_banner "$1" 2>&1 | pad && exit ;;
+	# what ffprobe can't read, as /etc/utmp, goes on to file, not to ffprobe's error
+	audio/*|application/octet-stream) i=`ffprobe -hide_banner "$1" 2>&1` && printf '%s\n' "$i" | pad && exit ;;
 	video/*) c; thumb frame ;;
 	# a PNG, as mutool writes no JPEG, which st-sixel reads all the same
 	*/pdf) c; thumb mutool draw -q -r 150 -F png -o "$CACHE.jpg" "$1" 1 ;;
