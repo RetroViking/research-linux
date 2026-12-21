@@ -1,0 +1,284 @@
+From c31efdc1217590f600458aca87c6721245bccdb5 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 09:48:22 +0200
+Subject: [PATCH] init starts the gettys of /etc/ttys, as v7's init did
+
+Once rc has finished, init reads /etc/ttys, whose lines are v7's
+without the speed: 1 or 0, then the terminal's name in /dev.  Each
+line marked 1 whose terminal is there gets /etc/getty /dev/<line>
+linux, which init runs again each time it ends, as when its user
+logs out.  HUP reads the file again: a line newly marked 1 gets its
+getty, and the getty of a line that went, or is now marked 0, is
+killed, as v7's merge did.  v7's init took INT for that, which the
+kernel sends here for Ctrl-Alt-Del, a reboot.  Once poweroff or
+reboot has begun, no getty runs again, as rc.shutdown kills them.
+
+The logins inherited from rc the realtime priority PipeWire takes;
+now that init starts them, init sets it, for all it starts.
+
+So no respawn process need wait beside each getty.
+---
+ config.def.h |   5 +++
+ sinit.8      |  33 ++++++++++------
+ sinit.c      | 106 ++++++++++++++++++++++++++++++++++++++++++++++++---
+ 3 files changed, 128 insertions(+), 16 deletions(-)
+
+diff --git a/config.def.h b/config.def.h
+index 659155a..95e548b 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -3,3 +3,8 @@
+ static char *const rcinitcmd[]     = { "/etc/rc", NULL };
+ static char *const rcrebootcmd[]   = { "/etc/rc.shutdown", "reboot", NULL };
+ static char *const rcpoweroffcmd[] = { "/etc/rc.shutdown", "poweroff", NULL };
++/* each line of ttys marked 1 gets gettycmd, with /dev/<line> in place of the NULL */
++static const char ttys[]           = "/etc/ttys";
++static char *const gettycmd[]      = { "/etc/getty", NULL, "linux", NULL };
++/* the realtime priority PipeWire takes, which rtkit would grant: what init starts inherits it, the logins too */
++static const struct rlimit rtprio  = { 95, 95 };
+diff --git a/sinit.8 b/sinit.8
+index 424248d..a36eef1 100644
+--- a/sinit.8
++++ b/sinit.8
+@@ -18,8 +18,16 @@ By default
+ .Nm
+ will execute
+ .Dq /etc/rc .
+-You can chain your init scripts together at that point to allow for
+-single-user and multi-user operation.
++Once it has finished,
++.Nm
++reads
++.Pa /etc/ttys ,
++as v7's init did, and runs
++.Dq /etc/getty /dev/ Ns Ar line No linux
++for each
++.Ar line
++marked 1 whose terminal is there, and runs it again each time it ends,
++as when you log out.
+ .Ss Signal handling
+ .Nm
+ will respond to the following signals:
+@@ -36,9 +44,19 @@ executing
+ .Dq /etc/rc.shutdown reboot .
+ .Nm reboot
+ and Ctrl-Alt-Del send it.
++.It HUP
++Read
++.Pa /etc/ttys
++again: a line newly marked 1 gets its getty, and the getty of a line
++that went, or is now marked 0, is killed.
++.Ql kill -1 1
++sends it.
++v7's init took INT for this, which Ctrl-Alt-Del sends here.
+ .It CHLD
+-Reap children.
++Reap children, and run the getty of a line again.
+ .El
++.Pp
++Once poweroff or reboot has begun, no getty runs again.
+ .Ss General considerations
+ Running the
+ .Dq rc.shutdown
+@@ -59,15 +77,8 @@ does not clear utmp records.  The version of
+ in ubase clears the utmp entries on the specified tty before it
+ spawns the given program, usually
+ .Xr login 1 .
+-.Pp
+-.Nm
+-does not restart
+-.Xr getty 8
+-or interact with it in any way.  You will need an external
+-respawning mechanism to restart it, such as
+-.Xr respawn 1 .
+ .Sh SEE ALSO
+-.Xr respawn 1 ,
++.Xr ttys 5 ,
+ .Xr getty 8 ,
+ .Xr rc 8
+ .Sh AUTHORS
+diff --git a/sinit.c b/sinit.c
+index 76ca8b4..de14ef5 100644
+--- a/sinit.c
++++ b/sinit.c
+@@ -1,20 +1,25 @@
+ /* See LICENSE file for copyright and license details. */
+ #include <sys/reboot.h>
++#include <sys/resource.h>
+ #include <sys/types.h>
+ #include <sys/wait.h>
+ 
+ #include <signal.h>
+ #include <stdio.h>
+ #include <stdlib.h>
++#include <string.h>
+ #include <unistd.h>
+ 
+ #define LEN(x)	(sizeof (x) / sizeof *(x))
+ #define TIMEO	30
++#define NTTY	16
+ 
++static void getty(int);
+ static void sigpoweroff(void);
+ static void sigreap(void);
+ static void sigreboot(void);
+-static void spawn(char *const []);
++static void sigttys(void);
++static pid_t spawn(char *const []);
+ 
+ static struct {
+ 	int sig;
+@@ -24,11 +29,20 @@ static struct {
+ 	{ SIGCHLD, sigreap     },
+ 	{ SIGALRM, sigreap     },
+ 	{ SIGINT,  sigreboot   },
++	{ SIGHUP,  sigttys     },
+ };
+ 
+ #include "config.h"
+ 
+ static sigset_t set;
++/* the lines that have a getty, and its pid: v7's init's table */
++static struct {
++	char name[16];
++	pid_t pid;
++} tty[NTTY];
++static pid_t rcpid;
++/* shutting down: no getty starts again */
++static int down;
+ 
+ int
+ main(void)
+@@ -43,7 +57,8 @@ main(void)
+ 	sigprocmask(SIG_BLOCK, &set, NULL);
+ 	/* Ctrl-Alt-Del sends SIGINT, a reboot through rc.shutdown, not the kernel's instant reset */
+ 	reboot(RB_DISABLE_CAD);
+-	spawn(rcinitcmd);
++	setrlimit(RLIMIT_RTPRIO, &rtprio);
++	rcpid = spawn(rcinitcmd);
+ 	while (1) {
+ 		alarm(TIMEO);
+ 		sigwait(&set, &sig);
+@@ -58,30 +73,110 @@ main(void)
+ 	return 0;
+ }
+ 
++static void
++getty(int i)
++{
++	char dev[sizeof "/dev/" + sizeof tty->name], *argv[LEN(gettycmd)];
++
++	if (down) {
++		tty[i].pid = 0;
++		return;
++	}
++	snprintf(dev, sizeof dev, "/dev/%s", tty[i].name);
++	memcpy(argv, gettycmd, sizeof argv);
++	argv[1] = dev;
++	tty[i].pid = spawn(argv);
++}
++
+ static void
+ sigpoweroff(void)
+ {
++	down = 1;
+ 	spawn(rcpoweroffcmd);
+ }
+ 
+ static void
+ sigreap(void)
+ {
+-	while (waitpid(-1, NULL, WNOHANG) > 0)
+-		;
++	pid_t pid;
++	int i;
++
++	while ((pid = waitpid(-1, NULL, WNOHANG)) > 0) {
++		/* once rc is done, the gettys start, as in v7 */
++		if (pid == rcpid) {
++			rcpid = 0;
++			sigttys();
++		}
++		for (i = 0; i < NTTY; i++)
++			if (tty[i].pid == pid)
++				getty(i);
++	}
+ 	alarm(TIMEO);
+ }
+ 
+ static void
+ sigreboot(void)
+ {
++	down = 1;
+ 	spawn(rcrebootcmd);
+ }
+ 
++/*
++ * Reads ttys, as v7's init did: a line marked 1 whose terminal is there
++ * gets a getty, or keeps the one it has; a getty whose line went, or is
++ * marked 0, is killed.
++ */
+ static void
++sigttys(void)
++{
++	char on[NTTY][sizeof tty->name], line[64], dev[sizeof "/dev/" + sizeof tty->name];
++	FILE *fp;
++	int i, j, n = 0;
++
++	if (rcpid || down || !(fp = fopen(ttys, "r")))
++		return;
++	while (n < NTTY && fgets(line, sizeof line, fp)) {
++		line[strcspn(line, "\n")] = '\0';
++		if (line[0] != '1' || !line[1] || strlen(line + 1) >= sizeof *on)
++			continue;
++		strcpy(on[n], line + 1);
++		snprintf(dev, sizeof dev, "/dev/%s", on[n]);
++		if (access(dev, R_OK | W_OK) == 0)
++			n++;
++	}
++	fclose(fp);
++	for (i = 0; i < NTTY; i++) {
++		if (!tty[i].name[0])
++			continue;
++		for (j = 0; j < n && strcmp(on[j], tty[i].name); j++)
++			;
++		if (j < n) {
++			on[j][0] = '\0';
++			continue;
++		}
++		if (tty[i].pid > 0)
++			kill(tty[i].pid, SIGKILL);
++		tty[i].name[0] = '\0';
++		tty[i].pid = 0;
++	}
++	for (i = j = 0; j < n; j++) {
++		if (!on[j][0])
++			continue;
++		while (i < NTTY && tty[i].name[0])
++			i++;
++		if (i == NTTY)
++			break;
++		strcpy(tty[i].name, on[j]);
++		getty(i);
++	}
++}
++
++static pid_t
+ spawn(char *const argv[])
+ {
+-	switch (fork()) {
++	pid_t pid;
++
++	switch ((pid = fork())) {
+ 	case 0:
+ 		sigprocmask(SIG_UNBLOCK, &set, NULL);
+ 		setsid();
+@@ -91,4 +186,5 @@ spawn(char *const argv[])
+ 	case -1:
+ 		perror("fork");
+ 	}
++	return pid;
+ }
+-- 
+2.56.1
+

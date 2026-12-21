@@ -37,13 +37,14 @@ sdhcp,
 .IR ntpd (8)
 and
 .IR cron (1).
-Then it prints the date on the console,
-and starts
+Then it prints the date on the console.
+Once it ends,
+.I init
+starts
 .IR getty (8)
-on tty1 and tty2,
-which
-.IR respawn (1)
-starts again as each login ends.
+on each terminal /etc/ttys names,
+.IR ttys (5),
+and again as each login ends.
 The daemons get /etc/profile's TZ.
 What they print is lost,
 but for their errors, which reach the console.

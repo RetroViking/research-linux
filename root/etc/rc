@@ -47,8 +47,4 @@ ntpd
 # -n, as it's in the background already, and so that it prints what it ran to stdout and its errors
 # to stderr: else it sends both to syslog, which isn't here, and then to the console
 /etc/cron -n &
-# the realtime priority PipeWire takes, which rtkit would grant: the logins inherit it
-ulimit -r 95
 date >/dev/console
-/etc/respawn /etc/getty /dev/tty1 linux &
-/etc/respawn /etc/getty /dev/tty2 linux &

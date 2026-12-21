@@ -116,13 +116,13 @@ or another way to build it, before it's a reason to add the tool.
 /bin           every program (v7's /bin held all 154 of its commands; it had no /usr/bin)
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
-/etc           init (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow, fstab,
-               mtab, utmp, crontab, hosts, services, resolv.conf, profile, doas.conf,
-               brightness (the backlight's, kept from one boot to the next), programs'
-               settings that you edit, and the commands only the system runs, or only
-               root should: mount, umount, mknod, getty, cron, dmesg, e2fsck, swapon and
-               the like, out of PATH, as in v7 (scripts name them in full, or add /etc to
-               their PATH)
+/etc           init and ttys (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow,
+               fstab, mtab, utmp, crontab, hosts, services, resolv.conf, profile,
+               doas.conf, brightness (the backlight's, kept from one boot to the next),
+               programs' settings that you edit, and the commands only the system runs,
+               or only root should: mount, umount, mknod, getty, cron, dmesg, e2fsck,
+               swapon and the like, out of PATH, as in v7 (scripts name them in full, or
+               add /etc to their PATH)
 /lib           every library (v7's /lib held libc, libm and the C compiler's passes)
 /lib64         symlink to lib
 /mnt           for mounting other filesystems
@@ -610,7 +610,7 @@ clipkeep, which keeps what you copy once you close the program you copied it fro
 forgets it then). The bus listens at `$XDG_RUNTIME_DIR/bus`, as systemd's does, which
 is how keyd's volume keys, run through doas with a cleared environment, still reach
 dunst: `/etc/vol` runs them as whoever is logged in on the VT on screen. PipeWire then
-starts WirePlumber and pipewire-pulse itself, and `/etc/rc` gives the logins the
+starts WirePlumber and pipewire-pulse itself, and init gives the logins the
 realtime priority it takes, which rtkit grants elsewhere.
 
 While you're logged in, the xinitrc serves `~/srv/media/movies` and `~/srv/media/tv`,

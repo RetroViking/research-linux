@@ -1,0 +1,35 @@
+.TH TTYS 5
+.SH NAME
+ttys \- terminal initialization data
+.SH DESCRIPTION
+The
+.I ttys
+file is read by the
+.I init
+program and specifies
+which terminal special files are to have
+a process created for them which will allow people to
+log in.
+It contains one line per special file.
+.PP
+The first character of a line is either `0' or `1';
+the former causes the line to be ignored,
+the latter causes it to be effective.
+The remainder of the line is the terminal's entry
+in the device directory, /dev.
+v7's second character,
+an argument to
+.IR getty (8)
+for the line's speed,
+is gone, as a console has none.
+.PP
+.I Init
+reads the file once
+.IR rc (8)
+has finished,
+and again on a hangup signal,
+.IR "kill -1 1" .
+.SH FILES
+/etc/ttys
+.SH "SEE ALSO"
+init(8), getty(8), login(1)

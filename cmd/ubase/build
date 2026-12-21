@@ -2,7 +2,8 @@
 # none, the tools of an initramfs, of which there's none, last and lastlog, which read logs in /var,
 # mesg, as there's neither write nor wall, nologin, the shell of no account here, clear, which
 # ncurses' tput clear does, readahead, pagesize, pwdx, fallocate and chvt, which nothing runs, mkswap,
-# as install makes the swap file with the ISO's, and sysctl, as rc writes /proc/sys itself.
+# as install makes the swap file with the ISO's, sysctl, as rc writes /proc/sys itself, and respawn, as
+# init starts the gettys again itself.
 # What only the system runs, or only root should, goes in /etc, out of your PATH, as v7 kept mount
 # and getty.
 git=https://git.suckless.org/ubase
@@ -12,11 +13,11 @@ conf='LDFLAGS="$LDFLAGS"'
 rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk bin/blkdiscard bin/ctrlaltdel bin/fsfreeze
 	bin/hwclock bin/killall5 bin/pivot_root bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog
 	bin/mesg bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate bin/chvt
-	bin/mkswap bin/sysctl'
+	bin/mkswap bin/sysctl bin/respawn'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd
 	mkdir $D/etc
 	cd $D/bin
-	mv mount umount getty dmesg halt swapon swapoff respawn ../etc
+	mv mount umount getty dmesg halt swapon swapoff ../etc
 }
