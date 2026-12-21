@@ -1,5 +1,6 @@
-# startx and xinit. Its default xinitrc stays with it in /usr/lib: yours is in ~/local.
+# startx and xinit. Not its example xinitrc, which starts twm, xclock and xterm, none of which are
+# here: yours is ~/local/etc/x11/xinitrc, which XINITRC names.
 url='https://www.x.org/releases/individual/app/xinit-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/app/ xinit'
 deps=libX11
-conf=--with-xinitdir=/usr/lib/X11/xinit
+rm=etc/X11
