@@ -221,9 +221,9 @@ Files that no package installs, which the system or you write:
 git keeps the rest. `root/` is a package too: the repo's own files at their place
 under `/` (`/etc`, `true`, `false`, `nohup` and `man`, which are v7's shell scripts,
 v7's ASCII table, and the pages of what the repo writes), the layout's links and mount
-points, and the `makeall` in `/bin`. So is a program written here, as `cmd/clipkeep`: with neither
-`git` nor `url`, a recipe builds what its directory holds, and its version is the
-repo's last commit to it.
+points, and the `makeall` in `/bin`. So is a program written here, as `cmd/clipkeep`:
+with neither `git` nor `url`, a recipe builds what its directory holds, and its version
+is the repo's last commit to it.
 
 ### Recipes
 
