@@ -1,5 +1,6 @@
-# For each device event, runs /etc/hotplug, then passes the event on to libudev-zero.
+# For each device event, runs /etc/hotplug, then passes the event on to libudev-zero. In /etc,
+# out of your PATH, as only rc runs it.
 git=https://github.com/oasislinux/hotplugd
 ref=heads/master
 static=musl
-conf='BINDIR=/bin LIBEXECDIR=/usr/lib'
+conf='BINDIR=/etc LIBEXECDIR=/usr/lib'

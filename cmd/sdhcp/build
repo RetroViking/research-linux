@@ -1,8 +1,9 @@
+# The DHCP client, in /etc, out of your PATH, as only rc and netdiag run it.
 git=https://github.com/michaelforney/sdhcp
 ref=heads/master
 static=musl
 conf='LDFLAGS="$LDFLAGS"'
 build() {
 	std
-	mv $D/sbin $D/bin
+	mv $D/sbin $D/etc
 }
