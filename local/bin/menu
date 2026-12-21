@@ -72,12 +72,12 @@ emoji)
 	test "$c" && printf %s ${c%% *} | xclip -sel c && xdotool key Shift+Insert ;;
 
 kill)
-	p=`pgrep -lu $USER | dmenu -l 15 -i -p 'Select process to kill' | awk '{print $1}'`
-	test $p && kill -9 $p ;;
+	p=`pgrep -lu $USER | dmenu -l 15 -i -p 'Select process to kill'`
+	test "$p" && kill -9 ${p%% *} ;;
 
 tsp)
-	t=`tsp | dmenu -l 15 -i -p 'Task Spooler' | awk '{print $1}'`
-	test $t && tsp -k $t && pkill -10 status ;;
+	t=`tsp | dmenu -l 15 -i -p 'Task Spooler'`
+	test "$t" && tsp -k ${t%% *} && pkill -10 status ;;
 
 shutdown)
 	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes && doas poweroff ;;
