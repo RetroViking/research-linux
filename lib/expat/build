@@ -1,9 +1,6 @@
-# Without xmlwf, its command for checking XML by hand.
-git=https://github.com/libexpat/libexpat
-ref='tags/R_2_*'
+# Without xmlwf, its command for checking XML by hand. A release, whose configure comes made: its
+# git has only configure.ac.
+url='https://github.com/libexpat/libexpat/releases/download/R_$v/expat-`echo $v | tr _ .`.tar.xz'
+ver='tag https://github.com/libexpat/libexpat R_'
 conf='--without-docbook --without-examples --without-tests'
 rm='bin/*'
-build() {
-	cd expat
-	std
-}
