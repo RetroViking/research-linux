@@ -1,7 +1,0 @@
-# diff and cmp for builds, GNU's, which autoconf's checks compare files with; in /usr/lib/build,
-# without their pages, as /bin's diff is OpenBSD's and its cmp sbase's. Builds may do with those
-# now: the night's builds will tell.
-url='https://ftp.gnu.org/gnu/diffutils/diffutils-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/diffutils/ diffutils'
-conf=--bindir=/usr/lib/build
-rm=usr/man
