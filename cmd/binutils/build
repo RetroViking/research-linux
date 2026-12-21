@@ -1,8 +1,9 @@
 # as, ld and the rest, which v7 kept in /bin too. Its own configure call: its old top-level
 # configure refuses --runstatedir. The copies in its tooldir go: ld has its scripts built in.
 # strings is sbase's. ld.bfd, a second name for ld, goes, and so do the profiler, elfedit and
-# the pages of Windows' tools. Its libraries (libbfd and the rest) are static archives its tools
-# hold already, and their headers serve only programs built against them: nothing here is.
+# the pages of Windows' tools. Its libraries (libbfd, libopcodes, libctf and libsframe) are shared, in
+# /lib, once, where each tool held its own copy (20 MB, the twelve); their headers and static archives
+# serve only programs built against them: nothing here is.
 # A release, whose man pages come made: its git's need Perl.
 url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
@@ -11,11 +12,11 @@ deps=zlib
 # is built without
 skip='gas/testsuite ld/testsuite gprofng'
 rm='usr/x86_64-pc-linux-gnu bin/strings bin/ld.bfd bin/gprof bin/elfedit usr/man/man1/dlltool.1 usr/man/man1/windmc.1
-	usr/man/man1/windres.1 lib/lib*.a usr/include'
+	usr/man/man1/windres.1 lib/lib*.a lib/libbfd.so lib/libopcodes.so usr/include'
 build() {
-	./configure --prefix=/usr --bindir=/bin --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man --enable-plugins \
-		--enable-default-hash-style=gnu --with-system-zlib --disable-gold --disable-gdb --disable-gdbserver --disable-sim \
-		--disable-gprofng --disable-readline --disable-libdecnumber --disable-nls --disable-werror
+	./configure --prefix=/usr --bindir=/bin --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man --enable-shared \
+		--enable-plugins --enable-default-hash-style=gnu --with-system-zlib --disable-gold --disable-gdb --disable-gdbserver \
+		--disable-sim --disable-gprofng --disable-readline --disable-libdecnumber --disable-nls --disable-werror
 	# its subdirectories' makefiles run makeinfo unless told not to
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D
