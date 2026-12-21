@@ -123,7 +123,8 @@ or another way to build it, before it's a reason to add the tool.
                or only root should: mount, umount, mknod, getty, cron, dmesg, e2fsck,
                swapon and the like, out of PATH, as in v7 (scripts name them in full, or
                add /etc to their PATH)
-/lib           every library (v7's /lib held libc, libm and the C compiler's passes)
+/lib           every library, and the C compiler's passes, in /lib/gcc (v7's /lib held
+               libc, libm and the C compiler's passes, c0, c1 and c2)
 /lib64         symlink to lib
 /mnt           for mounting other filesystems
 /proc /sys     the kernel's interfaces to processes and devices

@@ -191,6 +191,12 @@ each with its page (8)
 .IP /lib/
 every library: libc.so.6, ld-linux-x86-64.so.2, ...;
 each by the one name programs ask for
+.RS
+.IP gcc/
+passes of
+.IR cc (1),
+cc1, cc1plus and collect2, and the libraries it links into every program
+.RE
 .IP /lib64
 a link to lib, for the name glibc's programs have written in them
 .IP /lost+found/
