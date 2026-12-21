@@ -1,4 +1,4 @@
-From 15a03f58c92f2c1f6640167fe8787ad77d07f9b7 Mon Sep 17 00:00:00 2001
+From f954f2ee3b8e428481ac636004cbc0fbdc49b47c Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 21:32:21 +0200
 Subject: [PATCH] ls: an operand it can't stat is reported, and the others are

@@ -1,4 +1,4 @@
-From accf86fa492154219cf0fa4cf29060258de57a9c Mon Sep 17 00:00:00 2001
+From bfb6a8673e53086ede2e4f8ae7ce33a2f25bf370 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 01:45:49 +0200
 Subject: [PATCH] cron.1: the crontab, which the page named without saying what
