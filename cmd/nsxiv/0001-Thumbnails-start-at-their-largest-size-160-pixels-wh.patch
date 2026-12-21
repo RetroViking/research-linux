@@ -1,0 +1,27 @@
+From a36321b63756db95d5af16247eeacdfba8e35322 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 17:35:23 +0200
+Subject: [PATCH] Thumbnails start at their largest size, 160 pixels, which one
+ + used to give
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ config.def.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/config.def.h b/config.def.h
+index ead1509..f324865 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -85,7 +85,7 @@ static const bool TNS_FILTERS_IS_BLACKLIST = false;
+ static const int thumb_sizes[] = { 32, 64, 96, 128, 160 };
+ 
+ /* thumbnail size at startup, index into thumb_sizes[]: */
+-static const int THUMB_SIZE = 3;
++static const int THUMB_SIZE = 4;
+ 
+ #endif
+ #ifdef INCLUDE_MAPPINGS_CONFIG
+-- 
+2.56.1
+
