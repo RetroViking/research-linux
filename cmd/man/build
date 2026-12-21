@@ -1,5 +1,5 @@
-# v7's man: a shell script, as v7's /usr/src/cmd/man.sh was, here with mandoc formatting the
-# pages, in nroff's place, and less paging them.
+# v7's man: a shell script, as v7's /bin/man was, which was its own source: v7's /usr/src holds none
+# of its scripts. Here with mandoc formatting the pages, in nroff's place, and less paging them.
 deps='mandoc less'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1
