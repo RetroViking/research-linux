@@ -1,17 +1,17 @@
-From 7a08aafcaa55759aecdda17dceacd4e50832498f Mon Sep 17 00:00:00 2001
+From 6febf41b9642a354aa87626e1e037a7a8bcc759c Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 01:46:55 +0200
 Subject: [PATCH] sinit.8: this system's init: /etc/init, which runs /etc/rc,
- and /etc/rc.shutdown when poweroff or reboot (or Ctrl-Alt-Del) signals it,
- where the page said /bin/rc.init and /bin/rc.shutdown; respawn restarts
- getty, and killall5, which ubase's recipe deletes, goes from its references
+ and /etc/shutdown when poweroff or reboot (or Ctrl-Alt-Del) signals it, where
+ the page said /bin/rc.init and /bin/rc.shutdown; respawn restarts getty, and
+ killall5, which ubase's recipe deletes, goes from its references
 
 ---
- sinit.8 | 32 +++++++++++++++++++++++---------
- 1 file changed, 23 insertions(+), 9 deletions(-)
+ sinit.8 | 34 ++++++++++++++++++++++++----------
+ 1 file changed, 24 insertions(+), 10 deletions(-)
 
 diff --git a/sinit.8 b/sinit.8
-index e9a27e5..424248d 100644
+index e9a27e5..ad9575c 100644
 --- a/sinit.8
 +++ b/sinit.8
 @@ -1,11 +1,15 @@
@@ -42,25 +42,30 @@ index e9a27e5..424248d 100644
  You can chain your init scripts together at that point to allow for
  single-user and multi-user operation.
  .Ss Signal handling
-@@ -23,11 +27,15 @@ will respond to the following signals:
+@@ -23,23 +27,31 @@ will respond to the following signals:
  .It USR1
  Default action is to initiate the shutdown sequence by
  executing
 -.Dq /bin/rc.shutdown poweroff .
-+.Dq /etc/rc.shutdown poweroff .
++.Dq /etc/shutdown poweroff .
 +.Nm poweroff
 +sends it.
  .It INT
  Default action is to initiate the reboot sequence by
  executing
 -.Dq /bin/rc.shutdown reboot .
-+.Dq /etc/rc.shutdown reboot .
++.Dq /etc/shutdown reboot .
 +.Nm reboot
 +and Ctrl-Alt-Del send it.
  .It CHLD
  Reap children.
  .El
-@@ -39,7 +47,11 @@ process in your session has stale filesystem references then it is
+ .Ss General considerations
+ Running the
+-.Dq rc.shutdown
++.Dq /etc/shutdown
+ script directly is not recommended.  If any
+ process in your session has stale filesystem references then it is
  likely your init scripts will fail to unmount the filesystem cleanly.
  It is recommended to signal
  .Nm

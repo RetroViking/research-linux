@@ -1,15 +1,14 @@
-From aeb4703332e53e7c4f512bea1babc1abd0ac0078 Mon Sep 17 00:00:00 2001
+From 903e8bb05652aa2f4ffc7a52273abb12737532f5 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:22:29 +0200
-Subject: [PATCH] Boot with /etc/rc, and reboot or power off with
- /etc/rc.shutdown
+Subject: [PATCH] Boot with /etc/rc, and reboot or power off with /etc/shutdown
 
 ---
  config.def.h | 6 +++---
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index 6ab3920..659155a 100644
+index 6ab3920..a68b895 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,5 +1,5 @@
@@ -19,8 +18,8 @@ index 6ab3920..659155a 100644
 -static char *const rcrebootcmd[]   = { "/bin/rc.shutdown", "reboot", NULL };
 -static char *const rcpoweroffcmd[] = { "/bin/rc.shutdown", "poweroff", NULL };
 +static char *const rcinitcmd[]     = { "/etc/rc", NULL };
-+static char *const rcrebootcmd[]   = { "/etc/rc.shutdown", "reboot", NULL };
-+static char *const rcpoweroffcmd[] = { "/etc/rc.shutdown", "poweroff", NULL };
++static char *const rcrebootcmd[]   = { "/etc/shutdown", "reboot", NULL };
++static char *const rcpoweroffcmd[] = { "/etc/shutdown", "poweroff", NULL };
 -- 
 2.56.1
 

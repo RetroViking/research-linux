@@ -1,4 +1,4 @@
-From c31efdc1217590f600458aca87c6721245bccdb5 Mon Sep 17 00:00:00 2001
+From a895bb91914b6072a943bc4d93eb14fdbafc060a Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 09:48:22 +0200
 Subject: [PATCH] init starts the gettys of /etc/ttys, as v7's init did
@@ -11,7 +11,7 @@ logs out.  HUP reads the file again: a line newly marked 1 gets its
 getty, and the getty of a line that went, or is now marked 0, is
 killed, as v7's merge did.  v7's init took INT for that, which the
 kernel sends here for Ctrl-Alt-Del, a reboot.  Once poweroff or
-reboot has begun, no getty runs again, as rc.shutdown kills them.
+reboot has begun, no getty runs again, as /etc/shutdown kills them.
 
 The logins inherited from rc the realtime priority PipeWire takes;
 now that init starts them, init sets it, for all it starts.
@@ -24,20 +24,20 @@ So no respawn process need wait beside each getty.
  3 files changed, 128 insertions(+), 16 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index 659155a..95e548b 100644
+index a68b895..ce1fa67 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -3,3 +3,8 @@
  static char *const rcinitcmd[]     = { "/etc/rc", NULL };
- static char *const rcrebootcmd[]   = { "/etc/rc.shutdown", "reboot", NULL };
- static char *const rcpoweroffcmd[] = { "/etc/rc.shutdown", "poweroff", NULL };
+ static char *const rcrebootcmd[]   = { "/etc/shutdown", "reboot", NULL };
+ static char *const rcpoweroffcmd[] = { "/etc/shutdown", "poweroff", NULL };
 +/* each line of ttys marked 1 gets gettycmd, with /dev/<line> in place of the NULL */
 +static const char ttys[]           = "/etc/ttys";
 +static char *const gettycmd[]      = { "/etc/getty", NULL, "linux", NULL };
 +/* the realtime priority PipeWire takes, which rtkit would grant: what init starts inherits it, the logins too */
 +static const struct rlimit rtprio  = { 95, 95 };
 diff --git a/sinit.8 b/sinit.8
-index 424248d..a36eef1 100644
+index ad9575c..e322593 100644
 --- a/sinit.8
 +++ b/sinit.8
 @@ -18,8 +18,16 @@ By default
@@ -60,7 +60,7 @@ index 424248d..a36eef1 100644
  .Nm
  will respond to the following signals:
 @@ -36,9 +44,19 @@ executing
- .Dq /etc/rc.shutdown reboot .
+ .Dq /etc/shutdown reboot .
  .Nm reboot
  and Ctrl-Alt-Del send it.
 +.It HUP
@@ -79,7 +79,7 @@ index 424248d..a36eef1 100644
 +Once poweroff or reboot has begun, no getty runs again.
  .Ss General considerations
  Running the
- .Dq rc.shutdown
+ .Dq /etc/shutdown
 @@ -59,15 +77,8 @@ does not clear utmp records.  The version of
  in ubase clears the utmp entries on the specified tty before it
  spawns the given program, usually
@@ -98,7 +98,7 @@ index 424248d..a36eef1 100644
  .Xr rc 8
  .Sh AUTHORS
 diff --git a/sinit.c b/sinit.c
-index 76ca8b4..de14ef5 100644
+index 9e96276..ae97f0b 100644
 --- a/sinit.c
 +++ b/sinit.c
 @@ -1,20 +1,25 @@
@@ -151,7 +151,7 @@ index 76ca8b4..de14ef5 100644
  main(void)
 @@ -43,7 +57,8 @@ main(void)
  	sigprocmask(SIG_BLOCK, &set, NULL);
- 	/* Ctrl-Alt-Del sends SIGINT, a reboot through rc.shutdown, not the kernel's instant reset */
+ 	/* Ctrl-Alt-Del sends SIGINT, a reboot through /etc/shutdown, not the kernel's instant reset */
  	reboot(RB_DISABLE_CAD);
 -	spawn(rcinitcmd);
 +	setrlimit(RLIMIT_RTPRIO, &rtprio);

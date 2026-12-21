@@ -1,7 +1,7 @@
 #!/bin/sh
 # hotplugd runs this as root for each device event, with the event's variables:
 # it gives your groups the devices that X, sound and adb open, the backlight ch sets, at the
-# brightness rc.shutdown saved, and rfkill, which menu's Wi-Fi and Bluetooth switches use, and
+# brightness shutdown saved, and rfkill, which menu's Wi-Fi and Bluetooth switches use, and
 # sets up disks. A phone unplugged while mounted stops the simple-mtpfs that held it, which
 # unmounts it: its mount stayed, and hid the phone from mountctl once plugged in again.
 # A Bluetooth controller that comes, or a device that connects or disconnects (the kernel adds

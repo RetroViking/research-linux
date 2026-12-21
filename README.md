@@ -116,7 +116,7 @@ or another way to build it, before it's a reason to add the tool.
 /bin           every program (v7's /bin held all 154 of its commands; it had no /usr/bin)
 /boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
-/etc           init and ttys (as in v7), rc, rc.shutdown, hotplug, passwd, group, shadow,
+/etc           init and ttys (as in v7), rc, shutdown, hotplug, passwd, group, shadow,
                fstab, mtab, utmp, crontab, hosts, services, resolv.conf, profile,
                doas.conf, brightness (the backlight's, kept from one boot to the next),
                programs' settings that you edit, and the commands only the system runs,
@@ -198,7 +198,7 @@ Files that no package installs, which the system or you write:
   the repo because they hold secrets;
 - `/etc/bluetooth`, the Bluetooth pairings, which bluetoothd writes (`/etc/rc` gives it
   that directory as `STATE_DIRECTORY`, as there's no `/var`);
-- `/etc/brightness`, the backlight's, which `/etc/rc.shutdown` saves and `/etc/hotplug`
+- `/etc/brightness`, the backlight's, which `/etc/shutdown` saves and `/etc/hotplug`
   sets again at boot;
 - `/etc/utmp`, who is logged in, which `login` writes and `/etc/rc` empties at boot, as
   v7's did;

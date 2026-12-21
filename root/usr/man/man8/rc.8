@@ -1,10 +1,10 @@
 .TH RC 8
 .SH NAME
-rc, rc.shutdown \- bring the system up, and down
+rc, shutdown \- bring the system up, and down
 .SH SYNOPSIS
 .B /etc/rc
 .br
-.B /etc/rc.shutdown
+.B /etc/shutdown
 [
 .B reboot
 ]
@@ -13,6 +13,9 @@ rc, rc.shutdown \- bring the system up, and down
 runs
 .I rc
 at boot.
+It prints
+.I Research Linux booting
+on the console.
 It checks the root file system, which the kernel mounted read-only,
 with
 .IR e2fsck (8),
@@ -52,17 +55,19 @@ but for their errors, which reach the console.
 .PP
 .I Init
 runs
-.I rc.shutdown
+.I shutdown
 when
 .I poweroff
 or
 .I reboot
 signals it.
+It is v8's name for the same job, which there you ran by hand.
 It saves the backlight's brightness in /etc/brightness,
 for
 .IR hotplug (8)
 to set again at boot,
 stops every process,
+resets the console's modes, so that an error shows as lines, not as a staircase,
 unmounts the file systems,
 and powers the machine off, or reboots it.
 .SH FILES
