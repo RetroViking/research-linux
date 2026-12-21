@@ -28,8 +28,9 @@ build() {
 		curl -fsSL --create-dirs -o firmware/$f $u
 	done
 	# its objects stay in ../obj, beside src, which makeall cleans: a stable release then
-	# rebuilds only what it changed
-	export KBUILD_OUTPUT=../obj
+	# rebuilds only what it changed. Its builder, which /proc/version shows, it asks whoami unless told,
+	# which POSIX hasn't
+	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
 	cp ../config $KBUILD_OUTPUT/.config
 	# an option that a release renamed or removed stops the build, where olddefconfig would drop it
