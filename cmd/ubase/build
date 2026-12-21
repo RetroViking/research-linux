@@ -1,6 +1,7 @@
 # dd and mknod are sbase's, and what nothing here runs goes: the module tools, as the kernel has
 # none, the tools of an initramfs, of which there's none, last and lastlog, which read logs in /var,
-# mesg, as there's neither write nor wall, and nologin, the shell of no account here, among others.
+# mesg, as there's neither write nor wall, nologin, the shell of no account here, and clear, which
+# ncurses' tput clear does, among others.
 # What only the system runs, or only root should, goes in /etc, out of your PATH, as v7 kept mount
 # and getty.
 git=https://git.suckless.org/ubase
@@ -9,7 +10,7 @@ static=musl
 conf='LDFLAGS="$LDFLAGS"'
 rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk bin/blkdiscard bin/ctrlaltdel bin/fsfreeze
 	bin/hwclock bin/killall5 bin/pivot_root bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog
-	bin/mesg bin/nologin'
+	bin/mesg bin/nologin bin/clear'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd

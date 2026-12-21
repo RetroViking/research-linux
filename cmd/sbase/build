@@ -1,12 +1,13 @@
 # The system's bc and dc are Gavin Howard's (so bc's library in share goes too), its make is GNU's,
 # its tar bsdtar, its flock util-linux's, its getconf glibc's, which knows all of sysconf, and its
 # true, false and nohup v7's scripts, in root. logger goes, as there's no syslog for it to write to,
-# and tftp, as nothing here speaks TFTP. Its ed takes v7's -, as -s.
+# and tftp, as nothing here speaks TFTP; and printenv, whoami, logname, link and unlink, as env, id -un,
+# ln and rm do their jobs. Its ed takes v7's -, as -s.
 git=https://git.suckless.org/sbase
 ref=heads/master
 static=musl
 rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/getconf bin/true bin/false bin/nohup
-	bin/logger bin/tftp'
+	bin/logger bin/tftp bin/printenv bin/whoami bin/logname bin/link bin/unlink'
 build() {
 	std
 	# its install is called xinstall, which builds don't look for
