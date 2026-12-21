@@ -35,5 +35,9 @@ shortcuts 2>/dev/null
 : Hardware acceleration
 MOZ_DISABLE_RDD_SANDBOX=1
 
-: Start Xorg after login
-test -z "$DISPLAY" -a "`tty`" = /dev/tty1 && exec startx >/dev/null 2>&1
+: Start Xorg after login on tty1, its cookie in XAUTHORITY, which X reads too
+if [ -z "$DISPLAY" -a "`tty`" = /dev/tty1 ]
+then	exec >/dev/null 2>&1
+	xauth -q add :0 . `od -An -N16 -tu1 /dev/urandom | awk '{ for (i = 1; i <= NF; i++) printf "%02x", $i }'`
+	exec xinit -- vt1 -keeptty -auth $XAUTHORITY
+fi

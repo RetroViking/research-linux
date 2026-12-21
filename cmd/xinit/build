@@ -1,6 +1,8 @@
-# startx and xinit. Not its example xinitrc, which starts twm, xclock and xterm, none of which are
-# here: yours is ~/local/etc/x11/xinitrc, which XINITRC names.
+# xinit, which your profile runs on tty1 once it has put X's cookie in XAUTHORITY, the file the
+# server reads too. Not startx: its 352 lines come to that one command here, and it wrote the
+# cookie again into a file of the server's own, in the home. Nor the example xinitrc, which only
+# startx read: yours is ~/local/etc/x11/xinitrc, which XINITRC names.
 url='https://www.x.org/releases/individual/app/xinit-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/app/ xinit'
 deps=libX11
-rm=etc/X11
+rm='etc/X11 bin/startx'
