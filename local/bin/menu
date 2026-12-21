@@ -24,16 +24,17 @@ bt()
 	fi
 }
 
-: Wi-Fi: the network you are on, to leave, those in range, strongest first, then the rest
+: Wi-Fi: the network you are on, to leave, the rest, then those in range, strongest first, after a scan
 wifimenu()
 {
+	notify-send -t 3000 -i $PIX/wifi-on.png 'Looking for Wi-Fi networks'
 	wpa_cli -i $w scan >/dev/null
 	sleep 3
 	c=`wpa_cli -i $w status | sed -n 's/^ssid=//p'`
 	test "$c" && echo "Disconnect $c"
+	printf 'Forget a network\nTurn Wi-Fi off\n'
 	wpa_cli -i $w scan_results | sort -t'	' -k3,3nr |
 		awk -F'	' -v c="$c" '$5 != "" && $5 != c && !s[$5]++ { print "Connect " $5 }'
-	printf 'Forget a network\nTurn Wi-Fi off\n'
 }
 : and whether wpa_cli did as told, which its exit status never says
 ok() { test "`wpa_cli -i $w "$@"`" = OK; }
@@ -112,7 +113,7 @@ wifi)
 	w=${1##*/}
 	if [ "`cat $1/phy80211/rfkill*/state`" -ne 1 ]
 	then	set on enabled 'rfkill unblock wlan'
-	else	x=`wifimenu | dmenu -i -l 10 -p Wi-Fi`
+	else	x=`wifimenu | dmenu -i -l 20 -p Wi-Fi`
 		case $x in
 		Connect\ *)	wifi "${x#* }";;
 		Disconnect\ *)	ok disconnect && notify-send -i $PIX/wifi-off.png "${x#* } disconnected";;
