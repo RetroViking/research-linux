@@ -1,0 +1,43 @@
+From 6ff1c616f65fb6c8ed1f55627df877916dd7207e Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 02:57:15 +0200
+Subject: [PATCH] :w <name> names a file that had none, as opening it would: it
+ took the path, but kept the name it shows by, which vis derives from the path
+ only at open and at :cd, so the status line and file.name still said there
+ was none
+
+---
+ sam.c      | 2 ++
+ vis-core.h | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/sam.c b/sam.c
+index 4e21bcc..dd616b7 100644
+--- a/sam.c
++++ b/sam.c
+@@ -1588,6 +1588,8 @@ static bool cmd_write(Vis *vis, Win *win, Command *cmd, const char *argv[], Sele
+ 
+ 		if (file->filepath.length == 0) {
+ 			file->filepath = path;
++			char cwd[PATH_MAX];
++			vis_file_set_name_relative(file, vis_current_directory(cwd, countof(cwd)));
+ 			same_file = true;
+ 		}
+ 
+diff --git a/vis-core.h b/vis-core.h
+index c3a2bc9..6d7890d 100644
+--- a/vis-core.h
++++ b/vis-core.h
+@@ -323,6 +323,9 @@ VIS_INTERNAL Win *window_new_file(Vis*, File*, enum UiOption);
+ VIS_INTERNAL void window_selection_save(Win *win);
+ VIS_INTERNAL void window_status_update(Vis *vis, Win *win);
+ 
++VIS_INTERNAL str8 vis_current_directory(char *buffer, s64 buffer_length);
++VIS_INTERNAL void vis_file_set_name_relative(File *file, str8 directory);
++
+ VIS_INTERNAL const char *register_get(Vis*, Register*, s64 *length);
+ VIS_INTERNAL const char *register_slot_get(Vis*, Register*, size_t slot, s64 *length);
+ 
+-- 
+2.56.1
+
