@@ -1,4 +1,4 @@
-From c3f0adb050120d7ed48a4e46434380516826cc1b Mon Sep 17 00:00:00 2001
+From bb780538a88bdc345c9a89b09d5c266d2e3484d6 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 00:26:25 +0200
 Subject: [PATCH] vt: no vcs, vcsa and vcsu devices
@@ -29,10 +29,10 @@ index ae746dcde..d9c1946a7 100644
  					   vt.o defkeymap.o
  obj-$(CONFIG_CONSOLE_TRANSLATIONS)	+= consolemap.o consolemap_deftbl.o \
 diff --git a/drivers/tty/vt/vt.c b/drivers/tty/vt/vt.c
-index f8b7710fb..26f6dfbad 100644
+index 2d6c868e1..507829b6d 100644
 --- a/drivers/tty/vt/vt.c
 +++ b/drivers/tty/vt/vt.c
-@@ -1128,7 +1128,6 @@ int vc_allocate(unsigned int currcons)	/* return 0 on success */
+@@ -1242,7 +1242,6 @@ int vc_allocate(unsigned int currcons)	/* return 0 on success */
  		global_cursor_default = 1;
  
  	vc_init(vc, 1);
@@ -40,7 +40,7 @@ index f8b7710fb..26f6dfbad 100644
  	atomic_notifier_call_chain(&vt_notifier_list, VT_ALLOCATE, &param);
  
  	return 0;
-@@ -1364,7 +1363,6 @@ struct vc_data *vc_deallocate(unsigned int currcons)
+@@ -1478,7 +1477,6 @@ struct vc_data *vc_deallocate(unsigned int currcons)
  
  		param.vc = vc = vc_cons[currcons].d;
  		atomic_notifier_call_chain(&vt_notifier_list, VT_DEALLOCATE, &param);
@@ -48,7 +48,7 @@ index f8b7710fb..26f6dfbad 100644
  		visual_deinit(vc);
  		con_free_unimap(vc);
  		put_pid(vc->vt_pid);
-@@ -3964,8 +3962,6 @@ int __init vty_init(const struct file_operations *console_fops)
+@@ -4078,8 +4076,6 @@ int __init vty_init(const struct file_operations *console_fops)
  	if (IS_ERR(tty0dev))
  		tty0dev = NULL;
  
@@ -58,10 +58,10 @@ index f8b7710fb..26f6dfbad 100644
  			TTY_DRIVER_RESET_TERMIOS);
  	if (IS_ERR(console_driver))
 diff --git a/include/linux/console.h b/include/linux/console.h
-index df2314898..040337add 100644
+index cb8be9ea4..4becd4de9 100644
 --- a/include/linux/console.h
 +++ b/include/linux/console.h
-@@ -733,8 +733,6 @@ extern bool console_suspend_enabled;
+@@ -737,8 +737,6 @@ extern bool console_suspend_enabled;
  extern void console_suspend_all(void);
  extern void console_resume_all(void);
  

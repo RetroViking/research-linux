@@ -1,0 +1,26 @@
+From 43e51bd0268891db1920742476abb6acbf5d7571 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 14:38:39 +0200
+Subject: [PATCH] kbuild: empty directories go with POSIX find and rmdir, as
+ find has no -empty or -delete in POSIX
+
+---
+ scripts/Makefile.asm-headers | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/scripts/Makefile.asm-headers b/scripts/Makefile.asm-headers
+index f1c3d287c..d15666dad 100644
+--- a/scripts/Makefile.asm-headers
++++ b/scripts/Makefile.asm-headers
+@@ -54,7 +54,7 @@ unwanted    := $(filter-out $(generic-y) $(generated-y) $(syscall-y),$(old-heade
+ filechk_wrap = echo "\#include <asm-generic/$*.h>"
+ 
+ quiet_cmd_remove = REMOVE  $(unwanted)
+-      cmd_remove = rm -f $(unwanted); find $(obj) -type d -empty -delete
++      cmd_remove = rm -f $(unwanted); find $(obj) -depth -type d -exec rmdir {} + 2>/dev/null || :
+ 
+ quiet_cmd_syshdr = SYSHDR  $@
+       cmd_syshdr = $(CONFIG_SHELL) $(syshdr) \
+-- 
+2.56.1
+
