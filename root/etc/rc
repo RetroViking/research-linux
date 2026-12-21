@@ -42,8 +42,9 @@ mkdir /tmp/dbus
 dbus-daemon --system
 STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
 wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
-sdhcp -d wlan0 &
-ntpd
+# its -e program runs at each lease, as the network comes up: rdate sets the clock, which cron keeps
+# right on the hour; in the background, as sdhcp waits for it
+sdhcp -d -e '/etc/rdate -n pool.ntp.org &' wlan0 &
 # -n, as it's in the background already, and so that it prints what it ran to stdout and its errors
 # to stderr: else it sends both to syslog, which isn't here, and then to the console
 /etc/cron -n &

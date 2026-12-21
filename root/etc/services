@@ -1,2 +1,2 @@
-# The ports that programs here look up by name: openntpd's
+# The ports that programs here look up by name: rdate's
 ntp	123/udp

@@ -149,8 +149,6 @@ names of hosts, read by the C library
 the name server, read by the C library
 .IP services
 names of network services, read by the C library
-.IP ntpd.conf
-.IR ntpd.conf (5)
 .IP wpa_supplicant.conf
 the Wi-Fi networks,
 .IR wpa_supplicant.conf (5);
@@ -176,6 +174,8 @@ Firefox's settings, for every user
 .IP mkfs.fat
 .IP fatlabel
 .IP hdparm
+.IP hwclock
+.IP rdate
 .IP dmesg
 .IP halt
 commands only the system runs, or only root should, out of PATH, as in v7,
@@ -208,10 +208,8 @@ your XDG_RUNTIME_DIR: your session's bus, PipeWire's sockets
 .IR wpa_cli (8)'s
 sockets
 .IP keyd.socket
-.IP ntpd.sock
-.IP ntpd.drift
-the clock's drift, for
-.IR ntpd (8)
+.IR keyd (1)'s
+socket
 .IP ...
 .RE
 .IP /usr/

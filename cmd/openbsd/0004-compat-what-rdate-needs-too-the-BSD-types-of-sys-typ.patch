@@ -1,0 +1,38 @@
+From c51eae179ad23c2aa6335c76bedc9d8d5aaf33fb Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 10:00:01 +0200
+Subject: [PATCH] compat: what rdate needs, too: the BSD types of sys/types.h,
+ which OpenBSD's headers bring by the way, SA_LEN, and arc4random_buf, as the
+ kernel's random bytes, for the nonce rdate sends the time server
+
+---
+ compat/compat.h | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/compat/compat.h b/compat/compat.h
+index 24a5566..308d546 100644
+--- a/compat/compat.h
++++ b/compat/compat.h
+@@ -17,3 +17,19 @@ void *recallocarray(void *, size_t, size_t, size_t);
+ void warnc(int, const char *, ...);
+ void vwarnc(int, const char *, va_list);
+ extern char *__progname;
++
++/*
++ * And what rdate takes from them: the BSD types (u_char), which OpenBSD's headers bring by
++ * the way, SA_LEN, a socket address's length, and arc4random_buf, here the kernel's random
++ * bytes, for the nonce it sends the time server.
++ */
++#include <sys/types.h>
++#include <sys/random.h>
++
++#define SA_LEN(sa)	((sa)->sa_family == AF_INET6 ? sizeof(struct sockaddr_in6) : sizeof(struct sockaddr_in))
++
++static inline void
++arc4random_buf(void *buf, size_t n)
++{
++	getrandom(buf, n, 0);
++}
+-- 
+2.56.1
+

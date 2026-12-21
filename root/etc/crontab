@@ -1,1 +1,4 @@
 # minute hour day-of-month month day-of-week command, as man cron says
+# on the hour, the clock from a time server, then the hardware clock from the clock, as the kernel
+# reads it at boot (hwclock warns, each time, that it writes UTC, which the hardware clock keeps)
+0 * * * * /etc/rdate -n pool.ntp.org && /etc/hwclock -w /dev/rtc0 2>/dev/null

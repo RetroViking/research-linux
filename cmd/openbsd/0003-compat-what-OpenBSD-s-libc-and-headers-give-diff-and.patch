@@ -1,4 +1,4 @@
-From 15cc4e8ca02922d361cd927ebfd939c5cac0bd51 Mon Sep 17 00:00:00 2001
+From 74b4d0b76bd7672e6606d333e9962bdc460e78b0 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 02:28:00 +0200
 Subject: [PATCH] compat: what OpenBSD's libc and headers give diff and patch,
