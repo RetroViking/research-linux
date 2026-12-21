@@ -8,8 +8,11 @@
 git=https://github.com/gregkh/linux
 ref='tags/v*'
 deps='coreutils rsync'
-# the kernel's own tests (its other architectures stay: crypto/Kconfig reads theirs)
-skip=tools/testing
+# what its build never reads: its own tests, perf, its documentation and the other architectures,
+# but for the Kconfig files the configuration reads there (crypto/Kconfig reads every
+# architecture's) and the XDR files NFS's build makes code from
+skip='tools/testing tools/perf Documentation !Documentation/Kconfig !Documentation/sunrpc/xdr
+	arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig'
 build() {
 	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
 	# links that its install makes: a driver asks for the link, which gets its target. Its GitLab
