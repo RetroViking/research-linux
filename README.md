@@ -472,8 +472,9 @@ Arch Linux's installation image, which knows the machine:
    the disk first to start over).
 7. **Reboot**, take the stick out, and log in as you on the first console: X starts.
 
-To join another Wi-Fi network later, add it to `/etc/wpa_supplicant.conf` and have
-wpa_supplicant read it again:
+To join another Wi-Fi network later, use the Wi-Fi menu, Super+Shift+I (see "Your
+files"). Without X, add it to `/etc/wpa_supplicant.conf` and have wpa_supplicant read it
+again:
 
 ```
 wpa_passphrase '<network>' '<password>' | doas sh -c 'cat >>/etc/wpa_supplicant.conf'
@@ -564,11 +565,13 @@ and firmware that's nowhere to fetch.
 `local/` holds your dotfiles, which `install` copies to `/usr/<you>/local`:
 
 - Very useful scripts are in `local/bin/`.
-- Super+Shift+C opens the Bluetooth menu (`menu bt`): it connects or disconnects each
+- Super+C opens the Bluetooth menu (`menu bt`): it connects or disconnects each
   paired device, with its battery if it says, pairs a new one (put it in pairing mode
   first: the menu looks for 10 seconds), forgets one, or turns Bluetooth off, or on.
-  While a device is connected, the bar says `BT connected`. Super+Shift+I turns Wi-Fi
-  off, or on.
+  While a device is connected, the bar says `BT connected`. Super+Shift+I opens the
+  Wi-Fi menu (`menu wifi`), after a 3-second scan: it leaves the network you're on,
+  joins one in range (asking a new one's password, which shows as you type it, and
+  keeping it in `/etc/wpa_supplicant.conf`), forgets one, or turns Wi-Fi off, or on.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
   icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`. It
