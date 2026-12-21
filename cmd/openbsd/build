@@ -1,17 +1,17 @@
-# OpenBSD's diff and patch, static, as oasis builds them: v7 had diff, and Larry Wall's patch, which
-# OpenBSD's is, came in 1985. OpenBSD has no git: each release is one tarball of its whole tree,
-# 216 MB, with no top directory, of which only these are unpacked, with the four functions of its
-# libc that musl lacks. compat (patch 0003) stands in for the rest of OpenBSD's libc and headers.
+# OpenBSD's diff, patch, pr and col, static, as oasis builds the first two: v7 had diff, pr and col (col -b
+# strips a page's backspaces), and Larry Wall's patch, which OpenBSD's is, came in 1985. OpenBSD has no git:
+# each release is one tarball of its whole tree, 216 MB, with no top directory, of which only these are
+# unpacked, with the four functions of its libc that musl lacks. compat (patch 0003) stands in for the rest
+# of OpenBSD's libc and headers.
 url='https://cdn.openbsd.org/pub/OpenBSD/$v/src.tar.gz'
 ver='curl -fsL https://cdn.openbsd.org/pub/OpenBSD/ | sed -n "s|.*href=\"\([0-9]*\.[0-9]\)/\".*|\1|p" | sort -n | tail -1'
-tar='--exclude CVS usr.bin/diff usr.bin/patch lib/libc/stdlib/strtonum.c lib/libc/stdlib/recallocarray.c \
-	lib/libc/gen/warnc.c lib/libc/gen/vwarnc.c'
+tar='--exclude CVS usr.bin/diff usr.bin/patch usr.bin/pr usr.bin/col lib/libc/stdlib/strtonum.c \
+	lib/libc/stdlib/recallocarray.c lib/libc/gen/warnc.c lib/libc/gen/vwarnc.c'
 static=musl
 build() {
-	for p in diff patch
-	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h -o $p usr.bin/$p/*.c lib/libc/*/*.c
-	done
 	mkdir -p $D/bin $D/usr/man/man1
-	cp diff patch $D/bin
-	cp usr.bin/diff/diff.1 usr.bin/patch/patch.1 $D/usr/man/man1
+	for p in diff patch pr col
+	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h -o $D/bin/$p usr.bin/$p/*.c lib/libc/*/*.c
+		cp usr.bin/$p/$p.1 $D/usr/man/man1
+	done
 }
