@@ -1,9 +1,8 @@
 #!/bin/sh
-# keyd's volume keys run this, as root: ch vol as whoever owns the VT on screen,
-# which login gives to who logs in there. keyd has real-time priority, which its
-# commands inherit and which starves PipeWire: hence chrt. doas, unlike runuser,
-# opens no PAM session, which took 110 ms a press, but clears the environment:
-# hence env
+# keyd's volume keys run this, as root: ch vol as whoever is logged in on the VT
+# on screen, or nothing if no one is. keyd has real-time priority, which its
+# commands inherit and which starves PipeWire: hence chrt. doas clears the
+# environment: hence env
 read t </sys/class/tty/tty0/active
 while read u l _
 do	case $l in /dev/$t) break; esac
