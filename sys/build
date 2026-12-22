@@ -7,7 +7,7 @@
 # takes seconds to list them.
 git=https://github.com/gregkh/linux
 ref='tags/v*'
-deps='coreutils rsync'
+deps='bc bison coreutils elfutils flex rsync'
 # what its build never reads: its own tests, perf, its documentation and the other architectures,
 # but for the Kconfig files the configuration reads there (crypto/Kconfig reads every
 # architecture's), the makefile that fs/hostfs includes even when it's off, and the XDR files
