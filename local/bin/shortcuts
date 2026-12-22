@@ -1,5 +1,6 @@
-#! /bin/sh
-
+#!/bin/sh
+: makes the bookmarks in bm-dirs and bm-files, a key and a path a line, into
+: aliases and variables for ksh, and keys for lf
 c=${XDG_CONFIG_HOME?}
 exec 3>$c/shell/shortcutrc 4>$c/lf/shortcutrc
 sed 's/#.*//; /^[ 	]*$/d' $c/shell/bm-dirs | while read -r k d

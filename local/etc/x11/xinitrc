@@ -1,5 +1,5 @@
 #!/bin/sh
-# a session bus, which runs this file again with the bus's address set
+: a session bus, which runs this file again with its address set
 test "$DBUS_SESSION_BUS_ADDRESS" || exec dbus-run-session "$0"
 setbg &
 status &
@@ -7,17 +7,21 @@ xset r rate 300 50 s 1800 dpms 1800 1800 1800
 xrdb $XDG_CONFIG_HOME/x11/xresources
 xhidecursor &
 clipkeep &
-# PipeWire, unless it still runs from an earlier X session
+: PipeWire, unless it still runs from an earlier X session
 test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
-# your movies and TV shows, read-only, for the phone, till you log out: WebDAV, which its
-# players browse as folders, on port 8080; nothing else in srv/media is listed or served.
-# With no config, rclone would make ~/.config/rclone. It gets its socket open already, as from a service
-# manager: on IPv4 alone, which the router keeps from the internet. Its own --addr, even 0.0.0.0, takes in
-# the laptop's IPv6 address too, a public one
+: your films and TV shows, read-only, for the phone, till you log out, over
+: WebDAV, which its players browse as folders, on port 8080. Nothing else in
+: srv/media is listed or served. With no config rclone would make
+: ~/.config/rclone. It gets its socket already open, as from a service manager,
+: on IPv4 alone, which the router keeps from the internet, as its own --addr,
+: even 0.0.0.0, takes in the IPv6 address of the laptop too, a public one
 python3 -c 'import os, socket, sys
-s = socket.create_server(("", 8080)); s.set_inheritable(True); os.dup2(s.fileno(), 3)
+s = socket.create_server(("", 8080))
+s.set_inheritable(True)
+os.dup2(s.fileno(), 3)
 os.environ.update(LISTEN_FDS="1", LISTEN_PID=str(os.getpid()))
 os.execvp(sys.argv[1], sys.argv[1:])' \
-	rclone serve webdav -q --config /dev/null --read-only --include '/{movies,tv}/**' ~/srv/media &
+	rclone serve webdav -q --config /dev/null --read-only \
+	--include '/{movies,tv}/**' ~/srv/media &
 
 exec dwm

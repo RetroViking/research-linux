@@ -1,119 +1,168 @@
-#! /bin/sh
-: one menu per argument, so that each gets its own key in dwm
+#!/bin/sh
+: menu name shows one of the menus below, so that each gets its own key in dwm
 n=
 
-: Bluetooth: the devices to connect, or disconnect, with their battery if they say, then the rest
-btmenu()
-{
+say() {
+	i=$1
+	shift
+	notify-send -i $PIX/$i.png "$@"
+}
+
+: the Bluetooth devices to connect, or disconnect, with their battery if they
+: say, then the rest
+btmenu() {
 	c=`bluetoothctl devices Connected`
 	bluetoothctl devices Paired | while read -r _ a d
 	do	case $c in
-		*$a*)	echo "Disconnect $d`bluetoothctl info $a | sed -n 's/.*Battery Percentage.*(\(.*\))/ (\1%)/p'`";;
+		*$a*)	b=`bluetoothctl info $a |
+			sed -n 's/.*Battery Percentage.*(\(.*\))/ (\1%)/p'`
+			echo "Disconnect $d$b";;
 		*)	echo "Connect $d"
 		esac
 	done
-	printf 'Pair a new device\nForget a device\nTurn Bluetooth off\n'
+	echo 'Pair a new device
+Forget a device
+Turn Bluetooth off'
 }
-: and the command $1 of bluetoothctl on the device named $2, saying how it went
-bt()
-{
-	a=`bluetoothctl devices | while read -r _ a d; do test "$d" = "$2" && echo $a; done`
+
+: does the command $1 of bluetoothctl on the device named $2, and says how it
+: went
+bt() {
+	a=`bluetoothctl devices | while read -r _ a d
+		do	test "$d" = "$2" && echo $a
+		done`
 	if bluetoothctl $1 $a >/dev/null
-	then	notify-send -i $PIX/bluetooth-on.png "$2 ${1%e}ed"
-	else	notify-send -i $PIX/bluetooth-off.png "Couldn't $1 $2"; return 1
+	then	say bluetooth-on "$2 ${1%e}ed"
+	else	say bluetooth-off "Couldn't $1 $2"
+		return 1
 	fi
 }
 
-: Wi-Fi: the network you are on, to leave, the rest, then those in range, strongest first, after a scan,
-: each with its signal, as the kernel rates it in /proc/net/wireless: -110 dBm is none, -40 or more is full
-wifimenu()
-{
-	notify-send -t 3000 -i $PIX/wifi-on.png 'Looking for Wi-Fi networks'
+: the Wi-Fi network you are on, to leave, the rest, then those in range,
+: strongest first, after a scan, each with its signal, as the kernel rates it in
+: /proc/net/wireless, where -110 dBm is none, and -40 or more is full
+wifimenu() {
+	say wifi-on -t 3000 'Looking for Wi-Fi networks'
 	wpa_cli -i $w scan >/dev/null
 	sleep 3
+	c=`wpa_cli -i $w status | sed -n 's/^ssid=//p'`
 	wpa_cli -i $w scan_results | sort -t'	' -k3,3nr |
-	awk -F'	' -v c="`wpa_cli -i $w status | sed -n 's/^ssid=//p'`" '
+	awk -F'	' -v c="$c" '
 	$5 != "" && !s[$5]++ {
 		q = int(($3 + 110) * 10 / 7)
 		e = sprintf("%s (%d%%)", $5, q > 100 ? 100 : q)
-		if ($5 == c) print "Disconnect " e; else l = l "\nConnect " e
+		if ($5 == c) print "Disconnect " e
+		else l = l "\nConnect " e
 	}
 	END { print "Forget a network\nTurn Wi-Fi off" l }'
 }
-: and whether wpa_cli did as told, which its exit status never says
+
+: whether wpa_cli did as told, which its exit status never says
 ok() { test "`wpa_cli -i $w "$@"`" = OK; }
-: and the number of the network named $1, if wpa_supplicant knows it
-netid() { wpa_cli -i $w list_networks | while IFS='	' read -r k s _; do test "$s" = "$1" && echo $k; done; }
-: and joins the network named $1: one it knows, or a new one, which it keeps, with your password if it needs one
-wifi()
-{
+
+: the number of the network named $1, if wpa_supplicant knows it
+netid() {
+	wpa_cli -i $w list_networks | while IFS='	' read -r k s _
+	do	test "$s" = "$1" && echo $k
+	done
+}
+
+: joins the network named $1, one it knows, or a new one, which it keeps, with
+: your password if it needs one
+wifi() {
 	k=`netid "$1"`
-	if test -z "$k"
+	if [ ! "$k" ]
 	then	k=`wpa_cli -i $w add_network`
 		ok set_network $k ssid "\"$1\""
-		case `wpa_cli -i $w scan_results | while IFS='	' read -r _ _ _ f s; do test "$s" = "$1" && echo "$f"; done` in
-		*PSK*)	p=`dmenu -p "Password for $1:" </dev/null` && ok set_network $k psk "\"$p\"" || {
+		f=`wpa_cli -i $w scan_results |
+			while IFS='	' read -r _ _ _ f s
+			do	test "$s" = "$1" && echo "$f"
+			done`
+		case $f in
+		*PSK*)	p=`dmenu -p "Password for $1:" </dev/null` &&
+			ok set_network $k psk "\"$p\"" || {
 				ok remove_network $k
-				notify-send -i $PIX/wifi-off.png "Not joining $1" 'A password is 8 to 63 characters'
-				return 1
+				say wifi-off "Not joining $1" \
+					'A password is 8 to 63 characters'
+				return
 			};;
 		*WPA*|*RSN*)
 			ok remove_network $k
-			notify-send -i $PIX/wifi-off.png "Can't join $1" 'It takes WPA3 alone, or a user name'
-			return 1;;
+			say wifi-off "Can't join $1" \
+				'It takes WPA3 alone, or a user name'
+			return;;
 		*)	ok set_network $k key_mgmt NONE
 		esac
 	fi
-	: select_network disables the others, which enable_network all enables again, before save_config
-	ok select_network $k && ok enable_network all && ok save_config && notify-send -i $PIX/wifi-on.png "Joining $1"
+	: select_network disables the others, which enable_network all enables
+	: again, before save_config
+	ok select_network $k && ok enable_network all && ok save_config &&
+	say wifi-on "Joining $1"
 }
 
 case $1 in
 
 emoji)
 	c=`cut -d ';' -f1 $XDG_DATA_HOME/chars/* | dmenu -i -l 30`
-	test "$c" && printf %s ${c%% *} | xclip -sel c && xdotool key Shift+Insert ;;
+	test "$c" && printf %s ${c%% *} | xclip -sel c &&
+	xdotool key Shift+Insert;;
 
 kill)
 	p=`pgrep -lu $USER | dmenu -l 15 -i -p 'Select process to kill'`
-	test "$p" && kill -9 ${p%% *} ;;
+	test "$p" && kill -9 ${p%% *};;
 
 tsp)
 	t=`tsp | dmenu -l 15 -i -p 'Task Spooler'`
-	test "$t" && tsp -k ${t%% *} && pkill -10 status ;;
+	test "$t" && tsp -k ${t%% *} && pkill -10 status;;
 
 shutdown)
-	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes && doas poweroff ;;
+	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes &&
+	doas poweroff;;
 
 sybil)
 	if [ -e $DOTS/bin/sybil-add ]
-	then	st -n floatterm -g 60x1 -e sh -c 'read -r i; test "$i" && setsid -f sybil-add "$i"'
+	then	st -n floatterm -g 60x1 -e sh -c 'read -r i
+			test "$i" && setsid -f sybil-add "$i"'
 	else	notify-send 'Script is missing'
-	fi ;;
+	fi;;
 
 bt)
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -ne 1 ]
 	then	set on enabled 'rfkill unblock bluetooth'
 	else	x=`btmenu | dmenu -i -l 10 -p Bluetooth`
 		case $x in
-		Connect\ *)	bt connect "${x#* }";;
-		Disconnect\ *)	x=${x#* }; bt disconnect "${x% (*%)}";;
-		Pair*)	notify-send -i $PIX/bluetooth-on.png 'Looking for devices for 10 seconds' 'Put yours in pairing mode'
+		Connect\ *)
+			bt connect "${x#* }";;
+		Disconnect\ *)
+			x=${x#* }
+			bt disconnect "${x% (*%)}";;
+		Pair*)	say bluetooth-on 'Looking for devices for 10 seconds' \
+				'Put yours in pairing mode'
 			bluetoothctl --timeout 10 scan on >/dev/null
 			p=`bluetoothctl devices Paired`
-			: the new devices that have a name: the one you pick is trusted, so that it connects by itself
+			: the new devices that have a name. The one you pick is
+			: trusted, so that it connects by itself
 			x=`bluetoothctl devices | while read -r _ a d
-				do	case $p in *$a*) continue; esac
-					case $d in ??-??-??-??-??-??) ;; *) echo "$d"; esac
-				done | dmenu -i -l 10 -p 'Pair which device?'` &&
-			bt pair "$x" && bluetoothctl trust $a >/dev/null && bt connect "$x";;
-		Forget*) x=`bluetoothctl devices Paired | cut -d' ' -f3- | dmenu -i -l 10 -p 'Forget which device?'` &&
+				do	case $p,$d in
+					*$a*|*,??-??-??-??-??-??)	;;
+					*)	echo "$d"
+					esac
+				done |
+				dmenu -i -l 10 -p 'Pair which device?'` &&
+			bt pair "$x" && bluetoothctl trust $a >/dev/null &&
+			bt connect "$x";;
+		Forget*)
+			x=`bluetoothctl devices Paired | cut -d' ' -f3- |
+				dmenu -i -l 10 -p 'Forget which device?'` &&
 			bt remove "$x";;
-		Turn*)	y=Yes; set off disabled 'rfkill block bluetooth'
+		Turn*)	y=Yes
+			set off disabled 'rfkill block bluetooth'
 		esac
 	fi
 	: turned on or off
-	case $1 in o*) n=Bluetooth s=35 i=bluetooth-$1; esac ;;
+	case $1 in
+	o*)	n=Bluetooth s=35 i=bluetooth-$1
+	esac;;
 
 wifi)
 	set -- /sys/class/net/w*
@@ -122,15 +171,26 @@ wifi)
 	then	set on enabled 'rfkill unblock wlan'
 	else	x=`wifimenu | dmenu -i -l 20 -p Wi-Fi`
 		case $x in
-		Connect\ *)	x=${x#* }; wifi "${x% (*%)}";;
-		Disconnect\ *)	x=${x#* }; ok disconnect && notify-send -i $PIX/wifi-off.png "${x% (*%)} disconnected";;
-		Forget*) x=`wpa_cli -i $w list_networks | sed 1d | cut -f2 | dmenu -i -l 10 -p 'Forget which network?'` &&
-			ok remove_network `netid "$x"` && ok save_config && notify-send -i $PIX/wifi-off.png "$x forgotten";;
-		Turn*)	y=Yes; set off disabled 'rfkill block wlan'
+		Connect\ *)
+			x=${x#* }
+			wifi "${x% (*%)}";;
+		Disconnect\ *)
+			x=${x#* }
+			ok disconnect &&
+			say wifi-off "${x% (*%)} disconnected";;
+		Forget*)
+			x=`wpa_cli -i $w list_networks | sed 1d | cut -f2 |
+				dmenu -i -l 10 -p 'Forget which network?'` &&
+			ok remove_network `netid "$x"` && ok save_config &&
+			say wifi-off "$x forgotten";;
+		Turn*)	y=Yes
+			set off disabled 'rfkill block wlan'
 		esac
 	fi
 	: turned on or off
-	case $1 in o*) n=Wi-Fi s=35 i=wifi-$1; esac ;;
+	case $1 in
+	o*)	n=Wi-Fi s=35 i=wifi-$1
+	esac;;
 
 transmission)
 	n=Transmission s=12 i=transmission
@@ -141,7 +201,8 @@ transmission)
 
 esac
 
-: the toggles set n, the name of what they turn on or off, and y once a menu has asked
-test $n && test "${y:-`printf 'No\nYes' | dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
-notify-send -i $PIX/$i.png "$n $2" &&
-sleep 1 && pkill -$s status
+: the toggles set n, the name of what they turn on or off, i, its icon, and s,
+: the signal the bar takes for it, and y once a menu has asked
+test $n &&
+test "${y:-`printf 'No\nYes' | dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
+say $i "$n $2" && sleep 1 && pkill -$s status

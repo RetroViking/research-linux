@@ -1,43 +1,58 @@
 #!/bin/sh
-# hotplugd runs this as root for each device event, with the event's variables:
-# it gives your groups the devices that X, sound and adb open, the backlight ch sets, at the
-# brightness shutdown saved, and rfkill, which menu's Wi-Fi and Bluetooth switches use, and
-# sets up disks. A phone unplugged while mounted stops the simple-mtpfs that held it, which
-# unmounts it: its mount stayed, and hid the phone from mountctl once plugged in again.
-# A Bluetooth controller that comes, or a device that connects or disconnects (the kernel adds
-# hci0:<handle> for each connection), wakes the bar, which shows it.
-case $SUBSYSTEM in bluetooth) exec pkill -35 status; esac
+# hotplugd runs this as root for each device event, with the event's variables,
+# hundreds of times at boot. It gives your groups the devices that X, sound and
+# adb open, the backlight, which ch sets, at the brightness shutdown saved, and
+# rfkill, which menu's Wi-Fi and Bluetooth switches use, and sets up disks.
+
+# A Bluetooth controller that comes, or a device that connects or disconnects
+# (the kernel adds hci0:<handle> for each connection), wakes the bar, which
+# shows it.
+case $SUBSYSTEM in
+bluetooth)	exec pkill -35 status
+esac
 case $ACTION,$DEVNAME in
 add,*)	;;
 remove,bus/usb/*)
-	for p in `pidof simple-mtpfs`; do ls -l /proc/$p/fd | grep -q " /dev/$DEVNAME" && kill $p; done
+	# a phone unplugged while mounted stops the simple-mtpfs that held it,
+	# which unmounts it: its mount stayed, and hid the phone from mountctl
+	# once plugged in again
+	for p in `pidof simple-mtpfs`
+	do	ls -l /proc/$p/fd | grep -q " /dev/$DEVNAME" && kill $p
+	done
 	exit;;
 *)	exit
 esac
 f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
-if [ $SUBSYSTEM = backlight ]
-then	f=/sys$DEVPATH/brightness
+case $SUBSYSTEM in
+backlight)
+	f=/sys$DEVPATH/brightness
 	own video 664
-	# a twentieth at least, as a screen turned down to 0 stayed black at the next boot, and only X has the
-	# keys to raise it
-	read b 2>/dev/null </etc/brightness && read m </sys$DEVPATH/max_brightness && echo $((b*20 > m ? b : m/20)) >$f
-fi
+	# a twentieth at least, as a screen turned down to 0 stayed black at the
+	# next boot, and only X has the keys to raise it
+	read b 2>/dev/null </etc/brightness &&
+	read m </sys$DEVPATH/max_brightness &&
+	echo $((b*20 > m ? b : m/20)) >$f
+esac
 case $DEVNAME in
 dri/*)	own video 660;;
-input/*) own input 660;;
+input/*)	own input 660;;
 snd/*)	own audio 660;;
-bus/usb/*) own wheel 664;;
+bus/usb/*)	own wheel 664;;
 fuse)	own root 666;;
 rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler
 	read r </sys$DEVPATH/queue/rotational
-	# a spinning disk: hdparm keeps it from parking its heads while in use, where its bridge lets
-	# it (the external HDD's USB one doesn't), and the kernel stops it before a power-off, as it
-	# does unasked for SATA disks alone: a USB disk lost its power spinning, its heads retracting hard
-	if [ $r != 0 ]; then
-		/etc/hdparm -B 254 -S 0 $f 2>/dev/null
-		for m in /sys$DEVPATH/device/scsi_disk/*/manage_shutdown; do echo 1 >$m; done
-	fi
+	case $r in
+	0)	exit
+	esac
+	# a spinning disk: hdparm keeps it from parking its heads while in use,
+	# where its bridge lets it (the external HDD's USB one doesn't), and the
+	# kernel stops it before a power-off, as it does unasked for SATA disks
+	# alone: a USB disk lost its power spinning, its heads retracting hard
+	/etc/hdparm -B 254 -S 0 $f 2>/dev/null
+	for m in /sys$DEVPATH/device/scsi_disk/*/manage_shutdown
+	do	echo 1 >$m
+	done
 esac

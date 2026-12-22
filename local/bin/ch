@@ -1,44 +1,53 @@
-#!/bin/dash
+#!/bin/sh
+# ch vol 5 +, ch vol 5 - and ch vol mute set the volume, ch br 5 + and ch br 5 -
+# the brightness, and ch kb the keyboard's other layout. A held key runs this
+# faster than it finishes, so it forks little
 
 case $1 in
 
 vol)
+	# The lock keeps the steps of a held key from overwriting each other.
+	# pactl, not wpctl: bursts of wpctl set-volume desync the sink from its
+	# route and freeze the volume.
+	step() { flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $1%; }
+
+	# ch.vol holds the volume last shown, so a step up at 100% changes
+	# nothing. If it was lowered elsewhere since, the step is made below,
+	# once the volume is read.
+	r=$XDG_RUNTIME_DIR/ch
 	case $2 in
 	mute)	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;;
-	*)	# A held key runs this faster than it finishes: the lock keeps steps from overwriting each other.
-		# pactl, not wpctl: bursts of wpctl set-volume desync the sink from its route and freeze the volume.
-		# ch.vol holds the volume last shown, so a step up at 100% changes nothing.
-		# If it was lowered elsewhere since, the step is made below, once the volume is read.
-		read p 2>/dev/null <$XDG_RUNTIME_DIR/ch.vol
+	*)	read p 2>/dev/null <$r.vol
 		case $3$p in
-		+100)	s=$2 ;;
-		*)	flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $3$2% || exit
+		+100)	s=$2;;
+		*)	step $3$2 || exit
 		esac
 	esac
 
-	# Notify one at a time, in order. A run skips this if another is already waiting to, as that one reads a newer volume.
-	exec 8>$XDG_RUNTIME_DIR/ch.wait 9>$XDG_RUNTIME_DIR/ch.show
+	# Notify one at a time, in order. A run skips this if another is already
+	# waiting to, as that one reads a newer volume.
+	exec 8>$r.wait 9>$r.show
 	flock -n 8 || exit
 	flock 9
 	exec 8>&-
 	v=`wpctl get-volume @DEFAULT_AUDIO_SINK@`
 	p=${v#* } p=${p%% *}
 	p=${p%.*}${p#*.} p=${p#0} p=${p#0}
-	test $s && test $p -lt 100 && flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ +$s% && p=$((p + s))
+	test $s && test $p -lt 100 && step +$s && p=$((p + s))
 	test $p -gt 100 && pactl set-sink-volume @DEFAULT_SINK@ 100% && p=100
-	echo $p >$XDG_RUNTIME_DIR/ch.vol
+	echo $p >$r.vol
 
 	case $v in
-	*MUTED*)
-		exec notify-send -e -a volume -u low -t 2000 -r 9993 -i $PIX/volume-mute.png Volume Muted;;
-	*)
-		exec notify-send -e -a volume -u low -t 2000 -r 9993 -h int:value:$p -i $PIX/volume-on.png Volume $p%
-	esac;;
+	*MUTED*)	set -- -i $PIX/volume-mute.png Volume Muted;;
+	*)	set -- -h int:value:$p -i $PIX/volume-on.png Volume $p%
+	esac
+	exec notify-send -e -a volume -u low -t 2000 -r 9993 "$@";;
 
 br)
-	# CIE lightness, the perceptual scale, from 0 to the maximum m: p% is ((p+16)^3-16^3)/(116^3-16^3) of m.
-	# brightnessctl -e4's (p/100)^4 left all below 22% at 0 or 1 unit of 937, pitch dark.
-	# A step moves at least one unit.
+	# CIE lightness, the perceptual scale, from 0 to the maximum m: p% is
+	# ((p+16)^3-16^3)/(116^3-16^3) of m. brightnessctl -e4's (p/100)^4 left
+	# all below 22% at 0 or 1 unit of 937, pitch dark. A step moves at least
+	# one unit.
 	cd /sys/class/backlight/*
 	read m <max_brightness
 	read c <brightness
@@ -50,7 +59,8 @@ br)
 	test $n = $c && n=$((c$31)) n=$((n<0?0:n>m?m:n))
 	echo $n >brightness
 	pc $n
-	exec notify-send -e -a backlight -u low -t 1000 -r 9994 -h int:value:$p -i $PIX/brightness.png Brightness $p% ;;
+	exec notify-send -e -a backlight -u low -t 1000 -r 9994 \
+		-h int:value:$p -i $PIX/brightness.png Brightness $p%;;
 
 kb)
 	setxkbmap -query | grep -q ro && exec setxkbmap us

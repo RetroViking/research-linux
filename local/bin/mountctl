@@ -1,102 +1,133 @@
-#!/bin/dash
-
+#!/bin/sh
+: mountctl mounts a partition, a disc or an Android phone where you say, and
+: mountctl -u unmounts one
 set -e
-: mount and umount, which only root runs, are in /etc where the system keeps them out of PATH, as v7 did
+: mount and umount, which only root runs, are in /etc, out of PATH, as in v7
 PATH=$PATH:/etc
 
-fail() { notify-send "$1" "$2"; exit 1; }
+fail() {
+	notify-send "$1" "$2"
+	exit 1
+}
 
 case $1 in
 -u)
 	list=`
-		: MOUNTED DROIDS
-		findmnt -t fuse -Pno SOURCE,TARGET | while read -r line; do
-			eval "$line"
-			case $SOURCE in simple-mtpfs-*)
-				printf '📱%s (%s)\n' "$TARGET" "$SOURCE"
+		findmnt -t fuse -Pno SOURCE,TARGET | while read -r l
+		do	eval "$l"
+			case $SOURCE in
+			simple-mtpfs-*)	printf '📱%s (%s)\n' "$TARGET" "$SOURCE"
 			esac
 		done
-		: MOUNTED VOLUMES
-		findmnt --real -Pno SOURCE,TARGET,SIZE | while read -r line; do
-			eval "$line"
-			case $TARGET in /boot*|/) continue; esac
-			printf '💾%s (%s, %s)\n' "$TARGET" "$SOURCE" "$SIZE"
+		findmnt --real -Pno SOURCE,TARGET,SIZE | while read -r l
+		do	eval "$l"
+			case $TARGET in
+			/boot*|/)	;;
+			*)	printf '💾%s (%s, %s)\n' \
+					"$TARGET" "$SOURCE" "$SIZE"
+			esac
 		done
 	`
 	test "$list"
-	chosen=`printf '%s\n' "$list" | dmenu -i -p 'Unmount which device?'`
-	test "$chosen"
+	pick=`printf '%s\n' "$list" | dmenu -i -p 'Unmount which device?'`
+	test "$pick"
 	: the path starts at the first slash, however many bytes the icon takes
-	target=/${chosen#*/}
-	target=${target%% (*}
-	: not umount -l, which succeeds while the disk is still in use, and being written
-	doas umount "$target" || fail "$target not unmounted" 'Something still uses it: close that, and try again.'
-	chosen="$chosen has been unmounted"
-	: a USB disk with nothing left mounted is stopped, or unplugging it would retract its heads hard. The kernel
-	: then forgets it until it is plugged in again, which would lose a card reader, or a stick, for no gain
-	part=${chosen##*/}
+	to=/${pick#*/}
+	to=${to%% (*}
+	: not umount -l, which succeeds while the disk is still in use, and
+	: being written
+	doas umount "$to" || fail "$to not unmounted" \
+		'Something still uses it: close that, and try again.'
+	msg="$pick has been unmounted"
+	: a USB disk with nothing left mounted is stopped, or unplugging it
+	: would retract its heads hard. The kernel then forgets it until it is
+	: plugged in again, which would lose a card reader, or a stick, for no
+	: gain
+	part=${pick##*/}
 	part=${part%%,*}
 	disk=`lsblk -dno PKNAME "/dev/$part"` || :
 	disk=${disk:-$part}
-	case `lsblk -dnro TRAN,RM "/dev/$disk"`,`lsblk -nro MOUNTPOINT "/dev/$disk"` in 'usb 0,')
+	usb=`lsblk -dnro TRAN,RM "/dev/$disk"` || :
+	case $usb,`lsblk -nro MOUNTPOINT "/dev/$disk"` in
+	'usb 0,')
 		cd /sys/block/$disk/device
-		echo 1 | doas tee scsi_disk/*/manage_runtime_start_stop delete >/dev/null ||
-		fail "$target unmounted" "Its disk, $disk, did not stop."
-		chosen="$chosen, and its disk stopped: unplug it"
+		echo 1 | doas tee scsi_disk/*/manage_runtime_start_stop delete \
+			>/dev/null ||
+		fail "$to unmounted" "Its disk, $disk, did not stop."
+		msg="$msg, and its disk stopped: unplug it"
 	esac
-	exec notify-send "Device unmounted" "$chosen" ;;
-?*)	echo 'usage: mountctl [-u]' 1>&2
+	exec notify-send 'Device unmounted' "$msg";;
+?*)	echo 'usage: mountctl [-u]' >&2
 	exit 1
 esac
 
+: the phones, then the partitions and discs without a mountpoint, whose types
+: and labels only root can read
 list=`
-	: MOUNTABLE DROIDS
-	simple-mtpfs -l 2>/dev/null | while read -r line; do
-		findmnt -S simple-mtpfs-${line%%:*} >/dev/null ||
-		printf '📱%s\n' "$line"
+	simple-mtpfs -l 2>/dev/null | while read -r l
+	do	findmnt -S simple-mtpfs-${l%%:*} >/dev/null ||
+		printf '📱%s\n' "$l"
 	done
-	: MOUNTABLE VOLUMES, the partitions and discs without a mountpoint. Only root can read their types and labels
-	doas lsblk -Ppo NAME,TYPE,SIZE,LABEL,FSTYPE,MOUNTPOINT | while read -r line; do
-		eval "$line"
-		case $TYPE,$MOUNTPOINT in part,|rom,)
-			printf '💾%s (%s%s%s)\n' "$NAME" "$SIZE" "${LABEL:+, $LABEL}" "${FSTYPE:+, $FSTYPE}"
+	doas lsblk -Ppo NAME,TYPE,SIZE,LABEL,FSTYPE,MOUNTPOINT | while read -r l
+	do	eval "$l"
+		case $TYPE,$MOUNTPOINT in
+		part,|rom,)
+			printf '💾%s (%s%s%s)\n' "$NAME" "$SIZE" \
+				"${LABEL:+, $LABEL}" "${FSTYPE:+, $FSTYPE}"
 		esac
 	done
 `
-
 test "$list"
-chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
+pick=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
-askmp() {
-	mountpoint=`find /mnt $HOME ! -path /mnt ! -path "$HOME" -prune -type d -exec empty {} \; -print 2>/dev/null |
+: sets to, where to mount it, an empty directory, or a new one
+ask() {
+	to=`find /mnt $HOME ! -path /mnt ! -path "$HOME" -prune -type d \
+		-exec empty {} \; -print 2>/dev/null |
 		dmenu -i -p 'Mount this device where?'`
-	test "$mountpoint"
-	if [ ! -d "$mountpoint" ]; then
-		a=`printf 'No\nYes' | dmenu -i -p "$mountpoint does not exist. Create it?"`
-		case $a in Yes) mkdir -p "$mountpoint" || doas mkdir -p "$mountpoint"; esac
+	test "$to"
+	if [ ! -d "$to" ]
+	then	a=`printf 'No\nYes' |
+			dmenu -i -p "$to does not exist. Create it?"`
+		case $a in
+		Yes)	mkdir -p "$to" || doas mkdir -p "$to"
+		esac
 	fi
 }
 
-case $chosen in
-💾*)	device=${chosen#💾}
-	device=${device%% (*}
-	doas mount "$device" && exec notify-send "💾 Device Mounted" "$device mounted"
-	askmp
-	: ubase mount never guesses the type, which ends the line chosen, and takes options only before the device
-	type=${chosen##* }
+case $pick in
+💾*)	dev=${pick#💾}
+	dev=${dev%% (*}
+	doas mount "$dev" &&
+	exec notify-send '💾 Device Mounted' "$dev mounted"
+	ask
+	: ubase mount never guesses the type, which ends the line chosen, and
+	: takes options only before the device
+	type=${pick##* }
 	type=${type%)}
-	case $type in ntfs) type=ntfs3; esac
+	case $type in
+	ntfs)	type=ntfs3
+	esac
 	: these record no owner, so their files are yours
 	own=
-	case $type in vfat|exfat|ntfs3) own="-o uid=`id -u`,gid=`id -g`"; esac
-	doas mount -t $type $own "$device" "$mountpoint" || fail "💾 $device not mounted"
-	notify-send "💾 Device Mounted" "$device mounted to $mountpoint"
-	;;
-📱*)	mtpnum=${chosen#📱}
-	mtpnum=${mtpnum%%:*}
-	mountdroid() { doas simple-mtpfs -o allow_other -o fsname="simple-mtpfs-$mtpnum" --device "$mtpnum" "$mountpoint"; }
-	notify-send '❗ Note' 'Remember to allow file access on your Android now.'
-	askmp
-	mountdroid || { sleep 5; mountdroid; } || fail '🤖 Android not mounted' 'Unlock it, allow file access, and try again.'
-	notify-send "🤖 Android Mounted" "Android device mounted to $mountpoint"
+	case $type in
+	vfat|exfat|ntfs3)	own="-o uid=`id -u`,gid=`id -g`"
+	esac
+	doas mount -t $type $own "$dev" "$to" || fail "💾 $dev not mounted"
+	notify-send '💾 Device Mounted' "$dev mounted to $to";;
+📱*)	n=${pick#📱}
+	n=${n%%:*}
+	phone() {
+		doas simple-mtpfs -o allow_other -o fsname=simple-mtpfs-$n \
+			--device $n "$to"
+	}
+	notify-send '❗ Note' \
+		'Remember to allow file access on your Android now.'
+	ask
+	phone || {
+		sleep 5
+		phone
+	} || fail '🤖 Android not mounted' \
+		'Unlock it, allow file access, and try again.'
+	notify-send '🤖 Android Mounted' "Android device mounted to $to"
 esac

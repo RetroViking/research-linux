@@ -1,17 +1,16 @@
-#! /bin/sh
-
-url=${1:-`xclip -o`}
-
-case $url in
-	*youtube.com*|*youtu.be*|*.mkv|*.webm|*.mp4)
-		setsid -f mpv --terminal=no $url >/dev/null 2>&1 ;;
-	*.png|*.jpg|*.jpeg|*.gif|*.webp|*.pdf|*.cbz|*.cbr)
-		f=/tmp/${url##*/}
-		curl -sL -o $f $url && xdg-open $f >/dev/null 2>&1 & ;;
-	*.mp3|*.flac|*.opus|*.mp3?source*)
-		dl -o . -d $url >/dev/null 2>&1 ;;
-	magnet:\?*|*.torrent)
-		transadd $url >/dev/null 2>&1 & ;;
-	*)
-		setsid -f $BROWSER $url >/dev/null 2>&1
+#!/bin/sh
+: opens a link, or the one copied, with the program for what it names
+u=${1:-`xclip -o`}
+exec >/dev/null 2>&1
+case $u in
+*youtube.com*|*youtu.be*|*.mkv|*.webm|*.mp4)
+	setsid -f mpv --terminal=no $u;;
+*.png|*.jpg|*.jpeg|*.gif|*.webp|*.pdf|*.cbz|*.cbr)
+	f=/tmp/${u##*/}
+	curl -sL -o $f $u && xdg-open $f &;;
+*.mp3|*.flac|*.opus|*.mp3?source*)
+	dl -o . -d $u;;
+magnet:\?*|*.torrent)
+	transadd $u &;;
+*)	setsid -f $BROWSER $u
 esac

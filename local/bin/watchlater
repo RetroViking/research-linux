@@ -1,18 +1,24 @@
-#! /bin/sh
-
+#!/bin/sh
+: sorts the torrents that came, or a directory named. The films go to WL and the
+: directories with sound in them to your music. Then a directory goes that has
+: no film, sound, book or archive left in it
+: ${WL?} ${XDG_MUSIC_DIR?}
 chdir "${1:-$HOME/srv/media/torrents}" || exit
 empty . && exit
+mkdir -p $WL $XDG_MUSIC_DIR
 
-export watch music
-watch=${WL?}
-music=${XDG_MUSIC_DIR?}
+find . -type f \( -name '*.[mM][pP]4' -o -name '*.[mM][kK][vV]' \) \
+	-exec sh -c 'safe mv "$@" $WL' sh {} +
+find . ! -name . -prune -type d -exec sh -c 'for d
+do	find "$d" -type f | grep -qiE "\.(mp3|m4b|flac|m4a|opus)$" &&
+	safe mv "$d" $XDG_MUSIC_DIR
+done' sh {} +
+find . ! -name . -prune -type d -exec sh -c 'for d
+do	find "$d" -type f | grep -qiE "\.(pdf|djvu|epub|mobi|zip|rar|mp[34]|\
+mkv|avi|webm|wmv|mov|m4[abv]|mpe?g|flac|opus|ogg|wav)$" || rm -rf "$d"
+done' sh {} +
 
-for dir in $watch $music; do test ! -d $dir && mkdir -p $dir; done
-
-find . -type f \( -name '*.[mM][pP]4' -o -name '*.[mM][kK][vV]' \) -exec sh -c 'safe mv "$@" $watch' sh {} +
-
-find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | grep -qiE '\''\.(mp3|m4b|flac|m4a|opus)$'\'' && safe mv "$dir" $music; done' sh {} +
-
-find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | grep -qiE '\''\.(pdf|djvu|epub|mobi|zip|rar|mp[34]|mkv|avi|webm|wmv|mov|m4[abv]|mpe?g|flac|opus|ogg|wav)$'\'' || rm -rf "$dir"; done' sh {} +
-
-if empty .; then notify-send sorted; else notify-send leftovers; fi
+if empty .
+then	notify-send sorted
+else	notify-send leftovers
+fi

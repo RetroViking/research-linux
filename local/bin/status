@@ -1,60 +1,55 @@
-#!/bin/dash
+#!/bin/sh
+# the bar, which dwm shows: made anew every 10 seconds, and at the signals 10
+# (tsp), 12 (transmission) and 35 (Wi-Fi and Bluetooth), with builtins, so that
+# a busy computer still shows it
 LC_ALL=C export LC_ALL
 T=/tmp/p$$
 trap 'rm -f $T; xsetroot -name ""; exit' 0 1 2 3 15
 
-: Paths
 B=`echo /sys/class/power_supply/BAT?*`
 E=`echo /sys/class/net/e*/operstate`
 W=`echo /sys/class/net/w*`
+H=/sys/class/bluetooth/hci0
 
-: Functions
-tsk()
-{
+tsk() {
 	r=0 q=0
 	while read -r _ s _
 	do	case $s in
-		running)r=$((r+1));;
+		running)	r=$((r+1));;
 		queued)	q=$((q+1))
 		esac
-	done <<- !
+	done <<-!
 	`tsp -l`
 	!
 	ts=$((r+q))
-	test $ts -gt 0 &&
-	ts="  TSP $ts ($q)  ::" || ts=''
+	test $ts -gt 0 && ts="  TSP $ts ($q)  ::" || ts=
 }
 
-torr()
-{
+torr() {
 	t=0
 	while read -r _ p _
 	do	case $p in
 		100%)	;;
 		*%|n/a)	t=$((t+1))
 		esac
-	done <<-EOF
+	done <<-!
 	`transmission-remote -l`
-	EOF
-	test $t -ne 0 &&
-	t="  TORR $t  ::" || t=''
+	!
+	test $t -ne 0 && t="  TORR $t  ::" || t=
 }
 
-netchk() { ping -c 1 -W 3 1.1.1.1 > /dev/null 2>&1; echo $? >$T; }
+netchk() { ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1; echo $? >$T; }
 
-: Signals
 trap tsk 10
 trap torr 12
 trap : 35
 
-: Initial values
 td=`date '+%d %b (%a), %R'`
 netchk
 torr
 
-: The loop
-while :; do
-	otd=$td
+while :
+do	otd=$td
 	td=`date '+%d %b (%a), %R'`
 	read net <$W/operstate
 	case $net in
@@ -66,43 +61,50 @@ while :; do
 		then	netchk &
 			set -- /sys/class/net/[tw][ug]*
 			test -e $1 && vpn='::  VPN on  ' || vpn=
-		fi ;;
+		fi;;
 	down)	read fl <$W/flags
-		test $fl = 0x1003 &&
-		net='[ w ]' || net='[ off ]'
+		test $fl = 0x1003 && net='[ w ]' || net='[ off ]'
 	esac
-	# found each pass: hci0 comes 7 s into boot, which a quick login beats. A connection to a
-	# device is an hci0:<handle>, whose coming and going /etc/hotplug signals
-	set -- /sys/class/bluetooth/hci0/rfkill*/state /sys/class/bluetooth/hci0:*
+	# found each pass: hci0 comes 7 s into boot, which a quick login beats.
+	# A connection to a device is an hci0:<handle>, whose coming and going
+	# /etc/hotplug signals
+	set -- $H/rfkill*/state $H:*
 	read bt <$1
-	case $bt in 1) bt=on;; *) bt=off; esac
+	case $bt in
+	1)	bt=on;;
+	*)	bt=off
+	esac
 	test -e $2 && bt=connected
 	read eth <$E
 	case $eth in
-	up)	eth='::  ETH on  ' ;;
-	down)	eth=''
+	up)	eth='::  ETH on  ';;
+	down)	eth=
 	esac
 	while read k v _
 	do	case $k in
 		MemTotal:)	a=$v;;
-		MemAvailable:)	f=$v; break
+		MemAvailable:)
+			f=$v
+			break
 		esac
 	done </proc/meminfo
-	m=$(( (a-f)*100/a ))
-	read rc </sys/class/thermal/thermal_zone0/temp &&
-	cpu=$((rc/1000))°C
+	read rc </sys/class/thermal/thermal_zone0/temp && cpu=$((rc/1000))°C
 	# the filesystem your home is on: the last mount point that holds it
-	while read -r _ _ _ _ c d; do case $HOME/ in ${d%/}/*) disk=${c%\%}; esac; done <<-!
+	while read -r _ _ _ _ c d
+	do	case $HOME/ in
+		${d%/}/*)	disk=$c
+		esac
+	done <<-!
 	`df`
 	!
 	read bs <$B/status
 	case $bs in
-	Full)	b='' ;;
+	Full)	b=;;
 	*)	read c <$B/capacity
 		test $c -le 25 && c="[ ! ] $c"
 		b="  BATT $c% ($bs)  ::"
 	esac
-	xsetroot -name \
-		"$b$ts$t  DISK $disk%  |  RAM $m%  |  TEMP $cpu  |  BT $bt  |  WIFI $net  |  $td  $eth$vpn"
+	xsetroot -name "$b$ts$t  DISK $disk  |  RAM $(((a-f)*100/a))%  |  \
+TEMP $cpu  |  BT $bt  |  WIFI $net  |  $td  $eth$vpn"
 	sleep 10 & wait
 done

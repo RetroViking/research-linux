@@ -1,82 +1,88 @@
-#! /bin/sh
+#!/bin/sh
+: dl option ... [url ...] queues in tsp the download of each url, or of those
+: copied, and says how it went. -v gets its video, -a its sound and -t its
+: thumbnail, any of these together. -i gets its pictures, -d the file itself,
+: and -c runs a command of yours on it. -p takes the whole playlist, -o names
+: where to
+flag= dir= cmd= list=--no-playlist
 
-conflict() { notify-send 'conflicting options'; exit 1; }
+conflict() {
+	notify-send 'conflicting options'
+	exit 1
+}
+
+: once job $1, which gets $2 of the url, is done
+finish() {
+	if tsp -w $1
+	then	case $2$name in
+		*m3u8*)	;;
+		[vat]*)	name=`tsp -c $1 | tr '\015' '\012' | tail -1`
+		esac
+		notify-send -i $PIX/dlcomplete.png 'Download complete' \
+			"[$2] $name"
+	else	msg=`tsp -c $1 | tail -3`
+		a=`notify-send -u critical -A copy "[$2] $name" \
+			"${msg:-Download failed}"`
+		test $a && echo "$url" | xclip -sel c
+	fi
+	pkill -10 status
+}
 
 while getopts o:c:pvatid opt
-do
-	case $opt in
-	o)	oarg=$OPTARG;;
+do	case $opt in
+	o)	dir=$OPTARG;;
+	p)	list=--yes-playlist;;
 	c|i|d)	test "$flag" && conflict
-		flag=$opt carg=$OPTARG;;
-	p)	playlist=--yes-playlist;;
+		flag=$opt cmd=$OPTARG;;
 	v|a|t)	case $flag in
-		*[!vat\ ]*) conflict;;
-		*$opt*)	: skip duplicates ;;
+		*[!vat\ ]*)	conflict;;
+		*$opt*)	;;
 		*)	flag="$flag $opt"
 		esac;;
-	\?)	exit 1
+	*)	exit 1
 	esac
 done
 shift `expr $OPTIND - 1`
 
 case $# in
 0)	set - `xclip -o`
-	case $# in
-	0)	notify-send 'no urls provided'
-		exit 1
-	esac
+esac
+case $# in
+0)	notify-send 'no urls provided'
+	exit 1
 esac
 
-for url do case $url in
-http://*|https://*)
-	case $url in
-	*m3u8*)	name=`expr $url : '[^?]*/\([^?]*\)'`;;
-	*)	name=$url
+for url
+do	case $url in
+	http://*m3u8*|https://*m3u8*)
+		name=`expr $url : '[^?]*/\([^?]*\)'`;;
+	http://*|https://*)
+		name=$url;;
+	*)	continue
 	esac
 	for o in $flag
-	do
-		case $o in
-		c)	id=`eval "set - $carg"; tsp "$@" "$url"`;;
-		v)	id=`tsp yt-dlp \
-				${playlist:---no-playlist} \
-				--progress --print after_move:title \
-				-o "${oarg:-$XDG_VIDEOS_DIR/W}/%(title)s-\`date +%s\`.%(ext)s" \
-				"$url"`;;
-		a)	id=`tsp yt-dlp \
-				${playlist:---no-playlist} \
-				--progress --print after_move:title \
-				--embed-metadata \
-				-x -f bestaudio \
-				-o "${oarg:-$XDG_MUSIC_DIR}/%(title)s.%(ext)s" \
-				"$url"`;;
-		t)	id=`tsp yt-dlp \
-				${playlist:---no-playlist} \
-				--print before_dl:title \
-				--skip-download --write-thumbnail \
-				-o "${oarg:-$XDG_PICTURES_DIR}/%(title)s.%(ext)s" \
-				"$url"`;;
-		i)	id=`tsp gallery-dl \
-				--cookies-from-browser firefox \
-				-d "${oarg:-$XDG_PICTURES_DIR}" \
-				"$url"`;;
-		d)	id=`tsp curl -fsSLOJ --no-clobber --output-dir "${oarg:-$WL}" "$url"`
+	do	case $o in
+		v)	to="${dir:-$XDG_VIDEOS_DIR/W}/%(title)s-"
+			to="$to`date +%s`.%(ext)s"
+			set - --progress --print after_move:title;;
+		a)	to="${dir:-$XDG_MUSIC_DIR}/%(title)s.%(ext)s"
+			set - --progress --print after_move:title \
+				--embed-metadata -x -f bestaudio;;
+		t)	to="${dir:-$XDG_PICTURES_DIR}/%(title)s.%(ext)s"
+			set - --print before_dl:title \
+				--skip-download --write-thumbnail
 		esac
-		notify-send -i $PIX/dlpending.png 'Queuing download' "[$o] $name"
+		case $o in
+		[vat])	id=`tsp yt-dlp $list "$@" -o "$to" "$url"`;;
+		c)	id=`eval "set - $cmd"; tsp "$@" "$url"`;;
+		i)	id=`tsp gallery-dl --cookies-from-browser firefox \
+				-d "${dir:-$XDG_PICTURES_DIR}" "$url"`;;
+		d)	id=`tsp curl -fsSLOJ --no-clobber \
+				--output-dir "${dir:-$WL}" "$url"`
+		esac
+		notify-send -i $PIX/dlpending.png 'Queuing download' \
+			"[$o] $name"
 		pkill -10 status
-		{
-			if tsp -w $id
-			then	case $o in
-				[vat])	case $name in
-					*m3u8*)	;;
-					*)	name=`tsp -c $id | tr '\015' '\012' | tail -1`
-					esac
-				esac
-				notify-send -i $PIX/dlcomplete.png 'Download complete' "[$o] $name"
-			else	msg=`tsp -c $id | tail -3`
-				N=`notify-send -u critical -A copy "[$o] $name" "${msg:-Download failed}"`
-				test $N && echo "$url" | xclip -sel c
-			fi
-			pkill -10 status
-		} &
+		finish $id $o &
 	done
-esac done
+done

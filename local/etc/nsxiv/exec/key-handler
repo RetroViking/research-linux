@@ -1,26 +1,40 @@
-#! /bin/sh
+#!/bin/sh
+: nsxiv runs this with the key pressed after its prefix, and the pictures picked
+: on stdin, one a line
+IFS='
+'
 
-escape() { printf "'%s' " "`printf '%s' "$1" | sed -e "s/'/'\\\\''/g"`"; }
 rotate() {
-	while IFS= read -r f; do readlink -f "$f"; done | sort -u | while IFS= read -r f
+	while read -r f; do readlink -f "$f"; done | sort -u | while read -r f
 	do	case `file -bi "$f"` in
-		image/jpeg*)	jpegtran -rotate $1 -copy all -outfile "$f" "$f" ;;
-		*)	ffmpeg -v error -i "$f" -vf $2 -y "$f.${f##*.}" && mv "$f.${f##*.}" "$f"
+		image/jpeg*)
+			jpegtran -rotate $1 -copy all -outfile "$f" "$f";;
+		*)	t=$f.${f##*.}
+			ffmpeg -v error -i "$f" -vf $2 -y "$t" && mv "$t" "$f"
 		esac
 	done
 }
 
 case $1 in
-w) read -r file; setbg "$file" & ;;
-s) while read -r file; do xclip -sel c -target image/png "$file"; done && notify-send Done 'Image(s) copied to clipboard' ;;
-d) test "`printf 'Yes\nNo\n' | dmenu -i -p 'Delete selection?'`" = Yes && while read -r file; do rm -f "$file"; done && notify-send Done 'Image(s) deleted' ;;
-y) xclip -in -filter | while read -r file; do escape "`readlink -f "$file"`"; done | xclip -in -selection clipboard && notify-send Copied Filename\(s\) ;;
-# a job sent to the background reads /dev/null, so the files are read before it
-g) IFS='
-'; set -f; set -- `cat`; gimp "$@" & ;;
-l) rotate 270 transpose=2 ;;
-r) rotate  90 transpose=1 ;;
-f) rotate 180 hflip,vflip ;;
-m) sendto mv ;;
-c) sendto cp ;;
+w)	read -r f
+	setbg "$f" &;;
+s)	while read -r f; do xclip -sel c -target image/png "$f"; done &&
+	notify-send Done 'Image(s) copied to clipboard';;
+d)	test "`printf 'Yes\nNo' | dmenu -i -p 'Delete selection?'`" = Yes &&
+	while read -r f; do rm -f "$f"; done &&
+	notify-send Done 'Image(s) deleted';;
+y)	xclip -in -filter | while read -r f
+	do	readlink -f "$f"
+	done | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
+	xclip -in -selection clipboard &&
+	notify-send Copied 'Filename(s)';;
+g)	: a job in the background reads /dev/null, so the names are read first
+	set -f
+	set -- `cat`
+	gimp "$@" &;;
+l)	rotate 270 transpose=2;;
+r)	rotate 90 transpose=1;;
+f)	rotate 180 hflip,vflip;;
+m)	sendto mv;;
+c)	sendto cp
 esac

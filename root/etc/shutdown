@@ -1,17 +1,18 @@
 #!/bin/sh
-# Run by init with poweroff or reboot: stop everything, unmount, then do it. v8's /etc/shutdown
-# did the same, run by hand.
+: init runs this, with poweroff or reboot, to stop everything, unmount it and do
+: that. In v8 one ran /etc/shutdown by hand
 PATH=/bin
-# the backlight's brightness, which hotplug sets again at boot, as systemd-backlight did on Arch
+: the brightness of the screen, which hotplug sets again at boot
 cat /sys/class/backlight/*/brightness >/etc/brightness
 kill -s TERM -- -1
 sleep 2
-# then KILL, and 3 seconds for the killed to close their files, which would keep umount from freeing their
-# filesystem (kill can't say when all are gone: it counts the kernel's threads, which it never ends)
+: then KILL, and 3 seconds for the killed to close their files, which would keep
+: umount from freeing their filesystem. Whether all are gone kill cannot say, as
+: it counts the threads of the kernel, which it never ends
 kill -s KILL -- -1
 sleep 3
-# the console's modes, as a program killed in raw mode left them: an error below prints as lines,
-# not as a staircase
+: the modes of the console, as a program killed in raw mode left them, so that
+: an error below prints as lines, not as a staircase
 stty sane
 /etc/swapoff /dev/swap
 /etc/umount -a

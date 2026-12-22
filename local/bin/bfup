@@ -1,9 +1,9 @@
-#! /bin/sh
-f=https://raw.githubusercontent.com/yokoffing/Betterfox/refs/heads/main/user.js
-
+#!/bin/sh
+: puts Betterfox, then custom.js, in the default Firefox profile as its user.js,
+: read whole first, so that a failed download leaves the profile as it was
 ff=$XDG_CONFIG_HOME/mozilla/firefox
-pd=$ff/`sed -n '/Default=.*\.default-release/ s/.*=//p' $ff/profiles.ini`
-
-b=`curl -fsL $f` || exit
+pd=$ff/`sed -n '/Default=.*\.default-release/s/.*=//p' $ff/profiles.ini`
+u=https://raw.githubusercontent.com/yokoffing/Betterfox
+b=`curl -fsL $u/refs/heads/main/user.js` || exit
 rm -f $pd/prefs.js
 { printf '%s\n' "$b"; cat $XDG_CONFIG_HOME/firefox/custom.js; } >$pd/user.js

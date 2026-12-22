@@ -1,12 +1,17 @@
-# The repo's own files, at their place under /: /etc, v7's scripts in /bin and the pages; the layout's
-# links and mount points, and makeall in /bin.
+# The repo's own files, at their place under /: /etc, v7's scripts in /bin and
+# the pages; the layout's links and mount points, and makeall in /bin.
 build() {
-	# a file changed in /etc since makeall installed it (newer than files, written as it installed),
-	# where etc here differs, would be lost: makeall stops
-	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files 2>/dev/null | while read -r f
+	# a file changed in /etc since makeall installed it (newer than files,
+	# written as it installed), where etc here differs, would be lost:
+	# makeall stops
+	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files \
+		2>/dev/null | while read -r f
 		do	cmp -s $f .$f || echo $f
 		done`
-	case $e in ?*) echo root: you changed $e: put the change in $S/root/etc too, or undo it >&2; exit 1; esac
+	case $e in
+	?*)	die root: you changed $e: \
+			put the change in $S/root/etc too, or undo it
+	esac
 	cp -R bin etc usr $D
 	mkdir $D/dev $D/mnt $D/proc $D/sys $D/tmp
 	chmod 1777 $D/tmp

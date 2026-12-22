@@ -1,14 +1,17 @@
-# The login shell reads this first, then $HOME/.profile, which your home has none of: where
-# your files go (what Arch's pam_env.conf set), where programs keep their data (/usr/lib, where
-# others have /usr/share), XDG_RUNTIME_DIR, which logind made on Arch, the file each ksh reads
-# as it starts (ENV), and then your login's settings. TZ is the time zone's rule itself, as
-# v7's was (EST5EDT): Bucharest's, which needs no zoneinfo files. Go's programs (gh, rclone)
-# look for the CA certificates only where other systems keep them, but for SSL_CERT_FILE, and
-# the fontconfig GIMP and OnlyOffice bring for its settings, but for FONTCONFIG_PATH. GTK starts
-# the accessibility bus, for screen readers, which aren't here, but for NO_AT_BRIDGE.
-export DOTS=$HOME/local LANG=en_US.UTF-8 TZ=EET-2EEST,M3.5.0/3,M10.5.0/4 XDG_DATA_DIRS=/usr/lib
-export SSL_CERT_FILE=/usr/lib/ssl/cert.pem FONTCONFIG_PATH=/usr/lib/font NO_AT_BRIDGE=1
-export XDG_CACHE_HOME=$DOTS/var/cache XDG_CONFIG_HOME=$DOTS/etc XDG_DATA_HOME=$DOTS/share XDG_STATE_HOME=$DOTS/var/state
+# The login shell reads this first, then $HOME/.profile, which your home has
+# none of: where your files go, where programs keep their data (/usr/lib, where
+# others have /usr/share), the file each ksh reads as it starts (ENV), and then
+# your login's settings. TZ is the time zone's rule itself, as v7's was
+# (EST5EDT): Bucharest's, which needs no zoneinfo files. Go's programs (gh,
+# rclone) look for the CA certificates only where other systems keep them, but
+# for SSL_CERT_FILE, and the fontconfig GIMP and OnlyOffice bring for its
+# settings, but for FONTCONFIG_PATH. GTK starts the accessibility bus, for
+# screen readers, which aren't here, but for NO_AT_BRIDGE.
+export DOTS=$HOME/local LANG=en_US.UTF-8 TZ=EET-2EEST,M3.5.0/3,M10.5.0/4
+export XDG_DATA_DIRS=/usr/lib SSL_CERT_FILE=/usr/lib/ssl/cert.pem
+export FONTCONFIG_PATH=/usr/lib/font NO_AT_BRIDGE=1
+export XDG_CACHE_HOME=$DOTS/var/cache XDG_CONFIG_HOME=$DOTS/etc
+export XDG_DATA_HOME=$DOTS/share XDG_STATE_HOME=$DOTS/var/state
 export ENV=$XDG_CONFIG_HOME/shell/kshrc XDG_RUNTIME_DIR=/tmp/$USER
 test -d $XDG_RUNTIME_DIR || mkdir -m 700 $XDG_RUNTIME_DIR
 test -r $XDG_CONFIG_HOME/shell/profile && . $XDG_CONFIG_HOME/shell/profile

@@ -2,8 +2,8 @@
 
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 
-# mount and umount are in /etc, out of PATH. /etc/shutdown is init's to run: from a terminal it would
-# kill the terminal, and itself with it, halfway
+# mount and umount are in /etc, out of PATH. /etc/shutdown is init's to run:
+# from a terminal it would kill the terminal, and itself with it, halfway
 alias \
 	mount='doas /etc/mount' \
 	umount='doas /etc/umount' \
@@ -12,10 +12,24 @@ alias \
 	poweroff='doas poweroff' \
 	reboot='doas reboot'
 
-se(){ c=`find $DOTS/bin -type f -print | fzf -d / --with-nth -1`; test $c && $EDITOR $c ;}
-g() { l=${1:-`xclip -o`}; if test "$l" && git -c credential.helper= clone "$l"; then cd `basename "$l" .git`; git config remote.pushdefault origin; git config push.default current; fi }
-u() { if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then git add -A; git commit -m "update `date '+%Y%m%d_%H%M%S'`" && git -c credential.helper= push; fi }
 mcd() { mkdir -p "$1" && cd "$1"; }
+se() {
+	c=`find $DOTS/bin -type f -print | fzf -d / --with-nth -1`
+	test $c && $EDITOR $c
+}
+g() {
+	l=${1:-`xclip -o`}
+	test "$l" && git -c credential.helper= clone "$l" || return
+	cd `basename "$l" .git`
+	git config remote.pushdefault origin
+	git config push.default current
+}
+u() {
+	git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return
+	git add -A
+	git commit -m "update `date +%Y%m%d_%H%M%S`" &&
+	git -c credential.helper= push
+}
 
 alias \
 	cp='cp -iv' \

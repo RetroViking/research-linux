@@ -1,22 +1,27 @@
 #!/bin/sh
-# Boot: init runs this, as v7's did. It starts the daemons and leaves them be. The kernel
-# has mounted /dev already, so that init has a console. What only the system runs is in
-# /etc, out of PATH, as in v7, and named in full. PATH is exported, as the daemons' doas
-# (keyd's volume keys) finds commands only through it.
-export PATH=/bin
-# the first text on the console, which the kernel's console waits for to take the screen from the
-# firmware's logo (sys/config's FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER), as the kernel prints only errors
+: init runs this at boot, as it did in v7, once the kernel has mounted /dev, so
+: that init has a console. What only the system runs is in /etc, out of PATH,
+: and named in full. PATH is exported, as the doas of the volume keys finds
+: commands through it
+PATH=/bin
+export PATH
+: the first text on the console, for which the kernel waits before it takes the
+: screen from the logo of the firmware, as it prints only errors itself. See
+: FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER in sys/config
 echo '
 
          Research Linux booting
 
 '
-# what the daemons print goes, but for their stderr, mostly errors, which reaches the console
+: what the daemons print goes, but for their stderr, mostly errors, to the
+: console
 exec >/dev/null
 /etc/mount -t proc proc /proc
-# check the root, which the kernel mounted read-only, and fstab's disks whose last field isn't 0. A root
-# that was mended (2) boots again, as the kernel still holds what it read before; a shell if one needs you
-for d in `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline; sed -n 's/	.*[1-9]$//p' /etc/fstab`
+: check the root, which the kernel mounted read-only, and the disks in fstab
+: whose last field is not 0. A root that was mended, 2, boots again, as the
+: kernel still holds what it read before, and one that needs you gets a shell
+for d in `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline
+	sed -n 's/	.*[1-9]$//p' /etc/fstab`
 do	/etc/e2fsck -p $d
 	case $? in
 	[01])	;;
@@ -26,15 +31,19 @@ do	/etc/e2fsck -p $d
 done
 /etc/mount -o remount,rw /
 mkdir -p /dev/pts /dev/shm
-# the links systemd makes elsewhere, which bash's <(…) and scripts' >/dev/stderr open
-ln -s /proc/self/fd /dev/fd; ln -s fd/0 /dev/stdin; ln -s fd/1 /dev/stdout; ln -s fd/2 /dev/stderr
+: the links systemd makes elsewhere, which scripts open as /dev/stderr, and bash
+: as /dev/fd
+ln -s /proc/self/fd /dev/fd
+ln -s fd/0 /dev/stdin
+ln -s fd/1 /dev/stdout
+ln -s fd/2 /dev/stderr
 /etc/mount -a
-# v7's swap device: the swap file
+: the swap device of v7, here the swap file
 ln -s /mnt/swapfile /dev/swap
 /etc/swapon /dev/swap
-# the kernel's settings, written where it reads them
-while read -r k v
-do	echo "$v" >/proc/sys/$k
+: the settings of the kernel, written where it reads them
+while read k v
+do	echo $v >/proc/sys/$k
 done <<!
 vm/dirty_ratio 40
 vm/vfs_cache_pressure 50
@@ -43,10 +52,11 @@ net/ipv4/tcp_congestion_control bbr
 kernel/core_pattern |/bin/false
 net/ipv4/ping_group_range 0 2147483647
 !
-# who is logged in, which login writes: no one yet, as v7's rc said
+: who is logged in, which login writes, no one yet
 cat /dev/null >/etc/utmp
-# the time zone, /etc/profile's, for the date below and cron's jobs
-export TZ=`sed -n 's/.* TZ=\([^ ]*\).*/\1/p' /etc/profile`
+: the time zone, that of /etc/profile, for the date below and the jobs of cron
+TZ=`sed -n 's/.* TZ=\([^ ]*\).*/\1/p' /etc/profile`
+export TZ
 
 hostname machine
 ip link set lo up
@@ -56,10 +66,11 @@ mkdir /tmp/dbus
 dbus-daemon --system
 STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
 /etc/wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
-# its -e program runs at each lease, as the network comes up: rdate sets the clock, which cron keeps
-# right on the hour; in the background, as sdhcp waits for it
+: at each lease, as the network comes up, rdate sets the clock, which cron keeps
+: right on the hour, in the background, as sdhcp waits for it
 /etc/sdhcp -d -e '/etc/rdate -n pool.ntp.org &' wlan0 &
-# -n, as it's in the background already, and so that it prints what it ran to stdout and its errors
-# to stderr: else it sends both to syslog, which isn't here, and then to the console
+: in the background already, cron -n prints what it ran to stdout, and its
+: errors to stderr, where it would send both to syslog, which is not here, and
+: so to the console
 /etc/cron -n &
 { date; echo; } >/dev/console

@@ -1,10 +1,13 @@
-#! /bin/sh
+#!/bin/sh
+: transadd word ... adds to transmission each magnet link or .torrent named, or
+: the best result of a search for the words, which it opens in Firefox if it
+: finds none
 T=$XDG_DATA_HOME/trackers
 I=$PIX/transmission.png
 D=https://nyaa.si
 S=https://example.com/search
-: P lists GB:seeders tiers, best first. A search takes the best-seeded result
-: of at most 3 GB with 10 seeders or more, else of at most 6 GB with 15 or more.
+: P lists GB:seeders tiers, best first. A search takes the best-seeded result of
+: at most 3 GB with 10 seeders or more, else of at most 6 GB with 15 or more
 P='3:10 6:15'
 
 pidof transmission-daemon >/dev/null || {
@@ -13,48 +16,45 @@ pidof transmission-daemon >/dev/null || {
 	sleep 2
 }
 
-find "$T" -mtime +0 -exec rm {} \; 2>/dev/null
-
-if [ ! -s $T ]; then
-	curl -sL https://cf.trackerslist.com/best.txt \
-	| awk 'NF && !seen[$0]++' >$T
+find $T -mtime +0 -exec rm {} \; 2>/dev/null
+if [ ! -s $T ]
+then	curl -sL https://cf.trackerslist.com/best.txt | awk 'NF && !s[$0]++' >$T
 fi
 
-for i do
-	case $i in
-	magnet:\?*|*.torrent)
-		;;
-	*)
-		s="$i"
-
-		i=`
-		curl -sL "$D/?page=rss&q=${i}&c=0_0&f=0" \
-		| awk -v P="$P" '
-		BEGIN{n=split(P,L,/[: ]/)}
-		/title/{gsub(/<[^>]*>|^[[:space:]]+/,"");t=$0}
-		/seeder/{gsub(/<[^>]*>/,"");s=$1}
-		/Hash/{gsub(/<[^>]*>/,"");h=$1}
-		/size/{gsub(/<[^>]*>/,"");g=$1;u=$2
-		g=u~/M/?g/1024:u~/T/?g*1024:g}
-		/\/item/{for(k=1;k<n;k+=2)if(g<=L[k]&&s>=L[k+1]&&s>p[k]){p[k]=s;a[k]=h;A[k]=t}}
-		END{for(k=1;k<n&&!a[k];k+=2);if(a[k]){gsub(/ /,"%20",A[k])
-		print"magnet:?xt=urn:btih:"a[k]"&dn="A[k]}}
-		'
-		`
+for i
+do	case $i in
+	magnet:\?*|*.torrent)	;;
+	*)	s=$i
+		i=`curl -sLG $D/ -d page=rss -d c=0_0 -d f=0 \
+			--data-urlencode "q=$i" | awk -v P="$P" '
+		BEGIN { n = split(P, L, /[: ]/) }
+		/title/ { gsub(/<[^>]*>|^[[:space:]]+/, ""); t = $0 }
+		/seeder/ { gsub(/<[^>]*>/, ""); s = $1 }
+		/Hash/ { gsub(/<[^>]*>/, ""); h = $1 }
+		/size/ {
+			gsub(/<[^>]*>/, "")
+			g = $2 ~ /M/ ? $1 / 1024 : $2 ~ /T/ ? $1 * 1024 : $1
+		}
+		/\/item/ {
+			for (k = 1; k < n; k += 2)
+				if (g <= L[k] && s >= L[k+1] && s > p[k]) {
+					p[k] = s; a[k] = h; A[k] = t
+				}
+		}
+		END {
+			for (k = 1; k < n && !a[k]; k += 2);
+			gsub(/ /, "%20", A[k])
+			if (a[k]) print "magnet:?xt=urn:btih:" a[k] "&dn=" A[k]
+		}'`
 	esac
-
 	case $i in
-	magnet:\?*)
-		while read tr; do
-			i="${i}&tr=${tr}"
-		done <$T
+	magnet:\?*)	i=$i`sed 's/^/\&tr=/' $T | tr -d '\012'`
 	esac
-	if [ "$i" ]; then
-		n=`transmission-remote -a -j "$i"`
+	if [ "$i" ]
+	then	n=`transmission-remote -a -j "$i"`
 		n=`expr "$n" : '.*"name":"\([^"]*\)'`
 		notify-send -i $I 'Torrent added' "$n"
 		pkill -12 status
-	else
-		$BROWSER "$S/$s"
+	else	$BROWSER "$S/$s"
 	fi
 done

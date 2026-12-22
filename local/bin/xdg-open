@@ -1,13 +1,16 @@
 #!/bin/sh
-# xdg-open, as much of it as is used: opens a file, or a URL (whose type is
-# x-scheme-handler/<scheme>), with the first program mimeapps.list names for its
-# type, else in $BROWSER, as xdg-open does.
-if test -e "$1"
+: opens a file, or a URL, whose type is x-scheme-handler/ and its scheme, with
+: the first program mimeapps.list names for its type, else with BROWSER, as much
+: of xdg-open as is used
+if [ -e "$1" ]
 then	t=`file -Lb --mime-type -- "$1"`
 else	t=x-scheme-handler/${1%%:*}
 fi
-d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" "$XDG_CONFIG_HOME/mimeapps.list"`
-for f in "$XDG_DATA_HOME/applications/$d" "/usr/lib/applications/$d"; do test -f "$f" && break; done
-test -f "$f" || exec $BROWSER "$1"
-# the file or URL in place of its field code, quoted for eval; the other codes go
-eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$1"/;s/%.//g;p;q;}' "$f"`"
+d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" $XDG_CONFIG_HOME/mimeapps.list`
+for f in $XDG_DATA_HOME/applications/$d /usr/lib/applications/$d
+do	test -f $f && break
+done
+test -f $f || exec $BROWSER "$1"
+: the file or URL takes the place of its field code, quoted for eval, the rest
+: go
+eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$1"/;s/%.//g;p;q;}' $f`"

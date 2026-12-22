@@ -1,18 +1,22 @@
-#! /bin/sh
-: an argument is a delay in seconds, counted after the area is picked:
-: time to reopen whatever the dmenu prompt closed, a drop-down menu say
-
-d=${XDG_PICTURES_DIR?} t=`date '+%Y%m%d_%H%M%S'`.png
-mkdir -p $d
+#!/bin/sh
+: maimpick [delay] takes a screenshot of what you pick. The delay, in seconds,
+: runs after you pick, time to open again what dmenu closed, a menu say
+d=${XDG_PICTURES_DIR?} t=`date +%Y%m%d_%H%M%S`.png
 a=${1+-d $1}
-
-case `printf 'a selected area\ncurrent window\nfull screen\na selected area (copy)\ncurrent window (copy)\nfull screen (copy)\ncopy selected image to text' \
-	| dmenu -l 7 -i -p "Screenshot which area${1+ in $1 s}?"` in
-'a selected area')	scrot -s $a $d/pic-selected-$t ;;
-'current window')	scrot -u $a $d/pic-window-$t ;;
-'full screen')	scrot $a $d/pic-full-$t ;;
-'a selected area (copy)')	scrot -s $a - | xclip -sel clip -t image/png ;;
-'current window (copy)')	scrot -u $a - | xclip -sel clip -t image/png ;;
-'full screen (copy)')	scrot $a - | xclip -sel clip -t image/png ;;
-'copy selected image to text')	scrot -s $a - | tesseract stdin - -l eng | xclip -sel clip
+mkdir -p $d
+case `echo 'a selected area
+current window
+full screen
+a selected area (copy)
+current window (copy)
+full screen (copy)
+copy selected image to text' |
+	dmenu -l 7 -i -p "Screenshot which area${1+ in $1 s}?"` in
+'a selected area')	scrot -s $a $d/pic-selected-$t;;
+'current window')	scrot -u $a $d/pic-window-$t;;
+'full screen')	scrot $a $d/pic-full-$t;;
+'a selected area (copy)')	scrot -s $a - | xclip -sel clip -t image/png;;
+'current window (copy)')	scrot -u $a - | xclip -sel clip -t image/png;;
+'full screen (copy)')	scrot $a - | xclip -sel clip -t image/png;;
+copy*)	scrot -s $a - | tesseract stdin - -l eng | xclip -sel clip
 esac

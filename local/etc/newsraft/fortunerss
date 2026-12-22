@@ -1,25 +1,22 @@
-#! /bin/sh
-
-file=${1:-$XDG_DATA_HOME/fortunes}
-test ! -s "$file" && exit 1
-
-fortune=`awk 'BEGIN { srand() } rand() * NR < 1 { l = $0 } END { print l }' "$file" | sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`
-guid=`date +%s`-$$
-pubdate=`LC_ALL=C date '+%a, %d %b %Y %T %z'`
-
-cat <<EOF
+#!/bin/sh
+: an RSS feed of one random line of a file, the fortunes unless one is named
+f=${1:-$XDG_DATA_HOME/fortunes}
+test -s "$f" || exit
+l=`awk 'BEGIN { srand() } rand() * NR < 1 { l = $0 } END { print l }' "$f" |
+	sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`
+cat <<!
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
   <title>Fortune</title>
   <link>https://example.invalid/fortune</link>
-  <description>A random line from $file</description>
+  <description>A random line from $f</description>
   <item>
-    <title>${fortune}</title>
-    <description>${fortune}</description>
-    <guid isPermaLink="false">${guid}</guid>
-    <pubDate>${pubdate}</pubDate>
+    <title>$l</title>
+    <description>$l</description>
+    <guid isPermaLink="false">`date +%s`-$$</guid>
+    <pubDate>`LC_ALL=C date '+%a, %d %b %Y %T %z'`</pubDate>
   </item>
 </channel>
 </rss>
-EOF
+!

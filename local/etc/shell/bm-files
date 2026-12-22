@@ -1,4 +1,4 @@
-# These files automatically update when edited/saved in vim:
+# These files automatically update when edited/saved in vis:
 
 # keys	filename				description
 bf	$XDG_CONFIG_HOME/shell/bm-files		# This file, a list of bookmarked files

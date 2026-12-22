@@ -1,4 +1,7 @@
 #!/bin/sh
-: empty dir: succeeds when dir holds nothing, hidden files included, and fails when it cannot be read
+: empty dir succeeds when dir holds nothing, hidden files included, and fails
+: when it cannot be read
 test -r "$1" || exit
-for f in "$1"/* "$1"/.[!.]* "$1"/..?*; do test ! -e "$f" -a ! -h "$f" || exit 1; done
+for f in "$1"/* "$1"/.[!.]* "$1"/..?*
+do	test ! -e "$f" -a ! -h "$f" || exit 1
+done

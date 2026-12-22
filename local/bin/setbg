@@ -1,24 +1,33 @@
-#! /bin/sh
-
-n=yes f= b=${XDG_DATA_HOME?}/bg
-
+#!/bin/sh
+: setbg [-s] [file] makes a picture the wallpaper, or one in the directory
+: named, at random, or else the last one again. -s does it without a word
+f= b=${XDG_DATA_HOME?}/bg s=
 case $1 in
--s)	n=no
+-s)	s=1
 	shift
 esac
 case $1 in
-/*)	f=$1 ;;
+/*)	f=$1;;
 ?*)	f=$PWD/$1
 esac
 
-test "$f" &&
-case `file -iL "$f"` in
-*image/*)	ln -sf "$f" "$b" ;;
-*inode/dir*)	ln -sf "`find "$f" -type f | grep -iE '\.(jpe?g|png)$' | awk 'BEGIN { srand() } rand() * NR < 1 { f = $0 } END { print f }'`" "$b" ;;
-*)		notify-send Error 'Not a valid image or directory'
+if [ "$f" ]
+then	case `file -biL "$f"` in
+	image/*)	;;
+	inode/dir*)
+		f=`find "$f" -type f | grep -iE '\.(jpe?g|png)$' | awk '
+			BEGIN { srand() }
+			rand() * NR < 1 { f = $0 }
+			END { print f }'`;;
+	*)	f=
+	esac
+	if [ ! "$f" ]
+	then	notify-send Error 'Not a valid image or directory'
 		exit 1
-esac
+	fi
+	ln -sf "$f" "$b"
+fi
 
 hsetroot -cover "$b" &&
-test "$f" -a $n = yes &&
+test "$f" -a ! "$s" &&
 notify-send -i "$b" 'Wallpaper changed'

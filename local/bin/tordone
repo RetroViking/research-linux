@@ -1,5 +1,7 @@
 #!/bin/sh
-
-notify-send -a Transmission -i "$PIX/transmission.png" "Torrent complete" "$TR_TORRENT_NAME"
-transmission-remote -t "$TR_TORRENT_ID" -r
+: transmission runs this as each torrent ends, to say so and take it off its
+: list
+notify-send -a Transmission -i $PIX/transmission.png \
+	'Torrent complete' "$TR_TORRENT_NAME"
+transmission-remote -t $TR_TORRENT_ID -r
 pkill -12 status

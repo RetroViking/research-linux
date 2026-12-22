@@ -1,20 +1,24 @@
-#! /bin/sh
-: move or copy the files named on stdin, one a line, to a directory picked in
-: dmenu from the bookmarks in bm-dirs. Usage: sendto mv or sendto cp
+#!/bin/sh
+: sendto mv, or sendto cp, moves or copies the files named on stdin, one a line,
+: to a directory picked in dmenu from the bookmarks in bm-dirs
 case $1 in
-mv)	prompt=Move past=moved ;;
-cp)	prompt=Copy past=copied ;;
-*)	echo usage: sendto mv or sendto cp 1>&2
+mv)	p=Move past=moved;;
+cp)	p=Copy past=copied;;
+*)	echo usage: sendto mv or sendto cp >&2
 	exit 1
 esac
-dest=`sed 's/[ 	]*#.*//; /^$/d; s/^[^ 	]*[ 	]*//' ${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $prompt`
-test "$dest" || exit 0
-dest=`eval echo \"$dest\"`
-if [ ! -d "$dest" ]; then
-	notify-send "$dest is not a directory"
+d=`sed 's/[ 	]*#.*//; /^$/d; s/^[^ 	]*[ 	]*//' \
+	${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $p`
+test "$d" || exit 0
+d=`eval echo \"$d\"`
+if [ ! -d "$d" ]
+then	notify-send "$d is not a directory"
 	exit 1
 fi
 IFS='
 '
 set -f
-safe $1 `cat` "$dest" && notify-send Done "File(s) $past to $dest"
+if safe $1 `cat` "$d"
+then	notify-send Done "File(s) $past to $d"
+else	notify-send Error "Not every file was $past to $d"
+fi
