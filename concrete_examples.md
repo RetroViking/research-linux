@@ -169,7 +169,8 @@ done
   says where a link goes, and `who` who is on a terminal.
 - `read`, but `read -r` where a backslash really comes: what someone typed (a password, a
   network's or a phone's name), a file's text, and what `wpa_cli`, `lsblk -P` and
-  `findmnt -P` print, who write one for each letter that isn't ASCII. Not for file names:
+  `findmnt -P` print, who write one for each letter that isn't ASCII (`printf %b` turns
+  them back, but after any `eval`). Not for file names:
   of 70,000 here, none has one.
 - What is printed again and again, or fails in the same way, is a function (`die`, `say`),
   as is each phase of what won't fit on a screen.

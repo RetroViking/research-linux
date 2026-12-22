@@ -60,7 +60,9 @@ case $1 in
 esac
 
 : the phones, then the partitions and discs without a mountpoint, whose types
-: and labels only root can read
+: and labels only root can read. In a label lsblk writes escapes for what is not
+: ASCII, and for a dollar, which %b turns back only after eval, or eval would
+: run what the label says
 list=`
 	simple-mtpfs -l 2>/dev/null | while read l
 	do	findmnt -S simple-mtpfs-${l%%:*} >/dev/null ||
@@ -70,7 +72,7 @@ list=`
 	do	eval "$l"
 		case $TYPE,$MOUNTPOINT in
 		part,|rom,)
-			printf '💾%s (%s%s%s)\n' "$NAME" "$SIZE" \
+			printf '💾%s (%s%b%s)\n' "$NAME" "$SIZE" \
 				"${LABEL:+, $LABEL}" "${FSTYPE:+, $FSTYPE}"
 		esac
 	done

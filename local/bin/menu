@@ -38,6 +38,14 @@ bt() {
 	fi
 }
 
+: what wpa_cli says, with the letters themselves where it writes escapes, for a
+: quote and for what is not ASCII
+said() {
+	wpa_cli -i $w "$@" | sed 's/\\"/"/g' | while IFS= read -r l
+	do	printf '%b\n' "$l"
+	done
+}
+
 : the Wi-Fi network you are on, to leave, the rest, then those in range,
 : strongest first, after a scan, each with its signal, as the kernel rates it in
 : /proc/net/wireless, where -110 dBm is none, and -40 or more is full
@@ -45,8 +53,8 @@ wifimenu() {
 	say wifi-on -t 3000 'Looking for Wi-Fi networks'
 	wpa_cli -i $w scan >/dev/null
 	sleep 3
-	c=`wpa_cli -i $w status | sed -n 's/^ssid=//p'`
-	wpa_cli -i $w scan_results | sort -t'	' -k3,3nr |
+	c=`said status | sed -n 's/^ssid=//p'`
+	said scan_results | sort -t'	' -k3,3nr |
 	c=$c awk -F'	' '
 	$5 != "" && !s[$5]++ {
 		q = int(($3 + 110) * 10 / 7)
@@ -62,7 +70,7 @@ ok() { test "`wpa_cli -i $w "$@"`" = OK; }
 
 : the number of the network named $1, if wpa_supplicant knows it
 netid() {
-	wpa_cli -i $w list_networks | while IFS='	' read -r k s _
+	said list_networks | while IFS='	' read -r k s _
 	do	test "$s" = "$1" && echo $k
 	done
 }
@@ -73,10 +81,8 @@ wifi() {
 	k=`netid "$1"`
 	if [ ! "$k" ]
 	then	k=`wpa_cli -i $w add_network`
-		: with P it reads the escapes that wpa_cli writes for a letter
-		: that is not ASCII
-		ok set_network $k ssid "P\"$1\""
-		f=`wpa_cli -i $w scan_results |
+		ok set_network $k ssid "\"$1\""
+		f=`said scan_results |
 			while IFS='	' read -r _ _ _ f s
 			do	test "$s" = "$1" && echo "$f"
 			done`
@@ -181,7 +187,7 @@ wifi)
 			ok disconnect &&
 			say wifi-off "${x% (*%)} disconnected";;
 		Forget*)
-			x=`wpa_cli -i $w list_networks | sed 1d | cut -f2 |
+			x=`said list_networks | sed 1d | cut -f2 |
 				dmenu -i -l 10 -p 'Forget which network?'` &&
 			ok remove_network `netid "$x"` && ok save_config &&
 			say wifi-off "$x forgotten";;
