@@ -1,8 +1,8 @@
 # Firefox's toolkit. Without its tools, its input methods' settings, and libgailutil, which
-# GTK 2's accessibility modules linked.
+# GTK 2's accessibility modules linked. Nor its Emacs keys, which no setting turns on.
 git=https://gitlab.gnome.org/GNOME/gtk.git
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11 libXext libXi libXrandr libXcursor
 	libXdamage libXfixes libXinerama hicolor-icon-theme'
 conf='-Dwayland_backend=false -Dintrospection=false -Ddemos=false -Dexamples=false -Dtests=false -Dprint_backends=file'
-rm='bin etc lib/libgailutil-3.* lib/pkgconfig/gail-3.0.pc usr/include/gail-3.0'
+rm='bin etc lib/libgailutil-3.* lib/pkgconfig/gail-3.0.pc usr/include/gail-3.0 usr/lib/themes/Emacs'

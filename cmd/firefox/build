@@ -1,6 +1,8 @@
-# Mozilla's build, and the desktop file your mimeapps.list names.
+# Mozilla's build, and the desktop file your mimeapps.list names. Without what serves Mozilla, its
+# crash reporter and pingsender, and its updater, whose job is makeall's.
 ver='curl -fsL https://product-details.mozilla.org/1.0/firefox_versions.json | sed -n "s/.*\"LATEST_FIREFOX_VERSION\": \"\(.*\)\".*/\1/p"'
 deps='gtk3 libXcomposite'
+rm='usr/lib/firefox/crash* usr/lib/firefox/pingsender usr/lib/firefox/updat* usr/lib/firefox/icons/updater.png'
 build() {
 	mkdir -p $D/bin $D/usr/lib/applications
 	unpack https://ftp.mozilla.org/pub/firefox/releases/$v/linux-x86_64/en-US/firefox-$v.tar.xz -C $D/usr/lib

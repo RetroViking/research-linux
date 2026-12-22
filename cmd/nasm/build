@@ -3,3 +3,4 @@
 url='https://www.nasm.us/pub/nasm/releasebuilds/$v/nasm-$v.tar.xz'
 ver='tag https://github.com/netwide-assembler/nasm nasm-'
 conf=--bindir=/usr/lib/build
+rm=usr/lib/build/ndisasm

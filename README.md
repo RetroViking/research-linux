@@ -36,7 +36,7 @@ environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf) (1984).
    of them on paper, the system keeps only what it uses. Your bedroom holds a bed, books
    and a desk, not screwdrivers, sewing kits and boxes untouched since the Reagan
    administration, which block the floor and bury what you look for. When `/dev` or
-   `/lib` holds only what matters to you (`/dev` went from 162 entries to 35), seeing a
+   `/lib` holds only what matters to you (`/dev` went from 162 entries to 31), seeing a
    file there means it's worth learning and remembering. Speed is a side effect: this
    is the point, and most distributions and the BSDs break it with every disk they fill.
 2. **You don't depend on the developer.** Built from source, any program can be patched
@@ -291,8 +291,8 @@ extensions), and the upstream binaries, glibc programs that link `/lib`'s librar
 (Firefox, OnlyOffice, Claude Code). Through them, zlib, zstd, xz, LibreSSL, ncurses,
 SQLite, expat and X's libraries are all shared, and so is every program on top of
 them. Half the recipes are libraries, so the share of static recipes looks small;
-counted as programs, most of `/bin` is: 147 of its 247 (December 2026), beside 22
-scripts and 23 links.
+counted as programs, most of `/bin` is: 124 of its 216 (December 2026), beside 20
+scripts and 22 links.
 
 Linking more programs statically wouldn't shrink `/lib` either: a static git would
 leave `libz.so.1` there for mesa and libpng. What keeps `/lib` small is that every

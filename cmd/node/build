@@ -2,11 +2,12 @@
 # needs), and yt-dlp asks it to solve YouTube's JavaScript challenges. Not its headers, for
 # native addons, which node-gyp downloads itself, nor its docs.
 ver='tag https://github.com/nodejs/node v'
+rm=usr/lib/node/bin/npx
 build() {
 	l=$D/usr/lib/node
 	mkdir -p $l $D/bin $D/usr/man/man1
 	unpack https://nodejs.org/dist/v$v/node-v$v-linux-x64.tar.xz -C $l --strip-components 1
 	mv $l/share/man/man1/node.1 $D/usr/man/man1
 	rm -r $l/include $l/share $l/*.md
-	for f in node npm npx; do ln -s ../usr/lib/node/bin/$f $D/bin; done
+	for f in node npm; do ln -s ../usr/lib/node/bin/$f $D/bin; done
 }
