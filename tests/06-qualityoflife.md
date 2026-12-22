@@ -1,10 +1,12 @@
+# 06: quality of life
+
 Your task: find where the system makes our lives (the user's, yours, a stranger's) harder than they need to be, and take that work away.
 
 The goal: adding, removing, patching and updating a program, going back when an update is bad, and moving to another computer each take one command or a few lines, and stay done. We don't come back to something only because upstream moved. Where upstream does force our hand, as in the "manual intervention" posts of Arch's news, we know before it stops us, and the work is small.
 
 Test 02 looks for what is broken. This one looks for what works, but only because one of us remembers it, watches it, waits for it or mends it again and again. Two examples of what it's for: the kernel took 45 minutes to build each week, until its objects were kept in sys/obj (dfbcb939); and "do the next test" replaced long explanations of what to check.
 
-# How to look
+## How to look
 
 1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt (WATCH above all, as each item there is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first.
 2. Then do each job below as a stranger would, with only the README. Count the commands, the decisions, and the waits.
@@ -12,7 +14,7 @@ Test 02 looks for what is broken. This one looks for what works, but only becaus
 
 A fix takes a step away. A script, an option or a page that one of us must remember to use adds one: make the next ordinary run (makeall, install, rc) do the work, or say what's wrong. Checks belong where something changes on its own, such as a release or a download, not against our own typos. And makeall has to stay small enough to hold in mind whole: a rare nuisance that takes 30 lines to prevent is better left, and written down here as left.
 
-# Patching
+## Patching
 
 For every patch in cmd, lib and sys: will the next release make us touch it again?
 
@@ -35,29 +37,29 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
   It prints a tree, then any conflict. If `git diff FETCH_HEAD <tree>` is empty, upstream has all of our changes, and makeall's rebase will drop them by itself. A package that comes as a tarball (no `.git/shallow` to copy) has a git upstream too, whose address its recipe doesn't name. That a patch applies doesn't mean that it's right: read what upstream changed around it.
 - Can it be made to last? In this order: send it upstream (bugreports.md), as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
 
-# Updating
+## Updating
 
 - What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, glibc, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
 - What changes, or stops changing, without a word? That's worse than what stops: a release that never comes looks like no news. A recipe's `ref`, `url` and `ver` each assume something of upstream (how it names tags, the look of a page, a series of versions), so ask what makeall would say on the day that's no longer true.
 - What builds, but doesn't run? How would we know before the user does?
 
-# Adding and removing
+## Adding and removing
 
 Add a small program we don't have, then remove it. Was anything needed that the README doesn't say? Does anything stay behind? Which lines do many recipes repeat, that makeall could know by itself?
 
-# Going back
+## Going back
 
 Suppose that today's update of a program, of a library that half the system links, of the kernel, or of makeall itself is bad. How long until we work again, and with what, if that computer is the only one?
 
-# Other computers
+## Other computers
 
 Today the system fits one laptop, and `install` fits it to others only in part. archinstall is the measure: go through what it asks, one menu at a time, as test 01 goes through hier(7) (https://github.com/archlinux/archinstall, archinstall/lib/global_menu.py). For each, does `install` ask it, find it by itself, take this laptop's answer without saying so, or leave the user to discover it? To find is better than to ask, and to ask better than to assume. Not every menu is worth having (LVM, a choice of bootloaders), so say which aren't, and why. Think of real cases: a desktop with an AMD card and a cable instead of Wi-Fi, a new Intel laptop, a disk shared with Windows, a virtual machine for someone who only wants a look. And of what comes after the install: a device bought next year, or a second computer that follows the same repo.
 
-# Time
+## Time
 
 `time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? `makeall -n` counts too (251 seconds for some 200 packages, as it asks their upstreams one at a time), and so does each package's upload.
 
-# Known when this test was written (2026-12-22)
+## Known when this test was written (2026-12-22)
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
@@ -71,6 +73,6 @@ Check that each still holds, and delete it once it's mended or decided against. 
 - `install` takes this laptop's answers without saying so for the time zone (Bucharest's, which the README says how to change), the keyboard's layout (US), and the host's name (`machine`). It takes the whole disk or nothing, and goes online by Wi-Fi alone. mesa has the driver of one GPU family.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose.)
 
-# When you're done
+## When you're done
 
 Put in `log`'s note, beside what was done, three numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch. The test works if they fall. On 2026-12-22 we carried 69 patches, and mesa's was the only conflict among those tried: not those of the packages that come as tarballs, but for dash's, nor gcc's.

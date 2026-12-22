@@ -23,8 +23,6 @@ builds it, installs it, and sends it to the repo's release,
 which
 .I install
 unpacks on a new machine.
-When a library's soname changed,
-it then builds again what misses a library.
 .PP
 Given packages, it does the same for them alone,
 and builds them even when nothing is newer:
@@ -53,6 +51,73 @@ It becomes root, with
 only to install and remove.
 A package that fails leaves the installed one as it was,
 and the packages that need it are not built.
+.SH "WHAT IT DOES TO A PACKAGE"
+.TP
+Fetches it
+.IR Git (1)
+packs the release, and drops the ones before once no reflog names them, in 90 days.
+A release that comes as a file is imported as a commit,
+so that your changes move to it as they do to git's.
+.TP
+Moves your commits
+onto it, with
+.IR "git rebase" ,
+and saves them as patches.
+It does not build a src with changes that are not committed:
+after a build, src returns to its commits.
+A new clone gets them back from the patches.
+.TP
+Builds it
+as you, into an empty directory, $D,
+with the layout's directories, and /tmp for what programs keep while they run.
+It sets CFLAGS and \-j, and strips the programs and libraries.
+.TP
+Deletes from $D what nothing here uses
+translations; documentation but for man pages, and those of section 3;
+systemd's and udev's files; other shells' completions, and profile.d;
+what only other tools read (AppStream, gdb, gettext, Vala, CMake, autoconf, libtool);
+a static archive whose shared library is there too, as only musl's programs link statically;
+what the recipe's rm names; and the directories left empty.
+.TP
+Puts the rest in order
+A library has its soname for its only name,
+.IR hier (7).
+A command that links to another shares its page.
+The *-config scripts, which only builds run, go to /usr/lib/build.
+.TP
+Refuses it
+if a file is outside the layout, or if another package installs it.
+When a file moves from one package to another, build the one that loses it first.
+.TP
+Installs it
+Each file goes into place by a rename, so that a running program keeps its old copy.
+What the version before had, and this one has not, is deleted.
+.TP
+Sends it
+to the release named packages of the repository, as \fIpackage\fP.tar.zst, with
+.IR gh :
+its files, its files list and its version.
+Not the kernel, which each computer builds for itself.
+If that fails, as without a network, it leaves a file named unsent,
+and every
+.I makeall
+but
+.B \-n
+tries again.
+.SH "WHAT IT BUILDS AGAIN"
+A package whose program
+.I ldd
+finds missing a library, once a soname has changed.
+A release that keeps its sonames makes nothing else build.
+.PP
+What links a library that is only an archive, and so holds a copy of it, whenever that library is built:
+each static program with musl, vis with Lua.
+.PP
+What needs a release's old directory, when the new one has another:
+Python's modules, from python3.15 to python3.16.
+.PP
+Last, if it built anything, GLib's index of settings,
+/usr/lib/glib-2.0/schemas/gschemas.compiled.
 .SH FILES
 .TP
 \fIpackage\fP/build
@@ -70,9 +135,13 @@ what it installed
 \fIpackage\fP/version
 the release it was built from
 .TP
+\fIpackage\fP/unsent
+says that it was not sent
+.TP
 \fIpackage\fP/time
 how long its last build took, in seconds
 .SH "SEE ALSO"
+hier(7);
 /usr/src/README.md, which says how to write a recipe,
 and how to change, add or remove a package.
 .SH DIAGNOSTICS
@@ -80,4 +149,5 @@ Each package that fails is named,
 with what to do when a rebase stops on a conflict;
 the exit status is then 1.
 .SH BUGS
-Run one at a time: each build uses every processor.
+Run one at a time: each build uses every processor,
+and two can fill the memory of a small computer, and freeze it for hours.

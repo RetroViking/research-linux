@@ -1,5 +1,5 @@
 #!/bin/sh
-# makeall [-n | -u | -d] [package ...]: see README.md
+# makeall [-n | -u | -d] [package ...]: see makeall(8)
 S=/usr/src
 cd $S || exit
 opt=
@@ -238,7 +238,7 @@ src() {
 	test ! "$url" || find . -exec touch -r . {} +
 }
 
-# deletes what the README lists as unused, and rm's files, with their pages
+# deletes what makeall(8) lists as unused, and rm's files, with their pages
 # then gives what stays its names
 trim() (
 	cd $D

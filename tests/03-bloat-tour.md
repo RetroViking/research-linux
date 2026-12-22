@@ -1,7 +1,12 @@
-Please walk the directory tree (bin, dev, etc... till everything is covered) and check for anything that the system doesn't use. v7's system was so coherent its hier(7) listed not only directories, but also libraries and other files! (Try doing that with Arch's 44.000 file-vomit from '/lib'...):
+# 03: the bloat tour
+
+Please walk the directory tree (bin, dev, etc... till everything is covered) and check for anything that the system doesn't use. v7's system was so coherent its hier(7) listed not only directories, but also libraries and other files! (Try doing that with Arch's 44.000 file-vomit from '/lib'...)
+
+Ours lists them too. Run `./hier` first: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
+
+## v7, booted in SIMH
 
 ```
-
 $ ls -al dev
 total 4
 drwxr-xr-x 2 root      304 Dec 31 19:03 .
@@ -95,17 +100,20 @@ $ ps -alx
  1 S   0    12     1   0  40   20  2606   5 140000 ?   0:00 /etc/update
  1 S   1    15     1   0  40   20  3571  10 140000 ?   0:00 /etc/cron
 $
-
 ```
 
-What found the most, the first time (2026-12-22), after /bin, /dev, /etc, /lib, /usr/include and /usr/man had been through a tour before the tests began:
+## What found the most, the first time (2026-12-22)
+
+/bin, /dev, /etc, /lib, /usr/include and /usr/man had been through a tour before the tests began.
 
 - /usr/lib, which that tour left: each package's data is named by the program that reads it, so one search of /bin, /etc, /lib and /usr/lib for every suspect's name at once (GNU's grep -raoF -f, a minute or two) says which nothing reads.
 - Compare what a recipe says it leaves out with what is on the disk: OnlyOffice's said "without other languages' translations", and 446 files of them were there.
 - Look at what's missing as well: ip had pages for tunnels this kernel can't make, and none for ip address.
 - A program is tried without its suspects on a virtual screen, before and after, with the files moved aside, not deleted. And the check is made to fail once: fontconfig's copies all read the live settings, through FONTCONFIG_PATH, and so agreed.
 
-Weighed then, and left as they are. Raise one again only if its reason no longer holds:
+## Weighed then, and left as they are
+
+Raise one again only if its reason no longer holds:
 
 - libfreebl3 (Firefox names it), libnssdbm3 (libsoftokn3 does) and /usr/lib/getconf (libc does).
 - Six of fontconfig's settings in use name fonts that aren't here (Vera, Unifont, Delicious), but without them its answers change.
@@ -117,4 +125,6 @@ Weighed then, and left as they are. Raise one again only if its reason no longer
 - PROC_CHILDREN stays in the kernel, though only checkpoint/restore had turned it on: Claude Code reads those files.
 - Libertinus Math: it alone has the letters of formulas (1,168 characters), and without it Firefox draws boxes for them.
 
-Once something may go, apply the recipe's new lines to an empty copy of the package, made from its files list, and delete from the disk what that copy lost: it tests the recipe, and leaves the disk as a rebuild would.
+## Once something may go
+
+Apply the recipe's new lines to an empty copy of the package, made from its files list, and delete from the disk what that copy lost: it tests the recipe, and leaves the disk as a rebuild would.

@@ -2,39 +2,488 @@
 .SH NAME
 hier \- file system hierarchy
 .SH DESCRIPTION
-The following outline gives a quick tour through
-the directory hierarchy.
+This outline goes through the system file by file, as v7's did,
+and says what each one is for.
+A file is important because it is in the system:
+if nobody can say what it is for, it goes out.
+.PP
+It names all there is in each directory it goes into,
+but for those where it says `...'.
 Every file outside /usr/src and your home is on a package's list,
 /usr/src/*/*/files,
-or is said below to be written as the system runs.
+or is said here to be written as the system runs.
+Anything else is junk: delete it.
+/usr/src/tests/hier compares this page with the disk.
 .na
 .nh
 .IP /
 root
 .PD 0
 .IP /bin/
-every program (1), cf /usr/bin
+every program (1); most are static, and v7 had some 150
 .RS
+.IP X
+.IP Xorg
+the display server, which lets programs draw on the screen
+.IP Xephyr
+a display server in a window, to try a window manager
+.IP Xvfb
+a display server without a screen, to test a program
+.IP [
+test, by the name that scripts write in an if
+.IP adb
+speaks to an Android phone
+.IP addr2line
+the line of source that an address in a program comes from
+.IP ar
+puts object files in an archive, cf lib*.a
+.IP as
+assembler: makes instructions into an object file
+.IP awk
+a language for text in columns
+.IP basename
+the last part of a file's name
+.IP bash
+GNU's shell, for Claude Code, and the script that edits the kernel's configuration
+.IP bc
+.IP dc
+calculators
+.IP bluetoothctl
+speaks to bluetoothd, for menu
+.IP bsdtar
+.IP tar
+puts files in an archive, and takes them out
+.IP bzip2
+.IP bunzip2
+.IP bzcat
+make files smaller, the old way: some sources still come so
+.IP c++
+.IP g++
+the C++ compiler
+.IP c++filt
+makes C++'s names readable
+.IP cal
+the calendar
+.IP cat
+joins files
+.IP cc
+.IP gcc
+.IP c99
+the C compiler, cf /lib/gcc
+.IP chgrp
+.IP chown
+change whose a file is
+.IP chmod
+changes who may read, write or run a file
+.IP chroot
+runs a program in another root
+.IP chrt
+gives a program real-time priority, for
+.IR vol (8)
+.IP cksum
+.IP md5sum
+.IP sha1sum
+.IP sha256sum
+.IP sha512sum
+a file's fingerprint
+.IP clipkeep
+keeps what you copied, when the program you copied it from ends
+.IP cmp
+says if two files are the same
+.IP cmus
+.IP cmus-remote
+the music player, and what gives it orders
+.IP col
+removes the backward motions of a printed page
+.IP cols
+puts lines in columns
+.IP comm
+the lines that two sorted files share
+.IP cp
+copies
+.IP cpp
+the C preprocessor
+.IP curl
+gets a file from an address
+.IP cut
+columns of a file
+.IP dash
 .IP sh
-the shell that runs scripts,
-.IR dash (1)
+the shell that runs scripts
+.IP date
+the time
+.IP dbus-daemon
+carries messages between programs: one for the system, one for your session
+.IP dbus-run-session
+starts your session's bus, for xinitrc
+.IP dd
+copies in blocks
+.IP df
+how full the disks are
+.IP diff
+how two files differ
+.IP dirname
+a file's directory
+.IP dmenu
+.IP dmenu_path
+.IP dmenu_run
+.IP stest
+the menu; the last three make it start programs
+.IP doas
+runs a command as root
+.IP du
+how much disk files take
+.IP dunst
+shows the messages of programs
+.IP dwm
+the window manager
+.IP echo
+prints its arguments
+.IP ed
+the editor, for scripts; v7's
+.IP eject
+opens a disc drive, for which the kernel here has no driver
+.IP env
+runs a command in another environment
+.IP expand
+.IP unexpand
+tabs to spaces, and back
+.IP expr
+sums, and the matching of text
+.IP false
+.IP true
+fail, and succeed: shell scripts, as in v7
+.IP fc-cache
+.IP fc-list
+.IP fc-match
+the fonts: index them, list them, say which one a name gives
+.IP fdupes
+finds files that are the same
+.IP ffmpeg
+.IP ffprobe
+convert sound and films, and describe them
+.IP file
+says what kind a file is, cf /usr/lib/misc
+.IP find
+walks a tree
+.IP findmnt
+what is mounted where, for mountctl
+.IP firefox
+the web browser, cf /usr/lib/firefox
+.IP flock
+one at a time: a lock for scripts
+.IP fold
+breaks long lines
+.IP free
+how full the memory is
+.IP fzf
+picks a line as you type
+.IP getconf
+.IP getent
+.IP iconv
+.IP locale
+glibc's: its limits, its tables, its character sets, its languages; builds and scripts ask them
+.IP gh
+speaks to GitHub, for
+.IR makeall (8)
+.IP gimp
+edits pictures, cf /usr/lib/gimp
+.IP git
+keeps the history of sources, cf /usr/lib/git-core
+.IP git-receive-pack
+.IP git-upload-pack
+.IP git-upload-archive
+what git runs on the other side
+.IP grep
+finds lines
+.IP gzip
+.IP gunzip
+.IP zcat
+make files smaller
+.IP head
+.IP tail
+the first lines, and the last
+.IP hostname
+the computer's name
+.IP hsetroot
+.IP xsetroot
+the picture, or the colour, behind the windows
+.IP htop
+what is running, and what it costs
+.IP id
+who you are
+.IP install
+.IP xinstall
+copies a file, and sets its owner and mode, for builds
+.IP ip
+the network's addresses and devices
+.IP join
+joins two sorted files on a column
+.IP jpegtran
+turns a JPEG without loss, for nsxiv
+.IP jq
+takes JSON apart
+.IP keyd
+the keys' other jobs: a daemon
+.IP kill
+sends a signal
 .IP ksh
-the shell you type to,
-.IR ksh (1)
+the shell you type to
+.IP ld
+linker: joins object files into a program
+.IP ld.so
+.IP ldd
+start a dynamic program, and say which libraries it takes
+.IP less
+shows text one screen at a time
+.IP lf
+the file manager
+.IP ln
+gives a file another name
+.IP login
+asks for your password, and starts your shell
+.IP ls
+lists a directory
+.IP lsblk
+lists the disks, for mountctl
+.IP lsusb
+lists what is on USB
+.IP make
+builds what is older than its source
 .IP makeall
 builds and installs the system,
-.IR makeall (8)
-.IP true
-.IP false
+.IR makeall (8):
+a link to /usr/src/makeall
+.IP man
+.IP mandoc
+the manual: v7's script, and what formats a page
+.IP mkdir
+.IP rmdir
+make a directory, and remove an empty one
+.IP mkfifo
+makes a pipe that has a name
+.IP mktemp
+makes a temporary file
+.IP mountpoint
+says if a directory is a mount
+.IP mpv
+plays films
+.IP mupdf
+.IP mutool
+shows PDF and EPUB files, and takes them apart
+.IP mv
+moves, or renames
+.IP newsraft
+reads news feeds
+.IP nice
+.IP renice
+give way to other programs
+.IP nl
+numbers lines
+.IP nm
+the names in an object file
+.IP node
+.IP npm
+JavaScript without a browser, for yt-dlp, cf /usr/lib/node
 .IP nohup
-shell scripts, as in v7,
-.IR true (1),
-.IR nohup (1)
+keeps a program running after you leave: a shell script, as in v7
+.IP notify-send
+sends dunst a message
+.IP nsxiv
+shows pictures
+.IP objcopy
+.IP objdump
+copy an object file, and show what it holds
+.IP od
+a file's bytes as numbers
+.IP onlyoffice
+edits documents, cf /usr/lib/onlyoffice
+.IP pactl
+the sound's volume and outputs, for ch
+.IP passwd
+changes your password
+.IP paste
+joins files line by line
+.IP patch
+applies what diff printed
+.IP pdp11
+a PDP-11, on which v7 itself runs
+.IP pgrep
+.IP pkill
+.IP pidof
+find programs by name, and signal them
+.IP ping
+asks a computer if it is there
+.IP pipewire
+.IP pipewire-pulse
+mix the sound of programs
 .IP poweroff
 .IP reboot
 signal
-.IR init (8)
-.IP ...
+.IR init (8),
+which runs /etc/shutdown
+.IP pr
+puts text in pages; numbers lines
+.IP printf
+prints by a pattern
+.IP ps
+what is running
+.IP pwd
+where you are
+.IP python3
+a language, cf /usr/lib/python3.15
+.IP ranlib
+the index of an archive
+.IP rclone
+your files on other people's computers; serves films, for xinitrc
+.IP readelf
+what a program holds, and which libraries it asks for
+.IP readlink
+where a link leads
+.IP rev
+reverses lines
+.IP rfkill
+the radios' switches, for menu
+.IP rm
+removes files
+.IP rsync
+copies only what changed
+.IP scantailor-advanced
+cleans scanned pages, cf /usr/lib
+.IP scrot
+takes a picture of the screen
+.IP sed
+edits text as it passes
+.IP seq
+counts
+.IP setsid
+runs a program apart from the terminal
+.IP setxkbmap
+.IP xkbcomp
+the keyboard's layout, for X
+.IP simple-mtpfs
+mounts an Android phone, for mountctl
+.IP size
+how large a program's parts are
+.IP sleep
+waits
+.IP sort
+sorts lines
+.IP split
+cuts a file in pieces
+.IP sponge
+reads all, then writes: a file can replace itself
+.IP st
+.IP st-copyout
+.IP st-sixel
+.IP st-urlhandler
+the terminal; copies a command's output; draws a picture; opens a link
+.IP stat
+a file's inode: its owner, size and times
+.IP strings
+the text in a program
+.IP strip
+removes a program's names, which only debuggers read
+.IP stty
+how the terminal behaves
+.IP su
+becomes another user
+.IP sync
+writes to the disk what is in memory
+.IP tee
+copies its input to a file as it passes
+.IP tesseract
+reads the text in a picture
+.IP test
+compares, and asks about files
+.IP tic
+.IP tput
+.IP tset
+.IP reset
+the terminals' descriptions, cf /usr/lib/terminfo
+.IP time
+how long a command takes
+.IP touch
+sets a file's time
+.IP tr
+changes letters
+.IP transmission-daemon
+.IP transmission-remote
+BitTorrent, and what gives it orders
+.IP truncate
+cuts a file to a size
+.IP tsort
+puts things in order of need, for
+.IR makeall (8)
+.IP tsp
+runs jobs one after the other, for dl
+.IP tty
+the terminal's name
+.IP uname
+the kernel's name
+.IP uniq
+drops repeated lines
+.IP unshare
+runs a program in a view of its own, to test scripts
+.IP uptime
+since when the computer runs
+.IP vis
+.IP vis-clipboard
+.IP vis-complete
+.IP vis-digraph
+.IP vis-menu
+.IP vis-open
+the editor, and its helpers
+.IP waitpid
+waits for a program that is not your child
+.IP watch
+runs a command again and again
+.IP wc
+counts lines, words and letters
+.IP which
+where a program is
+.IP who
+who is logged in
+.IP wireplumber
+.IP wpctl
+connects sound to the devices, and what gives it orders
+.IP wpa_cli
+.IP wpa_passphrase
+speaks to wpa_supplicant, and makes a network's key
+.IP xargs
+makes arguments of lines
+.IP xauth
+who may draw on the display
+.IP xclip
+the clipboard
+.IP xdotool
+types and clicks for you
+.IP xhidecursor
+hides the pointer as you type
+.IP xinit
+starts X
+.IP xprop
+a window's properties
+.IP xrandr
+the screens
+.IP xrdb
+the settings of X's programs
+.IP xset
+the keyboard's speed, and when the screen goes dark
+.IP xz
+.IP unxz
+.IP xzcat
+make files smaller: most sources come so
+.IP yes
+says yes
+.IP yt-dlp
+downloads films from the web
+.IP zstd
+.IP unzstd
+.IP zstdcat
+make files smaller, fast:
+.IR makeall (8)'s
+packages
 .RE
 .IP /boot/
 the ESP, the one file system the firmware reads
@@ -43,39 +492,20 @@ the ESP, the one file system the firmware reads
 the kernel, which the firmware boots without a boot loader
 .IP olinux
 the last kernel known to boot, which
-.I makeall sys
-keeps for when a new one doesn't
+.IR makeall (8)
+keeps for when a new one does not
 .RE
 .IP /dev/
 devices (4), which the kernel makes;
 .IR hotplug (8)
 gives them to groups
 .RS
+.IP bus/
+what is on USB, for adb and simple-mtpfs
 .IP console
 main console
-.IP tty0
-the virtual terminal on screen
-.IP tty[12]
-virtual terminals, where you log in
-.IP pts/
-pseudo-terminals, for
-.IR st (1)
-.IP sd*
-disks and their partitions
-.IP swap
-the swap device: a link to /swapfile, which
-.IR rc (8)
-makes
 .IP dri/
 the GPU, for X
-.IP input/
-keyboard, touchpad and mouse, for X and
-.IR keyd (1)
-.IP snd/
-sound cards, for PipeWire
-.IP rfkill
-the radios' switches, for
-.I menu
 .IP fd
 .IP stdin
 .IP stdout
@@ -83,136 +513,465 @@ the radios' switches, for
 links to /proc/self/fd, which
 .IR rc (8)
 makes
-.IP ...
+.IP full
+.IP null
+.IP zero
+always full; always empty; endless zeros
+.IP fuse
+lets a program be a file system: simple-mtpfs
+.IP input/
+keyboard, touchpad and mouse, for X and
+.IR keyd (1)
+.IP kmsg
+the kernel's messages, for
+.IR dmesg (1)
+.IP ptmx
+.IP pts/
+pseudo-terminals, for
+.IR st (1)
+.IP random
+.IP urandom
+random numbers
+.IP rfkill
+the radios' switches, for menu
+.IP rtc0
+the clock that runs while the computer is off, for
+.IR hwclock (8)
+.IP sd*
+disks and their parts
+.IP shm/
+memory that programs share: files, for the C library
+.IP snd/
+sound cards, for PipeWire
+.IP swap
+the swap device: a link to the swap file, which
+.IR rc (8)
+makes
+.IP tty
+the terminal you are on
+.IP tty0
+the virtual terminal on screen
+.IP tty[12]
+virtual terminals, where you log in
+.IP uinput
+the keyboard that
+.IR keyd (1)
+makes
 .RE
 .IP /etc/
 essential data and dangerous maintenance utilities
 .RS
-.IP passwd
-password file,
-.IR passwd (5)
+.IP bluetooth/
+the Bluetooth pairings; written by bluetoothd, whose STATE_DIRECTORY it is, as there is no /var
+.IP brightness
+the backlight's; written by shutdown, for
+.IR hotplug (8)
+to set at the next boot
+.IP cron
+the clock daemon,
+.IR cron (1)
+.IP crontab
+what cron runs, and when
+.IP dmesg
+the kernel's messages
+.IP doas.conf
+who may run commands as root,
+.IR doas.conf (5)
+.IP e2fsck
+.IP fsck.fat
+.IP mkfs.fat
+mend a file system, and make one
+.IP firefox/
+Firefox's settings, for every user
+.IP fstab
+the file systems to mount,
+.IR fstab (5)
+.IP getty
+part of
+.IR login (1),
+.IR getty (8)
 .IP group
 group file,
 .IR group (5)
+.IP halt
+stops the computer: the last line of shutdown
+.IP hdparm
+stops a disk
+.IP hosts
+.IP resolv.conf
+.IP services
+names of computers, the name server, and names of services, read by the C library
+.IP hotplug
+run for each device event,
+.IR hotplug (8)
+.IP hotplugd
+.IP sdhcp
+.IP wpa_supplicant
+the daemons that set up the devices, get an address and join the Wi-Fi network,
+.IR hotplugd (8),
+.IR sdhcp (1),
+.IR wpa_supplicant (8)
+.IP hwclock
+.IP rdate
+set the clock: from the hardware's, and from the network's, each hour
+.IP init
+the father of all processes,
+.IR init (8)
+.IP keyd/
+the keys,
+.IR keyd (1)
+.IP mknod
+makes a device file
+.IP mount
+.IP umount
+attach a file system, and detach it
+.IP mtab
+mounted file table: a link to /proc/self/mounts
+.IP passwd
+password file,
+.IR passwd (5)
+.IP profile
+read first by every login shell,
+.IR environ (5)
+.IP rc
+shell program to bring the system up,
+.IR rc (8)
 .IP shadow
 the passwords' hashes,
 .IR passwd (5);
 written by
 .IR passwd (1)
-.IP init
-the father of all processes,
-.IR init (8)
-.IP rc
-shell program to bring the system up,
-.IR rc (8)
 .IP shutdown
 shell program to bring it down,
 .IR rc (8)
+.IP swapon
+.IP swapoff
+start and stop the use of swap
 .IP ttys
 properties of terminals: which have a login,
 .IR ttys (5)
-.IP getty
-part of
-.IR login (1),
-.IR getty (8)
-.IP cron
-the clock daemon,
-.IR cron (1)
-.IP crontab
-what
-.I cron
-runs, and when
-.IP hotplugd
-.IP wpa_supplicant
-.IP sdhcp
-the daemons that set up the devices, join the Wi-Fi network and get its address,
-.IR hotplugd (8),
-.IR wpa_supplicant (8),
-.IR sdhcp (1)
-.IP fstab
-the file systems to mount,
-.IR fstab (5)
-.IP mtab
-mounted file table: a link to /proc/self/mounts
 .IP utmp
-who is logged in, written by
-.IR login (1);
-emptied by
+who is logged in; written by
+.IR login (1),
+and emptied by
 .IR rc (8)
-.IP profile
-read first by every login shell,
-.IR environ (5)
-.IP hotplug
-run for each device event,
-.IR hotplug (8)
 .IP vol
 keyd's volume keys,
 .IR vol (8)
-.IP keyd/
-the keys,
-.IR keyd (1)
-.IP doas.conf
-who may run commands as root,
-.IR doas.conf (5)
-.IP hosts
-names of hosts, read by the C library
-.IP resolv.conf
-the name server, read by the C library
-.IP services
-names of network services, read by the C library
 .IP wpa_supplicant.conf
 the Wi-Fi networks,
 .IR wpa_supplicant.conf (5);
 written by
 .IR wpa_cli (8)
-.IP bluetooth/
-the Bluetooth pairings, written by
-.IR bluetoothd (8)
-.IP brightness
-the backlight's, written by
-.I shutdown
 .IP xorg.conf
+X's settings,
 .IR xorg.conf (5)
-.IP firefox/
-Firefox's settings, for every user
-.IP mount
-.IP umount
-.IP swapon
-.IP swapoff
-.IP mknod
-.IP e2fsck
-.IP fsck.fat
-.IP mkfs.fat
-.IP hdparm
-.IP hwclock
-.IP rdate
-.IP dmesg
-.IP halt
-commands only the system runs, or only root should, out of PATH, as in v7,
-each with its page (8)
 .RE
 .IP /lib/
-every library: libc.so.6, ld-linux-x86-64.so.2, ...;
-each by the one name programs ask for
+every library, and what programs load as they run. The version is left out here: libX11 is libX11.so.6
 .RS
+.IP alsa-lib/
+lets ALSA's programs play through PipeWire
+.IP bfd-plugins/
+the linker's, for archives that name what they need
+.IP dbus/
+.IP glib/
+headers that depend on the computer
+.IP dri/
+.IP gbm/
+mesa's GPU drivers, and the one that decodes films
 .IP gcc/
 passes of
-.IR cc (1),
-cc1, cc1plus and collect2, and the libraries it links into every program
+.IR cc (1):
+cc1, cc1plus and collect2; and the libraries it links into every program
+.IP gconv/
+glibc's character sets, for iconv
+.IP gtk/
+GTK's modules
+.IP imlib2/
+its loaders, one for each kind of picture
+.IP locale/
+en_US.UTF-8, the one locale
+.IP pipewire/
+.IP spa/
+.IP wireplumber/
+their modules
+.IP pkgconfig/
+how to link each library, for builds
+.IP pulseaudio/
+what libpulse and pactl share
+.IP xorg/
+X's drivers and extensions
+.IP *.o
+the start of every program: C's first instructions, before main
+.IP ld-linux-x86-64
+starts a dynamic program, and finds its libraries
+.IP libc
+.IP libc_nonshared
+glibc: system calls, standard I/O, etc. (2)
+.IP libm
+.IP libmvec
+mathematics, and the same on many numbers at once
+.IP libdl
+.IP libpthread
+.IP librt
+.IP libutil
+parts of libc since 2021: old programs ask for them by name
+.IP libresolv
+asks the name server
+.IP libnss_compat
+.IP libnss_files
+read /etc/passwd and the like; OnlyOffice loads them by name
+.IP libgcc_s
+.IP libgcc_s_asneeded
+GCC's own: what the processor cannot do in one instruction
+.IP libatomic
+.IP libatomic_asneeded
+GCC's, for memory that threads share
+.IP libstdc++
+.IP libsupc++
+the C++ library
+.IP libbfd
+.IP libopcodes
+.IP libctf
+.IP libctf-nobfd
+.IP libsframe
+binutils' own: object files, instructions, and the tables in them
+.IP libfl
+.IP liby
+flex's and bison's, for the programs they write; ar links the first
+.IP liblua
+.IP libluajit
+.IP liblpeg
+Lua: for vis, for mpv, and its patterns
+.IP libpkgconf
+reads pkgconfig/
+.IP libreadline
+edits a line, for bluetoothctl
+.IP libncursesw
+.IP libpanelw
+draws on a terminal
+.IP libffi
+calls a function known only as the program runs, for Python and GLib
+.IP libelf
+reads object files, for the kernel's build
+.IP libpcre2
+regular expressions, Perl's way
+.IP libsqlite3
+a database in one file, for NSS, newsraft and Python
+.IP libexpat
+reads XML
+.IP libevent
+.IP libevent_pthreads
+waits for many things at once, for transmission
+.IP libz
+.IP libbz2
+.IP liblzma
+.IP libzstd
+make data smaller: gzip's, bzip2's, xz's and zstd's
+.IP libcrypto
+.IP libssl
+.IP libtls
+LibreSSL: secret letters, for curl, git and ffmpeg
+.IP libcurl
+gets a file from an address
+.IP libnspr4
+.IP libplc4
+.IP libplds4
+NSPR: what Firefox and NSS stand on
+.IP libnss3
+.IP libnssutil3
+.IP libsmime3
+.IP libssl3
+.IP libsoftokn3
+.IP libfreebl3
+.IP libfreeblpriv3
+.IP libnssckbi
+.IP libnssdbm3
+NSS: secret letters, for Firefox and OnlyOffice; some are loaded by name
+.IP libdbus
+speaks to the bus
+.IP libglib
+.IP libgobject
+.IP libgio
+.IP libgmodule
+GLib: what GTK, bluetoothd and dunst stand on
+.IP libgtk
+.IP libgdk
+GTK 3: Firefox's menus and buttons
+.IP libgdk_pixbuf
+GTK's pictures, and dunst's
+.IP libatk
+.IP libatk-bridge
+.IP libatspi
+GTK for screen readers; GTK does not start without them
+.IP libpango
+.IP libpangocairo
+.IP libpangoft2
+lays out text, for GTK and dunst
+.IP libcairo
+.IP libcairo-gobject
+draws lines and shapes
+.IP libpixman
+draws one picture on another
+.IP libharfbuzz
+.IP libfribidi
+shape letters; and write from right to left
+.IP libfreetype
+.IP libfontconfig
+draw letters; and find a font by name
+.IP libnotify
+sends dunst a message
+.IP libsensors
+the processor's heat, for htop
+.IP libcups
+printing, for OnlyOffice's browser
+.IP libbluetooth
+speaks to the radio
+.IP libusb
+.IP libmtp
+.IP libfuse
+USB; Android phones; and file systems that are programs, for simple-mtpfs
+.IP libudev
+libudev-zero: tells X, libinput and PipeWire of the devices, as udev is not here
+.IP libinput
+.IP libevdev
+.IP libmtdev
+keyboard, touchpad and mouse, for X
+.IP libxkbcommon
+.IP libxkbcommon-x11
+.IP libxkbfile
+what each key means
+.IP libasound
+.IP libpulse
+how programs play sound: ALSA's way, and PulseAudio's
+.IP libpipewire
+.IP libwireplumber
+how they do it now
+.IP libsndfile
+sound files, for pactl
+.IP libsbc
+Bluetooth headphones' sound
+.IP libavcodec
+.IP libavformat
+.IP libavutil
+.IP libavfilter
+.IP libavdevice
+.IP libswresample
+.IP libswscale
+ffmpeg: films and sound
+.IP libdav1d
+films in AV1
+.IP libass
+.IP libplacebo
+subtitles, and colours, for mpv
+.IP libImlib2
+pictures, for nsxiv, scrot and hsetroot
+.IP libexif
+which way up a photograph is, for nsxiv
+.IP libpng
+.IP libpng16
+.IP libjpeg
+.IP libgif
+.IP libwebp
+.IP libwebpdemux
+.IP libwebpmux
+.IP libsharpyuv
+each kind of picture
+.IP libleptonica
+finds the text in a picture, for tesseract
+.IP libmupdf
+.IP libgumbo
+PDF and EPUB files; and HTML
+.IP libGL
+.IP libEGL
+.IP libGLESv2
+.IP libgbm
+.IP libgallium
+mesa: draws with the GPU. libepoxy, Firefox and OnlyOffice load libGLESv2 by name
+.IP libepoxy
+finds OpenGL's functions, for X and GTK
+.IP libdrm
+.IP libdrm_intel
+.IP libpciaccess
+speak to the GPU, and find it
+.IP libva
+.IP libva-drm
+.IP libva-x11
+films decoded by the GPU
+.IP libxcvt
+the modes of a screen
+.IP libxshmfence
+tells X when a picture is ready
+.IP libX11
+.IP libX11-xcb
+.IP libxcb
+how a program speaks to X
+.IP libxcb-dri3
+.IP libxcb-glx
+.IP libxcb-present
+.IP libxcb-randr
+.IP libxcb-render
+.IP libxcb-res
+.IP libxcb-shape
+.IP libxcb-shm
+.IP libxcb-sync
+.IP libxcb-xfixes
+.IP libxcb-xkb
+.IP libxcb-xv
+X's extensions, one library each
+.IP libxcb-dri2
+one that nothing links, but mesa's gl.pc names it, for builds
+.IP libxcb-util
+.IP libxcb-image
+.IP libxcb-keysyms
+.IP libxcb-render-util
+.IP libxcb-icccm
+small helpers of libxcb
+.IP libXext
+.IP libXfixes
+.IP libXrender
+.IP libXrandr
+.IP libXi
+.IP libXinerama
+.IP libXcomposite
+.IP libXdamage
+.IP libXtst
+.IP libXpresent
+.IP libXss
+.IP libXxf86vm
+the same extensions, for libX11's programs
+.IP libXau
+.IP libXdmcp
+who may draw on the display
+.IP libXcursor
+the pointer
+.IP libXft
+letters, for dwm, st and dmenu
+.IP libXfont2
+.IP libfontenc
+X's own old fonts, which the display server needs to start
+.IP libICE
+.IP libSM
+.IP libXt
+.IP libXmu
+.IP libXmuu
+X's first toolkit, for xclip and xset
 .RE
 .IP /lib64
 a link to lib, for the name glibc's programs have written in them
 .IP /lost+found/
-files
+files that
 .IR e2fsck (8)
 found without a name
 .IP /mnt/
 where other file systems are mounted
 .IP /proc/
-.IP /sys/
-the kernel's interfaces to processes and devices
+the kernel's answers about processes, and about itself (5)
 .IP /swapfile
 the swap file, on a system that has a disk of its own (else rc says where)
+.IP /sys/
+the kernel's answers about devices
 .IP /tmp/
 temporary files, in memory; and what other systems keep in /run
 .RS
@@ -221,39 +980,104 @@ the system's bus
 .IP \fIyou\fP/
 your XDG_RUNTIME_DIR: your session's bus, PipeWire's sockets
 .IP wpa_supplicant/
-.IR wpa_cli (8)'s
-sockets
+wpa_cli's sockets
 .IP keyd.socket
-.IR keyd (1)'s
-socket
+keyd's
 .IP ...
 .RE
 .IP /usr/
 .RS
 .IP bin
-a link to /bin
+a link to /bin, as many scripts start with #!/usr/bin/env
 .IP include/
-standard #include files
+standard #include files, and each library's
 .IP lib/
-what programs keep for themselves
+what programs keep for themselves: data, helpers, and their defaults (/etc has only what you edit)
 .RS
+.IP X11/
+its error messages, colours and keyboards
+.IP alsa/
+.IP alsa-card-profile/
+what is known of each sound card
+.IP applications/
+which files a program opens, for GTK's menus
+.IP bison/
+the parsers it writes, before yours is in them
+.IP bluetooth/
+bluetoothd, which
+.IR rc (8)
+starts
 .IP build/
-the tools only builds run: GNU's grep, sed and diff, m4, bison,
-the *-config scripts, ...
-.IP font/
-the fonts, and fontconfig's settings
-.IP musl/
-musl, and the libraries only static programs link
-.IP terminfo/
-terminal descriptions
-.IP ssl/
-the CA certificates
-.IP python3.15/
+the tools only builds run: GNU's grep, sed and awk, m4, bison, flex, meson, the *-config scripts, ...
+.IP cmus/
+its plugins and colours
+.IP dbus/
+who may say what on the bus
+.IP drirc.d/
+mesa's exceptions, for single programs
 .IP firefox/
-.IP onlyoffice/
 .IP gimp/
-an upstream binary's own directory
-.IP ...
+.IP node/
+.IP onlyoffice/
+.IP scantailor-advanced/
+a program that comes already built, in a directory of its own
+.IP font/
+the fonts, and fontconfig's settings, which FONTCONFIG_PATH names
+.IP getconf/
+getconf's answers for the C compiler
+.IP gio-launch-desktop
+starts a program, for GLib
+.IP git-core/
+git's commands that are not in git itself
+.IP glib/
+GTK's settings: schemas/gschemas.compiled is their index; written by
+.IR makeall (8)
+.IP hotplugd/
+tells libudev of the devices at boot, and a disk's name,
+.IR hotplugd (8)
+.IP icons/
+the pointer, and GTK's icons
+.IP imlib2/
+the colours' names
+.IP less-osc8-open
+.IP lessecho
+helpers of
+.IR less (1):
+open a link, and quote a name
+.IP libinput/
+the faults of each touchpad
+.IP meson/
+itself, a Python program
+.IP misc/
+magic.mgc, by which
+.IR file (1)
+knows files
+.IP musl/
+musl, and the libraries only static programs link; builds read it, and no program loads it
+.IP pipewire/
+.IP spa/
+.IP wireplumber/
+their settings and scripts
+.IP pkgconfig/
+how to build with what has only headers
+.IP python*/
+its modules
+.IP ssl/
+the CA certificates: whom to believe on the web; SSL_CERT_FILE names them
+.IP terminfo/
+what each terminal can do
+.IP tessdata/
+how English and Italian letters look, for tesseract
+.IP themes/
+GTK's keys
+.IP transmission/
+its web page
+.IP vis/
+how it colours each language, in Lua
+.IP xcb/
+X's protocol, from which libxcb is written
+.IP xkeyboard-config/
+the keyboards' layouts
 .RE
 .IP man/
 this manual,
@@ -262,7 +1086,7 @@ this manual,
 .IP man1/
 commands
 .IP man4/
-X's drivers
+X's drivers, and magic
 .IP man5/
 file formats
 .IP man7/
@@ -271,28 +1095,41 @@ miscellany
 system maintenance
 .RE
 .IP pub/
-public files: ascii, the character set,
-.IR ascii (7)
-.IP src/
-the system's source, a git repository; its README.md says how it works
+public files
 .RS
+.IP ascii
+the character set,
+.IR ascii (7)
+.RE
+.IP src/
+the system's source, a git repository
+.RS
+.IP CLAUDE.md
+tells Claude Code to read README.md
+.IP LICENSE
+what you may do with it
+.IP README.md
+what the system is, and how to use it
+.IP concrete_examples.md
+.IP principles.md
+how to write code for it, and why
+.IP install
+puts the system on a computer's disk
 .IP makeall
 builds and installs a package,
 .IR makeall (8)
-.IP install
-puts the system on a computer's disk
-.IP root/
-the repo's own files: /etc, these scripts and their pages
+.IP cmd/
+commands, a directory for each package
+.IP lib/
+libraries, the same
 .IP local/
 your files, as a new home gets them
+.IP root/
+a package too: the repo's own files, /etc, v7's scripts and these pages
 .IP tests/
-what Claude Code checks in the system, one a session; its README.md says how
-.IP cmd/
-commands
-.IP lib/
-libraries
+what Claude Code checks in the system; its README.md says how
 .IP sys/
-the kernel
+the kernel, a package too
 .RS
 .IP build
 a package's recipe
@@ -302,8 +1139,17 @@ your changes to it
 its source, a git clone of upstream's, your changes as commits on top
 .IP files
 what it installed
+.IP time
+how long that took, in seconds
 .IP version
 the release it was built from
+.IP config
+the kernel's options that differ from its defaults
+.IP fit
+.IP streamline
+add a new computer's drivers to config
+.IP obj/
+what the last build made, so that the next is short
 .RE
 .RE
 .IP \fIyou\fP/
@@ -321,13 +1167,65 @@ your settings
 your data
 .IP var/
 caches and state
+.IP ...
 .RE
 .IP srv/
 what you serve
+.IP ...
 .RE
 .RE
 .ad
+.PD
+.SH "WHAT V7 DID NOT HAVE"
+Each of these is here because something forces it, and goes when that does.
+.TP
+/proc, /sys
+The C library, mesa,
+.IR ps (1)
+and nearly all else open them by name.
+/proc comes from Research Unix too, its 8th Edition.
+.TP
+/boot/linux
+v7's kernel was /unix, but the firmware can read only the ESP.
+.TP
+/lib64
+Every glibc program has /lib64/ld-linux-x86-64.so.2 written in it,
+the one name that the rules for x86-64 fix.
+.TP
+/usr/bin
+Many scripts start with #!/usr/bin/env, which the kernel reads literally.
+v7's own rc had it in PATH; here it is a link, as one directory is enough.
+.TP
+glibc, beside musl
+Firefox, OnlyOffice and the other programs that come already built need it.
+README.md says the rest.
+.SH "WHAT OTHER LINUX SYSTEMS HAVE"
+There is no /sbin and no /usr/local: every program is in /bin,
+but for those only the system or root should run, which are in /etc,
+out of PATH, as in v7: scripts name them in full.
+There is no /run and no /var: what a program keeps while it runs is in /tmp,
+and the little that must last is in /etc.
+There is no /usr/share: data is in /usr/lib,
+and XDG_DATA_DIRS, in /etc/profile, tells GLib and GTK so.
+.PP
+There are no translations, and no documentation but these pages.
+curl, ffmpeg, dunst, xdotool and mpv have no page,
+as their releases leave it to Perl or Python to make:
+their recipes, /usr/src/*/*/build, say what shows their help.
+.SH "A LIBRARY HAS ONE NAME"
+It is the name that programs ask for, libX11.so.6.
+Other systems have two more.
+One is the full version, libX11.so.6.4.0, which nothing asks for.
+The other is a link, libX11.so, which only the linker reads,
+to choose between versions installed side by side.
+Here there is one version of each library, so there is nothing to choose:
+.IR ld (1),
+patched, takes \-lX11 to the newest libX11.so.N itself.
+A link to another name stays, as it says more than the version:
+libpng.so means libpng16.
+OpenBSD does the same.
+v7 had no shared libraries: each program had its own copy of what it needed.
 .SH SEE ALSO
-ls(1), find(1), grep(1), /usr/src/README.md
+ls(1), find(1), grep(1), makeall(8), /usr/src/README.md
 .SH BUGS
 The position of files is subject to change without notice.

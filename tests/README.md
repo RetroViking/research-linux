@@ -51,6 +51,13 @@ to see the difference show.
   packages that fail, an upload offline, a removal. It takes a few seconds, and nothing it
   does leaves `/tmp`.
 
+## Comparing the disk with hier(7)
+
+`hier` prints each file that hier(7) leaves out, and each name in it that is not on the disk.
+Give it a page to check before it is installed: `./hier ../root/usr/man/man7/hier.7`. Run it
+after you add or remove a package. On a computer whose swap file is not at the root, it says
+that `/swapfile` is not there, which is correct.
+
 ## v7
 
 - `v7/v7.tar.gz` is v7 itself: its programs, their source (`usr/src`) and their pages
@@ -61,7 +68,7 @@ to see the difference show.
   ```
   curl -o v7/v7.tar.gz https://www.tuhs.org/Archive/Distributions/Research/Henry_Spencer_v7/v7.tar.gz
   ```
-- `03-bloat-tour` has what the archive can't show, from v7 booted in SIMH: `/dev`, and the
+- [03-bloat-tour](03-bloat-tour.md) has what the archive can't show, from v7 booted in SIMH: `/dev`, and the
   processes.
 - `v7/commands.md` says what v7's shell and commands support, for scripts in its style.
 - v7's shell itself runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy

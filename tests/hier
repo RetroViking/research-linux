@@ -1,0 +1,29 @@
+#!/bin/sh
+# hier [page]: what hier(7) leaves out, and what it names that isn't there
+# a library goes without its version, libc for libc.so.6
+# a directory whose list has ... in it isn't compared
+t=`mktemp -d`
+trap 'rm -r $t' 0
+awk '
+/^\.RS/	{ d[++n] = p; dots[n] = 0 }
+/^\.RE/	{ if (!dots[n]) print "= " d[n]; n-- }
+/^\.IP/	{
+	p = $2
+	if (p == "...") { dots[n] = 1; next }
+	sub(/\\fIyou\\fP/, ENVIRON["USER"], p)
+	sub(/\/$/, "", p)
+	if (p !~ /^\//) p = d[n] "/" p
+	if (p != "/") print "+ " p
+}
+END	{ print "= " }' ${1:-/usr/man/man7/hier.7} | while read k p
+do	f=
+	case $k in
+	=)	printf '%s\n' $p/* >>$t/disk;;
+	+)	for i in $p $p.a $p.so* $p-[0-9]*
+		do	test -e "$i" -o -h "$i" && f=1 && echo "$i"
+		done >>$t/page
+		test "$f" || echo "not there: $p"
+	esac
+done
+sort -u $t/page >$t/p
+sort -u $t/disk | comm -23 - $t/p | sed 's/^/not in hier(7): /'
