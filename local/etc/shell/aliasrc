@@ -1,6 +1,5 @@
 # vim: filetype=sh
 
-alias wget='wget --hsts-file=$XDG_STATE_HOME/wget-hsts'
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 
 for command in \
@@ -23,9 +22,7 @@ alias \
 	mkd='mkdir -p' \
 	y='yt-dlp "`xclip -o`"' \
 	t=tsp \
-	ffmpeg='ffmpeg -hide_banner' \
-	a=ani-cli \
-	aa='ani-cli -c'
+	ffmpeg='ffmpeg -hide_banner'
 
 alias \
 	ls='ls -h' \
