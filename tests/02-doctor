@@ -1,0 +1,7 @@
+Inspect the whole codebase for health, starting in order of priority with critical things like the etc folder and init system, that could brick the system, and moving down to other errors like: misconfigurations within the live system (mirrored in the git repo), silent errors that would never otherwise be spotted, because silent, things not working even though it looks as if they do so they never raise suspicion, awareness of things other people do right and are educated about but of which the system is oblivious to, ways in which the system makes life harder for itself and for others that it should ever be. Finally, check that the system is true to its goal, namely to beat other suckless distros (Oasis, Suckless Morpheus, KISS, CRUX) and to be a unix v7 clone adapted for modern requirements like bluetooth, audio and video in the least invasive (to v7) and philosophically consistent way possible. The v7 ethos is still alive.
+
+Some links for convenience; your search is not limited here, I'm just providing the links for convenience:
+https://github.com/oasislinux/oasis
+https://git.2f30.org/morpheus/
+https://git.2f30.org/fs/
+https://github.com/kisslinux/

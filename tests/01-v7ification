@@ -1,0 +1,26 @@
+Your task: help me bring the two OSes (Research Linux and unix v7) closer together.
+
+The how:
+Consult the hier(7) page of unix v7. It's on https://www.unix.com/man-page/v7/7/hier/. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md
+
+- If the directory does exist in RL, diff RL's against the unix v7 equivalent. Then write down ways in which the two directories can match better. For example: if `cron` from v7 is called `scron` in RL, suggest a rename of the latter to cron. If cat and ls are 1kb in v7, but 20+ kb in RL, suggest better optimization, and a switch to static linking if RL is dynamic but v7 is statically linked. So on and so forth, meaning: multifaceted, diverse thinking, not a surface-level defaulting to one or two preconceptions.
+- If the directory is present in v7 but missing in RL, consider adding it and its contents to RL. If the reverse is true, consider modifying RL to better match v7, whatever that means for that context.
+- If a v7 program is a shell program instead of a binary, and is missing from RL or very different on RL, check if it can be added to RL with benefit and with minimal modification (not even adding a 'missing' shebang -- it's not missing, v7 just didn't have shebangs).
+- If extra files and bloat are in RL that are missing from v7, see if they're absolutely needed. This step is different from the `03-bloat-tour` test in the directory, which more broadly targets stuff inherited from the Arch-to-RL transition or things which simply couldn't be used or would ever be used at all.
+- The archive from tuhs (v7/v7.tar.gz) has the files of every directory, etc included, but no device files and no running system: for /dev, and for the output of commands that can't be determined without booting v7 from SIMH (`ps -alx`), consult 03-bloat-tour, which has a copy.
+- If the directory contains source code, verify that things are the same file-structure wise between the two OSes. For example, if v7 groups source code by commands, libraries, games, do the same for RL. If some programs have dedicated directories in v7, but not for others, make RL match too. If some programs are similar (e.g. init's C code on both), compare the two programs and see what you learn from the original code that would keep the modern one in the same spirit and ethos, same brevity etc. As I said before, multifaceted, diverse thinking.
+- For modern necessities like audio, bluetooth and graphics, those are acceptable and necessary, but should as much as possible be in the v7 'spirit'
+- For the man pages: jot down what each program supports (v7/commands.md has it for v7's commands: complete it, or correct it). This info will be used in the future, during a session of converting RL's scripts to use, wherever possible, only stuff supported in that era. For RL's own man pages: don't reinvent the wheel or start from scratch: start with v7's text and modify from there, adding any features that are missing there but present in sbase, ubase, and elsewhere.
+- V7's crontab is /usr/lib/crontab; v8 has it in /etc, as RL does, alongside some other things I haven't checked: https://www.tuhs.org/cgi-bin/utree.pl?file=V8/etc . v8 can be referenced on occasion for things missing in v7, like fstab.
+
+Once you are done with the first directory, do the same for the second, then third until you walk the whole tree. Don't ask questions unless it truly can't be determined from context and absolutely needs my input.
+
+Weighed on the first walk (2026-12-21), and left as they are. Raise one again only if its reason no longer holds:
+
+- The password hashes stay in /etc/shadow: in /etc/passwd, where v7 had them, any user could read them, daemon included.
+- /etc/fstab stays: v7's rc mounted /usr by name, but v8 had fstab.
+- accton, ddate, update, wall, write and mesg don't come back: there is one user, and Linux syncs the disks itself.
+- look, spell and calendar, with /usr/dict, only if I say I'd use them; so too man's -w, and egrep and fgrep as commands of their own. No /usr/adm, as the system keeps no log.
+- A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
+- Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.
+- pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop, gh and keyd's place in /bin stay at my word.

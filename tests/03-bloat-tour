@@ -1,0 +1,99 @@
+Please walk the directory tree (bin, dev, etc... till everything is covered) and check for anything that the system doesn't use. v7's system was so coherent its hier(7) listed not only directories, but also libraries and other files! (Try doing that with Arch's 44.000 file-vomit from '/lib'...):
+
+```
+
+$ ls -al dev
+total 4
+drwxr-xr-x 2 root      304 Dec 31 19:03 .
+drwxr-xr-x 8 root      288 Dec 31 19:02 ..
+crw--w--w- 1 dmr     0,  0 Dec 31 19:29 console
+crw-r--r-- 1 bin     8,  1 Jan 10 15:40 kmem
+-rw-rw-r-- 1 bin       775 Jan 10 15:26 makefile
+crw-r--r-- 1 bin     8,  0 Jan 10 15:39 mem
+brw-rw-rw- 1 root    3,  0 Dec 31 19:03 mt0
+crw-rw-rw- 1 root   12,128 Dec 31 19:03 nrmt0
+crw-rw-rw- 1 bin     8,  2 Dec 31 19:05 null
+crw-rw-rw- 1 root   12,  0 Dec 31 19:03 rmt0
+brw-r--r-- 1 root    6,  0 Dec 31 19:07 rp0
+brw-r--r-- 1 root    6,  7 Dec 31 19:06 rp3
+crw-r--r-- 1 root   14,  0 Dec 31 19:02 rrp0
+crw-r--r-- 1 root   14,  7 Dec 31 19:02 rrp3
+brw-r--r-- 1 root    6,  1 Dec 31 19:02 swap
+crw-rw-rw- 1 bin    17,  0 Jan 10 15:40 tty
+
+
+$ ls -al etc
+total 94
+drwxr-xr-x 2 root      336 Dec 31 19:28 .
+drwxr-xr-x 8 root      288 Dec 31 19:02 ..
+-rwxrwxr-x 1 bin      1102 May  5 05:06 accton
+-rwxrwxr-x 1 bin      6064 May  5 05:19 cron
+-rw-rw-rw- 1 bin         0 Jan 10 15:21 ddate
+-rwxrwxr-x 1 bin      5350 May  5 05:27 dmesg
+-rwxrwxr-x 1 bin      1458 May  5 05:36 getty
+-rw-r--r-- 1 root       49 Jan 10 15:26 group
+-rwxrwxr-x 1 bin      2482 May 16 15:19 init
+-rwxrwxr-x 1 bin      8484 May  5 05:47 mkfs
+-rwxrwxr-x 1 bin      3642 May  5 05:48 mknod
+-rwxrwxr-x 1 bin      3976 May  5 05:48 mount
+-rw-r--r-- 1 root       64 Dec 31 19:28 mtab
+-rw-r--r-- 1 root      141 Jan 15 01:24 passwd
+-rw-rw-r-- 1 bin       366 May 14 18:00 rc
+-rw-rw-r-- 1 bin       266 Jan 24 12:32 ttys
+-rwxrwxr-x 1 bin      3794 May  5 06:15 umount
+-rwxrwxr-x 1 bin       634 May  5 06:16 update
+-rw-r--r-- 1 bin        40 Dec 31 19:28 utmp
+-rwxrw-r-- 1 root     4520 May  5 06:18 wall
+$
+
+
+$ ls -al lib
+total 607
+drwxrwxr-x 2 bin       336 Jan 22 19:58 .
+drwxr-xr-x 8 root      288 Dec 31 19:02 ..
+-rwxrwxr-t 1 bin      5112 May  5 06:26 as2
+-rwxrwxr-t 1 bin     23924 May  7 02:49 c0
+-rwxrwxr-t 1 bin     35282 May 16 04:03 c1
+-rwxrwxr-t 1 bin     11632 May  7 02:50 c2
+-rwxrwxr-x 1 bin     14298 May  5 06:47 cpp
+-rw-rw-r-- 1 bin       200 Jan 22 20:49 crt0.o
+-rwxrwxr-x 1 bin     82454 May  5 07:11 f77pass1
+-rw-rw-r-- 1 bin       236 Jan 22 20:49 fcrt0.o
+-rw-rw-r-- 1 bin       592 Jan 22 20:49 fmcrt0.o
+-rw-rw-r-- 1 bin     72388 May 16 15:56 libc.a
+-rw-rw-r-- 1 bin      2508 May  5 07:20 libln.a
+-rw-rw-r-- 1 bin     20082 May  5 03:28 libm.a
+-rw-rw-r-- 1 bin      5052 Jan 22 20:08 libplot.a
+-rw-rw-r-- 1 bin      7602 Jan 22 20:08 libt300.a
+-rw-rw-r-- 1 bin      8090 Jan 22 20:08 libt300s.a
+-rw-rw-r-- 1 bin      8464 Jan 22 20:08 libt4014.a
+-rw-rw-r-- 1 bin      7642 Jan 22 20:08 libt450.a
+-rw-rw-r-- 1 bin       556 Jan 22 20:49 mcrt0.o
+$
+
+
+$ ls -al /
+total 130
+drwxr-xr-x 8 root      288 Dec 31 19:02 .
+drwxr-xr-x 8 root      288 Dec 31 19:02 ..
+drwxrwxr-x 2 bin      2496 Dec 31 19:10 bin
+-rwxrwxr-x 1 bin      6900 May 16 01:33 boot
+drwxr-xr-x 2 root      304 Dec 31 19:03 dev
+drwxr-xr-x 2 root      336 Dec 31 19:28 etc
+drwxrwxr-x 2 bin       336 Jan 22 19:58 lib
+drwxrwxrwx 2 bin       304 Dec 31 19:18 tmp
+-rwxrwxr-x 1 sys     52850 Jun  8 16:56 unix
+drwxr-xr-x15 bin       304 May 17 01:02 usr
+$
+
+$ ps -alx
+ F S UID   PID  PPID CPU PRI NICE  ADDR  SZ  WCHAN TTY TIME CMD
+ 3 S   0     0     0 213   0   20  2235   2   4262 ?   4:36 swapper
+ 1 S   0     1     0   0  30   20  2316   8  46060 ?   0:00 /etc/init
+ 1 S   7    16     1   0  30   20  4035  11  46114 co  0:00 -sh
+ 1 R   7    34    16   4  50   20  4553  20        co  0:00 ps -alx
+ 1 S   0    12     1   0  40   20  2606   5 140000 ?   0:00 /etc/update
+ 1 S   1    15     1   0  40   20  3571  10 140000 ?   0:00 /etc/cron
+$
+
+```

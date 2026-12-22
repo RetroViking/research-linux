@@ -12,3 +12,4 @@
 /tmp.*
 /*/unsent
 /*/*/unsent
+/tests/v7/v7.tar.gz

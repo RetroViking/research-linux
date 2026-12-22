@@ -8,8 +8,10 @@ of `ls` gives you the inventory of everything. Programs are in `/bin`, libraries
 This repo is the whole system. Checked out at `/usr/src`, it holds the recipe of every
 package (commands in `cmd/`, libraries in `lib/`, the kernel in `sys/`, apart as v7's
 `/usr/src` kept them), `makeall`, which builds them all, `install`, which installs it
-on a computer from Arch's ISO, the system's files (`root/`) and your dotfiles
-(`local/`). This README is its manual, `principles.md` says why the system is as it
+on a computer from Arch's ISO, the system's files (`root/`), your dotfiles (`local/`) and
+the tests (`tests/`): what Claude Code checks and improves in the system, one a session.
+Tell it "do the next test", or "do test 03"; `tests/README.md` says how it goes about it.
+This README is the system's manual, `principles.md` says why the system is as it
 is, and `concrete_examples.md` what that means for code. Claude Code's instructions for
 every project, `local/etc/claude/CLAUDE.md`, load those two, and `CLAUDE.md` here adds
 this README, so Claude Code started in `/usr/src` knows all of it, even on a fresh
