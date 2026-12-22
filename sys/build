@@ -14,8 +14,8 @@ deps='bc bison coreutils elfutils flex grep gzip rsync sed zstd'
 # NFS's build makes code from
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig !Documentation/sunrpc/xdr
 	arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig !arch/um/scripts/Makefile.rules'
-# headers for what no program here talks to: InfiniBand (smc_diag.h includes its own), Xen, raw flash, CXL and
-# the like
+# headers for what no program here talks to: InfiniBand (and smc_diag.h, which includes one of its), Xen, raw
+# flash, CXL and the like
 rm='usr/include/rdma usr/include/linux/smc_diag.h usr/include/xen usr/include/mtd usr/include/cxl
 	usr/include/fwctl usr/include/regulator usr/include/misc'
 build() {
