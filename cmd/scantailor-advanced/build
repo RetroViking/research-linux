@@ -1,15 +1,26 @@
-# ScanTailor Advanced, its makers' AppImage, less Qt's translations: its source builds only with
-# CMake. Its libdbus is the system's, as the one it brings links systemd's, and through it
-# libgcrypt's, which needs a libgpg-error nothing here has: those four go. scantailor-advanced
-# links to its program, which finds its libraries and Qt's beside itself; its AppRun, which looks
-# for them beside the link, only sets a GTK theme for GNOME and Xfce.
+# ScanTailor Advanced, its makers' AppImage: its source builds only with CMake. Its program is their
+# .deb's, as each is built for the CPU of the machine GitHub lent it (-march=native, until their pull
+# request #199), and the AppImage's stops at once on a CPU without AVX-512, as this one. A release
+# whose .deb needs it too is refused, so the one before stays: only AVX-512 has the registers k0 to k7.
+# The .deb's program expects its libraries in /lib, so its command says where the AppImage's are.
+# Only the AppImage's usr stays, less its translations, which the program looks for under another name,
+# and what desktops read. Its libdbus is the system's, as the one it brings links systemd's, and through
+# it libgcrypt's, which needs a libgpg-error nothing here has: those four go.
 ver='tag https://github.com/ScanTailor-Advanced/scantailor-advanced v'
 deps='squashfs-tools dbus'
 build() {
 	l=/usr/lib/scantailor-advanced
-	appimage https://github.com/ScanTailor-Advanced/scantailor-advanced/releases/download/v$v/scantailor-advanced-v$v-x86_64.AppImage $l
-	cd $D$l/usr
-	rm -r translations lib/libdbus-1.so.3 lib/libsystemd.so.0 lib/libgcrypt.so.20 lib/liblz4.so.1
+	u=https://github.com/ScanTailor-Advanced/scantailor-advanced/releases/download/v$v/scantailor-advanced
+	appimage $u-v$v-x86_64.AppImage $l
+	cd $D$l
+	unpack ${u}_${v}_amd64.deb -O 'data.tar*' | bsdtar -xf - ./usr/bin
+	if objdump -d usr/bin/scantailor-advanced | grep -q '%k[0-7]'
+	then	echo "scantailor-advanced: the .deb of $v needs AVX-512 too" >&2
+		exit 1
+	fi
+	rm -r .DirIcon [!u]* usr/share usr/translations
+	(cd usr/lib; rm libdbus-1.so.3 libsystemd.so.0 libgcrypt.so.20 liblz4.so.1)
 	mkdir $D/bin
-	ln -s ..$l/usr/bin/scantailor-advanced $D/bin
+	printf '#!/bin/sh\nLD_LIBRARY_PATH=%s/usr/lib exec %s/usr/bin/scantailor-advanced "$@"\n' $l $l >$D/bin/scantailor-advanced
+	chmod 755 $D/bin/scantailor-advanced
 }
