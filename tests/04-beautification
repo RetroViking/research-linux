@@ -29,7 +29,7 @@ The visual beautification of shell and C code, should be done with the help of r
 - The v7 scripts themselves, and its C code and makefiles.
 - Oasis linux - for a suckless dev, the author's oasis /etc repo has very good taste.
 - Morpheus linux - just as surprising, the author, sin, has very good taste, and you can tell he doesn't code from a 'man page', but rather is steeped in old unix scripts and culture.
-- Stephen Bourne's own shell scripting tutorial: his styling is second-to-none, as 'baked into' the shell philosophy as python's indentation is baked (albeit by force) into its itself.
+- Stephen Bourne's own shell scripting tutorial (usr/doc/shell in v7/v7.tar.gz): his styling is second-to-none, as 'baked into' the shell philosophy as python's indentation is baked (albeit by force) into its itself.
 - 9base utilities are prettier, C-language wise, than the suckless sbase ones, but they are both good.
 - The resources to which CLAUDE.md (global) points you (and whatever they reference in turn) will provide valuable information and context.
 

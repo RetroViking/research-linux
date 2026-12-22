@@ -1,7 +1,7 @@
 Your task: help me bring the two OSes (Research Linux and unix v7) closer together.
 
 The how:
-Consult the hier(7) page of unix v7. It's on https://www.unix.com/man-page/v7/7/hier/. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md
+Consult the hier(7) page of unix v7. It's in v7/v7.tar.gz (`bsdtar -xOf v7/v7.tar.gz usr/man/man7/hier.7 | mandoc`), and on https://www.unix.com/man-page/v7/7/hier/. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md
 
 - If the directory does exist in RL, diff RL's against the unix v7 equivalent. Then write down ways in which the two directories can match better. For example: if `cron` from v7 is called `scron` in RL, suggest a rename of the latter to cron. If cat and ls are 1kb in v7, but 20+ kb in RL, suggest better optimization, and a switch to static linking if RL is dynamic but v7 is statically linked. So on and so forth, meaning: multifaceted, diverse thinking, not a surface-level defaulting to one or two preconceptions.
 - If the directory is present in v7 but missing in RL, consider adding it and its contents to RL. If the reverse is true, consider modifying RL to better match v7, whatever that means for that context.

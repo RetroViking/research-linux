@@ -28,7 +28,9 @@ A new test is a new file, with the next number.
 ## v7
 
 - `v7/v7.tar.gz` is v7 itself: its programs, their source (`usr/src`) and their pages
-  (`usr/man`; hier(7) is `usr/man/man7/hier.7`). It isn't in git. To get it, here:
+  (`usr/man`; hier(7) is `usr/man/man7/hier.7`), and its papers, as troff source (`usr/doc`;
+  Bourne's shell tutorial is `usr/doc/shell`, and `usr/doc/summary` lists what the system
+  had). It isn't in git. To get it, here:
 
   ```
   curl -o v7/v7.tar.gz https://www.tuhs.org/Archive/Distributions/Research/Henry_Spencer_v7/v7.tar.gz

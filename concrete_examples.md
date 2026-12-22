@@ -14,7 +14,7 @@ Choose the implementation that needs the least code, one so simple and direct it
 - Think long-range: build on stable standards, not on stopgaps, which only postpone the work until they die. This is about foundations; features still wait until they're needed.
 - Before writing new code, find the existing implementation and extend it. Before writing a new program, see whether existing ones, glued by the shell, already do the job.
 - Fix a bug in the shared implementation, consolidating look-alike copies first, so the fix applies everywhere. The fix itself must not add any of the uncleanliness in the checklist below.
-- C follows suckless's coding style (https://suckless.org/coding_style/) and the pages it links: Pike's notes on programming in C, the Plan 9 C compiler's, OpenBSD's style(9), Linux's coding style and Go at Google. Read them before editing C; copies are in ~/projects/distro/c-style, as sites go down.
+- C follows suckless's coding style (https://suckless.org/coding_style/) and the pages it links: Pike's notes on programming in C, the Plan 9 C compiler's, OpenBSD's style(9), Linux's coding style and Go at Google. Read them before editing C; copies are in ~/projects/distro/doc/c-style, as sites go down.
 
 ## The cleanliness checklist
 
@@ -338,4 +338,4 @@ Whether a modern POSIX extension belongs depends not only on speed, but on wheth
 
 A short script, like those in oasis's `/etc`, delights the eye and the soul more than anything: all of it is within human comprehension, with no chunking needed. The same goes for the number of files: a foundational directory like `/etc` or `/lib` holding only as many files as you can count on your fingers feels like true computing, and like modernity is sick. An 80-year-old grandma can understand v7, while a smart Linux beginner is overwhelmed by Arch's file vomit and fragmented filesystem, contradictory standards scotch-taped into one system. That frustration is the catalyst for Research Linux.
 
-For what POSIX sh can do without bash, and the traps on the way, read Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html). The site is often down: a copy is saved in `~/projects/distro`.
+For what POSIX sh can do without bash, and the traps on the way, read Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html). The site is often down: a copy is `~/projects/distro/doc/sh-tricks`.
