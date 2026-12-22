@@ -20,7 +20,8 @@ do	f=
 	case $k in
 	=)	printf '%s\n' $p/* >>$t/disk;;
 	+)	for i in $p $p.a $p.so* $p-[0-9]*
-		do	test -e "$i" -o -h "$i" && f=1 && echo "$i"
+		do	test -e "$i" -o -h "$i" && f=1 &&
+			printf '%s\n' "$i"
 		done >>$t/page
 		test "$f" || echo "not there: $p"
 	esac

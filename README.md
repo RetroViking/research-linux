@@ -52,7 +52,7 @@ file by file.
 | **Firmware.** A small program that is always in the computer. It runs when you turn on the power, and loads the first program from the disk. | UEFI, which loads the kernel directly | A program in read-only memory, which loaded `/boot`; that loaded `/unix` | UEFI (before, the BIOS), then a boot loader: GRUB or systemd-boot |
 | **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 12 MB | `/unix`, one file of 51 KB | Linux, with thousands of drivers in separate files |
 | **init.** The first program that the kernel starts. It starts all the others. | sinit, `/etc/init` | `/etc/init` | systemd |
-| **Start script.** The list of commands that make the system ready. | `/etc/rc`, 66 lines | `/etc/rc`, 14 lines | Hundreds of systemd units |
+| **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 70 lines | `/etc/rc`, 14 lines | Hundreds of systemd units |
 | **Login.** It asks for your name and password, and gives you a shell. | `getty` and `login` | `getty` and `login` | A graphical login, with PAM and logind |
 | **Stop script.** It stops the programs, and writes to the disk all that is still in memory. | `/etc/shutdown`, by `poweroff` | You typed `sync`, then stopped the machine | systemd |
 
@@ -119,7 +119,7 @@ file by file.
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Settings.** Text files that you edit. | `/etc`, 42 entries | `/etc`, 18 entries | `/etc`, hundreds of files |
+| **Settings.** Text files that you edit. | `/etc`, some 40 entries | `/etc`, 18 entries | `/etc`, hundreds of files |
 | **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM |
 | **root.** The user who can do everything. You become root for one command. | `doas` and `su` | `su` | `sudo`, `su` and polkit |
 | **Jobs at set times.** | `cron` | `cron` | systemd's timers |
@@ -173,7 +173,8 @@ build it.
 - **CMake.** A package that needs it is built without it by its recipe (transmission), or
   replaced: the IJG's libjpeg is here for libjpeg-turbo, and scrot for maim.
 - **PAM.** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
-- **Perl.** No package needs it to build or to run.
+- **Perl.** No package needs it to build or to run. Only the manual pages of some programs
+  need it, and those pages are not here.
 
 ## Work in progress
 
@@ -183,7 +184,7 @@ the reason goes.
 | What | Why it stays for now |
 |---|---|
 | **glibc** | Firefox, OnlyOffice and the other programs that come already built need it. So do the programs that load code while they run, which a static program cannot do: the graphics drivers, PipeWire, GTK, `cmus`, Python. |
-| **Dynamic programs** (92 of the 216 in `/bin`) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
+| **Dynamic programs** (92 of the 216 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
 | **`/lib64`** | One link. Each glibc program has the name `/lib64/ld-linux-x86-64.so.2` in it, because the rules for x86-64 fix that name. It goes with glibc. |
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. |
