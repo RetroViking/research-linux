@@ -137,7 +137,11 @@ EOF
 umount -R /mnt/dev /mnt/sys /mnt/proc /mnt/tmp
 rm -r $i
 # rootwait, as a USB disk appears only after the kernel first looks for its root
-efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' -l '\linux' -u "root=${p}2 ro rootwait"
+boot() { efibootmgr -q -c -d $disk -p 1 -L "$1" -l "$2" -u "root=${p}2 ro rootwait"; }
+# each goes to the front of the boot order, so the usual one is last. makeall sys makes olinux from
+# the first update on
+boot 'Research Linux, old kernel' '\olinux'
+boot 'Research Linux' '\linux'
 rm /mnt/installing
 echo "install: done: reboot, and log in as $user"
 ) 2>&1 | tee $log | grep -E '^(==|install:)|failed|override'

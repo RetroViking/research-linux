@@ -221,10 +221,10 @@ pkg() {
 	# a static archive goes when its shared library is there too: only musl's programs link statically
 	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done
 	# what was built here is stripped, its programs and shared libraries, whatever its build passed the linker:
-	# libtool links a library without -s, and glibc's and gcc's builds ignore LDFLAGS. strip refuses a script or a
-	# kernel image, leaving it as it was, which is no failure, and keeps hard links; an upstream binary stays as its
-	# makers built it
-	test "$git$url" -o -z "$ver" && find . -type f \( -perm -100 -o -name '*.so*' \) -exec strip --strip-unneeded {} + 2>/dev/null || :
+	# libtool links a library without -s, and glibc's and gcc's builds ignore LDFLAGS. strip refuses a script,
+	# leaving it as it was, which is no failure, and keeps hard links; but it takes a kernel for an EFI program,
+	# and breaks it, so /boot is left out; an upstream binary stays as its makers built it
+	test "$git$url" -o -z "$ver" && find . -type f ! -path './boot/*' \( -perm -100 -o -name '*.so*' \) -exec strip --strip-unneeded {} + 2>/dev/null || :
 	# a library goes by its soname, the name ld.so looks for (libz.so.1), not by its version behind a link to it
 	# (libz.so.1.3.1, libelf-0.197.so)
 	for f in lib/lib*.so*

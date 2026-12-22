@@ -116,7 +116,8 @@ or another way to build it, before it's a reason to add the tool.
 
 ```
 /bin           every program (v7's /bin held all 154 of its commands; it had no /usr/bin)
-/boot          the ESP, holding the kernel (v7 had /boot too, as a file: its boot program)
+/boot          the ESP, holding the kernel, linux, and the last one known to boot, olinux (v7
+               had /boot too, as a file: its boot program)
 /dev           device files, for the devices you have
 /etc           init and ttys (as in v7), rc, shutdown, hotplug, passwd, group, shadow,
                fstab, mtab, utmp, crontab, hosts, services, resolv.conf, profile,
@@ -412,6 +413,12 @@ git diff upstream@{1} upstream | git apply -R --index && git commit -m 'Undo ups
 then `makeall <name>`. Once upstream mends it, drop that commit (`git reset --hard
 HEAD^`, while it's your last), or the next `makeall` would undo upstream's changes again.
 
+A kernel that doesn't boot: turn the computer off, then on, tap the boot menu's key (step 4
+of "Installing it"), and pick `Research Linux, old kernel`. It's `/boot/olinux`, the one that
+ran when `makeall sys` built the new one, as v7's paper on regenerating the system kept
+`/ounix`. Then pin `sys/build` as above, or mend what's wrong, and `makeall sys`, which
+leaves `olinux` alone as long as it's the one running.
+
 ### Adding and removing a package
 
 To add one, see first how KISS, Alpine and oasis build it (above), write
@@ -502,9 +509,11 @@ What it does, as you would by hand:
    `makeall sys` builds the kernel with the system's own compiler, the machine's drivers
    and firmware added to `sys/config` (see "The kernel"). Nothing of Arch is written to
    the disk.
-5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
-   with no boot loader. The firmware's boot menu starts other systems; on the ISO,
-   `efibootmgr -o` reorders the entries, and `efibootmgr -n <entry>` boots one once.
+5. It adds the firmware's boot entries, first in its boot order, which boot the kernel
+   with no boot loader: `Research Linux`, and `Research Linux, old kernel`, which has one
+   to boot from the first kernel update on (see "Undoing a bad update"). The firmware's
+   boot menu starts other systems; on the ISO, `efibootmgr -o` reorders the entries, and
+   `efibootmgr -n <entry>` boots one once.
 
 Then it's yours. What it changed for the machine is uncommitted in `/usr/src`: commit
 it. A package that failed is named in the log (`makeall: failed:`): fix it, then

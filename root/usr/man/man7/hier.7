@@ -41,6 +41,10 @@ the ESP, the one file system the firmware reads
 .RS
 .IP linux
 the kernel, which the firmware boots without a boot loader
+.IP olinux
+the last kernel known to boot, which
+.I makeall sys
+keeps for when a new one doesn't
 .RE
 .IP /dev/
 devices (4), which the kernel makes;

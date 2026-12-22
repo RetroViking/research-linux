@@ -47,5 +47,12 @@ build() {
 	make
 	make headers_install INSTALL_HDR_PATH=$D/usr
 	mkdir $D/boot
+	# the kernel that runs stays, as olinux, for when the new one doesn't boot, as v7 kept /ounix
+	# (usr/doc/regen): linux, unless that was built since and never booted, or another system runs
+	if grep -qsF "`uname -v`" /boot/linux
+	then	cp /boot/linux $D/boot/olinux
+	elif test -f /boot/olinux
+	then	cp /boot/olinux $D/boot
+	fi
 	cp $KBUILD_OUTPUT/arch/x86/boot/bzImage $D/boot/linux
 }
