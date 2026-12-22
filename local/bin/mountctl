@@ -31,7 +31,7 @@ case $1 in
 	test "$pick"
 	: the path starts at the first slash, however many bytes the icon takes
 	to=/${pick#*/}
-	to=${to%% (*}
+	to=${to% (*}
 	: not umount -l, which succeeds while the disk is still in use, and
 	: being written
 	doas umount "$to" || fail "$to not unmounted" \
