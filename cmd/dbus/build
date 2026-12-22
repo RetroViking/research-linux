@@ -4,7 +4,7 @@
 # The session bus listens at $XDG_RUNTIME_DIR/bus, where GLib's programs look when nothing
 # names it, as for keyd's volume keys, whose doas clears the environment.
 git=https://gitlab.freedesktop.org/dbus/dbus.git
-ref='tags/dbus-1.1[02468].*'
+ref='tags/dbus-1.*[02468].*'
 deps=expat
 conf='-Dsystemd=disabled -Dx11_autolaunch=disabled -Ddoxygen_docs=disabled -Dxml_docs=disabled -Dmodular_tests=disabled \
 	-Dapparmor=disabled -Dlibaudit=disabled -Dselinux=disabled -Druntime_dir=/tmp -Ddbus_user=root \
