@@ -13,7 +13,9 @@ Every file outside /usr/src and your home is on a package's list,
 /usr/src/*/*/files,
 or is said here to be written as the system runs.
 Anything else is junk: delete it.
-/usr/src/tests/hier compares this page with the disk.
+/usr/src/tests/hier compares this page with the disk, each time
+.IR makeall (8)
+changes it.
 .na
 .nh
 .IP /
@@ -141,8 +143,6 @@ the window manager
 prints its arguments
 .IP ed
 the editor, for scripts; v7's
-.IP eject
-opens a disc drive, for which the kernel here has no driver
 .IP env
 runs a command in another environment
 .IP expand

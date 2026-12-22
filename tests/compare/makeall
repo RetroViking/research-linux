@@ -54,8 +54,8 @@ recipe() {
 
 setup() {
 	rm -rf $T/root $T/src $T/up $T/bin
-	mkdir -p $T/bin $U/ga $S/local $R/bin $R/etc $R/lib $R/usr/lib \
-		$R/usr/man
+	mkdir -p $T/bin $U/ga $S/local $S/tests $R/bin $R/etc $R/lib \
+		$R/usr/lib $R/usr/man
 	ln -s $S $R/usr/src
 	cat >$T/bin/doas <<-\!
 	#!/bin/sh
@@ -158,6 +158,11 @@ install: ga
 	!
 	echo '#!/bin/sh' >$S/cmd/own/own.sh
 	echo own >$S/local/x
+	cat >$S/tests/hier <<-\!
+	#!/bin/sh
+	echo hier
+	!
+	chmod 755 $S/tests/hier
 	cd $S
 	printf '%s\n' src files files.new version time unsent '/tmp.*' \
 		>.gitignore

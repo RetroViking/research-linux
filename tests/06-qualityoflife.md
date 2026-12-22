@@ -66,7 +66,7 @@ Check that each still holds, and delete it once it's mended or decided against. 
 - Nine bug reports wait in bugreports.md, and fourteen more entries there name patches nobody has weighed. Each patch upstream takes is one we never mend again.
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each: 2,876, 2,028 and 586 lines. One conflict stops all of it.
 - `makeall -n` says that a release is out, not whether our patches survive it, though the check above takes seconds.
-- A file that a release adds goes in without a word, and so does an `rm` that no longer matches anything. makeall has both lists in hand (`files` and `files.new`), but we compare them by hand (TODO.txt, WATCH).
+- A file that a release adds goes in without a word, unless it's in a directory that hier(7) lists (`/bin`, `/etc`, `/lib`, `/usr/lib`), where `tests/hier` names it; and so does an `rm` that no longer matches anything. makeall has both lists in hand (`files` and `files.new`), but we compare them by hand (TODO.txt, WATCH).
 - An upstream that renames its tags leaves its package on the old release for good. Only a comparison with Repology, twice a year, if one of us remembers, would show it.
 - makeall replaces a package's archive in the release, so going back is a rebuild (44 minutes for gcc), where unpacking the one before would take seconds.
 - What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes.

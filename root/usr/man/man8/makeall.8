@@ -118,6 +118,13 @@ Python's modules, from python3.15 to python3.16.
 .PP
 Last, if it built anything, GLib's index of settings,
 /usr/lib/glib-2.0/schemas/gschemas.compiled.
+.SH "WHAT IT TELLS YOU"
+If it built or removed anything, it runs /usr/src/tests/hier,
+which names each file that
+.IR hier (7)
+leaves out, and each name there that is no longer on the disk.
+Say in /usr/src/root/usr/man/man7/hier.7 what the file is for,
+or name it in the recipe's rm.
 .SH FILES
 .TP
 \fIpackage\fP/build

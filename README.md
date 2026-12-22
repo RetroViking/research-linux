@@ -301,7 +301,8 @@ Three things to know:
 2. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`. Claude can write it.
 3. Run `makeall <name>`.
 4. Read `files`. Put in `rm` each file that you do not use.
-5. Add the new files to [hier(7)](root/usr/man/man7/hier.7).
+5. At its end, `makeall` names each new file that [hier(7)](root/usr/man/man7/hier.7) does not
+   explain. Write there what the file is for. If you cannot say it, put the file in `rm`.
 6. Commit.
 
 There is one program for each job. If two packages install the same command, the recipe of
@@ -311,7 +312,8 @@ the worse one deletes it with `rm`, and says why.
 
 1. Run `makeall -d <name>`. It stops if another package needs this one. At the end it names
    the settings and scripts that still speak of the package.
-2. Delete those lines, and the lines of `hier(7)`.
+   It also names the lines of `hier(7)` that are not true now.
+2. Delete all those lines.
 3. Commit.
 
 To delete only some files of a package, add them to its `rm`. This has an effect at the next
@@ -421,6 +423,7 @@ hardware.
 After the installation:
 
 - **Commit** in `/usr/src` what `install` changed there for your computer.
+- **Correct `hier(7)`** for the devices of your computer. `tests/hier` shows what is different.
 - **Look in the log** for `makeall: failed:` (a package that failed: run `makeall <name>`) and
   for `nowhere to fetch` (firmware that linux-firmware does not have, as the sound firmware
   of Intel laptops since about 2019).

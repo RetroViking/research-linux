@@ -481,6 +481,7 @@ case $opt in
 -d)	for p
 	do	drop
 	done
+	tests/hier
 	exit
 esac
 
@@ -504,5 +505,6 @@ done
 s=/usr/lib/glib-2.0/schemas
 case $built in
 ?*)	test -d $s && doas /usr/lib/build/glib-compile-schemas $s
+	tests/hier
 esac
 case $failed in ?*) die "makeall: failed:$failed"; esac

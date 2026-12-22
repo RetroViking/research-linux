@@ -1,5 +1,6 @@
 # dd and mknod are sbase's; tput clear does for clear, init for respawn
-# no modules, initramfs, logs in /var, write, wall, or account without a shell
+# no modules, initramfs, disc drive, logs in /var, write, wall
+# nor account without a shell
 # so none of their tools
 # /etc has what only the system runs, or only root should
 # hwclock, for cron: the kernel sets that clock only for a time daemon
@@ -11,7 +12,7 @@ rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
 	bin/blkdiscard bin/ctrlaltdel bin/fsfreeze bin/killall5 bin/pivot_root
 	bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog bin/mesg
 	bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate
-	bin/chvt bin/mkswap bin/sysctl bin/respawn'
+	bin/chvt bin/mkswap bin/sysctl bin/respawn bin/eject'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd

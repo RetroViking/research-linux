@@ -2,7 +2,7 @@
 
 Please walk the directory tree (bin, dev, etc... till everything is covered) and check for anything that the system doesn't use. v7's system was so coherent its hier(7) listed not only directories, but also libraries and other files! (Try doing that with Arch's 44.000 file-vomit from '/lib'...)
 
-Ours lists them too. Run `./hier` first: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
+Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
 ## v7, booted in SIMH
 
@@ -123,6 +123,7 @@ Raise one again only if its reason no longer holds:
 - gcrt1.o and its like, which only -pg links: v7 had mcrt0.o in /lib.
 - GIMP's own LLVM and mesa (170 MB): its GTK's libepoxy loads them for OpenGL. Nobody has tried GIMP without them.
 - PROC_CHILDREN stays in the kernel, though only checkpoint/restore had turned it on: Claude Code reads those files.
+- mountctl still mounts a disc, though this kernel has no driver for a disc drive (3774a82e): a future laptop may have one. ISO 9660 and UDF stay too, as a USB stick can hold an ISO. eject went.
 - Libertinus Math: it alone has the letters of formulas (1,168 characters), and without it Firefox draws boxes for them.
 
 ## Once something may go

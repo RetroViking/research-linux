@@ -54,9 +54,8 @@ to see the difference show.
 ## Comparing the disk with hier(7)
 
 `hier` prints each file that hier(7) leaves out, and each name in it that is not on the disk.
-Give it a page to check before it is installed: `./hier ../root/usr/man/man7/hier.7`. Run it
-after you add or remove a package. On a computer whose swap file is not at the root, it says
-that `/swapfile` is not there, which is correct.
+`makeall` runs it each time it builds or removes something, so silence is the normal answer.
+It reads the page in `../root`, not the installed one, or the page you name: `./hier <page>`.
 
 ## v7
 

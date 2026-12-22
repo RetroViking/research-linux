@@ -2,6 +2,7 @@
 # hier [page]: what hier(7) leaves out, and what it names that isn't there
 # a library goes without its version, libc for libc.so.6
 # a directory whose list has ... in it isn't compared
+# in /mnt too, where rc may find the swap file
 t=`mktemp -d`
 trap 'rm -r $t' 0
 awk '
@@ -15,11 +16,11 @@ awk '
 	if (p !~ /^\//) p = d[n] "/" p
 	if (p != "/") print "+ " p
 }
-END	{ print "= " }' ${1:-/usr/man/man7/hier.7} | while read k p
+END	{ print "= " }' ${1:-/usr/src/root/usr/man/man7/hier.7} | while read k p
 do	f=
 	case $k in
 	=)	printf '%s\n' $p/* >>$t/disk;;
-	+)	for i in $p $p.a $p.so* $p-[0-9]*
+	+)	for i in $p $p.a $p.so* $p-[0-9]* /mnt$p
 		do	test -e "$i" -o -h "$i" && f=1 &&
 			printf '%s\n' "$i"
 		done >>$t/page
