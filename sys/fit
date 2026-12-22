@@ -5,13 +5,15 @@
 # streamline keeps their options and every option their Makefile lines and dependencies name,
 # even where an object is shared or an || makes it needless: an option goes if the driver it
 # builds, the first object of its line (libahci follows ahci_brcm), wasn't loaded, or is one
-# config turns off (Intel's MEI, which any Intel machine loads); a menu, which builds none,
-# stays, even turned off (I2C_HID, for a touchpad).
+# config turns off (Intel's MEI, which any Intel machine loads), or can't say it does, as it's off
+# by default (INTEL_POWERCLAMP, which any Intel machine loads too, only forces the CPU to idle);
+# a menu, which builds none, stays, even turned off (I2C_HID, for a touchpad).
 find . -name Makefile -o -name Kbuild | awk -v config=/iso/config -v lsmod=/iso/lsmod -f ../streamline >/iso/kept
 grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch '^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 |
 	awk 'BEGIN {
 		while ((getline l <"/iso/lsmod") > 0) { split(l, f); up[f[1]] }
 		while ((getline l <"../config") > 0) if (l ~ / is not set$/) { split(l, f); off[f[2]] }
+		off["CONFIG_INTEL_POWERCLAMP"]
 	}
 	{	c = $1; sub(/^obj-\$\(/, "", c); sub(/\).*/, "", c)
 		for (i = 1; i <= NF && $i !~ /\.o$/; i++);
