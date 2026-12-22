@@ -61,7 +61,7 @@ Today the system fits one laptop, and `install` fits it to others only in part. 
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
-- Nine bug reports wait in bugreports.md, and fourteen more programs there have patches nobody has weighed. Each patch upstream takes is one we never mend again.
+- Nine bug reports wait in bugreports.md, and fourteen more entries there name patches nobody has weighed. Each patch upstream takes is one we never mend again.
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each: 2,876, 2,028 and 586 lines. One conflict stops all of it.
 - `makeall -n` says that a release is out, not whether our patches survive it, though the check above takes seconds.
 - What a recipe downloads beside its release has no version, so makeall never sees it change. The CA certificates are the serious one: they come with LibreSSL's build, so one that Mozilla withdraws (as in Arch's post of 2026-10-21) is trusted here until LibreSSL's next release.
