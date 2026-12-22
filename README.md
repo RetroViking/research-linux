@@ -636,7 +636,7 @@ then tries fixes cheaper than a reboot and stops at the first that works.
 
 ## Status
 
-The system grows in a staging root on Arch, in phases:
+The system grew in a staging root on Arch, in phases, all done by December 2026:
 
 - [x] 0. The dotfiles run on sbase and ubase.
 - [x] 1. The base and the kernel, built on Arch with its compiler.
@@ -644,5 +644,5 @@ The system grows in a staging root on Arch, in phases:
 - [x] 3. X: dwm, st and dmenu, tested in Xephyr.
 - [x] 4. Sound, Bluetooth and video.
 - [x] 5. GTK and the upstream binaries.
-- [ ] 6. A partition of its own, dual-booting with Arch.
-- [ ] 7. The rest of the programs.
+- [x] 6. A partition of its own, dual-booting with Arch, since deleted.
+- [x] 7. The rest of the programs.
