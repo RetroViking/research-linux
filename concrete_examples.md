@@ -167,8 +167,10 @@ done
   that isn't known, as a file name or a download: dash's `echo`, like Korn's, takes a `-n`
   at its start for the option, and acts on a backslash in it (`\1` became a control
   character in `tests/compare/script`, whose `sed` then redirected nothing). The other is a
-  format that `echo` would make harder: `%02x`, or one line for each of many words. A new
-  line inside an `echo` is typed as one, not as `\n`.
+  format that `echo` would make harder: `%02x`, or one line for each of many words.
+- Several lines of text are an `echo` each: inside one pair of quotes, all but the first
+  would fall to column 0, out of the code's indentation, and `\n` isn't v7's. A line too
+  long for the script is an `echo -n` for each part but the last.
 - `ls` is for the eye, and its output isn't parsed ([why](https://mywiki.wooledge.org/ParsingLs)).
   A pattern names files (`for f in *`, `printf '%s\n' *`), `test` asks about one, `readlink`
   says where a link goes, and `who` who is on a terminal.

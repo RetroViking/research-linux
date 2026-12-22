@@ -19,9 +19,9 @@ btmenu() {
 		*)	printf 'Connect %s\n' "$d"
 		esac
 	done
-	echo 'Pair a new device
-Forget a device
-Turn Bluetooth off'
+	echo Pair a new device
+	echo Forget a device
+	echo Turn Bluetooth off
 }
 
 : $1 command of bluetoothctl, $2 name of the device

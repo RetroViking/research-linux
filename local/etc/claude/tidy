@@ -22,10 +22,11 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 	test $again = false -a "$list" || exit 0
 
 	exec >&2
-	echo "These files changed this turn:
-`echo "$list" | sed 30q`
-If that was coding work, do the steps in the section of your global CLAUDE.md
-headed When a coding task is done, unless you already have; otherwise stop."
+	echo These files changed this turn:
+	echo "$list" | sed 30q
+	echo -n 'If that was coding work, do the steps in the section of your '
+	echo -n 'global CLAUDE.md headed When a coding task is done, unless '
+	echo you already have. Otherwise stop.
 	IFS='
 '
 	set -f
@@ -43,8 +44,9 @@ headed When a coding task is done, unless you already have; otherwise stop."
 	case $# in
 	0)	exit 2
 	esac
-	echo '
-Scripts and recipes keep to this, whole, not only in the lines you changed:'
+	echo
+	echo -n 'Scripts and recipes keep to this, whole, '
+	echo not only in the lines you changed:
 	sed '/^### The shell a script plays/,/^### 1\. /!d; /^### /d' \
 		/usr/src/concrete_examples.md
 	bad=`for i

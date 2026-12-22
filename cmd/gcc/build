@@ -42,7 +42,6 @@ build() {
 	cp ../gcc/doc/gcc.1 $D/usr/man/man1
 	ln -sf gcc.1 $D/usr/man/man1/g++.1
 	ln -s gcc $D/bin/cc
-	echo '#!/bin/sh
-exec gcc -std=c99 "$@"' >$D/bin/c99
+	printf '%s\n' '#!/bin/sh' 'exec gcc -std=c99 "$@"' >$D/bin/c99
 	chmod 755 $D/bin/c99
 }

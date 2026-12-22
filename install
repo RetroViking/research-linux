@@ -101,8 +101,8 @@ test -x /mnt/bin/sh || die "no packages: $r has no release named packages"
 chown -R 1000:998 /mnt/usr/src $i
 echo -n "$s" >/mnt/etc/shadow
 chmod 600 /mnt/etc/shadow
-{	echo 'ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel
-update_config=1'
+{	echo ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel
+	echo update_config=1
 	# iwd names a file after the SSID, or = and its hex
 	for f in /var/lib/iwd/*.psk
 	do	test -f "$f" || continue

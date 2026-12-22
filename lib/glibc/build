@@ -19,10 +19,8 @@ build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build
 	cd build
-	echo 'slibdir=/lib
-rtlddir=/lib
-sbindir=/bin
-rootsbindir=/bin' >configparms
+	printf '%s\n' slibdir=/lib rtlddir=/lib sbindir=/bin rootsbindir=/bin \
+		>configparms
 	../configure --prefix=/usr --libdir=/lib --libexecdir=/usr/lib \
 		--bindir=/bin --sbindir=/bin --sysconfdir=/etc \
 		--localstatedir=/tmp --datarootdir=/usr/lib \
