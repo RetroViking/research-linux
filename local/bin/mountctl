@@ -4,6 +4,8 @@ set -e
 : mount and umount, which only root runs, are in /etc where the system keeps them out of PATH, as v7 did
 PATH=$PATH:/etc
 
+fail() { notify-send "$1" "$2"; exit 1; }
+
 case $1 in
 -u)
 	list=`
@@ -27,7 +29,8 @@ case $1 in
 	: the path starts at the first slash, however many bytes the icon takes
 	target=/${chosen#*/}
 	target=${target%% (*}
-	doas umount -l "$target"
+	: not umount -l, which succeeds while the disk is still in use, and being written
+	doas umount "$target" || fail "$target not unmounted" 'Something still uses it: close that, and try again.'
 	exec notify-send "Device unmounted" "$chosen has been unmounted" ;;
 ?*)	echo 'usage: mountctl [-u]' 1>&2
 	exit 1
@@ -39,8 +42,8 @@ list=`
 		findmnt -S simple-mtpfs-${line%%:*} >/dev/null ||
 		printf '📱%s\n' "$line"
 	done
-	: MOUNTABLE VOLUMES, the partitions and discs without a mountpoint
-	lsblk -Ppo NAME,TYPE,SIZE,LABEL,FSTYPE,MOUNTPOINT | while read -r line; do
+	: MOUNTABLE VOLUMES, the partitions and discs without a mountpoint. Only root can read their types and labels
+	doas lsblk -Ppo NAME,TYPE,SIZE,LABEL,FSTYPE,MOUNTPOINT | while read -r line; do
 		eval "$line"
 		case $TYPE,$MOUNTPOINT in part,|rom,)
 			printf '💾%s (%s%s%s)\n' "$NAME" "$SIZE" "${LABEL:+, $LABEL}" "${FSTYPE:+, $FSTYPE}"
@@ -50,9 +53,6 @@ list=`
 
 test "$list"
 chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
-
-: a mount that fails says so: started from dwm, its errors go unseen
-fail() { notify-send "$1 not mounted" "$2"; exit 1; }
 
 askmp() {
 	mountpoint=`find /mnt $HOME ! -path /mnt ! -path "$HOME" -prune -type d -exec empty {} \; -print 2>/dev/null |
@@ -69,11 +69,14 @@ case $chosen in
 	device=${device%% (*}
 	doas mount "$device" && exec notify-send "💾 Device Mounted" "$device mounted"
 	askmp
-	case `lsblk -no FSTYPE "$device"` in
-		vfat) doas mount -t vfat "$device" "$mountpoint" -o rw,umask=0000 ;;
-		exfat|ntfs*) doas mount "$device" "$mountpoint" -o uid=`id -u`,gid=`id -g` ;;
-		*) doas mount "$device" "$mountpoint"
-	esac || fail "💾 $device"
+	: ubase mount never guesses the type, which ends the line chosen, and takes options only before the device
+	type=${chosen##* }
+	type=${type%)}
+	case $type in ntfs) type=ntfs3; esac
+	: these record no owner, so their files are yours
+	own=
+	case $type in vfat|exfat|ntfs3) own="-o uid=`id -u`,gid=`id -g`"; esac
+	doas mount -t $type $own "$device" "$mountpoint" || fail "💾 $device not mounted"
 	notify-send "💾 Device Mounted" "$device mounted to $mountpoint"
 	;;
 📱*)	mtpnum=${chosen#📱}
@@ -81,6 +84,6 @@ case $chosen in
 	mountdroid() { doas simple-mtpfs -o allow_other -o fsname="simple-mtpfs-$mtpnum" --device "$mtpnum" "$mountpoint"; }
 	notify-send '❗ Note' 'Remember to allow file access on your Android now.'
 	askmp
-	mountdroid || { sleep 5; mountdroid; } || fail '🤖 Android' 'Unlock it, allow file access, and try again.'
+	mountdroid || { sleep 5; mountdroid; } || fail '🤖 Android not mounted' 'Unlock it, allow file access, and try again.'
 	notify-send "🤖 Android Mounted" "Android device mounted to $mountpoint"
 esac

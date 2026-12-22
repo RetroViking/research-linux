@@ -592,6 +592,10 @@ to fetch.
   Wi-Fi menu (`menu wifi`), after a 3-second scan: it leaves the network you're on, or
   joins one in range, each with its signal, as the kernel rates it (asking a new one's password, which shows as you type it, and
   keeping it in `/etc/wpa_supplicant.conf`), forgets one, or turns Wi-Fi off, or on.
+- Super+Shift+Z mounts a disk's partition, a disc or an Android phone where you say
+  (`mountctl`), and Super+Shift+M unmounts one: do it before unplugging a disk, as what
+  you copied may not be on it yet. If it says that something still uses the disk, close
+  that first.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
   icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`. It
