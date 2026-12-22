@@ -2,4 +2,5 @@
 git=https://gitlab.gnome.org/GNOME/libnotify.git
 ref='tags/0.*'
 deps='glib gdk-pixbuf'
-conf='-Dtests=false -Dintrospection=disabled -Dman=false -Dgtk_doc=false -Ddocbook_docs=disabled'
+conf='-Dtests=false -Dintrospection=disabled -Dman=false -Dgtk_doc=false \
+	-Ddocbook_docs=disabled'

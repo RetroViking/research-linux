@@ -1,7 +1,8 @@
-# Notifications: ch's volume and brightness pop-ups, and notify-send's. D-Bus starts it at the
-# first one (its service file). Not its default dunstrc: ~/local/etc/dunst/dunstrc is read.
-# Without man pages, which its release leaves to Perl's pod2man to make: the comments in
-# src/dunstrc document its settings. dunstify goes: the scripts send with libnotify's notify-send. So does
+# Notifications: ch's volume and brightness pop-ups, and notify-send's. D-Bus
+# starts it at the first one (its service file). Not its default dunstrc:
+# ~/local/etc/dunst/dunstrc is read. Without man pages, which its release leaves
+# to Perl's pod2man to make: the comments in src/dunstrc document its settings.
+# dunstify goes: the scripts send with libnotify's notify-send. So does
 # dunstctl, which needs dbus-send or systemd's busctl, neither of which is here.
 git=https://github.com/dunst-project/dunst
 ref='tags/v*'

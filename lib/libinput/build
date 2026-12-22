@@ -3,6 +3,7 @@ git=https://gitlab.freedesktop.org/libinput/libinput.git
 ref='tags/1.[0-9]*.[0-9]'
 deps='libevdev mtdev libudev-zero'
 conf='-Dlibwacom=false -Ddebug-gui=false -Dtests=false -Ddocumentation=false'
-# /etc/libinput is an empty directory, for overrides you would add. Its libinput command, for
-# debugging devices, goes.
-rm='etc/libinput bin/libinput usr/lib/libinput/libinput-* usr/man/man1/libinput-quirks-*'
+# /etc/libinput is an empty directory, for overrides you would add. Its libinput
+# command, for debugging devices, goes.
+rm='etc/libinput bin/libinput usr/lib/libinput/libinput-*
+	usr/man/man1/libinput-quirks-*'

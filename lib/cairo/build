@@ -1,7 +1,10 @@
-# Releases have an even minor version. Without cairo-trace, its debugging tool, and the
-# interpreter of its script surface's files, which nothing links: meson has no option for it.
+# Releases have an even minor version. Without cairo-trace, its debugging tool,
+# and the interpreter of its script surface's files, which nothing links: meson
+# has no option for it.
 git=https://gitlab.freedesktop.org/cairo/cairo.git
 ref='tags/1.*[02468].*'
 deps='pixman freetype fontconfig libpng glib libX11 libXext libXrender libxcb'
 conf='-Dtests=disabled -Dsymbol-lookup=disabled'
-rm='bin lib/cairo lib/libcairo-script-interpreter.* lib/pkgconfig/cairo-script-interpreter.pc usr/include/cairo/cairo-script-interpreter.h'
+rm='bin lib/cairo lib/libcairo-script-interpreter.*
+	lib/pkgconfig/cairo-script-interpreter.pc
+	usr/include/cairo/cairo-script-interpreter.h'

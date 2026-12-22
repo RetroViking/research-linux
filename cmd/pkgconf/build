@@ -1,10 +1,14 @@
-# configure, not meson, which needs pkgconf. Its tools for software bills of materials go, and so
-# do its library's headers and its autoconf macros' page, and the one on compiling for other systems.
+# configure, not meson, which needs pkgconf. Its tools for software bills of
+# materials go, and so do its library's headers and its autoconf macros' page,
+# and the one on compiling for other systems.
 url='https://distfiles.ariadne.space/pkgconf/pkgconf-$v.tar.xz'
 ver='latest https://distfiles.ariadne.space/pkgconf/ pkgconf'
-rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic lib/pkgconfig usr/include usr/man/man7 usr/man/man5/pkgconf-personality.5'
+rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic
+	lib/pkgconfig usr/include usr/man/man7
+	usr/man/man5/pkgconf-personality.5'
 build() {
-	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib --datarootdir=/usr/lib --mandir=/usr/man \
+	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib \
+		--datarootdir=/usr/lib --mandir=/usr/man \
 		--with-system-libdir=/lib --with-system-includedir=/usr/include
 	make
 	make install DESTDIR=$D

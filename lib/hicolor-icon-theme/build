@@ -1,3 +1,4 @@
-# The icon theme your GTK settings name: index.theme, as its directories, empty, go.
+# The icon theme your GTK settings name: index.theme, as its directories, empty,
+# go.
 git=https://gitlab.freedesktop.org/xdg/default-icon-theme.git
 ref='tags/v*'

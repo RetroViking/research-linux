@@ -1,16 +1,21 @@
-# Builds run it (glibc's, meson), and so do you (yt-dlp, whose --cookies-from-browser reads
-# Firefox's cookies with sqlite). Without pip: python3 -m ensurepip --user puts it in your home,
-# where it installs your Python programs. Without readline, which is here for bluetoothctl,
-# so that it doesn't depend on which came first. Without pydoc, and with its modules compiled once:
-# the copies for python -O and -OO go, as nothing here runs those. Without _hashlib, as LibreSSL
-# lacks the scrypt it needs: hashlib makes its hashes itself, but has no pbkdf2_hmac or scrypt.
-# The headers of its own internals go: modules in C use the others. So does turtle, which needs tkinter.
+# Builds run it (glibc's, meson), and so do you (yt-dlp, whose
+# --cookies-from-browser reads Firefox's cookies with sqlite). Without pip:
+# python3 -m ensurepip --user puts it in your home, where it installs your
+# Python programs. Without readline, which is here for bluetoothctl, so that it
+# doesn't depend on which came first. Without pydoc, and with its modules
+# compiled once: the copies for python -O and -OO go, as nothing here runs
+# those. Without _hashlib, as LibreSSL lacks the scrypt it needs: hashlib makes
+# its hashes itself, but has no pbkdf2_hmac or scrypt. The headers of its own
+# internals go: modules in C use the others. So does turtle, which needs
+# tkinter.
 git=https://github.com/python/cpython
 ref='tags/v3.*'
 deps='zlib zstd libressl libffi xz bzip2 sqlite ncurses'
 skip='Lib/test Doc'
-conf='--with-ensurepip=no --disable-test-modules --without-static-libpython --without-readline'
-rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter usr/lib/python3.*/turtledemo usr/lib/python3.*/turtle.py
+conf='--with-ensurepip=no --disable-test-modules --without-static-libpython \
+	--without-readline'
+rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter
+	usr/lib/python3.*/turtledemo usr/lib/python3.*/turtle.py
 	usr/lib/python3.*/__pycache__/turtle.* usr/include/python3.*/internal'
 build() {
 	std

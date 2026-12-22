@@ -1,16 +1,21 @@
-# The session bus, for notifications and the like, and the system bus, for BlueZ. Releases
-# have an even minor version. Its sockets go in /tmp, and it runs as root: v7 had no users
-# for daemons. Of its commands, the daemon and dbus-run-session, which the xinitrc runs, stay.
-# The session bus listens at $XDG_RUNTIME_DIR/bus, where GLib's programs look when nothing
-# names it, as for keyd's volume keys, whose doas clears the environment.
+# The session bus, for notifications and the like, and the system bus, for
+# BlueZ. Releases have an even minor version. Its sockets go in /tmp, and it
+# runs as root: v7 had no users for daemons. Of its commands, the daemon and
+# dbus-run-session, which the xinitrc runs, stay. The session bus listens at
+# $XDG_RUNTIME_DIR/bus, where GLib's programs look when nothing names it, as for
+# keyd's volume keys, whose doas clears the environment.
 git=https://gitlab.freedesktop.org/dbus/dbus.git
 ref='tags/dbus-1.*[02468].*'
 deps=expat
-conf='-Dsystemd=disabled -Dx11_autolaunch=disabled -Ddoxygen_docs=disabled -Dxml_docs=disabled -Dmodular_tests=disabled \
-	-Dapparmor=disabled -Dlibaudit=disabled -Dselinux=disabled -Druntime_dir=/tmp -Ddbus_user=root \
-	-Dsystem_socket=/tmp/dbus/system_bus_socket -Ddbus_session_bus_listen_address=unix:runtime=yes'
+conf='-Dsystemd=disabled -Dx11_autolaunch=disabled -Ddoxygen_docs=disabled \
+	-Dxml_docs=disabled -Dmodular_tests=disabled -Dapparmor=disabled \
+	-Dlibaudit=disabled -Dselinux=disabled -Druntime_dir=/tmp \
+	-Ddbus_user=root -Dsystem_socket=/tmp/dbus/system_bus_socket \
+	-Ddbus_session_bus_listen_address=unix:runtime=yes'
 # without the helper that starts system services on demand, as there are none
-# its files in /etc only say they may be removed: its settings are in /usr/lib/dbus-1
-# its XML files' grammar, in /usr/lib/xml, is for tools that check XML: its own programs name it as a web address
-rm='etc/dbus-1 bin/dbus-cleanup-sockets bin/dbus-launch bin/dbus-monitor bin/dbus-send bin/dbus-test-tool
-	bin/dbus-update-activation-environment bin/dbus-uuidgen usr/lib/dbus-daemon-launch-helper usr/lib/xml'
+# its files in /etc only say they may be removed: its settings are in
+# /usr/lib/dbus-1 its XML files' grammar, in /usr/lib/xml, is for tools that
+# check XML: its own programs name it as a web address
+rm='etc/dbus-1 bin/dbus-cleanup-sockets bin/dbus-launch bin/dbus-monitor
+	bin/dbus-send bin/dbus-test-tool bin/dbus-update-activation-environment
+	bin/dbus-uuidgen usr/lib/dbus-daemon-launch-helper usr/lib/xml'

@@ -1,5 +1,5 @@
-# Finds duplicate files, and deletes the ones you pick (-d) in its ncurses prompt. A release, as its
-# git has only configure.ac.
+# Finds duplicate files, and deletes the ones you pick (-d) in its ncurses
+# prompt. A release, as its git has only configure.ac.
 url='https://github.com/adrianlopezroche/fdupes/releases/download/v$v/fdupes-$v.tar.gz'
 ver='tag https://github.com/adrianlopezroche/fdupes v'
 deps='ncurses pcre2 sqlite'

@@ -1,10 +1,12 @@
-# Only e2fsck, which /etc/rc runs on the root at boot, and which goes in /etc, with mount.
-# Its maintainer's GitHub mirror, whose tags are kernel.org's: git.kernel.org is slow to answer.
+# Only e2fsck, which /etc/rc runs on the root at boot, and which goes in /etc,
+# with mount. Its maintainer's GitHub mirror, whose tags are kernel.org's:
+# git.kernel.org is slow to answer.
 git=https://github.com/tytso/e2fsprogs
 ref='tags/v1.*'
 static=musl
 build() {
-	./configure --disable-nls --disable-uuidd --disable-fsck --disable-fuse2fs
+	./configure --disable-nls --disable-uuidd --disable-fsck \
+		--disable-fuse2fs
 	make libs
 	make -C e2fsck e2fsck e2fsck.8
 	mkdir -p $D/etc $D/usr/man/man8

@@ -2,4 +2,6 @@
 git=https://gitlab.freedesktop.org/mesa/drm.git
 ref='tags/libdrm-2.*'
 deps=libpciaccess
-conf='-Dintel=enabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled -Dvmwgfx=disabled -Dvalgrind=disabled -Dman-pages=disabled -Dtests=false -Dcairo-tests=disabled'
+conf='-Dintel=enabled -Dradeon=disabled -Damdgpu=disabled -Dnouveau=disabled \
+	-Dvmwgfx=disabled -Dvalgrind=disabled -Dman-pages=disabled \
+	-Dtests=false -Dcairo-tests=disabled'

@@ -1,29 +1,47 @@
 #!/bin/sh
-# makeall [-n | -u | -d] [package ...]: builds and installs the packages in /usr/src. README.md says how.
+# makeall [-n | -u | -d] [package ...]: builds and installs the packages in
+# /usr/src. README.md says how.
 S=/usr/src
 cd $S || exit
-n= u= d=
-case $1 in -n) n=1; shift;; -u) u=1; shift;; -d) d=1; shift; esac
-# the directory of package $1: commands are in cmd, libraries in lib, the kernel in sys
+opt=
+case $1 in
+-[nud])	opt=$1
+	shift
+esac
+
+die() {
+	echo "$*" >&2
+	exit 1
+}
+
+# the directory of package $1: commands are in cmd, libraries in lib, the kernel
+# in sys
 dir() {
 	for d in $1 */$1; do test -f $d/build && echo $d && return; done
 }
+
 for p
-do	case `dir $p` in '') echo "makeall: no package $p" >&2; exit 1; esac
+do	case `dir $p` in '') die "makeall: no package $p"; esac
 done
-# the packages package $1 needs to build: its deps, and musl for a static program
+
+# the packages package $1 needs to build: its deps, and musl for a static
+# program
 needs() {
 	(deps= static=; . ./`dir $1`/build; echo $deps $static)
 }
-# puts package $p, as installed, in the repo's release named packages, which install unpacks: its
-# files, and its list and version here. One that fails is marked unsent, for the next makeall. Not
-# the kernel: install builds each machine's own, which replaced the one it unpacked. On disk, not
-# in /tmp's RAM, as onlyoffice's is 330 MB
+
+# puts package $p, as installed, in the repo's release named packages, which
+# install unpacks: its files, and its list and version here. One that fails is
+# marked unsent, for the next makeall. Not the kernel: install builds each
+# machine's own, which replaced the one it unpacked. On disk, not in /tmp's RAM,
+# as onlyoffice's is 330 MB
 up() {
 	test $p = sys && return
 	t=`mktemp -d -p $S`
-	if { sed s/.// $P/files; echo usr/src/$P/files; echo usr/src/$P/version; } |
-		bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst -C / -T - &&
+	if	{	sed s/.// $P/files
+			printf 'usr/src/%s\n' $P/files $P/version
+		} | bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst \
+			-C / -T - &&
 		gh release upload packages $t/$p.tar.zst --clobber
 	then	rm -f $P/unsent
 	else	touch $P/unsent
@@ -31,19 +49,31 @@ up() {
 	fi
 	rm -r $t
 }
-# LC_ALL=C sorts the file lists the same way on every system, as comm needs
-export LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS= MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 
-# the newest version of the tarballs named $2-<version>.tar.* that the page at $1 lists
-latest() {
-	curl -fsL $1 | sed -n "s/.*$2-\([0-9][0-9a-z.]*\)\.tar\..*/\1/p" | sort -t. -k1,1n -k2,2n -k3,3n | tail -1
+# LC_ALL=C sorts the file lists the same way on every system, as comm needs
+LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=
+MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
+export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH
+
+# the newest version on the page at $1, where the pattern $2 has its \(...\)
+listed() {
+	curl -fsL $1 | sed -n "s|.*$2.*|\1|p" |
+		sort -t. -k1,1n -k2,2n -k3,3n | tail -1
 }
 
-# the newest release among repository $1's refs/$2, as "ref commit". A release's name ends
-# in its number: v2.0-rc1, 3.15.0a3 and 2_46-branchpoint aren't releases.
+# the newest version of the tarballs named $2-<version>.tar.* on the page at $1
+latest() {
+	listed $1 "$2-\([0-9][0-9a-z.]*\)\.tar\."
+}
+
+# the newest release among repository $1's refs/$2, as "ref commit". A release's
+# name ends in its number: v2.0-rc1, 3.15.0a3 and 2_46-branchpoint aren't
+# releases.
 release() {
-	# ls-remote matches the end of a name: refs/original/refs/heads/master is heads/master too
-	l=`git ls-remote --sort=version:refname $1 "refs/$2" | grep "	refs/${2%%/*}/" |
+	# ls-remote matches the end of a name: refs/original/refs/heads/master
+	# is heads/master too
+	l=`git ls-remote --sort=version:refname $1 "refs/$2" |
+		grep "	refs/${2%%/*}/" |
 		grep -Eiv '[0-9][-_.]?[a-z]+[0-9.]*(\^\{})?$'`
 	# the sort can put v1.0^{}, an annotated tag's commit, after v1.0.1
 	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
@@ -56,7 +86,8 @@ tag() {
 	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
 }
 
-# upstream's newest release: git's, ver's, or the repo's last commit to the package
+# upstream's newest release: git's, ver's, or the repo's last commit to the
+# package
 newest() {
 	if test "$git"
 	then	release $git "$ref"
@@ -66,9 +97,10 @@ newest() {
 	fi
 }
 
-# unpacks the archive at $1 with bsdtar's options $2...: saved first, as bsdtar takes a failed
-# download, piped in empty, for an empty archive; in the system's UTF-8 locale, as bsdtar fails
-# on a name it can't put in ASCII (gcc's tests have three)
+# unpacks the archive at $1 with bsdtar's options $2...: saved first, as bsdtar
+# takes a failed download, piped in empty, for an empty archive; in the system's
+# UTF-8 locale, as bsdtar fails on a name it can't put in ASCII (gcc's tests
+# have three)
 unpack() {
 	curl -fLo $D/a $1
 	shift
@@ -79,61 +111,82 @@ unpack() {
 # puts in new the commit of upstream's release v, without your commits
 get() {
 	if test "$git"
-	then	# upstream is origin, which submodules' relative URLs start from, and a release's
-		# tag is fetched too, for the builds that ask git describe for their version: its alone,
-		# as the tags of those before would keep them for good
+	then	# upstream is origin, which submodules' relative URLs start
+		# from, and a release's tag is fetched too, for the builds that
+		# ask git describe for their version: its alone, as the tags of
+		# those before would keep them for good
 		r=${v% *}
-		case $r in refs/tags/*) git tag | xargs git tag -d >/dev/null; r=+$r:$r; esac
+		case $r in
+		refs/tags/*)
+			git tag | xargs git tag -d >/dev/null
+			r=+$r:$r
+		esac
 		git config remote.origin.url $git
 		git fetch -q --depth 1 origin $r
 		new=`git rev-parse FETCH_HEAD^{commit}`
-	else	# in $D, on disk, not in /tmp, a tmpfs, which gcc's source overfills. All of it but its top
-		# directory, though the paths skip names lie outside the sparse checkout, which git add leaves
-		# alone; or, of a tarball without one (OpenBSD's whole tree), what tar says
+	else	# in $D, on disk, not in /tmp, a tmpfs, which gcc's source
+		# overfills. All of it but its top directory, though the paths
+		# skip names lie outside the sparse checkout, which git add
+		# leaves alone; or, of a tarball without one (OpenBSD's whole
+		# tree), what tar says
 		mkdir $D/s
 		eval "unpack \"$url\" -C $D/s ${tar:---strip-components 1}"
-		new=`export GIT_INDEX_FILE=$D/i GIT_WORK_TREE=$D/s; git add --sparse -Af && git write-tree | xargs git commit-tree -m "$v"`
+		new=`export GIT_INDEX_FILE=$D/i GIT_WORK_TREE=$D/s
+			git add --sparse -Af && git write-tree |
+			xargs git commit-tree -m "$v"`
 		rm -rf $D/s $D/i
 	fi
 	git config makeall.version "$v"
-	# what came goes into a pack (a tarball's files come loose), and the releases before go once no
-	# reflog names them (90 days)
+	# what came goes into a pack (a tarball's files come loose), and the
+	# releases before go once no reflog names them (90 days)
 	git gc -q
 }
 
 # copies the Python module $1 into Python's site-packages, for a recipe's build
 pymod() {
-	l=$D`python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'`
-	mkdir -p $l
-	cp -R $1 $l
+	l=`python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'`
+	mkdir -p $D$l
+	cp -R $1 $D$l
 }
 
-# unpacks the AppImage at $1 into $D's directory $2 without running it: its files are a
-# squashfs image after its program, which ends with its section headers
+# unpacks the AppImage at $1 into $D's directory $2 without running it: its
+# files are a squashfs image after its program, which ends with its section
+# headers: at the offset, and of the size and number, that its ELF header gives
 appimage() {
 	curl -fLo $D/a $1
-	o=$((`od -An -tu8 -j40 -N8 $D/a` + `od -An -tu2 -j58 -N2 $D/a` * `od -An -tu2 -j60 -N2 $D/a`))
-	mkdir -p $D${2%/*}
-	unsquashfs -q -no-progress -no-xattrs -o $o -d $D$2 $D/a
+	set -- $2 `od -An -tu8 -j40 -N8 $D/a` `od -An -tu2 -j58 -N4 $D/a`
+	mkdir -p $D${1%/*}
+	unsquashfs -q -no-progress -no-xattrs -o `expr $2 + $3 \* $4` \
+		-d $D$1 $D/a
 	rm $D/a
 }
 
-# the standard builds, with the recipe's conf: words, expanded when the build starts
+# the standard builds, with the recipe's conf: words, expanded when the build
+# starts
 std() {
 	eval "set -- $conf"
 	# a release's generated configure first: it's what its makers test
 	if test ! -f configure -a -f meson.build
-	then	# nofallback: a dependency missing here is missing, not built from a copy meson downloads;
-		# shared, as some libraries are static by default (libass)
-		meson setup build --wrap-mode=nofallback --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib \
-			--datadir=/usr/lib --localedir=/usr/lib/locale --mandir=/usr/man --sysconfdir=/etc --localstatedir=/tmp \
+	then	# nofallback: a dependency missing here is missing, not built
+		# from a copy meson downloads; shared, as some libraries are
+		# static by default (libass)
+		meson setup build --wrap-mode=nofallback --prefix=/usr \
+			--bindir=/bin --sbindir=/bin --libdir=/lib \
+			--libexecdir=/usr/lib --datadir=/usr/lib \
+			--localedir=/usr/lib/locale --mandir=/usr/man \
+			--sysconfdir=/etc --localstatedir=/tmp \
 			-Ddefault_library=shared "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
 	elif test -f configure
-	then	./configure --prefix=/usr --bindir=/bin --sbindir=/bin --libdir=/lib --libexecdir=/usr/lib --datarootdir=/usr/lib \
-			--mandir=/usr/man --sysconfdir=/etc --localstatedir=/tmp --runstatedir=/tmp --disable-nls ${static:+--disable-shared} "$@"
-		# libtool drops -static: -all-static is its word for it, which builds libraries only as static archives
+	then	./configure --prefix=/usr --bindir=/bin --sbindir=/bin \
+			--libdir=/lib --libexecdir=/usr/lib \
+			--datarootdir=/usr/lib --mandir=/usr/man \
+			--sysconfdir=/etc --localstatedir=/tmp \
+			--runstatedir=/tmp --disable-nls \
+			${static:+--disable-shared} "$@"
+		# libtool drops -static: -all-static is its word for it, which
+		# builds libraries only as static archives
 		if test "$static" -a -f libtool
 		then	make LDFLAGS="$LDFLAGS -all-static"
 		else	make
@@ -147,155 +200,212 @@ std() {
 # $t: a file holding what the packages but $P install, sorted
 others() {
 	t=`mktemp`
-	for f in $S/*/files $S/*/*/files; do test $f = $S/$P/files || cat $f; done | sort >$t
+	for f in $S/*/files $S/*/*/files
+	do	test $f = $S/$P/files || cat $f
+	done | sort >$t
 }
 
-# deletes the files it reads, the deepest first: a directory once it's empty, as another package's files may
-# be in it
+# deletes the files it reads, the deepest first: a directory once it's empty, as
+# another package's files may be in it
 del() {
 	sort -r | doas sh -c 'while read -r f
 		do	rmdir "$f" 2>/dev/null || rm -f "$f"
 		done; :'
 }
 
-pkg() {
-	w=`date +%s`
-	# the build installs into $D, which goes when it ends, however it ends
-	D=`mktemp -d -p $S`
-	trap 'doas rm -rf $D' 0
-	chmod 755 $D
-	cd $P
-	if test "$git$url"
-	then	test -d src || git init -q src
-		cd src
-		# a change of yours is a commit: one left uncommitted would be built, then lost
-		case `git status --porcelain --untracked-files=no` in ?*) echo "$p: commit or undo your changes in $P/src" >&2; exit 1; esac
-		if ! git rev-parse -q --verify upstream >/dev/null
-		then	get
-			git checkout -q -B master $new
-			git branch upstream
-			set -- ../*.patch
-			test -f "$1" && git am -q "$@"
-		elif test "$v" != "`git config makeall.version`"
-		then	rm -f ../*.patch
-			git format-patch -N -q -o .. upstream
-			o=`git rev-parse upstream`
-			get
-			git branch -f upstream $new
-			git rebase -q --onto upstream $o || { echo "$p: fix the conflict in $P/src, then git rebase --continue" >&2; exit 1; }
-		fi
-		# what its build never reads stays out of src: skip's paths are patterns, as git takes them, not the shell,
-		# and one that starts with ! is kept after all
-		case $skip in
-		?*)	set -f
-			k=`for s in $skip; do case $s in !*) echo /${s#!};; *) echo "!/$s/*"; esac; done`
-			git sparse-checkout set --no-cone '/*' $k
-			set +f
-		esac
-		test ! -d .git/rebase-merge -a ! -d .git/rebase-apply && git merge-base --is-ancestor upstream HEAD ||
-			{ echo "$p: finish the rebase or git am in $P/src" >&2; exit 1; }
-		git clean -fdxq
-		# a release's generated files must not look older than their sources, as checkout times make them
-		test "$url" && find . -exec touch -r . {} +
-	fi
-	# a static program links musl, and nothing of glibc's: not its headers, nor its libraries, nor those
-	# pkg-config would offer, as it looks only in musl's directory, which holds only the libraries no
-	# dynamic program needs (libnl)
-	case $static in
-	musl)	export CC=/usr/lib/build/musl-gcc PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig \
-			CPPFLAGS= LDFLAGS=-static
+# goes into src, with the source of release v in it, your commits on top, or
+# stays in the package's directory, if it has none
+src() {
+	test "$git$url" || return 0
+	test -d src || git init -q src
+	cd src
+	# a change of yours is a commit: one left uncommitted would be built,
+	# then lost
+	case `git status --porcelain --untracked-files=no` in
+	?*)	die "$p: commit or undo your changes in $P/src"
 	esac
-	build
-	cd $S/$P
-	# what nothing here uses: translations, documentation other than man pages, a library's functions' pages
-	# (section 3), which only those who program against it read, systemd's and udev's files, other shells'
-	# completions, profile.d's scripts, which /etc/profile doesn't read, what only other tools read (AppStream's
-	# metadata, gdb's scripts, gettext's rules, Vala's bindings, CMake's package files, autoconf's macros), and
-	# what a build puts in /tmp, which its program makes as it runs; then the recipe's rm, and the man pages of
-	# the programs it deletes
-	(cd $D; for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
-	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc usr/lib/help usr/lib/bash-completion \
-		usr/lib/fish usr/lib/zsh etc/bash_completion.d etc/profile.d lib/systemd usr/lib/systemd lib/udev usr/lib/udev usr/lib/sysusers.d \
-		usr/lib/tmpfiles.d usr/lib/metainfo usr/lib/gdb usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal usr/man/man3 tmp/* $rm
+	if ! git rev-parse -q --verify upstream >/dev/null
+	then	get
+		git checkout -q -B master $new
+		git branch upstream
+		set -- ../*.patch
+		test -f "$1" && git am -q "$@"
+	elif test "$v" != "`git config makeall.version`"
+	then	rm -f ../*.patch
+		git format-patch -N -q -o .. upstream
+		o=`git rev-parse upstream`
+		get
+		git branch -f upstream $new
+		git rebase -q --onto upstream $o ||
+		die "$p: fix the conflict in $P/src, then git rebase --continue"
+	fi
+	# what its build never reads stays out of src: skip's paths are
+	# patterns, as git takes them, not the shell, and one that starts with !
+	# is kept after all
+	case $skip in
+	?*)	set -f
+		k=`for s in $skip
+			do	case $s in
+				!*)	echo /${s#!};;
+				*)	echo "!/$s/*"
+				esac
+			done`
+		git sparse-checkout set --no-cone '/*' $k
+		set +f
+	esac
+	test ! -d .git/rebase-merge -a ! -d .git/rebase-apply &&
+	git merge-base --is-ancestor upstream HEAD ||
+	die "$p: finish the rebase or git am in $P/src"
+	git clean -fdxq
+	# a release's generated files must not look older than their sources, as
+	# checkout times make them
+	test ! "$url" || find . -exec touch -r . {} +
+}
+
+# takes out of $D what nothing here uses: translations, documentation other than
+# man pages, a library's functions' pages (section 3), which only those who
+# program against it read, systemd's and udev's files, other shells'
+# completions, profile.d's scripts, which /etc/profile doesn't read, what only
+# other tools read (AppStream's metadata, gdb's scripts, gettext's rules, Vala's
+# bindings, CMake's package files, autoconf's macros), and what a build puts in
+# /tmp, which its program makes as it runs; the recipe's rm, and the man pages
+# of the programs it deletes. Then it gives what stays its names
+trim() (
+	cd $D
+	for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
+	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc \
+		usr/lib/help usr/man/man3 lib/systemd usr/lib/systemd \
+		lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d \
+		etc/bash_completion.d usr/lib/bash-completion usr/lib/fish \
+		usr/lib/zsh etc/profile.d usr/lib/metainfo usr/lib/gdb \
+		usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal tmp/* $rm
 	find . -name '*.la' -exec rm {} +
-	# a static archive goes when its shared library is there too: only musl's programs link statically
-	for a in `find . -name 'lib*.a'`; do test -e ${a%.a}.so && rm $a; done
-	# what was built here is stripped, its programs and shared libraries, whatever its build passed the linker:
-	# libtool links a library without -s, and glibc's and gcc's builds ignore LDFLAGS. strip refuses a script,
-	# leaving it as it was, which is no failure, and keeps hard links; but it takes a kernel for an EFI program,
-	# and breaks it, so /boot is left out; an upstream binary stays as its makers built it
-	test "$git$url" -o -z "$ver" && find . -type f ! -path './boot/*' \( -perm -100 -o -name '*.so*' \) -exec strip --strip-unneeded {} + 2>/dev/null || :
-	# a library goes by its soname, the name ld.so looks for (libz.so.1), not by its version behind a link to it
-	# (libz.so.1.3.1, libelf-0.197.so)
+	# a static archive goes when its shared library is there too: only
+	# musl's programs link statically
+	for a in `find . -name 'lib*.a'`
+	do	test -e ${a%.a}.so && rm $a
+	done
+	# what was built here is stripped, its programs and shared libraries,
+	# whatever its build passed the linker: libtool links a library without
+	# -s, and glibc's and gcc's builds ignore LDFLAGS. strip refuses a
+	# script, leaving it as it was, which is no failure, and keeps hard
+	# links; but it takes a kernel for an EFI program, and breaks it, so
+	# /boot is left out; an upstream binary stays as its makers built it
+	test "$git$url" -o -z "$ver" &&
+	find . -type f ! -path './boot/*' \( -perm -100 -o -name '*.so*' \) \
+		-exec strip --strip-unneeded {} + 2>/dev/null || :
+	# a library goes by its soname, the name ld.so looks for (libz.so.1),
+	# not by its version behind a link to it (libz.so.1.3.1,
+	# libelf-0.197.so)
 	for f in lib/lib*.so*
 	do	test -h $f && continue
-		s=`readelf -d $f 2>/dev/null | sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`
+		s=`readelf -d $f 2>/dev/null |
+			sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`
 		test "`readlink lib/$s 2>/dev/null`" = ${f#lib/} || continue
-		# the link goes first: mv sees through it to the same file, and does nothing
+		# the link goes first: mv sees through it to the same file, and
+		# does nothing
 		rm lib/$s
 		mv $f lib/$s
-		for l in lib/*; do test "`readlink $l 2>/dev/null`" = ${f#lib/} && ln -sf $s $l; done
+		for l in lib/*
+		do	test "`readlink $l 2>/dev/null`" = ${f#lib/} &&
+			ln -sf $s $l
+		done
 	done
-	# and no lib*.so link names it for builds: ld (binutils, patched) takes -lz to the newest libz.so.N. An alias
-	# to another name (libpng.so, for libpng16) stays, pointing at the library itself
+	# and no lib*.so link names it for builds: ld (binutils, patched) takes
+	# -lz to the newest libz.so.N. An alias to another name (libpng.so, for
+	# libpng16) stays, pointing at the library itself
 	g=
 	for l in lib/lib*.so
 	do	t=`readlink $l 2>/dev/null` || continue
-		case $t in ${l#lib/}.[0-9]*) g="$g $l";; *) t=`readlink -f $l` && ln -sf ${t##*/} $l; esac
+		case $t in
+		${l#lib/}.[0-9]*)	g="$g $l";;
+		*)	t=`readlink -f $l` && ln -sf ${t##*/} $l
+		esac
 	done
 	rm -f $g
-	# a command that links to another shows that one's page too: man sh is dash's
+	# a command that links to another shows that one's page too: man sh is
+	# dash's
 	for f in bin/*
 	do	test -h $f || continue
 		t=`readlink $f`
-		for m in usr/man/man?/${t##*/}.[0-9]*; do n=${m%/*}/${f#bin/}.${m##*.}; test -f $m -a ! -e $n && ln -s ${m##*/} $n; done
+		for m in usr/man/man?/${t##*/}.[0-9]*
+		do	n=${m%/*}/${f#bin/}.${m##*.}
+			test -f $m -a ! -e $n && ln -s ${m##*/} $n
+		done
 	done
-	# an empty directory goes, as each package makes its own, but for the layout's, at the top
+	# an empty directory goes, as each package makes its own, but for the
+	# layout's, at the top
 	find ./*/* -depth -type d -exec rmdir {} + 2>/dev/null || :
 	# the *-config scripts that report a library's flags only serve builds
-	for f in bin/*-config; do test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }; done
-	for m in usr/man/*; do case $m in usr/man/man*|*\*) ;; *) rm -r $m; esac; done)
+	for f in bin/*-config
+	do	test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }
+	done
+	for m in usr/man/*
+	do	case $m in
+		usr/man/man*|*\*)	;;
+		*)	rm -r $m
+		esac
+	done
+)
+
+# puts what is in $D in its place under /, and records it. Exits 3 if a
+# library's soname changed
+put() {
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	if grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)|^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new
-	then	echo "$p: these files break the layout" >&2
-		exit 1
-	fi
-	# one program for each job: a file that another package installs is a conflict
+	grep -Ev '^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new |
+	grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)' &&
+	die "$p: these files break the layout"
+	# one program for each job: a file that another package installs is a
+	# conflict
 	others
 	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
-	case $c in ?*) echo "$p: other packages install these too:" $c >&2; exit 1; esac
+	case $c in ?*) die "$p: other packages install these too:" $c; esac
 	# chown clears the setuid bit
 	s=`find $D -type f -perm -4000`
 	doas chown -R 0:0 $D
 	case $s in ?*) doas chmod u+s $s; esac
-	# each file goes into place by a rename, so that programs running it, or a library of it, keep the old copy:
-	# a directory that is there already stays, and a file whose new directory was moved has gone with it; a link
-	# in the way goes first, as mv would move into the directory it points to
+	# each file goes into place by a rename, so that programs running it, or
+	# a library of it, keep the old copy: a directory that is there already
+	# stays, and a file whose new directory was moved has gone with it; a
+	# link in the way goes first, as mv would move into the directory it
+	# points to
 	doas sh -c 'while read -r f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -e "$1$f" -o -h "$1$f" || continue
 			test -h "$f" && rm "$f"
 			mv -f "$1$f" "$f"
 		done' sh $D <files.new
-	# and the previous version's files go, but for those another package now installs
+	# and the previous version's files go, but for those another package now
+	# installs
 	test -f files && comm -23 files files.new | comm -23 - $t | del
 	rm $t
-	# a directory it no longer has, left behind as it holds the files of packages that need this one (Python's
-	# python3.15, once it's 3.16): makeall forgets their versions, so that it builds them again, into the new one.
-	# Not one that packages that don't need it have too (/usr/lib), which stays anyway
+	# a directory it no longer has, left behind as it holds the files of
+	# packages that need this one (Python's python3.15, once it's 3.16):
+	# makeall forgets their versions, so that it builds them again, into the
+	# new one. Not one that packages that don't need it have too (/usr/lib),
+	# which stays anyway
 	comm -23 files files.new 2>/dev/null | (cd $S; while read -r d
 	do	test -d "$d" || continue
-		q=`grep -lxF "$d" */files */*/files | sed "\|^$P/files$|d; s|/files$||"`
-		for f in $q; do case " `needs $f` " in *" $p "*) ;; *) continue 2; esac; done
+		q=`grep -lxF "$d" */files */*/files |
+			sed "\|^$P/files$|d; s|/files$||"`
+		for f in $q
+		do	case " `needs $f` " in
+			*" $p "*)	;;
+			*)	continue 2
+			esac
+		done
 		for f in $q; do rm -f $f/version; done
 	done)
-	# the sonames it gained or lost: what then misses a library is built again, as a release that keeps its sonames
-	# serves what was built against the one before
-	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null | sort | uniq -u`
+	# the sonames it gained or lost: what then misses a library is built
+	# again, as a release that keeps its sonames serves what was built
+	# against the one before
+	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null |
+		sort | uniq -u`
 	mv files.new files
 	echo "$v" >version
-	# how long it took, in seconds, from its fetch to its install, to find what's slow
-	echo $((`date +%s` - w)) >time
+	# how long it took, in seconds, from its fetch to its install, to find
+	# what's slow
+	expr `date +%s` - $w >time || :
 	# the build's outputs go: the next build starts clean anyway
 	if test "$git$url"
 	then	rm -f *.patch
@@ -307,77 +417,146 @@ pkg() {
 	case $a in ?*) exit 3; esac
 }
 
-# -d deletes the packages named, unless another needs one, to build or for a library of its: the files it
-# installed but for those another package installs too, its asset in the release, which install would unpack,
-# and its directory. Then it says what in local and root still names it, as it may run it
-case $d in
-1)	for p
-	do	for b in */build */*/build
-		do	q=${b%/build} q=${q#*/}
-			case " `needs $q` " in *" $p "*) echo "makeall: $q needs $p" >&2; exit 1; esac
-		done
-		P=`dir $p`
-		# deps can miss a library that a program links, or loads by name: so the files that name one of its
-		# are looked for, but for those whose package brings that very library, as GIMP's AppImage does many
-		l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
-		case $l in
-		?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u | while IFS=: read -r f b
-			do	grep -lxF "$f" */files */*/files | xargs cat | grep -q "/$b$" || echo "$f"
-			done | sort -u`
-			case $f in ?*) echo "makeall: these need $p's libraries:" $f >&2; exit 1; esac
-		esac
-		others
-		test -f $P/files && comm -23 $P/files $t | del
-		rm $t
-		gh release delete-asset packages $p.tar.zst -y ||
-			echo "$p: its asset stays in the release: gh release delete-asset packages $p.tar.zst -y" >&2
-		rm -rf $P
-		f=`find local root -type f -exec grep -lw $p {} +`
-		case $f in ?*) echo "$p: still named in" $f; esac
-	done
-	exit
-esac
+pkg() {
+	w=`date +%s`
+	# the build installs into $D, which goes when it ends, however it ends
+	D=`mktemp -d -p $S`
+	trap 'doas rm -rf $D' 0
+	chmod 755 $D
+	cd $P
+	src
+	# a static program links musl, and nothing of glibc's: not its headers,
+	# nor its libraries, nor those pkg-config would offer, as it looks only
+	# in musl's directory, which holds only the libraries no dynamic program
+	# needs (libnl)
+	case $static in
+	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
+		PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig
+		export PKG_CONFIG_LIBDIR
+	esac
+	# in a shell of its own, as the names a recipe gives its variables are
+	# these ones too (transmission's w)
+	(build)
+	cd $S/$P
+	trim
+	put
+}
 
-built= failed= abi=
-for p in `for b in */build */*/build; do p=${b%/build} p=${p#*/}; echo $p $p; for d in \`needs $p\`; do echo $d $p; done; done | tsort`
-do	(
+# -d deletes package $p, unless another needs it, to build or for a library of
+# its: the files it installed but for those another package installs too, its
+# asset in the release, which install would unpack, and its directory. Then it
+# says what in local and root still names it, as it may run it
+drop() {
+	for b in */build */*/build
+	do	q=${b%/build} q=${q#*/}
+		case " `needs $q` " in
+		*" $p "*)	die "makeall: $q needs $p"
+		esac
+	done
+	P=`dir $p`
+	# deps can miss a library that a program links, or loads by name: so the
+	# files that name one of its are looked for, but for those whose package
+	# brings that very library, as GIMP's AppImage does many
+	l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
+	case $l in
+	?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u |
+			while IFS=: read -r f b
+			do	grep -lxF "$f" */files */*/files | xargs cat |
+				grep -q "/$b$" || echo "$f"
+			done | sort -u`
+		case $f in
+		?*)	die "makeall: these need $p's libraries:" $f
+		esac
+	esac
+	others
+	test -f $P/files && comm -23 $P/files $t | del
+	rm $t
+	c="gh release delete-asset packages $p.tar.zst -y"
+	$c || echo "$p: its asset stays in the release: $c" >&2
+	rm -rf $P
+	f=`find local root -type f -exec grep -lw $p {} +`
+	case $f in ?*) echo "$p: still named in" $f; esac
+}
+
+# builds and installs package $p, if there's a reason to, given the packages
+# named. Exits 0 if it did, 1 if it failed, 2 if there was nothing to do, and 3
+# if it did and a soname changed
+one() (
 	git= ref= url= ver= deps= conf= static= rm= skip= tar=
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build
 	why=
 	for q in `needs $p`
-	do	# -n builds nothing: a dependency whose release wasn't found doesn't keep it from looking for this one's
-		case " $failed " in *" $q "*) test "$n" || { echo "$p: not built, as $q failed" >&2; exit 1; }; esac
-		# what links a library that is only a static archive holds a copy of it, as a static program does of
-		# musl: it's built again with it
-		case " $built " in *" $q "*) f=`dir $q`/files; grep -q '\.a$' $f && ! grep -q '\.so[.0-9]*$' $f && why=$q; esac
+	do	# -n builds nothing: a dependency whose release wasn't found
+		# doesn't keep it from looking for this one's
+		case " $failed " in
+		*" $q "*)
+			test "$opt" = -n || die "$p: not built, as $q failed"
+		esac
+		# what links a library that is only a static archive holds a
+		# copy of it, as a static program does of musl: it's built again
+		# with it
+		case " $built " in
+		*" $q "*)
+			f=`dir $q`/files
+			grep -q '\.a$' $f && ! grep -q '\.so[.0-9]*$' $f &&
+			why=$q
+		esac
 	done
-	# once a soname has changed, what misses a library is rebuilt, whatever its deps say, as they may name it only
-	# through another's (dwm's fontconfig, through libXft), but for upstream's binaries, which carry their own
+	# once a soname has changed, what misses a library is rebuilt, whatever
+	# its deps say, as they may name it only through another's (dwm's
+	# fontconfig, through libXft), but for upstream's binaries, which carry
+	# their own
 	case $abi in
-	?*)	test "$git$url" && for f in `grep -E '^/(bin|lib)/' $P/files 2>/dev/null`; do ldd $f 2>/dev/null; done |
-			grep -q 'not found' && why=soname
+	?*)	test "$git$url" &&
+		for f in `grep -E '^/(bin|lib)/' $P/files 2>/dev/null`
+		do	ldd $f 2>/dev/null
+		done | grep -q 'not found' && why=soname
 	esac
 	case " $* " in *" $p "*) why=$p; esac
 	# what an upload left unsent goes now, on any run but -n
-	test -f $P/unsent -a -z "$n$u" && up
-	# 2: nothing to do
+	test -f $P/unsent -a -z "$opt" && up
 	test $# -gt 0 -a -z "$why" && exit 2
-	case $u in 1) up; exit 2; esac
+	case $opt in
+	-u)	up
+		exit 2
+	esac
 	v=`newest`
-	case $v in '') echo "$p: no release found" >&2; exit 1; esac
+	case $v in '') die "$p: no release found"; esac
 	b=`cat $P/version 2>/dev/null`
-	case $n in 1) test "$v" = "$b" || echo "$p: $b -> $v"; exit 2; esac
+	case $opt in
+	-n)	test "$v" = "$b" || echo "$p: $b -> $v"
+		exit 2
+	esac
 	test "$why" -o "$v" != "$b" || exit 2
 	echo "== $p $v"
 	(set -e; pkg)
 	case $? in
 	0)	up;;
-	3)	up; exit 3;;
-	*)	echo "$p: failed" >&2; exit 1
+	3)	up
+		exit 3;;
+	*)	die "$p: failed"
 	esac
-	)
+)
+
+case $opt in
+-d)	for p
+	do	drop
+	done
+	exit
+esac
+
+built= failed= abi=
+# every package, after those it needs
+for p in `for b in */build */*/build
+	do	p=${b%/build} p=${p#*/}
+		echo $p $p
+		for d in \`needs $p\`
+		do	echo $d $p
+		done
+	done | tsort`
+do	one "$@"
 	case $? in
 	0)	built="$built $p";;
 	1)	failed="$failed $p";;
@@ -385,7 +564,8 @@ do	(
 	esac
 done
 # the settings' schemas, compiled into the only file GLib reads them from
+s=/usr/lib/glib-2.0/schemas
 case $built in
-?*)	test -d /usr/lib/glib-2.0/schemas && doas /usr/lib/build/glib-compile-schemas /usr/lib/glib-2.0/schemas
+?*)	test -d $s && doas /usr/lib/build/glib-compile-schemas $s
 esac
-case $failed in ?*) echo "makeall: failed:$failed" >&2; exit 1; esac
+case $failed in ?*) die "makeall: failed:$failed"; esac

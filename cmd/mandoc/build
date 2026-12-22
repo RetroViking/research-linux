@@ -1,12 +1,14 @@
-# A release: mandoc has no git, and its site's https fails here. Only the formatter, in nroff's
-# place, for v7's man, a shell script (root/bin/man): not its own man, apropos, whatis and
-# makewhatis, nor soelim and demandoc, which nothing here runs. man's page goes by hand, as rm
-# would take man(7) with it. Not a troff, as v7's man ran: 9base's, Plan 9's, knows neither
-# mdoc's macros, in which 148 of the 526 pages here are written (sbase's and ubase's), nor groff's
-# extensions, which 24 more need (bluetoothctl's, util-linux's, less's), nor tables (no tbl), and
-# drops what it doesn't know without a word: a third of the pages lost most of their text (tried
-# 2026-12-21). It typesets too, but to a typesetter's language that nothing here can show, where
-# mandoc -T pdf gives mupdf a page.
+# A release: mandoc has no git, and its site's https fails here. Only the
+# formatter, in nroff's place, for v7's man, a shell script (root/bin/man): not
+# its own man, apropos, whatis and makewhatis, nor soelim and demandoc, which
+# nothing here runs. man's page goes by hand, as rm would take man(7) with it.
+# Not a troff, as v7's man ran: 9base's, Plan 9's, knows neither mdoc's macros,
+# in which 148 of the 526 pages here are written (sbase's and ubase's), nor
+# groff's extensions, which 24 more need (bluetoothctl's, util-linux's, less's),
+# nor tables (no tbl), and drops what it doesn't know without a word: a third of
+# the pages lost most of their text (tried 2026-12-21). It typesets too, but to
+# a typesetter's language that nothing here can show, where mandoc -T pdf gives
+# mupdf a page.
 url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
 ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
 deps=zlib

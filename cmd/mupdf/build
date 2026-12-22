@@ -1,21 +1,26 @@
-# The PDF viewer, mupdf's own for X, which reads EPUB, XPS and CBZ too, and mutool, whose draw makes
-# lf's previews of PDFs: both on one libmupdf, which holds the fonts it draws with when a file embeds
-# none (35 MB, once where each program held them), and the libraries it builds in but zlib, libjpeg and
-# gumbo, which /lib has. Its freetype and harfbuzz stay its own: /lib's freetype has no brotli, which
-# EPUBs' WOFF2 fonts need, and /lib's harfbuzz links that freetype. A release, which holds those
-# libraries; its git has them as submodules.
+# The PDF viewer, mupdf's own for X, which reads EPUB, XPS and CBZ too, and
+# mutool, whose draw makes lf's previews of PDFs: both on one libmupdf, which
+# holds the fonts it draws with when a file embeds none (35 MB, once where each
+# program held them), and the libraries it builds in but zlib, libjpeg and
+# gumbo, which /lib has. Its freetype and harfbuzz stay its own: /lib's freetype
+# has no brotli, which EPUBs' WOFF2 fonts need, and /lib's harfbuzz links that
+# freetype. A release, which holds those libraries; its git has them as
+# submodules.
 url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
 ver='tag https://github.com/ArtifexSoftware/mupdf'
 deps='libX11 libXext libressl zlib libjpeg gumbo-parser'
 build() {
 	# a shared build's directory must have shared in its name
 	o=shared
-	# the fonts its font table names only under settings that are off (the Droid CJK fonts, Tangut,
-	# SignWriting: 14 MB) stay out, as a static link left them out: their symbols hidden, so that no
-	# program can ask for them, the linker drops them
+	# the fonts its font table names only under settings that are off (the
+	# Droid CJK fonts, Tangut, SignWriting: 14 MB) stay out, as a static
+	# link left them out: their symbols hidden, so that no program can ask
+	# for them, the linker drops them
 	echo '{ local: _binary_*; };' >fonts.map
-	make build=release shared=yes OUT=$o HAVE_GLUT=no USE_SYSTEM_ZLIB=yes USE_SYSTEM_LIBJPEG=yes USE_SYSTEM_GUMBO=yes \
-		XLIB_LDFLAGS=-Wl,--gc-sections,--version-script=fonts.map $o/mupdf-x11 $o/mutool
+	make build=release shared=yes OUT=$o HAVE_GLUT=no USE_SYSTEM_ZLIB=yes \
+		USE_SYSTEM_LIBJPEG=yes USE_SYSTEM_GUMBO=yes \
+		XLIB_LDFLAGS=-Wl,--gc-sections,--version-script=fonts.map \
+		$o/mupdf-x11 $o/mutool
 	mkdir -p $D/bin $D/lib $D/usr/man/man1
 	cp $o/mupdf-x11 $D/bin/mupdf
 	cp $o/mutool $D/bin

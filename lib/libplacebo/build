@@ -2,7 +2,8 @@
 git=https://code.videolan.org/videolan/libplacebo.git
 ref='tags/v*'
 deps='mesa'
-conf='-Dvulkan=disabled -Dopengl=enabled -Dglslang=disabled -Dshaderc=disabled -Dlcms=disabled -Ddemos=false -Dtests=false'
+conf='-Dvulkan=disabled -Dopengl=enabled -Dglslang=disabled -Dshaderc=disabled \
+	-Dlcms=disabled -Ddemos=false -Dtests=false'
 build() {
 	git submodule update -q --init --depth 1
 	std

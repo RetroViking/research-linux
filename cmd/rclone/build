@@ -1,5 +1,5 @@
-# Cloud storage from the command line (its settings are in ~/local/etc/rclone): its static Go build,
-# and its man page.
+# Cloud storage from the command line (its settings are in ~/local/etc/rclone):
+# its static Go build, and its man page.
 ver='tag https://github.com/rclone/rclone v'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1

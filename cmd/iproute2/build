@@ -1,8 +1,10 @@
-# Only ip, with which /etc/rc brings up the loopback, and netdiag reads the network.
-# Its GitHub mirror, whose tags are kernel.org's: git.kernel.org is slow to answer. Its
-# versions follow the kernel's. Its man/man8 is built too, as it makes five of the pages from
-# templates: ip-address's, ip-link's, ip-route's, ip-rule's and ip-netns's. Without the pages on what the
-# kernel is built without.
+# Only ip, with which /etc/rc brings up the loopback, and netdiag reads the
+# network.
+# Its GitHub mirror, whose tags are kernel.org's: git.kernel.org is slow to
+# answer. Its versions follow the kernel's. Its man/man8 is built too, as it
+# makes five of the pages from templates: ip-address's, ip-link's, ip-route's,
+# ip-rule's and ip-netns's. Without the pages on what the kernel is built
+# without.
 git=https://github.com/iproute2/iproute2
 ref='tags/v*'
 static=musl

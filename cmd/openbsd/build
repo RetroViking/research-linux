@@ -1,22 +1,30 @@
-# OpenBSD's diff, patch, pr and col, static, as oasis builds the first two: v7 had diff, pr and col (col -b
-# strips a page's backspaces), and Larry Wall's patch, which OpenBSD's is, came in 1985; and its rdate,
-# which sets the clock from a time server, when cron and sdhcp run it. OpenBSD has no git: each release is
-# one tarball of its whole tree, 216 MB, with no top directory, of which only these are unpacked, with the
-# four functions of its libc that musl lacks. compat (patches 0003 and 0004) stands in for the rest of
-# OpenBSD's libc and headers.
+# OpenBSD's diff, patch, pr and col, static, as oasis builds the first two: v7
+# had diff, pr and col (col -b strips a page's backspaces), and Larry Wall's
+# patch, which OpenBSD's is, came in 1985; and its rdate, which sets the clock
+# from a time server, when cron and sdhcp run it. OpenBSD has no git: each
+# release is one tarball of its whole tree, 216 MB, with no top directory, of
+# which only these are unpacked, with the four functions of its libc that musl
+# lacks. compat (patches 0003 and 0004) stands in for the rest of OpenBSD's libc
+# and headers.
 url='https://cdn.openbsd.org/pub/OpenBSD/$v/src.tar.gz'
-ver='curl -fsL https://cdn.openbsd.org/pub/OpenBSD/ | sed -n "s|.*href=\"\([0-9]*\.[0-9]\)/\".*|\1|p" | sort -n | tail -1'
-tar='--exclude CVS usr.bin/diff usr.bin/patch usr.bin/pr usr.bin/col usr.sbin/rdate lib/libc/stdlib/strtonum.c \
-	lib/libc/stdlib/recallocarray.c lib/libc/gen/warnc.c lib/libc/gen/vwarnc.c'
+ver='listed https://cdn.openbsd.org/pub/OpenBSD/ \
+	"href=\"\([0-9]*\.[0-9]\)/\""'
+tar='--exclude CVS usr.bin/diff usr.bin/patch usr.bin/pr usr.bin/col \
+	usr.sbin/rdate lib/libc/stdlib/strtonum.c \
+	lib/libc/stdlib/recallocarray.c lib/libc/gen/warnc.c \
+	lib/libc/gen/vwarnc.c'
 static=musl
 build() {
 	mkdir -p $D/bin $D/etc $D/usr/man/man1 $D/usr/man/man8
 	for p in diff patch pr col
-	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h -o $D/bin/$p usr.bin/$p/*.c lib/libc/*/*.c
+	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h -o $D/bin/$p \
+			usr.bin/$p/*.c lib/libc/*/*.c
 		cp usr.bin/$p/$p.1 $D/usr/man/man1
 	done
-	# only root runs rdate, so it goes in /etc, as v7 kept such commands; without libutil, for which it
-	# would log the change in wtmp, which isn't kept here
-	$CC $CFLAGS $LDFLAGS -DNO_UTIL -Icompat -include compat.h -o $D/etc/rdate usr.sbin/rdate/*.c lib/libc/*/*.c -lm
+	# only root runs rdate, so it goes in /etc, as v7 kept such commands;
+	# without libutil, for which it would log the change in wtmp, which
+	# isn't kept here
+	$CC $CFLAGS $LDFLAGS -DNO_UTIL -Icompat -include compat.h \
+		-o $D/etc/rdate usr.sbin/rdate/*.c lib/libc/*/*.c -lm
 	cp usr.sbin/rdate/rdate.8 $D/usr/man/man8
 }

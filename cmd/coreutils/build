@@ -1,6 +1,7 @@
-# GNU's install, dd and ln, for builds: the kernel's tools put install's options after its
-# operands, where sbase's stops, and its build runs dd status=none and ln -n, which sbase's
-# lack. They go in /usr/lib/build; the rest of coreutils, built with them, is left out.
+# GNU's install, dd and ln, for builds: the kernel's tools put install's options
+# after its operands, where sbase's stops, and its build runs dd status=none and
+# ln -n, which sbase's lack. They go in /usr/lib/build; the rest of coreutils,
+# built with them, is left out.
 url='https://ftp.gnu.org/gnu/coreutils/coreutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/coreutils/ coreutils'
 build() {

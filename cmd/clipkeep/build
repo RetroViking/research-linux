@@ -1,6 +1,6 @@
-# Keeps the clipboard's text once the program it was copied from exits, which X forgets: the
-# xinitrc starts it. Written here, as the programs that do it bring more: clipmenu a history
-# and its scripts, autocutsel the X toolkit.
+# Keeps the clipboard's text once the program it was copied from exits, which X
+# forgets: the xinitrc starts it. Written here, as the programs that do it bring
+# more: clipmenu a history and its scripts, autocutsel the X toolkit.
 deps='libX11 libXfixes'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1

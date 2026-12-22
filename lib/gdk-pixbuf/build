@@ -1,9 +1,10 @@
-# Without its tools. Its loaders are built in, and tell the formats apart by their own
-# signatures, as there's no MIME database to ask. Releases have an even minor version; the
-# 2.90 tags are GTK+'s, from before the split.
+# Without its tools. Its loaders are built in, and tell the formats apart by
+# their own signatures, as there's no MIME database to ask. Releases have an
+# even minor version; the 2.90 tags are GTK+'s, from before the split.
 git=https://gitlab.gnome.org/GNOME/gdk-pixbuf.git
 ref='tags/2.[4-8][02468].*'
 deps='glib libpng libjpeg'
 rm=bin
-conf='-Dtiff=disabled -Dglycin=disabled -Dbuiltin_loaders=all -Dgio_sniffing=false -Dthumbnailer=disabled -Dman=false \
+conf='-Dtiff=disabled -Dglycin=disabled -Dbuiltin_loaders=all \
+	-Dgio_sniffing=false -Dthumbnailer=disabled -Dman=false \
 	-Dintrospection=disabled -Dtests=false -Dinstalled_tests=false'

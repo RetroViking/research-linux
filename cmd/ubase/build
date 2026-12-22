@@ -1,20 +1,22 @@
-# dd and mknod are sbase's, and what nothing here runs goes: the module tools, as the kernel has
-# none, the tools of an initramfs, of which there's none, last and lastlog, which read logs in /var,
-# mesg, as there's neither write nor wall, nologin, the shell of no account here, clear, which
-# ncurses' tput clear does, readahead, pagesize, pwdx, fallocate and chvt, which nothing runs, mkswap,
-# as install makes the swap file with the ISO's, sysctl, as rc writes /proc/sys itself, and respawn, as
-# init starts the gettys again itself.
-# What only the system runs, or only root should, goes in /etc, out of your PATH, as v7 kept mount
-# and getty: hwclock among them, which cron runs after rdate, as the kernel writes the hardware clock
-# only for a time daemon.
+# dd and mknod are sbase's, and what nothing here runs goes: the module tools,
+# as the kernel has none, the tools of an initramfs, of which there's none, last
+# and lastlog, which read logs in /var, mesg, as there's neither write nor wall,
+# nologin, the shell of no account here, clear, which ncurses' tput clear does,
+# readahead, pagesize, pwdx, fallocate and chvt, which nothing runs, mkswap, as
+# install makes the swap file with the ISO's, sysctl, as rc writes /proc/sys
+# itself, and respawn, as init starts the gettys again itself.
+# What only the system runs, or only root should, goes in /etc, out of your
+# PATH, as v7 kept mount and getty: hwclock among them, which cron runs after
+# rdate, as the kernel writes the hardware clock only for a time daemon.
 git=https://git.suckless.org/ubase
 ref=heads/master
 static=musl
 conf='LDFLAGS="$LDFLAGS"'
-rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk bin/blkdiscard bin/ctrlaltdel bin/fsfreeze
-	bin/killall5 bin/pivot_root bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog
-	bin/mesg bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate bin/chvt
-	bin/mkswap bin/sysctl bin/respawn'
+rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
+	bin/blkdiscard bin/ctrlaltdel bin/fsfreeze bin/killall5 bin/pivot_root
+	bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog bin/mesg
+	bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate
+	bin/chvt bin/mkswap bin/sysctl bin/respawn'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd

@@ -1,7 +1,8 @@
-# Lua, which vis runs its settings, syntax highlighting and status line in, and WirePlumber its
-# scripts: only the library, its headers and a pkg-config file for WirePlumber's meson, as both
-# link it, WirePlumber into a shared module, so it's compiled position-independent. mpv's Lua is
-# LuaJIT. A release, whose makefile builds the library alone.
+# Lua, which vis runs its settings, syntax highlighting and status line in, and
+# WirePlumber its scripts: only the library, its headers and a pkg-config file
+# for WirePlumber's meson, as both link it, WirePlumber into a shared module, so
+# it's compiled position-independent. mpv's Lua is LuaJIT. A release, whose
+# makefile builds the library alone.
 url='https://www.lua.org/ftp/lua-$v.tar.gz'
 ver='latest https://www.lua.org/ftp/ lua'
 build() {
@@ -9,5 +10,11 @@ build() {
 	mkdir -p $D/lib/pkgconfig $D/usr/include
 	cp src/liblua.a $D/lib
 	cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h $D/usr/include
-	printf 'Name: Lua\nDescription: Lua\nVersion: %s\nLibs: -llua -lm\nCflags:\n' $v >$D/lib/pkgconfig/lua.pc
+	cat >$D/lib/pkgconfig/lua.pc <<-!
+	Name: Lua
+	Description: Lua
+	Version: $v
+	Libs: -llua -lm
+	Cflags:
+	!
 }

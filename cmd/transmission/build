@@ -1,65 +1,100 @@
-# The BitTorrent daemon and its remote, which transd, transadd, tordone, status and menu run, from
-# its release, which holds in third-party the libraries it brings. Its only build is CMake's, so
-# it's compiled directly: libtransmission's sources but those for other systems and other crypto
-# libraries, and those of the libraries it brings, with the definitions CMake would give, the
-# headers CMake would write, and libpsl's table of public suffixes, which libpsl's script makes
-# from the list. Its web interface, which its release brings built, is its page, script, style
-# and icons, without the source maps that only a browser's developer tools read.
+# The BitTorrent daemon and its remote, which transd, transadd, tordone, status
+# and menu run, from its release, which holds in third-party the libraries it
+# brings. Its only build is CMake's, so it's compiled directly:
+# libtransmission's sources but those for other systems and other crypto
+# libraries, and those of the libraries it brings, with the definitions CMake
+# would give, the headers CMake would write, and libpsl's table of public
+# suffixes, which libpsl's script makes from the list. Its web interface, which
+# its release brings built, is its page, script, style and icons, without the
+# source maps that only a browser's developer tools read.
 url='https://github.com/transmission/transmission/releases/download/$v/transmission-$v.tar.xz'
 ver='tag https://github.com/transmission/transmission'
 deps='curl libressl libevent python'
 build() {
 	t=third-party p=third-party/libpsl u=third-party/miniupnp/miniupnpc
 	# version.h, whose peer ID holds the version's numbers in base 62
-	b62() { echo 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz | cut -c$(($1 + 1)); }
+	b62() {
+		echo 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz |
+			cut -c`expr $1 + 1`
+	}
 	a=${v%%.*} c=${v##*.} b=${v#*.} b=${b%.*}
-	sed "s/\${TR_PEER_ID_PREFIX}/-TR`b62 $a``b62 $b``b62 $c`0-/; s/\${TR_USER_AGENT_PREFIX}/$v/g
-		s/\${TR_VCS_REVISION}/`cut -c1-10 REVISION`/g; s/\${CFBUNDLE_VERSION}/0/
-		s/\${TR_VERSION_MAJOR}/$a/; s/\${TR_VERSION_MINOR}/$b/; s/\${TR_VERSION_PATCH}/$c/
-		s/#cmakedefine TR_STABLE_RELEASE/#define TR_STABLE_RELEASE/; /#cmakedefine/d" \
+	sed "s/\${TR_PEER_ID_PREFIX}/-TR`b62 $a``b62 $b``b62 $c`0-/
+		s/\${TR_USER_AGENT_PREFIX}/$v/g
+		s/\${TR_VCS_REVISION}/`cut -c1-10 REVISION`/g
+		s/\${CFBUNDLE_VERSION}/0/; s/\${TR_VERSION_MAJOR}/$a/
+		s/\${TR_VERSION_MINOR}/$b/; s/\${TR_VERSION_PATCH}/$c/
+		s/#cmakedefine TR_STABLE_RELEASE/#define TR_STABLE_RELEASE/
+		/#cmakedefine/d" \
 		libtransmission/version.h.in >libtransmission/version.h
 	# libpsl.h, with the version its CMakeLists names, and its table
-	s=`sed -n 's/^ *VERSION \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' $p/CMakeLists.txt`
-	sed "s/@LIBPSL_VERSION@/$s/; s/@LIBPSL_VERSION_MAJOR@/${s%%.*}/; s/@LIBPSL_VERSION_MINOR@/`echo $s | cut -d. -f2`/
-		s/@LIBPSL_VERSION_PATCH@/${s##*.}/; s/@LIBPSL_VERSION_NUMBER@/`sed -n 's/^set(LIBPSL_VERSION_NUMBER \(.*\))/\1/p' $p/CMakeLists.txt`/" \
+	s=`sed -n 's/^ *VERSION \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
+		$p/CMakeLists.txt`
+	n=`sed -n 's/^set(LIBPSL_VERSION_NUMBER \(.*\))/\1/p' $p/CMakeLists.txt`
+	sed "s/@LIBPSL_VERSION@/$s/; s/@LIBPSL_VERSION_MAJOR@/${s%%.*}/
+		s/@LIBPSL_VERSION_MINOR@/`echo $s | cut -d. -f2`/
+		s/@LIBPSL_VERSION_PATCH@/${s##*.}/
+		s/@LIBPSL_VERSION_NUMBER@/$n/" \
 		$p/include/libpsl.h.in >$p/include/libpsl.h
-	python3 $p/src/psl-make-dafsa --output-format=cxx+ $p/list/public_suffix_list.dat $p/src/suffixes_dafsa.h
-	# miniupnpc's strings, and its headers where transmission looks, in miniupnpc/
-	sed "s/\${CMAKE_SYSTEM_NAME}/Linux/; s/\${PROJECT_VERSION}/`cat $u/VERSION`/" $u/miniupnpcstrings.h.cmake >$u/src/miniupnpcstrings.h
+	python3 $p/src/psl-make-dafsa --output-format=cxx+ \
+		$p/list/public_suffix_list.dat $p/src/suffixes_dafsa.h
+	# miniupnpc's strings, and its headers where transmission looks, in
+	# miniupnpc/
+	sed "s/\${CMAKE_SYSTEM_NAME}/Linux/
+		s/\${PROJECT_VERSION}/`cat $u/VERSION`/" \
+		$u/miniupnpcstrings.h.cmake >$u/src/miniupnpcstrings.h
 	ln -s include $u/miniupnpc
-	o=`{	ls libtransmission/*.cc | grep -Ev -- '-(ccrypto|mbedtls|wolfssl|kqueue|win32)\.cc$'
-		ls $t/dht/dht.c $t/libb64/src/c*.c $t/libnatpmp/natpmp.c $t/libnatpmp/getgateway.c $t/libdeflate/lib/*.c \
-			$t/libdeflate/lib/x86/*.c $p/src/psl.c $p/src/lookup_string_in_fixed_set.c $t/madler-crcany/crc32iscsi.c \
-			$t/wildmat/wildmat.c $t/libutp/utp_*.cpp
-		for f in igd_desc_parse miniupnpc minixml minisoap minissdpc miniwget upnpcommands upnpdev upnpreplyparse \
-			upnperrors connecthostport portlistingparse receivedata addr_is_reserved; do echo $u/src/$f.c; done
+	o=`{	ls libtransmission/*.cc |
+			grep -Ev -- '-(ccrypto|mbedtls|wolfssl|kqueue|win32)\.cc$'
+		ls $t/dht/dht.c $t/libb64/src/c*.c $t/libnatpmp/natpmp.c \
+			$t/libnatpmp/getgateway.c $t/libdeflate/lib/*.c \
+			$t/libdeflate/lib/x86/*.c $p/src/psl.c \
+			$p/src/lookup_string_in_fixed_set.c \
+			$t/madler-crcany/crc32iscsi.c $t/wildmat/wildmat.c \
+			$t/libutp/utp_*.cpp
+		for f in igd_desc_parse miniupnpc minixml minisoap minissdpc \
+			miniwget upnpcommands upnpdev upnpreplyparse upnperrors \
+			connecthostport portlistingparse receivedata \
+			addr_is_reserved
+		do	echo $u/src/$f.c
+		done
 	} | sed 's/\.[a-z]*$/.o/'`
 	make -f - $o daemon/daemon.o daemon/daemon-posix.o utils/remote.o <<-EOF
-	CPPFLAGS += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE -DPOSIX -DFMT_HEADER_ONLY
-	CPPFLAGS += -DNATPMP_STATICLIB -DMINIUPNP_STATICLIB -DPSL_STATIC -I. -I$t -I$t/libb64/include -I$t/libdeflate
-	CPPFLAGS += -I$p/include -I$t/libnatpmp -I$u -I$t/wide-integer -I$t/small/include -I$t/fmt/include
-	CPPFLAGS += -I$t/utfcpp/source -I$t/rapidjson/include -I$t/fast_float/include -I$t/madler-crcany -I$t/wildmat
+	CPPFLAGS += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
+	CPPFLAGS += -D_LARGEFILE64_SOURCE -DPOSIX -DFMT_HEADER_ONLY
+	CPPFLAGS += -DNATPMP_STATICLIB -DMINIUPNP_STATICLIB -DPSL_STATIC
+	CPPFLAGS += -I. -I$t -I$t/libb64/include -I$t/libdeflate -I$p/include
+	CPPFLAGS += -I$t/libnatpmp -I$u -I$t/wide-integer -I$t/small/include
+	CPPFLAGS += -I$t/fmt/include -I$t/utfcpp/source -I$t/rapidjson/include
+	CPPFLAGS += -I$t/fast_float/include -I$t/madler-crcany -I$t/wildmat
 	CPPFLAGS += -I$t/libutp/include
 	CXXFLAGS += -std=gnu++17
-	libtransmission/%.o daemon/%.o utils/%.o: CPPFLAGS += -D__TRANSMISSION__ -DWIDE_INTEGER_DISABLE_FLOAT_INTEROP \
-		-DWIDE_INTEGER_DISABLE_IOSTREAM -DPACKAGE_DATA_DIR='"/usr/lib"' -DWITH_INOTIFY -DWITH_UTP -DWITH_OPENSSL \
-		-DHAVE_SO_REUSEPORT=1 -DHAVE_SYS_STATVFS_H -DHAVE_COPY_FILE_RANGE -DHAVE_FALLOCATE64 -DHAVE_FLOCK \
-		-DHAVE_GETMNTENT -DHAVE_MKDTEMP -DHAVE_POSIX_FADVISE -DHAVE_POSIX_FALLOCATE -DHAVE_PREAD -DHAVE_PWRITE \
-		-DHAVE_SENDFILE64 -DHAVE_STATVFS -DHAVE_SYS_SIGNALFD_H -DHAVE_DAEMON -DHAVE_SYSLOG
-	$u/src/%.o: CPPFLAGS += -I$u/include -DMINIUPNPC_SET_SOCKET_TIMEOUT -DMINIUPNPC_GET_SRC_ADDR -D_BSD_SOURCE \
-		-D_DEFAULT_SOURCE -D_XOPEN_SOURCE=600
-	$p/src/%.o: CPPFLAGS += -DPACKAGE_VERSION='"$s"' -DBUILDING_PSL -DENABLE_BUILTIN
+	libtransmission/%.o daemon/%.o utils/%.o: CPPFLAGS += \
+		-D__TRANSMISSION__ -DWIDE_INTEGER_DISABLE_FLOAT_INTEROP \
+		-DWIDE_INTEGER_DISABLE_IOSTREAM -DPACKAGE_DATA_DIR='"/usr/lib"' \
+		-DWITH_INOTIFY -DWITH_UTP -DWITH_OPENSSL -DHAVE_SO_REUSEPORT=1 \
+		-DHAVE_SYS_STATVFS_H -DHAVE_COPY_FILE_RANGE -DHAVE_FALLOCATE64 \
+		-DHAVE_FLOCK -DHAVE_GETMNTENT -DHAVE_MKDTEMP -DHAVE_POSIX_FADVISE \
+		-DHAVE_POSIX_FALLOCATE -DHAVE_PREAD -DHAVE_PWRITE \
+		-DHAVE_SENDFILE64 -DHAVE_STATVFS -DHAVE_SYS_SIGNALFD_H \
+		-DHAVE_DAEMON -DHAVE_SYSLOG
+	$u/src/%.o: CPPFLAGS += -I$u/include -DMINIUPNPC_SET_SOCKET_TIMEOUT \
+		-DMINIUPNPC_GET_SRC_ADDR -D_BSD_SOURCE -D_DEFAULT_SOURCE \
+		-D_XOPEN_SOURCE=600
+	$p/src/%.o: CPPFLAGS += -DPACKAGE_VERSION='"$s"' -DBUILDING_PSL \
+		-DENABLE_BUILTIN
 	$t/libnatpmp/%.o: CPPFLAGS += -DENABLE_STRNATPMPERR
 	$t/libutp/%.o: CPPFLAGS += -I$t/libutp/include/libutp
 	EOF
 	ar rc tr.a $o
 	l='tr.a -levent -levent_pthreads -lcurl -lssl -lcrypto'
-	c++ $LDFLAGS -o transmission-daemon daemon/daemon.o daemon/daemon-posix.o $l
+	c++ $LDFLAGS -o transmission-daemon daemon/daemon.o \
+		daemon/daemon-posix.o $l
 	c++ $LDFLAGS -o transmission-remote utils/remote.o $l
 	w=$D/usr/lib/transmission/public_html
 	mkdir -p $D/bin $D/usr/man/man1 $w
 	cp transmission-daemon transmission-remote $D/bin
-	cp daemon/transmission-daemon.1 utils/transmission-remote.1 $D/usr/man/man1
+	cp daemon/transmission-daemon.1 utils/transmission-remote.1 \
+		$D/usr/man/man1
 	cd web/public_html
 	cp -R index.html images transmission-app.css transmission-app.js $w
 }

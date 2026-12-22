@@ -1,5 +1,6 @@
-# The feed reader, which replaces newsboat, as suckless recommends: plain C, which draws with
-# the termbox2 it carries. Not its icon, desktop file and examples.
+# The feed reader, which replaces newsboat, as suckless recommends: plain C,
+# which draws with the termbox2 it carries. Not its icon, desktop file and
+# examples.
 git=https://codeberg.org/newsraft/newsraft
 ref='tags/newsraft-*'
 deps='curl expat gumbo-parser sqlite'

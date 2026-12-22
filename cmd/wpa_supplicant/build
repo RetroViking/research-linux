@@ -1,7 +1,8 @@
 # A release: git has no man pages, which need docbook to build.
-# Its own crypto does WPA2, so no TLS library is needed. Static, with libnl linked in, so
-# that Wi-Fi works whatever happens to the libraries in /lib. wpa_supplicant goes in /etc, out of
-# your PATH, as only rc and netdiag run it; wpa_cli and wpa_passphrase are yours.
+# Its own crypto does WPA2, so no TLS library is needed. Static, with libnl
+# linked in, so that Wi-Fi works whatever happens to the libraries in /lib.
+# wpa_supplicant goes in /etc, out of your PATH, as only rc and netdiag run it;
+# wpa_cli and wpa_passphrase are yours.
 url='https://w1.fi/releases/wpa_supplicant-$v.tar.gz'
 ver='latest https://w1.fi/releases/ wpa_supplicant'
 deps=libnl
@@ -25,5 +26,6 @@ build() {
 	mkdir -p $D/etc $D/usr/man/man5 $D/usr/man/man8
 	mv $D/bin/wpa_supplicant $D/etc
 	cp doc/docbook/*.5 $D/usr/man/man5
-	cp doc/docbook/wpa_supplicant.8 doc/docbook/wpa_cli.8 doc/docbook/wpa_passphrase.8 $D/usr/man/man8
+	cp doc/docbook/wpa_supplicant.8 doc/docbook/wpa_cli.8 \
+		doc/docbook/wpa_passphrase.8 $D/usr/man/man8
 }

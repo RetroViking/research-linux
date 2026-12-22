@@ -1,36 +1,49 @@
-# The C library. Releases only: glibc-2.44.9000 marks the start of 2.45's development.
-# ld.so goes in /lib, which the ABI's /lib64 links to. One locale is made, en_US.UTF-8,
-# from the sources in the tree; ld.so.cache isn't: ld.so finds every library in /lib. Its
-# build reads the kernel's headers and runs GNU sed and gzip, but a new kernel, sed or gzip
-# needs no new glibc, which would rebuild everything: so it has no deps, and those come
-# first only when you build the system from another Linux. makeall drops the static libm.a, a
-# script naming libm-2.44.a, which goes with it. What nothing here runs goes: the tools for the
-# cache, the zoneinfo files and the translations the system doesn't keep, and for debugging; and
-# the libraries nothing links or loads: libanl's and libnss_dns's empty stubs (libc holds them
-# now), the lookups through NIS, Hesiod and Berkeley DB, which only an nsswitch.conf would name
-# (there's none), and libBrokenLocale, for programs that assume ASCII. libnss_compat and
+# The C library. Releases only: glibc-2.44.9000 marks the start of 2.45's
+# development. ld.so goes in /lib, which the ABI's /lib64 links to. One locale
+# is made, en_US.UTF-8, from the sources in the tree; ld.so.cache isn't: ld.so
+# finds every library in /lib. Its build reads the kernel's headers and runs GNU
+# sed and gzip, but a new kernel, sed or gzip needs no new glibc, which would
+# rebuild everything: so it has no deps, and those come first only when you
+# build the system from another Linux. makeall drops the static libm.a, a script
+# naming libm-2.44.a, which goes with it. What nothing here runs goes: the tools
+# for the cache, the zoneinfo files and the translations the system doesn't
+# keep, and for debugging; and the libraries nothing links or loads: libanl's
+# and libnss_dns's empty stubs (libc holds them now), the lookups through NIS,
+# Hesiod and Berkeley DB, which only an nsswitch.conf would name (there's none),
+# and libBrokenLocale, for programs that assume ASCII. libnss_compat and
 # libnss_files stay, as OnlyOffice's Chromium loads them.
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
-rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect bin/xtrace lib/libm-*.a bin/ldconfig bin/sln
-	bin/iconvconfig bin/makedb bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd bin/sprof lib/audit
-	lib/libmemusage.so lib/libpcprofile.so lib/libc_malloc_debug.* lib/libmcheck.a usr/include/mcheck.h lib/libg.a
-	lib/libthread_db.* usr/include/thread_db.h usr/include/proc_service.h lib/libanl.* lib/libnss_dns.* lib/libnsl.*
-	lib/libnss_hesiod.* lib/libnss_db.* lib/libBrokenLocale.*'
+rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect
+	bin/xtrace lib/libm-*.a bin/ldconfig bin/sln bin/iconvconfig bin/makedb
+	bin/zic bin/zdump bin/gencat bin/localedef bin/pcprofiledump bin/pldd
+	bin/sprof lib/audit lib/libmemusage.so lib/libpcprofile.so
+	lib/libc_malloc_debug.* lib/libmcheck.a usr/include/mcheck.h lib/libg.a
+	lib/libthread_db.* usr/include/thread_db.h usr/include/proc_service.h
+	lib/libanl.* lib/libnss_dns.* lib/libnsl.* lib/libnss_hesiod.*
+	lib/libnss_db.* lib/libBrokenLocale.*'
 build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build
 	cd build
-	printf 'slibdir=/lib\nrtlddir=/lib\nsbindir=/bin\nrootsbindir=/bin\n' >configparms
-	../configure --prefix=/usr --libdir=/lib --libexecdir=/usr/lib --bindir=/bin --sbindir=/bin --sysconfdir=/etc \
-		--localstatedir=/tmp --datarootdir=/usr/lib --with-headers=/usr/include --enable-kernel=6.12 \
+	printf 'slibdir=/lib\nrtlddir=/lib\nsbindir=/bin\nrootsbindir=/bin\n' \
+		>configparms
+	../configure --prefix=/usr --libdir=/lib --libexecdir=/usr/lib \
+		--bindir=/bin --sbindir=/bin --sysconfdir=/etc \
+		--localstatedir=/tmp --datarootdir=/usr/lib \
+		--with-headers=/usr/include --enable-kernel=6.12 \
 		--enable-stack-protector=strong --disable-werror --disable-nscd
 	make
 	make install DESTDIR=$D
 	mkdir $D/lib/locale
-	I18NPATH=../localedata ./testrun.sh locale/localedef --no-archive --prefix=$D -i en_US -f UTF-8 en_US.UTF-8
-	# iconv's converters for mainframes' EBCDIC and IBM's other codepages go; DOS's stay, which old zip files'
-	# names use, and so do those of every other script, Asian ones included
+	I18NPATH=../localedata ./testrun.sh locale/localedef --no-archive \
+		--prefix=$D -i en_US -f UTF-8 en_US.UTF-8
+	# iconv's converters for mainframes' EBCDIC and IBM's other codepages
+	# go; DOS's stay, which old zip files' names use, and so do those of
+	# every other script, Asian ones included
 	cd $D/lib/gconv
-	for m in EBCDIC*.so IBM[0-9]*.so; do case $m in IBM437.so|IBM850.so|IBM852.so|IBM866.so) ;; *) rm $m; esac; done
+	for m in EBCDIC*.so IBM[0-9]*.so
+	do	case $m in IBM437.so|IBM850.so|IBM852.so|IBM866.so) ;; *) rm \
+			$m; esac
+	done
 }

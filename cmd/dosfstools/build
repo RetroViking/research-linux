@@ -1,6 +1,6 @@
-# mkfs.fat and fsck.fat, for SD cards and USB sticks; fatlabel, which nothing here runs, goes. A
-# release, as its git has only configure.ac. In /etc, as only root makes and checks filesystems (v7
-# had /etc/mkfs).
+# mkfs.fat and fsck.fat, for SD cards and USB sticks; fatlabel, which nothing
+# here runs, goes. A release, as its git has only configure.ac. In /etc, as only
+# root makes and checks filesystems (v7 had /etc/mkfs).
 url='https://github.com/dosfstools/dosfstools/releases/download/v$v/dosfstools-$v.tar.gz'
 ver='tag https://github.com/dosfstools/dosfstools v'
 static=musl

@@ -1,19 +1,24 @@
-# Sound, and pipewire-pulse for the programs that speak PulseAudio's protocol. The xinitrc
-# starts pipewire, which starts WirePlumber and pipewire-pulse, as systemd would elsewhere.
-# Without its tools: wpctl and pactl do what you do. Nor its AirPlay sink: only its
-# discovery would load it, which needs Avahi. Nor its sample settings, and those of
-# the programs that aren't here.
+# Sound, and pipewire-pulse for the programs that speak PulseAudio's protocol.
+# The xinitrc starts pipewire, which starts WirePlumber and pipewire-pulse, as
+# systemd would elsewhere. Without its tools: wpctl and pactl do what you do.
+# Nor its AirPlay sink: only its discovery would load it, which needs Avahi. Nor
+# its sample settings, and those of the programs that aren't here.
 git=https://gitlab.freedesktop.org/pipewire/pipewire.git
 ref='tags/1.*'
 deps='alsa-lib dbus libudev-zero bluez sbc pulseaudio'
-conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled -Drlimits-install=false -Dpipewire-jack=disabled \
-	-Dpipewire-v4l2=disabled -Dgsettings=disabled -Dgsettings-pulse-schema=disabled -Dflatpak=disabled -Davahi=disabled \
+conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled \
+	-Drlimits-install=false -Dpipewire-jack=disabled \
+	-Dpipewire-v4l2=disabled -Dgsettings=disabled \
+	-Dgsettings-pulse-schema=disabled -Dflatpak=disabled -Davahi=disabled \
 	-Draop=disabled'
 rm='bin/pipewire-aes67 bin/pipewire-avb bin/pw-* bin/spa-*
-	usr/lib/pipewire/*.avail usr/lib/pipewire/filter-chain* usr/lib/pipewire/jack.conf usr/lib/pipewire/minimal.conf
+	usr/lib/pipewire/*.avail usr/lib/pipewire/filter-chain*
+	usr/lib/pipewire/jack.conf usr/lib/pipewire/minimal.conf
 	usr/lib/pipewire/pipewire-a*.conf'
 build() {
 	std
 	mkdir -p $D/usr/lib/pipewire/pipewire.conf.d
-	printf 'context.exec = [\n\t{ path = "wireplumber" }\n\t{ path = "pipewire-pulse" }\n]\n' >$D/usr/lib/pipewire/pipewire.conf.d/exec.conf
+	printf 'context.exec = [\n\t{ path = "%s" }\n\t{ path = "%s" }\n]\n' \
+		wireplumber pipewire-pulse \
+		>$D/usr/lib/pipewire/pipewire.conf.d/exec.conf
 }

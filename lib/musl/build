@@ -1,21 +1,28 @@
-# The C library of the static programs that need nothing more: cat is kilobytes with it,
-# where glibc's static floor is 700. Only builds use it, through musl-gcc, so no program
-# loads it and the system keeps one libc at run time. The kernel's headers, which programs
-# include beside musl's, are linked into its own.
-# Its GitHub mirror, whose release tags are musl's own: git.musl-libc.org is slow to answer.
+# The C library of the static programs that need nothing more: cat is kilobytes
+# with it, where glibc's static floor is 700. Only builds use it, through
+# musl-gcc, so no program loads it and the system keeps one libc at run time.
+# The kernel's headers, which programs include beside musl's, are linked into
+# its own.
+# Its GitHub mirror, whose release tags are musl's own: git.musl-libc.org is
+# slow to answer.
 git=https://github.com/kraj/musl
 ref='tags/v1.*'
 build() {
-	# optimised for size, as its code is most of every program it's in: printf is 8 KB, not 15
+	# optimised for size, as its code is most of every program it's in:
+	# printf is 8 KB, not 15
 	./configure --prefix=/usr/lib/musl --disable-shared CFLAGS=-Os
 	make
 	make install DESTDIR=$D
-	for h in linux asm asm-generic; do ln -s ../../../include/$h $D/usr/lib/musl/include; done
-	# its musl-gcc, but static, as musl is here only as libc.a, even for a build's own helpers,
-	# and without the libatomic gcc links by default, which musl programs don't need. Its programs are
-	# made small, whatever their makefiles ask: optimised for size, without the tables for unwinding,
-	# which C doesn't use, and the functions nothing calls, and with no page of padding between code
-	# and data, nor RELRO's, which only a dynamic linker acts on (true is 3 KB, not 13)
+	for h in linux asm asm-generic
+	do	ln -s ../../../include/$h $D/usr/lib/musl/include
+	done
+	# its musl-gcc, but static, as musl is here only as libc.a, even for a
+	# build's own helpers, and without the libatomic gcc links by default,
+	# which musl programs don't need. Its programs are made small, whatever
+	# their makefiles ask: optimised for size, without the tables for
+	# unwinding, which C doesn't use, and the functions nothing calls, and
+	# with no page of padding between code and data, nor RELRO's, which only
+	# a dynamic linker acts on (true is 3 KB, not 13)
 	rm -r $D/usr/lib/musl/bin
 	mkdir $D/usr/lib/build
 	cat >$D/usr/lib/build/musl-gcc <<-\!

@@ -1,46 +1,59 @@
-# fit, which build runs in src, once it has fetched WHENCE, when install left the ISO's notes in
-# /iso: config gains the machine's drivers, the modules the ISO loaded, and their firmware. It
-# works in src, where the Kconfig files and Makefiles are, then cleans it but for WHENCE, as
-# build compiles in ../obj, which a src with a .config would stop.
-# streamline keeps their options and every option their Makefile lines and dependencies name,
-# even where an object is shared or an || makes it needless: an option goes if the driver it
-# builds, the first object of its line (libahci follows ahci_brcm), wasn't loaded, or is one
-# config turns off (Intel's MEI, which any Intel machine loads), or can't say it does, as it's off
-# by default (INTEL_POWERCLAMP, which any Intel machine loads too, only forces the CPU to idle);
-# a menu, which builds none, stays, even turned off (I2C_HID, for a touchpad).
-find . -name Makefile -o -name Kbuild | awk -v config=/iso/config -v lsmod=/iso/lsmod -f ../streamline >/iso/kept
-grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch '^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 |
+# fit, which build runs in src, once it has fetched WHENCE, when install left
+# the ISO's notes in /iso: config gains the machine's drivers, the modules the
+# ISO loaded, and their firmware. It works in src, where the Kconfig files and
+# Makefiles are, then cleans it but for WHENCE, as build compiles in ../obj,
+# which a src with a .config would stop.
+# streamline keeps their options and every option their Makefile lines and
+# dependencies name, even where an object is shared or an || makes it needless:
+# an option goes if the driver it builds, the first object of its line (libahci
+# follows ahci_brcm), wasn't loaded, or is one config turns off (Intel's MEI,
+# which any Intel machine loads), or can't say it does, as it's off by default
+# (INTEL_POWERCLAMP, which any Intel machine loads too, only forces the CPU to
+# idle); a menu, which builds none, stays, even turned off (I2C_HID, for a
+# touchpad).
+find . -name Makefile -o -name Kbuild | awk -v config=/iso/config \
+	-v lsmod=/iso/lsmod -f ../streamline >/iso/kept
+grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch \
+	'^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 |
 	awk 'BEGIN {
 		while ((getline l <"/iso/lsmod") > 0) { split(l, f); up[f[1]] }
-		while ((getline l <"../config") > 0) if (l ~ / is not set$/) { split(l, f); off[f[2]] }
+		while ((getline l <"../config") > 0)
+			if (l ~ / is not set$/) { split(l, f); off[f[2]] }
 		off["CONFIG_INTEL_POWERCLAMP"]
 	}
 	{	c = $1; sub(/^obj-\$\(/, "", c); sub(/\).*/, "", c)
 		for (i = 1; i <= NF && $i !~ /\.o$/; i++);
-		m = $i; sub(/.*[\/=]/, "", m); sub(/\.o$/, "", m); gsub(/-/, "_", m)
+		m = $i; sub(/.*[\/=]/, "", m); sub(/\.o$/, "", m)
+		gsub(/-/, "_", m)
 		if (m != "" && (!(m in up) || c in off)) print c "=y"
 	}' >/iso/out
-grep -Fxv -f /iso/out /iso/kept | grep -Fxv -f ../config | sort -u >/iso/want || :
+grep -Fxv -f /iso/out /iso/kept | grep -Fxv -f ../config |
+	sort -u >/iso/want || :
 # and the firmware the ISO loaded, but what is nowhere to fetch
 o=`sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
 for f in `cat /iso/loaded`
 do	case " $o " in *" $f "*) continue; esac
 	case $f in
 	intel-ucode/*) curl -fsILo /dev/null $i/$f;;
-	*)	sed -n 's/^\(Raw\)\{0,1\}File: //p; s/^Link: \(.*\) -> .*/\1/p' whence | grep -Fxq "$f"
-	esac && o="$o $f" || echo "install: $f is nowhere to fetch: the kernel goes without it"
+	*)	sed -n 's/^\(Raw\)\{0,1\}File: //p
+			s/^Link: \(.*\) -> .*/\1/p' whence | grep -Fxq "$f"
+	esac && o="$o $f" ||
+	echo "install: $f is nowhere to fetch: the kernel goes without it"
 done
-{ sed "s|^CONFIG_EXTRA_FIRMWARE=.*|CONFIG_EXTRA_FIRMWARE=\"$o\"|" ../config; cat /iso/want; } >/iso/merged
+{	sed "s|^\(CONFIG_EXTRA_FIRMWARE=\).*|\1\"$o\"|" ../config
+	cat /iso/want
+} >/iso/merged
 cp /iso/merged .config
 make olddefconfig savedefconfig >/dev/null
 cp defconfig ../config
-# for the log: what it can't build in, even with what config turns off left at its default, of
-# what you could turn on (an option with no prompt comes only when another selects it, as none
-# here does)
+# for the log: what it can't build in, even with what config turns off left at
+# its default, of what you could turn on (an option with no prompt comes only
+# when another selects it, as none here does)
 grep -v ' is not set$' /iso/merged >.config
 make olddefconfig >/dev/null
 grep -Fxv -f .config /iso/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read -r c
-do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" . | grep -q '"' &&
-		echo "install: the kernel goes without $c, as an option it needs is off" || :
+do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" . |
+		grep -q '"' || continue
+	echo "install: the kernel goes without $c, as an option it needs is off"
 done
 git clean -fdxq -e whence

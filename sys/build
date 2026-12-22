@@ -1,29 +1,34 @@
-# This machine's kernel, the newest stable release, with its drivers and firmware built in:
-# no modules, no initramfs.
-# config, made from Arch's by make localyesconfig, holds only what differs from the kernel's
-# defaults (make savedefconfig), as the README says. Its EXTRA_FIRMWARE names the firmware:
-# here the Realtek NIC's, the Atheros Bluetooth's, and the CPU's microcode.
-# The stable tree's GitHub mirror, its maintainer's, whose tags are kernel.org's: git.kernel.org
-# takes seconds to list them.
+# This machine's kernel, the newest stable release, with its drivers and
+# firmware built in: no modules, no initramfs.
+# config, made from Arch's by make localyesconfig, holds only what differs from
+# the kernel's defaults (make savedefconfig), as the README says. Its
+# EXTRA_FIRMWARE names the firmware: here the Realtek NIC's, the Atheros
+# Bluetooth's, and the CPU's microcode.
+# The stable tree's GitHub mirror, its maintainer's, whose tags are
+# kernel.org's: git.kernel.org takes seconds to list them.
 git=https://github.com/gregkh/linux
 ref='tags/v*'
 deps='bc bison coreutils elfutils flex grep gzip rsync sed zstd'
-# what its build never reads: its own tests, perf, its documentation and the other architectures,
-# but for the Kconfig files the configuration reads there (crypto/Kconfig reads every
-# architecture's), the makefile that fs/hostfs includes even when it's off, and the XDR files
-# NFS's build makes code from
-skip='tools/testing tools/perf Documentation !Documentation/Kconfig !Documentation/sunrpc/xdr
-	arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig !arch/um/scripts/Makefile.rules'
-# headers for what no program here talks to: InfiniBand (and smc_diag.h, which includes one of its), Xen, raw
-# flash, CXL and the like
-rm='usr/include/rdma usr/include/linux/smc_diag.h usr/include/xen usr/include/mtd usr/include/cxl
-	usr/include/fwctl usr/include/regulator usr/include/misc'
+# what its build never reads: its own tests, perf, its documentation and the
+# other architectures, but for the Kconfig files the configuration reads there
+# (crypto/Kconfig reads every architecture's), the makefile that fs/hostfs
+# includes even when it's off, and the XDR files NFS's build makes code from
+skip='tools/testing tools/perf Documentation !Documentation/Kconfig
+	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
+	!arch/um/scripts/Makefile.rules'
+# headers for what no program here talks to: InfiniBand (and smc_diag.h, which
+# includes one of its), Xen, raw flash, CXL and the like
+rm='usr/include/rdma usr/include/linux/smc_diag.h usr/include/xen
+	usr/include/mtd usr/include/cxl usr/include/fwctl usr/include/regulator
+	usr/include/misc'
 build() {
-	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
-	# links that its install makes: a driver asks for the link, which gets its target. Its GitLab
-	# home, as git.kernel.org's copy can stall, or answer 502
+	# Intel's microcode comes from Intel, the rest from linux-firmware,
+	# whose WHENCE lists the links that its install makes: a driver asks for
+	# the link, which gets its target. Its GitLab home, as git.kernel.org's
+	# copy can stall, or answer 502
 	l=https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main
-	i=https://github.com/intel/Intel-Linux-Processor-Microcode-Data-Files/raw/main
+	i=https://github.com/intel
+	i=$i/Intel-Linux-Processor-Microcode-Data-Files/raw/main
 	curl -fsSLo whence $l/WHENCE
 	test -d /iso && . ../fit
 	for f in `sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
@@ -35,20 +40,22 @@ build() {
 		esac
 		curl -fsSL --create-dirs -o firmware/$f $u
 	done
-	# its objects stay in ../obj, beside src, which makeall cleans: a stable release then
-	# rebuilds only what it changed. Its builder, which /proc/version shows, it asks whoami unless told,
-	# which POSIX hasn't
+	# its objects stay in ../obj, beside src, which makeall cleans: a stable
+	# release then rebuilds only what it changed. Its builder, which
+	# /proc/version shows, it asks whoami unless told, which POSIX hasn't
 	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
 	cp ../config $KBUILD_OUTPUT/.config
-	# an option that a release renamed or removed stops the build, where olddefconfig would drop it
-	# without a word, and its driver with it: rename it in config, or delete it
+	# an option that a release renamed or removed stops the build, where
+	# olddefconfig would drop it without a word, and its driver with it:
+	# rename it in config, or delete it
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 make olddefconfig
 	make
 	make headers_install INSTALL_HDR_PATH=$D/usr
 	mkdir $D/boot
-	# the kernel that runs stays, as olinux, for when the new one doesn't boot, as v7 kept /ounix
-	# (usr/doc/regen): linux, unless that was built since and never booted, or another system runs
+	# the kernel that runs stays, as olinux, for when the new one doesn't
+	# boot, as v7 kept /ounix (usr/doc/regen): linux, unless that was built
+	# since and never booted, or another system runs
 	if grep -qsF "`uname -v`" /boot/linux
 	then	cp /boot/linux $D/boot/olinux
 	elif test -f /boot/olinux

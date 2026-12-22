@@ -1,16 +1,23 @@
-# The phone's files, mounted (mountctl), with your patch: a directory is listed again as it's
-# read, so changes made on the phone show up without a remount (sent upstream as
-# phatina/simple-mtpfs#101). Its configure isn't in git: it's compiled directly, from the sources
-# its makefile.am lists, with what configure would define.
+# The phone's files, mounted (mountctl), with your patch: a directory is listed
+# again as it's read, so changes made on the phone show up without a remount
+# (sent upstream as phatina/simple-mtpfs#101). Its configure isn't in git: it's
+# compiled directly, from the sources its makefile.am lists, with what configure
+# would define.
 git=https://github.com/phatina/simple-mtpfs
 ref=heads/master
 deps='libmtp fuse2'
 build() {
-	r=`sed -n 's/^AC_INIT(\[simple-mtpfs\],\[\([^]]*\)\],\[\([^]]*\)\])/\1 \2/p' configure.ac`
-	printf '#define %s\n' "VERSION \"${r% *}\"" "PACKAGE_BUGREPORT \"${r#* }\"" HAVE_LIBMTP_CHECK_CAPABILITY HAVE_FDATASYNC \
-		HAVE_LIBUSB1 'TMPDIR "/tmp"' 'USB_DEVPATH "/dev/bus/usb/%u/%u"' >config.h
+	r=`sed -n 's/^AC_INIT(\[simple-mtpfs\],\[\(.*\)\],\[\(.*\)\])/\1 \2/p' \
+		configure.ac`
+	printf '#define %s\n' "VERSION \"${r% *}\"" \
+		"PACKAGE_BUGREPORT \"${r#* }\"" HAVE_LIBMTP_CHECK_CAPABILITY \
+		HAVE_FDATASYNC HAVE_LIBUSB1 'TMPDIR "/tmp"' \
+		'USB_DEVPATH "/dev/bus/usb/%u/%u"' >config.h
 	set -- fuse libmtp libusb-1.0
-	c++ $CXXFLAGS $LDFLAGS -std=c++17 -I. -DFUSE_USE_VERSION=28 `pkg-config --cflags "$@"` -o simple-mtpfs `sed -n "s|^	\(.*\.cpp\).*|src/\1|p" src/makefile.am` `pkg-config --libs "$@"`
+	c++ $CXXFLAGS $LDFLAGS -std=c++17 -I. -DFUSE_USE_VERSION=28 \
+		`pkg-config --cflags "$@"` -o simple-mtpfs \
+		`sed -n "s|^	\(.*\.cpp\).*|src/\1|p" src/makefile.am` \
+		`pkg-config --libs "$@"`
 	mkdir -p $D/bin $D/usr/man/man1
 	cp simple-mtpfs $D/bin
 	cp man/simple-mtpfs.1 $D/usr/man/man1

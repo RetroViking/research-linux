@@ -1,5 +1,5 @@
-# The assembler that ffmpeg's fast paths are written for. Only builds run it. A release: its git
-# needs its own autogen.sh steps before configure.
+# The assembler that ffmpeg's fast paths are written for. Only builds run it. A
+# release: its git needs its own autogen.sh steps before configure.
 url='https://www.nasm.us/pub/nasm/releasebuilds/$v/nasm-$v.tar.xz'
 ver='tag https://github.com/netwide-assembler/nasm nasm-'
 deps=zlib

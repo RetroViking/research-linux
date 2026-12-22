@@ -1,4 +1,5 @@
 git=https://gitlab.freedesktop.org/freetype/freetype.git
 ref='tags/VER-2-*'
 deps='zlib libpng'
-conf='-Dharfbuzz=disabled -Dbrotli=disabled -Dpng=enabled -Dbzip2=disabled -Dzlib=enabled'
+conf='-Dharfbuzz=disabled -Dbrotli=disabled -Dpng=enabled -Dbzip2=disabled \
+	-Dzlib=enabled'

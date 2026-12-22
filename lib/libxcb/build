@@ -1,8 +1,10 @@
-# Without the extensions' libraries nothing here links. DRI2's stays, though nothing links it
-# either: mesa's gl.pc names it, so builds that ask pkg-config for OpenGL need it.
+# Without the extensions' libraries nothing here links. DRI2's stays, though
+# nothing links it either: mesa's gl.pc names it, so builds that ask pkg-config
+# for OpenGL need it.
 url='https://www.x.org/releases/individual/lib/libxcb-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libxcb'
 deps='xcb-proto libXau libXdmcp'
-conf='--disable-composite --disable-damage --disable-dbe --disable-dpms --disable-record --disable-screensaver \
-	--disable-xfree86-dri --disable-xtest --disable-xvmc --disable-xinerama --disable-xinput'
+conf='--disable-composite --disable-damage --disable-dbe --disable-dpms \
+	--disable-record --disable-screensaver --disable-xfree86-dri \
+	--disable-xtest --disable-xvmc --disable-xinerama --disable-xinput'
 rm='usr/include/xcb/xinerama.h usr/include/xcb/xinput.h'

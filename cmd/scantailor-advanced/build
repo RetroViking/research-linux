@@ -1,11 +1,15 @@
-# ScanTailor Advanced, its makers' AppImage: its source builds only with CMake. Each of their builds is
-# for the CPU of the machine GitHub lent it (-march=native, until their pull request #199), so its program
-# may need AVX-512, which this CPU lacks: then the .deb's, built on another machine, takes its place, which
-# expects its libraries in /lib, so the command says where the AppImage's are. A release that can't start
-# here is refused, and the one before stays: one whose .deb needs AVX-512 too, or whose AppImage counts on
-# a library the system lacks. Only the AppImage's usr stays, less its translations, which the program looks
-# for under another name, and what desktops read. Its libdbus is the system's, as the one it brings links
-# systemd's, and through it libgcrypt's, which needs a libgpg-error nothing here has: those four go.
+# ScanTailor Advanced, its makers' AppImage: its source builds only with CMake.
+# Each of their builds is for the CPU of the machine GitHub lent it
+# (-march=native, until their pull request #199), so its program may need
+# AVX-512, which this CPU lacks: then the .deb's, built on another machine,
+# takes its place, which expects its libraries in /lib, so the command says
+# where the AppImage's are. A release that can't start here is refused, and the
+# one before stays: one whose .deb needs AVX-512 too, or whose AppImage counts
+# on a library the system lacks. Only the AppImage's usr stays, less its
+# translations, which the program looks for under another name, and what
+# desktops read. Its libdbus is the system's, as the one it brings links
+# systemd's, and through it libgcrypt's, which needs a libgpg-error nothing here
+# has: those four go.
 ver='tag https://github.com/ScanTailor-Advanced/scantailor-advanced v'
 deps='squashfs-tools dbus'
 build() {
@@ -16,13 +20,19 @@ build() {
 	appimage $u-v$v-x86_64.AppImage $l
 	cd $D$l
 	rm -rf .DirIcon [!u]* usr/share usr/translations
-	(cd usr/lib; rm -f libdbus-1.so.3 libsystemd.so.0 libgcrypt.so.20 liblz4.so.1)
-	avx && unpack ${u}_${v}_amd64.deb -O 'data.tar*' | bsdtar -xf - ./usr/bin
-	if avx || LD_LIBRARY_PATH=usr/lib ldd usr/bin/scantailor-advanced usr/plugins/platforms/libqxcb.so | grep 'not found'
+	(cd usr/lib; rm -f libdbus-1.so.3 libsystemd.so.0 libgcrypt.so.20 \
+		liblz4.so.1)
+	avx && unpack ${u}_${v}_amd64.deb -O 'data.tar*' | bsdtar -xf - \
+		./usr/bin
+	if avx || LD_LIBRARY_PATH=usr/lib ldd usr/bin/scantailor-advanced \
+		usr/plugins/platforms/libqxcb.so | grep 'not found'
 	then	echo "scantailor-advanced: $v can't start here" >&2
 		exit 1
 	fi
 	mkdir $D/bin
-	printf '#!/bin/sh\nLD_LIBRARY_PATH=%s/usr/lib exec %s/usr/bin/scantailor-advanced "$@"\n' $l $l >$D/bin/scantailor-advanced
+	cat >$D/bin/scantailor-advanced <<-!
+	#!/bin/sh
+	LD_LIBRARY_PATH=$l/usr/lib exec $l/usr/bin/scantailor-advanced "\$@"
+	!
 	chmod 755 $D/bin/scantailor-advanced
 }

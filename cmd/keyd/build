@@ -1,7 +1,8 @@
-# The key remapper: caps lock as meta and escape, the media keys and the power button. Only
-# keyd and its man page: its install puts its data under share, and nothing here uses it.
-# Its socket goes in /tmp. It stays in /bin, though only rc runs it, as /etc/keyd is its
-# settings' directory, which its page, a gzip file a patch can't follow, names throughout.
+# The key remapper: caps lock as meta and escape, the media keys and the power
+# button. Only keyd and its man page: its install puts its data under share, and
+# nothing here uses it. Its socket goes in /tmp. It stays in /bin, though only
+# rc runs it, as /etc/keyd is its settings' directory, which its page, a gzip
+# file a patch can't follow, names throughout.
 git=https://github.com/rvaiya/keyd
 ref='tags/v*'
 static=musl
