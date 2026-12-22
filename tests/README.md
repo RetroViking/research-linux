@@ -25,6 +25,24 @@ To run one, tell Claude "do the next test", or name it: "do test 03".
 
 A new test is a new file, with the next number.
 
+## Comparing old and new
+
+A script rewritten must do what it did. Two tools show whether it does; each prints what
+differs, and nothing but a count when nothing does. Break the new version on purpose once,
+to see the difference show.
+
+- `compare/script old new [arg ...]` runs both versions of a script with stand-ins for the
+  programs it calls. Its first lines say how to tell it which, and what they answer:
+
+  ```
+  git show HEAD:local/bin/linkhandler >/tmp/old
+  STUBS='setsid curl xdg-open dl transadd' compare/script /tmp/old ../local/bin/linkhandler https://a/b.png
+  ```
+- `compare/makeall old new` takes both versions of `makeall` through seventeen steps in a
+  small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
+  packages that fail, an upload offline, a removal. It takes a few seconds, and nothing it
+  does leaves `/tmp`.
+
 ## v7
 
 - `v7/v7.tar.gz` is v7 itself: its programs, their source (`usr/src`) and their pages

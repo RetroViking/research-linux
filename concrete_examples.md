@@ -106,6 +106,62 @@ An edge case that real input hits is not bloat: keep it, and say so if it looks 
 
 What v7's own code shows, mostly about shell scripts. Incomplete: more rules exist than are written here.
 
+### The shell a script plays
+
+dash runs every script, but each is written for one of three shells, and keeps to that
+one's ways from its first line to its last. Why not take whatever dash has? For the reason
+baroque music is played without vibrato: `$((1+1))` works, but it's Korn's, who made the
+shell a second C, and beside Bourne's `case` and backquotes it's a wrong note. Take the first
+that will do:
+
+1. **v7's**, for a simple job that needn't be fast (`/etc/rc`, `/bin/man`, `watchlater`).
+   No functions. `:` comments. `case` before `test`. `expr`, `basename`. `A=b` and then
+   `export A`. v7's commands, with the options v7 gave them (`tests/v7/commands.md`), until
+   the job needs a later one.
+2. **Heirloom's**, Bourne's shell as System V left it, for a job that needs functions, or is
+   mostly modern programs (`menu`, `dl`, `makeall`). v7's ways, and: functions, `#` comments
+   if you like, `[ ]` after `if`, `${x:-y}`. Also `${x#y}` and `${x%y}`, where `expr` would be
+   longer: its programs are modern already. Still `expr` for sums, and backquotes.
+3. **Korn's**, for what runs at each key press, each second or each event (`ch`, `status`,
+   `hotplug`, lf's `previewer`), and for nothing else. `#` comments, as `:` is a command.
+   Builtins for all they can do (`$((…))`, `read`), a here-document in a pipe's place, and
+   each fork justified.
+
+Whichever it is, it looks like this:
+
+```
+#!/bin/sh
+: sendto mv, or sendto cp, moves or copies the files named on stdin, one a line,
+: to a directory picked in dmenu
+case $1 in
+mv)	p=Move;;
+cp)	p=Copy;;
+*)	echo usage: sendto mv or sendto cp >&2
+	exit 1
+esac
+for i
+do	if [ ! -d "$i" ]
+	then	echo "$i"
+	fi
+done
+```
+
+- The first lines say what it does and what arguments it takes, then why, where the code
+  can't.
+- 80 columns, a tab being 8, but for an address that can't be broken. A line breaks after a
+  `|` or `&&`, or before an option.
+- `do`, `then` and `else` are followed by a tab and the first command; a pattern by a tab,
+  and `;;` touches what it ends. A loop or a `case` of one short command may be one line.
+- A `:` comment is worded without quotes, backquotes, `;`, `&`, `|`, `<`, `>` or
+  parentheses: the shell reads it, and one apostrophe swallows the code up to the next one.
+- What is printed again and again, or fails in the same way, is a function (`die`, `say`),
+  as is each phase of what won't fit on a screen.
+
+A script rewritten does what the old one did: `tests/compare/script` runs both with
+stand-ins for the programs they call, and `tests/compare/makeall` does the same for
+`makeall`. What reading won't show: `expr` fails when its answer is 0, which ends a script
+under `set -e`, and so does ``x=`cmd` `` when `cmd` fails, where ``case `cmd` in`` doesn't.
+
 ### 1. Think like a PDP-11
 
 Golfing, making code as tiny as possible, finds the lines that do nothing (the checklist's lens), but on its own writes ugly code. The useful frame is to assume ridiculously poor resources, poorer than an embedded Alpine system expects: a PDP-11 of the 1970s or early 80s. Then you think not only of saving bytes, but of drawing water from stone. Unix showed in the 70s that far less is needed for a whole system. Modern Unix and Linux are people bringing a fork, a knife and a measuring device to eat a Snickers bar; v7 shows people eating it straight, and once you've seen that, the disjointed modern world can't be unseen.

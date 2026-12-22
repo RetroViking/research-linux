@@ -1,0 +1,80 @@
+#!/bin/sh
+: script old new [arg ...] runs two versions of a script, each in a fresh home,
+: with stand-ins for the programs they call, and shows what differs in what they
+: ran, printed, exited with or left in the home. The environment tells it the
+: rest. STUBS names the programs to stand in for. Each logs its arguments, and
+: its stdin if EATS names it, then answers with the commands in the file of its
+: name in CAN. SETUP is commands that fill the home, and IN the file there to
+: give as stdin. FAKE names directories, as /sys and /etc, that both look for in
+: the home instead. SORT=1 is for a script that runs things side by side, SHOW=1
+: shows the log, and MAX is how many seconds each gets, 10 unless told.
+: kill is always a stand-in, _kill, as the one built into the shell would be
+: real
+case $# in
+[01])	echo usage: script old new [arg ...] >&2
+	exit 1
+esac
+T=/tmp/compare$$
+trap 'rm -rf $T; exit' 1 2 3 15
+mkdir $T || exit
+
+for d in $FAKE
+do	echo 's|\(^\|[^A-Za-z0-9_.}]\)'$d'\([/$]\)|\1$HOME'$d'\2|g'
+done >$T/sed
+echo 's/\(^\|[ 	;&|(]\)kill /\1_kill /g' >>$T/sed
+sed -f $T/sed "$1" >$T/old && sed -f $T/sed "$2" >$T/new || exit
+shift
+shift
+
+cat >$T/stub <<'!'
+#!/bin/sh
+n=${0##*/} l=
+for a do l="$l [$a]"; done
+case " $EATS " in
+*" $n "*)	l="$l
+`sed "s/^/$n< /"`"
+esac
+printf '%s\n' "$n$l" >>$RAN
+test ! -f "$CAN/$n" || . "$CAN/$n"
+exit 0
+!
+chmod 755 $T/stub
+mkdir $T/bin
+for c in $STUBS _kill; do ln -s $T/stub $T/bin/$c; done
+
+run() (
+	v=$1
+	shift
+	rm -rf $T/home
+	mkdir $T/home
+	cd $T/home
+	RAN=$T/ran.$v HOME=$T/home XDG_RUNTIME_DIR=$T/home
+	export RAN HOME XDG_RUNTIME_DIR CAN EATS
+	>$RAN
+	eval "$SETUP"
+	PATH=$T/bin:$PATH sh $T/$v "$@" <${IN:-/dev/null} >$T/said.$v 2>&1 &
+	p=$!
+	(sleep ${MAX:-10} && kill -9 $p) >/dev/null 2>&1 &
+	{ wait $p; r=$?; kill $!; } 2>/dev/null
+	echo "exit $r" >>$T/said.$v
+	sed "s|$T/$v: [0-9]*|script|" $T/said.$v >$T/x
+	mv $T/x $T/said.$v
+	test ! "$SORT" || sort -o $RAN $RAN
+	find . ! -type d | sort | while read -r f
+	do	if [ -h "$f" ]
+		then	echo "$f -> `readlink "$f"`"
+		else	echo "$f `cksum <"$f"`"
+		fi
+	done >$T/left.$v
+)
+run old "$@"
+run new "$@"
+
+r=0
+for x in ran said left
+do	diff -u $T/$x.old $T/$x.new || r=1
+done
+test ! "$SHOW" || cat $T/ran.new $T/said.new
+echo "$r: `grep -c . $T/ran.old` commands, `sed -n '$p' $T/said.old`"
+rm -rf $T
+exit $r

@@ -10,16 +10,11 @@
   },
   "theme": "dark",
   "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|NotebookEdit",
-        "hooks": [{ "type": "command", "command": "touch /tmp/claude-edited-$(jq -r .session_id)" }]
-      }
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy start" }] }
     ],
     "Stop": [
-      {
-        "hooks": [{ "type": "command", "command": "jq -r '.session_id, .stop_hook_active' | { read -r s; read -r a; rm /tmp/claude-edited-$s 2>/dev/null && test $a != true || exit 0; echo 'Files were edited this turn. If that was coding work, do the steps in the section of your global CLAUDE.md headed When a coding task is done, unless you already have; otherwise stop.' >&2; exit 2; }" }]
-      }
+      { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy stop" }] }
     ]
   },
   "autoMode": {

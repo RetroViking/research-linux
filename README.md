@@ -15,7 +15,8 @@ This README is the system's manual, `principles.md` says why the system is as it
 is, and `concrete_examples.md` what that means for code. Claude Code's instructions for
 every project, `local/etc/claude/CLAUDE.md`, load those two, and `CLAUDE.md` here adds
 this README, so Claude Code started in `/usr/src` knows all of it, even on a fresh
-install.
+install. `local/etc/claude/tidy`, a hook, sends it back over what it changed each time it
+stops, with the rules for scripts and the lines that break them.
 
 It descends from archinstall, which installed Arch Linux with the same dotfiles, and
 carries its history.
@@ -237,14 +238,14 @@ A recipe sets some of these, and nothing else is needed:
 |---|---|
 | `git` | the upstream repository |
 | `ref` | which of its refs to follow: `'tags/v*'` follows its newest release (release candidates and other test tags aside), `heads/master` its development |
-| `url`, `ver` | for those whose git has no `configure` (it would take autoconf, automake and libtool to make one), or won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
+| `url`, `ver` | for those whose git has no `configure` (it would take autoconf, automake and libtool to make one), or won't build without more tools, or whose release tags don't end in their number: the release tarball's address, with `$v` for the version, and a command printing the newest version: `latest <page> <name>` reads a download page, for the tarballs of that name, `listed <page> "<pattern>"` any page, for what the pattern has in its `\(…\)`, `tag <repository> [<prefix>]` a repository's tags named `<prefix><number>`. `ver` without `url` makes an upstream binary, which `build()` downloads |
 | `tar` | for a tarball with no top directory, which `makeall` would strip (OpenBSD's whole tree): what of it to unpack, as bsdtar's patterns and options (`--exclude CVS usr.bin/diff`) |
 | `deps` | the packages it needs to build |
 | `conf` | options for its build: `configure`'s, meson's or make's. Expanded when the build starts, so `'LDFLAGS="$LDFLAGS"'` works, and a line that goes on to the next ends in `\`, or `eval` runs the next as a command |
 | `static` | `musl` links its programs statically against musl, which they then need without `deps` saying so, and builds its libraries only as static archives. A library that only static programs link is built so too, into musl's directory, `/usr/lib/musl` (libnl's `conf`), where musl's builds find it |
 | `skip` | what its build never reads, left out of `src` (test suites, mostly: gcc's is 123,000 of its 159,000 files), as git's patterns (the kernel's `arch/[!x]* arch/xtensa`, every architecture but x86); one that starts with `!` is kept after all (`!arch/*/crypto/Kconfig`) |
 | `rm` | what to delete from what it installs, relative to `/`; a program's man page goes with it. A library's commands are mostly tools for testing it, which `rm` deletes (`bin/*`). A library goes as `lib/libfoo.*`, which takes its static archive too: `makeall` keeps a `.a` whose `.so` is gone |
-| `build()` | its own build, where the standard one doesn't fit. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's, `unpack <url> <option>...`, which downloads an archive and unpacks it with those options of bsdtar's, or `appimage <url> <dir>`, which unpacks an AppImage there without running it |
+| `build()` | its own build, where the standard one doesn't fit, run in a shell of its own, so that it may name its variables as it likes. It installs into `$D`, and can call `std`, the standard build, then add to it, or `pymod <dir>`, which copies a Python module into Python's, `unpack <url> <option>...`, which downloads an archive and unpacks it with those options of bsdtar's, or `appimage <url> <dir>`, which unpacks an AppImage there without running it |
 
 A recipe never edits its source: `src` stays as git has it, so that a new release can
 be rebased onto. A change to the source is a patch (see "Changing a package").

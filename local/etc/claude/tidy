@@ -1,0 +1,63 @@
+#!/bin/sh
+# tidy start, as you send a prompt, and tidy stop, as Claude ends its turn: the
+# hooks in settings.json run it, with the session on stdin. start notes the
+# state of /usr/src and of the repository Claude is in, as a commit: what isn't
+# committed yet is in the one git stash create makes, which changes nothing.
+# stop, if files in them changed since, by whatever tool, sends Claude back,
+# once, to finish the task as CLAUDE.md says, with the rules that scripts keep
+# to, and the lines in those it changed that don't.
+jq -r '.session_id, .stop_hook_active // false, .cwd' | {
+	read -r id
+	read -r again
+	read -r dir
+	f=/tmp/claude-tidy-$id
+	case $1 in
+	stop)	list=`while read -r commit top
+			do	git -C "$top" diff --name-only $commit |
+				sed "s|^|$top/|"
+			done 2>/dev/null <$f`
+	esac
+	for r in /usr/src "$dir"
+	do	cd "$r" && top=`git rev-parse --show-toplevel` && cd "$top" ||
+		continue
+		commit=`git stash create`
+		echo ${commit:-`git rev-parse HEAD`} "$top"
+	done 2>/dev/null | sort -uk2 >$f
+	test $again = false -a "$list" || exit 0
+
+	exec >&2
+	echo "These files changed this turn:
+`echo "$list" | sed 30q`
+If that was coding work, do the steps in the section of your global CLAUDE.md
+headed When a coding task is done, unless you already have; otherwise stop."
+	IFS='
+'
+	set -f
+	set --
+	for i in $list
+	do	l=
+		read -r l <"$i"
+		case $l,$i in '#!'*sh*|*/build) set -- "$@" "$i"; esac
+	done 2>/dev/null
+	case $list in
+	*.[ch]*|*.patch*)
+		echo 'C follows the guides concrete_examples.md names.'
+	esac
+	case $# in
+	0)	exit 2
+	esac
+	echo '
+Scripts and recipes keep to this, whole, not only in the lines you changed:
+'
+	sed '/^### The shell a script plays/,/^### 1\. /!d; /^### /d' \
+		/usr/src/concrete_examples.md
+	echo 'These lines of theirs do not: too wide, or a comment that the shell reads:'
+	for i
+	do	expand "$i" | awk -v f="$i" '
+		length > 80 && !/:\/\// { print f ":" FNR ": " length }
+		/^ *: / && !/^ *: [$\047]/ && /[;&|<>()\047"`]/ {
+			print f ":" FNR ":" $0
+		}'
+	done | sed 40q
+	exit 2
+}
