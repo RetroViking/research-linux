@@ -298,8 +298,8 @@ Linking more programs statically wouldn't shrink `/lib` either: a static git wou
 leave `libz.so.1` there for mesa and libpng. What keeps `/lib` small is that every
 library in it is used. One that no program links (no file's `readelf -d` names it as
 NEEDED) and no file names (`/usr/lib/build/grep -rlF libfoo.so /bin /etc /lib /usr/lib`,
-which finds what loads it by name; GNU's, as sbase's has no `-r` and stops at a binary's first
-zero byte) goes from its recipe, by its build's option or `rm`.
+which finds what loads it by name; GNU's, as sbase's has no `-r` and stops at a binary's
+first zero byte) goes from its recipe, by its build's option or `rm`.
 Some stay though nothing links them: NSS's modules, which NSS loads; libGLESv2, which
 libepoxy, Firefox and OnlyOffice load; libnss_compat and libnss_files, which
 OnlyOffice's Chromium loads; and libxcb-dri2, which mesa's `gl.pc` names, so builds
@@ -499,8 +499,8 @@ What it does, as you would by hand:
    and firmware added to `sys/config` (see "The kernel"). Nothing of Arch is written to
    the disk.
 5. It adds the firmware's boot entry, first in its boot order, which boots the kernel
-   with no boot loader. The firmware's boot menu starts other systems; on the ISO, `efibootmgr -o`
-   reorders the entries, and `efibootmgr -n <entry>` boots one once.
+   with no boot loader. The firmware's boot menu starts other systems; on the ISO,
+   `efibootmgr -o` reorders the entries, and `efibootmgr -n <entry>` boots one once.
 
 Then it's yours. What it changed for the machine is uncommitted in `/usr/src`: commit
 it. A package that failed is named in the log (`makeall: failed:`): fix it, then
@@ -542,8 +542,9 @@ make olddefconfig savedefconfig
 cp defconfig ../config
 ```
 
-Then read `git diff ../config`: a line it gains, but for the option you changed, is one that the
-option you turned off had turned on by itself. Turn it off too, unless something needs it.
+Then read `git diff ../config`: a line it gains, but for the option you changed, is one that
+the option you turned off had turned on by itself. Turn it off too, unless something needs
+it.
 
 An option that a new release renamed or removed stops `sys/build`, where `olddefconfig`
 would drop it without a word, and its driver with it: rename it in `config`, or delete it.
@@ -558,11 +559,13 @@ options it needs (`sys/streamline` finds them, as the kernel's `streamline_confi
 for `make localyesconfig`, in awk, as there's no Perl, and stops at a line of Kconfig it
 doesn't know rather than leave a driver out), and the firmware they read. What
 `config` turns off stays off, as a choice: a driver (Intel's MEI, which any Intel machine
-loads), and what needs it. But a menu it turns off, which only gathers drivers, opens for
-the one the machine needs (`I2C_HID`, for a touchpad), as the log's `override` lines say.
-The log also names what it couldn't add: an option that needs one that's off for no choice
-of `config`'s (support for running under a hypervisor, for a virtual machine's drivers),
-and firmware that's nowhere to fetch.
+loads), and what needs it. So does forced idling (`INTEL_POWERCLAMP`), which any Intel
+machine loads too: off by default, `config` can't hold it, so `sys/fit` names it. But a
+menu it turns off, which only gathers drivers, opens for the one the machine needs
+(`I2C_HID`, for a touchpad), as the log's `override` lines say. The log also names what it
+couldn't add: an option that needs one that's off for no choice of `config`'s (support for
+running under a hypervisor, for a virtual machine's drivers), and firmware that's nowhere
+to fetch.
 
 ## Your files
 
