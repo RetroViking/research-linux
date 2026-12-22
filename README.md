@@ -664,6 +664,9 @@ that's no help, press `s`, `u` and `o` the same way, a few seconds apart: it wri
 disks, makes them read-only and turns the power off, stopping the disk first, where
 holding the power button cuts it.
 
+On battery, the laptop turns itself off below 5% (`/etc/crontab`), as at 0% the power would go
+with the disk spinning and everything mounted. The bar warns from 25%: `[ ! ]`.
+
 ## Status
 
 The system grew in a staging root on Arch, in phases, all done by December 2026:
