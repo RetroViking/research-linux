@@ -59,7 +59,7 @@ Scripts and recipes keep to this, whole, not only in the lines you changed:'
 			}'
 		done | sed 40q`
 	test ! "$bad" ||
-	echo "These lines are too wide, or a comment that the shell reads:
-$bad"
+	printf 'These lines are too wide, or a comment the shell reads:\n%s\n' \
+		"$bad"
 	exit 2
 }

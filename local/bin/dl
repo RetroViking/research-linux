@@ -23,7 +23,7 @@ finish() {
 	else	msg=`tsp -c $1 | tail -3`
 		a=`notify-send -u critical -A copy "[$2] $name" \
 			"${msg:-Download failed}"`
-		test $a && echo "$url" | xclip -sel c
+		test $a && printf '%s\n' "$url" | xclip -sel c
 	fi
 	pkill -10 status
 }

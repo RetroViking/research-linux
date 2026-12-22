@@ -13,9 +13,9 @@ set previewer ~/local/etc/lf/previewer
 cmd open &{{
 	l=/tmp/lfopen$$
 	trap 'rm -f $l' 0
-	: puts the names of the files of one kind next to f in l, numbered ones in
-	: their order, and prints where f is in it, listing f even when the pattern
-	: misses its extension
+	: puts the names of the files of one kind next to f in l, numbered ones
+	: in their order, and prints where f is in it, listing f even when the
+	: pattern misses its extension
 	list() {
 		cd "${f%/*}"
 		{	ls | grep -iE "\.($1)\$"
@@ -28,11 +28,12 @@ cmd open &{{
 	image/gif|video/*|audio/*)
 		i=`list 'mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif'`
 		setsid -f mpv --terminal=no --playlist=- \
-			--playlist-start=$((i - 1)) >/dev/null 2>&1 <$l;;
+			--playlist-start=`expr $i - 1` >/dev/null 2>&1 <$l;;
 	image/vnd.djvu)
-		: nothing here reads DjVu, which xdg-open would give to Firefox;;
+		: nothing here reads it, and xdg-open would give it to Firefox;;
 	image/jpeg|image/png|image/webp|image/bmp|image/x-*)
-		: nsxiv reads these, and xdg-open gives the others, as SVG and AVIF, to Firefox
+		: nsxiv reads these, and xdg-open gives the others, as SVG and
+		: AVIF, to Firefox
 		i=`list 'jpe?g|bmp|png|webp'`
 		setsid -f nsxiv -afiq -n $i <$l;;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done

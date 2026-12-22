@@ -6,11 +6,12 @@
 : its stdin if EATS names it, then answers with the commands in the file of its
 : name in CAN. SETUP is commands that fill the home, and IN the file there to
 : give as stdin. FAKE names directories, as /sys and /etc, that both look for in
-: the home instead. SORT=1 is for a script that runs things side by side, SHOW=1
-: shows the log, and MAX is how many seconds each gets, 10 unless told. WITH
-: names another shell for the second, as that of v7, which gets a [ and a test
-: that take what those of v7 took. Then old and new may be the same file. kill
-: is always a stand-in, _kill, as the one built into the shell would be real
+: the home instead. SORT=1 is for a script that runs things side by side, or
+: leaves some running, SHOW=1 shows the log, and MAX is how many seconds each
+: gets, 10 unless told. WITH names another shell for the second, as that of v7,
+: which gets a [ and a test that take what those of v7 took. Then old and new
+: may be the same file. kill is always a stand-in, _kill, as the one built into
+: the shell would be real
 case $# in
 [01])	echo usage: script old new [arg ...] >&2
 	exit 1
@@ -82,7 +83,10 @@ run() (
 	echo "exit $r" >>$T/said.$v
 	sed "s|$T/$v: [0-9]*:* *|script: |" $T/said.$v >$T/x
 	mv $T/x $T/said.$v
-	test ! "$SORT" || sort -o $RAN $RAN
+	test ! "$SORT" || {
+		sleep 1
+		sort -o $RAN $RAN
+	}
 	find . ! -type d | sort | while IFS= read -r f
 	do	if [ -h "$f" ]
 		then	echo "$f -> `readlink "$f"`"

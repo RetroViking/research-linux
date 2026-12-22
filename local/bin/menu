@@ -16,8 +16,8 @@ btmenu() {
 	do	case $c in
 		*$a*)	b=`bluetoothctl info $a |
 			sed -n 's/.*Battery Percentage.*(\(.*\))/ (\1%)/p'`
-			echo "Disconnect $d$b";;
-		*)	echo "Connect $d"
+			printf 'Disconnect %s\n' "$d$b";;
+		*)	printf 'Connect %s\n' "$d"
 		esac
 	done
 	echo 'Pair a new device
@@ -145,7 +145,7 @@ bt)
 			x=`bluetoothctl devices | while read -r _ a d
 				do	case $p,$d in
 					*$a*|*,??-??-??-??-??-??)	;;
-					*)	echo "$d"
+					*)	printf '%s\n' "$d"
 					esac
 				done |
 				dmenu -i -l 10 -p 'Pair which device?'` &&
