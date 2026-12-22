@@ -6,9 +6,10 @@ PATH=/bin
 cat /sys/class/backlight/*/brightness >/etc/brightness
 kill -s TERM -- -1
 sleep 2
-# then KILL, again each second while anything is left (v7's init killed five times), at most 3:
-# the killed take a moment to close their files, which would keep umount from freeing their filesystem
-for i in 1 2 3; do kill -s KILL -- -1 2>/dev/null && sleep 1; done
+# then KILL, and 3 seconds for the killed to close their files, which would keep umount from freeing their
+# filesystem (kill can't say when all are gone: it counts the kernel's threads, which it never ends)
+kill -s KILL -- -1
+sleep 3
 # the console's modes, as a program killed in raw mode left them: an error below prints as lines,
 # not as a staircase
 stty sane
