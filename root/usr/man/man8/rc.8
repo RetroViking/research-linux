@@ -17,12 +17,18 @@ It prints
 .I Research Linux booting
 on the console.
 It checks the root file system, which the kernel mounted read-only,
+and those
+.IR fstab (5)
+marks for it,
 with
 .IR e2fsck (8),
-then mounts it writable;
-if
+then mounts the root writable.
+If
 .I e2fsck
-finds what it can't mend alone,
+mended the root,
+.I rc
+reboots, as the kernel still holds what it read before;
+if it finds what it can't mend alone,
 .I rc
 gives you a shell on the console first:
 mend it, then type exit.

@@ -26,13 +26,15 @@ takes them
 .HP 10
 0, as nothing dumps file systems
 .HP 10
-0, as
+2, to have
 .I rc
-checks the root alone
+check it first with
+.IR e2fsck (8),
+as it does the root, or 0: for ext4 alone, on a disk that is always there
 .PD
 .PP
 Lines that start with # are comments.
 .SH FILES
 /etc/fstab
 .SH "SEE ALSO"
-mount(8), rc(8)
+mount(8), e2fsck(8), rc(8)

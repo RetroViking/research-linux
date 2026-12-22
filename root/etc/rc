@@ -14,8 +14,16 @@ echo '
 # what the daemons print goes, but for their stderr, mostly errors, which reaches the console
 exec >/dev/null
 /etc/mount -t proc proc /proc
-# check the root, which the kernel mounted read-only, then make it writable; a shell if it needs you
-/etc/e2fsck -p `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline` || test $? -lt 4 || sh >&2
+# check the root, which the kernel mounted read-only, and fstab's disks whose last field isn't 0. A root
+# that was mended (2) boots again, as the kernel still holds what it read before; a shell if one needs you
+for d in `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline; sed -n 's/	.*[1-9]$//p' /etc/fstab`
+do	/etc/e2fsck -p $d
+	case $? in
+	[01])	;;
+	[23])	/etc/halt -r;;
+	*)	sh >&2
+	esac
+done
 /etc/mount -o remount,rw /
 mkdir -p /dev/pts /dev/shm
 # the links systemd makes elsewhere, which bash's <(…) and scripts' >/dev/stderr open
@@ -32,7 +40,6 @@ vm/dirty_ratio 40
 vm/vfs_cache_pressure 50
 net/core/default_qdisc fq
 net/ipv4/tcp_congestion_control bbr
-kernel/dmesg_restrict 0
 kernel/core_pattern |/bin/false
 net/ipv4/ping_group_range 0 2147483647
 !

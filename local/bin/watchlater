@@ -13,6 +13,6 @@ find . -type f \( -name '*.[mM][pP]4' -o -name '*.[mM][kK][vV]' \) -exec sh -c '
 
 find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | grep -qiE '\''\.(mp3|m4b|flac|m4a|opus)$'\'' && safe mv "$dir" $music; done' sh {} +
 
-find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | grep -qiE '\''\.(pdf|djvu|epub|mobi|zip|rar)$'\'' || rm -rf "$dir"; done' sh {} +
+find . ! -name . -prune -type d -exec sh -c 'for dir do find "$dir" -type f | grep -qiE '\''\.(pdf|djvu|epub|mobi|zip|rar|mp[34]|mkv|avi|webm|wmv|mov|m4[abv]|mpe?g|flac|opus|ogg|wav)$'\'' || rm -rf "$dir"; done' sh {} +
 
 if empty .; then notify-send sorted; else notify-send leftovers; fi

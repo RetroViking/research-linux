@@ -10,8 +10,9 @@ clipkeep &
 # PipeWire, unless it still runs from an earlier X session
 test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
 # your movies and TV shows, read-only, for the phone, till you log out: WebDAV, which its
-# players browse as folders, on port 8080; nothing else in srv/media is listed or served.
+# players browse as folders, on port 8080; nothing else in srv/media is listed or served. On 0.0.0.0, IPv4 alone, which
+# the router keeps from the internet: the laptop's IPv6 address is a public one.
 # With no config, rclone would make ~/.config/rclone
-rclone serve webdav -q --config /dev/null --read-only --addr :8080 --include '/{movies,tv}/**' ~/srv/media &
+rclone serve webdav -q --config /dev/null --read-only --addr 0.0.0.0:8080 --include '/{movies,tv}/**' ~/srv/media &
 
 exec dwm
