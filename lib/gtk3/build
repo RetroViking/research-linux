@@ -1,9 +1,10 @@
 # Firefox's toolkit. Without its headers, as only upstream's binaries use it, its tools, its input
 # methods' settings, and libgailutil, which GTK 2's accessibility modules linked. Nor its Emacs keys,
-# which no setting turns on.
+# which no setting turns on. Nor its lists of emoji in 23 other languages (English's is in the library), nor
+# what only valgrind and XML's checkers read: all that its data directory holds.
 git=https://gitlab.gnome.org/GNOME/gtk.git
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11 libXext libXi libXrandr libXcursor
 	libXdamage libXfixes libXinerama hicolor-icon-theme'
 conf='-Dwayland_backend=false -Dintrospection=false -Ddemos=false -Dexamples=false -Dtests=false -Dprint_backends=file'
-rm='bin etc lib/libgailutil-3.* lib/pkgconfig usr/include usr/lib/themes/Emacs'
+rm='bin etc lib/libgailutil-3.* lib/pkgconfig usr/include usr/lib/themes/Emacs usr/lib/gtk-3.0'
