@@ -1,0 +1,141 @@
+From 614741b6960a6507b7e863189317660d19085cbb Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 02:06:35 +0200
+Subject: [PATCH] PM: QoS: no cpu_dma_latency device
+
+It let a program cap how deeply the CPU idles, for low-latency audio.
+Nothing here opens it: its device goes, and the kernel's own requests stay.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ kernel/power/qos.c | 92 +---------------------------------------------
+ 1 file changed, 1 insertion(+), 91 deletions(-)
+
+diff --git a/kernel/power/qos.c b/kernel/power/qos.c
+index c241da5bc..3ad28bf99 100644
+--- a/kernel/power/qos.c
++++ b/kernel/power/qos.c
+@@ -335,86 +335,6 @@ void cpu_latency_qos_remove_request(struct pm_qos_request *req)
+ }
+ EXPORT_SYMBOL_GPL(cpu_latency_qos_remove_request);
+ 
+-/* User space interface to the CPU latency QoS via misc device. */
+-
+-static int cpu_latency_qos_open(struct inode *inode, struct file *filp)
+-{
+-	struct pm_qos_request *req;
+-
+-	req = kzalloc_obj(*req);
+-	if (!req)
+-		return -ENOMEM;
+-
+-	cpu_latency_qos_add_request(req, PM_QOS_DEFAULT_VALUE);
+-	filp->private_data = req;
+-
+-	return 0;
+-}
+-
+-static int cpu_latency_qos_release(struct inode *inode, struct file *filp)
+-{
+-	struct pm_qos_request *req = filp->private_data;
+-
+-	filp->private_data = NULL;
+-
+-	cpu_latency_qos_remove_request(req);
+-	kfree(req);
+-
+-	return 0;
+-}
+-
+-static ssize_t cpu_latency_qos_read(struct file *filp, char __user *buf,
+-				    size_t count, loff_t *f_pos)
+-{
+-	struct pm_qos_request *req = filp->private_data;
+-	unsigned long flags;
+-	s32 value;
+-
+-	if (!req || !cpu_latency_qos_request_active(req))
+-		return -EINVAL;
+-
+-	spin_lock_irqsave(&pm_qos_lock, flags);
+-	value = pm_qos_get_value(&cpu_latency_constraints);
+-	spin_unlock_irqrestore(&pm_qos_lock, flags);
+-
+-	return simple_read_from_buffer(buf, count, f_pos, &value, sizeof(s32));
+-}
+-
+-static ssize_t cpu_latency_qos_write(struct file *filp, const char __user *buf,
+-				     size_t count, loff_t *f_pos)
+-{
+-	s32 value;
+-
+-	if (count == sizeof(s32)) {
+-		if (copy_from_user(&value, buf, sizeof(s32)))
+-			return -EFAULT;
+-	} else {
+-		int ret;
+-
+-		ret = kstrtos32_from_user(buf, count, 16, &value);
+-		if (ret)
+-			return ret;
+-	}
+-
+-	cpu_latency_qos_update_request(filp->private_data, value);
+-
+-	return count;
+-}
+-
+-static const struct file_operations cpu_latency_qos_fops = {
+-	.write = cpu_latency_qos_write,
+-	.read = cpu_latency_qos_read,
+-	.open = cpu_latency_qos_open,
+-	.release = cpu_latency_qos_release,
+-	.llseek = noop_llseek,
+-};
+-
+-static struct miscdevice cpu_latency_qos_miscdev = {
+-	.minor = MISC_DYNAMIC_MINOR,
+-	.name = "cpu_dma_latency",
+-	.fops = &cpu_latency_qos_fops,
+-};
+-
+ #ifdef CONFIG_PM_QOS_CPU_SYSTEM_WAKEUP
+ /* The CPU system wakeup latency QoS. */
+ static struct pm_qos_constraints cpu_wakeup_latency_constraints = {
+@@ -512,32 +432,22 @@ static struct miscdevice cpu_wakeup_latency_qos_miscdev = {
+ 	.name = "cpu_wakeup_latency",
+ 	.fops = &cpu_wakeup_latency_qos_fops,
+ };
+-#endif /* CONFIG_PM_QOS_CPU_SYSTEM_WAKEUP */
+ 
+ static int __init cpu_latency_qos_init(void)
+ {
+ 	int ret;
+ 
+-	ret = misc_register(&cpu_latency_qos_miscdev);
+-	if (ret < 0) {
+-		pr_err("%s: %s setup failed\n", __func__,
+-		       cpu_latency_qos_miscdev.name);
+-		return ret;
+-	}
+-
+-#ifdef CONFIG_PM_QOS_CPU_SYSTEM_WAKEUP
+ 	ret = misc_register(&cpu_wakeup_latency_qos_miscdev);
+ 	if (ret < 0) {
+ 		pr_err("%s: %s setup failed\n", __func__,
+ 		       cpu_wakeup_latency_qos_miscdev.name);
+-		misc_deregister(&cpu_latency_qos_miscdev);
+ 		return ret;
+ 	}
+-#endif
+ 
+ 	return 0;
+ }
+ late_initcall(cpu_latency_qos_init);
++#endif /* CONFIG_PM_QOS_CPU_SYSTEM_WAKEUP */
+ #endif /* CONFIG_CPU_IDLE */
+ 
+ /* Definitions related to the frequency QoS below. */
+-- 
+2.56.1
+
