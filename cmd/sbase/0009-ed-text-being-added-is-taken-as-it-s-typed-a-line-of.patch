@@ -1,0 +1,62 @@
+From a255c6ab64dfc4c03f482324c037670c36e6f31f Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 17:42:39 +0200
+Subject: [PATCH] ed: text being added is taken as it's typed: a line of it
+ that ended in a backslash was joined with the next, as a command's is, and
+ then cut at the newline, so that a, i and c lost the next line without a word
+
+---
+ ed.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/ed.c b/ed.c
+index 33cf8fb..68c72b5 100644
+--- a/ed.c
++++ b/ed.c
+@@ -694,14 +694,14 @@ setinput(char *s)
+ }
+ 
+ static void
+-getinput(void)
++getinput(int text)
+ {
+ 	int ch;
+ 
+ 	string(&cmdline);
+ 
+ 	while ((ch = getchar()) != '\n' && ch != EOF) {
+-		if (ch == '\\') {
++		if (ch == '\\' && !text) {
+ 			if ((ch = getchar()) == EOF)
+ 				break;
+ 			if (ch != '\n')
+@@ -729,7 +729,7 @@ moreinput(void)
+ 	if (!uflag)
+ 		return cmdline.str[inputidx] != '\0';
+ 
+-	getinput();
++	getinput(1);
+ 	return 1;
+ }
+ 
+@@ -1625,7 +1625,7 @@ doglobal(void)
+ 			doprint();
+ 
+ 			for (;;) {
+-				getinput();
++				getinput(0);
+ 				if (strcmp(cmdline.str, "") == 0)
+ 					break;
+ 				savecmd();
+@@ -1670,7 +1670,7 @@ edit(void)
+ 			fflush(stdout);
+ 		}
+ 
+-		getinput();
++		getinput(0);
+ 		getlst();
+ 		chkglobal() ? doglobal() : docmd();
+ 	}
+-- 
+2.56.1
+

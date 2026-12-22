@@ -15,7 +15,8 @@ build() {
 	rm -r mediaservice libqgsttools_p.so* platforminputcontexts/libqtvirtualkeyboardplugin.so chrome-sandbox
 	for f in dictionaries/* locales/*; do case ${f#*/} in en_US|ro_RO|it_IT|en-US.pak) ;; *) rm -r $f; esac; done
 	# of the editors' own translations, their functions' names in formulas and their plugins', English stays
-	find editors \( -path '*/locale/*.json' -o -path '*/formula-lang/*.json' -o -path '*/translations/*-*.json' \) 
+	find editors \( -path '*/locale/*.json' -o -path '*/formula-lang/*.json' -o -path '*/translations/*-*.json' \) \
+		! -name en.json ! -name en_desc.json -exec rm {} +
 	python3 -c 'import sys; f = sys.argv[1]; d = open(f, "rb").read(); a, b = (s.encode("utf-32-le") for s in ("/run/host/fonts", "/usr/lib/font\0\0"))
 a in d or sys.exit("onlyoffice: no /run/host/fonts to change"); open(f, "wb").write(d.replace(a, b, 1))' converter/libgraphics.so
 	printf '#!/bin/sh\nLD_LIBRARY_PATH=/usr/lib/onlyoffice exec /usr/lib/onlyoffice/DesktopEditors "$@"\n' >$D/bin/onlyoffice
