@@ -307,9 +307,9 @@ pkg() {
 	case $a in ?*) exit 3; esac
 }
 
-# -d deletes the packages named, unless another needs one to build: the files it installed but for those
-# another package installs too, its asset in the release, which install would unpack, and its directory. Then
-# it says what in local and root still names it, as it may run it
+# -d deletes the packages named, unless another needs one, to build or for a library of its: the files it
+# installed but for those another package installs too, its asset in the release, which install would unpack,
+# and its directory. Then it says what in local and root still names it, as it may run it
 case $d in
 1)	for p
 	do	for b in */build */*/build
@@ -317,6 +317,16 @@ case $d in
 			case " `needs $q` " in *" $p "*) echo "makeall: $q needs $p" >&2; exit 1; esac
 		done
 		P=`dir $p`
+		# deps can miss a library that a program links, or loads by name: so the files that name one of its
+		# are looked for, but for its own, and those of a package that brings a copy, as GIMP's AppImage does
+		l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
+		case $l in
+		?*)	t=`mktemp`
+			grep -lF "$l" */files */*/files | xargs cat >$t
+			f=`grep -rlsF "$l" /bin /etc /lib /usr/lib | grep -Fxvf $t`
+			rm $t
+			case $f in ?*) echo "makeall: these need $p's libraries:" $f >&2; exit 1; esac
+		esac
 		others
 		test -f $P/files && comm -23 $P/files $t | del
 		rm $t

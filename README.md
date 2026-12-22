@@ -419,8 +419,10 @@ for you), run `makeall <name>`, and check that `files` holds only what you use.
 To remove one, `makeall -d <name>`, then commit in `/usr/src`. It deletes the files on
 its list, but for those another package installs too, its asset in the release, which
 `install` would unpack, and its directory. It refuses while another recipe's `deps`
-names it, and says what in `local` and `root` still names it: its settings, and what
-calls it, which go too.
+names it, or a file of another package names one of its libraries (a minute or two of
+reading the disk), unless that package brings a copy of its own, as GIMP's does. And it
+says what in `local` and `root` still names it: its settings, and what calls it, which go
+too.
 
 An `rm` added to a recipe takes effect at its next build. To apply it now without a
 rebuild (glibc's and gcc's take hours), delete what it matches from `/` (`doas rm`)
