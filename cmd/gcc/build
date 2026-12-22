@@ -38,7 +38,7 @@ build() {
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D
-	# install makes gcc.1 again, with Perl: without it, an empty page
+	# install makes gcc.1 again, with Perl: without it, just "timestamp"
 	cp ../gcc/doc/gcc.1 $D/usr/man/man1
 	ln -sf gcc.1 $D/usr/man/man1/g++.1
 	ln -s gcc $D/bin/cc
