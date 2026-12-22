@@ -41,3 +41,22 @@ It's now time for looking at what we did in a haste, cleaning up and polishing i
 Important: from this episode of our RL journey, two things should follow: the improved, cleaned-up system, and a hook that will make it easy and non-misterious for you to apply these cleanups as soon as you finish drafting the code you write. I say, non-mysterious, because up till now you lacked the concrete information from this document and had to play 'by ear', as it were, knowing to look out for bloat, but lacking the reference for doing it properly.
 
 When both goals have been accomplished, then it is understood that: the hook will prevent the need of future revisions when new code will be written, and if not, the revisios will be much better, Claude will 'get it' so to speak; it won't be guessing, as before. If you think these principles need to be added to the repo, so that Claude is less likely to miss them, you can do that as well, aknowledging that too much information can cause Claude to perform worse, so: make sure the 'how to code' stuff is compact, and the 'philosophy of code' is clear and impossible to misinterpret.
+
+# How the first run went (2026-12-22)
+
+What was read as v7's: its scripts (calendar, spell, man, lorder, plot, nohup and rc are the ones to copy), Bourne's tutorial, oasis's /etc and Morpheus's rc.
+
+What found the most:
+
+- Heirloom's shell itself, as a checker: `jsh -n` refuses what Korn added, and so says which shell a script really plays. It builds in seconds from github.com/eunuchs/heirloom-project (heirloom/heirloom-sh), with `CC='gcc -std=gnu89 -fcommon -w -D_GNU_SOURCE'` and `sigsegv_stack[SIGSTKSZ]` in fault.c given a number. v7's own, osh, wasn't built: collyer.net's certificate is self-signed.
+- Running the old and the new with stand-ins (compare/script, compare/makeall): it found faults in the old scripts that reading had passed over, as what fails without a word shows as a difference. A stand-in must fail where the real program does, or it hides what `set -e` will do (mountctl, with a phone).
+- Then reading what was written, all the same. Four mistakes of the rewriting passed every check, and only reading found them: a variable that install already used for the disk, `expr` answering 0 under `set -e`, a line broken inside `${n% *}`, and that one of mountctl's.
+- bash's `declare -f`, which prints a function as the shell parsed it: a script whose layout alone changed gives the same text before and after. It proved `install`, which nothing here can run.
+- Reading a recipe beside makeall, not alone: they shared their variables' names.
+
+Weighed, and left as they are:
+
+- np and wp, yours, in their own styles, but for wp's first line. np's `^` is a pipe in jsh.
+- The C: clipkeep and our patches keep to each project's style. Some lines are over 80 columns, dwm's table of keys above all; wrapping a comment isn't worth a new init. Wrap them when the code beside them changes.
+- An address, and the text of a file that a recipe writes, may be over 80 columns.
+- mpv's two Lua scripts, which are others'.

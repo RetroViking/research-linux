@@ -34,15 +34,16 @@ headed When a coding task is done, unless you already have; otherwise stop."
 '
 	set -f
 	set --
+	c=
 	for i in $list
 	do	l=
 		read -r l <"$i"
-		case $l,$i in '#!'*sh*|*/build) set -- "$@" "$i"; esac
+		case $l,$i in
+		'#!'*sh,*|*/build)	set -- "$@" "$i";;
+		*.[ch]|*.patch)	c=1
+		esac
 	done 2>/dev/null
-	case $list in
-	*.[ch]*|*.patch*)
-		echo 'C follows the guides concrete_examples.md names.'
-	esac
+	test ! "$c" || echo 'C follows the guides concrete_examples.md names.'
 	case $# in
 	0)	exit 2
 	esac
@@ -51,13 +52,15 @@ Scripts and recipes keep to this, whole, not only in the lines you changed:
 '
 	sed '/^### The shell a script plays/,/^### 1\. /!d; /^### /d' \
 		/usr/src/concrete_examples.md
-	echo 'These lines of theirs do not: too wide, or a comment that the shell reads:'
-	for i
-	do	expand "$i" | awk -v f="$i" '
-		length > 80 && !/:\/\// { print f ":" FNR ": " length }
-		/^ *: / && !/^ *: [$\047]/ && /[;&|<>()\047"`]/ {
-			print f ":" FNR ":" $0
-		}'
-	done | sed 40q
+	bad=`for i
+		do	expand "$i" | awk -v f="$i" '
+			length > 80 && !/:\/\// { print f ":" FNR ": " length }
+			/^ *: / && !/^ *: [$\047]/ && /[;&|<>()\047"\\\`]/ {
+				print f ":" FNR ":" $0
+			}'
+		done | sed 40q`
+	test ! "$bad" ||
+	echo "These lines are too wide, or a comment that the shell reads:
+$bad"
 	exit 2
 }

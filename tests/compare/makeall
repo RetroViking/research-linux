@@ -207,7 +207,7 @@ life() {
 		s|-C / -T -|-C \$R -T -|
 		s|do	test -d \"\\\$d\"|do	test -d \"\$R\$d\"|
 		s|ldd \\\$f|ldd \$R\$f|
-		s|/bin /etc /lib /usr/lib . sort|\$R/* \| sed \"s,^\$R,,\" \| sort|
+		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
 	step 'what is new' -n
 	step 'all of it'
