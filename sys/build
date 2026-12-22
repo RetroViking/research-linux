@@ -14,6 +14,8 @@ deps='bc bison coreutils elfutils flex rsync'
 # NFS's build makes code from
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig !Documentation/sunrpc/xdr
 	arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig !arch/um/scripts/Makefile.rules'
+# headers for what no program here talks to: InfiniBand, Xen, raw flash, CXL and the like
+rm='usr/include/rdma usr/include/xen usr/include/mtd usr/include/cxl usr/include/fwctl usr/include/regulator usr/include/misc'
 build() {
 	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
 	# links that its install makes: a driver asks for the link, which gets its target. Its GitLab

@@ -1,5 +1,7 @@
 # A release: building from git needs gettext and help2man.
+# Its header goes, which only scanners in C++ use.
 url='https://github.com/westes/flex/releases/download/v$v/flex-$v.tar.gz'
 ver='tag https://github.com/westes/flex v'
 deps=m4
 conf=--bindir=/usr/lib/build
+rm='lib/pkgconfig usr/include'

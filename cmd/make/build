@@ -1,7 +1,9 @@
 # GNU's make, which the kernel's, glibc's and gcc's builds need: so it is the system's make.
 # A release, as are the other GNU tools here: their git needs gnulib's bootstrap, which
 # needs gettext and texinfo.
+# Its header goes, which is for modules it loads, turned off here.
 url='https://ftp.gnu.org/gnu/make/make-$v.tar.gz'
 ver='latest https://ftp.gnu.org/gnu/make/ make'
 static=musl
 conf='--without-guile --disable-load'
+rm=usr/include

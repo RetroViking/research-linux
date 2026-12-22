@@ -4,12 +4,13 @@
 # so that it doesn't depend on which came first. Without pydoc, and with its modules compiled once:
 # the copies for python -O and -OO go, as nothing here runs those. Without _hashlib, as LibreSSL
 # lacks the scrypt it needs: hashlib makes its hashes itself, but has no pbkdf2_hmac or scrypt.
+# The headers of its own internals go: modules in C use the others.
 git=https://github.com/python/cpython
 ref='tags/v3.*'
 deps='zlib libressl libffi xz bzip2 sqlite'
 skip='Lib/test Doc'
 conf='--with-ensurepip=no --disable-test-modules --without-static-libpython --without-readline'
-rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter usr/lib/python3.*/turtledemo'
+rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter usr/lib/python3.*/turtledemo usr/include/python3.*/internal'
 build() {
 	std
 	find $D -name '*.opt-[12].pyc' -exec rm {} +
