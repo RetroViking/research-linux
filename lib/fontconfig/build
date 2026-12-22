@@ -6,4 +6,5 @@ ref='tags/2.[0-9]*.[0-9]'
 deps='freetype expat gperf'
 conf='-Dbaseconfig-dir=/usr/lib/font -Ddefault-fonts-dirs=/usr/lib/font -Dadditional-fonts-dirs= -Ddoc=disabled -Dtests=disabled \
 	-Dnls=disabled -Dcache-build=disabled'
-rm='bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern bin/fc-query bin/fc-scan bin/fc-validate'
+# its settings' grammar, in /usr/lib/xml, is for tools that check XML: nothing here opens it
+rm='bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern bin/fc-query bin/fc-scan bin/fc-validate usr/lib/xml'
