@@ -11,5 +11,6 @@ conf='-Dsystemd=disabled -Dx11_autolaunch=disabled -Ddoxygen_docs=disabled -Dxml
 	-Dsystem_socket=/tmp/dbus/system_bus_socket -Ddbus_session_bus_listen_address=unix:runtime=yes'
 # without the helper that starts system services on demand, as there are none
 # its files in /etc only say they may be removed: its settings are in /usr/lib/dbus-1
+# its XML files' grammar, in /usr/lib/xml, is for tools that check XML: its own programs name it as a web address
 rm='etc/dbus-1 bin/dbus-cleanup-sockets bin/dbus-launch bin/dbus-monitor bin/dbus-send bin/dbus-test-tool
-	bin/dbus-update-activation-environment bin/dbus-uuidgen usr/lib/dbus-daemon-launch-helper'
+	bin/dbus-update-activation-environment bin/dbus-uuidgen usr/lib/dbus-daemon-launch-helper usr/lib/xml'
