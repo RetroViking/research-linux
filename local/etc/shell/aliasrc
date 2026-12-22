@@ -2,11 +2,15 @@
 
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 
-for command in \
-	mount umount su shutdown poweroff reboot
-do
-	alias $command="doas $command"
-done; unset command
+# mount and umount are in /etc, out of PATH. /etc/shutdown is init's to run: from a terminal it would
+# kill the terminal, and itself with it, halfway
+alias \
+	mount='doas /etc/mount' \
+	umount='doas /etc/umount' \
+	su='doas su' \
+	shutdown='doas poweroff' \
+	poweroff='doas poweroff' \
+	reboot='doas reboot'
 
 se(){ c=`find $DOTS/bin -type f -print | fzf -d / --with-nth -1`; test $c && $EDITOR $c ;}
 g() { l=${1:-`xclip -o`}; if test "$l" && git -c credential.helper= clone "$l"; then cd `basename "$l" .git`; git config remote.pushdefault origin; git config push.default current; fi }

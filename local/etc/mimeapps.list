@@ -1,5 +1,4 @@
-# Without a line here, xdg-open takes whichever program claiming the type
-# sorts first: that is how calibre's editor got .docx.
+# A type without a line here opens in Firefox ($BROWSER): xdg-open looks nowhere else.
 [Default Applications]
 text/plain=text.desktop;
 text/x-shellscript=text.desktop;

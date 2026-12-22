@@ -608,8 +608,8 @@ to fetch.
   more. In lf, `L` reads a file in less, where `l` opens it in vis. PDFs and EPUBs
   open in mupdf, its colours inverted (`I` turns them back; F1 lists its keys); DjVu
   files don't open, as mupdf doesn't read them. Other files open with what
-  `~/local/etc/mimeapps.list` names for their type: `local/bin/xdg-open` reads it,
-  as there's no xdg-utils. lf's icons file holds the icons and the colors; its first
+  `~/local/etc/mimeapps.list` names for their type, or in Firefox: `local/bin/xdg-open` reads
+  it, as there's no xdg-utils. lf's icons file holds the icons and the colors; its first
   lines explain how. cmus has ncmpcpp's colours and keys, where it has the command
   (its `rc` lists them): `p` pauses, `>` and `<` skip, `b` seeks back, `o` finds the
   playing track, and `y`, cmus's own, adds to the playlist.
