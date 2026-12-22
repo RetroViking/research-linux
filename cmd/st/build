@@ -1,7 +1,7 @@
 # Its install runs tic, which puts st's terminfo where TERMINFO says.
 git=https://git.suckless.org/st
 ref=heads/master
-deps='libX11 libXft fontconfig ncurses'
+deps='libX11 libXft fontconfig ncurses imlib2'
 conf='X11INC=/usr/include X11LIB=/lib'
 build() {
 	export TERMINFO=$D/usr/lib/terminfo

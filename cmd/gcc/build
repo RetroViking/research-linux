@@ -15,7 +15,7 @@
 # A release, whose man pages come made: its git's need Perl.
 url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'
 ver='tag https://gcc.gnu.org/git/gcc.git releases/gcc-'
-deps='glibc binutils zlib'
+deps='glibc binutils zlib zstd'
 # the compiler's test suite, but for the selftests its build runs (its libraries' suites have
 # makefiles that configure writes), and the languages, libraries and tools it isn't built with,
 # but D's and Rust's front ends, whose target hooks every build generates

@@ -2,7 +2,7 @@
 # It reads images with imlib2, as nsxiv does; xwallpaper's own JPEG loader needs libjpeg-turbo.
 git=https://github.com/himdel/hsetroot
 ref='tags/*'
-deps='imlib2 libXinerama'
+deps='imlib2 libXinerama libXrandr'
 build() {
 	make hsetroot
 	mkdir -p $D/bin $D/usr/man/man1

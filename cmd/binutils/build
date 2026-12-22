@@ -7,7 +7,7 @@
 # A release, whose man pages come made: its git's need Perl.
 url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
-deps=zlib
+deps='flex zlib zstd'
 # the assembler's and linker's test suites, which its build doesn't read, and gprofng, which it
 # is built without
 skip='gas/testsuite ld/testsuite gprofng'

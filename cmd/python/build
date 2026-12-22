@@ -7,7 +7,7 @@
 # The headers of its own internals go: modules in C use the others.
 git=https://github.com/python/cpython
 ref='tags/v3.*'
-deps='zlib libressl libffi xz bzip2 sqlite'
+deps='zlib zstd libressl libffi xz bzip2 sqlite ncurses'
 skip='Lib/test Doc'
 conf='--with-ensurepip=no --disable-test-modules --without-static-libpython --without-readline'
 rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter usr/lib/python3.*/turtledemo usr/include/python3.*/internal'

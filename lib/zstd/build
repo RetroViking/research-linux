@@ -1,6 +1,7 @@
 # Without zstdgrep, zstdless and zstdmt, scripts and a link for what zstd does.
 git=https://github.com/facebook/zstd
 ref='tags/v[0-9]*'
+deps='xz zlib'
 build() {
 	make
 	make install DESTDIR=$D PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include MAN1DIR=/usr/man/man1 \

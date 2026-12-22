@@ -2,5 +2,6 @@
 # needs its own autogen.sh steps before configure.
 url='https://www.nasm.us/pub/nasm/releasebuilds/$v/nasm-$v.tar.xz'
 ver='tag https://github.com/netwide-assembler/nasm nasm-'
+deps=zlib
 conf=--bindir=/usr/lib/build
 rm=usr/lib/build/ndisasm

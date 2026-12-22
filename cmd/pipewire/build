@@ -4,7 +4,7 @@
 # discovery would load it, which needs Avahi.
 git=https://gitlab.freedesktop.org/pipewire/pipewire.git
 ref='tags/1.*'
-deps='alsa-lib dbus libudev-zero bluez sbc'
+deps='alsa-lib dbus libudev-zero bluez sbc pulseaudio'
 conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled -Drlimits-install=false -Dpipewire-jack=disabled \
 	-Dpipewire-v4l2=disabled -Dgsettings=disabled -Dgsettings-pulse-schema=disabled -Dflatpak=disabled -Davahi=disabled \
 	-Draop=disabled'
