@@ -1,0 +1,28 @@
+From b056e0367ce783ce5a8e1c8db291964cd086f672 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 19:57:44 +0200
+Subject: [PATCH] patch: dirname gets a copy of the file's name
+
+POSIX lets dirname change its argument, and musl's does, where OpenBSD's
+has a buffer of its own: patch then took dir/file for dir, and said it
+is not a normal file.
+---
+ usr.bin/patch/patch.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/usr.bin/patch/patch.c b/usr.bin/patch/patch.c
+index 61219f8..b5645a6 100644
+--- a/usr.bin/patch/patch.c
++++ b/usr.bin/patch/patch.c
+@@ -223,7 +223,7 @@ main(int argc, char *argv[])
+ 			perror("unveil");
+ 			my_exit(2);
+ 		}
+-		if ((origdir = dirname(filearg[0])) == NULL) {
++		if ((origdir = dirname(xstrdup(filearg[0]))) == NULL) {
+ 			perror("dirname");
+ 			my_exit(2);
+ 		}
+-- 
+2.56.1
+
