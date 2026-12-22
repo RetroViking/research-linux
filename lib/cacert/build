@@ -1,0 +1,8 @@
+# Mozilla's CA certificates, as curl's site publishes them, in LibreSSL's directory, where every
+# program looks for them. Apart from LibreSSL, as their version is their date: makeall sees each new
+# one, which drops the certificates that Mozilla no longer trusts.
+ver='curl -fsL https://curl.se/docs/caextract.html | sed -n "s/.*cacert-\([0-9-]*\)\.pem\".*/\1/p" | sort | tail -1'
+build() {
+	mkdir -p $D/usr/lib/ssl
+	curl -fLo $D/usr/lib/ssl/cert.pem https://curl.se/ca/cacert-$v.pem
+}
