@@ -97,3 +97,20 @@ $ ps -alx
 $
 
 ```
+
+What found the most, the first time (2026-12-22), after /bin, /dev, /etc, /lib, /usr/include and /usr/man had been through a tour before the tests began:
+
+- /usr/lib, which that tour left: each package's data is named by the program that reads it, so one search of /bin, /etc, /lib and /usr/lib for every suspect's name at once (GNU's grep -raoF -f, a minute or two) says which nothing reads.
+- Compare what a recipe says it leaves out with what is on the disk: OnlyOffice's said "without other languages' translations", and 446 files of them were there.
+- Look at what's missing as well: ip had pages for tunnels this kernel can't make, and none for ip address.
+- A program is tried without its suspects on a virtual screen, before and after, with the files moved aside, not deleted. And the check is made to fail once: fontconfig's copies all read the live settings, through FONTCONFIG_PATH, and so agreed.
+
+Weighed then, and left as they are. Raise one again only if its reason no longer holds:
+
+- libfreebl3 (Firefox names it), libnssdbm3 (libsoftokn3 does) and /usr/lib/getconf (libc does).
+- Six of fontconfig's settings in use name fonts that aren't here (Vera, Unifont, Delicious), but without them its answers change.
+- WirePlumber's scripts for cameras, Flatpak and Snap (40 KB): its settings require the cameras'.
+- PipeWire's modules that no setting names: pactl loads some by name, and Bluetooth others.
+- libinput's quirks and ALSA's and PipeWire's settings for other sound cards: small, and another laptop, or a headset, may need them.
+- gcrt1.o and its like, which only -pg links: v7 had mcrt0.o in /lib.
+- GIMP's own LLVM and mesa (170 MB): its GTK's libepoxy loads them for OpenGL. Nobody has tried GIMP without them.

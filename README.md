@@ -184,7 +184,7 @@ a build says `-lX11`: a choice made in advance, when the library was installed, 
 which of the versions installed side by side builds get, the one whose headers are in
 `/usr/include`. Here a library is only ever installed in one version, so there is
 nothing to choose in advance: ld, patched, takes `-lX11` to the newest `libX11.so.N`
-itself, and `/lib` holds 217 entries where it held 461, three of them links where 191
+itself, and `/lib` holds 216 entries where it held 461, three of them links where 191
 were. That's two principles at once: a file that no program reads, and only builds
 do, is a file for a developer (1), and the tool that needed it is patched instead (2).
 OpenBSD does the same: its libraries have only versioned names (`libc.so.100.3`), and
