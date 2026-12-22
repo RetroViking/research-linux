@@ -295,7 +295,7 @@ extensions), and the upstream binaries, glibc programs that link `/lib`'s librar
 SQLite, expat and X's libraries are all shared, and so is every program on top of
 them. Half the recipes are libraries, so the share of static recipes looks small;
 counted as programs, most of `/bin` is: 124 of its 216 (December 2026), beside 20
-scripts and 22 links.
+scripts and 21 links.
 
 Linking more programs statically wouldn't shrink `/lib` either: a static git would
 leave `libz.so.1` there for mesa and libpng. What keeps `/lib` small is that every
@@ -657,6 +657,12 @@ Python names that interpreter, so reinstall it with this one:
 If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
 then tries fixes cheaper than a reboot and stops at the first that works.
+
+If the computer freezes, as when the RAM is full, the kernel still listens: hold Alt and
+PrtSc (SysRq), and press `f`, which kills the program that takes the most memory. If
+that's no help, press `s`, `u` and `o` the same way, a few seconds apart: it writes the
+disks, makes them read-only and turns the power off, stopping the disk first, where
+holding the power button cuts it.
 
 ## Status
 
