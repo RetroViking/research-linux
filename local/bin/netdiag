@@ -7,7 +7,8 @@ then	doas "$0" | tee ${XDG_STATE_HOME?}/netdiag-`date +%Y-%m-%d-%H%M`.txt
 	exit
 fi
 PATH=$PATH:/etc
-w=`ls /sys/class/net | grep ^w`
+set -- /sys/class/net/w*
+w=${1##*/}
 d=`readlink /sys/class/net/$w/device`
 d=${d##*/}
 p=/sys/bus/pci e=$p/drivers/ath9k

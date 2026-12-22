@@ -14,8 +14,8 @@ build() {
 	t=third-party p=third-party/libpsl u=third-party/miniupnp/miniupnpc
 	# version.h, whose peer ID holds the version's numbers in base 62
 	b62() {
-		echo 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz |
-			cut -c`expr $1 + 1`
+		z=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
+		echo 0123456789$z | cut -c`expr $1 + 1`
 	}
 	a=${v%%.*} c=${v##*.} b=${v#*.} b=${b%.*}
 	sed "s/\${TR_PEER_ID_PREFIX}/-TR`b62 $a``b62 $b``b62 $c`0-/
@@ -43,18 +43,18 @@ build() {
 		s/\${PROJECT_VERSION}/`cat $u/VERSION`/" \
 		$u/miniupnpcstrings.h.cmake >$u/src/miniupnpcstrings.h
 	ln -s include $u/miniupnpc
-	o=`{	ls libtransmission/*.cc |
-			grep -Ev -- '-(ccrypto|mbedtls|wolfssl|kqueue|win32)\.cc$'
-		ls $t/dht/dht.c $t/libb64/src/c*.c $t/libnatpmp/natpmp.c \
-			$t/libnatpmp/getgateway.c $t/libdeflate/lib/*.c \
-			$t/libdeflate/lib/x86/*.c $p/src/psl.c \
-			$p/src/lookup_string_in_fixed_set.c \
+	o=`{	printf '%s\n' libtransmission/*.cc | grep -Ev -- \
+			'-(ccrypto|mbedtls|wolfssl|kqueue|win32)\.cc$'
+		printf '%s\n' $t/dht/dht.c $t/libb64/src/c*.c \
+			$t/libnatpmp/natpmp.c $t/libnatpmp/getgateway.c \
+			$t/libdeflate/lib/*.c $t/libdeflate/lib/x86/*.c \
+			$p/src/psl.c $p/src/lookup_string_in_fixed_set.c \
 			$t/madler-crcany/crc32iscsi.c $t/wildmat/wildmat.c \
-			$t/libutp/utp_*.cpp
+			$t/libutp/utp_*.cpp | sort
 		for f in igd_desc_parse miniupnpc minixml minisoap minissdpc \
-			miniwget upnpcommands upnpdev upnpreplyparse upnperrors \
-			connecthostport portlistingparse receivedata \
-			addr_is_reserved
+			miniwget upnpcommands upnpdev upnpreplyparse \
+			upnperrors connecthostport portlistingparse \
+			receivedata addr_is_reserved
 		do	echo $u/src/$f.c
 		done
 	} | sed 's/\.[a-z]*$/.o/'`
@@ -70,10 +70,11 @@ build() {
 	CXXFLAGS += -std=gnu++17
 	libtransmission/%.o daemon/%.o utils/%.o: CPPFLAGS += \
 		-D__TRANSMISSION__ -DWIDE_INTEGER_DISABLE_FLOAT_INTEROP \
-		-DWIDE_INTEGER_DISABLE_IOSTREAM -DPACKAGE_DATA_DIR='"/usr/lib"' \
-		-DWITH_INOTIFY -DWITH_UTP -DWITH_OPENSSL -DHAVE_SO_REUSEPORT=1 \
-		-DHAVE_SYS_STATVFS_H -DHAVE_COPY_FILE_RANGE -DHAVE_FALLOCATE64 \
-		-DHAVE_FLOCK -DHAVE_GETMNTENT -DHAVE_MKDTEMP -DHAVE_POSIX_FADVISE \
+		-DWIDE_INTEGER_DISABLE_IOSTREAM \
+		-DPACKAGE_DATA_DIR='"/usr/lib"' -DWITH_INOTIFY -DWITH_UTP \
+		-DWITH_OPENSSL -DHAVE_SO_REUSEPORT=1 -DHAVE_SYS_STATVFS_H \
+		-DHAVE_COPY_FILE_RANGE -DHAVE_FALLOCATE64 -DHAVE_FLOCK \
+		-DHAVE_GETMNTENT -DHAVE_MKDTEMP -DHAVE_POSIX_FADVISE \
 		-DHAVE_POSIX_FALLOCATE -DHAVE_PREAD -DHAVE_PWRITE \
 		-DHAVE_SENDFILE64 -DHAVE_STATVFS -DHAVE_SYS_SIGNALFD_H \
 		-DHAVE_DAEMON -DHAVE_SYSLOG

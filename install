@@ -18,7 +18,7 @@ swapoff -a
 umount -R /mnt 2>/dev/null || :
 lsblk -dpo NAME,SIZE,MODEL -e 7
 echo -n 'The disk to install on: '
-read -r disk
+read disk
 test -b "$disk" || die "$disk is no disk"
 case $disk in *[0-9]) p=${disk}p;; *) p=$disk; esac
 # an install that stopped on it goes on; else all of it is erased
@@ -27,11 +27,11 @@ then	echo 'An install stopped on it: this one goes on from there.'
 else	umount /mnt 2>/dev/null || :
 	lsblk -po NAME,SIZE,FSTYPE,LABEL $disk
 	echo -n 'All of it will be erased: type yes to go on: '
-	read -r a
+	read a
 	test "$a" = yes || exit 1
 fi
 echo -n 'Your user name: '
-read -r user
+read user
 case $user in
 ''|[!a-z]*|*[!a-z0-9_-]*)
 	die 'a name is lowercase letters, digits, - and _'
@@ -101,7 +101,7 @@ echo 'install: the packages'
 # each saved first: piped, one that failed to come would be an empty archive,
 # skipped in silence
 curl -fsSL https://api.github.com/repos/$r/releases/tags/packages |
-	sed -n 's/.*"browser_download_url": "\(.*\)"/\1/p' | while read -r u
+	sed -n 's/.*"browser_download_url": "\(.*\)"/\1/p' | while read u
 	do	curl -fsSLo $i/a $u
 		bsdtar -xpf $i/a --numeric-owner -C /mnt
 	done

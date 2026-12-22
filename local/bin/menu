@@ -47,11 +47,11 @@ wifimenu() {
 	sleep 3
 	c=`wpa_cli -i $w status | sed -n 's/^ssid=//p'`
 	wpa_cli -i $w scan_results | sort -t'	' -k3,3nr |
-	awk -F'	' -v c="$c" '
+	c=$c awk -F'	' '
 	$5 != "" && !s[$5]++ {
 		q = int(($3 + 110) * 10 / 7)
 		e = sprintf("%s (%d%%)", $5, q > 100 ? 100 : q)
-		if ($5 == c) print "Disconnect " e
+		if ($5 == ENVIRON["c"]) print "Disconnect " e
 		else l = l "\nConnect " e
 	}
 	END { print "Forget a network\nTurn Wi-Fi off" l }'
@@ -73,7 +73,9 @@ wifi() {
 	k=`netid "$1"`
 	if [ ! "$k" ]
 	then	k=`wpa_cli -i $w add_network`
-		ok set_network $k ssid "\"$1\""
+		: with P it reads the escapes that wpa_cli writes for a letter
+		: that is not ASCII
+		ok set_network $k ssid "P\"$1\""
 		f=`wpa_cli -i $w scan_results |
 			while IFS='	' read -r _ _ _ f s
 			do	test "$s" = "$1" && echo "$f"

@@ -67,5 +67,7 @@ to see the difference show.
 - v7's shell itself runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy
   on [Sven Mascheck's page](https://www.in-ulm.de/~mascheck/bourne/index.html). It's built
   in `~/local/src/v7_shell`. A script written as v7's is run in it, not judged by eye, and
-  compared with itself in dash (see below). It adds `#` comments to v7's. Not with its `-n`:
-  that runs no command, `read` neither, so a `while read` never ends.
+  compared with itself in dash (see below). It isn't v7's to the letter: it takes `#`
+  comments and `set -a`, and its `*` matches `.profile`, as the 9th Edition's did, where
+  v7's wanted the dot written. Not with its `-n`: that runs no command, `read` neither,
+  so a `while read` never ends.

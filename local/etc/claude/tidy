@@ -7,12 +7,12 @@
 # once, to finish the task as CLAUDE.md says, with the rules that scripts keep
 # to, and the lines in those it changed that don't.
 jq -r '.session_id, .stop_hook_active // false, .cwd' | {
-	read -r id
-	read -r again
-	read -r dir
+	read id
+	read again
+	read dir
 	f=/tmp/claude-tidy-$id list=
 	case $1 in
-	stop)	list=`while read -r commit top
+	stop)	list=`while read commit top
 			do	git -C "$top" diff --name-only $commit |
 				sed "s|^|$top/|"
 			done 2>/dev/null <$f`
@@ -37,7 +37,7 @@ headed When a coding task is done, unless you already have; otherwise stop."
 	c=
 	for i in $list
 	do	l=
-		read -r l <"$i"
+		read l <"$i"
 		case $l,$i in
 		'#!'*sh,*|*/build)	set -- "$@" "$i";;
 		*.[ch]|*.patch)	c=1

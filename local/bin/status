@@ -13,7 +13,7 @@ H=/sys/class/bluetooth/hci0
 
 tsk() {
 	r=0 q=0
-	while read -r _ s _
+	while read _ s _
 	do	case $s in
 		running)	r=$((r+1));;
 		queued)	q=$((q+1))
@@ -27,7 +27,7 @@ tsk() {
 
 torr() {
 	t=0
-	while read -r _ p _
+	while read _ p _
 	do	case $p in
 		100%)	;;
 		*%|n/a)	t=$((t+1))
@@ -90,7 +90,7 @@ do	otd=$td
 	done </proc/meminfo
 	read rc </sys/class/thermal/thermal_zone0/temp && cpu=$((rc/1000))°C
 	# the filesystem your home is on: the last mount point that holds it
-	while read -r _ _ _ _ c d
+	while read _ _ _ _ c d
 	do	case $HOME/ in
 		${d%/}/*)	disk=$c
 		esac

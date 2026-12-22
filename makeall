@@ -209,7 +209,7 @@ others() {
 # deletes the files it reads, the deepest first: a directory once it's empty, as
 # another package's files may be in it
 del() {
-	sort -r | doas sh -c 'while read -r f
+	sort -r | doas sh -c 'while read f
 		do	rmdir "$f" 2>/dev/null || rm -f "$f"
 		done; :'
 }
@@ -370,7 +370,7 @@ put() {
 	# stays, and a file whose new directory was moved has gone with it; a
 	# link in the way goes first, as mv would move into the directory it
 	# points to
-	doas sh -c 'while read -r f
+	doas sh -c 'while read f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -e "$1$f" -o -h "$1$f" || continue
 			test -h "$f" && rm "$f"
@@ -385,7 +385,7 @@ put() {
 	# makeall forgets their versions, so that it builds them again, into the
 	# new one. Not one that packages that don't need it have too (/usr/lib),
 	# which stays anyway
-	comm -23 files files.new 2>/dev/null | (cd $S; while read -r d
+	comm -23 files files.new 2>/dev/null | (cd $S; while read d
 	do	test -d "$d" || continue
 		q=`grep -lxF "$d" */files */*/files |
 			sed "\|^$P/files$|d; s|/files$||"`
@@ -461,7 +461,7 @@ drop() {
 	l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
 	case $l in
 	?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u |
-			while IFS=: read -r f b
+			while IFS=: read f b
 			do	grep -lxF "$f" */files */*/files | xargs cat |
 				grep -q "/$b$" || echo "$f"
 			done | sort -u`

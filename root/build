@@ -5,7 +5,7 @@ build() {
 	# written as it installed), where etc here differs, would be lost:
 	# makeall stops
 	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files \
-		2>/dev/null | while read -r f
+		2>/dev/null | while read f
 		do	cmp -s $f .$f || echo $f
 		done`
 	case $e in

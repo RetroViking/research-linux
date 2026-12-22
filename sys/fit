@@ -51,7 +51,7 @@ cp defconfig ../config
 # when another selects it, as none here does)
 grep -v ' is not set$' /iso/merged >.config
 make olddefconfig >/dev/null
-grep -Fxv -f .config /iso/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read -r c
+grep -Fxv -f .config /iso/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read c
 do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" . |
 		grep -q '"' || continue
 	echo "install: the kernel goes without $c, as an option it needs is off"

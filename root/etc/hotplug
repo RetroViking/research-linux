@@ -17,7 +17,13 @@ remove,bus/usb/*)
 	# which unmounts it: its mount stayed, and hid the phone from mountctl
 	# once plugged in again
 	for p in `pidof simple-mtpfs`
-	do	ls -l /proc/$p/fd | grep -q " /dev/$DEVNAME" && kill $p
+	do	for i in /proc/$p/fd/*
+		do	case `readlink $i` in
+			/dev/$DEVNAME*)
+				kill $p
+				break
+			esac
+		done
 	done
 	exit;;
 *)	exit

@@ -18,7 +18,7 @@ cmd open &{{
 	: pattern misses its extension
 	list() {
 		cd "${f%/*}"
-		{	ls | grep -iE "\.($1)\$"
+		{	printf '%s\n' * | grep -iE "\.($1)\$"
 			printf '%s\n' "${f##*/}"
 		} | sort -n | uniq | tee $l | grep -nxF "${f##*/}" | cut -d: -f1
 	}
@@ -59,12 +59,12 @@ cmd bulk-rename ${{
 	trap 'rm $old $new' 0
 	if [ "$fs" ]
 	then	printf '%s\n' $fs | sed 's|.*/||'
-	else	ls
+	else	printf '%s\n' *
 	fi >$old
 	cp $old $new
 	$EDITOR $new
 	test `wc -l <$new` -ne `wc -l <$old` && exit
-	paste $old $new | while IFS='	' read -r src dst
+	paste $old $new | while IFS='	' read src dst
 	do	test "$src" = "$dst" -o -e "$dst" || mv -- "$src" "$dst"
 	done
 	lf -remote "send $id unselect"

@@ -296,7 +296,7 @@ extensions), and the upstream binaries, glibc programs that link `/lib`'s librar
 SQLite, expat and X's libraries are all shared, and so is every program on top of
 them. Half the recipes are libraries, so the share of static recipes looks small;
 counted as programs, most of `/bin` is: 124 of its 216 (December 2026), beside 20
-scripts and 21 links.
+scripts and 22 links.
 
 Linking more programs statically wouldn't shrink `/lib` either: a static git would
 leave `libz.so.1` there for mesa and libpng. What keeps `/lib` small is that every

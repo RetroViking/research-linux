@@ -4,9 +4,13 @@
 # commands inherit and which starves PipeWire: hence chrt. doas, unlike runuser,
 # opens no PAM session, which took 110 ms a press, but clears the environment:
 # hence env
-owner() { u=$3; }
 read t </sys/class/tty/tty0/active
-owner `ls -l /dev/$t`
+while read u l _
+do	case $l in /dev/$t) break; esac
+done <<!
+`who`
+!
+test $u || exit
 h=/usr/$u/local
 exec chrt -o 0 doas -u $u env XDG_RUNTIME_DIR=/tmp/$u XDG_CONFIG_HOME=$h/etc \
 	PIX=$h/share/icons $h/bin/ch vol "$@"

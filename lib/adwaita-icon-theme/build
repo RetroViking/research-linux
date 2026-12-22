@@ -12,7 +12,7 @@ build() {
 	cp -RP Adwaita/cursors $d/Adwaita
 	rm $d/Adwaita/cursors/*.cur $d/Adwaita/cursors/*.ani
 	sed -n "s/^ *'\([^']*\)': \[\(.*\)\],\$/\1 \2/p" meson.build |
-		tr -d ",'" | while read -r c l
+		tr -d ",'" | while read c l
 	do	for x in $l; do ln -s $c $d/Adwaita/cursors/$x; done
 	done
 	echo '[Icon Theme]

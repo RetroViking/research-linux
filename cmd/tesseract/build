@@ -9,13 +9,14 @@ git=https://github.com/tesseract-ocr/tesseract
 ref='tags/[0-9]*'
 deps=leptonica
 build() {
-	IFS=. read -r a b c <VERSION
+	IFS=. read a b c <VERSION
 	sed "s/@GENERIC_MAJOR_VERSION@/$a/; s/@GENERIC_MINOR_VERSION@/$b/
 		s/@GENERIC_MICRO_VERSION@/$c/; s/@PACKAGE_VERSION@/$a.$b.$c/" \
 		include/tesseract/version.h.in >include/tesseract/version.h
-	o=`ls src/tesseract.cpp src/*/*.cpp |
+	o=`printf '%s\n' src/tesseract.cpp src/*/*.cpp | sort |
 		sed '\|^src/training/|d; s/cpp$/o/'`
-	set -- -Iinclude `ls -d src/*/ | sed '\|^src/training/|d; s/^/-I/'` \
+	set -- -Iinclude \
+		`printf '%s\n' src/*/ | sed '\|^src/training/|d; s/^/-I/'` \
 		`pkg-config --cflags lept`
 	make -f - $o <<-EOF
 	CPPFLAGS += $* -DTESSDATA_PREFIX='"/usr/lib"'

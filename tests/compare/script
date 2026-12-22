@@ -8,10 +8,9 @@
 : give as stdin. FAKE names directories, as /sys and /etc, that both look for in
 : the home instead. SORT=1 is for a script that runs things side by side, or
 : leaves some running, SHOW=1 shows the log, and MAX is how many seconds each
-: gets, 10 unless told. WITH names another shell for the second, as that of v7,
-: which gets a [ and a test that take what those of v7 took. Then old and new
-: may be the same file. kill is always a stand-in, _kill, as the one built into
-: the shell would be real
+: gets, 10 unless told. WITH names another shell for the second, as that of v7.
+: Then old and new may be the same file. kill is always a stand-in, _kill, as
+: the one built into the shell would be real
 case $# in
 [01])	echo usage: script old new [arg ...] >&2
 	exit 1
@@ -56,13 +55,6 @@ exit 0
 chmod 755 $T/stub
 mkdir $T/bin
 for c in $STUBS _kill; do ln -s $T/stub $T/bin/$c; done
-case $WITH in
-?*)	echo '#!/bin/sh
-test "$@"' >$T/bin/test
-	echo '#!/bin/sh
-[ "$@"' >$T/bin/[
-	chmod 755 $T/bin/test $T/bin/[
-esac
 
 : runs $1, the old or the new, with the shell $2 and the rest as its arguments
 run() (
@@ -87,7 +79,7 @@ run() (
 		sleep 1
 		sort -o $RAN $RAN
 	}
-	find . ! -type d | sort | while IFS= read -r f
+	find . ! -type d | sort | while IFS= read f
 	do	if [ -h "$f" ]
 		then	echo "$f -> `readlink "$f"`"
 		else	echo "$f `cksum <"$f"`"

@@ -5,7 +5,7 @@ IFS='
 '
 
 rotate() {
-	while read -r f; do readlink -f "$f"; done | sort -u | while read -r f
+	while read f; do readlink -f "$f"; done | sort -u | while read f
 	do	case `file -bi "$f"` in
 		image/jpeg*)
 			jpegtran -rotate $1 -copy all -outfile "$f" "$f";;
@@ -16,14 +16,14 @@ rotate() {
 }
 
 case $1 in
-w)	read -r f
+w)	read f
 	setbg "$f" &;;
-s)	while read -r f; do xclip -sel c -target image/png "$f"; done &&
+s)	while read f; do xclip -sel c -target image/png "$f"; done &&
 	notify-send Done 'Image(s) copied to clipboard';;
 d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes &&
-	while read -r f; do rm -f "$f"; done &&
+	while read f; do rm -f "$f"; done &&
 	notify-send Done 'Image(s) deleted';;
-y)	xclip -in -filter | while read -r f
+y)	xclip -in -filter | while read f
 	do	readlink -f "$f"
 	done | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
 	xclip -in -selection clipboard &&

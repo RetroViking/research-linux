@@ -122,7 +122,7 @@ install: ga
 		mkdir \$D/bin
 		echo 'int lb(void); int main(void) { return lb(); }' >u.c
 		\$CC -o \$D/bin/uses u.c -L$R/lib \\
-			-l:\`cd $R/lib; ls liblb.so.*\`
+			-l:\`cd $R/lib; echo liblb.so.*\`
 	}
 	!
 	recipe cmd/mod <<-!
@@ -176,11 +176,14 @@ step() {
 	(cd $S && sh ./makeall "$@" </dev/null 2>&1; echo "exit $?") |
 		grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$'
 	cd $R
-	find . | sort | while read -r f
+	find . | sort | while read f
 	do	if [ -h $f ]
 		then	echo "$f -> `readlink $f`"
 		elif [ -f $f ]
-		then	echo "$f `ls -l $f | cut -c1-10` `cksum <$f`"
+		then	m=
+			test -x $f && m=x
+			test -u $f && m=${m}s
+			echo "$f $m `cksum <$f`"
 		else	echo $f
 		fi
 	done
@@ -191,7 +194,7 @@ step() {
 	for f in */time */*/time
 	do	grep -v '^[0-9]*$' $f && echo "$f: no time"
 	done
-	ls -A | grep '^tmp'
+	echo tmp.*
 	cat $T/sent 2>/dev/null
 	rm -f $T/sent
 }

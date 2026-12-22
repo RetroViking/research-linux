@@ -13,18 +13,15 @@ fail() {
 case $1 in
 -u)
 	list=`
-		findmnt -t fuse -Pno SOURCE,TARGET | while read -r l
-		do	eval "$l"
-			case $SOURCE in
-			simple-mtpfs-*)	printf '📱%s (%s)\n' "$TARGET" "$SOURCE"
+		findmnt -t fuse -lno SOURCE,TARGET | while read dev to
+		do	case $dev in
+			simple-mtpfs-*)	printf '📱%s (%s)\n' "$to" $dev
 			esac
 		done
-		findmnt --real -Pno SOURCE,TARGET,SIZE | while read -r l
-		do	eval "$l"
-			case $TARGET in
+		findmnt --real -lno SOURCE,SIZE,TARGET | while read dev size to
+		do	case $to in
 			/boot*|/)	;;
-			*)	printf '💾%s (%s, %s)\n' \
-					"$TARGET" "$SOURCE" "$SIZE"
+			*)	printf '💾%s (%s, %s)\n' "$to" $dev $size
 			esac
 		done
 	`
@@ -64,7 +61,7 @@ esac
 : the phones, then the partitions and discs without a mountpoint, whose types
 : and labels only root can read
 list=`
-	simple-mtpfs -l 2>/dev/null | while read -r l
+	simple-mtpfs -l 2>/dev/null | while read l
 	do	findmnt -S simple-mtpfs-${l%%:*} >/dev/null ||
 		printf '📱%s\n' "$l"
 	done

@@ -6,7 +6,7 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 - control: `if … then … elif … else … fi`, `for i in …`, `for i do` (the arguments), `while`, `until`, `case … in a|b) …;; esac`, `{ … }`, `( … )`, `&&`, `||`, `&`. `^` is a pipe, as `|`.
 - it isn't a guess: v7's shell runs here (`../README.md`).
 - built in: `: . break continue cd eval exec exit export login newgrp read readonly set shift times trap umask wait`. `set` takes `-e -k -n -t -u -v -x`.
-- not built in: `test` (`/bin/test`, whose source answers to `[` too, though v7 had no link of that name), `echo` (`/bin/echo`), `pwd`, `kill`.
+- not built in: `test` (`/bin/test`, whose source answers to `[` too, though v7 had no link of that name; here `/bin/[` is that link), `echo` (`/bin/echo`), `pwd`, `kill`.
 - not there at all: functions, `$(…)` (backquotes only), `unset`, `return`, `local`, `getopts`, `type`, `command`, `printf`, `read -r`, `!` before a pipeline, arithmetic `$((…))`, `~`.
 - parameters: `$1`…`$9`, `$*`, `$@`, `$#`, `$-`, `$?`, `$$`, `$!`; `${x-word}`, `${x=word}`, `${x?word}`, `${x+word}`, only without the colon: `${x:-word}` (unset or empty) is System III's. A blank in `word` needs quotes: `${1+"-d $1"}`. No `${#x}`, `${x#…}`, `${x%…}`.
 - `read` takes one blank between two words, and the rest go into the second; and no builtin can be redirected (`read x <file` is `illegal io`), but a loop can (`done <file`).
@@ -15,7 +15,7 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 - redirection: `<`, `>`, `>>`, `<<word` (no `<<-`), `<&n`, `>&n`, `<&-`, `>&-`, with a digit before (`2>&1`).
 - comments: none. Its source has no comment character, and v7's scripts have none; `:` lines do it, which is why `: text` comments work everywhere.
 
-**test**: `-r -w -f -d -s -t [fd] -z -n`, `s1 = s2`, `s1 != s2`, `s1`, `n1 -eq -ne -gt -ge -lt -le n2`, `! -a -o ( )`. Not: `-e`, `-x`, `-h`/`-L`, `-b -c -p -u -g -k`, `-nt -ot`. Undocumented: `-l string` gives its length, for the number tests (`test -l "$x" -gt 5`).
+**test**: `-r -w -f -d -s -t [fd] -z -n`, `s1 = s2`, `s1 != s2`, `s1`, `n1 -eq -ne -gt -ge -lt -le n2`, `! -a -o ( )`. Not: `-e`, `-x`, `-h`/`-L`, `-b -c -p -u -g -k`, `-nt -ot`. Undocumented: `-l string` gives its length, for the number tests (`test -l "$x" -gt 5`). `!` binds tighter than `-a`, and `-a` than `-o`: `[ ! x -o y ]` is true if y is. So it is in `/bin/[` and in ksh, but dash, with a `test` of its own, takes those four words as POSIX does, for not (x or y): write `[ y -o ! x ]`, which is the same in all. v7's own refused a string alone before `-a` or `-o`: `-n "$x"` there.
 
 **expr**: `| & < <= = != >= > + - * / % :` (ed's regular expressions, `\(…\)` to keep a part) and `( )`. No `length`, `substr`, `index` or `match` words.
 

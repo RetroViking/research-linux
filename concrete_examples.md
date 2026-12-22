@@ -119,7 +119,9 @@ that will do:
    `export A`. v7's commands, with the options v7 gave them (`tests/v7/commands.md`), until
    the job needs a later one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
    `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, and a blank in `${x+a b}` without quotes.
-   v7's shell itself says so, as it runs here: see `tests/README.md`.
+   v7's shell itself says so, as it runs here: see `tests/README.md`. And it's all or
+   nothing. One later form, and there's nothing left to be true to: the script is
+   Heirloom's, and `[!a]` and the rest are its own (`empty`).
 2. **Heirloom's**, Bourne's shell as System V left it, for a job that needs functions, or is
    mostly modern programs (`menu`, `dl`, `makeall`). v7's ways, and: functions, `#` comments
    if you like, `[ ]` after `if`, `${x:-y}`. Also `${x#y}` and `${x%y}`, where `expr` would be
@@ -162,6 +164,13 @@ done
   character in `tests/compare/script`, whose `sed` then redirected nothing). The other is a
   format that `echo` would make harder: `%02x`, or one line for each of many words. A new
   line inside an `echo` is typed as one, not as `\n`.
+- `ls` is for the eye, and its output isn't parsed ([why](https://mywiki.wooledge.org/ParsingLs)).
+  A pattern names files (`for f in *`, `printf '%s\n' *`), `test` asks about one, `readlink`
+  says where a link goes, and `who` who is on a terminal.
+- `read`, but `read -r` where a backslash really comes: what someone typed (a password, a
+  network's or a phone's name), a file's text, and what `wpa_cli`, `lsblk -P` and
+  `findmnt -P` print, who write one for each letter that isn't ASCII. Not for file names:
+  of 70,000 here, none has one.
 - What is printed again and again, or fails in the same way, is a function (`die`, `say`),
   as is each phase of what won't fit on a screen.
 

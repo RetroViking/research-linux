@@ -1,0 +1,230 @@
+From 8e65b51333026d8169fb2f697226084a8c5c871f Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 20:47:42 +0200
+Subject: [PATCH] test: -a, -o and parentheses, and the name [, as v7's had
+ them
+
+Its grammar, or, and, not and primary, takes the place of the five
+functions that counted arguments, which refused more than four. What they
+answered for up to four is the same. v7's source answered to [ too.
+---
+ test.1 |  34 +++++++++++++++++--
+ test.c | 102 +++++++++++++++++++++++++++++++++++++--------------------
+ 2 files changed, 98 insertions(+), 38 deletions(-)
+
+diff --git a/test.1 b/test.1
+index c7d4f50..b185e02 100644
+--- a/test.1
++++ b/test.1
+@@ -2,11 +2,15 @@
+ .Dt TEST 1
+ .Os sbase
+ .Sh NAME
+-.Nm test
++.Nm test ,
++.Nm \&[
+ .Nd evaluate expression
+ .Sh SYNOPSIS
+-.Nm
++.Nm test
+ .Ar expression
++.Nm \&[
++.Ar expression
++.Cm \&]
+ .Sh DESCRIPTION
+ .Nm
+ returns the status of the
+@@ -16,6 +20,15 @@ returns the status of the
+ .It ! Ar expression
+ invert
+ .Ar expression .
++.It Ar expression1 Fl a Ar expression2
++True if both are.
++.It Ar expression1 Fl o Ar expression2
++True if either is.
++.It \&( Ar expression \&)
++The value of
++.Ar expression ,
++to group.
++The parentheses, which the shell reads too, are quoted.
+ .It ( Fl e | Fl s ) Ar file
+ .Ar file
+ exists and has (any size
+@@ -114,6 +127,18 @@ True if file
+ file
+ .Ar f2 .
+ .El
++.Pp
++As in Version 7, ! binds tighter than
++.Fl a ,
++and
++.Fl a
++than
++.Fl o ,
++so
++.Ql \&! a -o b
++is true if b is.
++The test of some shells, as POSIX has it for four arguments, takes that for
++.Ql \&! \&( a -o b \&) .
+ .Sh EXIT STATUS
+ .Bl -tag -width Ds
+ .It 0
+@@ -128,4 +153,7 @@ An error occurred.
+ .Sh SEE ALSO
+ .Xr expr 1
+ .Sh STANDARDS
+-POSIX.1-2013.
++POSIX.1-2013, but for
++.Fl a ,
++.Fl o
++and the parentheses, which it calls obsolescent, and Version 7 had.
+diff --git a/test.c b/test.c
+index 1e88a22..7bc7037 100644
+--- a/test.c
++++ b/test.c
+@@ -173,66 +173,93 @@ find_test(struct test *tests, char *name)
+ 	return NULL;
+ }
+ 
++/*
++ * v7's grammar: or, of ands joined by -o; and, of nots joined by -a; not; and
++ * primary. What stands before an operator with something after it is a string,
++ * though it looks like an operator itself, as in test -f = "$x".
++ */
++static char **arg;
++
++static int or(void);
++
+ static int
+-noarg(char *argv[])
++next(char *s)
+ {
+-	return 0;
++	return *arg && !strcmp(*arg, s);
+ }
+ 
+ static int
+-onearg(char *argv[])
++operand(void)
+ {
+-	return unary_n(argv[0]);
++	return arg[1] && arg[2] && (find_test(binary, arg[1]) ||
++	       !strcmp(arg[1], "-a") || !strcmp(arg[1], "-o"));
+ }
+ 
+ static int
+-twoarg(char *argv[])
++primary(void)
+ {
+ 	struct test *t;
+-
+-	if (!strcmp(argv[0], "!"))
+-		return !onearg(argv + 1);
+-
+-	if ((t = find_test(unary, *argv)))
+-		return t->func.u(argv[1]);
+-
+-	enprintf(2, "bad unary test %s\n", argv[0]);
+-
+-	return 0; /* not reached */
++	char *s;
++	int r;
++
++	if (!(s = *arg))
++		enprintf(2, "argument expected\n");
++	if (operand()) {
++		if (!(t = find_test(binary, arg[1]))) {
++			arg++;
++			return unary_n(s);
++		}
++		arg += 3;
++		return t->func.b(s, arg[-1]);
++	}
++	if (arg[1] && (t = find_test(unary, s))) {
++		arg += 2;
++		return t->func.u(arg[-1]);
++	}
++	arg++;
++	if (strcmp(s, "(") || !*arg)
++		return unary_n(s);
++	r = or();
++	if (!next(")"))
++		enprintf(2, ") expected\n");
++	arg++;
++	return r;
+ }
+ 
+ static int
+-threearg(char *argv[])
++not(void)
+ {
+-	struct test *t = find_test(binary, argv[1]);
+-
+-	if (t)
+-		return t->func.b(argv[0], argv[2]);
+-
+-	if (!strcmp(argv[0], "!"))
+-		return !twoarg(argv + 1);
++	if (!next("!") || !arg[1] || operand())
++		return primary();
++	arg++;
++	return !not();
++}
+ 
+-	enprintf(2, "bad binary test %s\n", argv[1]);
++static int
++and(void)
++{
++	int r;
+ 
+-	return 0; /* not reached */
++	for (r = not(); next("-a"); r = not() && r)
++		arg++;
++	return r;
+ }
+ 
+ static int
+-fourarg(char *argv[])
++or(void)
+ {
+-	if (!strcmp(argv[0], "!"))
+-		return !threearg(argv + 1);
++	int r;
+ 
+-	enprintf(2, "too many arguments\n");
+-
+-	return 0; /* not reached */
++	for (r = and(); next("-o"); r = and() || r)
++		arg++;
++	return r;
+ }
+ 
+ int
+ main(int argc, char *argv[])
+ {
+-	int (*narg[])(char *[]) = { noarg, onearg, twoarg, threearg, fourarg };
+ 	size_t len;
++	int r;
+ 
+ 	argv0 = *argv, argv0 ? (argc--, argv++) : (void *)0;
+ 
+@@ -240,8 +267,13 @@ main(int argc, char *argv[])
+ 	if (len && argv0[--len] == '[' && (!len || argv0[--len] == '/') && strcmp(argv[--argc], "]"))
+ 		enprintf(2, "no matching ]\n");
+ 
+-	if (argc > 4)
+-		enprintf(2, "too many arguments\n");
++	if (!argc)
++		return 1;
++	argv[argc] = NULL;
++	arg = argv;
++	r = or();
++	if (*arg)
++		enprintf(2, "unknown operator %s\n", *arg);
+ 
+-	return !narg[argc](argv);
++	return !r;
+ }
+-- 
+2.56.1
+
