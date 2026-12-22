@@ -318,13 +318,12 @@ case $d in
 		done
 		P=`dir $p`
 		# deps can miss a library that a program links, or loads by name: so the files that name one of its
-		# are looked for, but for its own, and those of a package that brings a copy, as GIMP's AppImage does
+		# are looked for, but for those whose package brings that very library, as GIMP's AppImage does many
 		l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
 		case $l in
-		?*)	t=`mktemp`
-			grep -lF "$l" */files */*/files | xargs cat >$t
-			f=`grep -rlsF "$l" /bin /etc /lib /usr/lib | grep -Fxvf $t`
-			rm $t
+		?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u | while IFS=: read -r f b
+			do	grep -lxF "$f" */files */*/files | xargs cat | grep -q "/$b$" || echo "$f"
+			done | sort -u`
 			case $f in ?*) echo "makeall: these need $p's libraries:" $f >&2; exit 1; esac
 		esac
 		others
