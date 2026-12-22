@@ -7,15 +7,17 @@
 # takes seconds to list them.
 git=https://github.com/gregkh/linux
 ref='tags/v*'
-deps='bc bison coreutils elfutils flex rsync'
+deps='bc bison coreutils elfutils flex grep gzip rsync sed zstd'
 # what its build never reads: its own tests, perf, its documentation and the other architectures,
 # but for the Kconfig files the configuration reads there (crypto/Kconfig reads every
 # architecture's), the makefile that fs/hostfs includes even when it's off, and the XDR files
 # NFS's build makes code from
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig !Documentation/sunrpc/xdr
 	arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig !arch/um/scripts/Makefile.rules'
-# headers for what no program here talks to: InfiniBand, Xen, raw flash, CXL and the like
-rm='usr/include/rdma usr/include/xen usr/include/mtd usr/include/cxl usr/include/fwctl usr/include/regulator usr/include/misc'
+# headers for what no program here talks to: InfiniBand (smc_diag.h includes its own), Xen, raw flash, CXL and
+# the like
+rm='usr/include/rdma usr/include/linux/smc_diag.h usr/include/xen usr/include/mtd usr/include/cxl
+	usr/include/fwctl usr/include/regulator usr/include/misc'
 build() {
 	# Intel's microcode comes from Intel, the rest from linux-firmware, whose WHENCE lists the
 	# links that its install makes: a driver asks for the link, which gets its target. Its GitLab
