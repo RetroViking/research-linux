@@ -13,4 +13,12 @@ deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
 conf='-Dxorg=true -Dxephyr=true -Dxnest=false -Dglamor=true -Dsystemd_logind=false -Dxwayland=false \
 	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
 	-Dlinux_apm=false -Dlinux_acpi=false'
-rm=bin/gtf
+# Seven modules that nothing here loads go, with their headers and pages: exa, wfb, shadowfb, fbdevhw,
+# int10 and vgahw serve drivers other than modesetting, and inputtest X's own tests.
+rm='bin/gtf lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so lib/xorg/modules/libint10.so
+	lib/xorg/modules/libshadowfb.so lib/xorg/modules/libvgahw.so lib/xorg/modules/libwfb.so
+	lib/xorg/modules/input/inputtest_drv.so
+	usr/include/xorg/exa.h usr/include/xorg/fbdevhw.h usr/include/xorg/shadowfb.h usr/include/xorg/vbe*.h
+	usr/include/xorg/vgaHW.h usr/include/xorg/wfbrename.h usr/include/xorg/xf86int10.h
+	usr/include/xorg/xf86-input-inputtest-protocol.h
+	usr/man/man4/exa.4 usr/man/man4/fbdevhw.4 usr/man/man4/inputtestdrv.4'
