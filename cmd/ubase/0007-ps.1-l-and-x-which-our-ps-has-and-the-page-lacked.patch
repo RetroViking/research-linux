@@ -1,0 +1,37 @@
+From 6a53d8e79793f05bbaa4d00260b9804fa903bdb5 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 09:20:19 +0200
+Subject: [PATCH] ps.1: -l and -x, which our ps has and the page lacked
+
+---
+ ps.1 | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/ps.1 b/ps.1
+index 3a8dd65..9716030 100644
+--- a/ps.1
++++ b/ps.1
+@@ -6,7 +6,7 @@
+ .Nd display process status
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl aAdef
++.Op Fl aAdeflx
+ .Sh DESCRIPTION
+ .Nm
+ displays information about active processes.  When given no options,
+@@ -26,4 +26,11 @@ Select all processes except session leaders.
+ Select all processes.  Identical to \fB-A\fR.
+ .It Fl f
+ Do full-format listing.
++.It Fl l
++Do long listing, in v7's format.  WCHAN names what the process waits in,
++and SZ is its size in core, in kilobytes.
++.It Fl x
++Also select processes not associated with a terminal, but not the
++kernel's threads, other than kthreadd, their parent.  With \fB-a\fR, select
++session leaders too.
+ .El
+-- 
+2.56.1
+
