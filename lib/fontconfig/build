@@ -12,4 +12,9 @@ rm='bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern bin/fc-query bin/fc
 build() {
 	std
 	sed -i '/<cachedir>\/tmp/d' $D/usr/lib/font/fonts.conf
+	# conf.d holds the settings in use themselves, not links into a directory of all there are
+	cd $D/usr/lib
+	cp -RL font/conf.d c
+	rm -r c/README font/conf.d fontconfig
+	mv c font/conf.d
 }

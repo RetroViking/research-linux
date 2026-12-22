@@ -5,6 +5,9 @@
 git=https://github.com/iproute2/iproute2
 ref='tags/v*'
 static=musl
+# and without the pages on what the kernel is built without
+x='fou gue ioam l2tp macsec mptcp mroute sr tunnel vrf xfrm'
+rm=`for c in $x; do echo usr/man/man8/ip-$c.8; done`
 build() {
 	./configure --libbpf_force off
 	make SUBDIRS='lib ip man/man8'

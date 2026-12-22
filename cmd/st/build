@@ -1,4 +1,5 @@
-# Its install runs tic, which puts st's terminfo where TERMINFO says.
+# Its install runs tic, which puts st's terminfo where TERMINFO says. Only the entry TERM names stays, st-256color;
+# not by rm, which would take st's man page for that of the entry named st.
 git=https://git.suckless.org/st
 ref=heads/master
 deps='libX11 libXft fontconfig ncurses imlib2'
@@ -7,4 +8,5 @@ build() {
 	export TERMINFO=$D/usr/lib/terminfo
 	mkdir -p $TERMINFO
 	std
+	rm $TERMINFO/s/st $TERMINFO/s/st-[!2]*
 }

@@ -1,8 +1,9 @@
 # The library htop reads the CPU's temperature with, which your htoprc shows: lm-sensors' library
 # alone, as nothing here runs its programs. Without /etc/sensors3.conf, it names the sensors as the
-# kernel does.
+# kernel does. So the page on that file goes.
 git=https://github.com/hramrach/lm-sensors
 ref='tags/V*'
+rm=usr/man
 build() {
 	make install-lib PREFIX=/usr LIBDIR=/lib MANDIR=/usr/man DESTDIR=$D
 }
