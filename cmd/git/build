@@ -1,7 +1,6 @@
 # rm: what needs perl, python, Tcl or expat, the servers, the sample hooks
 # and the pages for those who write git tools
 # its pages come built, as they need asciidoc
-# subtree is a script in contrib
 git=https://github.com/git/git
 ref='tags/v*'
 deps='curl zlib'
@@ -23,7 +22,6 @@ build() {
 		LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D
-	cp contrib/subtree/git-subtree.sh $D/usr/lib/git-core/git-subtree
 	n=${v#refs/tags/v}
 	mkdir -p $D/usr/man
 	unpack https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz -C $D/usr/man
