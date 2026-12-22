@@ -595,7 +595,8 @@ to fetch.
 - Super+Shift+Z mounts a disk's partition, a disc or an Android phone where you say
   (`mountctl`), and Super+Shift+M unmounts one: do it before unplugging a disk, as what
   you copied may not be on it yet. If it says that something still uses the disk, close
-  that first.
+  that first. Unmounting the last partition of a USB hard disk also stops it, so that its
+  heads aren't retracted hard as you unplug it: to mount it again, plug it in again.
 - The notifications' icons, in `local/share/icons/`, are PNG: dunst reads images through
   gdk-pixbuf, which has no SVG loader here, as librsvg needs Rust. mupdf converts an SVG
   icon at the size dunst draws it: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`. It

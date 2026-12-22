@@ -31,7 +31,20 @@ case $1 in
 	target=${target%% (*}
 	: not umount -l, which succeeds while the disk is still in use, and being written
 	doas umount "$target" || fail "$target not unmounted" 'Something still uses it: close that, and try again.'
-	exec notify-send "Device unmounted" "$chosen has been unmounted" ;;
+	chosen="$chosen has been unmounted"
+	: a USB disk with nothing left mounted is stopped, or unplugging it would retract its heads hard. The kernel
+	: then forgets it until it is plugged in again, which would lose a card reader, or a stick, for no gain
+	part=${chosen##*/}
+	part=${part%%,*}
+	disk=`lsblk -dno PKNAME "/dev/$part"` || :
+	disk=${disk:-$part}
+	case `lsblk -dnro TRAN,RM "/dev/$disk"`,`lsblk -nro MOUNTPOINT "/dev/$disk"` in 'usb 0,')
+		cd /sys/block/$disk/device
+		echo 1 | doas tee scsi_disk/*/manage_runtime_start_stop delete >/dev/null ||
+		fail "$target unmounted" "Its disk, $disk, did not stop."
+		chosen="$chosen, and its disk stopped: unplug it"
+	esac
+	exec notify-send "Device unmounted" "$chosen" ;;
 ?*)	echo 'usage: mountctl [-u]' 1>&2
 	exit 1
 esac
