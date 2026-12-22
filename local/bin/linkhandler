@@ -1,12 +1,12 @@
 #!/bin/sh
 : opens a link, or the one copied, with the program for what it names
-u=${1:-`xclip -o`}
+u=${1-`xclip -o`}
 exec >/dev/null 2>&1
 case $u in
 *youtube.com*|*youtu.be*|*.mkv|*.webm|*.mp4)
 	setsid -f mpv --terminal=no $u;;
 *.png|*.jpg|*.jpeg|*.gif|*.webp|*.pdf|*.cbz|*.cbr)
-	f=/tmp/${u##*/}
+	f=/tmp/`basename $u`
 	curl -sL -o $f $u && xdg-open $f &;;
 *.mp3|*.flac|*.opus|*.mp3?source*)
 	dl -o . -d $u;;

@@ -87,7 +87,7 @@ ask() {
 		dmenu -i -p 'Mount this device where?'`
 	test "$to"
 	if [ ! -d "$to" ]
-	then	a=`printf 'No\nYes' |
+	then	a=`(echo No; echo Yes) |
 			dmenu -i -p "$to does not exist. Create it?"`
 		case $a in
 		Yes)	mkdir -p "$to" || doas mkdir -p "$to"

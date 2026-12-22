@@ -4,10 +4,14 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 
 **sh** (the Bourne shell, 17 KB):
 - control: `if … then … elif … else … fi`, `for i in …`, `for i do` (the arguments), `while`, `until`, `case … in a|b) …;; esac`, `{ … }`, `( … )`, `&&`, `||`, `&`. `^` is a pipe, as `|`.
+- it isn't a guess: v7's shell runs here (`../README.md`).
 - built in: `: . break continue cd eval exec exit export login newgrp read readonly set shift times trap umask wait`. `set` takes `-e -k -n -t -u -v -x`.
-- not built in: `test` (`/bin/test`; no `[`), `echo` (`/bin/echo`), `pwd`, `kill`.
+- not built in: `test` (`/bin/test`, whose source answers to `[` too, though v7 had no link of that name), `echo` (`/bin/echo`), `pwd`, `kill`.
 - not there at all: functions, `$(…)` (backquotes only), `unset`, `return`, `local`, `getopts`, `type`, `command`, `printf`, `read -r`, `!` before a pipeline, arithmetic `$((…))`, `~`.
-- parameters: `$1`…`$9`, `$*`, `$@`, `$#`, `$-`, `$?`, `$$`, `$!`; `${x-word}`, `${x=word}`, `${x?word}`, `${x+word}`, only without the colon: `${x:-word}` (unset or empty) is System III's. No `${#x}`, `${x#…}`, `${x%…}`.
+- parameters: `$1`…`$9`, `$*`, `$@`, `$#`, `$-`, `$?`, `$$`, `$!`; `${x-word}`, `${x=word}`, `${x?word}`, `${x+word}`, only without the colon: `${x:-word}` (unset or empty) is System III's. A blank in `word` needs quotes: `${1+"-d $1"}`. No `${#x}`, `${x#…}`, `${x%…}`.
+- `read` takes one blank between two words, and the rest go into the second; and no builtin can be redirected (`read x <file` is `illegal io`), but a loop can (`done <file`).
+- patterns: `*`, `?`, `[a-z]`. In `[!a]`, System III's, `!` is only a character.
+- not among `set`'s: `-f`, and `--`, which is System III's.
 - redirection: `<`, `>`, `>>`, `<<word` (no `<<-`), `<&n`, `>&n`, `<&-`, `>&-`, with a digit before (`2>&1`).
 - comments: none. Its source has no comment character, and v7's scripts have none; `:` lines do it, which is why `: text` comments work everywhere.
 
@@ -15,7 +19,7 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 
 **expr**: `| & < <= = != >= > + - * / % :` (ed's regular expressions, `\(…\)` to keep a part) and `( )`. No `length`, `substr`, `index` or `match` words.
 
-**echo**: `-n` only. No escapes (`\n`, `\c`).
+**echo**: `-n` only, and any first word that starts with `-n` is taken for it (`echo -nothing here` prints `here`, with no new line). No escapes (`\n`, `\c`), which came later, and which dash's and Korn's have.
 
 **The rest** (options as their pages give them):
 

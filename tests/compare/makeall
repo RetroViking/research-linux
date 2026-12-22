@@ -95,7 +95,7 @@ install: ga
 	cp ga $B/gset
 	chmod u+s $B/gset
 	ln -s ga $B/gb
-	printf '#!/bin/sh\n' >$B/ga-config
+	echo '#!/bin/sh' >$B/ga-config
 	chmod 755 $B/ga-config
 	for f in $B/gone $L/locale/x $M/man1/ga.1 $M/man1/gone.1 $M/man3/ga.3 \
 		$M/de/man1/ga.1; do echo >$$f; done

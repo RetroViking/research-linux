@@ -20,7 +20,7 @@ w)	read -r f
 	setbg "$f" &;;
 s)	while read -r f; do xclip -sel c -target image/png "$f"; done &&
 	notify-send Done 'Image(s) copied to clipboard';;
-d)	test "`printf 'Yes\nNo' | dmenu -i -p 'Delete selection?'`" = Yes &&
+d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes &&
 	while read -r f; do rm -f "$f"; done &&
 	notify-send Done 'Image(s) deleted';;
 y)	xclip -in -filter | while read -r f

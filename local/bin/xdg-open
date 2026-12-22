@@ -4,7 +4,7 @@
 : of xdg-open as is used
 if [ -e "$1" ]
 then	t=`file -Lb --mime-type -- "$1"`
-else	t=x-scheme-handler/${1%%:*}
+else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
 fi
 d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" $XDG_CONFIG_HOME/mimeapps.list`
 for f in $XDG_DATA_HOME/applications/$d /usr/lib/applications/$d

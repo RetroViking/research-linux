@@ -38,6 +38,14 @@ to see the difference show.
   git show HEAD:local/bin/linkhandler >/tmp/old
   STUBS='setsid curl xdg-open dl transadd' compare/script /tmp/old ../local/bin/linkhandler https://a/b.png
   ```
+  With `WITH`, the second runs in another shell, and may be the same script:
+
+  ```
+  WITH=~/local/src/v7_shell/sh compare/script ../root/bin/man ../root/bin/man 8 rc
+  ```
+
+  A script that names files or programs by their paths, as `/etc/rc` does, needs `FAKE`,
+  which puts them in the home, or it would reach the real ones.
 - `compare/makeall old new` takes both versions of `makeall` through seventeen steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal. It takes a few seconds, and nothing it
@@ -56,3 +64,8 @@ to see the difference show.
 - `03-bloat-tour` has what the archive can't show, from v7 booted in SIMH: `/dev`, and the
   processes.
 - `v7/commands.md` says what v7's shell and commands support, for scripts in its style.
+- v7's shell itself runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy
+  on [Sven Mascheck's page](https://www.in-ulm.de/~mascheck/bourne/index.html). It's built
+  in `~/local/src/v7_shell`. A script written as v7's is run in it, not judged by eye, and
+  compared with itself in dash (see below). It adds `#` comments to v7's. Not with its `-n`:
+  that runs no command, `read` neither, so a `while read` never ends.

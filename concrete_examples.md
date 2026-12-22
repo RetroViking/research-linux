@@ -117,7 +117,9 @@ that will do:
 1. **v7's**, for a simple job that needn't be fast (`/etc/rc`, `/bin/man`, `watchlater`).
    No functions. `:` comments. `case` before `test`. `expr`, `basename`. `A=b` and then
    `export A`. v7's commands, with the options v7 gave them (`tests/v7/commands.md`), until
-   the job needs a later one.
+   the job needs a later one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
+   `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, and a blank in `${x+a b}` without quotes.
+   v7's shell itself says so, as it runs here: see `tests/README.md`.
 2. **Heirloom's**, Bourne's shell as System V left it, for a job that needs functions, or is
    mostly modern programs (`menu`, `dl`, `makeall`). v7's ways, and: functions, `#` comments
    if you like, `[ ]` after `if`, `${x:-y}`. Also `${x#y}` and `${x%y}`, where `expr` would be
@@ -154,6 +156,12 @@ done
   and `;;` touches what it ends. A loop or a `case` of one short command may be one line.
 - A `:` comment is worded without quotes, backquotes, `;`, `&`, `|`, `<`, `>` or
   parentheses: the shell reads it, and one apostrophe swallows the code up to the next one.
+- `echo` prints, as in v7, which had no `printf`. `printf` is for two cases. One is a text
+  that isn't known, as a file name or a download: dash's `echo`, like Korn's, takes a `-n`
+  at its start for the option, and acts on a backslash in it (`\1` became a control
+  character in `tests/compare/script`, whose `sed` then redirected nothing). The other is a
+  format that `echo` would make harder: `%02x`, or one line for each of many words. A new
+  line inside an `echo` is typed as one, not as `\n`.
 - What is printed again and again, or fails in the same way, is a function (`die`, `say`),
   as is each phase of what won't fit on a screen.
 

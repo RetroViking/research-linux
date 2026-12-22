@@ -17,7 +17,7 @@ die 'boot the ISO with firmware_class.dyndbg=+p (README.md says how)'
 swapoff -a
 umount -R /mnt 2>/dev/null || :
 lsblk -dpo NAME,SIZE,MODEL -e 7
-printf 'The disk to install on: '
+echo -n 'The disk to install on: '
 read -r disk
 test -b "$disk" || die "$disk is no disk"
 case $disk in *[0-9]) p=${disk}p;; *) p=$disk; esac
@@ -26,11 +26,11 @@ if mount ${p}2 /mnt 2>/dev/null && test -f /mnt/installing
 then	echo 'An install stopped on it: this one goes on from there.'
 else	umount /mnt 2>/dev/null || :
 	lsblk -po NAME,SIZE,FSTYPE,LABEL $disk
-	printf 'All of it will be erased: type yes to go on: '
+	echo -n 'All of it will be erased: type yes to go on: '
 	read -r a
 	test "$a" = yes || exit 1
 fi
-printf 'Your user name: '
+echo -n 'Your user name: '
 read -r user
 case $user in
 ''|[!a-z]*|*[!a-z0-9_-]*)
@@ -40,8 +40,8 @@ esac
 # $1's password, as /etc/shadow holds it: SHA-512, which musl's crypt reads. Not
 # in p, the disk's partitions' prefix: the shell has no local variables
 pw() {
-	until	printf 'Password for %s: ' $1; read -r w
-		printf '\nAgain: '; read -r q; echo
+	until	echo -n "Password for $1: "; read -r w
+		echo; echo -n 'Again: '; read -r q; echo
 		test "$w" = "$q" && test -n "$w"
 	do	echo 'They differ, or are empty.'
 	done
@@ -107,7 +107,7 @@ curl -fsSL https://api.github.com/repos/$r/releases/tags/packages |
 	done
 test -x /mnt/bin/sh || die "no packages: $r has no release named packages"
 chown -R 1000:998 /mnt/usr/src $i
-printf %s "$s" >/mnt/etc/shadow
+echo -n "$s" >/mnt/etc/shadow
 chmod 600 /mnt/etc/shadow
 {	echo 'ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel
 update_config=1'

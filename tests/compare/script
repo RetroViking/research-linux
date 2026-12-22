@@ -7,22 +7,36 @@
 : name in CAN. SETUP is commands that fill the home, and IN the file there to
 : give as stdin. FAKE names directories, as /sys and /etc, that both look for in
 : the home instead. SORT=1 is for a script that runs things side by side, SHOW=1
-: shows the log, and MAX is how many seconds each gets, 10 unless told.
-: kill is always a stand-in, _kill, as the one built into the shell would be
-: real
+: shows the log, and MAX is how many seconds each gets, 10 unless told. WITH
+: names another shell for the second, as that of v7, which gets a [ and a test
+: that take what those of v7 took. Then old and new may be the same file. kill
+: is always a stand-in, _kill, as the one built into the shell would be real
 case $# in
 [01])	echo usage: script old new [arg ...] >&2
 	exit 1
 esac
 T=/tmp/compare$$
-trap 'rm -rf $T; exit' 1 2 3 15
+trap 'rm -rf $T; exit' 1 2 3 13 15
 mkdir $T || exit
 
+cat >$T/sed <<\!
+s,\(^\|[ 	;&|(]\)kill ,\1_kill ,g
+s,\(^\|[^A-Za-z0-9_]\)PATH=/bin$,\1PATH=$PATH,
+!
 for d in $FAKE
-do	echo 's|\(^\|[^A-Za-z0-9_.}]\)'$d'\([/$]\)|\1$HOME'$d'\2|g'
-done >$T/sed
-echo 's/\(^\|[ 	;&|(]\)kill /\1_kill /g' >>$T/sed
+do	cat <<!
+s,\(^\|[^A-Za-z0-9_.}]\)$d\([/\$]\),\1\$HOME$d\2,g
+!
+done >>$T/sed
 sed -f $T/sed "$1" >$T/old && sed -f $T/sed "$2" >$T/new || exit
+: what is left of them would be the real ones
+for d in PATH= $FAKE
+do	grep "\(^\|[^A-Za-z0-9_.}]\)$d/" $T/old $T/new && {
+		echo 'script: these would reach the real programs, or files' >&2
+		rm -rf $T
+		exit 1
+	}
+done
 shift
 shift
 
@@ -41,9 +55,18 @@ exit 0
 chmod 755 $T/stub
 mkdir $T/bin
 for c in $STUBS _kill; do ln -s $T/stub $T/bin/$c; done
+case $WITH in
+?*)	echo '#!/bin/sh
+test "$@"' >$T/bin/test
+	echo '#!/bin/sh
+[ "$@"' >$T/bin/[
+	chmod 755 $T/bin/test $T/bin/[
+esac
 
+: runs $1, the old or the new, with the shell $2 and the rest as its arguments
 run() (
-	v=$1
+	v=$1 s=$2
+	shift
 	shift
 	rm -rf $T/home
 	mkdir $T/home
@@ -52,23 +75,23 @@ run() (
 	export RAN HOME XDG_RUNTIME_DIR CAN EATS
 	>$RAN
 	eval "$SETUP"
-	PATH=$T/bin:$PATH sh $T/$v "$@" <${IN:-/dev/null} >$T/said.$v 2>&1 &
+	PATH=$T/bin:$PATH $s $T/$v "$@" <${IN:-/dev/null} >$T/said.$v 2>&1 &
 	p=$!
 	(sleep ${MAX:-10} && kill -9 $p) >/dev/null 2>&1 &
 	{ wait $p; r=$?; kill $!; } 2>/dev/null
 	echo "exit $r" >>$T/said.$v
-	sed "s|$T/$v: [0-9]*|script|" $T/said.$v >$T/x
+	sed "s|$T/$v: [0-9]*:* *|script: |" $T/said.$v >$T/x
 	mv $T/x $T/said.$v
 	test ! "$SORT" || sort -o $RAN $RAN
-	find . ! -type d | sort | while read -r f
+	find . ! -type d | sort | while IFS= read -r f
 	do	if [ -h "$f" ]
 		then	echo "$f -> `readlink "$f"`"
 		else	echo "$f `cksum <"$f"`"
 		fi
 	done >$T/left.$v
 )
-run old "$@"
-run new "$@"
+run old sh "$@"
+run new "${WITH-sh}" "$@"
 
 r=0
 for x in ran said left

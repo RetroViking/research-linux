@@ -39,7 +39,8 @@ up() {
 	test $p = sys && return
 	t=`mktemp -d -p $S`
 	if	{	sed s/.// $P/files
-			printf 'usr/src/%s\n' $P/files $P/version
+			echo usr/src/$P/files
+			echo usr/src/$P/version
 		} | bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst \
 			-C / -T - &&
 		gh release upload packages $t/$p.tar.zst --clobber

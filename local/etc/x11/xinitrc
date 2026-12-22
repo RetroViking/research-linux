@@ -22,6 +22,6 @@ os.dup2(s.fileno(), 3)
 os.environ.update(LISTEN_FDS="1", LISTEN_PID=str(os.getpid()))
 os.execvp(sys.argv[1], sys.argv[1:])' \
 	rclone serve webdav -q --config /dev/null --read-only \
-	--include '/{movies,tv}/**' ~/srv/media &
+	--include '/{movies,tv}/**' $HOME/srv/media &
 
 exec dwm

@@ -104,7 +104,7 @@ case $1 in
 
 emoji)
 	c=`cut -d ';' -f1 $XDG_DATA_HOME/chars/* | dmenu -i -l 30`
-	test "$c" && printf %s ${c%% *} | xclip -sel c &&
+	test "$c" && echo -n ${c%% *} | xclip -sel c &&
 	xdotool key Shift+Insert;;
 
 kill)
@@ -116,7 +116,7 @@ tsp)
 	test "$t" && tsp -k ${t%% *} && pkill -10 status;;
 
 shutdown)
-	test "`printf 'Yes\nNo' | dmenu -i -p 'Shutdown?'`" = Yes &&
+	test "`(echo Yes; echo No) | dmenu -i -p 'Shutdown?'`" = Yes &&
 	doas poweroff;;
 
 sybil)
@@ -204,5 +204,6 @@ esac
 : the toggles set n, the name of what they turn on or off, i, its icon, and s,
 : the signal the bar takes for it, and y once a menu has asked
 test $n &&
-test "${y:-`printf 'No\nYes' | dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
+test "${y:-`(echo No; echo Yes) |
+	dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
 say $i "$n $2" && sleep 1 && pkill -$s status

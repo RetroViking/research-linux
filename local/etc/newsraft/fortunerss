@@ -1,6 +1,6 @@
 #!/bin/sh
 : an RSS feed of one random line of a file, the fortunes unless one is named
-f=${1:-$XDG_DATA_HOME/fortunes}
+f=${1-$XDG_DATA_HOME/fortunes}
 test -s "$f" || exit
 l=`awk 'BEGIN { srand() } rand() * NR < 1 { l = $0 } END { print l }' "$f" |
 	sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`

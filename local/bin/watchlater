@@ -3,7 +3,7 @@
 : directories with sound in them to your music. Then a directory goes that has
 : no film, sound, book or archive left in it
 : ${WL?} ${XDG_MUSIC_DIR?}
-chdir "${1:-$HOME/srv/media/torrents}" || exit
+chdir "${1-$HOME/srv/media/torrents}" || exit
 empty . && exit
 mkdir -p $WL $XDG_MUSIC_DIR
 

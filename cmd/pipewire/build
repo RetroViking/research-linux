@@ -18,7 +18,8 @@ rm='bin/pipewire-aes67 bin/pipewire-avb bin/pw-* bin/spa-*
 build() {
 	std
 	mkdir -p $D/usr/lib/pipewire/pipewire.conf.d
-	printf 'context.exec = [\n\t{ path = "%s" }\n\t{ path = "%s" }\n]\n' \
-		wireplumber pipewire-pulse \
-		>$D/usr/lib/pipewire/pipewire.conf.d/exec.conf
+	echo 'context.exec = [
+	{ path = "wireplumber" }
+	{ path = "pipewire-pulse" }
+]' >$D/usr/lib/pipewire/pipewire.conf.d/exec.conf
 }

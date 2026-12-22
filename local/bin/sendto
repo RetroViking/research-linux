@@ -15,10 +15,12 @@ if [ ! -d "$d" ]
 then	notify-send "$d is not a directory"
 	exit 1
 fi
-IFS='
+r=0 IFS='
 '
-set -f
-if safe $1 `cat` "$d"
-then	notify-send Done "File(s) $past to $d"
-else	notify-send Error "Not every file was $past to $d"
-fi
+while read f
+do	safe $1 "$f" "$d" || r=1
+done
+case $r in
+0)	notify-send Done "File(s) $past to $d";;
+*)	notify-send Error "Not every file was $past to $d"
+esac

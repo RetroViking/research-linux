@@ -41,7 +41,7 @@ cmd open &{{
 
 cmd extract %{{
 	set -f
-	case `printf 'No\nYes\n' | dmenu -i -p 'Extract files?'` in
+	case `(echo No; echo Yes) | dmenu -i -p 'Extract files?'` in
 	Yes)	for f in $fx; do bsdtar -xvf "$f"; done
 	esac
 }}

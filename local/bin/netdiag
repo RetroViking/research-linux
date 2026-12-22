@@ -14,7 +14,8 @@ p=/sys/bus/pci e=$p/drivers/ath9k
 
 run() {
 	for cmd
-	do	printf '\n$ %s\n' "$cmd"
+	do	echo
+		echo "\$ $cmd"
 		eval "$cmd" 2>&1
 	done
 }

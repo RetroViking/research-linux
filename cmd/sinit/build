@@ -10,8 +10,10 @@ build() {
 	mkdir -p $D/etc $D/bin $D/usr/man/man8
 	cp sinit $D/etc/init
 	cp sinit.8 $D/usr/man/man8/init.8
-	printf '#!/bin/sh\nexec kill -USR1 1\n' >$D/bin/poweroff
-	printf '#!/bin/sh\nexec kill -INT 1\n' >$D/bin/reboot
+	echo '#!/bin/sh
+exec kill -USR1 1' >$D/bin/poweroff
+	echo '#!/bin/sh
+exec kill -INT 1' >$D/bin/reboot
 	chmod 755 $D/bin/poweroff $D/bin/reboot
 	ln -s init.8 $D/usr/man/man8/poweroff.8
 	ln -s init.8 $D/usr/man/man8/reboot.8

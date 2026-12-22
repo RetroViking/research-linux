@@ -2,14 +2,16 @@
 : makes the bookmarks in bm-dirs and bm-files, a key and a path a line, into
 : aliases and variables for ksh, and keys for lf
 c=${XDG_CONFIG_HOME?}
+s='s/[ 	]*#.*//; /^$/d; s/[ 	][ 	]*/ /'
 exec 3>$c/shell/shortcutrc 4>$c/lf/shortcutrc
-sed 's/#.*//; /^[ 	]*$/d' $c/shell/bm-dirs | while read -r k d
+sed "$s" $c/shell/bm-dirs | while read k d
 do	eval d=\"$d\"
-	printf "alias %s='cd %s && ls -A'\nexport %s=%s\n" $k "$d" $k "$d" >&3
-	printf 'map f%s cd "%s"\n' $k "$d" >&4
+	echo "alias $k='cd $d && ls -A'
+export $k=$d" >&3
+	echo "map f$k cd \"$d\"" >&4
 done
-sed 's/#.*//; /^[ 	]*$/d' $c/shell/bm-files | while read -r k f
+sed "$s" $c/shell/bm-files | while read k f
 do	eval f=\"$f\"
-	printf "alias %s='\$EDITOR %s'\n" $k "$f" >&3
-	printf 'map F%s $$EDITOR "%s"\n' $k "$f" >&4
+	echo "alias $k='\$EDITOR $f'" >&3
+	echo "map F$k \$\$EDITOR \"$f\"" >&4
 done

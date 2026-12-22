@@ -15,5 +15,6 @@ build() {
 		tr -d ",'" | while read -r c l
 	do	for x in $l; do ln -s $c $d/Adwaita/cursors/$x; done
 	done
-	printf '[Icon Theme]\nInherits=Adwaita\n' >$d/default/index.theme
+	echo '[Icon Theme]
+Inherits=Adwaita' >$d/default/index.theme
 }
