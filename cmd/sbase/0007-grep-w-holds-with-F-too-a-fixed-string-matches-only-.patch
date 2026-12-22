@@ -1,4 +1,4 @@
-From 5ae7cfb0cae22bc476ed420094beb77dca543c11 Mon Sep 17 00:00:00 2001
+From 583a0e75543e27a04ebc7f11e6814e6defcdb1a1 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 22:18:35 +0200
 Subject: [PATCH] grep: -w holds with -F too: a fixed string matches only as a
@@ -6,11 +6,11 @@ Subject: [PATCH] grep: -w holds with -F too: a fixed string matches only as a
  -wF dwm matched xdwm)
 
 ---
- grep.c | 19 ++++++++++++++++++-
- 1 file changed, 18 insertions(+), 1 deletion(-)
+ grep.c | 23 ++++++++++++++++++++++-
+ 1 file changed, 22 insertions(+), 1 deletion(-)
 
 diff --git a/grep.c b/grep.c
-index 8ca6d51..1a92aee 100644
+index 8ca6d51..3b0d844 100644
 --- a/grep.c
 +++ b/grep.c
 @@ -1,4 +1,5 @@
@@ -32,27 +32,31 @@ index 8ca6d51..1a92aee 100644
  
  static int Eflag;
  static int Fflag;
-@@ -75,6 +79,19 @@ addpatternfile(FILE *fp)
+@@ -75,6 +79,23 @@ addpatternfile(FILE *fp)
  		enprintf(Error, "read error:");
  }
  
-+/* the fixed string pat in buf, with -w as a whole word: what's on either side is no letter, digit or _ */
++/* the fixed string pat in buf, with -w as a whole word: what's on either side is no letter, digit or _.
++ * An empty pat is tried at the line's end too, and no further */
 +static int
 +fmatch(const char *buf, const char *pat)
 +{
-+	const char *s;
++	const char *s = buf;
 +	size_t n = strlen(pat);
 +
-+	for (s = buf; (s = (iflag ? strcasestr : strstr)(s, pat)); s++)
++	do {
++		if (!(s = (iflag ? strcasestr : strstr)(s, pat)))
++			return 0;
 +		if (!wflag || ((s == buf || !ISWORD(s[-1])) && !ISWORD(s[n])))
 +			return 1;
++	} while (*s++);
 +	return 0;
 +}
 +
  static int
  grep(FILE *fp, const char *str)
  {
-@@ -98,7 +115,7 @@ grep(FILE *fp, const char *str)
+@@ -98,7 +119,7 @@ grep(FILE *fp, const char *str)
  						break;
  					}
  				} else {

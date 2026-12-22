@@ -1,4 +1,4 @@
-From f5e6fb732e67ce69041a283449c66ea228f77321 Mon Sep 17 00:00:00 2001
+From 6fe1bc37b1d12060832a51dbde0cf0b8f79c2fcf Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 09:22:03 +0200
 Subject: [PATCH] ed.1: -, v7's name for -s, which our ed takes and the page
