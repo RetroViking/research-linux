@@ -16,7 +16,13 @@ remove,bus/usb/*)
 esac
 f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
-test $SUBSYSTEM = backlight && f=/sys$DEVPATH/brightness && own video 664 && cat /etc/brightness >$f 2>/dev/null
+if [ $SUBSYSTEM = backlight ]
+then	f=/sys$DEVPATH/brightness
+	own video 664
+	# a twentieth at least, as a screen turned down to 0 stayed black at the next boot, and only X has the
+	# keys to raise it
+	read b 2>/dev/null </etc/brightness && read m </sys$DEVPATH/max_brightness && echo $((b*20 > m ? b : m/20)) >$f
+fi
 case $DEVNAME in
 dri/*)	own video 660;;
 input/*) own input 660;;

@@ -592,6 +592,8 @@ to fetch.
   Wi-Fi menu (`menu wifi`), after a 3-second scan: it leaves the network you're on, or
   joins one in range, each with its signal, as the kernel rates it (asking a new one's password, which shows as you type it, and
   keeping it in `/etc/wpa_supplicant.conf`), forgets one, or turns Wi-Fi off, or on.
+  It joins open and WPA2 networks, but not one that takes WPA3 alone, or a user name, as
+  wpa_supplicant is built without a TLS library.
 - Super+Shift+Z mounts a disk's partition, a disc or an Android phone where you say
   (`mountctl`), and Super+Shift+M unmounts one: do it before unplugging a disk, as what
   you copied may not be on it yet. If it says that something still uses the disk, close
@@ -640,7 +642,8 @@ realtime priority it takes, which rtkit grants elsewhere.
 While you're logged in, the xinitrc serves `~/srv/media/movies` and `~/srv/media/tv`,
 read-only, over WebDAV on port 8080, through rclone, which your cloud drives already
 use. Nothing else in `srv/media` is listed or served, but anyone on the same network
-can browse and play those two. In NOVA, the Android video player (phone or TV), add a
+can browse and play those two (not from the internet: it serves over IPv4 alone, which the
+router keeps in). In NOVA, the Android video player (phone or TV), add a
 WebDAV share: the laptop's address (`ip -4 addr show wlan0`), port 8080, path `/`.
 NOVA knows an episode by `S01E05` or `1x05` in its file name, or by a
 `<show>/Season 1/` folder above it, and takes any other file for a film.

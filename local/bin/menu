@@ -52,12 +52,15 @@ wifi()
 	then	k=`wpa_cli -i $w add_network`
 		ok set_network $k ssid "\"$1\""
 		case `wpa_cli -i $w scan_results | while IFS='	' read -r _ _ _ f s; do test "$s" = "$1" && echo "$f"; done` in
-		*WPA*|*RSN*)
-			p=`dmenu -p "Password for $1:" </dev/null` && ok set_network $k psk "\"$p\"" || {
+		*PSK*)	p=`dmenu -p "Password for $1:" </dev/null` && ok set_network $k psk "\"$p\"" || {
 				ok remove_network $k
 				notify-send -i $PIX/wifi-off.png "Not joining $1" 'A password is 8 to 63 characters'
 				return 1
 			};;
+		*WPA*|*RSN*)
+			ok remove_network $k
+			notify-send -i $PIX/wifi-off.png "Can't join $1" 'It takes WPA3 alone, or a user name'
+			return 1;;
 		*)	ok set_network $k key_mgmt NONE
 		esac
 	fi
