@@ -658,11 +658,12 @@ If the internet dies, typically after heavy downloading, run `netdiag` before
 rebooting. It saves the network state to `~/local/var/state/netdiag-<time>.txt`,
 then tries fixes cheaper than a reboot and stops at the first that works.
 
-If the computer freezes, as when the RAM is full, the kernel still listens: hold Alt and
-PrtSc (SysRq), and press `f`, which kills the program that takes the most memory. If
-that's no help, press `s`, `u` and `o` the same way, a few seconds apart: it writes the
-disks, makes them read-only and turns the power off, stopping the disk first, where
-holding the power button cuts it.
+If the computer freezes, as when the RAM is full, the kernel still listens: hold Alt, tap
+SysRq (PrtSc, with Fn where it shares its key with another, as PgDn), and with Alt still
+down press `f`, which kills the program that takes the most memory. If that's no help,
+press `s`, `u` and `o` the same way, a few seconds apart: it writes the disks, makes them
+read-only and turns the power off, stopping the disk first, where holding the power button
+cuts it.
 
 On battery, the laptop turns itself off below 5% (`/etc/crontab`), as at 0% the power would go
 with the disk spinning and everything mounted. The bar warns from 25%: `[ ! ]`.
