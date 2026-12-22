@@ -184,7 +184,7 @@ the reason goes.
 | What | Why it stays for now |
 |---|---|
 | **glibc** | Firefox, OnlyOffice and the other programs that come already built need it. So do the programs that load code while they run, which a static program cannot do: the graphics drivers, PipeWire, GTK, `cmus`, Python. |
-| **Dynamic programs** (92 of the 216 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
+| **Dynamic programs** (92 of the 215 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
 | **`/lib64`** | One link. Each glibc program has the name `/lib64/ld-linux-x86-64.so.2` in it, because the rules for x86-64 fix that name. It goes with glibc. |
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. |
