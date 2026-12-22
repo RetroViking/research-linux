@@ -1,5 +1,5 @@
-# pgrep and pkill, which your scripts and dwm's keys run: sbase and ubase have
-# the rest of procps. A release: its git needs gettext.
+# pgrep and pkill: the rest is sbase's and ubase's
+# git needs gettext
 url='https://downloads.sourceforge.net/procps-ng/procps-ng-$v.tar.xz'
 ver='tag https://gitlab.com/procps-ng/procps.git v'
 static=musl

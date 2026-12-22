@@ -1,14 +1,7 @@
-# GIMP, its makers' AppImage, less its translations and its headers, which only
-# plug-ins' builds read, and its makers' own build tools (Python's pip,
-# setuptools and meson among them, gimptool, .pc files). Nor its "goat
-# exercises", demos for those who write plug-ins, and the JavaScript engine only
-# they run.
-# Its source builds only beside libraries that only CMake or Rust build. Its
-# AppRun, which gimp links to, finds its own directory, and starts there, as its
-# programs name their loader by a path relative to it
-# (.//usr/lib64/ld-linux-x86-64.so.2). It checks for no updates, which makeall
-# brings, and which it couldn't fetch: GIO reads https through GVFS's daemon,
-# not here.
+# its makers' AppImage: some libraries of its source need CMake or Rust
+# what goes is for those who write plug-ins, with their demos (goat, gjs)
+# AppRun starts in its own directory, as the programs name ld.so relative to it
+# no check for updates: that's makeall's, and GIO's https needs GVFS
 ver='curl -fsL https://www.gimp.org/gimp_versions.json |
 	sed -n "s/.*\"filename\": \"GIMP-\(.*\)-x86_64.AppImage\".*/\1/p" |
 	head -1'

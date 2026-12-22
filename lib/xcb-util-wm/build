@@ -1,5 +1,4 @@
-# A release: its git takes its macros from a submodule. Xephyr needs its ICCCM
-# library; its EWMH one, which nothing links, goes.
+# for Xephyr, which links its ICCCM library alone
 url='https://xcb.freedesktop.org/dist/xcb-util-wm-$v.tar.xz'
 ver='latest https://xcb.freedesktop.org/dist/ xcb-util-wm'
 deps=xcb-util

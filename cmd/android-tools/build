@@ -1,6 +1,5 @@
-# adb, which your aliasrc runs with its keys in ~/local/share/android, from
-# Google's platform-tools, which build only inside Android's own tree. Its
-# version is in Google's list of what its SDK manager downloads.
+# Google's own build, as adb builds only inside Android's tree
+# the version is from the list its SDK manager reads
 ver='listed https://dl.google.com/android/repository/repository2-3.xml \
 	"platform-tools_r\([0-9.]*\)-linux\.zip"'
 build() {

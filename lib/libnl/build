@@ -1,12 +1,8 @@
-# The netlink library wpa_supplicant talks to the Wi-Fi driver with.
-# wpa_supplicant is static and nothing else links it, so it's built for musl
-# alone, into musl's directory.
+# for wpa_supplicant, which is static, so for musl alone
 url='https://github.com/thom311/libnl/releases/download/libnl$v/libnl-`echo $v | tr _ .`.tar.gz'
 ver='tag https://github.com/thom311/libnl libnl'
 static=musl
 conf='--disable-cli --prefix=/usr/lib/musl --libdir=/usr/lib/musl/lib'
-# the tables of names that only libnl-route's tools read, the pages of those
-# tools, and the libraries wpa_supplicant doesn't link: idiag, nf, route and
-# xfrm
+# what only libnl-route's tools read, and what wpa_supplicant doesn't link
 rm='etc/libnl usr/man/man8 usr/lib/musl/lib/libnl-[inrx]*
 	usr/lib/musl/lib/pkgconfig/libnl-[inrx]*'

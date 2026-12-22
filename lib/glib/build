@@ -1,11 +1,6 @@
-# The library WirePlumber and GTK are written with. Releases have an even minor
-# version. Its commands only serve builds, so they go in /usr/lib/build, but for
-# those no build runs.
-# libgthread goes: it's empty, as GLib holds its threads itself, and nothing
-# links it.
-# libgirepository goes too, as nothing here uses introspection. Nor what only
-# other tools read, gdb, valgrind and those that check XML: its scripts, its
-# list of false alarms and its grammars.
+# even minor versions are releases
+# commands in /usr/lib/build, as they only serve builds, but x, which none runs
+# libgthread is empty, and nothing here uses introspection
 git=https://gitlab.gnome.org/GNOME/glib.git
 ref='tags/2.[0-9][02468].*'
 deps='pcre2 libffi zlib packaging'
@@ -21,7 +16,7 @@ rm="`for c in $x; do echo usr/lib/build/$c; done` lib/libgthread-2.0.* \
 	usr/lib/glib-2.0/gdb usr/lib/glib-2.0/valgrind usr/lib/glib-2.0/dtds \
 	usr/lib/glib-2.0/schemas/gschema.dtd"
 build() {
-	# gvdb is a git submodule
+	# gvdb
 	git submodule update -q --init --depth 1
 	std
 }

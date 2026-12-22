@@ -1,7 +1,5 @@
-# The JPEG library imlib2 and gdk-pixbuf read photos with: the Independent JPEG
-# Group's own, built by its configure, where libjpeg-turbo, two or three times
-# faster, builds only with CMake. Without its converters, cjpeg and the like,
-# but jpegtran, which nsxiv's key handler rotates photos with, losing nothing.
+# not libjpeg-turbo, two or three times faster, which needs CMake
+# jpegtran stays, for nsxiv to rotate photos without loss
 url='https://www.ijg.org/files/jpegsrc.v$v.tar.gz'
 ver='listed https://www.ijg.org/files/ \
 	"jpegsrc\.v\([0-9][0-9a-z]*\)\.tar\.gz"'

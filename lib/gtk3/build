@@ -1,9 +1,6 @@
-# Firefox's toolkit. Without its headers, as only upstream's binaries use it,
-# its tools, its input-method modules, which it finds only by an index that
-# isn't made here, their settings, and libgailutil, which GTK 2's accessibility
-# modules linked. Nor its Emacs keys, which no setting turns on, nor its data
-# directory: lists of emoji in 23 other languages (English's is in the library),
-# and what only valgrind and XML's checkers read.
+# for Firefox
+# its input methods need an index that isn't made here
+# libgailutil is for GTK 2, usr/lib/gtk-3.0 for emoji in 23 other languages
 git=https://gitlab.gnome.org/GNOME/gtk.git
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11

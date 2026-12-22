@@ -1,13 +1,8 @@
-# Builds run it (glibc's, meson), and so do you (yt-dlp, whose
-# --cookies-from-browser reads Firefox's cookies with sqlite). Without pip:
-# python3 -m ensurepip --user puts it in your home, where it installs your
-# Python programs. Without readline, which is here for bluetoothctl, so that it
-# doesn't depend on which came first. Without pydoc, and with its modules
-# compiled once: the copies for python -O and -OO go, as nothing here runs
-# those. Without _hashlib, as LibreSSL lacks the scrypt it needs: hashlib makes
-# its hashes itself, but has no pbkdf2_hmac or scrypt. The headers of its own
-# internals go: modules in C use the others. So does turtle, which needs
-# tkinter.
+# for builds, yt-dlp and your own programs
+# no pip: python3 -m ensurepip --user puts it in your home
+# no readline, or it depends on which of the two came first
+# no _hashlib, as LibreSSL lacks scrypt: hashlib has no pbkdf2_hmac either
+# sqlite, for yt-dlp to read Firefox's cookies
 git=https://github.com/python/cpython
 ref='tags/v3.*'
 deps='zlib zstd libressl libffi xz bzip2 sqlite ncurses'
@@ -20,7 +15,7 @@ rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter
 build() {
 	std
 	find $D -name '*.opt-[12].pyc' -exec rm {} +
-	# one name, python3, and not its version's too
+	# one name, python3
 	cd $D/bin
 	rm python3
 	mv python3.[0-9]*[0-9] python3

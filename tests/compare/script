@@ -1,16 +1,13 @@
 #!/bin/sh
-: script old new [arg ...] runs two versions of a script, each in a fresh home,
-: with stand-ins for the programs they call, and shows what differs in what they
-: ran, printed, exited with or left in the home. The environment tells it the
-: rest. STUBS names the programs to stand in for. Each logs its arguments, and
-: its stdin if EATS names it, then answers with the commands in the file of its
-: name in CAN. SETUP is commands that fill the home, and IN the file there to
-: give as stdin. FAKE names directories, as /sys and /etc, that both look for in
-: the home instead. SORT=1 is for a script that runs things side by side, or
-: leaves some running, SHOW=1 shows the log, and MAX is how many seconds each
-: gets, 10 unless told. WITH names another shell for the second, as that of v7.
-: Then old and new may be the same file. kill is always a stand-in, _kill, as
-: the one built into the shell would be real
+: script old new [arg ...] shows what differs in what they ran, printed and left
+: each runs in a fresh home, with a stand-in for kill, always
+: STUBS programs to stand in for, logged, CAN the directory of their answers
+: EATS those of them whose stdin is logged too
+: SETUP commands that fill the home, IN a file there to give as stdin
+: FAKE directories, as /sys and /etc, to look for in the home instead
+: SORT=1 for what runs things side by side, or leaves some, SHOW=1 for the log
+: MAX seconds for each, 10 unless told
+: WITH shell for the second, as that of v7. Then old may be new
 case $# in
 [01])	echo usage: script old new [arg ...] >&2
 	exit 1
@@ -29,7 +26,7 @@ s,\(^\|[^A-Za-z0-9_.}]\)$d\([/\$]\),\1\$HOME$d\2,g
 !
 done >>$T/sed
 sed -f $T/sed "$1" >$T/old && sed -f $T/sed "$2" >$T/new || exit
-: what is left of them would be the real ones
+: whatever is left would be the real thing
 for d in PATH= $FAKE
 do	grep "\(^\|[^A-Za-z0-9_.}]\)$d/" $T/old $T/new && {
 		echo 'script: these would reach the real programs, or files' >&2
@@ -56,7 +53,7 @@ chmod 755 $T/stub
 mkdir $T/bin
 for c in $STUBS _kill; do ln -s $T/stub $T/bin/$c; done
 
-: runs $1, the old or the new, with the shell $2 and the rest as its arguments
+: $1 old or new, $2 its shell, then the arguments
 run() (
 	v=$1 s=$2
 	shift

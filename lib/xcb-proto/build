@@ -1,4 +1,4 @@
-# The XML that libxcb is generated from, and the Python module that reads it.
+# libxcb is generated from it
 url='https://www.x.org/releases/individual/proto/xcb-proto-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/proto/ xcb-proto'
 deps=python

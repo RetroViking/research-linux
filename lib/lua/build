@@ -1,8 +1,4 @@
-# Lua, which vis runs its settings, syntax highlighting and status line in, and
-# WirePlumber its scripts: only the library, its headers and a pkg-config file
-# for WirePlumber's meson, as both link it, WirePlumber into a shared module, so
-# it's compiled position-independent. mpv's Lua is LuaJIT. A release, whose
-# makefile builds the library alone.
+# for vis and WirePlumber, whose module needs -fPIC; mpv's is LuaJIT
 url='https://www.lua.org/ftp/lua-$v.tar.gz'
 ver='latest https://www.lua.org/ftp/ lua'
 build() {

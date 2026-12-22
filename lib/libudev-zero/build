@@ -1,4 +1,3 @@
-# libudev for the programs that want it (libinput, PipeWire, the X server),
-# without udev: it hears of devices from hotplugd.
+# no udev: tells libinput, PipeWire and X of devices, as hotplugd tells it
 git=https://github.com/illiliti/libudev-zero
 ref='tags/[0-9]*'

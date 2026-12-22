@@ -1,6 +1,5 @@
 #!/bin/sh
-: maimpick [delay] takes a screenshot of what you pick. The delay, in seconds,
-: runs after you pick, time to open again what dmenu closed, a menu say
+: maimpick [seconds], time to reopen a menu that dmenu closed
 d=${XDG_PICTURES_DIR?} t=`date +%Y%m%d_%H%M%S`.png
 a=${1+"-d $1"}
 mkdir -p $d

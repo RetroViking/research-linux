@@ -1,4 +1,4 @@
-# It runs from its source: meson.py, in /usr/lib/meson.
+# runs from its source
 git=https://github.com/mesonbuild/meson
 ref='tags/[0-9]*'
 deps=python

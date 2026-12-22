@@ -1,4 +1,4 @@
-# Without its cvt command: X computes modes itself.
+# X computes modes itself, without cvt
 git=https://gitlab.freedesktop.org/xorg/lib/libxcvt.git
 ref='tags/libxcvt-*'
 rm='bin/*'

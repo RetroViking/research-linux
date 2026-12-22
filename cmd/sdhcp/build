@@ -1,4 +1,4 @@
-# The DHCP client, in /etc, out of your PATH, as only rc and netdiag run it.
+# DHCP, for /etc/rc and netdiag
 git=https://github.com/michaelforney/sdhcp
 ref=heads/master
 static=musl

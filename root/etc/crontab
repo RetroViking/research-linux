@@ -1,8 +1,6 @@
-# minute hour day-of-month month day-of-week command, as man cron says on the
-# hour, the clock from a time server, then the hardware clock from the clock, as
-# the kernel reads it at boot (hwclock warns, each time, that it writes UTC,
-# which the hardware clock keeps)
+# minute hour day month weekday command
+# the clock, then the hardware clock, which the kernel reads at boot
+# hwclock warns, each time, that it writes UTC
 0 * * * * /etc/rdate -n pool.ntp.org && /etc/hwclock -w /dev/rtc0 2>/dev/null
-# each minute, off before an empty battery cuts the power, with the disk
-# spinning and everything mounted
+# off below 5%, or the battery cuts the power with the disk spinning
 * * * * * cd /sys/class/power_supply/BAT* 2>/dev/null && read s _ <status && read c <capacity && test $s = Discharging -a $c -lt 5 && poweroff

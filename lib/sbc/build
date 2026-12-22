@@ -1,5 +1,4 @@
-# The Bluetooth audio codec headsets all speak, for PipeWire. Without its tools,
-# sbcenc and the like.
+# the codec every Bluetooth headset speaks, for PipeWire
 url='https://www.kernel.org/pub/linux/bluetooth/sbc-$v.tar.xz'
 ver='latest https://www.kernel.org/pub/linux/bluetooth/ sbc'
 conf='--disable-tester'

@@ -1,6 +1,5 @@
-# bluetoothctl's line editing. Without its examples, C sources put in its data
-# directory, and libhistory, whose functions libreadline holds too (history.h
-# stays, which bluez includes).
+# for bluetoothctl, whose build includes history.h
+# libreadline holds libhistory too
 url='https://ftp.gnu.org/gnu/readline/readline-$v.tar.gz'
 ver='latest https://ftp.gnu.org/gnu/readline/ readline'
 deps=ncurses

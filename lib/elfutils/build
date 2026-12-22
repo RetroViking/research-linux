@@ -1,4 +1,5 @@
-# Only libelf, which the kernel's build needs. A release: its git needs gettext.
+# libelf, for the kernel's build
+# git needs gettext
 url='https://sourceware.org/elfutils/ftp/$v/elfutils-$v.tar.bz2'
 ver='listed https://sourceware.org/elfutils/ftp/ "href=\"\(0\.[0-9]*\)/"'
 deps=zlib

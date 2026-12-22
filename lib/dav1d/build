@@ -1,4 +1,4 @@
-# AV1 video, which ffmpeg decodes with it.
+# AV1, for ffmpeg
 git=https://code.videolan.org/videolan/dav1d.git
 ref='tags/1.*'
 deps=nasm

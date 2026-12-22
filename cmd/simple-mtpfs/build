@@ -1,8 +1,6 @@
-# The phone's files, mounted (mountctl), with your patch: a directory is listed
-# again as it's read, so changes made on the phone show up without a remount
-# (sent upstream as phatina/simple-mtpfs#101). Its configure isn't in git: it's
-# compiled directly, from the sources its makefile.am lists, with what configure
-# would define.
+# for mountctl
+# patched to show the phone's changes without a remount (their #101)
+# no configure in git: built directly, with what it would define
 git=https://github.com/phatina/simple-mtpfs
 ref=heads/master
 deps='libmtp fuse2'

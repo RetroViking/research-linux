@@ -1,4 +1,3 @@
-# Without its fribidi command.
 git=https://github.com/fribidi/fribidi
 ref='tags/v*'
 conf='-Ddocs=false -Dtests=false'

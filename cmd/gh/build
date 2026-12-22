@@ -1,6 +1,5 @@
-# GitHub's command line, which git's credential helper is
-# (~/local/etc/git/config): its release's static Go build, without its 243 man
-# pages, which say what gh help does.
+# git's credential helper
+# gh help says what its 243 pages do
 ver='tag https://github.com/cli/cli v'
 build() {
 	unpack https://github.com/cli/cli/releases/download/v$v/gh_${v}_linux_amd64.tar.gz -C $D --strip-components 1 '*/bin/gh'

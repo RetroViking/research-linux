@@ -1,5 +1,4 @@
-# The fuzzy finder, which np, wp and se pick with: its static Go build, and its
-# man page.
+# for np, wp and se
 ver='tag https://github.com/junegunn/fzf v'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1

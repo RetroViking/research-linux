@@ -1,12 +1,7 @@
-# Xorg from git's main: only the development branch has TearFree, which its
-# modesetting driver turns on. Xephyr and Xvfb, Claude's test servers, come from
-# the same build; Xnest, which nothing runs, doesn't. Xorg runs as you, without
-# the setuid wrapper, which only drops root again where every GPU has a kernel
-# driver; its log and compiled keymaps go in /tmp. gtf, which X doesn't need to
-# compute modes, goes. Its fonts are the two built into it (fixed and cursor),
-# as there are no X font directories: the default path named six, missing at
-# every start. Nor does it ask acpid and APM about suspending: neither is here.
-# Its SHA-1 is LibreSSL's.
+# main, for TearFree
+# Xephyr and Xvfb are Claude's test servers
+# no setuid wrapper: it drops root anyway where the GPU has a kernel driver
+# built-ins, as there are no X font directories
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
 deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
@@ -17,9 +12,7 @@ conf='-Dxorg=true -Dxephyr=true -Dxnest=false -Dglamor=true \
 	-Dsystemd_logind=false -Dxwayland=false -Dxkb_dir=/usr/lib/X11/xkb \
 	-Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
 	-Dlinux_apm=false -Dlinux_acpi=false'
-# Seven modules that nothing here loads go, with their headers and pages: exa,
-# wfb, shadowfb, fbdevhw, int10 and vgahw serve drivers other than modesetting,
-# and inputtest X's own tests.
+# rm: modules for drivers other than modesetting, and for X's own tests
 rm='bin/gtf lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
 	lib/xorg/modules/libint10.so lib/xorg/modules/libshadowfb.so
 	lib/xorg/modules/libvgahw.so lib/xorg/modules/libwfb.so

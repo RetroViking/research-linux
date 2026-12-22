@@ -1,7 +1,5 @@
-# init, which v7 kept in /etc too. It runs /etc/rc at boot, then a getty on each
-# terminal /etc/ttys marks 1, again as each login ends, as v7's init did (patch
-# 0004), and /etc/shutdown when signalled: poweroff and reboot send the signals.
-# Its page goes by the name it has here, init.
+# /etc/init, as v7's: runs /etc/rc, then a getty for each 1 in /etc/ttys
+# poweroff and reboot signal it to run /etc/shutdown
 git=https://git.suckless.org/sinit
 ref='tags/v*'
 static=musl

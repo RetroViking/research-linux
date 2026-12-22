@@ -1,7 +1,5 @@
-# Node.js, its official build, with npm: SIByL's harness runs on it (npm i
-# fetches what it needs), and yt-dlp asks it to solve YouTube's JavaScript
-# challenges. Not its headers, for native addons, which node-gyp downloads
-# itself, nor its docs.
+# for SIByL's harness, with npm, and yt-dlp's JavaScript challenges
+# node-gyp downloads the headers itself
 ver='tag https://github.com/nodejs/node v'
 rm=usr/lib/node/bin/npx
 build() {

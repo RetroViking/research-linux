@@ -1,7 +1,5 @@
 #!/bin/sh
-: opens a file, or a URL, whose type is x-scheme-handler/ and its scheme, with
-: the first program mimeapps.list names for its type, else with BROWSER, as much
-: of xdg-open as is used
+: a file or URL, in what mimeapps.list names first for its type, else BROWSER
 if [ -e "$1" ]
 then	t=`file -Lb --mime-type -- "$1"`
 else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
@@ -11,6 +9,5 @@ for f in $XDG_DATA_HOME/applications/$d /usr/lib/applications/$d
 do	test -f $f && break
 done
 test -f $f || exec $BROWSER "$1"
-: the file or URL takes the place of its field code, quoted for eval, the rest
-: go
+: %f, %U and the like become the file, quoted for eval
 eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$1"/;s/%.//g;p;q;}' $f`"

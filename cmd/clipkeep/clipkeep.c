@@ -1,8 +1,7 @@
 /* See LICENSE file for copyright and license details.
  *
- * clipkeep keeps the clipboard's text once the program it was copied from
- * exits, where X would lose it: it reads the text of each copy while that
- * program runs, and serves it itself once the program lets the clipboard go.
+ * keeps the clipboard's text once the program it was copied from exits:
+ * read at each copy, served once the clipboard is let go
  */
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,17 +17,16 @@ static unsigned char *text;
 static unsigned long len;
 static int parts; /* a large text, coming in parts (INCR) */
 
-/* X's errors aren't fatal: a program that asked for the text may have exited
- * before it's answered, and a text of over 16 MB is more than one request
- * can hold, so it isn't served */
+/* not fatal: who asked for the text may be gone, or a text may be over 16 MB,
+ * more than a request holds, and isn't served */
 static int
 ignore(Display *d, XErrorEvent *e)
 {
 	return 0;
 }
 
-/* adds the text in prop to text, or notes that it comes in parts; deleting
- * prop asks for the next part. Returns prop's length: 0 ends the parts */
+/* adds prop to text, or notes that it comes in parts
+ * deleting prop asks for the next; returns prop's length, 0 after the last */
 static unsigned long
 take(void)
 {
@@ -52,7 +50,7 @@ take(void)
 	return n;
 }
 
-/* the text of the latest copy, which XConvertSelection asked for */
+/* the answer to owner's XConvertSelection */
 static void
 keep(XSelectionEvent *e)
 {
@@ -88,8 +86,7 @@ serve(XSelectionRequestEvent *r)
 	XSendEvent(dpy, r->requestor, False, 0, (XEvent *)&e);
 }
 
-/* a copy, read while its program runs; else the clipboard was let go, or its
- * program exited, and its text is served from here */
+/* a new copy, to read, or none: its program let go or exited, so serve ours */
 static void
 owner(XFixesSelectionNotifyEvent *e)
 {

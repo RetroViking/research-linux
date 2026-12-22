@@ -1,5 +1,4 @@
-# Releases have an even minor version; 1.90 was a preview of a Pango 2 that
-# didn't come. Without its tools.
+# even minor versions are releases, but 1.90, a Pango 2 that didn't come
 git=https://gitlab.gnome.org/GNOME/pango.git
 ref='tags/1.[5-8][02468].*'
 deps='glib cairo harfbuzz fribidi fontconfig freetype'

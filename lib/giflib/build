@@ -1,5 +1,4 @@
-# Only the library, which imlib2 reads GIFs with: its make builds HTML docs with
-# xmlto.
+# for imlib2; a whole make builds HTML, with xmlto
 git=https://git.code.sf.net/p/giflib/code
 ref='tags/[0-9]*'
 build() {

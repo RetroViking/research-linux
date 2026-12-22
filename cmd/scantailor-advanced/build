@@ -1,21 +1,14 @@
-# ScanTailor Advanced, its makers' AppImage: its source builds only with CMake.
-# Each of their builds is for the CPU of the machine GitHub lent it
-# (-march=native, until their pull request #199), so its program may need
-# AVX-512, which this CPU lacks: then the .deb's, built on another machine,
-# takes its place, which expects its libraries in /lib, so the command says
-# where the AppImage's are. A release that can't start here is refused, and the
-# one before stays: one whose .deb needs AVX-512 too, or whose AppImage counts
-# on a library the system lacks. Only the AppImage's usr stays, less its
-# translations, which the program looks for under another name, and what
-# desktops read. Its libdbus is the system's, as the one it brings links
-# systemd's, and through it libgcrypt's, which needs a libgpg-error nothing here
-# has: those four go.
+# its makers' AppImage, as its source needs CMake
+# each build is for the CPU GitHub lent (-march=native, until their #199)
+# if it needs AVX-512, which this one lacks, the .deb's program may not
+# one that can't start here is refused, and the one before stays
+# libdbus is the system's, as theirs brings systemd's and libgcrypt
 ver='tag https://github.com/ScanTailor-Advanced/scantailor-advanced v'
 deps='squashfs-tools dbus'
 build() {
 	l=/usr/lib/scantailor-advanced
 	u=https://github.com/ScanTailor-Advanced/scantailor-advanced/releases/download/v$v/scantailor-advanced
-	# only AVX-512 has the registers k0 to k7
+	# only AVX-512 has k0 to k7
 	avx() { objdump -d usr/bin/scantailor-advanced | grep -q '%k[0-7]'; }
 	appimage $u-v$v-x86_64.AppImage $l
 	cd $D$l

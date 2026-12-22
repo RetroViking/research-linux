@@ -1,8 +1,6 @@
-# Only the library, which NSS keeps its certificates in, and Python's sqlite3,
-# newsraft and fdupes read with. A release: its git needs Tcl to assemble it.
-# Its version is the release's path, and its configure autosetup's, which takes
-# only some of the standard options, and gives the library no soname unless
-# asked: legacy is libsqlite3.so.0, as on other systems.
+# for NSS, Python, newsraft and fdupes
+# git needs Tcl
+# its configure isn't autoconf's: no soname unless asked, legacy is .so.0
 url='https://sqlite.org/$v.tar.gz'
 ver='listed https://sqlite.org/download.html \
 	"PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,"'

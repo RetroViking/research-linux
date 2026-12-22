@@ -1,4 +1,3 @@
-# The file manager: its static Go build, and its man page.
 ver='tag https://github.com/gokcehan/lf r'
 build() {
 	mkdir -p $D/bin $D/usr/man/man1

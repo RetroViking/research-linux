@@ -30,7 +30,7 @@ d=${XDG_PICTURES_DIR:-$HOME/pictures}/scrape/$1/${R#*://}
 
 if test ! "$A"; then echo $p pages; read p; case $p in ''|*[!0-9]*) exit; esac fi
 
-: grep -o, which sbase lacks: each match of the BRE $1 on a line of its own
+: grep -o, which sbase lacks
 o() { sed "s/$1/\\
 &/g" | sed -n "s/^\($1\).*/\1/p"; }
 

@@ -1,4 +1,3 @@
-# Without zstdgrep, zstdless and zstdmt, scripts and a link for what zstd does.
 git=https://github.com/facebook/zstd
 ref='tags/v[0-9]*'
 deps='xz zlib'

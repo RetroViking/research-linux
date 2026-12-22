@@ -1,10 +1,7 @@
-# OCR, which maimpick runs on a screenshot to copy its text, with English's and
-# Italian's data, the ones Arch had. Its git builds only with autotools or
-# CMake: it's compiled directly, every source but the training tools', each SIMD
-# file with its instructions (which one runs is picked as it starts), and the
-# version configure would write into version.h. Without the font of its debug
-# images' captions, which leptonica keeps as a TIFF, and reads only with
-# libtiff, which isn't here.
+# for maimpick, in English and Italian
+# git builds only with autotools or CMake: built directly
+# each SIMD file has its instructions, as tesseract picks one when it starts
+# no debug fonts, a TIFF, for which leptonica would need libtiff
 git=https://github.com/tesseract-ocr/tesseract
 ref='tags/[0-9]*'
 deps=leptonica

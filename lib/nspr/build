@@ -1,5 +1,4 @@
-# NSS's portability layer. A release: its tags end in _RTM, as NSS's do. Its
-# configure is old and needs its own options.
+# for NSS; its old configure needs its own options
 url='https://archive.mozilla.org/pub/nspr/releases/v$v/src/nspr-$v.tar.gz'
 ver='listed https://archive.mozilla.org/pub/nspr/releases/ ">v\([0-9.]*\)/<"'
 rm='usr/share bin/compile-et.pl bin/prerr.properties bin/nspr-config'

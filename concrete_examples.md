@@ -135,8 +135,7 @@ Whichever it is, it looks like this:
 
 ```
 #!/bin/sh
-: sendto mv, or sendto cp, moves or copies the files named on stdin, one a line,
-: to a directory picked in dmenu
+: sendto mv, or sendto cp: the files on stdin, to a directory picked in dmenu
 case $1 in
 mv)	p=Move;;
 cp)	p=Copy;;
@@ -150,8 +149,14 @@ do	if [ ! -d "$i" ]
 done
 ```
 
-- The first lines say what it does and what arguments it takes, then why, where the code
-  can't.
+- A comment is a label. `spell`'s only one shows how:
+  `: B flags, D dictionary, F files, H history, S stop, V data for -v`. What spell does you
+  know, what `sort` does you can read, but not what the letters stand for. So the first line
+  gives the arguments, the next names the letters, if they need it, and the rest say only
+  what neither the code nor the README does: a trap, why that number, why something is
+  missing. No story of what was there before.
+- One fact a line, and the line ends where the fact does, not at column 80, with no full
+  stop. What spills a word onto the next line is reworded, not wrapped.
 - 80 columns, a tab being 8, but for an address that can't be broken. A line breaks after a
   `|` or `&&`, or before an option.
 - `do`, `then` and `else` are followed by a tab and the first command; a pattern by a tab,

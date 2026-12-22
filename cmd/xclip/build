@@ -1,6 +1,4 @@
-# The clipboard from the command line, which linkhandler, newsraft and the menus
-# use. Its configure isn't in git, and it's three files: they're compiled
-# directly, given the name and version configure would define.
+# no configure in git: built directly, with the name and version it would define
 git=https://github.com/astrand/xclip
 ref='tags/*'
 deps='libXmu'

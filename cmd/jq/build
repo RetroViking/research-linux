@@ -1,6 +1,4 @@
-# JSON on the command line, with which Claude Code's hooks
-# (~/.claude/settings.json) read what they're given. With its own oniguruma, for
-# regexes; not its library.
+# for Claude Code's hooks
 url='https://github.com/jqlang/jq/releases/download/jq-$v/jq-$v.tar.gz'
 ver='tag https://github.com/jqlang/jq jq-'
 static=musl

@@ -1,4 +1,3 @@
-# Set some preferences
 set shellopts '-e'
 set ifs "\n"
 set scrolloff 10
@@ -9,13 +8,10 @@ set period 1
 set hiddenfiles ".ssh:lib64:lost+found"
 set previewer ~/local/etc/lf/previewer
 
-# Commands
 cmd open &{{
 	l=/tmp/lfopen$$
 	trap 'rm -f $l' 0
-	: puts the names of the files of one kind next to f in l, numbered ones
-	: in their order, and prints where f is in it, listing f even when the
-	: pattern misses its extension
+	: l the files here that end in $1, and f, whose line it prints
 	list() {
 		cd "${f%/*}"
 		{	printf '%s\n' * | grep -iE "\.($1)\$"
@@ -30,10 +26,9 @@ cmd open &{{
 		setsid -f mpv --terminal=no --playlist=- \
 			--playlist-start=`expr $i - 1` >/dev/null 2>&1 <$l;;
 	image/vnd.djvu)
-		: nothing here reads it, and xdg-open would give it to Firefox;;
+		: nothing here reads DjVu;;
 	image/jpeg|image/png|image/webp|image/bmp|image/x-*)
-		: nsxiv reads these, and xdg-open gives the others, as SVG and
-		: AVIF, to Firefox
+		: xdg-open gives the others, SVG and AVIF, to Firefox
 		i=`list 'jpe?g|bmp|png|webp'`
 		setsid -f nsxiv -afiq -n $i <$l;;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
@@ -72,7 +67,6 @@ cmd bulk-rename ${{
 
 cmd mkdir %mkdir -p "$@"
 
-# Bindings
 map a push :mkdir<space>''<left>
 map R bulk-rename
 map h cd ~

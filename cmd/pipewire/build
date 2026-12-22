@@ -1,8 +1,5 @@
-# Sound, and pipewire-pulse for the programs that speak PulseAudio's protocol.
-# The xinitrc starts pipewire, which starts WirePlumber and pipewire-pulse, as
-# systemd would elsewhere. Without its tools: wpctl and pactl do what you do.
-# Nor its AirPlay sink: only its discovery would load it, which needs Avahi. Nor
-# its sample settings, and those of the programs that aren't here.
+# exec.conf starts what systemd would
+# AirPlay's sink needs Avahi, and wpctl and pactl do for the tools
 git=https://gitlab.freedesktop.org/pipewire/pipewire.git
 ref='tags/1.*'
 deps='alsa-lib dbus libudev-zero bluez sbc pulseaudio'

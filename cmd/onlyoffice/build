@@ -1,12 +1,7 @@
-# ONLYOFFICE's desktop editors, from Ascensio's release: Word's documents keep
-# their look, as it edits OOXML itself, where LibreOffice converts it. Without
-# what nothing here loads (its GStreamer players, Qt Quick's virtual keyboard,
-# and the setuid helper of Chromium's sandbox, which uses user namespaces
-# instead), its plugins (AI, a translator, YouTube and the like) and other
-# languages' dictionaries and translations. Its font engine looks only in fixed
-# directories, so the one meant for Flatpak, /run/host/fonts, becomes
-# /usr/lib/font, of the same length; and its command sets the library path its
-# Qt plugins need.
+# edits OOXML itself, where LibreOffice converts it
+# chrome-sandbox is setuid, and user namespaces do its job
+# fonts come from fixed directories: /run/host/fonts becomes /usr/lib/font
+# LD_LIBRARY_PATH is for its Qt plugins
 ver='tag https://github.com/ONLYOFFICE/DesktopEditors v'
 deps='gtk3 nss cups libxkbcommon libnotify'
 build() {
@@ -24,8 +19,7 @@ build() {
 		*)	rm -r $f
 		esac
 	done
-	# of the editors' own translations, and their functions' names in
-	# formulas, English stays
+	# English alone, in the menus and in the formulas' functions
 	find editors \( -path '*/locale/*.json' -o \
 		-path '*/formula-lang/*.json' \) ! -name en.json ! \
 		-name en_desc.json -exec rm {} +

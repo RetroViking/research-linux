@@ -1,16 +1,12 @@
 #!/bin/sh
-# install: installs Research Linux on a whole disk: the packages as built, from
-# the repo's release named packages, and a kernel built there for the machine.
-# Run it on Arch's ISO, booted in UEFI mode with firmware_class.dyndbg=+p on its
-# kernel's line, and online (iwctl joins a Wi-Fi network). It asks the disk,
-# your name and the passwords, then runs alone for an hour or so: README.md says
-# what it does. Run again on the same disk, it goes on where it stopped.
+# installs Research Linux on a whole disk, as README.md says
+# run on Arch's ISO, in UEFI mode, online, with firmware_class.dyndbg=+p
+# run again on the same disk, it goes on where it stopped
 set -e
 r=RetroViking/research-linux
 die() { echo "install: $*" >&2; exit 1; }
 test -d /sys/firmware/efi || die 'boot the ISO in UEFI mode'
-# with it the kernel logs each firmware file a driver loads, which the new
-# kernel must hold
+# the kernel then logs each firmware file a driver loads
 grep -q 'firmware_class\.dyndbg=+p' /proc/cmdline ||
 die 'boot the ISO with firmware_class.dyndbg=+p (README.md says how)'
 # what a run that stopped left mounted
@@ -21,7 +17,6 @@ echo -n 'The disk to install on: '
 read disk
 test -b "$disk" || die "$disk is no disk"
 case $disk in *[0-9]) p=${disk}p;; *) p=$disk; esac
-# an install that stopped on it goes on; else all of it is erased
 if mount ${p}2 /mnt 2>/dev/null && test -f /mnt/installing
 then	echo 'An install stopped on it: this one goes on from there.'
 else	umount /mnt 2>/dev/null || :
@@ -37,8 +32,8 @@ case $user in
 	die 'a name is lowercase letters, digits, - and _'
 esac
 
-# $1's password, as /etc/shadow holds it: SHA-512, which musl's crypt reads. Not
-# in p, the disk's partitions' prefix: the shell has no local variables
+# $1's password as in /etc/shadow, in SHA-512, which musl's crypt reads
+# p is the disk's prefix, as the shell has no local variables
 pw() {
 	until	echo -n "Password for $1: "; read -r w
 		echo; echo -n 'Again: '; read -r q; echo
@@ -58,7 +53,7 @@ then	test -d /mnt/usr/$user ||
 	die 'the install that stopped was for another name'
 	mount ${p}1 /mnt/boot
 	swapon /mnt/swapfile
-else	# the ESP, then the root, which holds your home and the swap file
+else	# the ESP, then the root
 	sfdisk -q --wipe always $disk <<EOF
 label: gpt
 size=512M, type=U
@@ -82,9 +77,7 @@ echo "It runs alone now, for an hour or so: $log has the details."
 set +e
 (
 set -e
-# what the machine needs, which the ISO knows, for sys/fit: the modules its
-# kernel loaded (but its own squashfs, overlay and loop), the firmware they
-# read, which the kernel holds, as it loads no modules, and the CPU's microcode
+# for sys/fit: the modules, less the ISO's own, their firmware, the microcode
 i=/mnt/iso
 mkdir -p $i
 zcat /proc/config.gz >$i/config
@@ -98,8 +91,7 @@ case `grep -m1 vendor_id /proc/cpuinfo` in
 esac >>$i/loaded
 
 echo 'install: the packages'
-# each saved first: piped, one that failed to come would be an empty archive,
-# skipped in silence
+# saved first, or a failed download is an empty archive, skipped in silence
 curl -fsSL https://api.github.com/repos/$r/releases/tags/packages |
 	sed -n 's/.*"browser_download_url": "\(.*\)"/\1/p' | while read u
 	do	curl -fsSLo $i/a $u
@@ -111,8 +103,7 @@ echo -n "$s" >/mnt/etc/shadow
 chmod 600 /mnt/etc/shadow
 {	echo 'ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel
 update_config=1'
-	# the networks the ISO joined: iwd names a file after the SSID, or = and
-	# its hex
+	# iwd names a file after the SSID, or = and its hex
 	for f in /var/lib/iwd/*.psk
 	do	test -f "$f" || continue
 		n=`basename "$f" .psk`
@@ -124,23 +115,21 @@ update_config=1'
 chmod 600 /mnt/etc/wpa_supplicant.conf
 
 echo 'install: the kernel, and your /etc'
-# the kernel's interfaces, rslave, or unmounting them would unmount the ISO's
-# own
+# rslave, or unmounting them would unmount the ISO's own
 for d in dev sys
 do	mount --rbind /$d /mnt/$d
 	mount --make-rslave /mnt/$d
 done
 mount -t proc proc /mnt/proc
 mount -t tmpfs tmpfs /mnt/tmp
-# a committer's name, for git am, which puts sys's patches on the kernel: you
-# have none in git yet
+# a committer, for git am, as you have none yet
 chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/$user USER=$user \
 	PATH=/usr/lib/build:/bin TERM=$TERM \
 	GIT_COMMITTER_NAME=$user GIT_COMMITTER_EMAIL=$user@localhost \
 	r=$r esp=${p}1 sh -e <<'EOF'
 cd /usr/src
-# the repo, around the lists and versions the packages brought; then this
-# machine's: its ESP, its swap file, and your name for the account named m here
+# the repo, around the lists and versions the packages brought
+# then this machine's ESP, swap file and user, in place of m
 test -d .git || {
 	git init -q
 	git remote add origin https://github.com/$r
@@ -156,13 +145,13 @@ test -d .git || {
 EOF
 umount -R /mnt/dev /mnt/sys /mnt/proc /mnt/tmp
 rm -r $i
-# rootwait, as a USB disk appears only after the kernel first looks for its root
+# rootwait, as a USB disk comes late
 boot() {
 	efibootmgr -q -c -d $disk -p 1 -L "$1" -l "$2" \
 		-u "root=${p}2 ro rootwait"
 }
-# each goes to the front of the boot order, so the usual one is last. makeall
-# sys makes olinux from the first update on
+# each goes first in the boot order, so the usual one is last
+# olinux comes with the first update
 boot 'Research Linux, old kernel' '\olinux'
 boot 'Research Linux' '\linux'
 rm /mnt/installing

@@ -1,5 +1,5 @@
 #!/bin/sh
-: a session bus, which runs this file again with its address set
+: the session bus, which runs this again
 test "$DBUS_SESSION_BUS_ADDRESS" || exec dbus-run-session "$0"
 setbg &
 status &
@@ -7,14 +7,11 @@ xset r rate 300 50 s 1800 dpms 1800 1800 1800
 xrdb $XDG_CONFIG_HOME/x11/xresources
 xhidecursor &
 clipkeep &
-: PipeWire, unless it still runs from an earlier X session
+: it may outlive X
 test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
-: your films and TV shows, read-only, for the phone, till you log out, over
-: WebDAV, which its players browse as folders, on port 8080. Nothing else in
-: srv/media is listed or served. With no config rclone would make
-: ~/.config/rclone. It gets its socket already open, as from a service manager,
-: on IPv4 alone, which the router keeps from the internet, as its own --addr,
-: even 0.0.0.0, takes in the IPv6 address of the laptop too, a public one
+: films and TV shows, for the phone, over WebDAV on port 8080
+: a socket made here, on IPv4 alone, as --addr takes the public IPv6 address too
+: without --config rclone makes ~/.config/rclone
 python3 -c 'import os, socket, sys
 s = socket.create_server(("", 8080))
 s.set_inheritable(True)

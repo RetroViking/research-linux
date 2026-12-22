@@ -1,6 +1,5 @@
 #!/bin/sh
-: sendto mv, or sendto cp, moves or copies the files named on stdin, one a line,
-: to a directory picked in dmenu from the bookmarks in bm-dirs
+: sendto mv, or sendto cp: the files on stdin, to a bookmark picked in dmenu
 case $1 in
 mv)	p=Move past=moved;;
 cp)	p=Copy past=copied;;

@@ -1,31 +1,20 @@
-# This machine's kernel, the newest stable release, with its drivers and
-# firmware built in: no modules, no initramfs.
-# config, made from Arch's by make localyesconfig, holds only what differs from
-# the kernel's defaults (make savedefconfig), as the README says. Its
-# EXTRA_FIRMWARE names the firmware: here the Realtek NIC's, the Atheros
-# Bluetooth's, and the CPU's microcode.
-# The stable tree's GitHub mirror, its maintainer's, whose tags are
-# kernel.org's: git.kernel.org takes seconds to list them.
+# no modules, no initramfs: this machine's drivers and firmware are built in
+# config: what differs from the kernel's defaults (see the README)
+# GitHub: the stable maintainer's mirror, as git.kernel.org takes seconds
 git=https://github.com/gregkh/linux
 ref='tags/v*'
 deps='bc bison coreutils elfutils flex grep gzip rsync sed zstd'
-# what its build never reads: its own tests, perf, its documentation and the
-# other architectures, but for the Kconfig files the configuration reads there
-# (crypto/Kconfig reads every architecture's), the makefile that fs/hostfs
-# includes even when it's off, and the XDR files NFS's build makes code from
+# ! are read: every architecture's Kconfig, fs/hostfs's makefile, NFS's XDR
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig
 	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
 	!arch/um/scripts/Makefile.rules'
-# headers for what no program here talks to: InfiniBand (and smc_diag.h, which
-# includes one of its), Xen, raw flash, CXL and the like
+# headers for InfiniBand (smc_diag.h includes one), Xen, raw flash, CXL
 rm='usr/include/rdma usr/include/linux/smc_diag.h usr/include/xen
 	usr/include/mtd usr/include/cxl usr/include/fwctl usr/include/regulator
 	usr/include/misc'
 build() {
-	# Intel's microcode comes from Intel, the rest from linux-firmware,
-	# whose WHENCE lists the links that its install makes: a driver asks for
-	# the link, which gets its target. Its GitLab home, as git.kernel.org's
-	# copy can stall, or answer 502
+	# microcode is Intel's, the rest linux-firmware's: git.kernel.org stalls
+	# WHENCE lists its links, which a driver may ask for
 	l=https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main
 	i=https://github.com/intel
 	i=$i/Intel-Linux-Processor-Microcode-Data-Files/raw/main
@@ -40,22 +29,18 @@ build() {
 		esac
 		curl -fsSL --create-dirs -o firmware/$f $u
 	done
-	# its objects stay in ../obj, beside src, which makeall cleans: a stable
-	# release then rebuilds only what it changed. Its builder, which
-	# /proc/version shows, it asks whoami unless told, which POSIX hasn't
+	# objects stay in ../obj: a stable release then builds in minutes
+	# KBUILD_BUILD_USER, or it runs whoami, which isn't here
 	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
 	cp ../config $KBUILD_OUTPUT/.config
-	# an option that a release renamed or removed stops the build, where
-	# olddefconfig would drop it without a word, and its driver with it:
-	# rename it in config, or delete it
+	# stops at an option a release renamed or removed: mend config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 make olddefconfig
 	make
 	make headers_install INSTALL_HDR_PATH=$D/usr
 	mkdir $D/boot
-	# the kernel that runs stays, as olinux, for when the new one doesn't
-	# boot, as v7 kept /ounix (usr/doc/regen): linux, unless that was built
-	# since and never booted, or another system runs
+	# olinux: the kernel that runs, for when the new one doesn't boot
+	# linux, unless it never booted: then olinux stays
 	if grep -qsF "`uname -v`" /boot/linux
 	then	cp /boot/linux $D/boot/olinux
 	elif test -f /boot/olinux

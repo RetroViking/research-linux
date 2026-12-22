@@ -1,9 +1,7 @@
--- vis's settings: what the vimrc set, and airline's line
+-- settings, and a status line as airline's
 require('vis')
 
--- airline's line, in the vimrc's colours: the mode in its colour, the file, then its type and position.
--- The third value is the cursor nvim had in that mode, the terminal's: a bar (6) or an underline (4);
--- in the others it's vis's own block.
+-- name, colour, and the terminal's cursor, 6 a bar, 4 an underline, else vis's own block
 local modes = {
 	[vis.modes.NORMAL] = {'NORMAL', '#d7ff00'},
 	[vis.modes.OPERATOR_PENDING] = {'NORMAL', '#d7ff00'},
@@ -37,8 +35,8 @@ vis.events.subscribe(vis.events.INIT, function()
 	end, 'Open the wiki')
 end)
 
--- vis hides the terminal's cursor, and moves it where its own is: in insert and replace modes it is shown,
--- shaped, and vis's own is not drawn, neither the cursor nor the selection of the character under it
+-- vis hides the terminal's cursor, but moves it with its own
+-- in insert and replace modes that one shows instead, shaped
 vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function()
 	local s = modes[vis.mode][3]
 	if s == shape then return end
@@ -78,7 +76,6 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 	return true
 end, 1)
 
--- saved bookmark files make the shortcuts anew, and a saved xresources is loaded
 vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
 	local base = path:match('[^/]*$')
 	if base == 'bm-files' or base == 'bm-dirs' then

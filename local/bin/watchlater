@@ -1,7 +1,7 @@
 #!/bin/sh
-: sorts the torrents that came, or a directory named. The films go to WL and the
-: directories with sound in them to your music. Then a directory goes that has
-: no film, sound, book or archive left in it
+: watchlater [dir], else your torrents
+: films go to WL, directories with sound in them to XDG_MUSIC_DIR
+: what is left with no film, sound, book or archive is deleted
 : ${WL?} ${XDG_MUSIC_DIR?}
 chdir "${1-$HOME/srv/media/torrents}" || exit
 empty . && exit

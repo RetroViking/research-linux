@@ -1,8 +1,7 @@
-# Mozilla's TLS and certificates, which OnlyOffice's Chromium links: only the
-# libraries, as nothing here builds against them. A release, as its tags end in
-# _RTM. Its make isn't parallel. Its patch writes its root certificates' C
-# arrays with awk, where Perl did. Without its module for a system-wide
-# database, libnsssysinit, which only a pkcs11.txt in /etc would name.
+# for OnlyOffice's Chromium
+# patched to write its root certificates with awk, not Perl
+# -j1, as its make isn't parallel
+# only a pkcs11.txt in /etc would name libnsssysinit
 url='https://archive.mozilla.org/pub/security/nss/releases/NSS_`echo $v | tr . _`_RTM/src/nss-$v.tar.gz'
 ver='curl -fsL https://archive.mozilla.org/pub/security/nss/releases/ |
 	sed -n "s|.*>NSS_\([0-9_]*\)_RTM/<.*|\1|p" |

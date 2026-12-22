@@ -1,6 +1,4 @@
-# GNU's grep, for builds: configure scripts look for strings in object files,
-# which sbase's grep doesn't read, and run egrep. It goes in /usr/lib/build, so
-# /bin's grep stays sbase's.
+# for builds: sbase's reads no object files, and has no egrep
 url='https://ftp.gnu.org/gnu/grep/grep-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/grep/ grep'
 conf='--bindir=/usr/lib/build --disable-perl-regexp'

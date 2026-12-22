@@ -1,5 +1,4 @@
-# file, which lf's previews and opener run. Static, with libmagic linked in:
-# nothing else uses it, so neither it nor its header is installed.
+# for lf; static, as nothing else uses libmagic
 url='https://astron.com/pub/file/file-$v.tar.gz'
 ver='latest https://astron.com/pub/file/ file'
 static=musl

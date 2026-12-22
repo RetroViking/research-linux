@@ -1,4 +1,4 @@
-# A release: it has no public git. Without mtdev-test.
+# no public git
 url='https://bitmath.org/code/mtdev/mtdev-$v.tar.bz2'
 ver='latest https://bitmath.org/code/mtdev/ mtdev'
 rm='bin/*'

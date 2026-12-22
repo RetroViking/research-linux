@@ -1,7 +1,5 @@
-# The Lua that mpv runs your scripts with. Its development branch is its
-# release. Its jit modules, for debugging with luajit -j, go: it would look for
-# them in /usr/share. So does the luajit command, which nothing runs: mpv links
-# the library.
+# for mpv; its release is the branch
+# usr/share is modules for debugging with luajit -j
 git=https://github.com/LuaJIT/LuaJIT
 ref=heads/v2.1
 rm='usr/share bin/*'

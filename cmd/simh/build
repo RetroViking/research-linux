@@ -1,6 +1,5 @@
-# The PDP-11 simulator that boots v7 (~/local/src/SIMH/unix_v7/run): pdp11
-# alone, without its video and network, which v7 doesn't use. open-simh's
-# development branch: it has tagged no release since its fork.
+# boots v7: ~/local/src/SIMH/unix_v7/run
+# no release since the fork
 git=https://github.com/open-simh/simh
 ref=heads/master
 deps='pcre2 libpng zlib'

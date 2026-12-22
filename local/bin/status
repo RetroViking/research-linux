@@ -1,7 +1,7 @@
 #!/bin/sh
-# the bar, which dwm shows: made anew every 10 seconds, and at the signals 10
-# (tsp), 12 (transmission) and 35 (Wi-Fi and Bluetooth), with builtins, so that
-# a busy computer still shows it
+# the bar: every 10 seconds, and at signals
+# 10 tsp, 12 transmission, 35 Wi-Fi and Bluetooth
+# builtins, so that a busy computer still shows it
 LC_ALL=C export LC_ALL
 T=/tmp/p$$
 trap 'rm -f $T; xsetroot -name ""; exit' 0 1 2 3 15
@@ -65,9 +65,8 @@ do	otd=$td
 	down)	read fl <$W/flags
 		test $fl = 0x1003 && net='[ w ]' || net='[ off ]'
 	esac
-	# found each pass: hci0 comes 7 s into boot, which a quick login beats.
-	# A connection to a device is an hci0:<handle>, whose coming and going
-	# /etc/hotplug signals
+	# looked for each pass: hci0 comes 7 s into boot, after a quick login
+	# hci0:<handle> is a connection, which /etc/hotplug signals
 	set -- $H/rfkill*/state $H:*
 	read bt <$1
 	case $bt in
@@ -89,7 +88,7 @@ do	otd=$td
 		esac
 	done </proc/meminfo
 	read rc </sys/class/thermal/thermal_zone0/temp && cpu=$((rc/1000))°C
-	# the filesystem your home is on: the last mount point that holds it
+	# the last mount point that holds your home
 	while read _ _ _ _ c d
 	do	case $HOME/ in
 		${d%/}/*)	disk=$c

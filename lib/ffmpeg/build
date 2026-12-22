@@ -1,12 +1,8 @@
-# Without its docs, whose man pages a Perl script makes (ffmpeg -h full prints
-# their options), and its data directory: examples, and presets for encoders
-# that aren't built. https goes through LibreSSL's libtls, which its GPL build
-# refuses, so it's LGPL, without the GPL's filters (hqdn3d, pullup...), which
-# nothing here runs.
+# LGPL, as the GPL refuses libtls, so without hqdn3d, pullup and the like
+# its pages need Perl: ffmpeg -h full prints the options
 git=https://git.ffmpeg.org/ffmpeg.git
 ref='tags/n*'
 deps='nasm libva libdrm dav1d zlib libressl alsa-lib curl'
-# the expected outputs of its tests
 skip=tests/ref
 rm=usr/lib/ffmpeg
 build() {

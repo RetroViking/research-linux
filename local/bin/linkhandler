@@ -1,5 +1,5 @@
 #!/bin/sh
-: opens a link, or the one copied, with the program for what it names
+: linkhandler [url], else the one copied
 u=${1-`xclip -o`}
 exec >/dev/null 2>&1
 case $u in

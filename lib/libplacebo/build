@@ -1,4 +1,4 @@
-# mpv draws with it. Parts of it are git submodules, which build fetches.
+# for mpv
 git=https://code.videolan.org/videolan/libplacebo.git
 ref='tags/v*'
 deps='mesa'

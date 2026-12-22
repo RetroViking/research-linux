@@ -1,8 +1,7 @@
 #!/bin/sh
-# keyd's volume keys run this, as root: ch vol as whoever is logged in on the VT
-# on screen, or nothing if no one is. keyd has real-time priority, which its
-# commands inherit and which starves PipeWire: hence chrt. doas clears the
-# environment: hence env
+# keyd runs this as root: ch vol, as whoever is logged in on the VT on screen
+# chrt, as keyd's real-time priority, inherited, starves PipeWire
+# env, as doas clears it
 read t </sys/class/tty/tty0/active
 while read u l _
 do	case $l in /dev/$t) break; esac

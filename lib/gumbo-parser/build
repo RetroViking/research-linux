@@ -1,5 +1,4 @@
-# The HTML5 parser that newsraft reads feeds' HTML with: Google's, as its
-# maintained fork.
+# for newsraft and mupdf; the maintained fork of Google's
 git=https://codeberg.org/gumbo-parser/gumbo-parser
 ref='tags/[0-9]*'
 conf='-Dtests=false'

@@ -1,7 +1,4 @@
-# Mozilla's CA certificates, as curl's site publishes them, in LibreSSL's
-# directory, where every program looks for them. Apart from LibreSSL, as their
-# version is their date: makeall sees each new one, which drops the certificates
-# that Mozilla no longer trusts.
+# Mozilla's, dated: apart from LibreSSL, so that makeall sees each new one
 ver='listed https://curl.se/docs/caextract.html "cacert-\([0-9-]*\)\.pem\""'
 build() {
 	mkdir -p $D/usr/lib/ssl

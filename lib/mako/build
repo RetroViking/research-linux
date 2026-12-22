@@ -1,4 +1,4 @@
-# Mesa's build needs it.
+# for mesa's build
 git=https://github.com/sqlalchemy/mako
 ref='tags/rel_*'
 deps='python markupsafe'

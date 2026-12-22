@@ -1,6 +1,5 @@
 #!/bin/sh
-: transmission runs this as each torrent ends, to say so and take it off its
-: list
+: transmission runs this as each torrent ends
 notify-send -a Transmission -i $PIX/transmission.png \
 	'Torrent complete' "$TR_TORRENT_NAME"
 transmission-remote -t $TR_TORRENT_ID -r

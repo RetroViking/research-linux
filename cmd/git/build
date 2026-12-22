@@ -1,12 +1,7 @@
-# Without perl, python, OpenSSL, gettext, Tcl and Rust. Its man pages come
-# built, from kernel.org: building them needs asciidoc. The sample hooks, which
-# git init copies into every repository, go, and so do what nothing here runs:
-# scalar, for huge repositories, the servers, imap-send, the commands that would
-# run perl or python, which git built without them only refuses, and the pages
-# of what it builds without Tcl and expat: gitk, git gui, gitweb and http-push,
-# and those on its file formats and protocols, for those who write git tools,
-# and on moving from CVS. With git subtree, which the README's updates of the
-# dotfiles' plugins use: a script in contrib, as it is.
+# rm: what needs perl, python, Tcl or expat, the servers, the sample hooks
+# and the pages for those who write git tools
+# its pages come built, as they need asciidoc
+# subtree is a script in contrib
 git=https://github.com/git/git
 ref='tags/v*'
 deps='curl zlib'

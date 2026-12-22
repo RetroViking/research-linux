@@ -1,6 +1,5 @@
-# Without its tools. Its loaders are built in, and tell the formats apart by
-# their own signatures, as there's no MIME database to ask. Releases have an
-# even minor version; the 2.90 tags are GTK+'s, from before the split.
+# even minor versions are releases, but 2.90, which is GTK+'s
+# no MIME database here: the loaders tell formats by their signatures
 git=https://gitlab.gnome.org/GNOME/gdk-pixbuf.git
 ref='tags/2.[4-8][02468].*'
 deps='glib libpng libjpeg'

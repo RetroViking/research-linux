@@ -1,5 +1,5 @@
-# nsxiv turns photos the way the camera held them with it. A release: its git
-# needs gettext.
+# for nsxiv, to turn photos upright
+# git needs gettext
 url='https://github.com/libexif/libexif/releases/download/v$v/libexif-$v.tar.bz2'
 ver='tag https://github.com/libexif/libexif v'
 conf=--disable-docs

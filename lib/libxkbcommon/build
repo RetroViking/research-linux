@@ -1,5 +1,4 @@
-# The keyboard library OnlyOffice's Qt and Chromium link: only it and its X
-# part, which reads the keymap from X itself.
+# for OnlyOffice and xdotool
 git=https://github.com/xkbcommon/libxkbcommon.git
 ref='tags/xkbcommon-*'
 deps='libxcb xkeyboard-config bison'

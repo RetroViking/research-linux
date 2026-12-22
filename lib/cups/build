@@ -1,5 +1,4 @@
-# Only libcups, which OnlyOffice's Chromium links, and prints through. Its
-# headers go, as nothing is built with it.
+# libcups, for OnlyOffice's Chromium
 git=https://github.com/OpenPrinting/cups
 ref='tags/v2.*'
 deps='libressl zlib'

@@ -1,28 +1,14 @@
-# C and C++, without the bootstrap's three passes. gmp, mpfr and mpc are built
-# into it, as its download_prerequisites fetches them. Its patch puts its
-# libraries in /lib, not lib64. gcc finds its files relative to libdir, which
-# must be $prefix/lib: so its prefix is /. c99 is POSIX's name for the compiler,
-# which sbase's build calls. Its passes (cc1, collect2) are in /lib/gcc, beside
-# its libraries, as v7 kept c0, c1 and c2 in /lib.
-# No link-time optimisation, which no recipe asks for: lto1, lto-dump and the
-# linker plugin aren't built, and what only serves them goes (lto-wrapper,
-# gcc-ar, gcc-nm and gcc-ranlib). What nothing here uses goes: gcov, the headers
-# for writing gcc plugins, gdb's plugins, fixincludes' copies of other packages'
-# headers (X11's, Xorg's, Python's), which would hide theirs once they change,
-# the tools that redo fixincludes, and the licences' pages; C++ modules' server
-# and list, and libstdc++'s static archives of its experimental parts; and the
-# libraries for transactional memory (-fgnu-tm), quad-precision maths (glibc has
-# _Float128) and the stack protector (glibc has its own). And OpenMP, and of
-# libstdc++'s headers its experimental, parallel and decimal parts, and its
-# policy-based containers, which no source here includes. A release, whose man
-# pages come made: its git's need Perl.
+# prefix /, as gcc finds its files from libdir, which must be $prefix/lib
+# passes in /lib/gcc, as v7 kept c0, c1 and c2 in /lib
+# patched to put its libraries in /lib, not lib64
+# git needs Perl for the pages
+# no LTO, which no recipe asks for
+# rm: fixincludes' copies of X11's and Python's headers would hide theirs
+# glibc has its own quadmath and ssp; the rest no source here includes
 url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'
 ver='tag https://gcc.gnu.org/git/gcc.git releases/gcc-'
 deps='glibc binutils zlib zstd'
-# the compiler's test suite, but for the selftests its build runs (its
-# libraries' suites have makefiles that configure writes), and the languages,
-# libraries and tools it isn't built with, but D's and Rust's front ends, whose
-# target hooks every build generates
+# kept: the selftests its build runs, and D's and Rust's hooks, which it reads
 skip='gcc/testsuite !gcc/testsuite/selftests libgo gotools gcc/go libffi
 	libphobos gcc/ada libada gnattools gcc/fortran libgfortran gcc/m2 libgm2
 	libgrust gcc/cobol libgcobol gcc/algol68 libga68 libobjc gcc/objc
@@ -49,12 +35,10 @@ build() {
 		--with-system-zlib --disable-nls --disable-werror \
 		--disable-libitm --disable-libquadmath --disable-libssp \
 		--disable-libgomp
-	# its subdirectories' makefiles run makeinfo unless told not to
+	# or its subdirectories run makeinfo
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D
-	# its install makes gcc's page again, which comes made, with Perl, which
-	# isn't here: that leaves "timestamp" in it, so the release's goes in
-	# instead, and g++'s, the same page, links to it
+	# install makes gcc.1 again, with Perl: without it, an empty page
 	cp ../gcc/doc/gcc.1 $D/usr/man/man1
 	ln -sf gcc.1 $D/usr/man/man1/g++.1
 	ln -s gcc $D/bin/cc

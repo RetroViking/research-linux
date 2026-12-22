@@ -1,4 +1,4 @@
-# A release: its git takes its macros from a submodule. Xephyr needs it.
+# for Xephyr
 url='https://xcb.freedesktop.org/dist/xcb-util-renderutil-$v.tar.xz'
 ver='latest https://xcb.freedesktop.org/dist/ xcb-util-renderutil'
 deps=xcb-util

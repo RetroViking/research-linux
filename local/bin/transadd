@@ -1,13 +1,11 @@
 #!/bin/sh
-: transadd word ... adds to transmission each magnet link or .torrent named, or
-: the best result of a search for the words, which it opens in Firefox if it
-: finds none
+: transadd word ..., each a magnet link, a .torrent or a search
+: T trackers, I icon, D searched, S opened when D has nothing
 T=$XDG_DATA_HOME/trackers
 I=$PIX/transmission.png
 D=https://nyaa.si
 S=https://example.com/search
-: P lists GB:seeders tiers, best first. A search takes the best-seeded result of
-: at most 3 GB with 10 seeders or more, else of at most 6 GB with 15 or more
+: P at most GB:at least seeders. The first that holds wins, by its best seeded
 P='3:10 6:15'
 
 pidof transmission-daemon >/dev/null || {

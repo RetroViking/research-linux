@@ -1,5 +1,5 @@
 #!/bin/sh
-: menu name shows one of the menus below, so that each gets its own key in dwm
+: menu name, one of those below, each a key in dwm
 n=
 
 say() {
@@ -8,8 +8,7 @@ say() {
 	notify-send -i $PIX/$i.png "$@"
 }
 
-: the Bluetooth devices to connect, or disconnect, with their battery if they
-: say, then the rest
+: c connected, a address, d name, b battery
 btmenu() {
 	c=`bluetoothctl devices Connected`
 	bluetoothctl devices Paired | while read -r _ a d
@@ -25,8 +24,7 @@ Forget a device
 Turn Bluetooth off'
 }
 
-: does the command $1 of bluetoothctl on the device named $2, and says how it
-: went
+: $1 command of bluetoothctl, $2 name of the device
 bt() {
 	a=`bluetoothctl devices | while read -r _ a d
 		do	test "$d" = "$2" && echo $a
@@ -38,17 +36,15 @@ bt() {
 	fi
 }
 
-: what wpa_cli says, with the letters themselves where it writes escapes, for a
-: quote and for what is not ASCII
+: wpa_cli, its escapes undone, for quotes and what is not ASCII
 said() {
 	wpa_cli -i $w "$@" | sed 's/\\"/"/g' | while IFS= read -r l
 	do	printf '%b\n' "$l"
 	done
 }
 
-: the Wi-Fi network you are on, to leave, the rest, then those in range,
-: strongest first, after a scan, each with its signal, as the kernel rates it in
-: /proc/net/wireless, where -110 dBm is none, and -40 or more is full
+: c the network in use, s seen, q signal in %, e entry, l the rest
+: -110 dBm is no signal, -40 full, as in /proc/net/wireless
 wifimenu() {
 	say wifi-on -t 3000 'Looking for Wi-Fi networks'
 	wpa_cli -i $w scan >/dev/null
@@ -65,18 +61,17 @@ wifimenu() {
 	END { print "Forget a network\nTurn Wi-Fi off" l }'
 }
 
-: whether wpa_cli did as told, which its exit status never says
+: wpa_cli exits 0 even when it fails
 ok() { test "`wpa_cli -i $w "$@"`" = OK; }
 
-: the number of the network named $1, if wpa_supplicant knows it
+: the number of network $1, if known
 netid() {
 	said list_networks | while IFS='	' read -r k s _
 	do	test "$s" = "$1" && echo $k
 	done
 }
 
-: joins the network named $1, one it knows, or a new one, which it keeps, with
-: your password if it needs one
+: k number, f flags, s name, p password
 wifi() {
 	k=`netid "$1"`
 	if [ ! "$k" ]
@@ -102,8 +97,7 @@ wifi() {
 		*)	ok set_network $k key_mgmt NONE
 		esac
 	fi
-	: select_network disables the others, which enable_network all enables
-	: again, before save_config
+	: select_network disables the others, hence enable_network all
 	ok select_network $k && ok enable_network all && ok save_config &&
 	say wifi-on "Joining $1"
 }
@@ -148,8 +142,8 @@ bt)
 				'Put yours in pairing mode'
 			bluetoothctl --timeout 10 scan on >/dev/null
 			p=`bluetoothctl devices Paired`
-			: the new devices that have a name. The one you pick is
-			: trusted, so that it connects by itself
+			: ??-??-??-??-??-?? is a device with no name
+			: trust, so that it connects by itself
 			x=`bluetoothctl devices | while read -r _ a d
 				do	case $p,$d in
 					*$a*|*,??-??-??-??-??-??)	;;
@@ -167,7 +161,7 @@ bt)
 			set off disabled 'rfkill block bluetooth'
 		esac
 	fi
-	: turned on or off
+	: on or off
 	case $1 in
 	o*)	n=Bluetooth s=35 i=bluetooth-$1
 	esac;;
@@ -195,7 +189,7 @@ wifi)
 			set off disabled 'rfkill block wlan'
 		esac
 	fi
-	: turned on or off
+	: on or off
 	case $1 in
 	o*)	n=Wi-Fi s=35 i=wifi-$1
 	esac;;
@@ -209,8 +203,7 @@ transmission)
 
 esac
 
-: the toggles set n, the name of what they turn on or off, i, its icon, and s,
-: the signal the bar takes for it, and y once a menu has asked
+: n what is turned on or off, i icon, s signal for the bar, y already asked
 test $n &&
 test "${y:-`(echo No; echo Yes) |
 	dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&

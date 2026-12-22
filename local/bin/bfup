@@ -1,6 +1,6 @@
 #!/bin/sh
-: puts Betterfox, then custom.js, in the default Firefox profile as its user.js,
-: got whole first, so that a failed download leaves the profile as it was
+: Betterfox, then custom.js, as user.js of the default Firefox profile
+: whole in t first, so that a failed download changes nothing
 t=/tmp/bfup$$
 trap "rm -f $t" 0
 trap exit 1 2 13 15

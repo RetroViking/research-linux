@@ -1,5 +1,4 @@
-# Screenshots, which maimpick takes: of an area you pick or a window you click,
-# the focused window or the screen. A release: git has only configure.ac.
+# for maimpick
 url='https://github.com/resurrecting-open-source-projects/scrot/releases/download/$v/scrot-$v.tar.gz'
 ver='tag https://github.com/resurrecting-open-source-projects/scrot'
 deps='imlib2 libXcomposite libXfixes libXrandr'

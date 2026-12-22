@@ -2,8 +2,8 @@
 
 alias adb='HOME=$XDG_DATA_HOME/android adb'
 
-# mount and umount are in /etc, out of PATH. /etc/shutdown is init's to run:
-# from a terminal it would kill the terminal, and itself with it, halfway
+# /etc is out of PATH
+# not /etc/shutdown, which is init's: it would kill its own terminal, halfway
 alias \
 	mount='doas /etc/mount' \
 	umount='doas /etc/umount' \

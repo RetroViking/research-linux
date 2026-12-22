@@ -1,5 +1,4 @@
-# GNU's awk, which glibc's build needs, so it goes in /usr/lib/build, without
-# its man pages: the system's awk is the one true awk.
+# for glibc's build
 url='https://ftp.gnu.org/gnu/gawk/gawk-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/gawk/ gawk'
 static=musl

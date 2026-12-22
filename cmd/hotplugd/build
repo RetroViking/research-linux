@@ -1,5 +1,4 @@
-# For each device event, runs /etc/hotplug, then passes the event on to
-# libudev-zero. In /etc, out of your PATH, as only rc runs it.
+# runs /etc/hotplug for each device event, then tells libudev-zero
 git=https://github.com/oasislinux/hotplugd
 ref=heads/master
 static=musl

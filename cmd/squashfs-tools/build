@@ -1,7 +1,4 @@
-# unsquashfs, which the recipes of upstream's AppImages (gimp, scantailor)
-# unpack them with, without running them: an AppImage is a small program with a
-# squashfs image after it. A build's tool, so it's in /usr/lib/build;
-# mksquashfs, which nothing here runs, isn't built.
+# unsquashfs, for the recipes of AppImages
 git=https://github.com/plougher/squashfs-tools
 ref='tags/[0-9]*'
 deps='zlib xz zstd'

@@ -1,5 +1,4 @@
-# Hides the pointer while you type, but for a modifier key, and once it's been
-# still 5 s (patch 0001): what xbanish did, in a sixth of its code.
+# patched to hide the pointer once still for 5 s, too
 git=https://github.com/astier/xhidecursor
 ref='tags/[0-9]*'
 deps='libXext libXfixes libXi'

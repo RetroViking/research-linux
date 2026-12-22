@@ -1,9 +1,7 @@
 #!/bin/sh
-: dl option ... [url ...] queues in tsp the download of each url, or of those
-: copied, and says how it went. -v gets its video, -a its sound and -t its
-: thumbnail, any of these together. -i gets its pictures, -d the file itself,
-: and -c runs a command of yours on it. -p takes the whole playlist, -o names
-: where to
+: dl [-vatidp] [-c command] [-o dir] [url ...], else what is copied
+: v video, a sound, t thumbnail, i pictures, d the file, p the whole playlist
+: c a command of yours, given the url
 flag= dir= cmd= list=--no-playlist
 
 conflict() {
@@ -11,7 +9,7 @@ conflict() {
 	exit 1
 }
 
-: once job $1, which gets $2 of the url, is done
+: $1 job, $2 its option
 finish() {
 	if tsp -w $1
 	then	case $2$name in

@@ -1,4 +1,4 @@
-# The root is the kernel's root=.
+# the root is the kernel's root=
 devpts	/dev/pts	devpts	mode=620	0 0
 tmpfs	/dev/shm	tmpfs	nosuid,nodev	0 0
 sysfs	/sys	sysfs	nosuid,nodev,noexec	0 0

@@ -1,6 +1,5 @@
 #!/bin/sh
-: man [section] name ... shows the pages of each name, from every section unless
-: one is given, as in v7, with mandoc in place of nroff and less to page them
+: man [section] name ..., from every section unless one is given
 sec= all=
 cd /usr/man
 for i

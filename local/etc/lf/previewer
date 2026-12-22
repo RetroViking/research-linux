@@ -1,17 +1,16 @@
 #!/bin/sh
-# lf runs this with a file, and the width and height of the pane, at each move
-# of the cursor: so it does what it can with builtins, and looks for the
-# cheapest way first
+# f file, w and h the pane's width and height
+# runs at each move of the cursor: builtins, and the cheapest test first
 
 set -f
 exec 2>/dev/null
 f=$1 w=$2 h=$3
 
-# text, indented two spaces, which lf stopped doing in r38: lf closes the pipe
-# after a screenful, so the loop never reads further
+# two spaces, as lf did until r38
+# no head: lf closes the pipe after a screenful
 pad() { while IFS= read -r l || test "$l"; do printf '  %s\n' "$l"; done; }
 
-# exits if st-sixel can show the picture, else goes on to the next command
+# exits if st-sixel can show it
 draw() { st-sixel "$1" $w $h && exit; }
 
 case $f in
@@ -19,27 +18,24 @@ case $f in
 	draw "$f";;
 *.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|*.yml|\
 *.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
-	# skips file, which takes most of the time, but for an empty file, a
-	# fifo or a broken link
+	# spares file, the slowest step
 	test -f "$f" -a -s "$f" && pad <"$f" && exit
 esac
 
-# makes the thumbnail t of the file with the command given, and draws it. It
-# gets the file's mtime, so that a file replaced by an older one, as mv and cp
-# -p leave it, has its thumbnail made anew too: only an equal mtime is fresh
+# $@ makes the thumbnail t, which takes f's mtime
+# not only a newer f is stale: mv and cp -p can bring an older one
 thumb() {
 	test "$f" -nt "$t" -o "$f" -ot "$t" &&
 		mkdir -p "$XDG_CACHE_HOME/lf" && "$@" && touch -r "$f" "$t"
 	draw "$t"
 }
-# a frame a tenth of the way in, where ffmpegthumbnailer took it; the first when
-# ffprobe finds no duration, as in a download still going
+# a tenth in, or the first: a download still going has no duration
 frame() {
 	d=`ffprobe -show_entries format=duration -of csv=p=0 "$f"`
 	case $d in [0-9]*) ;; *) d=0; esac
 	ffmpeg -ss $((${d%.*} / 10)) -i "$f" -frames:v 1 -y "$t"
 }
-# the thumbnail's name is the file's path, with _ for each /
+# t: the path, with _ for /
 IFS=/; set -- $f; IFS=_; t="$XDG_CACHE_HOME/lf/$*.jpg"; unset IFS
 
 case `file -Lb --mime-type -- "$f"` in
@@ -48,12 +44,11 @@ image/*)
 	thumb ffmpeg -i "$f" -frames:v 1 -y "$t";;
 video/*)
 	thumb frame;;
-*/pdf)	# a PNG, as mutool writes no JPEG, which st-sixel reads all the same
+*/pdf)	# a PNG, whatever its name: mutool writes no JPEG
 	thumb mutool draw -q -r 150 -F png -o "$t" "$f" 1;;
 text/troff)
-	# man takes names, not paths; mandoc marks bold and underline with
-	# backspaces (X^HX, _^HX), which awk drops, as sbase's sed would split a
-	# UTF-8 character
+	# awk drops the backspaces of bold and underline (X^HX, _^HX)
+	# not sbase's sed, which splits UTF-8, nor man, which takes no path
 	mandoc -O width=$((w - 2)) "$f" |
 		awk '{ gsub(/.\b/, ""); print "  " $0 }'
 	exit;;
@@ -61,8 +56,7 @@ text/*|*/xml|application/*json)
 	pad <"$f"
 	exit;;
 audio/*|application/octet-stream)
-	# what ffprobe can't read, as /etc/utmp, goes on to file, not to
-	# ffprobe's error
+	# what ffprobe can't read (/etc/utmp) goes on to file
 	i=`ffprobe -hide_banner "$f" 2>&1` && printf '%s\n' "$i" | pad && exit;;
 application/*zip*|application/*tar|application/x-xz|\
 application/x-7z-compressed|application/*rar*)

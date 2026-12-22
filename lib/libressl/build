@@ -1,7 +1,5 @@
-# OpenBSD's TLS, whose release builds without perl, with libtls, its simple
-# interface, through which ffmpeg speaks https. Without its commands, openssl
-# and ocspcheck, which nothing here runs, their settings, and OpenBSD's CA
-# certificates: Mozilla's (cacert) take their place.
+# with libtls, for ffmpeg's https
+# usr/lib/ssl is cacert's
 url='https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-$v.tar.gz'
 ver='tag https://github.com/libressl/portable v'
 conf=--with-openssldir=/usr/lib/ssl

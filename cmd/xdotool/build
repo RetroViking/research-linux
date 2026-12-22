@@ -1,7 +1,5 @@
-# Keys sent as if typed: menu's emoji paste (Shift+Insert) and dwm's keypad +
-# (Ctrl+C, for transadd). With libxdo, its library, which nothing else uses,
-# linked in. Without its man page, which its release leaves to Perl's pod2man to
-# make (xdotool help lists its commands).
+# for menu's emoji and dwm's keypad +
+# its page needs Perl: xdotool help lists its commands
 git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
 deps='libXtst libXinerama libxkbcommon'

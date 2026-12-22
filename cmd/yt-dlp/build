@@ -1,7 +1,5 @@
-# The video downloader, which mpv's ytdl hook and dl run: its release, a Python
-# zipapp that carries the scripts for YouTube's JavaScript challenges, which
-# node solves (yt-dlp's config says so), and the man page from its source
-# tarball.
+# for mpv and dl; node solves YouTube's JavaScript challenges
+# the page is only in the source
 ver='tag https://github.com/yt-dlp/yt-dlp'
 deps='python node'
 build() {

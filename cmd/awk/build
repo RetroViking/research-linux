@@ -1,7 +1,5 @@
-# The system's awk: the one true awk, by Aho, Weinberger and Kernighan, whose
-# first version was v7's. Builds run gawk, which /usr/lib/build puts first. Its
-# make takes no LDFLAGS, so they go with CFLAGS. Its table generator is built by
-# musl-gcc too: the system's cc has no static C library.
+# the one true awk, v7's; builds run gawk, first in their PATH
+# make takes no LDFLAGS; HOSTCC, as cc has no static C library
 git=https://github.com/onetrueawk/awk
 ref='tags/2*'
 static=musl

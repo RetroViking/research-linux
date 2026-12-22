@@ -1,10 +1,6 @@
-# Bluetooth: bluetoothd, which /etc/rc starts, and bluetoothctl. Its D-Bus
-# policy goes where D-Bus looks for the system's, in /usr/lib/dbus-1. Its
-# settings files hold only defaults, which it has without them. It keeps the
-# pairings where STATE_DIRECTORY says, /etc/bluetooth, as /etc/rc starts it. Its
-# release ships its man pages made, but its configure asks for rst2man all the
-# same: so they come as they are, bluetoothctl's, which BlueZ installs only with
-# its tools, and bluetoothd's, without the pages of its programming interfaces.
+# pairings go where STATE_DIRECTORY says: /etc/bluetooth, in /etc/rc
+# its settings files hold only defaults
+# the pages come made, but configure would ask for rst2man all the same
 url='https://www.kernel.org/pub/linux/bluetooth/bluez-$v.tar.xz'
 ver='latest https://www.kernel.org/pub/linux/bluetooth/ bluez'
 deps='dbus glib readline'

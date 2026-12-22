@@ -1,6 +1,5 @@
-# bsdtar, which is also the system's tar: it reads every archive (sbase's reads
-# only tar). Its cat, cpio and unzip don't build, as nothing here runs them.
-# bsdtar holds the library, so its own copy goes, and its headers.
+# the system's tar too, as sbase's reads nothing but tar
+# bsdtar holds the library
 url='https://github.com/libarchive/libarchive/releases/download/v$v/libarchive-$v.tar.xz'
 ver='tag https://github.com/libarchive/libarchive v'
 deps='zlib xz bzip2 zstd'

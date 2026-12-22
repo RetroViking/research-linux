@@ -1,4 +1,4 @@
-# Gavin Howard's bc and dc: sbase's bc rejects the kernel's timeconst.bc.
+# sbase's bc can't read the kernel's timeconst.bc
 git=https://github.com/gavinhoward/bc
 ref='tags/[0-9]*'
 static=musl

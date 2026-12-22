@@ -1,22 +1,19 @@
-# streamline: which of the ISO's modular options the modules it loaded need, as the kernel's
-# streamline_config.pl (make localyesconfig) finds them, for fit: the options of the Makefile
-# lines that name a module's object, then the modular ones that their depends on and defaults
-# name, and for one with no tristate prompt that something selects, the first modular option
-# that selects it, unless one built in or kept does, until none is added. Read in src, with the
-# Makefiles' names as its input; config and lsmod name the ISO's files. Each is printed =y.
-# It stops at a Kconfig line it doesn't know, rather than leave out a driver without a word.
+# prints the options that the ISO's modules need, for fit, as the kernel's
+# streamline_config.pl finds them, but in awk, as there's no Perl
+# input: the names of src's Makefiles; config and lsmod: the ISO's
+# stops at a Kconfig line it doesn't know, or a driver could go without a word
 function die(m) {
 	print "streamline: " m | "cat >&2"
 	exit 1
 }
-# the width of l's indentation, a tab to the next multiple of 8
+# l's indentation, in columns
 function width(l,   i, w) {
 	for (i = 1; substr(l, i, 1) ~ /[ \t]/; i++)
 		w = substr(l, i, 1) == " " ? w + 1 : w - w % 8 + 8
 	return w
 }
-# a Kconfig file and those it sources: what each option depends on, its defaults as
-# dependencies, who selects it, and whether it has a tristate or prompt line
+# dep[option] what it depends on, defaults too; sel[option] who selects it
+# prompt[option] if it has a tristate or prompt line
 function kconfig(f,   l, b, cont, st, c, i, r) {
 	st = "NONE"
 	while ((r = getline l <f) > 0) {
@@ -77,8 +74,7 @@ function kconfig(f,   l, b, cont, st, c, i, r) {
 			st = "NONE"
 		} else if (l ~ /^[ \t]*(comment|choice|menu)([^A-Za-z0-9_]|$)/)
 			st = "NONE"
-		# what it ignores: the attributes of a menu, a choice or a comment, the types and
-		# lines that don't change what an option needs, and macros
+		# what doesn't change an option's needs, and macros
 		else if (l !~ /^[ \t]*(bool|def_bool|def_string|def_tristate|default|depends|endchoice|endmenu|hex|imply)([^A-Za-z0-9_]|$)/ &&
 		    l !~ /^[ \t]*(int|mainmenu|modules|prompt|range|select|string|transitional|tristate|visible)([^A-Za-z0-9_]|$)/ &&
 		    l !~ /^[ \t]*([A-Za-z0-9_-]+[ \t]*[:+]?=|\$\(|$)/)
@@ -88,7 +84,7 @@ function kconfig(f,   l, b, cont, st, c, i, r) {
 		die("no " f)
 	close(f)
 }
-# the modular options that the words of p name, kept
+# keeps the modular options named in p
 function need(p,   c) {
 	while (match(p, /[A-Za-z0-9_]+/)) {
 		c = "CONFIG_" substr(p, RSTART, RLENGTH)
@@ -99,7 +95,7 @@ function need(p,   c) {
 		}
 	}
 }
-# the first modular option of those that select one, kept, unless a built-in or a kept one does
+# keeps the first modular option of p, unless one is built in or kept
 function pick(p,   c, f) {
 	while (match(p, /[A-Za-z0-9_]+/)) {
 		c = "CONFIG_" substr(p, RSTART, RLENGTH)
@@ -116,7 +112,7 @@ function pick(p,   c, f) {
 		more = 1
 	}
 }
-# each Makefile: the options of the lines that name each object, with its variables expanded
+# obj[object]: the options whose lines name it
 {
 	split("", var)
 	b = ""
@@ -168,8 +164,7 @@ END {
 			} else
 				print l " config not found!" | "cat >&2"
 		}
-	# the modular options that the kept ones depend on, then those that select them, until
-	# neither adds any
+	# what the kept ones depend on, then who selects them, till none is new
 	do {
 		do {
 			more = 0

@@ -1,9 +1,7 @@
-# Without man pages, which its release leaves to Perl to make: curl --manual
-# shows curl's.
+# its pages need Perl: curl --manual shows curl's
 url='https://curl.se/download/curl-$v.tar.xz'
 ver='latest https://curl.se/download/ curl'
 deps='libressl zlib zstd'
-# wcurl, a script that runs curl to download, goes
 rm=bin/wcurl
 conf='--with-openssl --with-zlib --without-libpsl --without-brotli \
 	--without-nghttp2 --without-libssh2 --without-libidn2 --disable-ldap \

@@ -1,5 +1,5 @@
-# 1.0.8 is still the release: its development since has none. Its make links
-# bzip2-shared to the library, with CFLAGS alone.
+# no release since 1.0.8
+# LDFLAGS go in CFLAGS, all that its make gives the linker
 url='https://sourceware.org/pub/bzip2/bzip2-$v.tar.gz'
 ver='latest https://sourceware.org/pub/bzip2/ bzip2'
 build() {

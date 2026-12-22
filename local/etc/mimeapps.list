@@ -1,4 +1,4 @@
-# A type without a line here opens in Firefox ($BROWSER): xdg-open looks nowhere else.
+# any other type opens in $BROWSER
 [Default Applications]
 text/plain=text.desktop;
 text/x-shellscript=text.desktop;

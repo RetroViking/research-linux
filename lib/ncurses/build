@@ -1,8 +1,5 @@
-# The console and st are the only terminals here, so the terminfo database keeps
-# only linux: st installs its own entries. clear is ubase's, and what nothing
-# here runs goes: tabs, toe, infocmp, and the converters of termcap; and its
-# form and menu libraries, which nothing links (configure has no option against
-# them). And two pages, on its file formats, for programmers.
+# the console's terminfo entry alone, as st installs its own
+# configure has no option against form and menu, which nothing links
 git=https://github.com/ThomasDickey/ncurses-snapshots
 ref='tags/v[0-9]_[0-9]'
 conf='--with-shared --with-normal --without-debug --without-ada \

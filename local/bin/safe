@@ -1,7 +1,6 @@
 #!/bin/sh
-: safe mv file ... to, or safe cp, is mv, or cp -R, but nothing is overwritten.
-: a file whose name is taken becomes name_RENAMED1, with its end after that if
-: it is one of these
+: safe mv file ... to, safe cp file ... to
+: a taken x.mp4 becomes x_RENAMED1.mp4, for these ends, any other x.y_RENAMED1
 ends='
 mp4 mkv wmv webm jpg jpeg png webp gif avif mp3 m4a m4b opus wav flac pdf
 PDF md doc docx odt djvu azw3 epub mobi txt apk html tar.gz tar.bz2 tar.xz

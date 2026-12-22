@@ -1,21 +1,15 @@
 #!/bin/sh
-# hotplugd runs this as root for each device event, with the event's variables,
-# hundreds of times at boot. It gives your groups the devices that X, sound and
-# adb open, the backlight, which ch sets, at the brightness shutdown saved, and
-# rfkill, which menu's Wi-Fi and Bluetooth switches use, and sets up disks.
+# hotplugd runs this as root for each device event, hundreds at boot
+# your groups get the devices that X, sound, adb, ch and menu open
 
-# A Bluetooth controller that comes, or a device that connects or disconnects
-# (the kernel adds hci0:<handle> for each connection), wakes the bar, which
-# shows it.
+# a controller, or a connection, hci0:<handle>, which the bar shows
 case $SUBSYSTEM in
 bluetooth)	exec pkill -35 status
 esac
 case $ACTION,$DEVNAME in
 add,*)	;;
 remove,bus/usb/*)
-	# a phone unplugged while mounted stops the simple-mtpfs that held it,
-	# which unmounts it: its mount stayed, and hid the phone from mountctl
-	# once plugged in again
+	# a phone unplugged while mounted, or mountctl would never list it again
 	for p in `pidof simple-mtpfs`
 	do	for i in /proc/$p/fd/*
 		do	case `readlink $i` in
@@ -34,8 +28,7 @@ case $SUBSYSTEM in
 backlight)
 	f=/sys$DEVPATH/brightness
 	own video 664
-	# a twentieth at least, as a screen turned down to 0 stayed black at the
-	# next boot, and only X has the keys to raise it
+	# a twentieth at least, as 0 leaves the screen black until X
 	read b 2>/dev/null </etc/brightness &&
 	read m </sys$DEVPATH/max_brightness &&
 	echo $((b*20 > m ? b : m/20)) >$f
@@ -53,10 +46,8 @@ sd[a-z]|mmcblk[0-9])
 	case $r in
 	0)	exit
 	esac
-	# a spinning disk: hdparm keeps it from parking its heads while in use,
-	# where its bridge lets it (the external HDD's USB one doesn't), and the
-	# kernel stops it before a power-off, as it does unasked for SATA disks
-	# alone: a USB disk lost its power spinning, its heads retracting hard
+	# spinning: heads not parked while in use, where a USB bridge allows it
+	# manage_shutdown: stopped before a power-off, as SATA disks are unasked
 	/etc/hdparm -B 254 -S 0 $f 2>/dev/null
 	for m in /sys$DEVPATH/device/scsi_disk/*/manage_shutdown
 	do	echo 1 >$m

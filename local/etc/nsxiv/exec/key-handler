@@ -1,6 +1,5 @@
 #!/bin/sh
-: nsxiv runs this with the key pressed after its prefix, and the pictures picked
-: on stdin, one a line
+: $1 the key pressed after the prefix, on stdin the pictures picked, one a line
 IFS='
 '
 
@@ -28,7 +27,7 @@ y)	xclip -in -filter | while read f
 	done | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
 	xclip -in -selection clipboard &&
 	notify-send Copied 'Filename(s)';;
-g)	: a job in the background reads /dev/null, so the names are read first
+g)	: read first, as a job in the background reads /dev/null
 	set -f
 	set -- `cat`
 	gimp "$@" &;;

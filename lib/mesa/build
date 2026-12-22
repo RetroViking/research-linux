@@ -1,10 +1,6 @@
-# OpenGL through crocus, Haswell's Gallium driver; no LLVM, and no Vulkan, which
-# nothing here uses. Since 26.0, blorp, which crocus blits and clears with, has
-# a bounds check written in OpenCL, which mesa-clc compiles with LLVM; our patch
-# puts back the C it was in 25.3, for crocus. GLES 1 stays in the driver:
-# Firefox's EGL probe asks for EGL's default config, which renders GLES 1, and
-# without one Firefox has no EGL, so no VA-API. Its library, which nothing
-# links, goes.
+# crocus is Haswell's; no LLVM
+# patched: blorp's bounds check is in C, as in 25.3, as OpenCL needs LLVM
+# GLES 1 stays on: without it Firefox finds no EGL, so no VA-API
 git=https://gitlab.freedesktop.org/mesa/mesa.git
 ref='tags/mesa-*'
 deps='libdrm expat zlib zstd libX11 libxcb libXext libXfixes libXxf86vm

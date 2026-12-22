@@ -1,6 +1,5 @@
-# Mozilla's build, and the desktop file your mimeapps.list names. Without what
-# serves Mozilla, its crash reporter and pingsender, and its updater, whose job
-# is makeall's, with its lists of files.
+# mimeapps.list names the desktop file
+# rm: what reports to Mozilla, and the updater, whose job is makeall's
 ver='listed https://product-details.mozilla.org/1.0/firefox_versions.json \
 	"\"LATEST_FIREFOX_VERSION\": \"\(.*\)\""'
 deps='gtk3 libXcomposite'

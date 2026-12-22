@@ -1,9 +1,6 @@
-# Adwaita's cursors, which GTK's settings name
-# (~/local/etc/gtk-3.0/settings.ini): without them Firefox's pointer stays an
-# arrow over links, as GTK finds no "pointer". Only its cursors, which its git
-# holds made, without Windows' (.cur, .ani); the links its meson.build lists,
-# which give them X's names (st's xterm, dwm's left_ptr); and the default theme,
-# which gives them to X's own programs. Releases are numbered, as GNOME's are.
+# the cursors alone, for GTK: without them Firefox's stays an arrow over links
+# the links, from meson.build, give them X's names (st's xterm, dwm's left_ptr)
+# default gives them to X's own programs
 git=https://gitlab.gnome.org/GNOME/adwaita-icon-theme.git
 ref='tags/[0-9]*'
 build() {

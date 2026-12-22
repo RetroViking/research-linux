@@ -1,9 +1,7 @@
-# The fonts you use, as their makers publish them: Noto Sans Mono (st's, and
-# monospace), Noto Sans CJK (dwm's), Noto Sans Symbols 2 (what those lack, such
-# as Claude Code's ✻ and ⏵), Noto Color Emoji, Font Awesome and the Nerd Font
-# symbols (the bar's and lf's icons), Libertinus (sans, serif, and math, the
-# only one here with the letters of formulas) and Adwaita Sans (GTK's). makeall
-# fonts fetches them anew.
+# Noto Sans Mono: st, monospace; CJK: dwm; Symbols 2: what those lack (✻, ⏵)
+# Noto Color Emoji; Font Awesome and Nerd Font: the bar's and lf's icons
+# Libertinus: sans, serif and math; Adwaita Sans: GTK
+# no version: makeall fonts fetches them anew
 build() {
 	d=$D/usr/lib/font
 	mkdir -p $d
@@ -24,7 +22,7 @@ build() {
 	do	curl -fsSLo "$d/Font Awesome 7 $f.otf" \
 			"$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
 	done
-	# n, not v, which holds the version makeall records
+	# not v, which makeall records
 	n=`tag $g/alerque/libertinus v`
 	unpack $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip \
 		-C $d --strip-components 3 '*/static/OTF/LibertinusSans-*' \

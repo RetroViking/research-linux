@@ -1,13 +1,10 @@
 # vim:ft=conf
-#
 # pattern  icon  color
-#
-# lf gives the color to the icon only. LF_COLORS in .zprofile, made from this file at login,
-# gives the short colors (00;35) to the file name too; the long ones stay on the icon.
-# Without a color, the icon takes the name's.
-# File types win over names, and names over extensions. Names match whole and by case,
-# extensions in any case. The NAME.* patterns of lf's manual never match (r42).
-# The icons need a Nerd Font.
+# a short color (00;35) is the name's too, through LF_COLORS, made at login
+# with no color, the icon takes the name's
+# types win over names, names over extensions
+# names match whole and by case, extensions in any case, NAME.* never (r42)
+# the icons need a Nerd Font
 
 # file types
 ln                       01;36

@@ -1,19 +1,16 @@
 #!/bin/sh
-# ch vol 5 +, ch vol 5 - and ch vol mute set the volume, ch br 5 + and ch br 5 -
-# the brightness, and ch kb the keyboard's other layout. A held key runs this
-# faster than it finishes, so it forks little
+# ch vol 5 +, ch vol 5 -, ch vol mute, ch br 5 +, ch br 5 -, ch kb
+# a held key runs this faster than it finishes: fork little
 
 case $1 in
 
 vol)
-	# The lock keeps the steps of a held key from overwriting each other.
-	# pactl, not wpctl: bursts of wpctl set-volume desync the sink from its
-	# route and freeze the volume.
+	# the lock: a held key's steps, one at a time
+	# pactl, as bursts of wpctl set-volume freeze the volume
 	step() { flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $1%; }
 
-	# ch.vol holds the volume last shown, so a step up at 100% changes
-	# nothing. If it was lowered elsewhere since, the step is made below,
-	# once the volume is read.
+	# ch.vol: the volume last shown, so that a step up at 100% does nothing
+	# s: that step, made below after all if another program lowered it since
 	r=$XDG_RUNTIME_DIR/ch
 	case $2 in
 	mute)	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;;
@@ -24,8 +21,7 @@ vol)
 		esac
 	esac
 
-	# Notify one at a time, in order. A run skips this if another is already
-	# waiting to, as that one reads a newer volume.
+	# one shows, one waits, the rest leave: what waits reads the newest
 	exec 8>$r.wait 9>$r.show
 	flock -n 8 || exit
 	flock 9
@@ -44,10 +40,9 @@ vol)
 	exec notify-send -e -a volume -u low -t 2000 -r 9993 "$@";;
 
 br)
-	# CIE lightness, the perceptual scale, from 0 to the maximum m: p% is
-	# ((p+16)^3-16^3)/(116^3-16^3) of m. brightnessctl -e4's (p/100)^4 left
-	# all below 22% at 0 or 1 unit of 937, pitch dark. A step moves at least
-	# one unit.
+	# CIE lightness, p of 100 to n of m: ((p+16)^3-16^3)/(116^3-16^3)
+	# brightnessctl's (p/100)^4 is pitch dark below 22%
+	# a step moves one unit at least
 	cd /sys/class/backlight/*
 	read m <max_brightness
 	read c <brightness

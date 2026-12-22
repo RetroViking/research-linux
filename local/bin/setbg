@@ -1,6 +1,6 @@
 #!/bin/sh
-: setbg [-s] [file] makes a picture the wallpaper, or one in the directory
-: named, at random, or else the last one again. -s does it without a word
+: setbg [-s] [file or directory], else the last one
+: a directory gives one at random, -s says nothing
 f= b=${XDG_DATA_HOME?}/bg s=
 case $1 in
 -s)	s=1

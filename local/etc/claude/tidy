@@ -1,11 +1,7 @@
 #!/bin/sh
-# tidy start, as you send a prompt, and tidy stop, as Claude ends its turn: the
-# hooks in settings.json run it, with the session on stdin. start notes the
-# state of /usr/src and of the repository Claude is in, as a commit: what isn't
-# committed yet is in the one git stash create makes, which changes nothing.
-# stop, if files in them changed since, by whatever tool, sends Claude back,
-# once, to finish the task as CLAUDE.md says, with the rules that scripts keep
-# to, and the lines in those it changed that don't.
+# tidy start, at each prompt: notes the state of /usr/src and of Claude's repo
+# git stash create: what isn't committed too, changing nothing
+# tidy stop, as a turn ends, sends Claude back, once, if files changed since
 jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 	read id
 	read again
@@ -56,10 +52,12 @@ Scripts and recipes keep to this, whole, not only in the lines you changed:'
 			length > 80 && !/:\/\// { print f ":" FNR ": " length }
 			/^ *: / && !/^ *: [$\047]/ && /[;&|<>()\047"\\\`]/ {
 				print f ":" FNR ":" $0
-			}'
+			}
+			{ c = /^ *[#:] / }
+			c && w > 64 && NF < 4 { print f ":" FNR ":" $0 }
+			{ w = c ? length : 0 }'
 		done | sed 40q`
 	test ! "$bad" ||
-	printf 'These lines are too wide, or a comment the shell reads:\n%s\n' \
-		"$bad"
+	printf 'Too wide, read by the shell, or a word spilled:\n%s\n' "$bad"
 	exit 2
 }

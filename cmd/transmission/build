@@ -1,18 +1,12 @@
-# The BitTorrent daemon and its remote, which transd, transadd, tordone, status
-# and menu run, from its release, which holds in third-party the libraries it
-# brings. Its only build is CMake's, so it's compiled directly:
-# libtransmission's sources but those for other systems and other crypto
-# libraries, and those of the libraries it brings, with the definitions CMake
-# would give, the headers CMake would write, and libpsl's table of public
-# suffixes, which libpsl's script makes from the list. Its web interface, which
-# its release brings built, is its page, script, style and icons, without the
-# source maps that only a browser's developer tools read.
+# its only build is CMake's: built directly, with what CMake would define
+# the sources for other systems and crypto libraries stay out
+# the web page comes built; its source maps are for debugging
 url='https://github.com/transmission/transmission/releases/download/$v/transmission-$v.tar.xz'
 ver='tag https://github.com/transmission/transmission'
 deps='curl libressl libevent python'
 build() {
 	t=third-party p=third-party/libpsl u=third-party/miniupnp/miniupnpc
-	# version.h, whose peer ID holds the version's numbers in base 62
+	# version.h: the peer ID has the version in base 62
 	b62() {
 		z=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 		echo 0123456789$z | cut -c`expr $1 + 1`
@@ -26,7 +20,7 @@ build() {
 		s/#cmakedefine TR_STABLE_RELEASE/#define TR_STABLE_RELEASE/
 		/#cmakedefine/d" \
 		libtransmission/version.h.in >libtransmission/version.h
-	# libpsl.h, with the version its CMakeLists names, and its table
+	# libpsl.h, and the table of public suffixes
 	s=`sed -n 's/^ *VERSION \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
 		$p/CMakeLists.txt`
 	n=`sed -n 's/^set(LIBPSL_VERSION_NUMBER \(.*\))/\1/p' $p/CMakeLists.txt`
@@ -37,8 +31,7 @@ build() {
 		$p/include/libpsl.h.in >$p/include/libpsl.h
 	python3 $p/src/psl-make-dafsa --output-format=cxx+ \
 		$p/list/public_suffix_list.dat $p/src/suffixes_dafsa.h
-	# miniupnpc's strings, and its headers where transmission looks, in
-	# miniupnpc/
+	# miniupnpc's strings, and its headers as miniupnpc/
 	sed "s/\${CMAKE_SYSTEM_NAME}/Linux/
 		s/\${PROJECT_VERSION}/`cat $u/VERSION`/" \
 		$u/miniupnpcstrings.h.cmake >$u/src/miniupnpcstrings.h

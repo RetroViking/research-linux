@@ -1,6 +1,5 @@
-# Releases have an even minor version. Without cairo-trace, its debugging tool,
-# and the interpreter of its script surface's files, which nothing links: meson
-# has no option for it.
+# even minor versions are releases
+# meson has no option against the script interpreter
 git=https://gitlab.freedesktop.org/cairo/cairo.git
 ref='tags/1.*[02468].*'
 deps='pixman freetype fontconfig libpng glib libX11 libXext libXrender libxcb'

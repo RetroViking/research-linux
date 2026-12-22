@@ -1,9 +1,7 @@
-# The repo's own files, at their place under /: /etc, v7's scripts in /bin and
-# the pages; the layout's links and mount points, and makeall in /bin.
+# /etc, v7's scripts, the pages, the layout's links and mount points
 build() {
-	# a file changed in /etc since makeall installed it (newer than files,
-	# written as it installed), where etc here differs, would be lost:
-	# makeall stops
+	# a change made in /etc itself would be lost
+	# newer than files: since makeall installed it
 	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files \
 		2>/dev/null | while read f
 		do	cmp -s $f .$f || echo $f
@@ -18,6 +16,6 @@ build() {
 	ln -s lib $D/lib64
 	ln -s ../bin $D/usr/bin
 	ln -s /usr/src/makeall $D/bin/makeall
-	# what is mounted, which v7's mount wrote there, and the kernel lists
+	# v7's mount wrote it there; the kernel lists it itself
 	ln -s /proc/self/mounts $D/etc/mtab
 }
