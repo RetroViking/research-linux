@@ -114,3 +114,6 @@ Weighed then, and left as they are. Raise one again only if its reason no longer
 - libinput's quirks and ALSA's and PipeWire's settings for other sound cards: small, and another laptop, or a headset, may need them.
 - gcrt1.o and its like, which only -pg links: v7 had mcrt0.o in /lib.
 - GIMP's own LLVM and mesa (170 MB): its GTK's libepoxy loads them for OpenGL. Nobody has tried GIMP without them.
+- PROC_CHILDREN stays in the kernel, though only checkpoint/restore had turned it on: Claude Code reads those files.
+
+Once something may go, apply the recipe's new lines to an empty copy of the package, made from its files list, and delete from the disk what that copy lost: it tests the recipe, and leaves the disk as a rebuild would.
