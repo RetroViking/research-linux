@@ -1,0 +1,40 @@
+From 07f0972623c192b89b958419561ce009884e23f2 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 22 Dec 2026 17:49:28 +0200
+Subject: [PATCH] init gives the logins the nice level PipeWire takes too:
+ refused it, PipeWire left its realtime priority as well to rtkit, which is
+ not here, and so had neither
+
+---
+ config.def.h | 4 +++-
+ sinit.c      | 1 +
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/config.def.h b/config.def.h
+index ce1fa67..c464f18 100644
+--- a/config.def.h
++++ b/config.def.h
+@@ -6,5 +6,7 @@ static char *const rcpoweroffcmd[] = { "/etc/shutdown", "poweroff", NULL };
+ /* each line of ttys marked 1 gets gettycmd, with /dev/<line> in place of the NULL */
+ static const char ttys[]           = "/etc/ttys";
+ static char *const gettycmd[]      = { "/etc/getty", NULL, "linux", NULL };
+-/* the realtime priority PipeWire takes, which rtkit would grant: what init starts inherits it, the logins too */
++/* the realtime and nice priorities PipeWire takes, which rtkit would grant: what init starts inherits them, the
++ * logins too. Refused the nice level, it leaves both to rtkit, and gets neither. That limit is 20 less the level */
+ static const struct rlimit rtprio  = { 95, 95 };
++static const struct rlimit nicelim = { 31, 31 };
+diff --git a/sinit.c b/sinit.c
+index 07239e9..2262b55 100644
+--- a/sinit.c
++++ b/sinit.c
+@@ -57,6 +57,7 @@ main(void)
+ 	/* Ctrl-Alt-Del sends SIGINT, a reboot through /etc/shutdown, not the kernel's instant reset */
+ 	reboot(RB_DISABLE_CAD);
+ 	setrlimit(RLIMIT_RTPRIO, &rtprio);
++	setrlimit(RLIMIT_NICE, &nicelim);
+ 	rcpid = spawn(rcinitcmd);
+ 	while (1) {
+ 		alarm(TIMEO);
+-- 
+2.56.1
+

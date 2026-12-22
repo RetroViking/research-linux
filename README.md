@@ -637,7 +637,7 @@ forgets it then). The bus listens at `$XDG_RUNTIME_DIR/bus`, as systemd's does, 
 is how keyd's volume keys, run through doas with a cleared environment, still reach
 dunst: `/etc/vol` runs them as whoever is logged in on the VT on screen. PipeWire then
 starts WirePlumber and pipewire-pulse itself, and init gives the logins the
-realtime priority it takes, which rtkit grants elsewhere.
+realtime and nice priorities it takes, which rtkit grants elsewhere.
 
 While you're logged in, the xinitrc serves `~/srv/media/movies` and `~/srv/media/tv`,
 read-only, over WebDAV on port 8080, through rclone, which your cloud drives already
