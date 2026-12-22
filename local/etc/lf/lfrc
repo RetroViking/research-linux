@@ -27,9 +27,10 @@ cmd open &{{
 		i=`list 'mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif'`
 		setsid -f mpv --terminal=no --playlist=- --playlist-start=$((i - 1)) >/dev/null 2>&1 <$l;;
 	image/vnd.djvu)
-		: nothing here reads DjVu, which image/* would give to nsxiv;;
-	image/*)
-		i=`list 'jpe?g|bmp|png|webp|avif'`
+		: nothing here reads DjVu, which xdg-open would give to Firefox;;
+	image/jpeg|image/png|image/webp|image/bmp|image/x-*)
+		: nsxiv reads these, and xdg-open gives the others, as SVG and AVIF, to Firefox
+		i=`list 'jpe?g|bmp|png|webp'`
 		setsid -f nsxiv -afiq -n $i <$l;;
 	*)
 		for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
