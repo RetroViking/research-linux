@@ -65,7 +65,7 @@ So a desktop with a cable installs, and then has no network; a virtual machine t
 
 ## Time
 
-`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? gcc takes 44 minutes, two or three times a year, and mesa some 20. `makeall -n` takes 28 seconds, where it took 149 while it asked one upstream at a time.
+`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? gcc takes 44 minutes, two or three times a year, and mesa 17. `makeall -n` takes 28 seconds, where it took 149 while it asked one upstream at a time.
 
 ## Known
 
