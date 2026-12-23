@@ -1,12 +1,18 @@
-# Concrete examples
+# Style
 
-Approximations of [principles.md](principles.md), there only to orient you toward understanding it correctly. Its idea, the system as one body whose programs are organs that each do their own job, is abstract and hard to turn into code on its own: these rules and examples show it applied to the cases met so far. None is a law of its own, and none is complete. Where one is unclear, seems to go against principles.md, or doesn't cover a case, principles.md decides, and a rule followed to the letter against the idea is still a mistake.
+How to write code here, and all that concerns it, in one place. These are approximations of
+["The idea"](README.md#the-idea) in the README, there only to orient you toward understanding it
+correctly. That idea, the system as one body whose programs are organs that each do their own
+job, is abstract and hard to turn into code on its own: these rules and examples show it applied
+to the cases met so far. None is a law of its own, and none is complete. Where one is unclear,
+seems to go against the idea, or doesn't cover a case, the idea decides, and a rule followed to
+the letter against it is still a mistake.
 
-The questions principles.md asks of every change, and of everything you come across: which part of the system already does this job? Does this make a part do another's, or bring in one that serves only itself? Do two parts do one job? Does a dependency bring its own copy of what the system has? Does a part exist for a reason that doesn't hold here (Xorg's setuid wrapper, kept "as there's no logind", while X drops root anyway on a kernel graphics driver)?
+The questions the idea asks of every change, and of everything you come across: which part of the system already does this job? Does this make a part do another's, or bring in one that serves only itself? Do two parts do one job? Does a dependency bring its own copy of what the system has? Does a part exist for a reason that doesn't hold here (Xorg's setuid wrapper, kept "as there's no logind", while X drops root anyway on a kernel graphics driver)?
 
 ## Writing code
 
-Choose the implementation that needs the least code, one so simple and direct it's almost embarrassing (suckless: KISS, YAGNI, DRY). Code is short because a program does little: its one job, with the rest left to other programs (principles.md §5). When an over-engineered version does the same thing in the real world, the extra effort buys nothing but future revisions and refactors.
+Choose the implementation that needs the least code, one so simple and direct it's almost embarrassing (suckless: KISS, YAGNI, DRY). Code is short because a program does little: its one job, with the rest left to other programs. When an over-engineered version does the same thing in the real world, the extra effort buys nothing but future revisions and refactors.
 
 - Simple means sensible, not "whatever works". Where POSIX `sort` lacks `-V`, use `-n`, not a 10-line awk script that makes up for it: both are lazy, but `-n` is the laziness of sense, the awk script that of "if it works, it works". Brevity is beautiful; 10-line awk scripts are not.
 - Keep everything you write as small as it can be. A file that can't help being large should still be small enough to hold in mind whole: you can reason about all of it at once, not one segment at a time.
@@ -14,7 +20,7 @@ Choose the implementation that needs the least code, one so simple and direct it
 - Think long-range: build on stable standards, not on stopgaps, which only postpone the work until they die. This is about foundations; features still wait until they're needed.
 - Before writing new code, find the existing implementation and extend it. Before writing a new program, see whether existing ones, glued by the shell, already do the job.
 - Fix a bug in the shared implementation, consolidating look-alike copies first, so the fix applies everywhere. The fix itself must not add any of the uncleanliness in the checklist below.
-- C follows suckless's coding style (https://suckless.org/coding_style/) and the pages it links: Pike's notes on programming in C, the Plan 9 C compiler's, OpenBSD's style(9), Linux's coding style and Go at Google. Read them before editing C; copies are in ~/projects/distro/doc/c-style, as sites go down.
+- C follows suckless's coding style (https://suckless.org/coding_style/) and the pages it links: Pike's notes on programming in C, the Plan 9 C compiler's, OpenBSD's style(9), Linux's coding style and Go at Google. Read them before editing C.
 
 ## The cleanliness checklist
 
@@ -106,32 +112,54 @@ An edge case that real input hits is not bloat: keep it, and say so if it looks 
 
 What v7's own code shows, mostly about shell scripts. Incomplete: more rules exist than are written here.
 
-### The shell a script plays
+### Why the shell looks as it does
 
-dash runs every script, but each is written for one of three shells, and keeps to that
-one's ways from its first line to its last. Why not take whatever dash has? For the reason
-baroque music is played without vibrato: `$((1+1))` works, but it's Korn's, who made the
-shell a second C, and beside Bourne's `case` and backquotes it's a wrong note. Take the first
-that will do:
+How you write follows from what you think the shell is. Three people thought three things:
 
-1. **v7's**, for a simple job that needn't be fast (`/etc/rc`, `/bin/man`, `watchlater`).
-   No functions. `:` comments. `case` before `test`. `expr`, `basename`. `A=b` and then
-   `export A`. v7's commands, with the options v7 gave them (`tests/v7/commands.md`), until
-   the job needs a later one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
-   `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, and a blank in `${x+a b}` without quotes.
-   v7's shell itself says so, as it runs here: see `tests/README.md`. And it's all or
-   nothing. One later form, and there's nothing left to be true to: the script is
-   Heirloom's, and `[!a]` and the rest are its own (`empty`).
-2. **Heirloom's**, Bourne's shell as System V left it, for a job that needs functions, or is
-   mostly modern programs (`menu`, `dl`, `makeall`). v7's ways, and: functions, `#` comments
-   if you like, `[ ]` after `if`, `${x:-y}`. Also `${x#y}` and `${x%y}`, where `expr` would be
-   longer: its programs are modern already. Still `expr` for sums, and backquotes.
-3. **Korn's**, for what runs at each key press, each second or each event (`ch`, `status`,
+- **Thompson** (v1 to v6): it runs programs, and nothing else. `if`, `goto`, `glob` and `fd` (error redirection) were programs in `/bin`, as `sleep` still is, though C has its own `if`, `goto` and `sleep`. Too far: it was pragmatism, as the shell had to be tiny.
+- **Bourne** (v7): `sort` has its sorting in itself, so the shell, whose job is to run programs and make them work together, has the control of programs in itself. Its `if` and `while` aren't quite C's: it has them only for that job.
+- **Korn**: a full language for production. It takes in what `expr` does, for speed, and even `sleep`: a second C. At the end of that road is Emacs, which can edit text or play your show's new episodes.
+
+Bourne's is the sweet spot of the Unix philosophy: go too far either way, and you lose. Its borders are open to debate. Plan 9 would keep `test` and `expr` outside; others, traumatized by fork's cost, welcome them as builtins.
+
+So `expr` or `$((1+1))` isn't a matter of what comes to mind first. The goal here is v7, of 1979: its tools wherever possible, or a practical likeness of them, each in the style of its time. A v7 script has `expr` not because v7 lacks arithmetic, though it does, but because arithmetic in the shell belongs to another era and another man, Korn. The limit is one of integrity, not of what works. Baroque music is played without vibrato, not like Rachmaninoff, and here we go back to 1979, and *are* those people.
+
+Pragmatism can't be defeated, though: Bluetooth, sound and graphics need modern tools. Hence the mantles.
+
+### The four mantles
+
+dash runs every script, as it's as small as Bourne's shell and safe for today, but it plays
+four parts. A script wears one mantle, from its first line to its last. `$((1+1))` works in
+all of them, but beside Bourne's `case` and backquotes it's a wrong note. Take the first that
+will do:
+
+1. **v7's, to the letter.** The goal, for a simple job that needn't be fast (`/etc/rc`,
+   `/bin/man`, `watchlater`). No functions. `:` comments. `case` before `test`, and `if test`,
+   as there's no `[`. `expr`, `basename`. `A=b` and then `export A`. v7's commands, with the
+   options v7 gave them (`tests/v7/commands.md`), until the job needs a later one. Easily
+   taken for v7's, and not: `${x:-y}` (it's `${x-y}`), `[!a]`, `~`, `set -f`, `read -r`,
+   `read x <file`, and a blank in `${x+a b}` without quotes. v7's shell itself says so, as it
+   runs here: see "What to read".
+2. **v7's, in spirit.** Where the letter brings more trouble, or code that is harder to
+   understand (`sendto`, `transadd`, `xdg-open`). What v7 lacks by design stays out. What it
+   lacks by accident comes in: what its makers meant to have, as their own source shows. One
+   such thing is known, `[`. v7's shell has the code for it, commented out (`SYSTST`, in
+   `msg.c` and `xec.c`), and its `test.c` answers to that name already: Bourne didn't finish in
+   time. So `if [ ... ]` belongs, and functions, `#` and `$((...))` don't, as nothing shows
+   that they were on their way. Before you add another, find it in the source.
+3. **Heirloom's**, Bourne's shell as System V left it, for a job that needs functions, or is
+   mostly modern programs (`menu`, `dl`, `makeall`). One form later than v7's is enough to be
+   here: the purity is gone, and there's nothing left to be true to. The rest of the script may
+   then follow, where that helps it, so that it's all of one time (`empty`, with `[!a]`). v7's
+   ways, and: functions, `#` comments if you like, `[ ]` after `if`, `${x:-y}`. Also `${x#y}`
+   and `${x%y}`, where `expr` would be longer: its programs are modern already. Still `expr`
+   for sums, and backquotes. sbase plays its tools, as dash plays its shell.
+4. **Korn's**, for what runs at each key press, each second or each event (`ch`, `status`,
    `hotplug`, lf's `previewer`), and for nothing else. `#` comments, as `:` is a command.
    Builtins for all they can do (`$((…))`, `read`), a here-document in a pipe's place, and
-   each fork justified.
+   each fork justified, by a measurement.
 
-Whichever it is, it looks like this:
+Whichever it is, it looks like this, which is v7's in spirit:
 
 ```
 #!/bin/sh
@@ -161,8 +189,11 @@ done
   `|` or `&&`, or before an option.
 - `do`, `then` and `else` are followed by a tab and the first command; a pattern by a tab,
   and `;;` touches what it ends. A loop or a `case` of one short command may be one line.
-- A `:` comment is worded without quotes, backquotes, `;`, `&`, `|`, `<`, `>` or
-  parentheses: the shell reads it, and one apostrophe swallows the code up to the next one.
+- A `:` comment is a command, and the shell reads its words. So it's worded without
+  apostrophes, `"`, backquotes, `;`, `&`, `|`, `<`, `>` or parentheses: a `>` would write a
+  file, and one apostrophe swallows the code up to the next one. A glob goes in single
+  quotes, or the shell reads the directory for files that match: `: '??-??' is no name`, and
+  `: setbg '[-s] [file or directory]', else the last one`.
 - `echo` prints, as in v7, which had no `printf`. `printf` is for two cases. One is a text
   that isn't known, as a file name or a download: dash's `echo`, like Korn's, takes a `-n`
   at its start for the option, and acts on a backslash in it (`\1` became a control
@@ -198,7 +229,7 @@ It was an external binary. Use it for the unavoidable: `test -f`, `-d`, `-x`. Fo
 
 ### 3. Write `if [ ... ]`, after Thompson's `/bin/if`
 
-The Thompson shell's `/bin/if` did `if ! -d something`, which in the Bourne shell becomes
+The Thompson shell's `/bin/if` did `if ! -d something`. Bourne's own form is `if test ! -d something`, which is the one for the first mantle, where there's no `[`. From the second on, it's the nearest to Thompson's:
 ```
 if [ ! -d something ]
 then	something...
@@ -208,7 +239,7 @@ or, for a short test and a short command, `test shorttest && shortcommand`. Neve
 
 ### 4. Don't let scripts stretch sideways like snakes
 
-Use short variable names (https://doc.cat-v.org/bell_labs/pikestyle): the shell's syntax was shaped for them (principles.md §5).
+Use short variable names (https://doc.cat-v.org/bell_labs/pikestyle): the shell's syntax was shaped for them.
 
 ### 5. Prefer ancient Unix over POSIX
 
@@ -406,16 +437,29 @@ Forks and pipes are expensive. Before writing a "pipe of death" (`sed | awk | so
 
 ### 11. Decide where performance matters, and where portability or aesthetics do
 
-Colons for comments, instead of `#`, are good in scripts that needn't be fast, and bad in those that must (volume scripts). But `: In this command, avoid 2>/dev/null because...` still performs the redirection: quote it, `: 'In this command, avoid 2>/dev/null...'`.
+Colons for comments, instead of `#`, are good in scripts that needn't be fast, and bad in those that must (volume scripts). But `: In this command, avoid 2>/dev/null because...` still performs the redirection, and a bare glob still reads the directory: quote it, `: 'In this command, avoid 2>/dev/null...'`.
 
-Whether a modern POSIX extension belongs depends not only on speed, but on whether it makes sense as part of the shell. The Unix philosophy has a sweet spot; go too far either way, and you lose:
-
-- The Thompson shell had `/bin/if` for conditions, `/bin/glob` for expanding globs, `/bin/fd` for error redirection and `/bin/goto` for control flow: too far, driven by pragmatism (the shell had to be tiny) rather than practicality (C has those built in: is C against the Unix philosophy?).
-- At the other end is Emacs, which can edit text or play your show's new episodes.
-- In between is the sweet spot. A built-in `[` is useful, as scripts check for files so often that Bourne left commented-out code for a bracket command in his first version, though for years only `/bin/test` existed. Whether the shell should do arithmetic, as C does, or leave it to `expr` is one of the debates this leads to: Plan 9 would keep `test` and `expr` external; others, traumatized by fork's cost, welcome the built-ins.
+Whether a modern POSIX extension belongs depends not only on speed, but on whether it makes sense as part of the shell (see "Why the shell looks as it does"). A builtin `[` does: scripts ask about files so often that Bourne wrote one, though for years only `/bin/test` existed.
 
 ### 12. One thing will always be true
 
 A short script, like those in oasis's `/etc`, delights the eye and the soul more than anything: all of it is within human comprehension, with no chunking needed. The same goes for the number of files: a foundational directory like `/etc` or `/lib` holding only as many files as you can count on your fingers feels like true computing, and like modernity is sick. An 80-year-old grandma can understand v7, while a smart Linux beginner is overwhelmed by Arch's file vomit and fragmented filesystem, contradictory standards scotch-taped into one system. That frustration is the catalyst for Research Linux.
 
-For what POSIX sh can do without bash, and the traps on the way, read Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html). The site is often down: a copy is `~/projects/distro/doc/sh-tricks`.
+## What to read
+
+All that helps with style is named here, so that none is missed. Read what your job needs, before you write.
+
+**For scripts:**
+
+- v7's own: `calendar`, `lorder`, `man`, `nohup`, `plot`, `rc` and `spell` are the ones to copy. They're in v7's archive (`tests/README.md` says how to get it): `bsdtar -xOf /usr/src/tests/v7/v7.tar.gz bin/spell`.
+- Bourne's shell tutorial, `usr/doc/shell/t?` in the same archive, by the same command. His layout is second to none: it's part of the shell's philosophy, as indentation is of Python's.
+- [tests/v7/commands.md](tests/v7/commands.md): what v7's shell and commands had, and what is often taken for theirs. For the first two mantles.
+- v7's shell itself, which runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy on [Sven Mascheck's page](https://www.in-ulm.de/~mascheck/bourne/index.html), built in `~/local/src/v7_shell`. A script of the first two mantles is run in it, not judged by eye, and compared with itself in dash (`WITH`, in `tests/README.md`). It isn't v7's to the letter: it takes `#` comments and `set -a`, and its `*` matches `.profile`, as the 9th Edition's did, where v7's wanted the dot written. Not with its `-n`: that runs no command, `read` neither, so a `while read` never ends.
+- `jsh`, Heirloom's shell, for the third: `jsh -n` refuses what Korn added. It's for checking, not for use. It builds in seconds from github.com/eunuchs/heirloom-project (`heirloom/heirloom-sh`), with `CC='gcc -std=gnu89 -fcommon -w -D_GNU_SOURCE'`, and `sigsegv_stack[SIGSTKSZ]` in `fault.c` given a number. It passes much that isn't v7's.
+- `bourne`, Sven Mascheck's history: which feature came with which Bourne shell.
+- `sh-tricks`, Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html): what POSIX sh can do safely, without bash: printing, reading lines, quoting, `find` with odd names. Before a script that takes input or file names it doesn't control.
+- [oasis's `/etc`](https://github.com/oasislinux/etc), and Morpheus's rc: their authors have very good taste, and write from old Unix, not from a man page.
+
+**For C:** the guides named in "Writing code", v7's own source and makefiles, and 9base, whose C is prettier than sbase's, though both are good.
+
+`bourne`, `sh-tricks` and the C guides (`c-style/`) are saved in `~/projects/distro/doc`, as sites go down.

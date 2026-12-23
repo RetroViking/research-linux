@@ -6,8 +6,7 @@ To run one, tell Claude "do the next test", or name it: "do test 03".
 
 ## What Claude does
 
-1. Read `../principles.md` and `../concrete_examples.md`, unless they're loaded already, as
-   the global `CLAUDE.md` does.
+1. Read `../README.md` and `../STYLE.md`, unless they're loaded already, as `CLAUDE.md` does.
 2. Pick the test: the one named, or else by the last line of `log`. If it says `begun`, that
    test was cut short: go on with it, from its notes (`PLAN.md`, if it wrote one) and
    `git log` since that day. If not, take the test after it, and the first one after the
@@ -87,10 +86,4 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
 - [03-bloat-tour](03-bloat-tour.md) has what the archive can't show, from v7 booted in SIMH: `/dev`, and the
   processes.
 - `v7/commands.md` says what v7's shell and commands support, for scripts in its style.
-- v7's shell itself runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy
-  on [Sven Mascheck's page](https://www.in-ulm.de/~mascheck/bourne/index.html). It's built
-  in `~/local/src/v7_shell`. A script written as v7's is run in it, not judged by eye, and
-  compared with itself in dash (see below). It isn't v7's to the letter: it takes `#`
-  comments and `set -a`, and its `*` matches `.profile`, as the 9th Edition's did, where
-  v7's wanted the dot written. Not with its `-n`: that runs no command, `read` neither,
-  so a `while read` never ends.
+- v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.

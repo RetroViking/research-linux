@@ -40,20 +40,23 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 		*.[ch]|*.patch)	c=1
 		esac
 	done 2>/dev/null
-	test ! "$c" || echo 'C follows the guides concrete_examples.md names.'
+	test ! "$c" || echo 'C follows the guides STYLE.md names.'
 	case $# in
 	0)	exit 2
 	esac
 	echo
 	echo -n 'Scripts and recipes keep to this, whole, '
 	echo not only in the lines you changed:
-	sed '/^### The shell a script plays/,/^### 1\. /!d; /^### /d' \
-		/usr/src/concrete_examples.md
+	sed '/^### The four mantles/,/^### 1\. /!d; /^### /d' /usr/src/STYLE.md
 	bad=`for i
 		do	expand "$i" | awk -v f="$i" '
 			length > 80 && !/:\/\// { print f ":" FNR ": " length }
-			/^ *: / && !/^ *: [$\047]/ && /[;&|<>()\047"\\\`]/ {
-				print f ":" FNR ":" $0
+			# but : ${x=y}; a glob in single quotes is fine
+			/^ *: / && !/^ *: "?[$][{]/ {
+				s = $0
+				gsub(/\047[^\047]*\047/, "", s)
+				if (s ~ /[;&|<>()\047"\\\`*?]|\[[^ ]*\]/)
+					print f ":" FNR ":" $0
 			}
 			{ c = /^ *[#:] / }
 			c && w > 64 && NF < 4 { print f ":" FNR ":" $0 }

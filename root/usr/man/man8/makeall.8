@@ -55,6 +55,9 @@ and keep the one that was there, so that the same command goes forth again.
 The release left is passed over until upstream has another, or you name the package.
 What misses a library then is built again.
 It uses static programs alone, so that it can undo a bad glibc.
+To go back further, name the release in the recipe,
+ref=tags/v1.2.3 or ver='echo 1.2.3', and build the package.
+Delete that line when a later release is good.
 .PP
 It becomes root, with
 .IR doas (1),
@@ -132,6 +135,60 @@ Python's modules, from python3.15 to python3.16.
 .PP
 Last, if it built anything, GLib's index of settings,
 /usr/lib/glib-2.0/schemas/gschemas.compiled.
+.SH "THE KERNEL"
+/usr/src/sys/config has only what differs from the kernel's own defaults.
+CONFIG_EXTRA_FIRMWARE in it names the firmware,
+which the build gets and puts in the kernel.
+To change an option, in /usr/src/sys/src:
+.PP
+.nf
+	PATH=/usr/lib/build:$PATH
+	cp ../config .config
+	scripts/config \-e \fIoption\fP
+	make olddefconfig savedefconfig
+	cp defconfig ../config
+.fi
+.PP
+\-d in the place of \-e turns it off.
+Then read git diff ../config.
+If it has a new line that you did not write,
+the option that you turned off had kept another one on:
+turn that one off too, if nothing needs it.
+.PP
+If a new release changes the name of an option, the build stops,
+because the kernel's own tools would drop the driver and say nothing.
+Correct the name in config, or delete the line.
+.PP
+On a new computer, sys/fit adds the drivers that the installation disk used.
+An option that is off in config is a decision, and fit does not turn it on,
+but for a menu that only holds drivers.
+The log calls that an override, and names what fit could not add.
+.PP
+CONFIG_CMDLINE sets ath9k.btcoex_enable=1, an option of the Wi-Fi driver,
+for a card that has both Wi-Fi and Bluetooth, which use the same radio band.
+With it, they take turns.
+Without it, downloads were four times slower while Bluetooth headphones played.
+Other drivers ignore it.
+.PP
+sys/obj keeps the results of the last build, 1 to 2 GB,
+so that a small release builds in minutes, and not in 45.
+To build from nothing, delete it.
+.SH "YOUR OWN COPY"
+.I Makeall
+sends each package that it builds to the release named packages of the repository.
+Only its owner can write there, so make a copy of the repository on GitHub, then:
+.TP
+1.
+Log in with gh auth login.
+.TP
+2.
+Make /usr/src follow your copy: git remote set-url origin \fIaddress\fP
+.TP
+3.
+Make the release with gh release create packages, and fill it with makeall \-u.
+.TP
+4.
+Write the name of your copy in r= of /usr/src/install.
 .SH "WHAT IT TELLS YOU"
 Of a package that was there before, each file that this build added or dropped,
 as new: or gone:. A directory stands for what is in it.
@@ -177,8 +234,8 @@ the version before, which root alone can read, as an old setuid program may have
 the release that you went back from
 .SH "SEE ALSO"
 hier(7);
-/usr/src/README.md, which says how to write a recipe,
-and how to change, add or remove a package.
+recipe(5), which says how to write one;
+/usr/src/README.md, which says how to change, add or remove a package
 .SH DIAGNOSTICS
 Each package that fails is named,
 with what to do when a rebase stops on a conflict;

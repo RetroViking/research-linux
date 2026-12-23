@@ -142,7 +142,7 @@ bt)
 				'Put yours in pairing mode'
 			bluetoothctl --timeout 10 scan on >/dev/null
 			p=`bluetoothctl devices Paired`
-			: ??-??-??-??-??-?? is a device with no name
+			: '??-??-??-??-??-??' is a device with no name
 			: trust, so that it connects by itself
 			x=`bluetoothctl devices | while read -r _ a d
 				do	case $p,$d in

@@ -1,5 +1,5 @@
 #!/bin/sh
-: watchlater [dir], else your torrents
+: watchlater '[dir]', else your torrents
 : films go to WL, directories with sound in them to XDG_MUSIC_DIR
 : what is left with no film, sound, book or archive is deleted
 : ${WL?} ${XDG_MUSIC_DIR?}

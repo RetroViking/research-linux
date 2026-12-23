@@ -1,5 +1,5 @@
 #!/bin/sh
-: maimpick [seconds], time to reopen a menu that dmenu closed
+: maimpick '[seconds]', time to reopen a menu that dmenu closed
 d=${XDG_PICTURES_DIR?} t=`date +%Y%m%d_%H%M%S`.png
 a=${1+"-d $1"}
 mkdir -p $d

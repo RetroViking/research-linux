@@ -9,35 +9,126 @@ subject has its place:
 
 | To learn | Read |
 |---|---|
-| what the system is, and how to use it | this file |
+| what the system is, why it is so, and how to use it | this file |
 | what each file on the disk is for | [hier(7)](root/usr/man/man7/hier.7): `man hier` |
-| all that `makeall` does | [makeall(8)](root/usr/man/man8/makeall.8): `man makeall` |
-| why the system is as it is | [principles.md](principles.md) |
-| what that means for code | [concrete_examples.md](concrete_examples.md) |
+| all that `makeall` does, and the kernel | [makeall(8)](root/usr/man/man8/makeall.8): `man makeall` |
+| how to write the recipe of a package | [recipe(5)](root/usr/man/man5/recipe.5): `man recipe` |
+| how to write code for it | [STYLE.md](STYLE.md) |
 | how we make the system better | [tests/README.md](tests/README.md) |
 
 ## The idea
 
-This is the short form of [principles.md](principles.md).
+### The system is the one program
 
-**The system is a body, and its programs are the organs.** The system is nothing apart from
-its parts, as a body is nothing apart from its organs. Each organ does one job, and leaves
-the other jobs to the other organs. The heart does not try to think, and the brain does not
-try to pump blood.
+The system is a body, and its programs are the organs: an init, a kernel, a shell, the core
+utilities. Imagine that the heart wants a part of its own that thinks, as the brain does, and
+another that cleans the blood, as the kidneys do. It is then a body inside the body.
 
-**A part that does the work of other parts makes them useless.** `cat` joins files. Berkeley
-gave it an option to number lines, which is the job of `pr`. If each program does all jobs,
-there is no reason to have small programs, or pipes, or a system. systemd is the large
-example: it starts the system, sets the clock, runs jobs at set times and keeps the log. It
-is a second body inside the first.
+This is the problem with systemd. It has its own boot loader, its own clock, its own init,
+and its own timers in the place of cron. If it is truly a "system", then *systemd is the real
+operating system*, inside the other one. A true system cannot use it as an organ, because it
+is almost a body itself. There are only two choices: a system without it, or systemd-OS.
 
-**Two forces pull on Unix.** The *selfish* force wants the system to serve one program. The
-*organic* force wants each program to serve the system, and keeps old promises. When they
-meet, the system gets two tools for each job, and each tool brings more tools with it. There
-is no stable middle: Unix is accepted whole, or it becomes something else.
+Research Linux wants to be its own system. So each of its parts has one purpose. init does
+init, the shell does the job of the shell, and that is all.
 
-**This is one idea, not a list of rules.** The principles below come from it. If a principle
-is not clear, or does not agree with the idea, the idea decides.
+### A part that does the work of others makes them useless
+
+This is the first evil that comes when people do not see that the program is the system. Rob
+Pike and Brian Kernighan describe it in
+[Program design in the UNIX environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf)
+(1984). `cat` joins files. Berkeley gave it the option `-n` to number lines, but that is the
+job of `pr`: in System V, and here, `cat file | pr -n` does the same.
+
+People answer that the option is faster, because it needs no second program and no pipe. This
+is not true. Berkeley's `cat` has not only `-n`, but `-s`, `-b`, `-v`, `-ve` and `-vt`. The
+research `cat` has none of them, and is "about five times faster" at its real job. It copies
+large blocks, where an option can make it look at each byte.
+
+With its options, `cat` is not `cat` now, but a small body of its own. It takes the jobs of
+`pr`, `awk` and others, and *makes them useless*: if `cat` does what they do, why have them?
+Everything that other programs do can go into yours. Then there is no reason for core
+utilities, for pipes, or for a shell that joins them. They make sense only in a Unix system,
+and lose it when each new program makes the wheel again.
+
+### The selfish force and the organic force
+
+So systemd needs no cron, no GRUB and no `ntpd`, and `cat` needs no `pr` and no `awk`. Do they
+need nothing of Unix? They do. systemd needs the kernel, and `cat` needs an init that brings
+the system to where `cat` can run. This is selfishness, in the everyday sense. Such a program
+does not want to serve the system. It cares for the system only as its host, as in the joke
+that Linux is a wrapper to run Emacs. Many people treat society so: it is there to serve them,
+not they to serve it. They obey its rules only because a fight would hurt them too, and in
+their hearts they resent it.
+
+Two opposite forces thus fight inside a Unix-like system:
+
+- **The selfish force** is the people who care only for a system of their own. They push to
+  change Unix, and to remove what is in the way of theirs. In the end theirs is the real one.
+  What was in Unix is gone, or is there only to serve the new design.
+- **The organic force** keeps old promises, and so keeps the system whole. It cannot change
+  things every two days, because that breaks what people expect. This is why a system of the
+  1970s is still the same in 2026. It comes from a time when a file name had 14 letters at
+  most, and commands had two, because people typed everything. But it is not fully the same.
+  Modern needs, such as graphics and sound, had to go somehow into the old ways. If not, the
+  system would change until nobody knew it, and we would repair our work every two days again.
+
+Pike and Kernighan saw the two forces meet, but had no name for them. Berkeley wanted to make
+Unix into its own idea of Unix, and never could, because the system *must* keep its old ways.
+So the tools of POSIX live beside those of GNU, each of which seems to do the jobs of ten.
+`awk` and the shell live beside Perl, which does most of what both do.
+
+The result is *dependency hell*. You want to install program X, and you have `awk` and `sh`.
+But its programmer used Perl for some small edits in the build, which `awk` could do. So you
+need Perl. Perl needs Y, which you do not have, and Y needs more. Your system becomes ten
+times larger. The other choice is a clean system, as Unix v7 was, but those days are past.
+
+### Unix whole, or not at all
+
+You can accept Unix whole, or change it until it is not Unix. There is nothing between. If you
+want programs that are like systems, such as Emacs, why have `neomutt`, when Emacs reads mail?
+Why have `newsraft`, when Emacs reads news? Each part must go or change, until Emacs is the
+real system. If you keep the Unix philosophy, then Emacs has no purpose, and is even strange
+to imagine.
+
+Emacs tried to swallow Unix, to be the new system. Now Unix fights to swallow Emacs, as a body
+fights a virus with its *antibodies*. Each of the two forces tries to destroy the other, and
+they find no balance. There is no place to rest. There is only an endless attempt to reach
+peace, by the end of the force that threatens one's life.
+
+### One idea, not rules
+
+Good code does not come from separate rules. It comes from this one idea, and the rules follow
+from it. You do not need to learn them from books. If you think in this way, you have *no
+choice*, because the answer is obvious. A person who wants something needs no rule that says
+"if you fail, try again". In the same way, a person who sees the system as a body can design it
+in only one way: the Unix way. We believe that this image is the philosophy of Unix, which
+nobody said aloud. Without this root, a rule is useless:
+
+- **Code is short.** Why? Because a program does not do much. `cat` needs only some lines.
+  Each other thing that you can do to its text is another program, which is short for the same
+  reason: it does its own job, and leaves the rest to others.
+- **Do not write a new program: use those that exist.** Why? Because a shell script can do
+  almost all that it needs with the core utilities, which sort, print, join, search and
+  replace. So very many programs of Unix are only shell scripts, and they too become tools for
+  newer scripts. They are like a library: what many scripts repeat goes into one script, and
+  the others read it.
+- **Each language is itself.** The heart works with the brain and the lungs, and is still a
+  heart. The shell uses the core programs, C has only itself and its libraries, and Python has
+  its modules. Two thousand lines of C can be twenty lines of shell, but a program that others
+  stand on can deserve C. No language is better than the others, and *none must try to be
+  another*.
+- **Each language keeps its time.** The shell was not made for file names with spaces. If it
+  had been, Stephen Bourne would have done what `rc` of Plan 9 did, which has only `$*` and
+  only single quotes. This changes the design, which knows such names. It also changes the
+  look: there are almost no quotes, which make code ugly and very hard to read. But the shell
+  was born in the 1970s, so do not push modern habits into it. Its syntax expects names of one
+  letter, or five at most, because of the screens of that time. Its makers did not imagine the
+  long names that make a modern script a mess.
+
+[STYLE.md](STYLE.md) puts a concrete light on this idea. It is not a book of laws. When you
+are in doubt, the idea decides: the image of the body makes you think with care, and avoid bad
+habits without trying.
 
 ## The anatomy
 
@@ -45,59 +136,63 @@ These tables show the parts of the system: what each part does, what does it her
 it in v7, and what does it on a typical Linux system. `man hier` goes through the same body
 file by file.
 
+"Typical Linux" is a desktop such as Ubuntu 26.04 or Fedora 44, as its installer leaves it. It
+is larger, often for a good reason: it must run on all computers, for all people. Research
+Linux is made for one computer and one person, as each v7 was made for its machine.
+
 ### How the computer starts and stops
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Firmware.** A small program that is always in the computer. It runs when you turn on the power, and loads the first program from the disk. | UEFI, which loads the kernel directly | A program in read-only memory, which loaded `/boot`; that loaded `/unix` | UEFI (before, the BIOS), then a boot loader: GRUB or systemd-boot |
-| **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 12 MB | `/unix`, one file of 51 KB | Linux, with thousands of drivers in separate files |
-| **init.** The first program that the kernel starts. It starts all the others. | sinit, `/etc/init` | `/etc/init` | systemd |
-| **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 70 lines | `/etc/rc`, 14 lines | Hundreds of systemd units |
-| **Login.** It asks for your name and password, and gives you a shell. | `getty` and `login` | `getty` and `login` | A graphical login, with PAM and logind |
-| **Stop script.** It stops the programs, and writes to the disk all that is still in memory. | `/etc/shutdown`, by `poweroff` | You typed `sync`, then stopped the machine | systemd |
+| **Firmware.** A small program that is always in the computer. It runs when you turn on the power, and loads the first program from the disk. | UEFI, which loads the kernel directly | A program in read-only memory, or one that you put in by hand with the switches. It loaded the first block of the disk; that loaded `/boot`, and that loaded `/unix`. You typed both names | UEFI (before, the BIOS), then a boot loader: GRUB or systemd-boot. It can start other systems too, and an older kernel |
+| **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 12 MB | `/unix`, one file of 51 KB, also made for one computer | Linux, with thousands of drivers in separate files. It loads only those that the computer needs, so one kernel runs on all computers |
+| **init.** The first program that the kernel starts. It starts all the others. | sinit, `/etc/init` | `/etc/init` | systemd, which also watches them, and can start again those that fail |
+| **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 70 lines, one after the other | `/etc/rc`, 14 lines | No script, but systemd's units: small files, one for each service or task, which start side by side. Ubuntu has 470 |
+| **Login.** It asks for your name and password, and gives you a shell. | `getty` and `login` | `getty` and `login` | A graphical login, with PAM and logind. `getty` and `login` are on the other consoles |
+| **Stop script.** It stops the programs, and writes to the disk all that is still in memory. | `/etc/shutdown`, by `poweroff` | None: you typed `sync`, then stopped the machine | systemd, which stops each service in order |
 
 ### How the files are kept
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **The tree.** The names under which you find files. It is made for people, not for the computer. Each directory holds one kind of thing, and has a short name, because you type it: `bin` holds the programs. | v7's tree | `/bin`, `/dev`, `/etc`, `/lib`, `/tmp`, `/usr` | The same, and `/opt`, `/run`, `/sbin`, `/srv`, `/var`, `/usr/local`, `/usr/share` |
-| **File system.** The way the kernel writes the tree on the disk. | ext4 | v7's own, with names of 14 letters at most | ext4, Btrfs or XFS |
-| **Device files.** The hardware, as files in `/dev`. To write to `/dev/tty` is to write on the screen. | The kernel makes them, and `hotplugd` gives them their groups | You made each one with `mknod` | The kernel and udev, a part of systemd |
+| **The tree.** The names under which you find files. It is made for people, not for the computer. Each directory holds one kind of thing, and has a short name, because you type it: `bin` holds the programs. | v7's tree, and `/boot`, `/lib64`, `/mnt`, `/proc` and `/sys`: `man hier` says why | `/bin`, `/dev`, `/etc`, `/lib`, `/tmp`, `/usr` | The same as here, and `/home`, `/media`, `/opt`, `/root`, `/run`, `/srv` and `/var`. `/bin`, `/lib` and `/sbin` are now links into `/usr` |
+| **File system.** The way the kernel writes the tree on the disk. | ext4 | v7's own, with names of 14 letters at most | ext4 (Ubuntu) or Btrfs (Fedora), which can also keep copies of an earlier state |
+| **Device files.** The hardware, as files in `/dev`. To write to `/dev/tty` is to write on the screen. | The kernel makes them, and `hotplugd` gives them their groups | You made each one with `mknod` | The kernel makes them, and udev, a part of systemd, gives them their groups and more names |
 | **Kernel files.** Files that are not on the disk. When you read one, the kernel answers a question. | `/proc` and `/sys` | None: `ps` read the kernel's memory | `/proc` and `/sys` |
-| **Swap.** A place on the disk for what does not fit in memory. | `/dev/swap`, a link to a file | `/dev/swap`, a part of the disk | A file, a part of the disk, or compressed memory |
-| **Disk repair.** It mends the tree after the power fails. | `e2fsck`, at each start | `icheck` and `dcheck`, by hand | `e2fsck` and others, at each start |
+| **Swap.** A place on the disk for what does not fit in memory. | `/dev/swap`, a link to a file | `/dev/swap`, a part of the disk | A file (Ubuntu), or compressed memory (Fedora) |
+| **Disk repair.** It mends the tree after the power fails. | `e2fsck`, at each start | `icheck` and `dcheck`, by hand | `e2fsck`, at each start. Btrfs does not need it, because it never writes over the old tree |
 
 ### What you type to, and its skills
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Shell.** It reads what you type, and starts the programs you name. It can also read its commands from a file, and that file is then a new program. | OpenBSD's `ksh` for you, `dash` for scripts | Stephen Bourne's `sh` | `bash` or `zsh` |
-| **Core utilities.** The skills of the computer: to join files (`cat`), sort lines (`sort`), find words (`grep`). The shell joins them into larger skills. | sbase and ubase of suckless, and four of OpenBSD's (`diff`, `patch`, `pr`, `col`) | The 153 programs of `/bin` | GNU's coreutils, findutils, grep, sed and more |
+| **Shell.** It reads what you type, and starts the programs you name. It can also read its commands from a file, and that file is then a new program. | OpenBSD's `ksh` for you, `dash` for scripts | Stephen Bourne's `sh` | `bash` for you. For scripts, `dash` (Ubuntu) or `bash` (Fedora) |
+| **Core utilities.** The skills of the computer: to join files (`cat`), sort lines (`sort`), find words (`grep`). The shell joins them into larger skills. | sbase and ubase of suckless, and four of OpenBSD's (`diff`, `patch`, `pr`, `col`) | The 153 programs of `/bin` | GNU's coreutils, findutils, grep, sed and more. In Ubuntu, the coreutils are now those rewritten in Rust |
 | **awk.** A small language for text in columns. | `awk` of its authors | `awk` | `gawk` or `mawk` |
-| **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano`, `vim` or VS Code |
-| **Pager.** It shows a long text one screen at a time. | `less` | None: the text was on paper | `less` |
-| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc` | `man`, a short script, with `nroff` | man-db, with groff |
-| **Character table.** The computer keeps numbers, not letters. The table gives each letter its number. | `/usr/pub/ascii`, and UTF-8 for the letters of all languages | `/usr/pub/ascii` | UTF-8 |
-| **Archives.** Many files in one, made smaller. | `tar` (of libarchive), `gzip`, `xz`, `zstd` | `tar`, for tapes | GNU `tar`, `gzip`, `xz`, `zstd` |
+| **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano` or `vim`, and a graphical one |
+| **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |
+| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc` | `man`, a short script, with `nroff` | man-db, with groff. It can also search all the pages |
+| **Character table.** The computer keeps numbers, not letters. The table gives each letter its number. | `/usr/pub/ascii`, and UTF-8 for the letters of all languages | `/usr/pub/ascii` | `man ascii`, and UTF-8 |
+| **Archives.** Many files in one, made smaller. | `tar` (of libarchive), `gzip`, `bzip2`, `xz`, `zstd` | `tar`, for tapes, which made nothing smaller | GNU `tar`, `gzip`, `bzip2`, `xz`, `zstd` |
 
 ### How programs are made
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Compiler.** It translates C, which people read, into the instructions that the processor obeys. | `cc`, which is GCC | `cc`, by Dennis Ritchie | GCC or Clang |
-| **Assembler and linker.** They make the instructions into a file, and join files into a program. | `as` and `ld`, of GNU binutils | `as` and `ld` | `as` and `ld`, of GNU binutils |
+| **Compiler.** It translates C, which people read, into the instructions that the processor obeys. | `cc`, which is GCC | `cc`, by Dennis Ritchie | GCC or Clang, if you install it: most people do not need one |
+| **Assembler and linker.** They make the instructions into a file, and join files into a program. | `as` and `ld`, of GNU binutils | `as` and `ld` | The same as here, with the compiler |
 | **C library.** The code that all C programs need, for example to open a file or print a line. | musl, copied into each static program; glibc, shared by the others | `libc.a`, copied into each program | glibc, shared by all |
-| **Other libraries.** Code that many programs need, for example to draw a letter. | `/lib`, where each library has one name | `/lib` and `/usr/lib`, 13 in all | `/usr/lib`, where a library has up to three names |
-| **make.** It knows which files come from which, and makes again only the old ones. | GNU `make` | `make` | GNU `make`, with autoconf, CMake or Meson before it |
-| **Sources.** The text that the programs are made from. | `/usr/src` | `/usr/src` and `/usr/sys` | Not on the computer |
-| **"Package manager".** It adds, updates and removes programs. | `makeall`, a script that makes them from their sources | `makeall`, a script that made all the commands | `pacman`, `apt` or `dnf`, which copy programs that others made |
+| **Other libraries.** Code that many programs need, for example to draw a letter. | `/lib`, where each library has one name | `/lib` and `/usr/lib`, 13 in all | `/usr/lib`. A library has its full version in its name, and a link with a shorter one, so that two versions can be there together |
+| **make.** It knows which files come from which, and makes again only the old ones. | GNU `make`, and Meson or a finished `configure` before it for many packages | `make` | The same as here, and CMake, if you install them |
+| **Sources.** The text that the programs are made from. | `/usr/src` | `/usr/src` and `/usr/sys` | Not on the computer, but one command gets them: `apt source` |
+| **"Package manager".** It adds, updates and removes programs. | `makeall`, a script that makes them from their sources, in minutes or hours | `makeall`, a script that made all the commands | `apt` or `dnf`, which get programs that the distribution made and signed, in seconds |
 
 ### How the computer meets the world
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Network.** It joins the Wi-Fi network, and gets an address there. | `wpa_supplicant` and `sdhcp` | `uucp`, by telephone | NetworkManager or systemd-networkd |
-| **Clock.** It sets the time. | `rdate`, each hour | You typed the date | systemd-timesyncd or chrony |
+| **Network.** It joins the Wi-Fi network, and gets an address there. | `wpa_supplicant` and `sdhcp`; no cable yet | `uucp`, by telephone | NetworkManager, with `wpa_supplicant`: Wi-Fi, cable, telephone and VPN |
+| **Clock.** It sets the time. | `rdate`, each hour | You typed the date | `chrony` or systemd-timesyncd, all the time |
 | **Sound.** It mixes the sound of the programs. | PipeWire | None | PipeWire |
 | **Bluetooth.** Headphones and speakers without a wire. | BlueZ, with a `dmenu` menu | None | BlueZ, with the desktop's menu |
 | **Keys.** It changes what a key does. | `keyd` | None | The desktop's settings |
@@ -106,24 +201,24 @@ file by file.
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Display server.** It lets many programs draw on one screen. | Xorg | None: a terminal showed one text | Wayland, or Xorg |
-| **Window manager.** It puts the windows in their places. | `dwm` | None | GNOME or KDE |
-| **Terminal.** The place where you type to the shell. | `st`, a program | A machine, which printed on paper or had a screen | GNOME Terminal or Konsole |
+| **Display server.** It lets many programs draw on one screen. | Xorg | None: a terminal showed one text | A part of the desktop, which speaks Wayland. Xwayland is there for the programs that speak only X |
+| **Window manager.** It puts the windows in their places. | `dwm` | None | The same part of the desktop: GNOME's Mutter or KDE's KWin |
+| **Terminal.** The place where you type to the shell. | `st`, a program | A machine, which printed on paper or had a screen | Ptyxis (GNOME) or Konsole (KDE) |
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
-| **Messages.** Short notes that programs show you. | `dunst` | `write` and `wall` | The desktop's |
+| **Messages.** Short notes that programs show you. | `dunst` | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox or Chrome |
 | **Documents.** | `mupdf` to read, OnlyOffice to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
-| **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | None | The desktop's |
+| **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
 
 ### The administration
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Settings.** Text files that you edit. | `/etc`, some 40 entries | `/etc`, 18 entries | `/etc`, hundreds of files |
-| **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM |
+| **Settings.** Text files that you edit. | `/etc`, some 40 entries, programs included | `/etc`, 18 entries, programs included | `/etc`, 172 entries in Ubuntu. The desktop also has a program for settings |
+| **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM, which can also ask a server or a fingerprint reader |
 | **root.** The user who can do everything. You become root for one command. | `doas` and `su` | `su` | `sudo`, `su` and polkit |
-| **Jobs at set times.** | `cron` | `cron` | systemd's timers |
-| **Log.** What the programs say when nobody looks. | None: errors go to the console | `/usr/adm/messages` | journald, a part of systemd |
+| **Jobs at set times.** | `cron` | `cron` | systemd's timers, and `cron` |
+| **Log.** What the programs say when nobody looks. | None: errors go to the console, and are lost when you turn off the computer | `/usr/adm/messages`, for errors of the hardware | journald, a part of systemd, which keeps all; Ubuntu also has rsyslog |
 
 ## Principles
 
@@ -144,21 +239,16 @@ file by file.
    needs no other file, so no update can break it. There are exceptions, which we do not
    like. They come from the selfish force: see "Work in progress".
 5. **Principled coding.** You write good code when you understand why it is as it is, not
-   when you obey rules. Each language has its own place. The shell uses the core programs. C
-   has only itself and its libraries. Python has its modules. Two thousand lines of C can be
-   twenty lines of shell, but a program that others stand on can deserve C. No language is
-   better than the others, and *none must try to be another*, as the heart does not try to be
-   the lung. The shell keeps the manners it took from ALGOL, and C keeps its own. The shell
-   itself has three *mantles*: v7's, Heirloom's and Korn's. A script wears one of them, from
-   its first line to its last ([test 04](tests/04-beautification.md) says which).
+   when you obey rules. The shell alone has four *mantles*, from v7's to Korn's. A script
+   wears one of them, from its first line to its last: see [STYLE.md](STYLE.md).
 6. **A grandmother can do the administration.** To add, remove or update a program is one
    command, or a file of a few lines.
 7. **Better than the other small systems.** The aim is to be smaller and easier than oasis,
    Morpheus, CRUX and KISS. We must study them, and come nearer to v7 than they do. v7 is
    still better than all of us.
 8. **Limits are good.** They are not there to make life hard. In a system that is one body,
-   most features make no sense in the place where people put them. `cat -n` is not forbidden:
-   there is no reason for it, because `pr -n` exists.
+   most features make no sense in the place where people put them. Nobody forbids `cat -n`:
+   there is no reason for it.
 
 ## What is not here
 
@@ -201,11 +291,10 @@ tell it "do the next test", or "do test 03". It does one test in a session, corr
 wrong, asks you about what changes the design, and writes a line in `tests/log`.
 [tests/README.md](tests/README.md) gives the procedure.
 
-Claude Code knows these documents without help. Its instructions for all projects
-(`local/etc/claude/CLAUDE.md`) load `principles.md` and `concrete_examples.md`, and the
-`CLAUDE.md` here loads this file. A hook, `local/etc/claude/tidy`, runs each time Claude
-stops. If Claude changed files, the hook gives it the rules for scripts and the lines that
-break them.
+Claude Code reads this file and `STYLE.md` without help: `CLAUDE.md` loads them here, and
+`local/etc/claude/CLAUDE.md`, its instructions for all projects, loads them everywhere. A
+hook, `local/etc/claude/tidy`, runs each time Claude stops. If Claude changed files, the hook
+gives it the rules for scripts and the lines that break them.
 
 ## How we build it: makeall
 
@@ -223,24 +312,21 @@ does the same for the full system, and gets the new releases too.
 
 Run one `makeall` at a time. Each one uses all the processors, and two together can fill the
 memory of a small computer and stop it for hours. If a package fails, the installed one stays
-as it was.
-
-### A package
+as it was. At its end, `makeall` tells you what only you can decide, such as the purpose of a
+new file. [`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `sys` for
-the kernel, `root` for the files that this repository itself supplies.
+the kernel, `root` for the files that this repository itself supplies. You write two things
+there: `build`, the recipe, and your changes to the source, which `makeall` saves as patches.
+It makes all the rest. This is the full recipe of libass, with which `mpv` draws subtitles:
 
-| File | What it is |
-|---|---|
-| `build` | the recipe: some lines of shell |
-| `*.patch` | your changes to the source |
-| `src/` | the source: a git clone of the release, with your changes as commits on top |
-| `files` | the list of what the package installed |
-| `version`, `time` | the release it was built from, and how many seconds the build took |
-| `old/` | the version before, for `makeall -b`. Only root can read it |
-| `bad` | the release that you went back from |
+```
+git=https://github.com/libass/libass
+ref='tags/[0-9]*'
+deps='freetype fribidi harfbuzz fontconfig'
+```
 
-git keeps only the recipe and the patches. `makeall` writes the rest.
+[`man recipe`](root/usr/man/man5/recipe.5) explains each name that a recipe can use.
 
 There are three kinds of programs:
 
@@ -250,142 +336,58 @@ There are three kinds of programs:
 3. **Already built** by their developers. Each has its own directory in `/usr/lib`, and a
    link to its command in `/bin`. If it is only one file, it is in `/bin`.
 
-### A recipe
-
-This is the full recipe of libass, with which `mpv` draws subtitles:
-
-```
-git=https://github.com/libass/libass
-ref='tags/[0-9]*'
-deps='freetype fribidi harfbuzz fontconfig'
-```
-
-A recipe sets some of these names:
-
-| Name | Meaning |
-|---|---|
-| `git` | the repository of the developers |
-| `ref` | what to follow there: `'tags/v*'` is the newest release (not a test release), `heads/master` is the development |
-| `url`, `ver` | for a package that comes as a file and not from git. `url` is its address, with `$v` for the version. It starts with `https`: `makeall` refuses `http`, because what it gets runs as root in the end. `ver` is a command that prints the newest version (see below). With `ver` and no `url`, the package comes already built, and `build()` gets it |
-| `tar` | which part of the file to unpack, as patterns and options of `bsdtar`, if the file has no top directory: `--exclude CVS usr.bin/diff` |
-| `deps` | the packages that the build needs |
-| `conf` | options for `configure`, `meson` or `make`. The build expands it when it starts, so `'LDFLAGS="$LDFLAGS"'` works. A line that continues on the next one must end in `\` |
-| `static` | `musl` makes the programs static, and builds a library as an archive only. A library that only static programs use goes into `/usr/lib/musl` (see `conf` of `lib/libnl`) |
-| `skip` | what the build does not read, and so is not in `src`: usually the tests. These are git's patterns: `arch/[!x]*`. One that starts with `!` stays |
-| `rm` | what to delete from the installed files. The manual page of a program goes with it. `bin/*` deletes the test programs of a library. `lib/libfoo.*` deletes a library with its archive (`makeall` keeps an archive that is alone) |
-| `build()` | a build of its own, if the standard one is not correct for the package. It installs into `$D` |
-
-`ver` can use these commands:
-
-- `latest <page> <name>` finds the newest file of that name on a download page.
-- `listed <page> "<pattern>"` finds what is in the `\(…\)` of the pattern, on any page.
-- `tag <repository> [<prefix>]` finds the newest tag `<prefix><number>`.
-
-`build()` can use these commands:
-
-- `std` is the standard build: `configure` of a release, or else `meson`, or else `make`.
-- `pymod <directory>` installs a Python module.
-- `unpack <address> <option>...` gets an archive and unpacks it with `bsdtar`'s options.
-- `appimage <address> <directory>` unpacks an AppImage and does not run it.
-
-Four things to know:
-
-- A recipe does not change the source. A change to the source is a patch.
-- Meson uses only libraries that are installed. If one is missing, an option left at `auto`
-  goes off and nobody tells you. Turn on what you need: `-Dx11=enabled`.
-- A `configure` that is written by hand, as that of `entr`, can ignore the options of `std`
-  and install into `/usr/local`. `makeall` then stops, and names the files. Write a `build()`
-  that ends in `make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D`.
-- A program written here (`cmd/clipkeep`) has no `git` and no `url`. Its source is beside its
-  recipe, and its version is the last commit that changed it.
-
 ### To add a package
 
-1. See how [KISS](https://github.com/kisslinux/repo),
+1. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`, or let Claude write it. See
+   first how [KISS](https://github.com/kisslinux/repo),
    [Alpine](https://gitlab.alpinelinux.org/alpine/aports) and
-   [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build it.
-2. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`. Claude can write it.
-3. Run `makeall <name>`.
-4. Read `files`. Put in `rm` each file that you do not use.
-5. At its end, `makeall` names each new file that [hier(7)](root/usr/man/man7/hier.7) does not
-   explain. Write there what the file is for. If you cannot say it, put the file in `rm`.
-6. Commit.
+   [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package.
+2. Run `makeall <name>`. It names each new file that [hier(7)](root/usr/man/man7/hier.7) does
+   not explain. Say there what the file is for. If you cannot, delete it with `rm` in the
+   recipe.
+3. Commit.
 
-There is one program for each job. If two packages install the same command, the recipe of
-the worse one deletes it with `rm`, and says why.
+There is one program for each job, and `makeall` refuses two packages with the same file. The
+recipe of the worse one deletes it, and says why.
 
 ### To remove a package
 
-1. Run `makeall -d <name>`. It stops if another package needs this one. At the end it names
-   the settings and scripts that still speak of the package.
-   It also names the lines of `hier(7)` that are not true now.
-2. Delete all those lines.
-3. Commit.
+Run `makeall -d <name>`. It refuses if another package needs this one, or one of its
+libraries. At its end, it names the settings, the scripts and the lines of `hier(7)` that
+still speak of the package. Delete those, and commit.
 
-To delete only some files of a package, add them to its `rm`. This has an effect at the next
-build. If the build is long, delete the files from the disk and from `files` by hand, then
-run `makeall -u <name>`.
+### To change a program
 
-A library goes when no program uses it. `readelf -d` of each program and library must not
-show its name as `NEEDED`. A program can also load a library by name, so this search must find
-nothing (with GNU's `grep`, because the system's has no `-r`):
-
-```
-/usr/lib/build/grep -rlF libfoo.so /bin /etc /lib /usr/lib
-```
-
-### To change a package
-
-1. See how the systems named above change it. They often had the same problem before.
-2. Edit its source in `src`, and commit there.
-3. Run `makeall <name>`. It saves your commits as `*.patch`.
-4. Commit the patches in `/usr/src`.
-
-`git log upstream..` in `src` shows your changes. `makeall` does not build a `src` that has
-changes without a commit, because it would lose them.
-
-Sometimes a new release does not agree with your changes, and `makeall` stops. Correct the
-conflict in `src`, run `git rebase --continue`, then `makeall <name>` again.
+Edit its source in `src`, commit there, and run `makeall <name>`. It saves your commits as
+patches, which you commit in `/usr/src`, and puts them on each new release. If a release does
+not agree with them, `makeall` stops, and says what to do. The other small systems often had
+the same problem before: see how they changed the program.
 
 ### To change a setting
 
-The settings of the system are in `root/etc`, and `makeall` installs them in `/etc`:
+The settings of the system are in `root/etc`. Edit them there, commit, and run
+`makeall root`, which installs them in `/etc`. If you changed `/etc` itself, it stops, so that
+you do not lose that change. To run a command at set times, add a line to `root/etc/crontab`
+in the same way, then tell `cron` with `doas pkill -HUP cron`. Your own settings are in
+`~/local/etc`. Edit them there.
 
-1. Edit the file in `/usr/src/root/etc`, and commit.
-2. Run `makeall root`. It stops if you changed the file in `/etc` itself, because it would
-   lose that change.
+### To change the kernel
 
-To run a command at set times, add a line to `root/etc/crontab` in the same way. `cron` reads
-it at the next start, or immediately after `doas pkill -HUP cron`.
-
-Your own settings are in `~/local/etc`. Edit them there.
+`sys/config` names the drivers of your computer. `install` writes it with `sys/fit`, from what
+the ISO used. `man makeall` says how to change an option.
 
 ### To undo a bad update
 
-```
-makeall -b <name>
-```
+Run `makeall -b <name>`. It puts back the last version in a second, and passes over the bad
+release until there is another. If the terminal does not start, press Ctrl+Alt+F2 and log in
+there. Two packages can stop the computer itself:
 
-This puts back the version that `makeall` replaced last, in a second, and keeps the bad one: the
-same command goes forth again. `makeall` then passes over the bad release, and builds the next
-one. Packages that need a library of the bad version are built again.
-
-It needs no program that uses glibc, so it can undo a bad glibc too. If the terminal does not
-start, press Ctrl+Alt+F2 and log in there.
-
-`makeall` keeps one version. To go back further, name the release in the recipe:
-`ref=tags/v1.2.3`, or `ver='echo 1.2.3'`, then run `makeall <name>`.
-`git ls-remote --tags <address>` shows the names. When a later release is good, remove the
-change.
-
-**A kernel that does not start.** Turn the computer off and on, and press the key of the boot
-menu (step 4 of the next section). Choose `Research Linux, old kernel`. This is
-`/boot/olinux`, the kernel that ran before. Then run `makeall -b sys`, and the usual entry starts
-that kernel too.
-
-**A bad musl.** The shell, `doas` and `mv` have it in them, so they cannot undo it. Go into the
-system from the ISO (see the end of "What install does"), and copy the files back from the `old`
-directories, `cmd/*/old` and `lib/musl/old`.
+- **The kernel.** Turn the computer off and on, and press the key of the boot menu (step 4 of
+  the next section). Choose `Research Linux, old kernel`, the kernel that ran before. Then run
+  `makeall -b sys`, and the usual entry starts that kernel too.
+- **musl.** The shell, `doas` and `mv` have it in them, so they cannot undo it. Go into the
+  system from the ISO (see "To repair the system"), and copy the files back from the `old`
+  directories, `cmd/*/old` and `lib/musl/old`.
 
 ## Installing it
 
@@ -409,8 +411,9 @@ hardware.
    press `e`, add ` firmware_class.dyndbg=+p` to the end of the line, and press Enter. With
    this option, the kernel names each firmware file that a driver loads, and `install` reads
    those names.
-5. **Join the Wi-Fi network** that you will use. The new system uses only Wi-Fi, and knows
-   only the networks that you join here. `iwctl device list` shows the name of the device, if it is not `wlan0`.
+5. **Join the Wi-Fi network** that you will use, as the new system uses only Wi-Fi. It learns
+   the network here, and you can add others later. `iwctl device list` shows the name of the
+   device, if it is not `wlan0`.
 
    ```
    iwctl --passphrase '<password>' station wlan0 connect '<network>'
@@ -434,38 +437,35 @@ hardware.
 
 After the installation:
 
-- **Commit** in `/usr/src` what `install` changed there for your computer.
-- **Correct `hier(7)`** for the devices of your computer. `tests/hier` shows what is different.
-- **Look in the log** for `makeall: failed:` (a package that failed: run `makeall <name>`) and
-  for `nowhere to fetch` (firmware that linux-firmware does not have, as the sound firmware
-  of Intel laptops since about 2019).
+- **Read what `install` said.** It names on the screen each package that failed: run
+  `makeall <name>`. It also names each firmware file and driver that it could not add.
+  linux-firmware does not have the sound firmware of Intel laptops since about 2019, for
+  example.
+- **Commit** in `/usr/src` what `install` changed there for your computer. Later, `makeall`
+  names the lines of `hier(7)` that are not true on it: correct them.
 - **Set your time zone**, `TZ` in `root/etc/profile`. It is the rule of the zone itself, as in
   v7. On the ISO, `tail -1 /usr/share/zoneinfo/<zone>` prints it.
 - **Name your graphics driver** in `lib/mesa/build`, and run `makeall mesa`. The recipe builds
   only the driver of Intel's Haswell (crocus). Without its driver, X works, but slowly. AMD's
   driver (radeonsi) and Nvidia's (nouveau) build without LLVM, and newer Intel's (iris) needs
   it to build.
-- **To join another Wi-Fi network**, press Super+Shift+I. Without X:
-
-  ```
-  wpa_passphrase '<network>' '<password>' | doas sh -c 'cat >>/etc/wpa_supplicant.conf'
-  wpa_cli reconfigure
-  ```
+- **Make your own copy of this repository**, if you want to keep your changes on GitHub, and
+  to install them on other computers: `man makeall` says how.
 
 ### What install does
 
-1. It makes two parts on the disk: `/boot` (512 MB), which the firmware reads, and the root,
-   which holds all else, with a swap file of 8 GB.
-2. It writes down what the ISO knows of the computer: the drivers, their firmware, the
-   microcode of the processor and the Wi-Fi networks.
-3. It unpacks the packages, and writes your passwords.
-4. It clones this repository into `/usr/src` and writes your name, your disk and your swap
-   file in `root/etc`. Then it runs `makeall root`, and `makeall sys` for the kernel.
-5. It adds two entries to the firmware's boot menu, `Research Linux` and `Research Linux, old
-   kernel`, and puts them first. There is no boot loader. If the disk of another system is
-   in the computer, choose it in the same menu. On the ISO, `efibootmgr -o` changes the order.
+It makes two parts on the disk: `/boot` (512 MB), which the firmware reads, and the root, with
+a swap file of 8 GB. It unpacks the packages, clones this repository into `/usr/src`, and
+writes your name, your disk, your passwords and your Wi-Fi networks in the settings. Then it
+builds a kernel with the drivers and the firmware that the ISO used on your computer.
 
-To repair the system from the ISO, go into it as yourself:
+Last, it puts two entries first in the boot menu of the firmware: `Research Linux`, and
+`Research Linux, old kernel`. There is no boot loader. If the disk of another system is in the
+computer, choose it in the same menu. On the ISO, `efibootmgr -o` changes the order.
+
+### To repair the system
+
+If it does not start, go into it from the ISO, as yourself:
 
 ```
 mount /dev/<disk>2 /mnt; mount /dev/<disk>1 /mnt/boot
@@ -476,97 +476,20 @@ chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/<you> USER=<you> PATH=/bin
 
 To leave, type `exit`, then `umount -R /mnt`.
 
-`makeall` sends each package that it builds to the release `packages` with `gh`, so log in
-once with `gh auth login`. If you keep your own copy of this repository, make its release with
-`gh release create packages`, and fill it with `makeall -u`. Then write the name of your
-repository in `r=` of `install`.
-
-### The kernel
-
-`sys/config` has only what is different from the kernel's own defaults. `EXTRA_FIRMWARE` in it
-names the firmware, which `sys/build` gets and puts in the kernel. To change an option, in
-`sys/src`:
-
-```
-PATH=/usr/lib/build:$PATH         # GNU sed, flex and bison
-cp ../config .config
-scripts/config -e <option>        # -d turns it off
-make olddefconfig savedefconfig
-cp defconfig ../config
-```
-
-Then read `git diff ../config`. If there is a new line that you did not write, the option
-that you turned off had kept another one on. Turn that one off too, if nothing needs it.
-
-If a new release changes the name of an option, `sys/build` stops, because the kernel's own
-tools would drop the driver and say nothing. Correct the name in `config`, or delete the
-line.
-
-`CONFIG_CMDLINE` in `config` sets `ath9k.btcoex_enable=1`, an option of the Wi-Fi driver. On
-this computer, Wi-Fi and Bluetooth are one card and use the same radio band. With the option,
-they take turns. Without it, downloads were four times slower while music played on Bluetooth
-headphones. A computer with another Wi-Fi driver ignores it.
-
-`sys/obj` keeps the results of the last build, 1 to 2 GB, so that a small release builds in
-minutes and not in 45. To build from nothing, delete it.
-
-On a new computer, `sys/fit` adds the drivers that the ISO used. An option that is off in
-`config` is a decision, and `sys/fit` does not turn it on. The one exception is a menu that
-only holds drivers, which it opens (`override` in the log). The log also names what it could
-not add.
-
 ## Your files
 
-`install` copies `local/` to `/usr/<you>/local`. All your settings, data and scripts are
-there: `man environ` says which directory is for what.
+`install` copies `local/` to `/usr/<you>/local`, where all your settings, data and scripts
+are. Two pages explain them:
 
-**Menus.** They open with a key:
+- [`man intro`](root/usr/man/man1/intro.1): the menus that open with a key (Bluetooth, Wi-Fi,
+  disks and phones), what our patches add to the shell, bookmarks, and films on your
+  television.
+- [`man environ`](root/usr/man/man5/environ.5): which directory is for what.
 
-- Super+C is Bluetooth: to connect, disconnect, pair or forget a device, or turn Bluetooth
-  off. Before you pair a device, put it in its pairing mode: the menu looks for 10 seconds.
-- Super+Shift+I is Wi-Fi: to join, leave or forget a network, or turn Wi-Fi off. The password
-  shows as you type it. The menu cannot join a network that has only WPA3, or that asks for a
-  user name, because `wpa_supplicant` is built without a TLS library.
-- Super+Shift+Z mounts a disk or an Android phone, and Super+Shift+M unmounts it. Unmount a
-  disk before you pull it out, or you can lose what you copied. This also stops a USB hard
-  disk safely. To mount it again, pull it out and put it in.
+The computer remembers each Wi-Fi network that you join, and joins by itself the strongest one
+that it knows. Super+Shift+I joins a new one.
 
-**Shell.** Your shell is OpenBSD's `ksh`, with the keys of vi. Press Esc to leave insert mode.
-Our patches add these:
-
-- A command is green, or red if there is no such command.
-- Tab completes a name, and a second Tab shows the choices.
-- Ctrl+O runs `lf` and goes to the directory where you leave it. Ctrl+A starts `bc`. Ctrl+E
-  opens the line in `vis`, and runs it when you quit. To add a key, write an alias such as
-  `_O` in `~/local/etc/shell/kshrc`.
-- All your shells share one history. The shell of root has the keys of Emacs, and forgets its
-  history when you leave it.
-
-**Bookmarks.** Write directories in `~/local/etc/shell/bm-dirs`, and files in `bm-files`, then
-run `shortcuts`. Each one becomes an alias. A directory becomes a variable too: `cd $d`.
-
-**Programs.**
-
-- `lf` is the file manager. `l` opens a file, and `L` shows it in `less`. The first lines of
-  its `icons` file explain the icons and colors.
-- `~/local/etc/mimeapps.list` says which program opens which type of file. Firefox opens the
-  types that it does not name.
-- `mupdf` shows PDF and EPUB files in inverted colors. `I` turns them back, and F1 shows the
-  keys. It does not read DjVu.
-- `cmus` plays music with the keys and colors of ncmpcpp. Its `rc` file shows them.
-- The icons of messages, in `local/share/icons`, must be PNG, because nothing here reads SVG
-  for `dunst`. To convert one: `mutool draw -c rgba -w 50 -h 50 -o x.png x.svg`. It draws
-  gradients in black.
-- Python has no `pip`. `python3 -m ensurepip --user` puts it in your home. Then use
-  `pip3 install --user --only-binary=:all: <name>`.
-
-**Films on your television.** While you are logged in, all devices on your network can see
-`~/srv/media/movies` and `~/srv/media/tv`, and can change nothing. In NOVA, the Android video
-player, add a WebDAV share: the address of this computer (`ip -4 addr show wlan0`), port 8080,
-path `/`. NOVA knows an episode by `S01E05` or `1x05` in its name, or by a directory
-`<show>/Season 1/`. The internet cannot see the films, because the router stops it.
-
-**When something is wrong.**
+### When something is wrong
 
 - *The internet stops*, usually after large downloads. Run `netdiag` before you restart. It
   writes the state of the network to `~/local/var/state`, then tries some repairs.

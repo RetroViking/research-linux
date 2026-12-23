@@ -38,7 +38,7 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 
 Add a small program we don't have, then remove it. Was anything needed that the README doesn't say? Does anything stay behind? Which lines do many recipes repeat, that makeall could know by itself?
 
-On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which the README says now.
+On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which recipe(5) says now.
 
 ## Going back
 

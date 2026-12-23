@@ -1,5 +1,5 @@
 #!/bin/sh
-: linkhandler [url], else the one copied
+: linkhandler '[url]', else the one copied
 u=${1-`xclip -o`}
 exec >/dev/null 2>&1
 case $u in

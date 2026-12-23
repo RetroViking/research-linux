@@ -1,5 +1,5 @@
 #!/bin/sh
-: setbg [-s] [file or directory], else the last one
+: setbg '[-s] [file or directory]', else the last one
 : a directory gives one at random, -s says nothing
 f= b=${XDG_DATA_HOME?}/bg s=
 case $1 in

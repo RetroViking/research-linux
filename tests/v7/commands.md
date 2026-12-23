@@ -4,7 +4,7 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 
 **sh** (the Bourne shell, 17 KB):
 - control: `if … then … elif … else … fi`, `for i in …`, `for i do` (the arguments), `while`, `until`, `case … in a|b) …;; esac`, `{ … }`, `( … )`, `&&`, `||`, `&`. `^` is a pipe, as `|`.
-- it isn't a guess: v7's shell runs here (`../README.md`).
+- it isn't a guess: v7's shell runs here (`../../STYLE.md`).
 - built in: `: . break continue cd eval exec exit export login newgrp read readonly set shift times trap umask wait`. `set` takes `-e -k -n -t -u -v -x`.
 - not built in: `test` (`/bin/test`, whose source answers to `[` too, though v7 had no link of that name; here `/bin/[` is that link), `echo` (`/bin/echo`), `pwd`, `kill`.
 - not there at all: functions, `$(…)` (backquotes only), `unset`, `return`, `local`, `getopts`, `type`, `command`, `printf`, `read -r`, `!` before a pipeline, arithmetic `$((…))`, `~`.
@@ -37,13 +37,13 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 | uniq | `-u -d -c`, `-n` (skip fields), `+n` (skip chars) | `-f`, `-s`, `-i` |
 | diff | `-e -f -b -h` | `-u`, `-c`, `-r`, `-q` |
 | od | `-b -c -d -o -x`, offset `+n[.][b]` | `-t`, `-A`, `-j`, `-N` |
-| pr | `-n` (columns), `+n`, `-h`, `-w`, `-l`, `-t`, `-s c`, `-m` | numbered lines: v7's `-n` is n columns; `pr -n` numbering lines, principles.md's example, is System V's (and POSIX's, and OpenBSD's) |
+| pr | `-n` (columns), `+n`, `-h`, `-w`, `-l`, `-t`, `-s c`, `-m` | numbered lines: v7's `-n` is n columns; `pr -n` numbering lines, the README's example, is System V's (and POSIX's, and OpenBSD's) |
 | cp, mv | two files, or files into a directory | `-r`, `-p`, `-f`, `-i` |
 | rm | `-f -r -i` | |
 | ln | `ln name1 [name2]` | `-s` (no symbolic links until 4.2BSD), `-f` |
 | mkdir | names only | `-p` |
 | kill | `-signo` as a number | names (`-TERM`), `-s`, `-l` |
-| cat | `-u` | everything else (principles.md's point) |
+| cat | `-u` | everything else (the README's point) |
 | wc | `-l -w -c` | `-m` |
 | du | `-s -a` | `-h`, `-k` |
 | ps | `a k l x` | `-e`, `-o`, `-p` |

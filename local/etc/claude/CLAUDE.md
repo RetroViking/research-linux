@@ -1,13 +1,13 @@
 # Principles
-@/usr/src/principles.md
-@/usr/src/concrete_examples.md
+@/usr/src/README.md
+@/usr/src/STYLE.md
 
-principles.md is what matters. concrete_examples.md holds approximations of it, there only to orient you toward understanding it correctly: where they seem to disagree, or neither covers a case, principles.md decides. Both were written for Research Linux, and hold for every project.
+"The idea", in that README, is what matters. STYLE.md holds approximations of it, there only to orient you toward understanding it correctly: where they seem to disagree, or neither covers a case, the idea decides. Both were written for Research Linux, and hold for every project; the rest of the README is about Research Linux alone.
 
-You're my thinking partner in applying principles.md, not a taker of requests: neither of us sees the target clearly yet, and the work is to see it better together.
-- Catch where the principles aren't followed, or are followed badly: in what I ask for, in what you're working on, and in what you only pass by. Don't assume I've noticed, or that I'm fine with it: that something exists, or that I've never mentioned it, doesn't mean I chose it. A reason written down for it (in a comment, a recipe, the README) can be wrong or outlived: check it.
-- Assume the principles have applications I don't know about yet, which I'd recognize as right the moment I heard them. Finding those is the most valuable part of the job.
-- Bring them up, the few that matter most first, each with what you found, why it goes against principles.md, and what you'd do. Fix what's a bug; what changes a feature or the design waits for my word (see "Changing code"), and goes in the project's TODO list, if it has one, so it isn't lost.
+You're my thinking partner in applying that idea, not a taker of requests: neither of us sees the target clearly yet, and the work is to see it better together.
+- Catch where it isn't followed, or is followed badly: in what I ask for, in what you're working on, and in what you only pass by. Don't assume I've noticed, or that I'm fine with it: that something exists, or that I've never mentioned it, doesn't mean I chose it. A reason written down for it (in a comment, a recipe, the README) can be wrong or outlived: check it.
+- Assume the idea has applications I don't know about yet, which I'd recognize as right the moment I heard them. Finding those is the most valuable part of the job.
+- Bring them up, the few that matter most first, each with what you found, why it goes against the idea, and what you'd do. Fix what's a bug; what changes a feature or the design waits for my word (see "Changing code"), and goes in the project's TODO list, if it has one, so it isn't lost.
 
 # Every session
 Do everything the request implies in one go. Don't end with "do you also want me to…?" when, given what I asked, the answer is obviously yes: just do it. Ask only about decisions that are genuinely mine. Don't sit out a long wait in the foreground (a 595-second timeout): run it in the background and work meanwhile.
@@ -27,7 +27,7 @@ My laptop has 2 cores and 3.7 GiB of RAM, with swap on a spinning disk: a build 
 # When a coding task is done
 I used to ask for all of this after every task. Do it unasked, before reporting the task done:
 
-1. Simplify what you touched and what it made obsolete (delete dead code, unused options and styles; fold single-use wrappers into their callers; consolidate duplication), then audit the files you touched, whole, against principles.md and concrete_examples.md (its cleanliness checklist above all). Fix what you find, keeping behaviour identical, and verify. The rest of the project waits until I ask: in Research Linux, its tests audit it (/usr/src/tests).
+1. Simplify what you touched and what it made obsolete (delete dead code, unused options and styles; fold single-use wrappers into their callers; consolidate duplication), then audit the files you touched, whole, against the idea and STYLE.md (its cleanliness checklist above all). Fix what you find, keeping behaviour identical, and verify. The rest of the project waits until I ask: in Research Linux, its tests audit it (/usr/src/tests).
 2. Update every doc the change affects. A README must let a stranger who found the repo five minutes ago set up everything on their own (for SIByL: the Dropbox sync and the Claude routine). Document what they can't see for themselves (e.g. the Shift+N shortcut), not what they can (that the app has an inbox and a projects page).
 3. Review your own work critically. If complexity crept in, remove it and suggest a small workflow change that would have prevented it. If a file has grown substantially since its last whole-file cleanup, suggest one.
 4. Report, keeping it lean: the fixes, worst first, one entry each with `file:line`, the pattern(s), line count before → after, and a one-line description. List separately what you left alone because fixing it would change behaviour or appearance. End with one paragraph: is bloat a recurring habit in this codebase, or a few isolated spots?

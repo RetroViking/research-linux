@@ -76,7 +76,22 @@ stops every process,
 resets the console's modes, so that an error shows as lines, not as a staircase,
 unmounts the file systems,
 and powers the machine off, or reboots it.
+.SH WI-FI
+/etc/wpa_supplicant.conf keeps every network that you joined.
+.IR Wpa_supplicant (8)
+joins the strongest of them that is in reach,
+and sdhcp asks for an address again each time.
+The Wi-Fi menu,
+.IR intro (1),
+adds a network, or forgets one.
+Without X:
+.PP
+.nf
+	wpa_passphrase '\fInetwork\fP' '\fIpassword\fP' |
+		doas sh \-c 'cat >>/etc/wpa_supplicant.conf'
+	wpa_cli reconfigure
+.fi
 .SH FILES
-/etc/fstab, /etc/utmp, /etc/brightness, /dev/swap
+/etc/fstab, /etc/utmp, /etc/brightness, /dev/swap, /etc/wpa_supplicant.conf
 .SH "SEE ALSO"
 init(8), hotplug(8), getty(8)

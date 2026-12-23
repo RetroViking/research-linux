@@ -1,5 +1,5 @@
 # no modules, no initramfs: this machine's drivers and firmware are built in
-# config: what differs from the kernel's defaults (see the README)
+# config: what differs from the kernel's defaults (see makeall(8))
 # GitHub: the stable maintainer's mirror, as git.kernel.org takes seconds
 git=https://github.com/gregkh/linux
 ref='tags/v*'

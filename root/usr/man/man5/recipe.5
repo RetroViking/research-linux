@@ -1,0 +1,117 @@
+.TH RECIPE 5
+.SH NAME
+recipe \- how makeall builds a package
+.SH DESCRIPTION
+A package's
+.IR build ,
+in /usr/src/cmd/\fIname\fP or /usr/src/lib/\fIname\fP, is its recipe:
+some lines of shell, which
+.IR makeall (8)
+reads.
+Most only set some of the names below.
+This is all of libass's:
+.PP
+.nf
+	git=https://github.com/libass/libass
+	ref='tags/[0-9]*'
+	deps='freetype fribidi harfbuzz fontconfig'
+.fi
+.PP
+A recipe does not change the source.
+A change to the source is a commit in the package's src, which
+.I makeall
+saves as a patch.
+A program written here, as cmd/clipkeep, has no git and no url:
+its source is beside its recipe, and its version is the last commit that changed it.
+.TP
+git
+the repository of the developers
+.TP
+ref
+what to follow there:
+\&'tags/v*' is the newest release, and not a test release;
+heads/master is the development
+.TP
+url, ver
+for a package that comes as a file, and not from git.
+Url is its address, with $v for the version.
+It starts with https:
+.I makeall
+refuses http, because what it gets runs as root in the end.
+Ver is a command that prints the newest version.
+With ver and no url, the package comes already built, and build() gets it.
+.TP
+tar
+which part of the file to unpack, as patterns and options of
+.IR bsdtar (1),
+if the file has no top directory: \-\-exclude CVS usr.bin/diff
+.TP
+deps
+the packages that the build needs
+.TP
+conf
+options for configure, meson or make.
+The build expands it when it starts, so 'LDFLAGS="$LDFLAGS"' works.
+A line that continues on the next one must end in \e
+.TP
+static
+musl makes the programs static, and builds a library as an archive only.
+A library that only static programs use goes into /usr/lib/musl: see conf of lib/libnl.
+.TP
+skip
+what the build does not read, and so is not in src: usually the tests.
+These are git's patterns: arch/[!x]*.
+One that starts with ! stays.
+.TP
+rm
+what to delete from the installed files.
+The manual page of a program goes with it.
+bin/* deletes the test programs of a library.
+lib/libfoo.* deletes a library with its archive:
+.I makeall
+keeps an archive that is alone.
+.IP
+It acts at the next build.
+If that is long, delete the files from the disk and from the package's files by hand,
+then run makeall \-u \fIname\fP.
+.TP
+build()
+a build of its own, where the standard one is not correct for the package.
+It installs into $D.
+.SH "WHAT VER CAN USE"
+.TP
+latest \fIpage name\fP
+finds the newest file of that name on a download page.
+.TP
+listed \fIpage pattern\fP
+finds what is in the \e(...\e) of the pattern, on any page.
+.TP
+tag \fIrepository\fP [ \fIprefix\fP ]
+finds the newest tag that is the prefix and a number.
+.SH "WHAT BUILD() CAN USE"
+.TP
+std
+is the standard build: configure of a release, or else meson, or else make.
+.TP
+pymod \fIdirectory\fP
+installs a Python module.
+.TP
+unpack \fIaddress option\fP ...
+gets an archive, and unpacks it with the options of
+.IR bsdtar (1).
+.TP
+appimage \fIaddress directory\fP
+unpacks an AppImage, and does not run it.
+.SH "SEE ALSO"
+makeall(8), hier(7)
+.SH BUGS
+Meson uses only libraries that are installed.
+If one is missing, an option left at auto goes off, and nobody tells you.
+Turn on what you need: \-Dx11=enabled.
+.PP
+A configure that is written by hand can ignore the options of std,
+and install into /usr/local.
+.I Makeall
+then stops, and names the files.
+Write a build() that ends in
+make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D

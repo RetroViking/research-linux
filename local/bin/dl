@@ -1,5 +1,5 @@
 #!/bin/sh
-: dl [-vatidp] [-c command] [-o dir] [url ...], else what is copied
+: dl '[-vatidp] [-c command] [-o dir] [url ...]', else what is copied
 : v video, a sound, t thumbnail, i pictures, d the file, p the whole playlist
 : c a command of yours, given the url
 flag= dir= cmd= list=--no-playlist
