@@ -25,10 +25,10 @@ So ask of each wait, guard, quote, option and setting what happens without it. T
 
 Where the first ones were (2026-12-23), in some 5,000 lines:
 
-- What Arch needs, and this system doesn't: `core_pattern`, against systemd-coredump. The options that genfstab writes.
+- What Arch needs, and this system doesn't: `core_pattern`, against systemd-coredump.
 - Advice that travels in pairs: `fq` with bbr, needed until Linux 4.13, and never used by Wi-Fi.
 - The rules of another shell: bash splits the file after `>`, so its scripts quote it. dash, ksh and v7's shell don't.
-- Options that say the default again. For meson, compare a recipe's `conf` with the `value` in its `meson.options`. For make, compare what `make -n` prints with the option and without. An option can also hide a mistake: with `-l eng`, tesseract's default, maimpick never read Italian, for which its data is here.
+- Options that say the default again, as those of `/boot` in fstab did. For meson, compare a recipe's `conf` with the `value` in its `meson.options`. For make, compare what `make -n` prints with the option and without. An option can also hide a mistake: with `-l eng`, tesseract's default, maimpick never read Italian, for which its data is here.
 - `mkdir -p` where the directory is always new.
 
 ## How the first run went (2026-12-22)
