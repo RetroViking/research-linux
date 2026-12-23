@@ -1,4 +1,4 @@
-# for NSS, Python, newsraft and fdupes
+# for Python and newsraft
 # git needs Tcl
 # its configure isn't autoconf's: no soname unless asked, legacy is .so.0
 url='https://sqlite.org/$v.tar.gz'

@@ -115,7 +115,7 @@ $
 
 Raise one again only if its reason no longer holds:
 
-- libfreebl3 (Firefox names it), libnssdbm3 (libsoftokn3 does) and /usr/lib/getconf (libc does).
+- /usr/lib/getconf (libc names it).
 - Six of fontconfig's settings in use name fonts that aren't here (Vera, Unifont, Delicious), but without them its answers change.
 - WirePlumber's scripts for cameras, Flatpak and Snap (40 KB): its settings require the cameras'.
 - PipeWire's modules that no setting names: pactl loads some by name, and Bluetooth others.

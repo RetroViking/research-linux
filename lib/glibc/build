@@ -4,7 +4,6 @@
 # no ld.so.cache, as ld.so finds every library in /lib
 # libm.a is a script that names libm-2.44.a: makeall drops it, rm the other
 # rm: empty stubs (libanl, libnss_dns), and what only nsswitch.conf would name
-# libnss_compat and libnss_files: only OnlyOffice loaded them
 git=https://sourceware.org/git/glibc.git
 ref='tags/glibc-2.[0-9][0-9]'
 rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect
@@ -14,7 +13,8 @@ rm='etc/ld.so.cache etc/rpc usr/lib/i18n bin/mtrace bin/sotruss bin/tzselect
 	lib/libc_malloc_debug.* lib/libmcheck.a usr/include/mcheck.h lib/libg.a
 	lib/libthread_db.* usr/include/thread_db.h usr/include/proc_service.h
 	lib/libanl.* lib/libnss_dns.* lib/libnsl.* lib/libnss_hesiod.*
-	lib/libnss_db.* lib/libBrokenLocale.*'
+	lib/libnss_db.* lib/libnss_compat.* lib/libnss_files.*
+	lib/libBrokenLocale.*'
 build() {
 	unset CPPFLAGS LDFLAGS
 	mkdir build

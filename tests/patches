@@ -15,7 +15,6 @@ up() {
 	htop)	echo https://github.com/htop-dev/htop;;
 	jq)	echo https://github.com/jqlang/jq;;
 	make)	echo https://git.savannah.gnu.org/git/make.git;;
-	nss)	echo https://github.com/nss-dev/nss;;
 	openbsd)	echo https://github.com/openbsd/src;;
 	sys)	echo https://github.com/torvalds/linux;;
 	transmission)	echo https://github.com/transmission/transmission;;
@@ -27,13 +26,11 @@ up() {
 
 # package, its directory
 try() {
-	s=$PWD/$2/src u=`up $1 $2` d=
+	s=$PWD/$2/src u=`up $1 $2`
 	case $u in
 	'')	echo "$1: not tried"
 		return
 	esac
-	# its tarball has the repository in a directory
-	test $1 = nss && d=:nss
 	git init -q --bare $T/$1
 	cd $T/$1
 	echo $s/.git/objects >objects/info/alternates
@@ -46,7 +43,7 @@ try() {
 	fi
 	b=`git -C $s rev-parse upstream` m=`git -C $s rev-parse master`
 	t=`git merge-tree --write-tree --name-only --no-messages \
-		--merge-base=$b$d FETCH_HEAD $m$d 2>err`
+		--merge-base=$b FETCH_HEAD $m 2>err`
 	case $? in
 	0)	git diff --quiet FETCH_HEAD $t &&
 		echo "$1: upstream has it all";;
