@@ -1,21 +1,22 @@
-From f022a0e231086a582b89bfdc7237744bd7821420 Mon Sep 17 00:00:00 2001
+From fa5aff23cac05f85ab4204e3c3b13dd9ff351a90 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 12:14:24 +0200
 Subject: [PATCH] crocus: build without mesa-clc, so without LLVM
 
 blorp's OpenCL kernels serve brw's drivers (iris, anv) alone: elk's
 blorp, which crocus links, uses only blorp_check_in_bounds, which is
-back in blorp_nir_builder.h as the C it was in 25.3. The kernels, and
-blorp_indirect_copy.c, which runs them, are built for brw's drivers
-only, and crocus leaves the list of drivers that need OpenCL.
+back in blorp_nir_builder.h as the C it was in 25.3. The kernels are
+built for brw's drivers only, elk's library names its files itself,
+without those that run them, and crocus leaves the list of drivers
+that need OpenCL.
 ---
  meson.build                         |  2 +-
  src/intel/blorp/blorp_blit.c        |  1 -
  src/intel/blorp/blorp_clear.c       |  1 -
  src/intel/blorp/blorp_nir_builder.h | 21 +++++++++++++++++++++
  src/intel/blorp/blorp_shaders.cl    | 10 ----------
- src/intel/blorp/meson.build         |  9 +++++++--
- 6 files changed, 29 insertions(+), 15 deletions(-)
+ src/intel/blorp/meson.build         | 11 +++++++++--
+ 6 files changed, 31 insertions(+), 15 deletions(-)
 
 diff --git a/meson.build b/meson.build
 index f676f572..b2427973 100644
@@ -105,7 +106,7 @@ index 27fce179..4fec003f 100644
                       uint4 colors, uint lod, uint image_dim,
                       uint image_array, uint format, uint access,
 diff --git a/src/intel/blorp/meson.build b/src/intel/blorp/meson.build
-index e03ee60b..3f2b91e0 100644
+index e03ee60b..a17f3373 100644
 --- a/src/intel/blorp/meson.build
 +++ b/src/intel/blorp/meson.build
 @@ -1,6 +1,9 @@
@@ -118,7 +119,7 @@ index e03ee60b..3f2b91e0 100644
  blorp_shader_files = files(
    'blorp_shaders.cl',
  )
-@@ -31,13 +34,15 @@ idep_blorp_shaders = declare_dependency(
+@@ -31,6 +34,9 @@ idep_blorp_shaders = declare_dependency(
    sources : [blorp_shaders],
    include_directories : include_directories('.'),
  )
@@ -128,22 +129,16 @@ index e03ee60b..3f2b91e0 100644
  
  files_libblorp = files(
    'blorp.c',
-   'blorp.h',
-   'blorp_blit.c',
-   'blorp_clear.c',
--  'blorp_indirect_copy.c',
-   'blorp_nir_builder.h',
-   'blorp_priv.h',
- )
-@@ -45,6 +50,7 @@ files_libblorp = files(
- files_blorp_brw = files(
-   'blorp_genX_exec_brw.h',
-   'blorp_brw.c',
-+  'blorp_indirect_copy.c',
- )
- 
- files_blorp_elk = files(
-@@ -79,7 +85,6 @@ if with_intel_elk
+@@ -73,13 +79,14 @@ idep_intel_blorp = declare_dependency(
+ if with_intel_elk
+   libblorp_elk = static_library(
+     'blorp_elk',
+-    [files_libblorp, files_blorp_elk],
++    # not blorp_indirect_copy.c, nor what else needs the kernels
++    [files('blorp.c', 'blorp.h', 'blorp_blit.c', 'blorp_clear.c',
++           'blorp_nir_builder.h', 'blorp_priv.h'), files_blorp_elk],
+     include_directories : [inc_include, inc_src, inc_intel],
+     c_args : [no_override_init_args, soong_compat_c_args],
      gnu_symbol_visibility : 'hidden',
      dependencies : [
        idep_nir_headers, idep_genxml, idep_mesautil, idep_intel_dev,
