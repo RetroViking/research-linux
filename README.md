@@ -368,7 +368,7 @@ the same problem before: see how they changed the program.
 The settings of the system are in `root/etc`. Edit them there, commit, and run
 `makeall root`, which installs them in `/etc`. If you changed `/etc` itself, it stops, so that
 you do not lose that change. To run a command at set times, add a line to `root/etc/crontab`
-in the same way, then tell `cron` with `doas pkill -HUP cron`. Your own settings are in
+in the same way: `cron` sees the change within a minute. Your own settings are in
 `~/local/etc`. Edit them there.
 
 ### To change the kernel

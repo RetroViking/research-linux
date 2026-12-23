@@ -1,16 +1,14 @@
 # /etc/init, as v7's: runs /etc/rc, then a getty for each 1 in /etc/ttys
 # poweroff and reboot signal it to run /etc/shutdown
+# init(8), after v7's, is in root
 git=https://git.suckless.org/sinit
 ref='tags/v*'
 static=musl
 build() {
 	make CC=$CC
-	mkdir -p $D/etc $D/bin $D/usr/man/man8
+	mkdir $D/etc $D/bin
 	cp sinit $D/etc/init
-	cp sinit.8 $D/usr/man/man8/init.8
 	printf '%s\n' '#!/bin/sh' 'exec kill -USR1 1' >$D/bin/poweroff
 	printf '%s\n' '#!/bin/sh' 'exec kill -INT 1' >$D/bin/reboot
 	chmod 755 $D/bin/poweroff $D/bin/reboot
-	ln -s init.8 $D/usr/man/man8/poweroff.8
-	ln -s init.8 $D/usr/man/man8/reboot.8
 }

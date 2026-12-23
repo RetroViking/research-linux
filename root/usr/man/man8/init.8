@@ -1,0 +1,79 @@
+.TH INIT 8
+.SH NAME
+init, poweroff, reboot \- process control initialization
+.SH SYNOPSIS
+.B /etc/init
+.PP
+.B poweroff
+.PP
+.B reboot
+.SH DESCRIPTION
+.I Init
+is the first process: the kernel starts it as the last step of the boot,
+and it is the father of all the others.
+Its role is to bring the system up, to create a process for each terminal
+on which a user may log in, and to bring the system down.
+.PP
+First it runs the command file
+.IR /etc/rc ,
+which checks and mounts the file systems, and starts the daemons: see
+.IR rc (8).
+Once that ends,
+.I init
+reads the file
+.IR /etc/ttys ,
+.IR ttys (5),
+and forks several times to create a process for each terminal that the
+file marks 1.
+Each of these becomes
+.IR getty (8),
+which opens the terminal for reading and writing, as file descriptors
+0, 1 and 2, the standard input, output and error files.
+.I Getty
+reads the user's name and invokes
+.IR login (1)
+to log in the user and execute the shell.
+.PP
+Ultimately the shell will terminate, because of an end-of-file or an
+.IR exit .
+.I Init,
+which has been waiting for such an event, wakes up, and
+.I getty
+is reinvoked.
+It removes the user's entry from the file
+.IR /etc/utmp ,
+which records current users.
+.PP
+.I Init
+catches three signals.
+.TP
+SIGHUP
+It reads
+.I /etc/ttys
+again: a terminal newly marked 1 gets its
+.IR getty ,
+and one whose line went, or is now marked 0, loses it.
+Use `kill \-1 1' to send it.
+To v7's
+.I init
+it meant single user, and SIGINT this.
+.TP
+SIGUSR1, SIGINT
+It becomes the command file
+.IR /etc/shutdown ,
+which powers the computer off at the first, and starts it again at the second.
+.I Poweroff
+sends the first;
+.I reboot
+and Ctrl-Alt-Del send the second.
+No
+.I getty
+runs again, and other signals do nothing.
+.PP
+Do not run
+.I /etc/shutdown
+yourself: it stops all processes, and your terminal is one of them.
+.SH FILES
+/etc/rc, /etc/shutdown, /etc/ttys, /etc/utmp
+.SH "SEE ALSO"
+login(1), kill(1), ttys(5), getty(8), rc(8)

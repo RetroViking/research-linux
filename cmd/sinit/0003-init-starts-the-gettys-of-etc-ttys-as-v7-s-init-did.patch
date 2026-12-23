@@ -19,9 +19,8 @@ now that init starts them, init sets it, for all it starts.
 So no respawn process need wait beside each getty.
 ---
  config.def.h |   5 +++
- sinit.8      |  33 ++++++++++------
  sinit.c      | 106 ++++++++++++++++++++++++++++++++++++++++++++++++---
- 3 files changed, 128 insertions(+), 16 deletions(-)
+ 2 files changed, 106 insertions(+), 5 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
 index a68b895..ce1fa67 100644
@@ -36,67 +35,6 @@ index a68b895..ce1fa67 100644
 +static char *const gettycmd[]      = { "/etc/getty", NULL, "linux", NULL };
 +/* the realtime priority PipeWire takes, which rtkit would grant: what init starts inherits it, the logins too */
 +static const struct rlimit rtprio  = { 95, 95 };
-diff --git a/sinit.8 b/sinit.8
-index ad9575c..e322593 100644
---- a/sinit.8
-+++ b/sinit.8
-@@ -18,8 +18,16 @@ By default
- .Nm
- will execute
- .Dq /etc/rc .
--You can chain your init scripts together at that point to allow for
--single-user and multi-user operation.
-+Once it has finished,
-+.Nm
-+reads
-+.Pa /etc/ttys ,
-+as v7's init did, and runs
-+.Dq /etc/getty /dev/ Ns Ar line No linux
-+for each
-+.Ar line
-+marked 1 whose terminal is there, and runs it again each time it ends,
-+as when you log out.
- .Ss Signal handling
- .Nm
- will respond to the following signals:
-@@ -36,9 +44,19 @@ executing
- .Dq /etc/shutdown reboot .
- .Nm reboot
- and Ctrl-Alt-Del send it.
-+.It HUP
-+Read
-+.Pa /etc/ttys
-+again: a line newly marked 1 gets its getty, and the getty of a line
-+that went, or is now marked 0, is killed.
-+.Ql kill -1 1
-+sends it.
-+v7's init took INT for this, which Ctrl-Alt-Del sends here.
- .It CHLD
--Reap children.
-+Reap children, and run the getty of a line again.
- .El
-+.Pp
-+Once poweroff or reboot has begun, no getty runs again.
- .Ss General considerations
- Running the
- .Dq /etc/shutdown
-@@ -59,15 +77,8 @@ does not clear utmp records.  The version of
- in ubase clears the utmp entries on the specified tty before it
- spawns the given program, usually
- .Xr login 1 .
--.Pp
--.Nm
--does not restart
--.Xr getty 8
--or interact with it in any way.  You will need an external
--respawning mechanism to restart it, such as
--.Xr respawn 1 .
- .Sh SEE ALSO
--.Xr respawn 1 ,
-+.Xr ttys 5 ,
- .Xr getty 8 ,
- .Xr rc 8
- .Sh AUTHORS
 diff --git a/sinit.c b/sinit.c
 index 9e96276..ae97f0b 100644
 --- a/sinit.c

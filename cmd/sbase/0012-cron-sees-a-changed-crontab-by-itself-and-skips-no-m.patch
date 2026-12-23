@@ -1,0 +1,114 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 16:03:01 +0200
+Subject: [PATCH] cron sees a changed crontab by itself, and skips no minute
+
+v7's cron looked at its file's time each minute; this one waited for a
+SIGHUP, which one had to remember. And a job that ended before cron was
+asleep again cost the next minute's jobs: its SIGCHLD was taken, at the
+minute, for what had woken cron too early.
+---
+ cron.1 |  2 +-
+ cron.c | 33 ++++++++++++++++++++++-----------
+ 2 files changed, 23 insertions(+), 12 deletions(-)
+
+diff --git a/cron.1 b/cron.1
+index 2dadc05..331daef 100644
+--- a/cron.1
++++ b/cron.1
+@@ -13,7 +13,7 @@
+ schedules commands to be run at specified dates and times,
+ which it reads from
+ .Pa /etc/crontab
+-when it starts, and again when it gets SIGHUP.
++when it starts, and again within a minute of a change to it.
+ .Pp
+ Each line of the file holds six fields, separated by spaces or tabs:
+ the minute (0-59), the hour (0-23), the day of the month (1-31),
+diff --git a/cron.c b/cron.c
+index 77304cc..15f9ac2 100644
+--- a/cron.c
++++ b/cron.c
+@@ -1,4 +1,5 @@
+ /* See LICENSE file for copyright and license details. */
++#include <sys/stat.h>
+ #include <sys/types.h>
+ #include <sys/wait.h>
+ 
+@@ -52,6 +53,7 @@ static sig_atomic_t quit;
+ static TAILQ_HEAD(, ctabentry) ctabhead = TAILQ_HEAD_INITIALIZER(ctabhead);
+ static TAILQ_HEAD(, jobentry) jobhead = TAILQ_HEAD_INITIALIZER(jobhead);
+ static char *config = "/etc/crontab";
++static time_t mtime;
+ static char *pidfile = "/var/run/crond.pid";
+ static int nflag;
+ 
+@@ -375,6 +377,7 @@ static int
+ loadentries(void)
+ {
+ 	struct ctabentry *cte;
++	struct stat st;
+ 	FILE *fp;
+ 	char *line = NULL, *p, *col;
+ 	int r = 0, y;
+@@ -398,6 +401,8 @@ loadentries(void)
+ 		logerr("error: can't open %s: %s\n", config, strerror(errno));
+ 		return -1;
+ 	}
++	if (fstat(fileno(fp), &st) == 0)
++		mtime = st.st_mtime;
+ 
+ 	for (y = 0; (len = getline(&line, &size, fp)) != -1; y++) {
+ 		p = line;
+@@ -491,6 +496,8 @@ main(int argc, char *argv[])
+ 	time_t t;
+ 	struct tm *tm;
+ 	struct sigaction sa;
++	struct stat st;
++	time_t min;
+ 
+ 	ARGBEGIN {
+ 	case 'n':
+@@ -527,6 +534,7 @@ main(int argc, char *argv[])
+ 
+ 	loadentries();
+ 
++	min = time(NULL) / 60;
+ 	while (1) {
+ 		t = time(NULL);
+ 		sleep(60 - t % 60);
+@@ -539,20 +547,23 @@ main(int argc, char *argv[])
+ 			break;
+ 		}
+ 
+-		if (reload == 1 || chldreap == 1) {
+-			if (reload == 1) {
+-				reloadentries();
+-				reload = 0;
+-			}
+-			if (chldreap == 1) {
+-				waitjob();
+-				chldreap = 0;
+-			}
+-			continue;
++		/* as v7's cron, it sees for itself that its file has changed */
++		if (reload == 1 ||
++		    (stat(config, &st) == 0 && st.st_mtime != mtime)) {
++			reload = 0;
++			reloadentries();
++		}
++		if (chldreap == 1) {
++			chldreap = 0;
++			waitjob();
+ 		}
+ 
++		/* a signal woke it, and this minute's jobs have run */
++		t = time(NULL);
++		if (t / 60 == min)
++			continue;
++		min = t / 60;
+ 		TAILQ_FOREACH(cte, &ctabhead, entry) {
+-			t = time(NULL);
+ 			tm = localtime(&t);
+ 			if (matchentry(cte, tm) == 1)
+ 				runjob(cte->cmd);

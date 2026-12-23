@@ -11,26 +11,9 @@ so a second signal does nothing, where two scripts killed each other.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- sinit.8 |  5 ++++-
  sinit.c | 35 ++++++++++++++++++++---------------
- 2 files changed, 24 insertions(+), 16 deletions(-)
+ 1 file changed, 20 insertions(+), 15 deletions(-)
 
-diff --git a/sinit.8 b/sinit.8
-index e322593..11167cf 100644
---- a/sinit.8
-+++ b/sinit.8
-@@ -56,7 +56,10 @@ v7's init took INT for this, which Ctrl-Alt-Del sends here.
- Reap children, and run the getty of a line again.
- .El
- .Pp
--Once poweroff or reboot has begun, no getty runs again.
-+For poweroff or reboot,
-+.Nm
-+becomes the script, which runs as process 1:
-+no getty runs again, and another signal does nothing.
- .Ss General considerations
- Running the
- .Dq /etc/shutdown
 diff --git a/sinit.c b/sinit.c
 index ae97f0b..07239e9 100644
 --- a/sinit.c
