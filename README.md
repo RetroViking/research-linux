@@ -341,7 +341,8 @@ There are three kinds of programs:
 
 1. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`, or let Claude write it. See
    first how [KISS](https://github.com/kisslinux/repo),
-   [Alpine](https://gitlab.alpinelinux.org/alpine/aports) and
+   [Alpine](https://gitlab.alpinelinux.org/alpine/aports),
+   [Void](https://github.com/void-linux/void-packages/tree/master/srcpkgs) and
    [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package.
 2. Run `makeall <name>`. It names each new file that [hier(7)](root/usr/man/man7/hier.7) does
    not explain. Say there what the file is for. If you cannot, delete it with `rm` in the
