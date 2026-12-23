@@ -36,7 +36,7 @@ An edge case that real input hits is not bloat: keep it, and say so if it looks 
 1. **Special cases instead of one rule:** branches that differ only in data (a table plus one code path would do), or that each repeat the same bookkeeping.
 2. **Repetition:** the same few lines in several places, each one more place a fix must be remembered. Define `conflict() { notify-send 'conflicting options'; exit 1; }` once and call it, instead of pasting the `{ …; exit 1; }` block into every `case` branch that needs it. Across scripts, the same holds: put shared boilerplate in one script and source it.
 3. **Dead code:** code that never runs: empty branches, unreachable cases, unused variables, options, classes or styles. Also features that no longer serve a purpose, e.g. a converter for a data-format change that has already converted everything.
-4. **Code with no effect:** `cat file | wc -l` is `wc -l <file`. `var=$1` followed by never using `$var` does nothing, and using it only once is no better: refer to `$1` directly.
+4. **Code with no effect:** `cat file | wc -l` is `wc -l <file`. `var=$1` followed by never using `$var` does nothing, and using it only once is no better: refer to `$1` directly. Most of it is muscle memory: ask of each wait, guard, quote and option what happens without it, and look the answer up. `tests/muscle-memory` has those found so far.
 5. **Verbosity:** it slows down reading and grows the file.
    ```sh
    if [ "$1" ]; then
@@ -257,7 +257,7 @@ fi
 ```
 and on an old machine it ran three `/bin/test` processes instead of one. The very existence of `-a` and `-o` shows the second is the natural form.
 
-`var="$(something)"` is ugly next to ``var=`something` ``: the "POSIX nose", whose quotes look like eyes and whose closing parenthesis like a nose, `")`. An assignment isn't word-split, so its quotes do nothing but clutter. v7 has barely any quotes: even where they'd avoid `test` bugs, it writes `$1x = x` instead. Needless quotes, like snake-long names, ruin readability and make one run from the shell. Quote only what can really split or be empty, such as a file name.
+`var="$(something)"` is ugly next to ``var=`something` ``: the "POSIX nose", whose quotes look like eyes and whose closing parenthesis like a nose, `")`. An assignment isn't word-split, nor is the word of a `case` or the file after `<` or `>` (but in bash), so quotes there do nothing but clutter. v7 has barely any quotes: even where they'd avoid `test` bugs, it writes `$1x = x` instead. Needless quotes, like snake-long names, ruin readability and make one run from the shell. Quote only what can really split or be empty, such as a file name.
 
 ### 6. Don't abuse programs that weren't meant for the job
 

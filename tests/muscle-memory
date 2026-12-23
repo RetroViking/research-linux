@@ -1,0 +1,14 @@
+# lines that habit writes, and that do nothing here
+# a pattern for grep -E, a tab, and why: tidy names each line of a script that has one
+# 04-beautification.md says what goes in
+udevadm settle	udevd leaves alone the partitions that match the table, since systemd 259 (December 2025)
+core_pattern	nothing dumps core here, as init starts with a limit of 0: Arch's line is against systemd-coredump
+default_qdisc	Wi-Fi has no queue of its own, and bbr paces itself since Linux 4.13
+[<>]"[$][^" ]*"	the file after < or > is never split, but in bash
+case "[$][^" ]*" in	the word of a case is never split
+^[[:space:]]*[a-z_]+="([$][a-zA-Z0-9_]+|`[^`]*`)"$	what a variable is given is never split
+mkdir -p (/dev|[$]D/[a-z0-9]+$)	no -p: /dev is new at each boot, and $D in each build
+(-O2 -pipe|-pipe -O2)	as fast without it, and /tmp, which it spares, is RAM
+CONFIG_(SME|BACKEND=file|LIBNL32)	wpa_supplicant's makefiles set these by themselves
+xclip.* -in?( |$)	in is what xclip does unless told otherwise
+tesseract.* -l eng( |$)	English is the default, and maimpick is to read Italian too: eng+ita

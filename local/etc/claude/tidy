@@ -34,7 +34,7 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 	c=
 	for i in $list
 	do	l=
-		read l <"$i"
+		read l <$i
 		case $l,$i in
 		'#!'*sh,*|*/build)	set -- "$@" "$i";;
 		*.[ch]|*.patch)	c=1
@@ -64,5 +64,9 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 		done | sed 40q`
 	test ! "$bad" ||
 	printf 'Too wide, read by the shell, or a word spilled:\n%s\n' "$bad"
+	while IFS='	' read -r p why
+	do	test "$why" && l=`grep -nE -- "$p" "$@" /dev/null` &&
+		printf '%s\n' "Habit: $why:" "$l"
+	done </usr/src/tests/muscle-memory
 	exit 2
 }

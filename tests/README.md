@@ -24,6 +24,12 @@ To run one, tell Claude "do the next test", or name it: "do test 03".
 
 A new test is a new file, with the next number.
 
+## Lines that habit writes
+
+`muscle-memory` holds the ones found to do nothing, each as a pattern and the reason. The hook
+`local/etc/claude/tidy` looks for them in each script that Claude changes, so that they do not come
+back. [04-beautification](04-beautification.md) says how to find more, and what goes in.
+
 ## Comparing old and new
 
 A script rewritten must do what it did. Two tools show whether it does; each prints what
