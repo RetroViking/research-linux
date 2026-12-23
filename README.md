@@ -489,6 +489,11 @@ If a new release changes the name of an option, `sys/build` stops, because the k
 tools would drop the driver and say nothing. Correct the name in `config`, or delete the
 line.
 
+`CONFIG_CMDLINE` in `config` sets `ath9k.btcoex_enable=1`, an option of the Wi-Fi driver. On
+this computer, Wi-Fi and Bluetooth are one card and use the same radio band. With the option,
+they take turns. Without it, downloads were four times slower while music played on Bluetooth
+headphones. A computer with another Wi-Fi driver ignores it.
+
 `sys/obj` keeps the results of the last build, 1 to 2 GB, so that a small release builds in
 minutes and not in 45. To build from nothing, delete it.
 
