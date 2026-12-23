@@ -46,7 +46,7 @@ up() {
 	rm -r $t
 }
 
-# what this run has to remember
+# N: the versions ask finds, and the list of others
 N=`mktemp -d`
 trap 'rm -r $N' 0
 
@@ -528,6 +528,7 @@ case $opt in
 esac
 
 built= failed= abi=
+# every package, after those it needs
 all=`for b in */build */*/build
 	do	p=${b%/build} p=${p#*/}
 		echo $p $p
@@ -545,7 +546,6 @@ case $opt$# in
 	done
 	wait
 esac
-# every package, after those it needs
 for p in $all
 do	one "$@"
 	case $? in
