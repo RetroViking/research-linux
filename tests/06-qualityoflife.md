@@ -71,7 +71,7 @@ So a desktop with a cable installs, and then has no network; a virtual machine t
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
-- bugreports.md: nine reports wait to be sent, eleven more entries name patches nobody has weighed, and four are with their upstream. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
+- bugreports.md: twelve reports wait to be sent, twelve more entries name patches that upstream still lacks, and four are already with theirs. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
 - makeall replaces a package's archive in the release, so going back is a rebuild (44 minutes for gcc). After a bad glibc it's not even that: `git`, `bsdtar`, `gcc` and `curl` need glibc, and the release has the bad one by then.
 - What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)

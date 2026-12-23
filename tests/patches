@@ -1,10 +1,11 @@
 #!/bin/sh
 # patches [package ...]: which of our commits the next release would stop on
 # or has already: tried on upstream's development branch, src left alone
-# a package from a tarball has its git here; mandoc has none, only CVS
+# mandoc has no git, only CVS
 cd /usr/src
 T=`mktemp -d -p .`
 trap 'rm -rf $T' 0
+# the git of a package whose recipe names a tarball
 up() {
 	case $1 in
 	binutils)	echo https://sourceware.org/git/binutils-gdb.git;;
@@ -39,10 +40,10 @@ try() {
 	cp $s/.git/shallow . 2>/dev/null
 	git remote add origin $u
 	git config remote.origin.promisor true
-	git fetch -q --depth 1 --filter=blob:none origin HEAD 2>err || {
-		echo "$1: `sed '$!d' err`"
+	if ! git fetch -q --depth 1 --filter=blob:none origin HEAD 2>err
+	then	echo "$1: `sed '$!d' err`"
 		return
-	}
+	fi
 	b=`git -C $s rev-parse upstream` m=`git -C $s rev-parse master`
 	t=`git merge-tree --write-tree --name-only --no-messages \
 		--merge-base=$b$d FETCH_HEAD $m$d 2>err`
@@ -55,7 +56,8 @@ try() {
 }
 
 n=0
-for f in `ls -d sys/*.patch */*/*.patch | sed 's|/[^/]*$||' | sort -u`
+for f in `printf '%s\n' sys/*.patch */*/*.patch |
+	sed 's|/[^/]*$||' | sort -u`
 do	p=${f##*/}
 	case " ${*:-$p} " in
 	*" $p "*)	try $p $f &

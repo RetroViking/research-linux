@@ -1,7 +1,7 @@
 #!/bin/sh
 # alpine: which packages Alpine has in a newer version than makeall built
 # a recipe whose upstream renamed its tags finds no news, and says nothing
-# not shown: what Alpine lacks, and what follows a branch, as it has no number
+# not shown: what Alpine lacks, and what follows a branch
 a=https://dl-cdn.alpinelinux.org/alpine/edge
 {	cd /usr/src
 	for f in cmd/*/version lib/*/version
