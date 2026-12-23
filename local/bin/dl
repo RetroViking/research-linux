@@ -75,7 +75,7 @@ do	case $url in
 		c)	id=`eval "set - $cmd"; tsp "$@" "$url"`;;
 		i)	id=`tsp gallery-dl --cookies-from-browser firefox \
 				-d "${dir:-$XDG_PICTURES_DIR}" "$url"`;;
-		d)	id=`tsp curl -fsSLOJ --no-clobber \
+		d)	id=`tsp curl -fsSLOJ --no-clobber --remove-on-error \
 				--output-dir "${dir:-$WL}" "$url"`
 		esac
 		notify-send -i $PIX/dlpending.png 'Queuing download' \

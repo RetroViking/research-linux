@@ -1,7 +1,7 @@
 #!/bin/sh
 : watchlater '[dir]', else your torrents
 : films go to WL, directories with sound in them to XDG_MUSIC_DIR
-: what is left with no film, sound, book or archive is deleted
+: what is left is deleted if it is junk, by its names and under 10 MB
 : ${WL?} ${XDG_MUSIC_DIR?}
 chdir "${1-$HOME/srv/media/torrents}" || exit
 empty . && exit
@@ -14,8 +14,12 @@ do	find "$d" -type f | grep -qiE "\.(mp3|m4b|flac|m4a|opus)$" &&
 	safe mv "$d" $XDG_MUSIC_DIR
 done' sh {} +
 find . ! -name . -prune -type d -exec sh -c 'for d
-do	find "$d" -type f | grep -qiE "\.(pdf|djvu|epub|mobi|zip|rar|mp[34]|\
-mkv|avi|webm|wmv|mov|m4[abv]|mpe?g|flac|opus|ogg|wav)$" || rm -rf "$d"
+do	if	find "$d" -type f | grep -qviE "\.(txt|url|nfo|srt|ass|vtt|\
+html?|mht|lnk|jpe?g|png|gif|webp|ini|db|sfv|md5)$"
+	then	:
+	elif	test `du -sk "$d" | cut -f1` -lt 10000
+	then	rm -rf "$d"
+	fi
 done' sh {} +
 
 if empty .

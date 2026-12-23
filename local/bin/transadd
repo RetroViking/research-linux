@@ -16,7 +16,7 @@ pidof transmission-daemon >/dev/null || {
 
 find $T -mtime +0 -exec rm {} \; 2>/dev/null
 if [ ! -s $T ]
-then	curl -sL https://cf.trackerslist.com/best.txt | awk 'NF && !s[$0]++' >$T
+then	curl -fsL https://cf.trackerslist.com/best.txt | awk 'NF && !s[$0]++' >$T
 fi
 
 for i

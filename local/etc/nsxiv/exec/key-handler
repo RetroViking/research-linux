@@ -5,12 +5,12 @@ IFS='
 
 rotate() {
 	while read f; do readlink -f "$f"; done | sort -u | while read f
-	do	case `file -bi "$f"` in
+	do	t=$f.${f##*.}
+		case `file -bi "$f"` in
 		image/jpeg*)
-			jpegtran -rotate $1 -copy all -outfile "$f" "$f";;
-		*)	t=$f.${f##*.}
-			ffmpeg -v error -i "$f" -vf $2 -y "$t" && mv "$t" "$f"
-		esac
+			jpegtran -rotate $1 -copy all -outfile "$t" "$f";;
+		*)	ffmpeg -v error -i "$f" -vf $2 -y "$t"
+		esac && mv "$t" "$f" || rm -f "$t"
 	done
 }
 

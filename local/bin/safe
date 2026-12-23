@@ -20,12 +20,17 @@ if [ $# -gt 2 -a ! -d "$to" ]
 then	echo "'$to' is a file" >&2
 	exit 1
 fi
+: one at a time in a directory, or two could take the same name
+d=$to
+test -d "$d" || d=`dirname -- "$to"`
+exec 9<"$d"
+flock 9
 
 taken() { test -e "$t" -o -h "$t"; }
 
 while test $# -gt 1
 do	t=$to
-	test -d "$to" && t=$to/`basename "$1"`
+	test -d "$to" && t=$to/`basename -- "$1"`
 	name=$t end= n=1
 	test -f "$t" && for e in $ends
 	do	case $t in
@@ -37,7 +42,11 @@ do	t=$to
 	do	t=${name}_RENAMED$n$end
 		n=`expr $n + 1`
 	done
-	$cmd $o -- "$1" "$t" || r=1
+	$cmd $o -- "$1" "$t" || {
+		r=1
+		: on a full disk mv leaves no half of it, cp does
+		test $cmd = mv || rm -rf -- "$t"
+	}
 	shift
 done
 exit $r

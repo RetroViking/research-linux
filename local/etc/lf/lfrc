@@ -38,7 +38,13 @@ cmd open &{{
 cmd extract %{{
 	set -f
 	case `(echo No; echo Yes) | dmenu -i -p 'Extract files?'` in
-	Yes)	for f in $fx; do bsdtar -xvf "$f"; done
+	Yes)	: aside first, as bsdtar writes over what is here
+		for f in $fx
+		do	d=`mktemp -d -p .`
+			bsdtar -xvf "$f" -C $d &&
+			find $d ! -path $d -prune -exec safe mv {} . \;
+			rm -rf $d
+		done
 	esac
 }}
 
