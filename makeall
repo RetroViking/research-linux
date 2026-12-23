@@ -1,10 +1,10 @@
 #!/bin/sh
-# makeall [-n | -u | -d] [package ...]: see makeall(8)
+# makeall [-n | -u | -d | -b] [package ...]: see makeall(8)
 S=/usr/src
 cd $S || exit
 opt=
 case $1 in
--[nud])	opt=$1
+-[nudb])	opt=$1
 	shift
 esac
 
@@ -346,20 +346,24 @@ news() {
 	done
 }
 
-# installs $D, and records it; exits 3 if a soname changed
-put() {
-	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	grep -Ev '^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new |
-	grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)' &&
-	die "$p: these files break the layout"
-	# one program for each job
-	others
-	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
-	case $c in ?*) die "$p: other packages install these too:" $c; esac
-	# chown clears the setuid bit
-	s=`find $D -type f -perm -4000`
-	doas chown -R 0:0 $D
-	case $s in ?*) doas chmod u+s $s; esac
+# puts tree $D, listed in files.new, into /, as version $v of $p
+# t: what others have; a: the sonames gained or lost
+place() {
+	# the version before stays in old, for -b, as links: they take no time
+	# 700, as an old setuid program may have a hole
+	# FAT, in /boot, has no links
+	# no version, if a release that $p needs had it forgotten
+	test -f files && doas sh -c 'rm -rf old
+		mkdir -m 700 old
+		cp files old/.files
+		cat version 2>/dev/null >old/.version
+		while read f
+		do	if [ -d "$f" -a ! -h "$f" ]
+			then	mkdir -p "old$f"
+			else	ln -P "$f" "old$f" 2>/dev/null ||
+				cp -P "$f" "old$f"
+			fi
+		done; :' <files
 	# before they are there; a first build would name them all
 	test -f files && news -13 new
 	# by rename, so that a running program keeps its old copy
@@ -396,6 +400,24 @@ put() {
 		sort | uniq -u`
 	mv files.new files
 	echo "$v" >version
+}
+
+# checks $D, and installs it
+put() {
+	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
+	grep -Ev '^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new |
+	grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)' &&
+	die "$p: these files break the layout"
+	# one program for each job
+	others
+	c=`(cd $D; find . ! -type d) | sed s/.// | sort | comm -12 - $t`
+	case $c in ?*) die "$p: other packages install these too:" $c; esac
+	# chown clears the setuid bit
+	s=`find $D -type f -perm -4000`
+	doas chown -R 0:0 $D
+	case $s in ?*) doas chmod u+s $s; esac
+	place
+	rm -f bad
 	# seconds, to find what's slow
 	expr `date +%s` - $w >time || :
 	if test "$git$url"
@@ -405,7 +427,6 @@ put() {
 		git -C src clean -fdxq
 		git -C src checkout -q -- .
 	fi
-	case $a in ?*) exit 3; esac
 }
 
 pkg() {
@@ -427,6 +448,22 @@ pkg() {
 	cd $S/$P
 	trim
 	put
+}
+
+# -b: puts back the version that place kept of $p, and keeps this one
+# with static programs alone, as glibc may be what is bad
+back() {
+	PATH=/bin
+	cd $P
+	test -d old || die "$p: no version before it is kept"
+	v=`doas cat old/.version`
+	doas cat old/.files >files.new
+	doas mv old back
+	D=$S/$P/back
+	others
+	place
+	echo "$b" >bad
+	doas rm -rf back
 }
 
 # -d: package $p, its asset and its directory, unless another needs it
@@ -456,8 +493,8 @@ drop() {
 	test -f $P/files && comm -23 $P/files $t | del
 	c="gh release delete-asset packages $p.tar.zst -y"
 	$c || echo "$p: its asset stays in the release: $c" >&2
-	rm -rf $P
-	f=`find local root -type f -exec grep -lw $p {} +`
+	doas rm -rf $P
+	f=`find local root -name old -prune -o -type f -exec grep -lw $p {} +`
 	case $f in ?*) echo "$p: still named in" $f; esac
 }
 
@@ -500,17 +537,25 @@ one() (
 	-u)	up
 		exit 2
 	esac
-	v=`cat $N/$p 2>/dev/null`
-	test "$v" || v=`newest`
+	how=pkg
+	case $opt,$why in
+	-b,$p)	how=back v="the version before";;
+	*)	v=`cat $N/$p 2>/dev/null`
+		test "$v" || v=`newest`
+	esac
 	case $v in '') die "$p: no release found"; esac
 	b=`cat $P/version 2>/dev/null`
+	# a release you went back from is passed over, unless you name $p
+	case $v in
+	"$b"|"`cat $P/bad 2>/dev/null`")
+		test "$why" -a "$opt" != -n || exit 2
+	esac
 	case $opt in
-	-n)	test "$v" = "$b" || echo "$p: $b -> $v"
+	-n)	echo "$p: $b -> $v"
 		exit 2
 	esac
-	test "$why" -o "$v" != "$b" || exit 2
 	echo "== $p $v"
-	(set -e; pkg)
+	(set -e; $how; case $a in ?*) exit 3; esac)
 	case $? in
 	0)	up;;
 	3)	up
@@ -538,6 +583,7 @@ all=`for b in */build */*/build
 	done | tsort`
 # sixteen upstreams at a time: one by one, they take minutes
 case $opt$# in
+-b0)	die "makeall: -b goes back on the packages named";;
 0|-n0)	n=0
 	for p in $all
 	do	ask &

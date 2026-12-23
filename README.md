@@ -218,6 +218,7 @@ does the same for the full system, and gets the new releases too.
 | `makeall dwm` | builds and installs `dwm`, also when there is no new release |
 | `makeall -n` | only says what has a new release |
 | `makeall -d dwm` | removes `dwm` |
+| `makeall -b dwm` | goes back to the version of `dwm` before the last build |
 | `makeall -u` | builds nothing, and sends the installed packages to GitHub, where `install` gets them |
 
 Run one `makeall` at a time. Each one uses all the processors, and two together can fill the
@@ -236,6 +237,8 @@ the kernel, `root` for the files that this repository itself supplies.
 | `src/` | the source: a git clone of the release, with your changes as commits on top |
 | `files` | the list of what the package installed |
 | `version`, `time` | the release it was built from, and how many seconds the build took |
+| `old/` | the version before, for `makeall -b`. Only root can read it |
+| `bad` | the release that you went back from |
 
 git keeps only the recipe and the patches. `makeall` writes the rest.
 
@@ -359,24 +362,30 @@ Your own settings are in `~/local/etc`. Edit them there.
 
 ### To undo a bad update
 
-**A package that follows releases.** Name the release before the bad one in the recipe:
-`ref=tags/v1.2.3`, or `ver='echo 1.2.3'`. `git ls-remote --tags <address>` shows the names.
-Then run `makeall <name>`. When a later release is good, remove the change.
-
-**A package that follows a branch** (`ref=heads/master`). Undo the last changes of the
-developers with a commit of your own, in `src`, then run `makeall <name>`:
-
 ```
-git diff upstream@{1} upstream | git apply -R --index && git commit -m 'Undo upstream'
+makeall -b <name>
 ```
 
-When the developers correct the fault, delete that commit with `git reset --hard HEAD^`, if
-it is your last one.
+This puts back the version that `makeall` replaced last, in a second, and keeps the bad one: the
+same command goes forth again. `makeall` then passes over the bad release, and builds the next
+one. Packages that need a library of the bad version are built again.
+
+It needs no program that uses glibc, so it can undo a bad glibc too. If the terminal does not
+start, press Ctrl+Alt+F2 and log in there.
+
+`makeall` keeps one version. To go back further, name the release in the recipe:
+`ref=tags/v1.2.3`, or `ver='echo 1.2.3'`, then run `makeall <name>`.
+`git ls-remote --tags <address>` shows the names. When a later release is good, remove the
+change.
 
 **A kernel that does not start.** Turn the computer off and on, and press the key of the boot
 menu (step 4 of the next section). Choose `Research Linux, old kernel`. This is
-`/boot/olinux`, the kernel that ran before. Then name an older release in `sys/build`, as
-above, or correct the fault, and run `makeall sys`.
+`/boot/olinux`, the kernel that ran before. Then run `makeall -b sys`, and the usual entry starts
+that kernel too.
+
+**A bad musl.** The shell, `doas` and `mv` have it in them, so they cannot undo it. Go into the
+system from the ISO (see the end of "What install does"), and copy the files back from the `old`
+directories, `cmd/*/old` and `lib/musl/old`.
 
 ## Installing it
 

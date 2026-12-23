@@ -164,7 +164,7 @@ install: ga
 	!
 	chmod 755 $S/tests/hier
 	cd $S
-	printf '%s\n' src files files.new version time unsent '/tmp.*' \
+	printf '%s\n' src files files.new version time unsent old bad '/tmp.*' \
 		>.gitignore
 	git init -q
 	commit start
@@ -196,6 +196,8 @@ step() {
 	do	grep -v '^[0-9]*$' $f && echo "$f: no time"
 	done
 	echo tmp.*
+	find . -path './*/old/*' ! -type d | sort
+	cat */bad */*/bad 2>/dev/null
 	cat $T/sent 2>/dev/null
 	rm -f $T/sent
 }
@@ -211,9 +213,16 @@ life() {
 		s|-C / -T -|-C \$R -T -|
 		s|do	test -d \"\\\$d\"|do	test -d \"\$R\$d\"|
 		/-h \"\\\$f\" && continue/s|\"\\\$f\"|\"\$R\$f\"|g
+		/if \[ -d \"\\\$f\"/s|\"\\\$f\"|\"\$R\$f\"|g
+		s/\(ln\|cp\) -P \"\\\$f/\1 -P \"\$R\$f/
+		s|^	PATH=/bin$|	PATH=\$T/bin:/bin|
 		s|ldd \\\$f|ldd \$R\$f|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
+	# or it would be the real doas, on the real root
+	if grep '^	PATH=/bin$\|[^R]\$f" "old' $S/makeall
+	then	exit 1
+	fi
 	step 'what is new' -n
 	step 'all of it'
 	step 'nothing to do'
@@ -231,6 +240,14 @@ life() {
 	lib 2.0 2
 	step 'what is new, twice' -n
 	step 'a new release, and a new soname'
+	step 'go back' -b lb
+	step 'the bad release is passed over'
+	step 'and forth' -b lb
+	step 'a version forgotten' mod
+	step 'back from it' -b mod
+	step 'its bad one is passed over' -n
+	step 'nothing to go back to' -b own
+	step 'go back on nothing' -b
 	>$T/offline
 	step offline own
 	rm $T/offline

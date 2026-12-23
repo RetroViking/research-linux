@@ -44,6 +44,8 @@ On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing l
 
 Suppose that today's update of a program, of a library that half the system links, of the kernel, or of makeall itself is bad. How long until we work again, and with what, if that computer is the only one?
 
+Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad glibc, on the small system of `compare/makeall`. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
+
 ## Other computers
 
 Today the system fits one laptop, and `install` fits it to others only in part. archinstall is the measure: go through what it asks, one menu at a time, as test 01 goes through hier(7) (https://github.com/archlinux/archinstall, archinstall/lib/global_menu.py). For each, does `install` ask it, find it by itself, take this laptop's answer without saying so, or leave the user to discover it? To find is better than to ask, and to ask better than to assume. Not every menu is worth having (LVM, a choice of bootloaders), so say which aren't, and why. Think of real cases: a desktop with an AMD card and a cable instead of Wi-Fi, a new Intel laptop, a disk shared with Windows, a virtual machine for someone who only wants a look. And of what comes after the install: a device bought next year, or a second computer that follows the same repo.
@@ -75,7 +77,6 @@ So a desktop with a cable installs, and then has no network; a virtual machine t
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
 - bugreports.md: twelve reports wait to be sent, twelve more entries name patches that upstream still lacks, and four are already with theirs. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
-- makeall replaces a package's archive in the release, so going back is a rebuild (44 minutes for gcc). After a bad glibc it's not even that: `git`, `bsdtar`, `gcc` and `curl` need glibc, and the release has the bad one by then.
 - What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
 - A file deleted by a recipe's new `rm` goes from the disk only at the next build, or by hand, as test 03 did with thousands.
@@ -84,6 +85,7 @@ Weighed, and left as they are:
 
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each. Of the commits of two years, 5 of dwm's 24, 1 of st's 11 and none of dmenu's 11 would have met them, each in a line or three. Splitting 5,500 lines would save little of that.
 - `makeall -n` says that a release is out, not whether our patches survive it. A conflict stops its own package alone, and the installed one stays.
+- `boot` does not run at each login, at the user's word: nothing needless should. Claude runs it when asked to check after a reboot.
 
 ## When you're done
 

@@ -46,10 +46,10 @@ to see the difference show.
 
   A script that names files or programs by their paths, as `/etc/rc` does, needs `FAKE`,
   which puts them in the home, or it would reach the real ones.
-- `compare/makeall old new` takes both versions of `makeall` through seventeen steps in a
+- `compare/makeall old new` takes both versions of `makeall` through twenty-five steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
-  packages that fail, an upload offline, a removal. It takes a few seconds, and nothing it
-  does leaves `/tmp`.
+  packages that fail, an upload offline, a removal, a version gone back to. It takes some
+  seconds, and nothing it does leaves `/tmp`.
 
 ## What the updates will bring
 
@@ -65,7 +65,8 @@ Test 06 starts from these two. Each says nothing of what is well.
 ## After a boot
 
 `boot` names what did not come up: a daemon, a disk, the sound, an error in the kernel's log
-or X's. Silence is health. Run it half a minute after you log in, when all has started.
+or X's. Silence is health. It does not run by itself: Claude runs it first when you ask for a
+check after a reboot, half a minute after you log in, when all has started.
 
 ## Comparing the disk with hier(7)
 

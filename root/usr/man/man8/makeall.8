@@ -9,6 +9,8 @@ makeall \- build and install the system
 .B \-u
 |
 .B \-d
+|
+.B \-b
 ] [
 .I package ...
 ]
@@ -45,6 +47,14 @@ then say what in /usr/src/local and /usr/src/root still names it.
 It refuses one that another recipe's deps names,
 or one of whose libraries a file of another package names,
 unless that package brings that very library itself.
+.TP
+.B \-b
+Go back:
+put back the version of the packages named that the last build replaced,
+and keep the one that was there, so that the same command goes forth again.
+The release left is passed over until upstream has another, or you name the package.
+What misses a library then is built again.
+It uses static programs alone, so that it can undo a bad glibc.
 .PP
 It becomes root, with
 .IR doas (1),
@@ -93,6 +103,9 @@ When a file moves from one package to another, build the one that loses it first
 Installs it
 Each file goes into place by a rename, so that a running program keeps its old copy.
 What the version before had, and this one has not, is deleted.
+The version before stays in the package's old, for
+.BR \-b ,
+as links to its files, which cost no time, and the room of what changed.
 .TP
 Sends it
 to the release named packages of the repository, as \fIpackage\fP.tar.zst, with
@@ -156,6 +169,12 @@ says that it was not sent
 .TP
 \fIpackage\fP/time
 how long its last build took, in seconds
+.TP
+\fIpackage\fP/old
+the version before, which root alone can read, as an old setuid program may have a hole
+.TP
+\fIpackage\fP/bad
+the release that you went back from
 .SH "SEE ALSO"
 hier(7);
 /usr/src/README.md, which says how to write a recipe,

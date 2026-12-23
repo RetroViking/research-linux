@@ -12,4 +12,8 @@
 /tmp.*
 /*/unsent
 /*/*/unsent
+/*/old/
+/*/*/old/
+/*/bad
+/*/*/bad
 /tests/v7/v7.tar.gz
