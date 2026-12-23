@@ -254,7 +254,7 @@ src() {
 	if test "$v" != "`git config makeall.version`"
 	then	! on || (cd ..; patches)
 		get
-		# quoted, as nothing would mean HEAD: a full disk leaves it empty
+		# quoted: empty, as a full disk leaves it, it would mean HEAD
 		git branch -f upstream "$new"
 		# not before, or a run cut short has the old source pass for v
 		git config makeall.version "$v"
@@ -411,7 +411,7 @@ place() {
 	# by rename, so that a running program keeps its old copy
 	# a new directory moves whole, with its files
 	# a link goes first, or mv moves into the directory it points to
-	# in /boot, a FAT, the old kernel first, each on the disk before the next
+	# in /boot, a FAT: the old kernel first, each synced before the next
 	{	grep ^/boot/o files.new || :
 		cat files.new
 	} | doas sh -ec 'while read f

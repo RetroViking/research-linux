@@ -10,9 +10,9 @@ T=/tmp/compare.makeall
 R=$T/root S=$T/src U=$T/up
 GIT_AUTHOR_NAME=a GIT_AUTHOR_EMAIL=a GIT_AUTHOR_DATE='2026-01-01T00:00:00Z'
 GIT_COMMITTER_NAME=a GIT_COMMITTER_EMAIL=a GIT_COMMITTER_DATE=$GIT_AUTHOR_DATE
-PATH=$T/bin:/bin LD_LIBRARY_PATH=$R/lib
+PATH=$T/bin:/bin
 export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_NAME \
-	GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE PATH LD_LIBRARY_PATH R T
+	GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE PATH R T
 
 commit() { git add -A && git commit -qm "$1"; }
 
@@ -163,8 +163,8 @@ install: ga
 	!
 	chmod 755 $S/tests/hier
 	cd $S
-	printf '%s\n' src files files.new version time unsent old bad gone '/tmp.*' \
-		>.gitignore
+	printf '%s\n' src files files.new version time unsent old bad gone \
+		'/tmp.*' >.gitignore
 	git init -q
 	commit start
 }
@@ -210,7 +210,6 @@ life() {
 		s|do	test -d \"\\\$d\"|do	test -d \"\$R\$d\"|
 		/-h \"\\\$f\" && continue/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|^	PATH=/bin$|	PATH=\$T/bin:/bin|
-		s|ldd \\\$f|ldd \$R\$f|
 		/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
