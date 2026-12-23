@@ -1,4 +1,4 @@
 git=https://github.com/anholt/libepoxy
 ref='tags/1.*'
 deps='libX11 mesa'
-conf='-Dtests=false -Ddocs=false'
+conf=-Dtests=false

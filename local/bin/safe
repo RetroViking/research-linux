@@ -23,7 +23,7 @@ fi
 : one at a time in a directory, or two could take the same name
 d=$to
 test -d "$d" || d=`dirname -- "$to"`
-exec 9<"$d"
+exec 9<$d
 flock 9
 
 taken() { test -e "$t" -o -h "$t"; }

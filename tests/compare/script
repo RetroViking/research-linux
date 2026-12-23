@@ -79,7 +79,7 @@ run() (
 	find . ! -type d | sort | while IFS= read f
 	do	if [ -h "$f" ]
 		then	echo "$f -> `readlink "$f"`"
-		else	echo "$f `cksum <"$f"`"
+		else	echo "$f `cksum <$f`"
 		fi
 	done >$T/left.$v
 )

@@ -2,7 +2,7 @@
 git=https://gitlab.freedesktop.org/pulseaudio/pulseaudio.git
 ref='tags/v1*'
 deps='dbus libsndfile'
-conf='-Ddaemon=false -Dclient=true -Ddoxygen=false -Dman=false -Dtests=false \
+conf='-Ddaemon=false -Ddoxygen=false -Dman=false -Dtests=false \
 	-Dauto_features=disabled -Ddatabase=simple'
 # etc/pulse holds only comments
 rm='etc/pulse bin/pa-info bin/pacat bin/pamon bin/paplay bin/parec bin/parecord

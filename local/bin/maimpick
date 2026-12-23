@@ -17,5 +17,5 @@ copy selected image to text' |
 'a selected area (copy)')	scrot -s $a - | xclip -sel clip -t image/png;;
 'current window (copy)')	scrot -u $a - | xclip -sel clip -t image/png;;
 'full screen (copy)')	scrot $a - | xclip -sel clip -t image/png;;
-copy*)	scrot -s $a - | tesseract stdin - -l eng | xclip -sel clip
+copy*)	scrot -s $a - | tesseract stdin - -l eng+ita | xclip -sel clip
 esac

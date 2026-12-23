@@ -19,7 +19,7 @@ case $f in
 *.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|*.yml|\
 *.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
 	# spares file, the slowest step
-	test -f "$f" -a -s "$f" && pad <"$f" && exit
+	test -f "$f" -a -s "$f" && pad <$f && exit
 esac
 
 # $@ makes the thumbnail t, which takes f's mtime
@@ -53,7 +53,7 @@ text/troff)
 		awk '{ gsub(/.\b/, ""); print "  " $0 }'
 	exit;;
 text/*|*/xml|application/*json)
-	pad <"$f"
+	pad <$f
 	exit;;
 audio/*|application/octet-stream)
 	# what ffprobe can't read (/etc/utmp) goes on to file

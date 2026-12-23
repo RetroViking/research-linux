@@ -6,6 +6,5 @@ ref='tags/mesa-*'
 deps='libdrm expat zlib zstd libX11 libxcb libXext libXfixes libXxf86vm
 	libxshmfence libXrandr mako packaging pyyaml lm-sensors'
 conf='-Dplatforms=x11 -Dgallium-drivers=crocus -Dvulkan-drivers= \
-	-Dllvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dglx=dri \
-	-Dbuild-tests=false'
+	-Dllvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dglx=dri'
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'

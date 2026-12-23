@@ -61,7 +61,7 @@ N=`mktemp -d`
 trap 'rm -r $N' 0
 
 # LC_ALL=C, as comm needs one order everywhere
-LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=
+LC_ALL=C CC=cc CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS=
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH
 

@@ -5,8 +5,8 @@ git=https://gitlab.gnome.org/GNOME/glib.git
 ref='tags/2.[0-9][02468].*'
 deps='pcre2 libffi zlib packaging'
 conf='-Dlibmount=disabled -Dselinux=disabled -Dintrospection=disabled \
-	-Dman-pages=disabled -Ddocumentation=false -Dtests=false \
-	-Dsysprof=disabled -Dnls=disabled --bindir=/usr/lib/build'
+	-Dman-pages=disabled -Dtests=false -Dsysprof=disabled -Dnls=disabled \
+	--bindir=/usr/lib/build'
 x='gapplication gdbus gi-compile-repository gi-decompile-typelib
 	gi-inspect-typelib gio glib-gettextize gobject-query gresource gsettings
 	gtester gtester-report'

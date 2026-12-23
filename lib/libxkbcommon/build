@@ -2,6 +2,6 @@
 git=https://github.com/xkbcommon/libxkbcommon.git
 ref='tags/xkbcommon-*'
 deps='libxcb xkeyboard-config bison'
-conf='-Denable-wayland=false -Denable-docs=false -Denable-tools=false \
+conf='-Denable-wayland=false -Denable-tools=false \
 	-Denable-xkbregistry=false -Dxkb-config-root=/usr/lib/X11/xkb \
 	-Dx-locale-root=/usr/lib/X11/locale'

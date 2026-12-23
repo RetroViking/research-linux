@@ -22,10 +22,10 @@ s)	while read f; do xclip -sel c -target image/png "$f"; done &&
 d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes &&
 	while read f; do rm -f "$f"; done &&
 	notify-send Done 'Image(s) deleted';;
-y)	xclip -in -filter | while read f
+y)	xclip -filter | while read f
 	do	readlink -f "$f"
 	done | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
-	xclip -in -selection clipboard &&
+	xclip -sel c &&
 	notify-send Copied 'Filename(s)';;
 g)	: read first, as a job in the background reads /dev/null
 	set -f
