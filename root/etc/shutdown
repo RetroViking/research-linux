@@ -4,6 +4,8 @@ PATH=/bin
 : for hotplug, at boot
 cat /sys/class/backlight/*/brightness >/etc/brightness
 kill -s TERM -- -1
+: at once, as a power button held down does not wait for umount
+sync &
 sleep 2
 : 3 s to close their files, or umount fails
 : kill cannot say if all are gone, as it counts the threads of the kernel

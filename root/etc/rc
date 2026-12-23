@@ -21,7 +21,9 @@ do	/etc/e2fsck -p $d
 	case $? in
 	[01])	;;
 	[23])	/etc/halt -r;;
-	*)	sh >&2
+	*)	echo $d is damaged. Type: /etc/e2fsck $d >&2
+		echo Then exit, or /etc/halt -r if it says REBOOT >&2
+		sh >&2
 	esac
 done
 /etc/mount -o remount,rw /
@@ -35,6 +37,7 @@ ln -s fd/2 /dev/stderr
 : the swap device of v7
 ln -s /mnt/swapfile /dev/swap
 /etc/swapon /dev/swap
+: tempaddr hides from sites the number of the Wi-Fi card, which IPv6 shows
 while read k v
 do	echo $v >/proc/sys/$k
 done <<!
@@ -44,6 +47,7 @@ net/core/default_qdisc fq
 net/ipv4/tcp_congestion_control bbr
 kernel/core_pattern |/bin/false
 net/ipv4/ping_group_range 0 2147483647
+net/ipv6/conf/wlan0/use_tempaddr 2
 !
 : no one is logged in yet
 cat /dev/null >/etc/utmp
