@@ -1,0 +1,178 @@
+From 1464c79d7ba383b2fa243246e009c147b0060509 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 02:33:02 +0200
+Subject: [PATCH] Pages are read as they are, without zlib, so that mandoc is
+ static
+
+No page here is gzipped, and zlib was the only library it needed.
+---
+ configure |  2 +-
+ read.c    | 77 +++++--------------------------------------------------
+ 2 files changed, 7 insertions(+), 72 deletions(-)
+
+diff --git a/configure b/configure
+index 5cf4e08..dc10f92 100755
+--- a/configure
++++ b/configure
+@@ -430,7 +430,7 @@ fi
+ [ "${FATAL}" -eq 0 ] || exit 1
+ 
+ # --- LDADD ---
+-LDADD="${LDADD} ${LD_NANOSLEEP} ${LD_RECVMSG} ${LD_OHASH} -lz"
++LDADD="${LDADD} ${LD_NANOSLEEP} ${LD_RECVMSG} ${LD_OHASH}"
+ echo "selected LDADD=\"${LDADD}\"" 1>&2
+ echo "selected LDADD=\"${LDADD}\"" 1>&3
+ echo 1>&3
+diff --git a/read.c b/read.c
+index 5b33edb..1381890 100644
+--- a/read.c
++++ b/read.c
+@@ -37,7 +37,6 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <unistd.h>
+-#include <zlib.h>
+ 
+ #include "mandoc_aux.h"
+ #include "mandoc.h"
+@@ -59,7 +58,6 @@ struct	mparse {
+ 	struct buf	 *loop; /* open .while request line */
+ 	const char	 *os_s; /* default operating system */
+ 	int		  options; /* parser options */
+-	int		  gzip; /* current input file is gzipped */
+ 	int		  filenc; /* encoding of the current file */
+ 	int		  reparse_count; /* finite interp. stack */
+ 	int		  line; /* line number in the file */
+@@ -435,10 +433,9 @@ static int
+ read_whole_file(struct mparse *curp, int fd, struct buf *fb, int *with_mmap)
+ {
+ 	struct stat	 st;
+-	gzFile		 gz;
+ 	size_t		 off;
+ 	ssize_t		 ssz;
+-	int		 gzerrnum, retval;
++	int		 retval;
+ 
+ 	if (fstat(fd, &st) == -1) {
+ 		mandoc_msg(MANDOCERR_FSTAT, 0, 0, "%s", strerror(errno));
+@@ -452,7 +449,7 @@ read_whole_file(struct mparse *curp, int fd, struct buf *fb, int *with_mmap)
+ 	 * concerned that this is going to tank any machines.
+ 	 */
+ 
+-	if (curp->gzip == 0 && S_ISREG(st.st_mode)) {
++	if (S_ISREG(st.st_mode)) {
+ 		if (st.st_size > 0x7fffffff) {
+ 			mandoc_msg(MANDOCERR_TOOLARGE, 0, 0, NULL);
+ 			return -1;
+@@ -464,28 +461,6 @@ read_whole_file(struct mparse *curp, int fd, struct buf *fb, int *with_mmap)
+ 			return 0;
+ 	}
+ 
+-	if (curp->gzip) {
+-		/*
+-		 * Duplicating the file descriptor is required
+-		 * because we will have to call gzclose(3)
+-		 * to free memory used internally by zlib,
+-		 * but that will also close the file descriptor,
+-		 * which this function must not do.
+-		 */
+-		if ((fd = dup(fd)) == -1) {
+-			mandoc_msg(MANDOCERR_DUP, 0, 0,
+-			    "%s", strerror(errno));
+-			return -1;
+-		}
+-		if ((gz = gzdopen(fd, "rb")) == NULL) {
+-			mandoc_msg(MANDOCERR_GZDOPEN, 0, 0,
+-			    "%s", strerror(errno));
+-			close(fd);
+-			return -1;
+-		}
+-	} else
+-		gz = NULL;
+-
+ 	/*
+ 	 * If this isn't a regular file (like, say, stdin), then we must
+ 	 * go the old way and just read things in bit by bit.
+@@ -504,29 +479,20 @@ read_whole_file(struct mparse *curp, int fd, struct buf *fb, int *with_mmap)
+ 			}
+ 			resize_buf(fb, 65536);
+ 		}
+-		ssz = curp->gzip ?
+-		    gzread(gz, fb->buf + (int)off, fb->sz - off) :
+-		    read(fd, fb->buf + (int)off, fb->sz - off);
++		ssz = read(fd, fb->buf + (int)off, fb->sz - off);
+ 		if (ssz == 0) {
+ 			fb->sz = off;
+ 			retval = 0;
+ 			break;
+ 		}
+ 		if (ssz == -1) {
+-			if (curp->gzip)
+-				(void)gzerror(gz, &gzerrnum);
+-			mandoc_msg(MANDOCERR_READ, 0, 0, "%s",
+-			    curp->gzip && gzerrnum != Z_ERRNO ?
+-			    zError(gzerrnum) : strerror(errno));
++			mandoc_msg(MANDOCERR_READ, 0, 0,
++			    "%s", strerror(errno));
+ 			break;
+ 		}
+ 		off += (size_t)ssz;
+ 	}
+ 
+-	if (curp->gzip && (gzerrnum = gzclose(gz)) != Z_OK)
+-		mandoc_msg(MANDOCERR_GZCLOSE, 0, 0, "%s",
+-		    gzerrnum == Z_ERRNO ? strerror(errno) :
+-		    zError(gzerrnum));
+ 	if (retval == -1) {
+ 		free(fb->buf);
+ 		fb->buf = NULL;
+@@ -623,37 +589,7 @@ mparse_readfd(struct mparse *curp, int fd, const char *filename)
+ int
+ mparse_open(struct mparse *curp, const char *file)
+ {
+-	char		 *cp;
+-	int		  fd, save_errno;
+-
+-	cp = strrchr(file, '.');
+-	curp->gzip = (cp != NULL && ! strcmp(cp + 1, "gz"));
+-
+-	/* First try to use the filename as it is. */
+-
+-	if ((fd = open(file, O_RDONLY)) != -1)
+-		return fd;
+-
+-	/*
+-	 * If that doesn't work and the filename doesn't
+-	 * already  end in .gz, try appending .gz.
+-	 */
+-
+-	if ( ! curp->gzip) {
+-		save_errno = errno;
+-		mandoc_asprintf(&cp, "%s.gz", file);
+-		fd = open(cp, O_RDONLY);
+-		free(cp);
+-		errno = save_errno;
+-		if (fd != -1) {
+-			curp->gzip = 1;
+-			return fd;
+-		}
+-	}
+-
+-	/* Neither worked, give up. */
+-
+-	return -1;
++	return open(file, O_RDONLY);
+ }
+ 
+ struct mparse *
+@@ -692,7 +628,6 @@ mparse_reset(struct mparse *curp)
+ 	roff_man_reset(curp->man);
+ 	free_buf_list(curp->secondary);
+ 	curp->secondary = NULL;
+-	curp->gzip = 0;
+ 	tag_alloc();
+ }
+ 
+-- 
+2.56.1
+

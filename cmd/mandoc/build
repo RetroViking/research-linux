@@ -1,13 +1,14 @@
-# the formatter, for v7's man; no git, and its site's https fails here
+# the formatter, for v7's man; no git
 # man's page goes by hand, as rm would take man(7) with it
 # not 9base's troff, which knows no mdoc, no tbl, and nothing of groff's
 # with it a third of the 526 pages lost most of their text, 2026-12-21
-url='http://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
-ver='latest http://mandoc.bsd.lv/snapshots/ mandoc'
-deps=zlib
+url='https://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
+ver='latest https://mandoc.bsd.lv/snapshots/ mandoc'
+static=musl
 rm='bin/apropos bin/whatis bin/makewhatis bin/soelim bin/demandoc usr/man/man5'
 build() {
 	cat >configure.local <<-EOF
+	CC=$CC
 	PREFIX=/usr
 	BINDIR=/bin
 	SBINDIR=/bin
