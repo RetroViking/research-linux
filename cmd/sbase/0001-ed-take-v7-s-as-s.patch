@@ -1,4 +1,4 @@
-From 14819bb9e7e1cba219e9b840ef31c8c05599065d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 16:11:37 +0200
 Subject: [PATCH] ed: take v7's -, as -s
@@ -26,6 +26,3 @@ index afd94f9..aa3868d 100644
  	if (argc > 1)
  		usage();
  
--- 
-2.56.1
-

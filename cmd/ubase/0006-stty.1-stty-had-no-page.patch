@@ -1,4 +1,4 @@
-From fa27d45339e55d5232764a109f5678a1935a8e57 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 01:46:28 +0200
 Subject: [PATCH] stty.1: stty had no page
@@ -129,6 +129,3 @@ index 0000000..ab55f3a
 +.Bd -literal -offset indent
 +stty -echo; read -r p; stty echo
 +.Ed
--- 
-2.56.1
-

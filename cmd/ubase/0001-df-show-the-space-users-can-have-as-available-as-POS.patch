@@ -1,4 +1,4 @@
-From c7165caa6e9a73847927399b72d9b326b4ebfe59 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:22:29 +0200
 Subject: [PATCH] df: show the space users can have as available, as POSIX says
@@ -24,6 +24,3 @@ index 4d595d6..245cca3 100644
  
  	if (used + avail) {
  		capacity = (used * 100) / (used + avail);
--- 
-2.56.1
-

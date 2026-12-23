@@ -1,4 +1,4 @@
-From e07638a099a3febc662fa65c810e26fc41013dc6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 14:18:19 +0200
 Subject: [PATCH] ed: a delimiter escaped in the replacement, as in s/a/\/b\//,
@@ -29,6 +29,3 @@ index aa3868d..33cf8fb 100644
  	addchar('\0', &s);
  	if (c == '\0') {
  		pflag = 'p';
--- 
-2.56.1
-

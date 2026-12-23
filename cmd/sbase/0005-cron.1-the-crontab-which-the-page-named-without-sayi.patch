@@ -1,4 +1,4 @@
-From bfb6a8673e53086ede2e4f8ae7ce33a2f25bf370 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 01:45:49 +0200
 Subject: [PATCH] cron.1: the crontab, which the page named without saying what
@@ -6,13 +6,20 @@ Subject: [PATCH] cron.1: the crontab, which the page named without saying what
  takes, as parsefield reads it
 
 ---
- cron.1 | 22 +++++++++++++++++++++-
- 1 file changed, 21 insertions(+), 1 deletion(-)
+ cron.1 | 24 ++++++++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)
 
 diff --git a/cron.1 b/cron.1
-index 1cb90a4..3fc2430 100644
+index 1cb90a4..2dadc05 100644
 --- a/cron.1
 +++ b/cron.1
+@@ -1,5 +1,5 @@
+ .Dd October 8, 2015
+-.Dt CRON 1
++.Dt CRON 8
+ .Os sbase
+ .Sh NAME
+ .Nm cron
 @@ -10,7 +10,27 @@
  .Op Fl n
  .Sh DESCRIPTION
@@ -42,6 +49,3 @@ index 1cb90a4..3fc2430 100644
  .Sh OPTIONS
  .Bl -tag -width Ds
  .It Fl f Ar file
--- 
-2.56.1
-

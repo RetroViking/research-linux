@@ -1,4 +1,4 @@
-From 22bed76af3b4c5200e89919e1941a506d2260213 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Mattias=20Andr=C3=A9e?= <maandree@kth.se>
 Date: Mon, 21 Dec 2026 00:27:24 +0200
 Subject: [PATCH] =?UTF-8?q?stty,=20which=20suckless's=20ubase=20lacks:=20M?=
@@ -876,6 +876,3 @@ index 0000000..3fc5844
 +invalid:
 +	eprintf("invalid operand: %s\n", *argv);
 +}
--- 
-2.56.1
-

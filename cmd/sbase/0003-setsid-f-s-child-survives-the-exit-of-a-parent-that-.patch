@@ -1,4 +1,4 @@
-From 9aa2bdbfd108e9a461eb29da8b14f07f9a1a4365 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 14:18:30 +0200
 Subject: [PATCH] setsid: -f's child survives the exit of a parent that leads
@@ -45,6 +45,3 @@ index 9a154d1..36cdd1d 100644
  	execvp(argv[0], argv);
  	savederrno = errno;
  	weprintf("execvp %s:", argv[0]);
--- 
-2.56.1
-

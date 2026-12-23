@@ -1,0 +1,144 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:51:39 +0200
+Subject: [PATCH] cp, mv, install: a file copied onto itself is an error
+
+It was named on stderr, but the exit status said that all went well, so
+that "cp a b && rm a", with b a link to a, lost the only copy. v7's cp
+and mv fail there, as GNU's and the BSDs' do.
+---
+ cp.c              |  2 +-
+ libutil/cp.c      |  2 +-
+ libutil/enmasse.c | 10 +++++-----
+ libutil/fnck.c    |  5 +++--
+ mv.c              |  2 +-
+ util.h            |  4 ++--
+ xinstall.c        |  4 +---
+ 7 files changed, 14 insertions(+), 15 deletions(-)
+
+diff --git a/cp.c b/cp.c
+index af0fa61..5926a49 100644
+--- a/cp.c
++++ b/cp.c
+@@ -57,7 +57,7 @@ main(int argc, char *argv[])
+ 		if (!S_ISDIR(st.st_mode))
+ 			eprintf("%s: not a directory\n", argv[argc - 1]);
+ 	}
+-	enmasse(argc, argv, cp);
++	cp_status |= enmasse(argc, argv, cp);
+ 
+ 	return fshut(stdout, "<stdout>") || cp_status;
+ }
+diff --git a/libutil/cp.c b/libutil/cp.c
+index 2ab32a0..81f4e70 100644
+--- a/libutil/cp.c
++++ b/libutil/cp.c
+@@ -96,7 +96,7 @@ cp(const char *s1, const char *s2, int depth)
+ 				estrlcat(ns2, "/", sizeof(ns2));
+ 			estrlcat(ns2, d->d_name, sizeof(ns2));
+ 
+-			fnck(ns1, ns2, cp, depth + 1);
++			cp_status |= fnck(ns1, ns2, cp, depth + 1);
+ 		}
+ 
+ 		closedir(dp);
+diff --git a/libutil/enmasse.c b/libutil/enmasse.c
+index a2e225a..86da3e2 100644
+--- a/libutil/enmasse.c
++++ b/libutil/enmasse.c
+@@ -8,17 +8,16 @@
+ 
+ #include "../util.h"
+ 
+-void
++int
+ enmasse(int argc, char *argv[], int (*fn)(const char *, const char *, int))
+ {
+ 	struct stat st;
+ 	char buf[PATH_MAX], *dir;
+-	int i, len;
++	int i, len, ret = 0;
+ 	size_t dlen;
+ 
+ 	if (argc == 2 && !(stat(argv[1], &st) == 0 && S_ISDIR(st.st_mode))) {
+-		fnck(argv[0], argv[1], fn, 0);
+-		return;
++		return fnck(argv[0], argv[1], fn, 0);
+ 	} else {
+ 		dir = (argc == 1) ? "." : argv[--argc];
+ 	}
+@@ -33,6 +32,7 @@ enmasse(int argc, char *argv[], int (*fn)(const char *, const char *, int))
+ 			eprintf("%s/%s: filename too long\n", dir,
+ 			        basename(argv[i]));
+ 		}
+-		fnck(argv[i], buf, fn, 0);
++		ret |= fnck(argv[i], buf, fn, 0);
+ 	}
++	return ret;
+ }
+diff --git a/libutil/fnck.c b/libutil/fnck.c
+index 4f8875b..67e26db 100644
+--- a/libutil/fnck.c
++++ b/libutil/fnck.c
+@@ -3,7 +3,7 @@
+ 
+ #include "../util.h"
+ 
+-void
++int
+ fnck(const char *a, const char *b,
+      int (*fn)(const char *, const char *, int), int depth)
+ {
+@@ -14,9 +14,10 @@ fnck(const char *a, const char *b,
+ 	    && sta.st_dev == stb.st_dev
+ 	    && sta.st_ino == stb.st_ino) {
+ 		weprintf("%s -> %s: same file\n", a, b);
+-		return;
++		return 1;
+ 	}
+ 
+ 	if (fn(a, b, depth) < 0)
+ 		eprintf("%s -> %s:", a, b);
++	return 0;
+ }
+diff --git a/mv.c b/mv.c
+index d24c77f..0e1fa41 100644
+--- a/mv.c
++++ b/mv.c
+@@ -62,7 +62,7 @@ main(int argc, char *argv[])
+ 		if (!S_ISDIR(st.st_mode))
+ 			eprintf("%s: not a directory\n", argv[argc - 1]);
+ 	}
+-	enmasse(argc, argv, mv);
++	mv_status |= enmasse(argc, argv, mv);
+ 
+ 	return mv_status;
+ }
+diff --git a/util.h b/util.h
+index 6b6a084..3f0f36c 100644
+--- a/util.h
++++ b/util.h
+@@ -78,8 +78,8 @@ ssize_t writeall(int, const void *, size_t);
+ int concat(int, const char *, int, const char *);
+ 
+ /* misc */
+-void enmasse(int, char **, int (*)(const char *, const char *, int));
+-void fnck(const char *, const char *, int (*)(const char *, const char *, int), int);
++int enmasse(int, char **, int (*)(const char *, const char *, int));
++int fnck(const char *, const char *, int (*)(const char *, const char *, int), int);
+ mode_t getumask(void);
+ char *humansize(off_t);
+ mode_t parsemode(const char *, mode_t, mode_t);
+diff --git a/xinstall.c b/xinstall.c
+index fe1a160..97710d0 100644
+--- a/xinstall.c
++++ b/xinstall.c
+@@ -188,7 +188,5 @@ main(int argc, char *argv[])
+ 			}
+ 		}
+ 	}
+-	enmasse(argc, argv, install);
+-
+-	return 0;
++	return enmasse(argc, argv, install);
+ }

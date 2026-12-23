@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:51:49 +0200
+Subject: [PATCH] login, getty, who: utmp has the line without /dev/, as v7's
+ had
+
+login wrote /dev/tty1, where utmp(5) says tty1, and who -m looks for that:
+it never found the terminal it was asked about. who -m took the last word
+alone, so not pts/3 either.
+---
+ getty.c | 4 +++-
+ login.c | 3 +++
+ who.c   | 6 +++---
+ 3 files changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/getty.c b/getty.c
+index cef5c4e..c87754b 100644
+--- a/getty.c
++++ b/getty.c
+@@ -88,7 +88,9 @@ main(int argc, char *argv[])
+ 	sigemptyset(&sa.sa_mask);
+ 	sigaction(SIGHUP, &sa, NULL);
+ 
+-	/* Clear all utmp entries for this tty */
++	/* Clear all utmp entries for this tty, which login writes without /dev/ */
++	if (!strncmp(tty, "/dev/", 5))
++		tty += 5;
+ 	fp = fopen(UTMP_PATH, "r+");
+ 	if (fp) {
+ 		do {
+diff --git a/login.c b/login.c
+index f536be4..7a656a3 100644
+--- a/login.c
++++ b/login.c
+@@ -28,6 +28,9 @@ writeutmp(const char *user, const char *tty)
+ 	usr.ut_type = USER_PROCESS;
+ 	usr.ut_pid = getpid();
+ 	strlcpy(usr.ut_user, user, sizeof(usr.ut_user));
++	/* tty1, not /dev/tty1, as utmp(5) says, and who -m looks for */
++	if (!strncmp(tty, "/dev/", 5))
++		tty += 5;
+ 	strlcpy(usr.ut_line, tty, sizeof(usr.ut_line));
+ 	usr.ut_tv.tv_sec = time(NULL);
+ 
+diff --git a/who.c b/who.c
+index 6a28c8c..28e29dd 100644
+--- a/who.c
++++ b/who.c
+@@ -21,7 +21,7 @@ main(int argc, char *argv[])
+ 	struct utmp usr;
+ 	FILE *ufp;
+ 	char timebuf[sizeof "yyyy-mm-dd hh:mm"];
+-	char *tty, *ttmp;
++	char *tty;
+ 	int mflag = 0, lflag = 0;
+ 	time_t t;
+ 
+@@ -31,8 +31,8 @@ main(int argc, char *argv[])
+ 		tty = ttyname(0);
+ 		if (!tty)
+ 			eprintf("ttyname: stdin:");
+-		if ((ttmp = strrchr(tty, '/')))
+-			tty = ttmp+1;
++		if (!strncmp(tty, "/dev/", 5))
++			tty += 5;
+ 		break;
+ 	case 'l':
+ 		lflag = 1;

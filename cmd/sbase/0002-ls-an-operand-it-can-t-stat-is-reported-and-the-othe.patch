@@ -1,4 +1,4 @@
-From f954f2ee3b8e428481ac636004cbc0fbdc49b47c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 21:32:21 +0200
 Subject: [PATCH] ls: an operand it can't stat is reported, and the others are
@@ -77,6 +77,3 @@ index f6ff434..42964a9 100644
  
  			if ((!dflag && S_ISDIR(ent.mode)) ||
  			    (S_ISLNK(ent.mode) && S_ISDIR(ent.tmode) &&
--- 
-2.56.1
-

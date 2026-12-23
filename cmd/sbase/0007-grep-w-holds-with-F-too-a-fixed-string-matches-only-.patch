@@ -1,4 +1,4 @@
-From 583a0e75543e27a04ebc7f11e6814e6defcdb1a1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 22:18:35 +0200
 Subject: [PATCH] grep: -w holds with -F too: a fixed string matches only as a
@@ -65,6 +65,3 @@ index 8ca6d51..3b0d844 100644
  						match = 1;
  						break;
  					}
--- 
-2.56.1
-

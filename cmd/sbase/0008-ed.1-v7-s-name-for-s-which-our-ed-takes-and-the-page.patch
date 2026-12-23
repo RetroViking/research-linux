@@ -1,4 +1,4 @@
-From 6fe1bc37b1d12060832a51dbde0cf0b8f79c2fcf Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 09:22:03 +0200
 Subject: [PATCH] ed.1: -, v7's name for -s, which our ed takes and the page
@@ -31,6 +31,3 @@ index bfd6a37..1447524 100644
  .El
  .Sh EXTENDED DESCRIPTION
  .Ss Addresses
--- 
-2.56.1
-

@@ -4,7 +4,7 @@
 # env, as doas clears it
 read t </sys/class/tty/tty0/active
 while read u l _
-do	case $l in /dev/$t) break; esac
+do	case $l in $t) break; esac
 done <<!
 `who`
 !

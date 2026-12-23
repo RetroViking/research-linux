@@ -1,4 +1,4 @@
-From f5a1d480cc1c84cbaa8d33d27b8877cf442b218d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 00:27:28 +0200
 Subject: [PATCH] config: utmp in /etc, as v7 kept it, which /etc/rc empties at
@@ -21,6 +21,3 @@ index 257cfac..6e9f163 100644
  #undef BTMP_PATH
  #define BTMP_PATH	"/var/log/btmp"
  #undef WTMP_PATH
--- 
-2.56.1
-

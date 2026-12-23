@@ -1,4 +1,4 @@
-From a255c6ab64dfc4c03f482324c037670c36e6f31f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 17:42:39 +0200
 Subject: [PATCH] ed: text being added is taken as it's typed: a line of it
@@ -57,6 +57,3 @@ index 33cf8fb..68c72b5 100644
  		getlst();
  		chkglobal() ? doglobal() : docmd();
  	}
--- 
-2.56.1
-
