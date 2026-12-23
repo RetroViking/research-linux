@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 20:26:36 +0200
+Subject: [PATCH] free: the kernel's cache of files counts as free
+
+"-/+ buffers/cache" left the cache out, as sysinfo(2) doesn't give it, so
+free said that 1.9 GB were in use where 0.6 GB were. The kernel's own
+estimate is in /proc/meminfo.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ free.1 |  2 ++
+ free.c | 23 +++++++++++++++++++++--
+ 2 files changed, 23 insertions(+), 2 deletions(-)
+
+diff --git a/free.1 b/free.1
+index 70403e6..ab6a8b8 100644
+--- a/free.1
++++ b/free.1
+@@ -11,6 +11,8 @@
+ .Nm
+ displays the total amount of free and used physical and swap memory in the
+ system, as well as the buffers used by the kernel.
++The second line counts as free what the kernel can take back for programs:
++its buffers and its cache of files.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl b
+diff --git a/free.c b/free.c
+index 2537fe5..6651ca5 100644
+--- a/free.c
++++ b/free.c
+@@ -15,6 +15,23 @@ scale(unsigned long long v)
+ 	return (v * mem_unit) >> unit_shift;
+ }
+ 
++/* what programs can still have: sysinfo leaves out the page cache */
++static unsigned long long
++available(void)
++{
++	FILE *fp;
++	char buf[BUFSIZ];
++	unsigned long long kb = 0;
++
++	if (!(fp = fopen("/proc/meminfo", "r")))
++		eprintf("fopen /proc/meminfo:");
++	while (fgets(buf, sizeof(buf), fp))
++		if (sscanf(buf, "MemAvailable: %llu", &kb) == 1)
++			break;
++	fclose(fp);
++	return kb * 1024 / mem_unit;
++}
++
+ static void
+ usage(void)
+ {
+@@ -25,10 +42,12 @@ int
+ main(int argc, char *argv[])
+ {
+ 	struct sysinfo info;
++	unsigned long long avail;
+ 
+ 	if (sysinfo(&info) < 0)
+ 		eprintf("sysinfo:");
+ 	mem_unit = info.mem_unit ? info.mem_unit : 1;
++	avail = available();
+ 
+ 	ARGBEGIN {
+ 	case 'b':
+@@ -61,8 +80,8 @@ main(int argc, char *argv[])
+ 	       scale(info.bufferram));
+ 	printf("-/+ buffers/cache:");
+ 	printf("%13llu%13llu\n",
+-	       scale(info.totalram - info.freeram - info.bufferram),
+-	       scale(info.freeram + info.bufferram));
++	       scale(info.totalram - avail),
++	       scale(avail));
+ 	printf("Swap:");
+ 	printf("%13llu%13llu%13llu\n",
+ 	       scale(info.totalswap),

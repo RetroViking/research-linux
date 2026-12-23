@@ -1,0 +1,111 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 20:26:36 +0200
+Subject: [PATCH] mv: what the other file system can't keep is no failure, and
+ a full disk leaves no half copy
+
+A file whose group is not the user's could not be moved to another file
+system: chown failed, so mv kept both copies and exited 1. The same goes
+for a set-group-ID directory moved to a FAT. POSIX has mv say so, and not
+change its exit status.
+
+When the copy fails, as on a full disk, half of it stayed there under its
+full name. mv now removes it, as OpenBSD's does, unless something was
+there before.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ fs.h         |  1 +
+ libutil/cp.c | 10 ++++++----
+ mv.c         |  8 +++++++-
+ 3 files changed, 14 insertions(+), 5 deletions(-)
+
+diff --git a/fs.h b/fs.h
+index fd647bb..2b759eb 100644
+--- a/fs.h
++++ b/fs.h
+@@ -31,6 +31,7 @@ enum {
+ extern int cp_aflag;
+ extern int cp_fflag;
+ extern int cp_iflag;
++extern int cp_mflag;
+ extern int cp_pflag;
+ extern int cp_rflag;
+ extern int cp_vflag;
+diff --git a/libutil/cp.c b/libutil/cp.c
+index 81f4e70..623ba56 100644
+--- a/libutil/cp.c
++++ b/libutil/cp.c
+@@ -17,6 +17,7 @@
+ int cp_aflag  = 0;
+ int cp_fflag  = 0;
+ int cp_iflag  = 0;
++int cp_mflag  = 0;
+ int cp_pflag  = 0;
+ int cp_rflag  = 0;
+ int cp_vflag  = 0;
+@@ -143,30 +144,31 @@ cp(const char *s1, const char *s2, int depth)
+ 		close(f2);
+ 	}
+ 
++	/* mv says what the file system can't keep, and doesn't fail, as POSIX has it */
+ 	if (cp_aflag || cp_pflag) {
+ 		/* atime and mtime */
+ 		times[0] = st.st_atim;
+ 		times[1] = st.st_mtim;
+ 		if (utimensat(AT_FDCWD, s2, times, AT_SYMLINK_NOFOLLOW) < 0) {
+ 			weprintf("utimensat %s:", s2);
+-			cp_status = 1;
++			cp_status |= !cp_mflag;
+ 		}
+ 
+ 		/* owner and mode */
+ 		if (!S_ISLNK(st.st_mode)) {
+ 			if (chown(s2, st.st_uid, st.st_gid) < 0) {
+ 				weprintf("chown %s:", s2);
+-				cp_status = 1;
++				cp_status |= !cp_mflag;
+ 				st.st_mode &= ~(S_ISUID | S_ISGID);
+ 			}
+ 			if (chmod(s2, st.st_mode) < 0) {
+ 				weprintf("chmod %s:", s2);
+-				cp_status = 1;
++				cp_status |= !cp_mflag;
+ 			}
+ 		} else {
+ 			if (lchown(s2, st.st_uid, st.st_gid) < 0) {
+ 				weprintf("lchown %s:", s2);
+-				cp_status = 1;
++				cp_status |= !cp_mflag;
+ 				return 0;
+ 			}
+ 		}
+diff --git a/mv.c b/mv.c
+index 0e1fa41..7cc659a 100644
+--- a/mv.c
++++ b/mv.c
+@@ -14,17 +14,23 @@ static int
+ mv(const char *s1, const char *s2, int depth)
+ {
+ 	struct recursor r = { .fn = rm, .follow = 'P', .flags = SILENT };
++	struct stat st;
++	int new;
+ 
+ 	if (!rename(s1, s2))
+ 		return 0;
+ 	if (errno == EXDEV) {
+-		cp_aflag = cp_rflag = cp_pflag = 1;
++		new = lstat(s2, &st) < 0;
++		cp_aflag = cp_rflag = cp_mflag = 1;
+ 		cp_follow = 'P';
+ 		cp_status = 0;
+ 		rm_status = 0;
+ 		cp(s1, s2, depth);
++		/* on a full disk, no half of it stays there */
+ 		if (cp_status == 0)
+ 			recurse(AT_FDCWD, s1, NULL, &r);
++		else if (new)
++			recurse(AT_FDCWD, s2, NULL, &r);
+ 		if (cp_status || rm_status)
+ 			mv_status = 1;
+ 	} else {

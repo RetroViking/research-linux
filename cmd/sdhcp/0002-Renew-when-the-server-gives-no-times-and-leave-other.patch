@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 20:26:36 +0200
+Subject: [PATCH] Renew when the server gives no times, and leave other
+ clients' offers
+
+T1 and T2 were read only from options 58 and 59, which many routers don't
+send: the timers stayed off, and the lease ran out before sdhcp asked
+again. They default to 1/2 and 7/8 of the lease, as RFC 2131 has it.
+
+Replies come by broadcast, so an offer to another client was taken, and
+its address with it. The transaction ID tells them apart.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sdhcp.c | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/sdhcp.c b/sdhcp.c
+index 6f3836f..9161e9e 100644
+--- a/sdhcp.c
++++ b/sdhcp.c
+@@ -308,7 +308,7 @@ dhcpsend(int type, int how)
+ static int
+ dhcprecv(void)
+ {
+-	unsigned char type;
++	unsigned char type = 0;
+ 	struct pollfd pfd[] = {
+ 		{ .fd = sock, .events = POLLIN },
+ 		{ .fd = timers[0], .events = POLLIN },
+@@ -326,7 +326,9 @@ dhcprecv(void)
+ 	if (pfd[0].revents) {
+ 		memset(&bp, 0, sizeof(bp));
+ 		udprecv(IP(255, 255, 255, 255), sock, &bp, sizeof(bp));
+-		optget(&bp, &type, ODtype, sizeof(type));
++		/* one broadcast to another client isn't ours to take */
++		if (!memcmp(bp.xid, xid, sizeof(xid)))
++			optget(&bp, &type, ODtype, sizeof(type));
+ 		return type;
+ 	}
+ 	if (pfd[4].revents) {
+@@ -450,12 +452,15 @@ Bound:
+ 	optget(&bp, mask, OBmask, sizeof(mask));
+ 	optget(&bp, router, OBrouter, sizeof(router));
+ 	optget(&bp, dns, OBdnsserver, sizeof(dns));
++	optget(&bp, &lease, ODlease, sizeof(lease));
++	lease = ntohl(lease);
++	/* the times of RFC 2131, 4.4.5, for a server that gives none */
++	renewaltime = htonl(lease / 2);
++	rebindingtime = htonl(lease - lease / 8);
+ 	optget(&bp, &renewaltime, ODrenewaltime, sizeof(renewaltime));
+ 	optget(&bp, &rebindingtime, ODrebindingtime, sizeof(rebindingtime));
+-	optget(&bp, &lease, ODlease, sizeof(lease));
+ 	renewaltime = ntohl(renewaltime);
+ 	rebindingtime = ntohl(rebindingtime);
+-	lease = ntohl(lease);
+ 	acceptlease();
+ 	fputs("Congrats! You should be on the 'net.\n", stdout);
+ 	if (!fflag && !forked) {
