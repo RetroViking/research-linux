@@ -1,4 +1,4 @@
-# for OnlyOffice and xdotool
+# for xdotool
 git=https://github.com/xkbcommon/libxkbcommon.git
 ref='tags/xkbcommon-*'
 deps='libxcb xkeyboard-config bison'

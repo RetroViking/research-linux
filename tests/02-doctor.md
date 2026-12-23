@@ -58,7 +58,6 @@ Raise one again only if its reason no longer holds:
 - No random seed is kept from one boot to the next: the kernel has the CPU's own generator, and waits for none.
 - The kernel's log misses regulatory.db: without it, Wi-Fi follows the rules that hold everywhere, which this card, 2.4 GHz only, loses nothing by.
 - rc doesn't check /boot, a vfat, which only makeall sys writes, and which holds the old kernel too.
-- ldd finds OnlyOffice's Qt and ICU missing: they are beside its programs, which look there.
 - The log of X names fbdev and vesa as missing: it tries them after modesetting, which draws.
 - When the RAM fills, the kernel doesn't stop the biggest program (/sys/kernel/mm/lru_gen/min_ttl_ms, 0): that would be a long build. What prevents the freeze is building with care, one at a time.
 - Nothing here copies your home elsewhere: I back up what I care about myself.

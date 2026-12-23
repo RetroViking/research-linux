@@ -207,7 +207,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
 | **Messages.** Short notes that programs show you. | `dunst` | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox or Chrome |
-| **Documents.** | `mupdf` to read, OnlyOffice to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
+| **Documents.** | `mupdf` to read, Microsoft's Word on the web to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
 | **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
 
 ### The administration
@@ -273,15 +273,15 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **glibc** | The programs that come already built need it: Firefox, OnlyOffice, ScanTailor, Node, `adb`, and Claude Code. The programs that load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python) need a shared C library, but it can be musl: Alpine runs them on it. Alpine also has Firefox, Node and `adb` for musl, and Claude Code has a build for it. OnlyOffice and ScanTailor have none. glibc can go when these two are replaced, or bring their own glibc, as GIMP does. |
+| **glibc** | The programs that come already built need it: Firefox, ScanTailor, Node, `adb`, and Claude Code. The programs that load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python) need a shared C library, but it can be musl: Alpine runs them on it. Alpine also has Firefox, Node and `adb` for musl, and Claude Code has a build for it. ScanTailor has none, but it starts on the glibc that GIMP brings. glibc can go when Firefox runs here on musl, and all the dynamic programs are built again with it. |
 | **Dynamic programs** (79 of the 206 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
 | **`/lib64`** | One link. Each glibc program has the name `/lib64/ld-linux-x86-64.so.2` in it, because the rules for x86-64 fix that name. It goes with glibc. |
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
-| **GLib and GTK** | Firefox and OnlyOffice need GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with both of the first two, as Firefox has no other way to draw on Linux. |
+| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of glibc and the kernel need GNU's `grep`, `sed`, `awk`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So is `yt-dlp`. |
-| **Programs that come already built** | Firefox and OnlyOffice take too long to build on this computer. GIMP and ScanTailor need CMake or more. |
+| **Programs that come already built** | Firefox takes too long to build on this computer. GIMP and ScanTailor need CMake or more. |
 
 ## How we work on it: the tests
 

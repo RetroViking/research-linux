@@ -1,4 +1,4 @@
-# for OnlyOffice's Chromium
+# nothing needs it now: Firefox and GIMP bring their own
 # patched to write its root certificates with awk, not Perl
 # -j1, as its make isn't parallel
 # only a pkcs11.txt in /etc would name libnsssysinit

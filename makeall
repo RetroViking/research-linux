@@ -29,7 +29,7 @@ needs() {
 
 # sends $p to the release that install unpacks, or marks it unsent
 # not sys, as each machine builds its own
-# not through /tmp, which is RAM: onlyoffice is 330 MB
+# not through /tmp, which is RAM: gimp is 200 MB
 up() {
 	test $p = sys && return
 	t=`mktemp -d -p $S`

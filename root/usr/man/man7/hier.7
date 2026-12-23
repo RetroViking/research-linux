@@ -287,8 +287,6 @@ shows pictures
 copy an object file, and show what it holds
 .IP od
 a file's bytes as numbers
-.IP onlyoffice
-edits documents, cf /usr/lib/onlyoffice
 .IP pactl
 the sound's volume and outputs, for ch
 .IP passwd
@@ -705,7 +703,7 @@ parts of libc since 2021: old programs ask for them by name
 asks the name server
 .IP libnss_compat
 .IP libnss_files
-read /etc/passwd and the like; OnlyOffice loads them by name
+read /etc/passwd and the like, for programs that load them by name
 .IP libgcc_s
 .IP libgcc_s_asneeded
 GCC's own: what the processor cannot do in one instruction
@@ -770,7 +768,7 @@ NSPR: what Firefox and NSS stand on
 .IP libfreeblpriv3
 .IP libnssckbi
 .IP libnssdbm3
-NSS: secret letters, for Firefox and OnlyOffice; some are loaded by name
+NSS: secret letters. Nothing needs it now, as Firefox and GIMP bring their own
 .IP libdbus
 speaks to the bus
 .IP libglib
@@ -806,8 +804,6 @@ draw letters; and find a font by name
 sends dunst a message
 .IP libsensors
 the processor's heat, for htop
-.IP libcups
-printing, for OnlyOffice's browser
 .IP libbluetooth
 speaks to the radio
 .IP libusb
@@ -870,7 +866,7 @@ PDF and EPUB files; and HTML
 .IP libGLESv2
 .IP libgbm
 .IP libgallium
-mesa: draws with the GPU. libepoxy, Firefox and OnlyOffice load libGLESv2 by name
+mesa: draws with the GPU. libepoxy and Firefox load libGLESv2 by name
 .IP libepoxy
 finds OpenGL's functions, for X and GTK
 .IP libdrm
@@ -1000,7 +996,6 @@ mesa's exceptions, for single programs
 .IP firefox/
 .IP gimp/
 .IP node/
-.IP onlyoffice/
 .IP scantailor-advanced/
 a program that comes already built, in a directory of its own
 .IP font/
@@ -1193,7 +1188,7 @@ Many scripts start with #!/usr/bin/env, which the kernel reads literally.
 v7's own rc had it in PATH; here it is a link, as one directory is enough.
 .TP
 glibc, beside musl
-Firefox, OnlyOffice and the other programs that come already built need it.
+Firefox and the other programs that come already built need it.
 README.md says the rest.
 .SH "WHAT OTHER LINUX SYSTEMS HAVE"
 There is no /sbin and no /usr/local: every program is in /bin,

@@ -2,7 +2,7 @@
 # TZ the rule itself, Bucharest's, as there are no zoneinfo files
 # XDG_DATA_DIRS our /usr/share
 # SSL_CERT_FILE for Go's programs, gh and rclone
-# FONTCONFIG_PATH for the fontconfig GIMP and OnlyOffice bring
+# FONTCONFIG_PATH for the fontconfig GIMP brings
 # NO_AT_BRIDGE no accessibility bus, which is for screen readers
 # ENV read by each ksh as it starts
 export DOTS=$HOME/local LANG=en_US.UTF-8 TZ=EET-2EEST,M3.5.0/3,M10.5.0/4
