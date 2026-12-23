@@ -1,0 +1,28 @@
+From 1b53c40f963124f45dcefa35fc0fad69b4164e55 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:37:05 +0200
+Subject: [PATCH] pr: -m closes each file once
+
+At a file's end, mulfile closes it, and at its own end closes them all
+again. A second fclose does nothing on OpenBSD, whose FILEs are never
+freed, but musl's reads freed memory: pr -m printed its pages, then
+crashed.
+---
+ usr.bin/pr/pr.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/usr.bin/pr/pr.c b/usr.bin/pr/pr.c
+index 7d4b53a..33226ec 100644
+--- a/usr.bin/pr/pr.c
++++ b/usr.bin/pr/pr.c
+@@ -1043,6 +1043,7 @@ mulfile(int argc, char *argv[])
+ 			     */
+ 			    if (fbuf[j] != stdin)
+ 				(void)fclose(fbuf[j]);
++			    fbuf[j] = NULL;
+ 			    --actf;
+ 			}
+ 		    } else
+-- 
+2.98.0
+
