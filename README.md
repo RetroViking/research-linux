@@ -310,10 +310,11 @@ does the same for the full system, and gets the new releases too.
 | `makeall -b dwm` | goes back to the version of `dwm` before the last build |
 | `makeall -u` | builds nothing, and sends the installed packages to GitHub, where `install` gets them |
 
-Run one `makeall` at a time. Each one uses all the processors, and two together can fill the
-memory of a small computer and stop it for hours. If a package fails, the installed one stays
-as it was. At its end, `makeall` tells you what only you can decide, such as the purpose of a
-new file. [`man makeall`](root/usr/man/man8/makeall.8) has the details.
+Only one `makeall` works at a time, and a second one waits: two together can fill the memory of
+a small computer, and stop it for hours. If a package fails, the installed one stays as it was.
+If the power fails, run `makeall` again: it goes on from there. At its end, it tells you what
+only you can decide, such as the purpose of a new file.
+[`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `sys` for
 the kernel, `root` for the files that this repository itself supplies. You write two things

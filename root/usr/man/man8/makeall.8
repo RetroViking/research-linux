@@ -59,6 +59,11 @@ To go back further, name the release in the recipe,
 ref=tags/v1.2.3 or ver='echo 1.2.3', and build the package.
 Delete that line when a later release is good.
 .PP
+One runs at a time, and another waits for it, but for
+.BR \-n :
+two would delete each other's files, and could fill the memory of a small computer.
+What one cut short left, by the power, a full disk or Ctrl+C, the next one clears and does again.
+.PP
 It becomes root, with
 .IR doas (1),
 only to install and remove.
@@ -105,7 +110,13 @@ When a file moves from one package to another, build the one that loses it first
 .TP
 Installs it
 Each file goes into place by a rename, so that a running program keeps its old copy.
-What the version before had, and this one has not, is deleted.
+What the version before had, and this one has not, is deleted,
+but for a library that a program still needs: that goes at the end of the run,
+once the programs that need it are built with the new one.
+Curl itself must run until then.
+In /boot, which has no journal, the old kernel goes first,
+so that one that has started before is whole at every moment.
+The version is written last, once all of it is on the disk.
 The version before stays in the package's old, for
 .BR \-b ,
 as links to its files, which cost no time, and the room of what changed.
@@ -122,13 +133,16 @@ but
 .B \-n
 tries again.
 .SH "WHAT IT BUILDS AGAIN"
-A package whose program
-.I ldd
-finds missing a library, once a soname has changed.
+A package with a program linked to a library that its own package has dropped,
+as a new release changed the soname.
 A release that keeps its sonames makes nothing else build.
 .PP
-What links a library that is only an archive, and so holds a copy of it, whenever that library is built:
+What links a library that is only an archive, and so holds a copy of it, once that library is newer:
 each static program with musl, vis with Lua.
+.PP
+If one of these fails, each
+.I makeall
+tries it again, and its program keeps the old library until then.
 .PP
 What needs a release's old directory, when the new one has another:
 Python's modules, from python3.15 to python3.16.
@@ -194,6 +208,9 @@ Of a package that was there before, each file that this build added or dropped,
 as new: or gone:. A directory stands for what is in it.
 Name in the recipe's rm what nothing here needs.
 .PP
+Each dropped library that stays, and the package that needs it:
+one that failed to build, or one that comes already built, and waits for its developer.
+.PP
 Each name in the recipe's rm that the build did not make, as rm: no.
 The release has moved or dropped it: correct the recipe, or what it named may be back
 under another name.
@@ -232,6 +249,9 @@ the version before, which root alone can read, as an old setuid program may have
 .TP
 \fIpackage\fP/bad
 the release that you went back from
+.TP
+gone
+the libraries that packages dropped, and programs still need
 .SH "SEE ALSO"
 hier(7);
 recipe(5), which says how to write one;
@@ -240,6 +260,3 @@ recipe(5), which says how to write one;
 Each package that fails is named,
 with what to do when a rebase stops on a conflict;
 the exit status is then 1.
-.SH BUGS
-Run one at a time: each build uses every processor,
-and two can fill the memory of a small computer, and freeze it for hours.

@@ -118,8 +118,7 @@ install: ga
 		w=/x p=x t=x
 		mkdir \$D/bin
 		echo 'int lb(void); int main(void) { return lb(); }' >u.c
-		\$CC -o \$D/bin/uses u.c -L$R/lib \\
-			-l:\`cd $R/lib; echo liblb.so.*\`
+		\$CC -o \$D/bin/uses u.c -L$R/lib -llb
 	}
 	!
 	recipe cmd/mod <<-!
@@ -164,7 +163,7 @@ install: ga
 	!
 	chmod 755 $S/tests/hier
 	cd $S
-	printf '%s\n' src files files.new version time unsent old bad '/tmp.*' \
+	printf '%s\n' src files files.new version time unsent old bad gone '/tmp.*' \
 		>.gitignore
 	git init -q
 	commit start
@@ -197,30 +196,27 @@ step() {
 	done
 	echo tmp.*
 	find . -path './*/old/*' ! -type d | sort
-	cat */bad */*/bad 2>/dev/null
+	cat */bad */*/bad gone 2>/dev/null
 	cat $T/sent 2>/dev/null
 	rm -f $T/sent
 }
 
 life() {
 	setup
-	# / becomes $R
+	# / becomes $R, in all that runs as root
 	sed "s|^S=/usr/src|S=$S|
-		/do	test -d \"\\\$f\" -a/s|\"\\\$f\"|\"\$R\$f\"|g
-		/test -h \"\\\$f\" && rm/s|\"\\\$f\"|\"\$R\$f\"|g
-		s|mv -f \"\\\$1\\\$f\" \"\\\$f\"|mv -f \"\$1\$f\" \"\$R\$f\"|
-		/rmdir \"\\\$f\"/s|\"\\\$f\"|\"\$R\$f\"|g
+		/doas sh -e*c '/,/'/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|-C / -T -|-C \$R -T -|
 		s|do	test -d \"\\\$d\"|do	test -d \"\$R\$d\"|
 		/-h \"\\\$f\" && continue/s|\"\\\$f\"|\"\$R\$f\"|g
-		/if \[ -d \"\\\$f\"/s|\"\\\$f\"|\"\$R\$f\"|g
-		s/\(ln\|cp\) -P \"\\\$f/\1 -P \"\$R\$f/
 		s|^	PATH=/bin$|	PATH=\$T/bin:/bin|
 		s|ldd \\\$f|ldd \$R\$f|
+		/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
 	# or it would be the real doas, on the real root
-	if grep '^	PATH=/bin$\|[^R]\$f" "old' $S/makeall
+	if sed -n "/doas sh -e*c '/,/'/p" $S/makeall | grep '"\$f"' ||
+		grep '^	PATH=/bin$' $S/makeall
 	then	exit 1
 	fi
 	step 'what is new' -n
@@ -282,6 +278,33 @@ life() {
 	git tag v1.11
 	step 'a conflict' ga
 	step 'in the middle of a rebase' ga
+	git -C $S/cmd/ga/src rebase --abort
+	rm -rf $S/cmd/ga/src $S/cmd/ga/*.patch
+
+	# what a run cut short, or a rebuild that fails, leaves to the next one
+	lib 3.0 3
+	cat >$T/bin/git <<-\!
+	#!/bin/sh
+	case $1 in
+	gc)	exit 130
+	esac
+	exec /bin/git "$@"
+	!
+	chmod 755 $T/bin/git
+	step 'stopped in git gc' lb
+	rm $T/bin/git
+	sed 's/^build() {/&\
+false/' $S/cmd/uses/build >$T/uses
+	mv $T/uses $S/cmd/uses/build
+	step 'a new soname, whose user does not build'
+	mkdir $S/tmp.cut
+	>$S/lib/lb/src/.git/index.lock
+	sed '/^false/d' $S/cmd/uses/build >$T/uses
+	mv $T/uses $S/cmd/uses/build
+	step 'it builds'
+	lib 4.0 4
+	step 'a release, after a cut'
+	step 'nothing is left to do'
 }
 
 mkdir -p $T
