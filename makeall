@@ -51,10 +51,8 @@ up() {
 case $opt in
 -n)	;;
 *)	exec 9<.
-	flock -n 9 || {
-		echo 'makeall: waiting for the one that runs' >&2
-		flock 9
-	}
+	flock -n 9 || echo makeall: waiting for the one that runs >&2
+	flock 9
 	doas rm -rf tmp.*
 esac
 
