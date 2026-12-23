@@ -1,4 +1,4 @@
-From c4e33ba00fbeb983a79839b2a0ceeb2e9b90d82a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 13:03:49 +0200
 Subject: [PATCH] var: Free a variable's old value after its hook has run
@@ -77,6 +77,3 @@ index e76abe3..d964576 100644
  		}
  		ckfree(lvp);
  	}
--- 
-2.56.1
-

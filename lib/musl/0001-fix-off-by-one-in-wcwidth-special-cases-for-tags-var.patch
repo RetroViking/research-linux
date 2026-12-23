@@ -1,4 +1,4 @@
-From 71b12502fbcd57f4fa1fc1c14588b15c324c1ab8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Rich Felker <dalias@aerifal.cx>
 Date: Tue, 29 Sep 2026 20:41:33 -0400
 Subject: [PATCH] fix off-by-one in wcwidth special cases for tags, variation
@@ -25,6 +25,3 @@ index 36256a5..5a38986 100644
  		return 0;
  	return 1;
  }
--- 
-2.56.1
-

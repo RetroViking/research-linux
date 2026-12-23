@@ -1,4 +1,4 @@
-From e2d937b0cecce16b257556292da4ae8b77c4ad98 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 17:04:38 +0200
 Subject: [PATCH] Enumerate sound cards, which have no device node
@@ -49,6 +49,3 @@ index 6fd49c0..eb787aa 100644
      return 0;
  }
  
--- 
-2.56.1
-

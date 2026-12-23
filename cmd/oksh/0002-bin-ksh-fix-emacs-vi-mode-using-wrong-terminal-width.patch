@@ -1,4 +1,4 @@
-From 6bab7a846ce468eddf84869400d30728c59155ec Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: kirill <kirill@openbsd.org>
 Date: Wed, 9 Dec 2026 15:36:10 +0000
 Subject: [PATCH] bin/ksh: fix emacs/vi mode using wrong terminal width
@@ -332,6 +332,3 @@ index 8cbc56f..0522b99 100644
 +	x_flush();
 +}
  #endif	/* VI */
--- 
-2.56.1
-

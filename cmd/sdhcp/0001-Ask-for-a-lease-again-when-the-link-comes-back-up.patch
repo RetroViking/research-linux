@@ -1,4 +1,4 @@
-From 01a12d4cd80bd1b14b9831c6ff525d18e17bd021 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 00:16:19 +0200
 Subject: [PATCH] Ask for a lease again when the link comes back up
@@ -157,6 +157,3 @@ index 0a16124..6f3836f 100644
  	for (i = 0; i < LEN(timers); ++i) {
  		timers[i] = timerfd_create(CLOCK_BOOTTIME, TFD_CLOEXEC);
  		if (timers[i] == -1)
--- 
-2.56.1
-

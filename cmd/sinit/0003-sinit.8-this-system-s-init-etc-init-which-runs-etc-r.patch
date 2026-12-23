@@ -1,4 +1,4 @@
-From 6febf41b9642a354aa87626e1e037a7a8bcc759c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 01:46:55 +0200
 Subject: [PATCH] sinit.8: this system's init: /etc/init, which runs /etc/rc,
@@ -92,6 +92,3 @@ index e9a27e5..ad9575c 100644
 +.Xr rc 8
  .Sh AUTHORS
  .An Dimitris Papastamos Aq Mt sin@2f30.org .
--- 
-2.56.1
-

@@ -1,4 +1,4 @@
-From c3525cb82c131fd0ba12534a615cb88aac00ae87 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:22:30 +0200
 Subject: [PATCH] Run the trigger from /usr/lib, where the layout keeps helpers
@@ -20,6 +20,3 @@ index f6bd199..68267e1 100644
  
  #define LEN(a) (sizeof(a) / sizeof((a)[0]))
  
--- 
-2.56.1
-

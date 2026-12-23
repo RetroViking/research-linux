@@ -1,4 +1,4 @@
-From 5539b2be7128d981c8ab5fecd230314bf8d892f2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: jtt <jtt@openbsd.org>
 Date: Sat, 15 Aug 2026 11:54:18 +0000
 Subject: [PATCH] ksh: allow editing empty line with 'v' in vi-mode
@@ -29,6 +29,3 @@ index f77233d..8cbc56f 100644
  			if (!argcnt) {
  				if (modified) {
  					es->cbuf[es->linelen] = '\0';
--- 
-2.56.1
-

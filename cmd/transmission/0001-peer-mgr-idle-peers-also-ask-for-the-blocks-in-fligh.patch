@@ -1,4 +1,4 @@
-From a2e9c175eb12521d92e08e04a7027fa411ff20d6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 18:16:09 +0200
 Subject: [PATCH] peer-mgr: idle peers also ask for the blocks in flight, as
@@ -136,6 +136,3 @@ index 2dd36d5..6192ef0 100644
  }
  
  namespace
--- 
-2.56.1
-

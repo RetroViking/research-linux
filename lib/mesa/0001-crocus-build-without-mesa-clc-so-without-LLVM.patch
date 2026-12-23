@@ -1,4 +1,4 @@
-From 9f4166006e3b475737d685fc39378864b7d59eeb Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 12:14:24 +0200
 Subject: [PATCH] crocus: build without mesa-clc, so without LLVM
@@ -146,6 +146,3 @@ index e03ee60b..a17f3373 100644
      ],
      build_by_default: false,
    )
--- 
-2.56.1
-

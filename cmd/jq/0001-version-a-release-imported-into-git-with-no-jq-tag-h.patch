@@ -1,4 +1,4 @@
-From b1f1d6bc3fc51eaf538db07c834a95867ed0e6e2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 17:45:04 +0200
 Subject: [PATCH] version: a release imported into git, with no jq-* tag, has
@@ -28,6 +28,3 @@ index f24a18d..e39fe5e 100755
 +# without a jq-* tag, as in a release imported into git, the release's own version
 +git describe --tags --match 'jq-*' >/dev/null 2>&1 || exit 1
 +git describe --tags --match 'jq-*' --dirty | sed 's/^jq-//'
--- 
-2.56.1
-

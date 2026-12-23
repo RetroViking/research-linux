@@ -1,4 +1,4 @@
-From bb780538a88bdc345c9a89b09d5c266d2e3484d6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 00:26:25 +0200
 Subject: [PATCH] vt: no vcs, vcsa and vcsu devices
@@ -82,6 +82,3 @@ index 833bb7b97..7858fdcce 100644
  
  extern const struct class tty_class;
  
--- 
-2.56.1
-

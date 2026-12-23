@@ -1,4 +1,4 @@
-From bb51e8b3bf2e4f12a53c1b81d19bb8eb0cc8161c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 18:30:00 +0200
 Subject: [PATCH] vim keys, from the AUR htop-vim: hjkl move, g and G go to the
@@ -352,6 +352,3 @@ index 22c5870..3d270c2 100644
  When in tree view mode, expand or collapse subtree. When a subtree is collapsed
  a "+" sign shows to the left of the process name.
  Pressing "*" will expand or collapse all children of PIDs without parents, so
--- 
-2.56.1
-

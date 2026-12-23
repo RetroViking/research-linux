@@ -1,4 +1,4 @@
-From aad789dbc16634c74c7e393af12f7fd2768051b1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 15:46:23 +0200
 Subject: [PATCH] Mark sound cards initialized, as udev's rules do
@@ -26,6 +26,3 @@ index 58fe059..15f424e 100644
      if (!subsystem || strcmp(subsystem, "drm") != 0) {
          return;
      }
--- 
-2.56.1
-

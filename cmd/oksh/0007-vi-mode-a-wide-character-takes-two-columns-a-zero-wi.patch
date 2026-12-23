@@ -1,4 +1,4 @@
-From f7633ca4c70c8d6bac9ea2c07d8842a9652e65a8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 09:55:05 +0200
 Subject: [PATCH] vi mode: a wide character takes two columns, a zero-width one
@@ -383,6 +383,3 @@ index e351145..a92604a 100644
  	if (col <= winwidth)
  		es->winleft = 0;
  	else if (outofwin())
--- 
-2.56.1
-

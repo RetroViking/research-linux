@@ -1,4 +1,4 @@
-From 61f801f383216267490d3d24c1e85c0b75ceedc1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 14 Dec 2026 01:03:22 +0200
 Subject: [PATCH] Put the 64-bit libraries in lib, not lib64
@@ -20,6 +20,3 @@ index b843e0bed..40603536a 100644
 +MULTILIB_OSDIRNAMES = m64=../lib$(call if_multiarch,:x86_64-linux-gnu)
  MULTILIB_OSDIRNAMES+= m32=$(if $(wildcard $(shell echo $(SYSTEM_HEADER_DIR))/../../usr/lib32),../lib32,../lib)$(call if_multiarch,:i386-linux-gnu)
  MULTILIB_OSDIRNAMES+= mx32=../libx32$(call if_multiarch,:x86_64-linux-gnux32)
--- 
-2.56.1
-

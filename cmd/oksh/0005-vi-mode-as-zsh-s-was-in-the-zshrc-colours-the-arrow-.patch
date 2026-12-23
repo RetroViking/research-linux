@@ -1,4 +1,4 @@
-From 1c14f2cb6310e07624823709d8a9588e96343c36 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 02:05:06 +0200
 Subject: [PATCH] vi mode as zsh's was in the zshrc: colours, the arrow keys,
@@ -372,6 +372,3 @@ index ac5e1bc..02edce1 100644
  		wb++;
  	}
  	cur_col = ci;
--- 
-2.56.1
-

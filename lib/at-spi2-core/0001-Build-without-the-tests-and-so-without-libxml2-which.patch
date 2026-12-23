@@ -1,4 +1,4 @@
-From 843b7e168753dfe420d9cc6476d858584544d4f6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 11:26:04 +0200
 Subject: [PATCH] Build without the tests, and so without libxml2, which only
@@ -36,6 +36,3 @@ index e2826a4..81f0d3c 100644
    if python.found()
      subdir('python')
    endif
--- 
-2.56.1
-

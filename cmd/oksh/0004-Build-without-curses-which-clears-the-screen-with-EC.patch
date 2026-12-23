@@ -1,4 +1,4 @@
-From c914ba24d95021e947417cbbd889acb220ae4a17 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 01:48:47 +0200
 Subject: [PATCH] Build without curses, which clears the screen: with ECMA-48's
@@ -92,6 +92,3 @@ index 1502dfc..ac5e1bc 100644
  	if (cur_term != NULL) {
  		if (carriage_return != NULL &&
  		    tputs(carriage_return, 1, x_putc) != ERR)
--- 
-2.56.1
-

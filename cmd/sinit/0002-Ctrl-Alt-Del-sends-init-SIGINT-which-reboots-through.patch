@@ -1,4 +1,4 @@
-From f25841a33a55807144d251f02e6dbfe9d138f383 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 21:11:02 +0200
 Subject: [PATCH] Ctrl-Alt-Del sends init SIGINT, which reboots through
@@ -27,6 +27,3 @@ index 7166710..9e96276 100644
  	spawn(rcinitcmd);
  	while (1) {
  		alarm(TIMEO);
--- 
-2.56.1
-

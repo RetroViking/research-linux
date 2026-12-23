@@ -1,4 +1,4 @@
-From 154b7ac9ee6ecbc9225ed6ee8e35d3797cecbe53 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 10 Dec 2026 17:06:22 +0200
 Subject: [PATCH] Refresh directory listings to see changes made on the device
@@ -211,6 +211,3 @@ index 8883bfa..7a6583a 100644
  };
  
  #endif // SMTPFS_TYPE_DIR_H
--- 
-2.56.1
-

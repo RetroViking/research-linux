@@ -1,4 +1,4 @@
-From 78a15e7095d13918b90999821323cad914104c21 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 01:01:22 +0200
 Subject: [PATCH] avformat/tls_libtls: no fallthrough attribute before a goto
@@ -26,6 +26,3 @@ index 7210f6c..4058d24 100644
  fail:
      if (cfg)
          tls_config_free(cfg);
--- 
-2.56.1
-

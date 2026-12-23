@@ -1,4 +1,4 @@
-From 140f2932bb4c9fe304095000b0a5abe4fab39abc Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 17:32:35 +0200
 Subject: [PATCH] The adapter is named after the kernel's hostname where no
@@ -31,6 +31,3 @@ index 5a04df8..f29e661 100644
  }
  
  static void update_name(struct btd_adapter *adapter, gpointer user_data)
--- 
-2.56.1
-

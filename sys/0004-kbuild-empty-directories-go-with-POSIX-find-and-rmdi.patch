@@ -1,4 +1,4 @@
-From 43e51bd0268891db1920742476abb6acbf5d7571 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 14:38:39 +0200
 Subject: [PATCH] kbuild: empty directories go with POSIX find and rmdir, as
@@ -21,6 +21,3 @@ index f1c3d287c..d15666dad 100644
  
  quiet_cmd_syshdr = SYSHDR  $@
        cmd_syshdr = $(CONFIG_SHELL) $(syshdr) \
--- 
-2.56.1
-

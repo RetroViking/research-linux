@@ -1,4 +1,4 @@
-From 1c9171324193540f333740e19356fd29a2371c56 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 18:57:39 +0200
 Subject: [PATCH] raise_vte loads libX11 by its soname, libX11.so.6: libX11.so
@@ -23,6 +23,3 @@ index 2b5ccf6..f58fada 100644
  
  			if (x11) {
  				int (*x11_error)(void *);
--- 
-2.56.1
-

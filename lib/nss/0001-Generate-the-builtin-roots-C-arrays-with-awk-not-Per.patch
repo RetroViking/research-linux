@@ -1,4 +1,4 @@
-From 273de2ab2fb4ea745ec8e60e76e9ba7d013fa459 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 22:33:52 +0200
 Subject: [PATCH] Generate the builtin roots' C arrays with awk, not Perl
@@ -127,6 +127,3 @@ index 9eb29dd..274a554 100644
 -	$(PERL) ../certdata.perl $(NSS_CERTDATA-TESTLIB_TXT) $@
 +	LC_ALL=C awk -v out=$@ -f ../certdata.awk $(NSS_CERTDATA-TESTLIB_TXT)
  
--- 
-2.56.1
-

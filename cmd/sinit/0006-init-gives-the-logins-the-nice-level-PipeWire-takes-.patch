@@ -1,4 +1,4 @@
-From 07f0972623c192b89b958419561ce009884e23f2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 17:49:28 +0200
 Subject: [PATCH] init gives the logins the nice level PipeWire takes too:
@@ -35,6 +35,3 @@ index 07239e9..2262b55 100644
  	rcpid = spawn(rcinitcmd);
  	while (1) {
  		alarm(TIMEO);
--- 
-2.56.1
-

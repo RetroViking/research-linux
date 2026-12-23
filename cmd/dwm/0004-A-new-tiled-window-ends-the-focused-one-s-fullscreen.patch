@@ -1,4 +1,4 @@
-From e74a1a94c8097d386402b6f6b14bb9d836111dcf Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 23:02:12 +0200
 Subject: [PATCH] A new tiled window ends the focused one's fullscreen only if
@@ -40,6 +40,3 @@ index 96ca5ea..eb6fcb4 100644
  		setfullscreen(selmon->sel, 0);
  	if (c->mon == selmon)
  		unfocus(selmon->sel, 0);
--- 
-2.56.1
-

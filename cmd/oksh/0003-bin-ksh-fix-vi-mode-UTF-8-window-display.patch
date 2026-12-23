@@ -1,4 +1,4 @@
-From 20e216a7d1eb567e0b21f0537be847a7d3e08fc4 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: kirill <kirill@openbsd.org>
 Date: Wed, 9 Dec 2026 15:37:22 +0000
 Subject: [PATCH] bin/ksh: fix vi mode UTF-8 window display
@@ -121,6 +121,3 @@ index 0522b99..1502dfc 100644
  		x_putc(mc);
  		cur_col++;
  		morec = mc;
--- 
-2.56.1
-

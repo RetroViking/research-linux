@@ -1,4 +1,4 @@
-From 778fb326323e78c07cd045b917894f156f9d3300 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 02:18:00 +0200
 Subject: [PATCH] Mod+c opens the Bluetooth menu, menu bt, in place of
@@ -29,6 +29,3 @@ index 71c7d89..01b96bc 100644
  	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
  	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */
  	{ MODKEY,                       XK_space,                 zoom,           {0} },
--- 
-2.56.1
-

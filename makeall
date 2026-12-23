@@ -212,6 +212,14 @@ del() {
 		done; :'
 }
 
+# your commits, as patches
+# without what changes by itself: their hashes, and git's own version
+patches() {
+	rm -f *.patch
+	git -C src format-patch -N -q --zero-commit --no-signature -o .. \
+		upstream
+}
+
 # into src, at release v with your commits on top; stays, if there's no src
 src() {
 	test "$git$url" || return 0
@@ -228,8 +236,7 @@ src() {
 		set -- ../*.patch
 		test -f "$1" && git am -q "$@"
 	elif test "$v" != "`git config makeall.version`"
-	then	rm -f ../*.patch
-		git format-patch -N -q -o .. upstream
+	then	(cd ..; patches)
 		o=`git rev-parse upstream`
 		get
 		git branch -f upstream $new
@@ -421,8 +428,7 @@ put() {
 	# seconds, to find what's slow
 	expr `date +%s` - $w >time || :
 	if test "$git$url"
-	then	rm -f *.patch
-		git -C src format-patch -N -q -o .. upstream
+	then	patches
 		# as the commits have it, not as the build left it
 		git -C src clean -fdxq
 		git -C src checkout -q -- .

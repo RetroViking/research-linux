@@ -1,4 +1,4 @@
-From 1464c79d7ba383b2fa243246e009c147b0060509 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Wed, 23 Dec 2026 02:33:02 +0200
 Subject: [PATCH] Pages are read as they are, without zlib, so that mandoc is
@@ -173,6 +173,3 @@ index 5b33edb..1381890 100644
  	tag_alloc();
  }
  
--- 
-2.56.1
-

@@ -1,4 +1,4 @@
-From 59a07c5d86d65fa896b7e0485c30f09cc803d95d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Thu, 17 Dec 2026 23:49:28 +0200
 Subject: [PATCH] Mod+n opens the wiki's index in vis, which replaced vim and
@@ -23,6 +23,3 @@ index 305a93e..71c7d89 100644
  	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsraft") },
  	{ MODKEY,                       XK_comma,                 spawn,          RUN("cmus-remote", "-r") },
  	{ MODKEY|ShiftMask,             XK_comma,                 spawn,          RUN("cmus-remote", "-k", "0") },
--- 
-2.56.1
-

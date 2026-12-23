@@ -1,4 +1,4 @@
-From ee221f5c091f5081f0ac22e745cf641675c1ea3d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Raheman Vaiya <r.vaiya@gmail.com>
 Date: Mon, 1 Jun 2026 02:46:31 -0400
 Subject: [PATCH] Fix musl compilation (#1232)
@@ -46,6 +46,3 @@ index 6890dd5..72bb9d9 100644
  #include <getopt.h>
  #include <errno.h>
  #include <time.h>
--- 
-2.56.1
-

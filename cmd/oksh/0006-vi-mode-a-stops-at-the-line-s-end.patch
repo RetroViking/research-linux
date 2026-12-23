@@ -1,4 +1,4 @@
-From 013efcf35da6e5c6f7cf0e97e7ae3b879c92820d Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 09:50:18 +0200
 Subject: [PATCH] vi mode: a stops at the line's end
@@ -28,6 +28,3 @@ index 02edce1..e351145 100644
  					continue;
  			insert = INSERT;
  			break;
--- 
-2.56.1
-

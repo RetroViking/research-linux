@@ -1,4 +1,4 @@
-From d32c37e64c8913a56d5eeb32226cff84d3d7256e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 16:15:15 +0200
 Subject: [PATCH] No window is larger than the screen less the bar, as it opens
@@ -58,6 +58,3 @@ index 5b80a71..96ca5ea 100644
  	c->x = c->mon->mx + (c->mon->mw - WIDTH(c)) / 2;
  	c->y = c->mon->my + (c->mon->mh - HEIGHT(c)) / 2;
  
--- 
-2.56.1
-
