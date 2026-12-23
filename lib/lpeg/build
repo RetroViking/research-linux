@@ -2,9 +2,10 @@
 url='https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-$v.tar.gz'
 ver='latest https://www.inf.puc-rio.br/~roberto/lpeg/ lpeg'
 deps=lua
+static=musl
 build() {
 	$CC $CFLAGS -c lp*.c
 	ar rc liblpeg.a lp*.o
-	mkdir $D/lib
-	cp liblpeg.a $D/lib
+	mkdir -p $D/usr/lib/musl/lib
+	cp liblpeg.a $D/usr/lib/musl/lib
 }

@@ -3,5 +3,6 @@
 git=https://github.com/martanne/vis
 ref=heads/master
 deps='lua lpeg'
+static=musl
 conf='--prefix= --sharedir=/usr/lib --docdir=/usr/lib/doc --disable-curses \
 	--enable-lpeg-static --disable-tre --disable-selinux --disable-acl'

@@ -1,3 +1,5 @@
+# without its full-screen prompt and its cache, so that it's static
 url='https://github.com/adrianlopezroche/fdupes/releases/download/v$v/fdupes-$v.tar.gz'
 ver='tag https://github.com/adrianlopezroche/fdupes v'
-deps='ncurses pcre2 sqlite'
+static=musl
+conf='--without-ncurses --without-sqlite'
