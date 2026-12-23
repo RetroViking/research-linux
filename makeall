@@ -349,9 +349,9 @@ news() {
 # puts tree $D, listed in files.new, into /, as version $v of $p
 # t: what others have; a: the sonames gained or lost
 place() {
-	# the version before stays in old, for -b, as links: they take no time
+	# the version before stays in old, for -b
+	# links take no time, but FAT, in /boot, has none
 	# 700, as an old setuid program may have a hole
-	# FAT, in /boot, has no links
 	# no version, if a release that $p needs had it forgotten
 	test -f files && doas sh -c 'rm -rf old
 		mkdir -m 700 old
