@@ -33,9 +33,7 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 	set --
 	c=
 	for i in $list
-	do	test -f $i || continue
-		l=
-		read l <$i
+	do	read l <$i || continue
 		case $l,$i in
 		'#!'*sh,*|*/build)	set -- "$@" "$i";;
 		*.[ch]|*.patch)	c=1
