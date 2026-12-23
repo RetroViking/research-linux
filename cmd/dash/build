@@ -1,5 +1,6 @@
-url='http://gondor.apana.org.au/~herbert/dash/files/dash-$v.tar.gz'
-ver='latest http://gondor.apana.org.au/~herbert/dash/files/ dash'
+# OpenBSD's copies, as its own site has no https; git needs autoconf
+url='https://ftp.openbsd.org/pub/OpenBSD/distfiles/dash-$v.tar.gz'
+ver='latest https://ftp.openbsd.org/pub/OpenBSD/distfiles/ dash'
 static=musl
 build() {
 	std
