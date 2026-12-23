@@ -7,21 +7,20 @@ vis-menu, vis-open and the other three are run by vis alone, so they go
 beside its Lua files, first in the PATH vis gives what it runs, as git
 does with its own.
 ---
- main.c | 6 ++++++
- 1 file changed, 6 insertions(+)
+ main.c | 5 +++++
+ 1 file changed, 5 insertions(+)
 
 diff --git a/main.c b/main.c
-index 2336c5c..8c94cd0 100644
+index 2336c5c..d278c76 100644
 --- a/main.c
 +++ b/main.c
-@@ -1329,6 +1329,12 @@ static const KeyAction vis_action[] = { KEY_ACTION_LIST(KEY_ACTION_STRUCT) };
+@@ -1329,6 +1329,11 @@ static const KeyAction vis_action[] = { KEY_ACTION_LIST(KEY_ACTION_STRUCT) };
  
  int main(int argc, char *argv[])
  {
-+	/* vis-menu and the others are beside the Lua files, not in the user's PATH */
++	/* vis-menu and the others are beside the Lua files */
 +	char path[PATH_MAX];
-+	const char *old = getenv("PATH");
-+	snprintf(path, sizeof path, VIS_PATH ":%s", old ? old : "/bin");
++	snprintf(path, sizeof path, VIS_PATH ":%s", getenv("PATH"));
 +	setenv("PATH", path, 1);
 +
  	for (int i = 1; i < argc; i++) {

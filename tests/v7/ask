@@ -2,7 +2,7 @@
 # ask command ...: what v7 itself answers, in SIMH, on a copy of its disk
 # DISK: the disk, an RP06 with v7 on it, where it is not the user's own
 # each command is a line of v7's shell; # there erases a character
-import os, pty, select, shutil, sys, tempfile, time
+import atexit, os, pty, select, shutil, sys, tempfile, time
 
 disk = os.environ.get('DISK') or \
 	os.path.expanduser('~/local/src/SIMH/unix_v7/rp06-0.disk')
@@ -19,10 +19,11 @@ if pid == 0:
 	os.execv('/bin/pdp11', ['pdp11', 'ini'])
 out, pos = b'', 0
 
-def end(msg=0):
+# however it ends: the disk is 174 MB, in memory
+@atexit.register
+def end():
 	os.kill(pid, 9)
 	shutil.rmtree(d)
-	sys.exit(msg)
 
 # what came before w, looked for after the last one found
 def until(w):
@@ -30,7 +31,7 @@ def until(w):
 	t = time.time() + 10
 	while (i := out.find(w, pos)) < 0:
 		if time.time() > t:
-			end('ask: no %r after: %s' %
+			sys.exit('ask: no %r after: %s' %
 				(w, out[pos:].decode('latin-1')))
 		if select.select([tty], [], [], .05)[0]:
 			out += os.read(tty, 4096)
@@ -53,4 +54,3 @@ for c in sys.argv[1:]:
 	a = until(b'=: ')
 	r = until(b'\n').strip()
 	print('$ %s\n%s' % (c, a), end='' if r == '0' else '(exit %s)\n' % r)
-end()

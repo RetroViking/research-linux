@@ -14,7 +14,7 @@ alone, so not pts/3 either.
  3 files changed, 9 insertions(+), 4 deletions(-)
 
 diff --git a/getty.c b/getty.c
-index cef5c4e..c87754b 100644
+index cef5c4e..47580fa 100644
 --- a/getty.c
 +++ b/getty.c
 @@ -88,7 +88,9 @@ main(int argc, char *argv[])
@@ -22,7 +22,7 @@ index cef5c4e..c87754b 100644
  	sigaction(SIGHUP, &sa, NULL);
  
 -	/* Clear all utmp entries for this tty */
-+	/* Clear all utmp entries for this tty, which login writes without /dev/ */
++	/* Clear all utmp entries for this tty, by the name login writes */
 +	if (!strncmp(tty, "/dev/", 5))
 +		tty += 5;
  	fp = fopen(UTMP_PATH, "r+");
