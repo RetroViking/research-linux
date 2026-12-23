@@ -113,7 +113,7 @@ install: ga
 	!
 	# uses links lb, under the names of makeall's own variables
 	recipe cmd/uses <<-!
-	deps=lb url=file://$U/lb-1.0.tar.gz ver='echo 7'
+	deps=lb url=file://$U/lb-1.0.tar.gz ver='echo 7' rm=bin/none
 	build() {
 		w=/x p=x t=x
 		mkdir \$D/bin

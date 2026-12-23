@@ -46,6 +46,10 @@ up() {
 	rm -r $t
 }
 
+# what this run has to remember
+N=`mktemp -d`
+trap 'rm -r $N' 0
+
 # LC_ALL=C, as comm needs one order everywhere
 LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
@@ -104,6 +108,14 @@ unpack() {
 	shift
 	LC_ALL=en_US.UTF-8 bsdtar -xf $D/a "$@"
 	rm $D/a
+}
+
+# asks for the newest version of package $p, ahead of its turn
+ask() {
+	git= ref= url= ver=
+	P=`dir $p`
+	. ./$P/build
+	newest >$N/$p
 }
 
 # sets new, upstream's commit for release v
@@ -187,7 +199,7 @@ std() {
 
 # t: what the packages but $P install, sorted
 others() {
-	t=`mktemp`
+	t=$N/.others
 	for f in $S/*/files $S/*/*/files
 	do	test $f = $S/$P/files || cat $f
 	done | sort >$t
@@ -248,6 +260,10 @@ src() {
 # then gives what stays its names
 trim() (
 	cd $D
+	# a release moved or dropped them, or never had them
+	for f in $rm
+	do	test -e "$f" -o -h "$f" || echo "$p: rm: no $f"
+	done
 	for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
 	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc \
 		usr/lib/help usr/man/man3 lib/systemd usr/lib/systemd \
@@ -316,6 +332,19 @@ trim() (
 	done
 )
 
+# what $p gains, by comm's -13, or loses, by -23
+# a directory stands for what is in it
+news() {
+	d=x
+	comm $1 files files.new | while read f
+	do	case $f in
+		$d/*)	;;
+		*)	echo "$p: $2: $f"
+			d=$f
+		esac
+	done
+}
+
 # installs $D, and records it; exits 3 if a soname changed
 put() {
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
@@ -341,7 +370,6 @@ put() {
 		done' sh $D <files.new
 	# the last version's files, but those another package has now
 	test -f files && comm -23 files files.new | comm -23 - $t | del
-	rm $t
 	# a directory it left, with others' files in it (python3.15, at 3.16)
 	# those that need $p forget their version, to be built in the new one
 	# but not if one that doesn't need it is there too (/usr/lib)
@@ -360,6 +388,11 @@ put() {
 	# the sonames gained or lost
 	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null |
 		sort | uniq -u`
+	# a first build would name them all
+	if [ -f files ]
+	then	news -13 new
+		news -23 gone
+	fi
 	mv files.new files
 	echo "$v" >version
 	# seconds, to find what's slow
@@ -420,7 +453,6 @@ drop() {
 	esac
 	others
 	test -f $P/files && comm -23 $P/files $t | del
-	rm $t
 	c="gh release delete-asset packages $p.tar.zst -y"
 	$c || echo "$p: its asset stays in the release: $c" >&2
 	rm -rf $P
@@ -467,7 +499,8 @@ one() (
 	-u)	up
 		exit 2
 	esac
-	v=`newest`
+	v=`cat $N/$p 2>/dev/null`
+	test "$v" || v=`newest`
 	case $v in '') die "$p: no release found"; esac
 	b=`cat $P/version 2>/dev/null`
 	case $opt in
@@ -494,14 +527,25 @@ case $opt in
 esac
 
 built= failed= abi=
-# every package, after those it needs
-for p in `for b in */build */*/build
+all=`for b in */build */*/build
 	do	p=${b%/build} p=${p#*/}
 		echo $p $p
 		for d in \`needs $p\`
 		do	echo $d $p
 		done
 	done | tsort`
+# sixteen upstreams at a time: one by one, they take minutes
+case $opt$# in
+0|-n0)	n=0
+	for p in $all
+	do	ask &
+		n=`expr $n + 1`
+		test `expr $n % 16` != 0 || wait
+	done
+	wait
+esac
+# every package, after those it needs
+for p in $all
 do	one "$@"
 	case $? in
 	0)	built="$built $p";;

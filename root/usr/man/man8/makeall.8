@@ -16,7 +16,7 @@ makeall \- build and install the system
 .I Makeall
 goes through every package: each directory of /usr/src/cmd and /usr/src/lib, and /usr/src/sys and /usr/src/root,
 in the order their recipes' deps put them.
-It asks each upstream for its newest release,
+It asks each upstream for its newest release, sixteen at a time,
 and where that differs from the one built,
 fetches it, moves your commits onto it,
 builds it, installs it, and sends it to the repo's release,
@@ -120,6 +120,14 @@ Python's modules, from python3.15 to python3.16.
 Last, if it built anything, GLib's index of settings,
 /usr/lib/glib-2.0/schemas/gschemas.compiled.
 .SH "WHAT IT TELLS YOU"
+Of a package that was there before, each file that this build added or dropped,
+as new: or gone:. A directory stands for what is in it.
+Name in the recipe's rm what nothing here needs.
+.PP
+Each name in the recipe's rm that the build did not make, as rm: no.
+The release has moved or dropped it: correct the recipe, or what it named may be back
+under another name.
+.PP
 If it built or removed anything, it runs /usr/src/tests/hier,
 which names each file that
 .IR hier (7)
