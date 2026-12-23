@@ -4,6 +4,8 @@ Your task: find where the system makes our lives (the user's, yours, a stranger'
 
 The goal: adding, removing, patching and updating a program, going back when an update is bad, and moving to another computer each take one command or a few lines, and stay done. We don't come back to something only because upstream moved. Where upstream does force our hand, as in the "manual intervention" posts of Arch's news, we know before it stops us, and the work is small.
 
+There is no limit to how simple and easy something can be. Even when we think we're doing it the easy way, it's probably still wayward and complicated. So the goal above is not where to stop: if something already takes one command, ask why it needs that one. The same goes for what this test has made easier before.
+
 Test 02 looks for what is broken. This one looks for what works, but only because one of us remembers it, watches it, waits for it or mends it again and again. Two examples of what it's for: the kernel took 45 minutes to build each week, until its objects were kept in sys/obj (dfbcb939); and "do the next test" replaced long explanations of what to check.
 
 ## How to look

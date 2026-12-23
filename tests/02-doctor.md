@@ -9,6 +9,21 @@ Some links for convenience; your search is not limited here, I'm just providing 
 - <https://git.2f30.org/fs/>
 - <https://github.com/kisslinux/>
 
+## Stress the programs
+
+Don't only read the programs: try to break them, on purpose. Put each one in a situation that real life could bring, chosen to trip it, and see whether it stops safely or does something disastrous: deletes or overwrites the wrong files, leaves half a file where a good one was, fills the disk, stops the boot, locks you out. Start with those that can do the most harm (makeall, install, rc, shutdown, hotplug, mountctl, safe, sendto). For example:
+
+- the disk fills up, or the power goes, in the middle of an update or a move;
+- the Wi-Fi drops halfway through a download, or the server sends an error page in place of the file;
+- a USB disk is pulled out while something writes to it;
+- the same program is started twice, or its key is held down;
+- a name has blanks, quotes, a newline or a `-` at its start; a file is empty, or huge; a link points nowhere;
+- a command fails and prints nothing, and its empty answer becomes part of a path that is then deleted.
+
+Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), on a small disk image that is easy to fill, in a namespace for rc and shutdown. Never do it on the real disk or home, and never fill this laptop's RAM, which freezes it for hours.
+
+What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing.
+
 ## What found the most, the first time (2026-12-22)
 
 - Arch's packages count on each other: its kernel config turns off what systemd turns on at boot (SysRq). For each setting taken from Arch, who finished the job there?
