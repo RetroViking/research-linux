@@ -430,8 +430,9 @@ After the installation:
 - **Set your time zone**, `TZ` in `root/etc/profile`. It is the rule of the zone itself, as in
   v7. On the ISO, `tail -1 /usr/share/zoneinfo/<zone>` prints it.
 - **Name your graphics driver** in `lib/mesa/build`, and run `makeall mesa`. The recipe builds
-  only the driver of Intel's Haswell (crocus). Without its driver, X works, but slowly. Most
-  of the other drivers need LLVM.
+  only the driver of Intel's Haswell (crocus). Without its driver, X works, but slowly. AMD's
+  driver (radeonsi) and Nvidia's (nouveau) build without LLVM, and newer Intel's (iris) needs
+  it to build.
 - **To join another Wi-Fi network**, press Super+Shift+I. Without X:
 
   ```

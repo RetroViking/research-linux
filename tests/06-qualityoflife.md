@@ -21,28 +21,16 @@ A fix takes a step away. A script, an option or a page that one of us must remem
 For every patch in cmd, lib and sys: will the next release make us touch it again?
 
 - Is it still needed? Upstream may have fixed the same thing in another way: then ours goes, and theirs stays. Or the recipe changed, and with it the patch's reason. Or an option, a variable or another program does it already.
-- Will it still apply? Don't wait for the release to say so: try it now, on upstream's development branch. This merges our commits onto it in a scratch directory, touches nothing in `src`, and fetches only what differs (mesa takes 3 seconds; the kernel takes a minute and 200 MB, from torvalds/linux):
-
-  ```
-  P=/usr/src/lib/mesa t=<a new directory in your scratchpad>
-  git init -q --bare $t
-  echo $P/src/.git/objects >$t/objects/info/alternates
-  cp $P/src/.git/shallow $t
-  cd $t
-  git remote add origin https://gitlab.freedesktop.org/mesa/mesa.git
-  git config remote.origin.promisor true
-  git fetch -q --depth 1 --filter=blob:none origin HEAD
-  git merge-tree --write-tree --name-only --merge-base=`git -C $P/src rev-parse upstream` \
-  	FETCH_HEAD `git -C $P/src rev-parse master`
-  ```
-
-  It prints a tree, then any conflict. If `git diff FETCH_HEAD <tree>` is empty, upstream has all of our changes, and makeall's rebase will drop them by itself. A package that comes as a tarball (no `.git/shallow` to copy) has a git upstream too, whose address its recipe doesn't name. That a patch applies doesn't mean that it's right: read what upstream changed around it.
+- Will it still apply? Don't wait for the release to say so: `./patches` tries them all now, on each upstream's development branch, in a minute. That a patch applies doesn't mean that it's right: read what upstream changed around it. A conflict there may be with the next major version alone (transmission's): the branch of the next release says more.
 - Can it be made to last? In this order: send it upstream (bugreports.md), as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
+
+  Two examples, of 2026-12-23. mesa's took a file out of a list where upstream then added another: it names its own files now, and leaves upstream's list alone. musl's said `< 0x60` where upstream then wrote `<= 0x5f`: it's upstream's own commit now, which goes by itself.
 
 ## Updating
 
 - What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, glibc, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
 - What changes, or stops changing, without a word? That's worse than what stops: a release that never comes looks like no news. A recipe's `ref`, `url` and `ver` each assume something of upstream (how it names tags, the look of a page, a series of versions), so ask what makeall would say on the day that's no longer true.
+  `./alpine` compares our versions with Alpine's. In its first run it found readline without the six fixes that GNU publishes beside its tarball.
 - What builds, but doesn't run? How would we know before the user does?
 
 ## Adding and removing
@@ -57,24 +45,43 @@ Suppose that today's update of a program, of a library that half the system link
 
 Today the system fits one laptop, and `install` fits it to others only in part. archinstall is the measure: go through what it asks, one menu at a time, as test 01 goes through hier(7) (https://github.com/archlinux/archinstall, archinstall/lib/global_menu.py). For each, does `install` ask it, find it by itself, take this laptop's answer without saying so, or leave the user to discover it? To find is better than to ask, and to ask better than to assume. Not every menu is worth having (LVM, a choice of bootloaders), so say which aren't, and why. Think of real cases: a desktop with an AMD card and a cable instead of Wi-Fi, a new Intel laptop, a disk shared with Windows, a virtual machine for someone who only wants a look. And of what comes after the install: a device bought next year, or a second computer that follows the same repo.
 
+What archinstall asks, gone through on 2026-12-23:
+
+| It asks | `install` |
+|---|---|
+| root's password, a user | asks |
+| disk | asks, but takes all of it: no room beside Windows, no `/home` of its own |
+| firmware | finds what the ISO loaded; not Intel's sound firmware (SOF), which linux-firmware lacks |
+| graphics driver | assumes Haswell's (crocus) |
+| network | takes the ISO's Wi-Fi networks; `rc` asks for an address on `wlan0` alone, so a cable does nothing, on this laptop too, whose bar would show it |
+| time zone | assumes Bucharest's |
+| keyboard | assumes the US layout |
+| host's name | assumes `machine` |
+| swap | assumes 8 GB, whatever the memory |
+| language | English, as glibc has one locale here |
+| mirrors, bootloader, kernels, desktop, applications, clock | not worth asking: there is one of each, and that is the system |
+
+So a desktop with a cable installs, and then has no network; a virtual machine too, with a slow X. To mend, the first of them first, once there is a second computer.
+
 ## Time
 
-`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? `makeall -n` counts too (251 seconds for some 200 packages, as it asks their upstreams one at a time), and so does each package's upload.
+`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? gcc takes 44 minutes, two or three times a year, and mesa some 20. `makeall -n` takes 28 seconds, where it took 149 while it asked one upstream at a time.
 
-## Known when this test was written (2026-12-22)
+## Known
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
-- Nine bug reports wait in bugreports.md, and fourteen more entries there name patches nobody has weighed. Each patch upstream takes is one we never mend again.
-- The first patches of st, dwm and dmenu hold everything we changed there, in one commit each: 2,876, 2,028 and 586 lines. One conflict stops all of it.
-- `makeall -n` says that a release is out, not whether our patches survive it, though the check above takes seconds.
-- A file that a release adds goes in without a word, unless it's in a directory that hier(7) lists (`/bin`, `/etc`, `/lib`, `/usr/lib`), where `tests/hier` names it; and so does an `rm` that no longer matches anything. makeall has both lists in hand (`files` and `files.new`), but we compare them by hand (TODO.txt, WATCH).
-- An upstream that renames its tags leaves its package on the old release for good. Only a comparison with Repology, twice a year, if one of us remembers, would show it.
-- makeall replaces a package's archive in the release, so going back is a rebuild (44 minutes for gcc), where unpacking the one before would take seconds.
-- What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes.
-- `install` takes this laptop's answers without saying so for the time zone (Bucharest's, which the README says how to change), the keyboard's layout (US), and the host's name (`machine`). It takes the whole disk or nothing, and goes online by Wi-Fi alone. mesa has the driver of one GPU family.
-- After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose.)
+- bugreports.md: nine reports wait to be sent, eleven more entries name patches nobody has weighed, and four are with their upstream. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
+- makeall replaces a package's archive in the release, so going back is a rebuild (44 minutes for gcc). After a bad glibc it's not even that: `git`, `bsdtar`, `gcc` and `curl` need glibc, and the release has the bad one by then.
+- What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
+- After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
+- A file deleted by a recipe's new `rm` goes from the disk only at the next build, or by hand, as test 03 did with thousands.
+
+Weighed, and left as they are:
+
+- The first patches of st, dwm and dmenu hold everything we changed there, in one commit each. Of the commits of two years, 5 of dwm's 24, 1 of st's 11 and none of dmenu's 11 would have met them, each in a line or three. Splitting 5,500 lines would save little of that.
+- `makeall -n` says that a release is out, not whether our patches survive it. A conflict stops its own package alone, and the installed one stays.
 
 ## When you're done
 
-Put in `log`'s note, beside what was done, three numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch. The test works if they fall. On 2026-12-22 we carried 69 patches, and mesa's was the only conflict among those tried: not those of the packages that come as tarballs, but for dash's, nor gcc's.
+Put in `log`'s note, beside what was done, three numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version.

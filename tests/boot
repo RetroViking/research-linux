@@ -1,0 +1,25 @@
+#!/bin/sh
+# boot: what did not come up, half a minute after a login, when all is started
+# silence is health; the network and Bluetooth's state are the bar's to show
+for p in hotplugd keyd dbus-daemon bluetoothd wpa_supplicant sdhcp cron \
+	dwm status clipkeep xhidecursor pipewire wireplumber rclone
+do	pgrep -x $p >/dev/null || echo "not running: $p"
+done
+while read d m _
+do	case $d in
+	'#'*)	continue
+	esac
+	grep -q " $m " /proc/mounts || echo "not mounted: $m"
+done </etc/fstab
+grep -q '^/' /proc/swaps || echo no swap
+test -d /sys/class/bluetooth/hci0 || echo no Bluetooth controller
+# with no card, WirePlumber makes a dummy
+wpctl status | sed '/Sources:/,$d' | grep -v Dummy | grep -q '\*.*vol:' ||
+echo no sound card
+# err and worse; a journal is replayed after a disk was left unclean
+doas /etc/dmesg | sed -n 's/^<[0-3]>/kernel: /p
+	/recovery complete/s/^<.>/unclean shutdown: /p'
+# it tries fbdev and vesa too, which are not here
+sed -n 's/^\[.*\] (EE) /X: /p' $HOME/local/var/state/xorg/Xorg.0.log |
+	grep -v '"fbdev"\|"vesa"'
+exit 0

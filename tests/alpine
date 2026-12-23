@@ -1,0 +1,33 @@
+#!/bin/sh
+# alpine: which packages Alpine has in a newer version than makeall built
+# a recipe whose upstream renamed its tags finds no news, and says nothing
+# not shown: what Alpine lacks, and what follows a branch, as it has no number
+a=https://dl-cdn.alpinelinux.org/alpine/edge
+{	cd /usr/src
+	for f in cmd/*/version lib/*/version
+	do	p=${f%/*} p=${p#*/}
+		read v _ <$f
+		v=${v##*/} v=${v#$p-}
+		# Alpine's mako is another program
+		grep -q '^	pymod ' ${f%/*}/build && p=py3-$p
+		echo "= $p $v"
+	done
+	# _p20261212 is a snapshot, -r3 Alpine's third build
+	for r in main community
+	do	curl -fsS $a/$r/x86_64/APKINDEX.tar.gz | bsdtar -xOf - APKINDEX
+	done | sed -n 's/_p[0-9]*-r/-r/; s/-r[0-9]*$//; s/^[PV]://p' |
+		paste -d ' ' - -
+} | awk '
+function newer(a, b,  i, n, m, x, y) {
+	gsub(/[^0-9]+/, " ", a)
+	gsub(/[^0-9]+/, " ", b)
+	n = split(a, x, " ")
+	m = split(b, y, " ")
+	for (i = 1; i <= n && i <= m; i++)
+		if (x[i] != y[i]) return y[i] + 0 > x[i] + 0
+	return m > n
+}
+$1 == "="	{ v[tolower($2)] = $3; next }
+$1 in v && v[$1] ~ /[0-9][._-][0-9]/ && newer(v[$1], $2) {
+	print $1 ": " v[$1] ", Alpine " $2
+}'

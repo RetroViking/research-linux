@@ -1,0 +1,68 @@
+#!/bin/sh
+# patches [package ...]: which of our commits the next release would stop on
+# or has already: tried on upstream's development branch, src left alone
+# a package from a tarball has its git here; mandoc has none, only CVS
+cd /usr/src
+T=`mktemp -d -p .`
+trap 'rm -rf $T' 0
+up() {
+	case $1 in
+	binutils)	echo https://sourceware.org/git/binutils-gdb.git;;
+	bluez)	echo https://github.com/bluez/bluez;;
+	dash)	echo https://git.kernel.org/pub/scm/utils/dash/dash.git;;
+	gcc)	echo https://github.com/gcc-mirror/gcc;;
+	htop)	echo https://github.com/htop-dev/htop;;
+	jq)	echo https://github.com/jqlang/jq;;
+	make)	echo https://git.savannah.gnu.org/git/make.git;;
+	nss)	echo https://github.com/nss-dev/nss;;
+	openbsd)	echo https://github.com/openbsd/src;;
+	sys)	echo https://github.com/torvalds/linux;;
+	transmission)	echo https://github.com/transmission/transmission;;
+	*)	git=
+		. ./$2/build
+		echo $git
+	esac
+}
+
+# package, its directory
+try() {
+	s=$PWD/$2/src u=`up $1 $2` d=
+	case $u in
+	'')	echo "$1: not tried"
+		return
+	esac
+	# its tarball has the repository in a directory
+	test $1 = nss && d=:nss
+	git init -q --bare $T/$1
+	cd $T/$1
+	echo $s/.git/objects >objects/info/alternates
+	cp $s/.git/shallow . 2>/dev/null
+	git remote add origin $u
+	git config remote.origin.promisor true
+	git fetch -q --depth 1 --filter=blob:none origin HEAD 2>err || {
+		echo "$1: `sed '$!d' err`"
+		return
+	}
+	b=`git -C $s rev-parse upstream` m=`git -C $s rev-parse master`
+	t=`git merge-tree --write-tree --name-only --no-messages \
+		--merge-base=$b$d FETCH_HEAD $m$d 2>err`
+	case $? in
+	0)	git diff --quiet FETCH_HEAD $t &&
+		echo "$1: upstream has it all";;
+	1)	echo "$1: conflict:" `echo "$t" | sed 1d`;;
+	*)	echo "$1: `sed '$!d' err`"
+	esac
+}
+
+n=0
+for f in `ls -d sys/*.patch */*/*.patch | sed 's|/[^/]*$||' | sort -u`
+do	p=${f##*/}
+	case " ${*:-$p} " in
+	*" $p "*)	try $p $f &
+		n=`expr $n + 1`
+		test `expr $n % 12` != 0 || wait
+	esac
+done
+wait
+set -- sys/*.patch */*/*.patch
+echo "$# patches"

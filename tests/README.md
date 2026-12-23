@@ -51,6 +51,22 @@ to see the difference show.
   packages that fail, an upload offline, a removal. It takes a few seconds, and nothing it
   does leaves `/tmp`.
 
+## What the updates will bring
+
+Test 06 starts from these two. Each says nothing of what is well.
+
+- `patches [package ...]` tries our commits on each upstream's development branch, and
+  names those that the next release would stop on, and those that upstream has already,
+  which `makeall` will drop by itself. It touches nothing in `src`, and takes a minute.
+- `alpine` names each package that Alpine has in a newer version. `makeall -n` says the same,
+  but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours
+  then stays on the old release, and nothing says so. It takes three seconds.
+
+## After a boot
+
+`boot` names what did not come up: a daemon, a disk, the sound, an error in the kernel's log
+or X's. Silence is health. Run it half a minute after you log in, when all has started.
+
 ## Comparing the disk with hier(7)
 
 `hier` prints each file that hier(7) leaves out, and each name in it that is not on the disk.
