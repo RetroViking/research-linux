@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 20:47:14 +0200
+Subject: [PATCH] login: a terminal without a name keeps no one out
+
+musl finds the name through /proc. When /etc/rc stops before it mounts
+/proc, as at a syntax error, ttyname fails, and login refused everyone,
+root too: there was no way in to mend rc but another system.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ login.c | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+
+diff --git a/login.c b/login.c
+index 7a656a3..dd68218 100644
+--- a/login.c
++++ b/login.c
+@@ -116,13 +116,15 @@ main(int argc, char *argv[])
+ 	if (pw_check(pw, pass) <= 0)
+ 		exit(1);
+ 
++	/* musl asks /proc, which isn't there if rc failed early: mend it, then */
+ 	tty = ttyname(0);
+-	if (!tty)
+-		eprintf("ttyname:");
+-
+-	writeutmp(user, tty);
+-	if (chown(tty, uid, gid) < 0)
+-		weprintf("chown %s:", tty);
++	if (tty) {
++		writeutmp(user, tty);
++		if (chown(tty, uid, gid) < 0)
++			weprintf("chown %s:", tty);
++	} else {
++		weprintf("ttyname:");
++	}
+ 
+ 	if (initgroups(user, gid) < 0)
+ 		eprintf("initgroups:");
