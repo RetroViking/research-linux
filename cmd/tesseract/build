@@ -1,6 +1,7 @@
 # for maimpick, in English and Italian
 # git builds only with autotools or CMake: built directly
 # each SIMD file has its instructions, as tesseract picks one when it starts
+# no AVX-512: releases add files for it, each with flags of its own
 # no debug fonts, a TIFF, for which leptonica would need libtiff
 git=https://github.com/tesseract-ocr/tesseract
 ref='tags/[0-9]*'
@@ -11,19 +12,18 @@ build() {
 		s/@GENERIC_MICRO_VERSION@/$c/; s/@PACKAGE_VERSION@/$a.$b.$c/" \
 		include/tesseract/version.h.in >include/tesseract/version.h
 	o=`printf '%s\n' src/tesseract.cpp src/*/*.cpp | sort |
-		sed '\|^src/training/|d; s/cpp$/o/'`
+		sed '\|^src/training/|d; /avx512/d; s/cpp$/o/'`
 	set -- -Iinclude \
 		`printf '%s\n' src/*/ | sed '\|^src/training/|d; s/^/-I/'` \
 		`pkg-config --cflags lept`
 	make -f - $o <<-EOF
 	CPPFLAGS += $* -DTESSDATA_PREFIX='"/usr/lib"'
 	CPPFLAGS += -DTESSERACT_DISABLE_DEBUG_FONTS -DHAVE_SSE4_1 -DHAVE_AVX
-	CPPFLAGS += -DHAVE_AVX2 -DHAVE_FMA -DHAVE_AVX512F
+	CPPFLAGS += -DHAVE_AVX2 -DHAVE_FMA
 	%sse.o: CXXFLAGS += -msse4.1
 	%avx.o: CXXFLAGS += -mavx
 	%avx2.o: CXXFLAGS += -mavx2
 	%fma.o: CXXFLAGS += -mfma
-	%avx512.o: CXXFLAGS += -mavx512f
 	%/dotproduct.o: CXXFLAGS += -O3 -ffast-math -fopenmp-simd -DOPENMP_SIMD
 	EOF
 	c++ $LDFLAGS -o tesseract $o `pkg-config --libs lept`

@@ -31,11 +31,14 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 - What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, glibc, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
 - What changes, or stops changing, without a word? That's worse than what stops: a release that never comes looks like no news. A recipe's `ref`, `url` and `ver` each assume something of upstream (how it names tags, the look of a page, a series of versions), so ask what makeall would say on the day that's no longer true.
   `./alpine` compares our versions with Alpine's. In its first run it found readline without the six fixes that GNU publishes beside its tarball.
+- What does a recipe spell out that upstream adds to? Tesseract's gave each kind of SIMD file its flags, and 5.5.6 brought a new kind, which stopped the build. It leaves AVX-512 out now, where the new ones come.
 - What builds, but doesn't run? How would we know before the user does?
 
 ## Adding and removing
 
 Add a small program we don't have, then remove it. Was anything needed that the README doesn't say? Does anything stay behind? Which lines do many recipes repeat, that makeall could know by itself?
+
+On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which the README says now.
 
 ## Going back
 

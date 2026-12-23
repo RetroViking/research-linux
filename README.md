@@ -285,11 +285,14 @@ A recipe sets some of these names:
 - `unpack <address> <option>...` gets an archive and unpacks it with `bsdtar`'s options.
 - `appimage <address> <directory>` unpacks an AppImage and does not run it.
 
-Three things to know:
+Four things to know:
 
 - A recipe does not change the source. A change to the source is a patch.
 - Meson uses only libraries that are installed. If one is missing, an option left at `auto`
   goes off and nobody tells you. Turn on what you need: `-Dx11=enabled`.
+- A `configure` that is written by hand, as that of `entr`, can ignore the options of `std`
+  and install into `/usr/local`. `makeall` then stops, and names the files. Write a `build()`
+  that ends in `make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D`.
 - A program written here (`cmd/clipkeep`) has no `git` and no `url`. Its source is beside its
   recipe, and its version is the last commit that changed it.
 
