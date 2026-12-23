@@ -24,12 +24,30 @@ Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), o
 
 What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing.
 
+How it was done the second time, and what to use again:
+
+- `uml/ask` boots the system on copies of its disks, cuts its power and turns it off: for init, rc, shutdown, getty, login, cron, and for what a power cut leaves on a real ext4 and FAT.
+- For a program that changes files in steps (makeall), cut it at every moment of a run, not at one, and ask of each: does the next run end as an uncut one does? Then the same with 40, 60, 80 KB of disk left. Each found what the other did not.
+- For what may run twice, run it twice, 200 times.
+- For a program that reads what it cannot trust (st, dwm, dmenu), a copy built with -fsanitize=undefined -fsanitize-trap=all, which needs no library, and with a malloc whose blocks end at an unmapped page. One of dwm must not start programs: the keys pressed at random would reach poweroff.
+- Break the test first. Half of the second visit's tests said nothing was wrong because they did nothing: an empty variable, an option sbase lacks, a check that could not fail.
+
 ## What found the most, the first time (2026-12-22)
 
 - Arch's packages count on each other: its kernel config turns off what systemd turns on at boot (SysRq). For each setting taken from Arch, who finished the job there?
 - Run every script and helper on made-up input, with stand-ins for dmenu, xclip and the like: st's URL picker called a command and two options of grep's that sbase hasn't, and only exited.
 - Read each program's exit codes and what its caller does with them (e2fsck's 2).
 - A fix that seems obvious is tried too: rclone's --addr 0.0.0.0 still answered over IPv6.
+
+## What found the most, the second time (2026-12-23)
+
+- An empty answer that is still a valid word: `git branch -f upstream $new` with nothing in $new means HEAD, so the old source passed for the new release.
+- What one run remembers and the next cannot know: that a library changed its name, so what links it must be built again. What must outlive the run is a file.
+- A step noted before it was done: the version, written before the source had moved, and before the files were on the disk. What says "done" comes last, after a sync.
+- A list of what to keep, where what is not on it is deleted (watchlater): the list must be of what to delete.
+- Errors that nobody can see: an exit status not looked at, a message sent to /dev/null (rc's e2fsck).
+
+It is sound, as tried, so look elsewhere first: rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu.
 
 ## Weighed then, and left as they are
 
@@ -44,3 +62,6 @@ Raise one again only if its reason no longer holds:
 - The log of X names fbdev and vesa as missing: it tries them after modesetting, which draws.
 - When the RAM fills, the kernel doesn't stop the biggest program (/sys/kernel/mm/lru_gen/min_ttl_ms, 0): that would be a long build. What prevents the freeze is building with care, one at a time.
 - Nothing here copies your home elsewhere: I back up what I care about myself.
+- cp leaves half a file on a full disk, as v7's, GNU's and the BSDs' do, for the target may be a device, or have been there before. mv and safe do not.
+- A disk that fills in the middle of git's own checkout leaves a src that makeall asks you to undo: it cannot tell git's half work from yours.
+- st puts the cursor on the wrong line after ESC[2147483647B, and nothing worse: upstream's sum overflows, and is then kept on the screen.
