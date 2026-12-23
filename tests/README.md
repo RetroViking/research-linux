@@ -45,10 +45,28 @@ to see the difference show.
 
   A script that names files or programs by their paths, as `/etc/rc` does, needs `FAKE`,
   which puts them in the home, or it would reach the real ones.
-- `compare/makeall old new` takes both versions of `makeall` through twenty-five steps in a
+- `compare/makeall old new` takes both versions of `makeall` through thirty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
-  packages that fail, an upload offline, a removal, a version gone back to. It takes some
-  seconds, and nothing it does leaves `/tmp`.
+  packages that fail, an upload offline, a removal, a version gone back to, a run cut short.
+  It takes some seconds, and nothing it does leaves `/tmp`.
+
+## Our system, booted without a reboot
+
+`uml/ask command ...` boots this system in User Mode Linux, a kernel that runs as a program,
+and prints what it answers: its real `init`, `rc`, `getty`, `login` and `shutdown`, on copies of
+its disks. It takes a few seconds, and needs no root. So nothing that starts or stops the system
+has to wait for the user's reboot. Three commands are its own: `cut` is a power cut, `off` a
+`poweroff`, which says if it left a disk unclean, and after both it boots again; `console`
+prints what the console said.
+
+```
+cd uml; ./ask -n ../../root 'echo hi >note' off 'cat note' console
+```
+With `-n`, the files of a directory go over the system's: here, those of `root` that are not
+installed yet. On its console `swapon`, `keyd` and `bluetoothd` complain, as it has no swap file,
+keys or Bluetooth, and nothing else should. `wlan0` is there, `/dev/sda` is a disk to pull out
+(`echo 1 >/sys/block/sda/device/delete`), and two ends of a cable can be made (veth).
+`uml/mklinux` makes the kernel, once, in some ten minutes.
 
 ## What the updates will bring
 

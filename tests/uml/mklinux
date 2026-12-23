@@ -1,0 +1,27 @@
+#!/bin/sh
+# mklinux makes what ask runs, linux and mke2fs, here, in some 10 minutes
+# not named build, as makeall takes each one for a recipe
+# linux is sys's own source built as a program (arch/um), with config alone
+set -e
+cd `dirname $0`
+h=$PWD s=/usr/src/sys/src e=/usr/src/cmd/e2fsprogs/src
+PATH=/usr/lib/build:$PATH LC_ALL=C
+MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo`
+export PATH LC_ALL MAKEFLAGS
+# links to the source take no room, but on its own disk; makeall skips .uml
+t=/usr/src/.uml
+rm -rf $t
+mkdir -p $t/e2
+trap 'rm -rf $t' 0
+rsync -a --exclude .git --link-dest=$s $s/ $t/linux
+git -C $s archive HEAD arch/um | bsdtar -xf - -C $t/linux
+cd $t/linux
+make ARCH=um O=$t/obj KCONFIG_ALLCONFIG=$h/config allnoconfig
+grep '^CONFIG.*=[y"]' $h/config | grep -vxFf $t/obj/.config && exit 1
+make ARCH=um O=$t/obj linux
+cp $t/obj/linux $h
+cd $t/e2
+$e/configure --disable-nls --disable-fuse2fs --disable-uuidd
+make libs
+make -C misc mke2fs
+cp misc/mke2fs $h
