@@ -2,7 +2,8 @@
 # and the pages for those who write git tools
 # its pages come built, as they need asciidoc
 git=https://github.com/git/git
-ref='tags/v*'
+# 3.0 needs Rust: 2.98 is the last but two before it, and 2.* gets fixes after
+ref='tags/v2.*'
 deps='curl zlib'
 x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport
 	cvsexportcommit svn send-email p4'
