@@ -3,7 +3,14 @@
 # GitHub: musl's own tags, as git.musl-libc.org is slow
 git=https://github.com/kraj/musl
 ref='tags/v1.*'
+# glibc's locale, for widths.c
+deps=glibc
 build() {
+	# how many columns a character takes, as glibc has it
+	# musl's own tables are of 2019, and st draws newer emoji two wide
+	cc -o widths ../widths.c
+	./widths 0 >src/ctype/nonspacing.h
+	./widths 2 >src/ctype/wide.h
 	# -Os, as it's most of every program: printf is 8 KB, not 15
 	./configure --prefix=/usr/lib/musl --disable-shared CFLAGS=-Os
 	make
@@ -19,8 +26,11 @@ build() {
 	mkdir $D/usr/lib/build
 	cat >$D/usr/lib/build/musl-gcc <<-\!
 	#!/bin/sh
-	exec cc "$@" -static -fno-link-libatomic -Os -fno-asynchronous-unwind-tables -ffunction-sections -fdata-sections \
-		-Wl,--gc-sections,-z,noseparate-code,-z,norelro -specs /usr/lib/musl/lib/musl-gcc.specs
+	exec cc "$@" -static -fno-link-libatomic -Os \
+		-fno-asynchronous-unwind-tables \
+		-ffunction-sections -fdata-sections \
+		-Wl,--gc-sections,-z,noseparate-code,-z,norelro \
+		-specs /usr/lib/musl/lib/musl-gcc.specs
 	!
 	chmod 755 $D/usr/lib/build/musl-gcc
 }
