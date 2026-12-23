@@ -15,7 +15,8 @@ umount -R /mnt 2>/dev/null || :
 lsblk -dpo NAME,SIZE,MODEL -e 7
 echo -n 'The disk to install on: '
 read disk
-test -b "$disk" || die "$disk is no disk"
+# nor a part of one: sfdisk would write inside it
+test "`lsblk -dno TYPE "$disk" 2>/dev/null`" = disk || die "$disk is no disk"
 case $disk in *[0-9]) p=${disk}p;; *) p=$disk; esac
 if mount ${p}2 /mnt 2>/dev/null && test -f /mnt/installing
 then	echo 'An install stopped on it: this one goes on from there.'
