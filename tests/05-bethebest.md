@@ -11,6 +11,8 @@ Do your best to beat absolutely everything else available (a core goal of the pr
 - <https://git.2f30.org/fs/>
 - <https://github.com/kisslinux/>
 
+`git://git.2f30.org` answers no clone (2026-12-23): read its files on the web. The other three clone in seconds. What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job.
+
 ## Overcome our own limits
 
 To be the best is also to overcome what limits the system today. "Work in progress", in [the README](../README.md), lists it: the reliance on glibc, which keeps the system from being static throughout; on bad software, such as D-Bus, GLib and GTK, and systemd's interfaces; on programs that come already built. The reasons there say why each one stays for now, not that it must stay forever. Take them one at a time, the one that holds back the most first:

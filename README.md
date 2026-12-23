@@ -183,11 +183,11 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **glibc** | Firefox, OnlyOffice and the other programs that come already built need it. So do the programs that load code while they run, which a static program cannot do: the graphics drivers, PipeWire, GTK, `cmus`, Python. |
-| **Dynamic programs** (92 of the 215 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
+| **glibc** | The programs that come already built need it: Firefox, OnlyOffice, ScanTailor, Node, `adb`, and Claude Code. The programs that load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python) need a shared C library, but it can be musl: Alpine runs them on it. Alpine also has Firefox, Node and `adb` for musl, and Claude Code has a build for it. OnlyOffice and ScanTailor have none. glibc can go when these two are replaced, or bring their own glibc, as GIMP does. |
+| **Dynamic programs** (91 of the 215 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
 | **`/lib64`** | One link. Each glibc program has the name `/lib64/ld-linux-x86-64.so.2` in it, because the rules for x86-64 fix that name. It goes with glibc. |
-| **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. |
-| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. |
+| **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
+| **GLib and GTK** | Firefox and OnlyOffice need GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with both of the first two, as Firefox has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of glibc and the kernel need GNU's `grep`, `sed`, `awk`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So is `yt-dlp`. |
@@ -263,7 +263,7 @@ A recipe sets some of these names:
 |---|---|
 | `git` | the repository of the developers |
 | `ref` | what to follow there: `'tags/v*'` is the newest release (not a test release), `heads/master` is the development |
-| `url`, `ver` | for a package that comes as a file and not from git. `url` is its address, with `$v` for the version. `ver` is a command that prints the newest version (see below). With `ver` and no `url`, the package comes already built, and `build()` gets it |
+| `url`, `ver` | for a package that comes as a file and not from git. `url` is its address, with `$v` for the version. It starts with `https`: `makeall` refuses `http`, because what it gets runs as root in the end. `ver` is a command that prints the newest version (see below). With `ver` and no `url`, the package comes already built, and `build()` gets it |
 | `tar` | which part of the file to unpack, as patterns and options of `bsdtar`, if the file has no top directory: `--exclude CVS usr.bin/diff` |
 | `deps` | the packages that the build needs |
 | `conf` | options for `configure`, `meson` or `make`. The build expands it when it starts, so `'LDFLAGS="$LDFLAGS"'` works. A line that continues on the next one must end in `\` |
