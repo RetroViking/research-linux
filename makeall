@@ -51,6 +51,12 @@ LC_ALL=C CC=cc CFLAGS='-O2 -pipe' CXXFLAGS='-O2 -pipe' CPPFLAGS= LDFLAGS=
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH
 
+# what is fetched runs as root in the end: no http, by a redirect neither
+# file is for tests/compare/makeall
+curl() {
+	command curl --proto =https,file "$@"
+}
+
 # the newest version on page $1, where pattern $2 has its \(...\)
 listed() {
 	curl -fsL $1 | sed -n "s|.*$2.*|\1|p" |
@@ -257,8 +263,10 @@ trim() (
 	# whatever its build passed the linker: libtool drops -s
 	# strip refuses a script, harmlessly, but breaks a kernel: not /boot
 	# an upstream binary stays as it came
+	# writable, or strip fails on it (mandoc)
 	test "$git$url" -o -z "$ver" &&
 	find . -type f ! -path './boot/*' \( -perm -100 -o -name '*.so*' \) \
+		-exec chmod u+w {} + \
 		-exec strip --strip-unneeded {} + 2>/dev/null || :
 	# the file is named libz.so.1, its soname, not libz.so.1.3.1
 	for f in lib/lib*.so*
