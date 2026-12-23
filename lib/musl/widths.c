@@ -1,4 +1,7 @@
-/* prints musl's table of the characters that are $1 columns wide, 0 or 2, by glibc's wcwidth */
+/*
+ * widths 0, widths 2: the characters of that width, for musl's wcwidth
+ * an index by the high bits, then each block of 256 characters that differs
+ */
 #define _XOPEN_SOURCE 700
 #include <locale.h>
 #include <stdio.h>
@@ -9,21 +12,21 @@
 int
 main(int argc, char *argv[])
 {
-	/* the index takes the place of the first 16, and its bytes end at 255 */
+	/* the index is as long as 16 blocks, so they start at 16, up to 255 */
 	static unsigned char t[240][32], b[32];
 	int c, i, n = 0;
 
-	if (argc != 2 || !setlocale(LC_CTYPE, "en_US.UTF-8"))
+	/* or every width is wrong */
+	if (!setlocale(LC_CTYPE, "en_US.UTF-8"))
 		return 1;
 	for (i = 0; i < 512; i++) {
 		memset(b, 0, sizeof(b));
-		for (c = 0; c < 256; c++)
+		for (c = 0; c < 256; c++) {
 			if (wcwidth(i * 256 + c) == atoi(argv[1]))
 				b[c / 8] |= 1 << c % 8;
+		}
 		for (c = 0; c < n && memcmp(t[c], b, sizeof(b)); c++)
 			;
-		if (c == 240)
-			return 1;
 		if (c == n)
 			memcpy(t[n++], b, sizeof(b));
 		printf("%d,\n", 16 + c);
