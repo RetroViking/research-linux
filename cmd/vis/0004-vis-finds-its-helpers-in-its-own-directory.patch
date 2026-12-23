@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 23 Dec 2026 15:52:16 +0200
+Subject: [PATCH] vis finds its helpers in its own directory
+
+vis-menu, vis-open and the other three are run by vis alone, so they go
+beside its Lua files, first in the PATH vis gives what it runs, as git
+does with its own.
+---
+ main.c | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/main.c b/main.c
+index 2336c5c..8c94cd0 100644
+--- a/main.c
++++ b/main.c
+@@ -1329,6 +1329,12 @@ static const KeyAction vis_action[] = { KEY_ACTION_LIST(KEY_ACTION_STRUCT) };
+ 
+ int main(int argc, char *argv[])
+ {
++	/* vis-menu and the others are beside the Lua files, not in the user's PATH */
++	char path[PATH_MAX];
++	const char *old = getenv("PATH");
++	snprintf(path, sizeof path, VIS_PATH ":%s", old ? old : "/bin");
++	setenv("PATH", path, 1);
++
+ 	for (int i = 1; i < argc; i++) {
+ 		if (argv[i][0] != '-') {
+ 			continue;

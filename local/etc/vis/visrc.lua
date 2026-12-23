@@ -81,6 +81,6 @@ vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
 	if base == 'bm-files' or base == 'bm-dirs' then
 		vis:command('!shortcuts')
 	elseif base == 'xresources' then
-		vis:command('!xrdb ' .. path)
+		vis:command('!xrdb -nocpp ' .. path)
 	end
 end)

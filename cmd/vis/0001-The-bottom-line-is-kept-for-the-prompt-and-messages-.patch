@@ -1,4 +1,4 @@
-From 8dfab2fc973099d1cdbf4a78548a4bda73807a79 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Fri, 18 Dec 2026 19:27:46 +0200
 Subject: [PATCH] The bottom line is kept for the prompt and messages, blank
@@ -90,6 +90,3 @@ index c75c1e6..58f1721 100644
  	}
  	free(cmd);
  	return keys;
--- 
-2.56.1
-

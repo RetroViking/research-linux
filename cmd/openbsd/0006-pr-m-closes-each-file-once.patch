@@ -1,4 +1,4 @@
-From 1b53c40f963124f45dcefa35fc0fad69b4164e55 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Wed, 23 Dec 2026 15:37:05 +0200
 Subject: [PATCH] pr: -m closes each file once
@@ -23,6 +23,3 @@ index 7d4b53a..33226ec 100644
  			    --actf;
  			}
  		    } else
--- 
-2.98.0
-

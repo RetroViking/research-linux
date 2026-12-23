@@ -1,4 +1,4 @@
-From 708b3b6833f962141fe3edd43c7381c9ed6d53c8 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:29:21 +0200
 Subject: [PATCH] Patches and settings, which README.md describes
@@ -581,6 +581,3 @@ index 2ed77be..5a0d7d7 100644
  void drw_scm_free(Drw *drw, Clr *scm, size_t clrcount);
  
  /* Cursor abstraction */
--- 
-2.56.1
-

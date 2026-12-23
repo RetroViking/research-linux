@@ -1,4 +1,4 @@
-From b056e0367ce783ce5a8e1c8db291964cd086f672 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 19:57:44 +0200
 Subject: [PATCH] patch: dirname gets a copy of the file's name
@@ -23,6 +23,3 @@ index 61219f8..b5645a6 100644
  			perror("dirname");
  			my_exit(2);
  		}
--- 
-2.98.0
-

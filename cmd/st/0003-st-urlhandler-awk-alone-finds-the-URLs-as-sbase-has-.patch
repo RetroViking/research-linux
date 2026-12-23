@@ -1,4 +1,4 @@
-From ba270b13a7eedabb81d9a0c7cb8d8d26ddb136f6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Tue, 22 Dec 2026 16:40:30 +0200
 Subject: [PATCH] st-urlhandler: awk alone finds the URLs, as sbase has no tac
@@ -35,6 +35,3 @@ index 7cae222..d3a8387 100755
  test "$urls" || exit
  
  case $1 in
--- 
-2.56.1
-

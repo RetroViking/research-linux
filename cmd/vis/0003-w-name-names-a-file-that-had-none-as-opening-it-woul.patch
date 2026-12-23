@@ -1,4 +1,4 @@
-From 6ff1c616f65fb6c8ed1f55627df877916dd7207e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 02:57:15 +0200
 Subject: [PATCH] :w <name> names a file that had none, as opening it would: it
@@ -38,6 +38,3 @@ index c3a2bc9..6d7890d 100644
  VIS_INTERNAL const char *register_get(Vis*, Register*, s64 *length);
  VIS_INTERNAL const char *register_slot_get(Vis*, Register*, size_t slot, s64 *length);
  
--- 
-2.56.1
-

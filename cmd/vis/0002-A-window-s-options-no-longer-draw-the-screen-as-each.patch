@@ -1,4 +1,4 @@
-From f2209be7d6d214bcade118bf04fce788d7d334d2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sat, 19 Dec 2026 21:33:24 +0200
 Subject: [PATCH] A window's options no longer draw the screen as each is set:
@@ -24,6 +24,3 @@ index 2fbd850..c56f473 100644
  }
  
  bool ui_window_init(Ui *tui, Win *w, enum UiOption options) {
--- 
-2.56.1
-

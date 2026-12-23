@@ -274,7 +274,7 @@ the reason goes.
 | What | Why it stays for now |
 |---|---|
 | **glibc** | The programs that come already built need it: Firefox, OnlyOffice, ScanTailor, Node, `adb`, and Claude Code. The programs that load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python) need a shared C library, but it can be musl: Alpine runs them on it. Alpine also has Firefox, Node and `adb` for musl, and Claude Code has a build for it. OnlyOffice and ScanTailor have none. glibc can go when these two are replaced, or bring their own glibc, as GIMP does. |
-| **Dynamic programs** (86 of the 215 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
+| **Dynamic programs** (79 of the 206 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
 | **`/lib64`** | One link. Each glibc program has the name `/lib64/ld-linux-x86-64.so.2` in it, because the rules for x86-64 fix that name. It goes with glibc. |
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
 | **GLib and GTK** | Firefox and OnlyOffice need GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with both of the first two, as Firefox has no other way to draw on Linux. |

@@ -103,8 +103,6 @@ puts lines in columns
 the lines that two sorted files share
 .IP cp
 copies
-.IP cpp
-the C preprocessor
 .IP curl
 gets a file from an address
 .IP cut
@@ -127,10 +125,8 @@ how two files differ
 .IP dirname
 a file's directory
 .IP dmenu
-.IP dmenu_path
 .IP dmenu_run
-.IP stest
-the menu; the last three make it start programs
+the menu; and the one that starts programs
 .IP doas
 runs a command as root
 .IP du
@@ -190,10 +186,6 @@ speaks to GitHub, for
 edits pictures, cf /usr/lib/gimp
 .IP git
 keeps the history of sources, cf /usr/lib/git-core
-.IP git-receive-pack
-.IP git-upload-pack
-.IP git-upload-archive
-what git runs on the other side
 .IP grep
 finds lines
 .IP gzip
@@ -213,7 +205,6 @@ what is running, and what it costs
 .IP id
 who you are
 .IP install
-.IP xinstall
 copies a file, and sets its owner and mode, for builds
 .IP ip
 the network's addresses and devices
@@ -374,10 +365,8 @@ cuts a file in pieces
 .IP sponge
 reads all, then writes: a file can replace itself
 .IP st
-.IP st-copyout
 .IP st-sixel
-.IP st-urlhandler
-the terminal; copies a command's output; draws a picture; opens a link
+the terminal; and what draws a picture in it
 .IP stat
 a file's inode: its owner, size and times
 .IP strings
@@ -396,7 +385,6 @@ copies its input to a file as it passes
 reads the text in a picture
 .IP test
 compares, and asks about files
-.IP tic
 .IP tput
 .IP tset
 .IP reset
@@ -428,12 +416,7 @@ runs a program in a view of its own, to test scripts
 .IP uptime
 since when the computer runs
 .IP vis
-.IP vis-clipboard
-.IP vis-complete
-.IP vis-digraph
-.IP vis-menu
-.IP vis-open
-the editor, and its helpers
+the editor
 .IP waitpid
 waits for a program that is not your child
 .IP watch
@@ -569,7 +552,7 @@ the backlight's; written by shutdown, for
 to set at the next boot
 .IP cron
 the clock daemon,
-.IR cron (1)
+.IR cron (8)
 .IP crontab
 what cron runs, and when
 .IP dmesg
@@ -599,8 +582,7 @@ stops the computer: the last line of shutdown
 stops a disk
 .IP hosts
 .IP resolv.conf
-.IP services
-names of computers, the name server, and names of services, read by the C library
+names of computers, and the name server, read by the C library
 .IP hotplug
 run for each device event,
 .IR hotplug (8)
@@ -680,6 +662,8 @@ headers that depend on the computer
 .IP dri/
 .IP gbm/
 mesa's GPU drivers, and the one that decodes films
+.IP cpp
+the C preprocessor, as in v7; cc \-E does the same
 .IP gcc/
 passes of
 .IR cc (1):
@@ -1026,7 +1010,7 @@ getconf's answers for the C compiler
 .IP gio-launch-desktop
 starts a program, for GLib
 .IP git-core/
-git's commands that are not in git itself
+git's commands that are not in git itself, and what it runs on the other side
 .IP glib/
 GTK's settings: schemas/gschemas.compiled is their index; written by
 .IR makeall (8)
@@ -1062,6 +1046,11 @@ how to build with what has only headers
 its modules
 .IP ssl/
 the CA certificates: whom to believe on the web; SSL_CERT_FILE names them
+.IP st-copyout
+.IP st-urlhandler
+helpers of
+.IR st (1):
+copy the output of a command, and open a link
 .IP terminfo/
 what each terminal can do
 .IP tessdata/
@@ -1071,7 +1060,7 @@ GTK's keys
 .IP transmission/
 its web page
 .IP vis/
-how it colours each language, in Lua
+how it colours each language, in Lua; and its helpers
 .IP xcb/
 X's protocol, from which libxcb is written
 .IP xkeyboard-config/
@@ -1187,6 +1176,14 @@ and nearly all else open them by name.
 /boot/linux
 v7's kernel was /unix, but the firmware can read only the ESP.
 .TP
+/mnt
+A disk that comes and goes needs an empty directory to be mounted on.
+v7 had one more disk, and it was /usr.
+.TP
+/lost+found
+.IR e2fsck (8)
+makes it again at each full check.
+.TP
 /lib64
 Every glibc program has /lib64/ld-linux-x86-64.so.2 written in it,
 the one name that the rules for x86-64 fix.
@@ -1202,6 +1199,7 @@ README.md says the rest.
 There is no /sbin and no /usr/local: every program is in /bin,
 but for those only the system or root should run, which are in /etc,
 out of PATH, as in v7: scripts name them in full.
+A program that only another one runs is in /usr/lib, as diffh was, for diff.
 There is no /run and no /var: what a program keeps while it runs is in /tmp,
 and the little that must last is in /etc.
 There is no /usr/share: data is in /usr/lib,

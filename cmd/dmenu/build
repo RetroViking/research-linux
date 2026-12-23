@@ -1,4 +1,6 @@
+# our dmenu_run needs neither dmenu_path nor stest
 git=https://git.suckless.org/dmenu
 ref=heads/master
 deps='libX11 libXft libXinerama'
 conf='X11INC=/usr/include X11LIB=/lib'
+rm='bin/dmenu_path bin/stest'

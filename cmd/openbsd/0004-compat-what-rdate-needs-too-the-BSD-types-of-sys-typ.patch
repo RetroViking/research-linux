@@ -1,13 +1,15 @@
-From c51eae179ad23c2aa6335c76bedc9d8d5aaf33fb Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 10:00:01 +0200
 Subject: [PATCH] compat: what rdate needs, too: the BSD types of sys/types.h,
- which OpenBSD's headers bring by the way, SA_LEN, and arc4random_buf, as the
- kernel's random bytes, for the nonce rdate sends the time server
+ which OpenBSD's headers bring by the way, SA_LEN, arc4random_buf, as the
+ kernel's random bytes, for the nonce rdate sends the time server, and that
+ server's port as a number, as there's no /etc/services
 
 ---
- compat/compat.h | 16 ++++++++++++++++
- 1 file changed, 16 insertions(+)
+ compat/compat.h      | 16 ++++++++++++++++
+ usr.sbin/rdate/ntp.c |  2 +-
+ 2 files changed, 17 insertions(+), 1 deletion(-)
 
 diff --git a/compat/compat.h b/compat/compat.h
 index 24a5566..308d546 100644
@@ -33,6 +35,16 @@ index 24a5566..308d546 100644
 +{
 +	getrandom(buf, n, 0);
 +}
--- 
-2.98.0
-
+diff --git a/usr.sbin/rdate/ntp.c b/usr.sbin/rdate/ntp.c
+index 72a111f..87c1db0 100644
+--- a/usr.sbin/rdate/ntp.c
++++ b/usr.sbin/rdate/ntp.c
+@@ -141,7 +141,7 @@ ntp_client(const char *hostname, int family, struct timeval *new,
+ 	memset(&hints, 0, sizeof(hints));
+ 	hints.ai_family = family;
+ 	hints.ai_socktype = SOCK_DGRAM;
+-	ierror = getaddrinfo(hostname, "ntp", &hints, &res0);
++	ierror = getaddrinfo(hostname, "123", &hints, &res0);
+ 	if (ierror) {
+ 		errx(1, "%s: %s", hostname, gai_strerror(ierror));
+ 		/*NOTREACHED*/

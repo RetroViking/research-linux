@@ -1,4 +1,4 @@
-From d514838c7769b3417c9f9e4a7b426452fe24fcb1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Michael Forney <mforney@mforney.org>
 Date: Sat, 4 Jun 2016 18:40:37 -0700
 Subject: [PATCH] patch: Avoid d_namlen
@@ -20,6 +20,3 @@ index 3197d73..20804a4 100644
  			continue;
  
  		this_version = version_number(file, dp->d_name, file_name_length);
--- 
-2.98.0
-

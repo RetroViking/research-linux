@@ -1,4 +1,4 @@
-From e95b71dd97e37521febf59b1ae82e2cc042557d7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 13 Dec 2026 23:29:20 +0200
 Subject: [PATCH] Patches and settings, which README.md describes
@@ -435,7 +435,7 @@ index 6a846ed..0000000
 -
 diff --git a/README.md b/README.md
 new file mode 100644
-index 0000000..2bc0960
+index 0000000..d901cc7
 --- /dev/null
 +++ b/README.md
 @@ -0,0 +1,59 @@
@@ -454,7 +454,7 @@ index 0000000..2bc0960
 +  columns of the shell's screen with that program's colors, and `reset` no longer crashes
 +  st after a reverse scroll followed by a taller window.
 +- [externalpipe](https://st.suckless.org/patches/externalpipe/), piping the whole
-+  scrollback to two scripts installed alongside st:
++  scrollback to two scripts in `/usr/lib`:
 +  - `st-urlhandler`: <kbd>alt+l</kbd> opens and <kbd>alt+y</kbd> copies a URL, newest first.
 +  - `st-copyout`: <kbd>alt+o</kbd> copies the output of a command. It recognises prompt
 +    lines by comparing them with the current prompt, which works when the prompt
@@ -956,7 +956,7 @@ diff --git a/config.def.h b/config.h
 similarity index 86%
 rename from config.def.h
 rename to config.h
-index fd2bd87..4a955c4 100644
+index fd2bd87..80cfa7c 100644
 --- a/config.def.h
 +++ b/config.h
 @@ -5,7 +5,16 @@
@@ -1036,9 +1036,9 @@ index fd2bd87..4a955c4 100644
 +#define TERMMOD (Mod1Mask|ShiftMask)
 +
 +/* commands for externalpipe, which pipes them the scrollback */
-+static char *openurlcmd[] = { "st-urlhandler", "-o", NULL };
-+static char *copyurlcmd[] = { "st-urlhandler", "-c", NULL };
-+static char *copyoutput[] = { "st-copyout", NULL };
++static char *openurlcmd[] = { "/usr/lib/st-urlhandler", "-o", NULL };
++static char *copyurlcmd[] = { "/usr/lib/st-urlhandler", "-c", NULL };
++static char *copyoutput[] = { "/usr/lib/st-copyout", NULL };
  
  static Shortcut shortcuts[] = {
  	/* mask                 keysym          function        argument */
@@ -2871,6 +2871,3 @@ index 76f572d..982d599 100644
  void
  expose(XEvent *ev)
  {
--- 
-2.56.1
-

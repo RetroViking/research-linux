@@ -1,4 +1,4 @@
-From ccefbfb499b28798a6bce1bfacfce5ddb0b87de7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 01:49:54 +0200
 Subject: [PATCH] st.1: the helpers this st installs, st-urlhandler, st-copyout
@@ -53,6 +53,3 @@ index b0db35a..59c3ef5 100644
  .SH CUSTOMIZATION
  .B st
  can be customized by creating a custom config.h and (re)compiling the source
--- 
-2.56.1
-

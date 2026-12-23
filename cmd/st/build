@@ -9,4 +9,6 @@ build() {
 	mkdir -p $TERMINFO
 	std
 	rm $TERMINFO/s/st $TERMINFO/s/st-[!2]*
+	# only st runs them
+	mv $D/bin/st-copyout $D/bin/st-urlhandler $D/usr/lib
 }

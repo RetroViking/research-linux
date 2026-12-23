@@ -14,10 +14,13 @@ build() {
 	std
 	# for v7's shell, which has no [ of its own
 	ln -s test $D/bin/[
-	# builds look for install
-	ln -s xinstall $D/bin/install
-	ln -s xinstall.1 $D/usr/man/man1/install.1
 	# where v7 had them
-	mkdir $D/etc
-	mv $D/bin/mknod $D/bin/cron $D/etc
+	mkdir $D/etc $D/usr/man/man8
+	cd $D/bin
+	mv mknod cron ../etc
+	# its name everywhere else
+	mv xinstall install
+	cd ../usr/man
+	mv man1/xinstall.1 man1/install.1
+	mv man1/cron.1 man8/cron.8
 }
