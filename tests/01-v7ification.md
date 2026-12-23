@@ -29,3 +29,16 @@ Raise one again only if its reason no longer holds:
 - A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
 - Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.
 - pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop, gh and keyd's place in /bin stay at my word.
+- /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin until X is next built, as X has its path in it.
+
+## How the second walk went (2026-12-23)
+
+The first walk had matched the names and the places, so there was little left to see by reading. What found the most:
+
+- Running each form that v7's pages give on our commands, some 110 of them (`v7/commands.md` has the result). pr crashed on `-m`, an option of 1979.
+- Running what must fail, 139 commands, and asking which said they hadn't: `cp f f` and `mv f f`, which could cost the only copy of a file.
+- Reading v7's source beside ours for the same job, not alone: its cron looked at the crontab each minute, where ours needed a signal, and in seeing why, a bug that skipped a minute's jobs.
+- Asking of each name in /bin who runs it. Those that one program alone runs are its helpers, and go in /usr/lib; hier(7) says so now.
+- Asking v7 itself, in SIMH (`v7/ask`). It corrected `v7/commands.md` where v7's pages are silent: `expr length`, `tail -r`.
+
+A check that found nothing had read nothing, three times in this walk: a list with paths from another directory, sbase's tr, which writes no NUL, and an empty X server that forgets all once its last client leaves. Print how much was read beside what was found.

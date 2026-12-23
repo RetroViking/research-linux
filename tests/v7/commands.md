@@ -2,11 +2,14 @@
 
 From v7's man pages and source, for the session that rewrites RL's scripts in v7's forms. What isn't listed, v7 didn't have.
 
+What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` boots it in SIMH, on a copy of its disk, and prints what each command does, in some six seconds.
+
 **sh** (the Bourne shell, 17 KB):
 - control: `if … then … elif … else … fi`, `for i in …`, `for i do` (the arguments), `while`, `until`, `case … in a|b) …;; esac`, `{ … }`, `( … )`, `&&`, `||`, `&`. `^` is a pipe, as `|`.
 - it isn't a guess: v7's shell runs here (`../../STYLE.md`).
 - built in: `: . break continue cd eval exec exit export login newgrp read readonly set shift times trap umask wait`. `set` takes `-e -k -n -t -u -v -x`.
 - not built in: `test` (`/bin/test`, whose source answers to `[` too, though v7 had no link of that name; here `/bin/[` is that link), `echo` (`/bin/echo`), `pwd`, `kill`.
+- an error ends the line it is in: `${x:-y}` is a `bad substitution`, `$((1+1))` and `f() {` are syntax errors, `! true` is `!: not found`, `export Q=1` is `not an identifier`, and `set -f` a `bad option`.
 - not there at all: functions, `$(…)` (backquotes only), `unset`, `return`, `local`, `getopts`, `type`, `command`, `printf`, `read -r`, `!` before a pipeline, arithmetic `$((…))`, `~`.
 - parameters: `$1`…`$9`, `$*`, `$@`, `$#`, `$-`, `$?`, `$$`, `$!`; `${x-word}`, `${x=word}`, `${x?word}`, `${x+word}`, only without the colon: `${x:-word}` (unset or empty) is System III's. A blank in `word` needs quotes: `${1+"-d $1"}`. No `${#x}`, `${x#…}`, `${x%…}`.
 - `read` takes one blank between two words, and the rest go into the second; and no builtin can be redirected (`read x <file` is `illegal io`), but a loop can (`done <file`).
@@ -17,7 +20,7 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 
 **test**: `-r -w -f -d -s -t [fd] -z -n`, `s1 = s2`, `s1 != s2`, `s1`, `n1 -eq -ne -gt -ge -lt -le n2`, `! -a -o ( )`. Not: `-e`, `-x`, `-h`/`-L`, `-b -c -p -u -g -k`, `-nt -ot`. Undocumented: `-l string` gives its length, for the number tests (`test -l "$x" -gt 5`). `!` binds tighter than `-a`, and `-a` than `-o`: `[ ! x -o y ]` is true if y is. So it is in `/bin/[` and in ksh, but dash, with a `test` of its own, takes those four words as POSIX does, for not (x or y): write `[ y -o ! x ]`, which is the same in all. v7's own refused a string alone before `-a` or `-o`: `-n "$x"` there.
 
-**expr**: `| & < <= = != >= > + - * / % :` (ed's regular expressions, `\(…\)` to keep a part) and `( )`. No `length`, `substr`, `index` or `match` words.
+**expr**: `| & < <= = != >= > + - * / % :` (ed's regular expressions, `\(…\)` to keep a part) and `( )`. Its source has more, which its page leaves out, and v7 answers: `==`, `length s`, `substr s from n`, `index s chars` and `match s re`. Ours has none of them.
 
 **echo**: `-n` only, and any first word that starts with `-n` is taken for it (`echo -nothing here` prints `here`, with no new line). No escapes (`\n`, `\c`), which came later, and which dash's and Korn's have.
 
@@ -26,21 +29,21 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 | Command | Options | Not there (often used today) |
 |---|---|---|
 | awk | `-F c`, `-f file`; `print`, `printf`, `sprintf`, `split`, `substr`, `index`, `length`, `log`, `int`, `exp`, `sqrt`, `while`, `for`, `for (i in a)`, `if`, `next`, `exit`, `break`, `continue`, `#` comments | `sub`, `gsub`, `match`, `getline`, `system`, `delete`, `tolower`, `toupper`, functions, `-v` (all 1985's awk) |
-| sed | `-n`, `-e`, `-f`; `a b c d D g G h H i l n N p P q r s t w x y = !`, `{ }`, labels | `-i`, `-E`, `+` |
+| sed | `-n`, `-e`, `-f`; not in its page: `-g`, as if each `s` ended in `g`; `a b c d D g G h H i l n N p P q r s t w x y = !`, `{ }`, labels | `-i`, `-E`, `+` |
 | grep | `-v -c -l -n -b -s -h -y -e -f`, `-x` (fgrep only); egrep (full regular expressions) and fgrep (strings) apart | `-i` (it's `-y`), `-q` (it's `-s`), `-E`, `-F`, `-o`, `-r`, `-w` |
-| find | `-name -perm -type [bcdf] -links -user -group -size -inum -atime -mtime -newer -exec -ok -print`, `! -o ( )` | `-maxdepth`, `-path`, `-prune`, `-type l`, `-iname`, `-print0`, `-delete`, `-exec … +` |
+| find | `-name -perm -type [bcdf] -links -user -group -size -inum -atime -mtime -newer -exec -ok -print`, `! -o ( )`; not in its page: `-ctime`, `-a`, `-cpio` | `-maxdepth`, `-path`, `-prune`, `-type l`, `-iname`, `-print0`, `-delete`, `-exec … +` |
 | sort | `-mubdfinrtx -c -o -T`, keys as `+pos1 -pos2` (`m.n`, fields counted from 0) | `-k`, `-s`, `-V`, `-h` |
 | tr | `-c -d -s`, ranges `a-z`, octal `\012` | classes (`[:alpha:]`), `\n` |
 | ls | `-l -t -a -s -d -r -u -c -i -f -g` | `-h`, `-1`, `-A`, `-F`, `-R` |
-| tail | `+n` or `-n`, with `l`, `b` or `c` after: `tail -20`, `tail +3c` | `-n 20`, `-f` |
-| date | prints, or sets (`date yymmddhhmm`) | `+format` (it prints one fixed form, ctime's) |
+| tail | `+n` or `-n`, with `l`, `b` or `c` after: `tail -20`, `tail +3c`; not in its page: `r`, the lines in reverse (`tail -r`) | `-n 20`, `-f` |
+| date | prints, or sets (`date yymmddhhmm.ss`; ours takes POSIX's order, `mmddhhmmyy`); not in its page: `-u` | `+format` (it prints one fixed form, ctime's) |
 | uniq | `-u -d -c`, `-n` (skip fields), `+n` (skip chars) | `-f`, `-s`, `-i` |
 | diff | `-e -f -b -h` | `-u`, `-c`, `-r`, `-q` |
-| od | `-b -c -d -o -x`, offset `+n[.][b]` | `-t`, `-A`, `-j`, `-N` |
+| od | `-b -c -d -o -x`, together too (`-bc`), offset `+n[.][b]` | `-t`, `-A`, `-j`, `-N` |
 | pr | `-n` (columns), `+n`, `-h`, `-w`, `-l`, `-t`, `-s c`, `-m` | numbered lines: v7's `-n` is n columns; `pr -n` numbering lines, the README's example, is System V's (and POSIX's, and OpenBSD's) |
 | cp, mv | two files, or files into a directory | `-r`, `-p`, `-f`, `-i` |
 | rm | `-f -r -i` | |
-| ln | `ln name1 [name2]` | `-s` (no symbolic links until 4.2BSD), `-f` |
+| ln | `ln name1 [name2]`; not in its page: `-f`, by which root links a directory | `-s` (no symbolic links until 4.2BSD), `-f` as it is now |
 | mkdir | names only | `-p` |
 | kill | `-signo` as a number | names (`-TERM`), `-s`, `-l` |
 | cat | `-u` | everything else (the README's point) |
@@ -53,9 +56,41 @@ From v7's man pages and source, for the session that rewrites RL's scripts in v7
 | comm | `-1 -2 -3` | |
 | join | `-a -e -j -o -t` | |
 | split | `-n` | `-l`, `-b` |
-| who | `who`, `who am i` | |
+| who | `who`, `who file`, `who am i` (any two words do) | `-m` |
 | nice, nohup | `nice -n cmd`; nohup at nice 5 | |
 | look | `-d -f` | |
 | basename | `string [suffix]` | `-a`, `-s` |
+| ar | one of `d r q t p m x`, with `v u a i b c l` | `s` (it's `ranlib`) |
+| cal | `[month] year`: the year is needed | |
+| chmod | octal, or `[ugoa][+-=][rwxstugo]`, with commas | `-R`, `X` |
+| chown, chgrp | `owner file ...`, `group file ...` | `-R`, `-h`, `owner:group` |
+| col | `-b -f -x` | |
+| dd | `if of ibs obs bs cbs skip files seek count`, `conv=ascii,ebcdic,ibm,lcase,ucase,swab,noerror,sync`; sizes in `k b w`, and `2x4` | `status`, `notrunc` |
+| df | `[filesystem ...]`: free blocks | `-h`, `-k` |
+| file | names; not in its page: `-f list` | `-b`, `-i`, `-L` |
+| login, su, passwd | `[name]` | `su -`, `su -c` |
+| m4 | files alone | `-D` |
+| make | `-f -i -k -n -t -r -s`; not in its page: `-d -p -q -S`, and `NAME=value` as an argument | `-j`, `-C`, `:=`, `?=`, `include`, `%` rules |
+| man | `[chapter] title ...`, `-t -n -k -e -w` | |
+| mount, umount | `[special name [-r]]`, `special` | `-t`, `-o`, `-a` (its `rc` names each) |
+| nm | `-g -n -o -p -r -u` | `-D`, `-C` |
+| pwd, sync, tty, yes | nothing; `tty -s` works, though not in its page | `pwd -P` |
+| rev, size, strip, ranlib, tsort | names | |
+| sleep | seconds | fractions, `m`, `h` |
+| stty | `even odd raw cooked cbreak nl echo lcase tabs ek hup` and most with `-`, `erase c`, `kill c`, `cr0 nl0 tab0 ff0 bs0` and up, a speed | `sane`, `-a`, `-g`, `size`; ours has all but `even`, `odd` and the names of terminals |
+| sum | `file`: a checksum and blocks | `cksum` |
+| tar | one of `r x t u c`, with `v w f b l m` | `z`, `C`, `-` before the key is not needed |
+| time | `command` | `-p` |
+| at | `time [day] [file]` | |
+| cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here | `*/5`, names, `#` |
+
+**What v7 took, and ours refuses** (tried on both, 2026-12-23). A script of the first mantle can't use these here:
+
+- a number as an option: `nice -5`, `split -2`, `uniq -1` and `uniq +2`, `sort +1 -2`, `tail +3` and a letter after it (`tail -3c`), `join -j1 2`; and `sort -T`;
+- a letter: `od -c`, and an offset; `ls -s` and `-g`; `grep -y` and `-b`; `find -inum`; `dd`'s `files` and EBCDIC;
+- a word: `who am i`, `who file`. `df /usr` lists every file system, whatever it's given;
+- a command: `sum`, `egrep`, `fgrep`, `newgrp`, and those that went on the first walk (`../01-v7ification.md`).
+
+The rest of what their pages say works: `ar as basename bc cal cat chmod chown cmp col comm cp date dc diff du echo ed expr file kill ln make mkdir mknod mv nm passwd pr ps pwd rev rm sleep strip su sync tar tee test time touch tr tsort tty wc`.
 
 **Not in v7, which RL's scripts run** (each conversion has to keep, or find v7's way around): `head` (it's `sed 10q`), `cut` (awk, or `expr :`), `paste`, `xargs`, `printf`, `dirname` (`expr "$f" : '\(.*\)/'`), `readlink`, `mktemp`, `env`, `id`, `install`, `seq`, `setsid`, `watch`, `tput`, `flock`, `pgrep`/`pkill` (v7: `ps` and `kill`), `which` (`command -v`, itself not v7's), `hostname`, `uptime`, `free`, `zcat`, `chroot`, `locale`, and the modern daemons' own clients (`wpa_cli`, `bluetoothctl`, `ip`, …), which have no v7 counterpart.

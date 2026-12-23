@@ -1,0 +1,56 @@
+#!/bin/python3
+# ask command ...: what v7 itself answers, in SIMH, on a copy of its disk
+# DISK: the disk, an RP06 with v7 on it, where it is not the user's own
+# each command is a line of v7's shell; # there erases a character
+import os, pty, select, shutil, sys, tempfile, time
+
+disk = os.environ.get('DISK') or \
+	os.path.expanduser('~/local/src/SIMH/unix_v7/rp06-0.disk')
+if not os.path.exists(disk):
+	sys.exit('ask: no disk at ' + disk)
+d = tempfile.mkdtemp()
+shutil.copy(disk, d + '/disk')
+with open(d + '/ini', 'w') as f:
+	f.write('set cpu 11/70\nset cpu 2M\nset rp0 rp06\n'
+		'set rp0 noautosize\natt rp0 disk\nboot rp0\n')
+pid, tty = pty.fork()
+if pid == 0:
+	os.chdir(d)
+	os.execv('/bin/pdp11', ['pdp11', 'ini'])
+out, pos = b'', 0
+
+def end(msg=0):
+	os.kill(pid, 9)
+	shutil.rmtree(d)
+	sys.exit(msg)
+
+# what came before w, looked for after the last one found
+def until(w):
+	global out, pos
+	t = time.time() + 10
+	while (i := out.find(w, pos)) < 0:
+		if time.time() > t:
+			end('ask: no %r after: %s' %
+				(w, out[pos:].decode('latin-1')))
+		if select.select([tty], [], [], .05)[0]:
+			out += os.read(tty, 4096)
+	was, pos = out[pos:i], i + len(w)
+	return was.decode('latin-1').replace('\r', '')
+
+def say(s):
+	time.sleep(.2)
+	os.write(tty, s.encode() + b'\r')
+
+for w, s in ((b'Disabling XQ', 'boot'), (b': ', 'hp(0,0)unix'),
+		(b'# ', '\4'), (b'login: ', 'root'), (b'Password:', 'root'),
+		(b'# ', 'PS1=; stty -echo; cd /tmp; echo re""ady')):
+	until(w)
+	say(s)
+until(b'ready\r\n')
+for c in sys.argv[1:]:
+	say(c)
+	say('echo "=:" $?')
+	a = until(b'=: ')
+	r = until(b'\n').strip()
+	print('$ %s\n%s' % (c, a), end='' if r == '0' else '(exit %s)\n' % r)
+end()
