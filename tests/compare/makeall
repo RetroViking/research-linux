@@ -210,6 +210,7 @@ life() {
 		/rmdir \"\\\$f\"/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|-C / -T -|-C \$R -T -|
 		s|do	test -d \"\\\$d\"|do	test -d \"\$R\$d\"|
+		/-h \"\\\$f\" && continue/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|ldd \\\$f|ldd \$R\$f|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall

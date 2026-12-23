@@ -333,11 +333,12 @@ trim() (
 )
 
 # what $p gains, by comm's -13, or loses, by -23
-# a directory stands for what is in it
+# a directory stands for what is in it, unless another package has it too
 news() {
 	d=x
 	comm $1 files files.new | while read f
-	do	case $f in
+	do	test -e "$f" -o -h "$f" && continue
+		case $f in
 		$d/*)	;;
 		*)	echo "$p: $2: $f"
 			d=$f
@@ -359,6 +360,8 @@ put() {
 	s=`find $D -type f -perm -4000`
 	doas chown -R 0:0 $D
 	case $s in ?*) doas chmod u+s $s; esac
+	# before they are there; a first build would name them all
+	test -f files && news -13 new
 	# by rename, so that a running program keeps its old copy
 	# a new directory moves whole, with its files
 	# a link goes first, or mv moves into the directory it points to
@@ -369,7 +372,10 @@ put() {
 			mv -f "$1$f" "$f"
 		done' sh $D <files.new
 	# the last version's files, but those another package has now
-	test -f files && comm -23 files files.new | comm -23 - $t | del
+	if [ -f files ]
+	then	comm -23 files files.new | comm -23 - $t | del
+		news -23 gone
+	fi
 	# a directory it left, with others' files in it (python3.15, at 3.16)
 	# those that need $p forget their version, to be built in the new one
 	# but not if one that doesn't need it is there too (/usr/lib)
@@ -388,11 +394,6 @@ put() {
 	# the sonames gained or lost
 	a=`sed -n '\|^/lib/lib[^/]*\.so\.|p' files files.new 2>/dev/null |
 		sort | uniq -u`
-	# a first build would name them all
-	if [ -f files ]
-	then	news -13 new
-		news -23 gone
-	fi
 	mv files.new files
 	echo "$v" >version
 	# seconds, to find what's slow
