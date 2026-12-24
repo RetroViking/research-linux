@@ -6,8 +6,6 @@ build() {
 	make -f Makefile-libbz2_so CFLAGS="$CFLAGS -fPIC $LDFLAGS"
 	mkdir -p $D/bin $D/lib $D/usr/include $D/usr/man/man1
 	cp bzip2-shared $D/bin/bzip2
-	ln -s bzip2 $D/bin/bunzip2
-	ln -s bzip2 $D/bin/bzcat
 	cp libbz2.so.$v $D/lib/libbz2.so.1.0
 	cp bzlib.h $D/usr/include
 	cp bzip2.1 $D/usr/man/man1

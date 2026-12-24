@@ -1,4 +1,5 @@
 # dd and mknod are sbase's; tput clear does for clear, init for respawn
+# findmnt, ls -lis, : >file and a loop for mountpoint, stat, truncate, watch
 # no modules, initramfs, disc drive, logs in /var, write, wall
 # nor account without a shell
 # so none of their tools
@@ -12,7 +13,8 @@ rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
 	bin/blkdiscard bin/ctrlaltdel bin/fsfreeze bin/killall5 bin/pivot_root
 	bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog bin/mesg
 	bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate
-	bin/chvt bin/mkswap bin/sysctl bin/respawn bin/eject'
+	bin/chvt bin/mkswap bin/sysctl bin/respawn bin/eject
+	bin/mountpoint bin/stat bin/truncate bin/watch'
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd

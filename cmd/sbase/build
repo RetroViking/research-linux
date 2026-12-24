@@ -1,6 +1,7 @@
 # others have bc, dc, make, tar and flock
 # true, false and nohup are v7's scripts, in root
 # env, id -un, ln and rm do for printenv, whoami, logname, link and unlink
+# pr -n -t, pr -4 -t and sort -o for nl, cols and sponge
 # no syslog for logger, no TFTP
 # the checksums left are for the kernel's, zstd's and gcc's builds
 git=https://git.suckless.org/sbase
@@ -9,6 +10,7 @@ static=musl
 rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/true
 	bin/false bin/nohup bin/logger bin/tftp bin/printenv bin/whoami
 	bin/logname bin/link bin/unlink bin/uudecode bin/uuencode bin/pathchk
+	bin/nl bin/cols bin/sponge
 	bin/sha224sum bin/sha384sum bin/sha512-224sum bin/sha512-256sum'
 build() {
 	std

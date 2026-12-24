@@ -3,3 +3,4 @@ url='https://github.com/tukaani-project/xz/releases/download/v$v/xz-$v.tar.xz'
 ver='tag https://github.com/tukaani-project/xz v'
 conf='--disable-doc --disable-scripts --disable-xzdec --disable-lzmadec \
 	--disable-lzmainfo --disable-lzma-links'
+rm='bin/unxz bin/xzcat'
