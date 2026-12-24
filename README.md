@@ -276,7 +276,7 @@ the reason goes.
 | What | Why it stays for now |
 |---|---|
 | **GIMP's glibc** | GIMP comes with its own glibc, in its own directory. ScanTailor and `adb` exist for glibc only, and start on that one. It goes when GIMP is built here, and the other two are replaced. |
-| **Dynamic programs** (74 of the 215 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. |
+| **Dynamic programs** (74 of the 215 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |

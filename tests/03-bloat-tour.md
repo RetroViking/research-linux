@@ -109,7 +109,7 @@ $
 - /usr/lib, which that tour left: each package's data is named by the program that reads it, so one search of /bin, /etc, /lib and /usr/lib for every suspect's name at once (GNU's grep -raoF -f, a minute or two) says which nothing reads.
 - Compare what a recipe says it leaves out with what is on the disk: OnlyOffice's said "without other languages' translations", and 446 files of them were there.
 - Look at what's missing as well: ip had pages for tunnels this kernel can't make, and none for ip address.
-- A shared library with one user is shared by nobody: 29 of 153, on 2026-12-24. This names them, and recipe(5) says which of them stay. One that is also loaded by name (libva, libnotify) has more users than it shows:
+- A shared library with one user is shared by nobody: 29 of 153, on 2026-12-24, before 19 went into their users. This names them, and recipe(5) says which of them stay. One that is also loaded by name (libva, libnotify) has more users than it shows:
 
   ```
   find /bin /etc /lib /usr/lib -type f ! -path '/usr/lib/gimp/*' | xargs readelf -d 2>/dev/null |

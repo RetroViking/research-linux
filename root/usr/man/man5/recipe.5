@@ -107,11 +107,18 @@ If only one uses it, it is an archive instead, and goes into that program,
 which can stay dynamic for the rest.
 Its conf says \-\-disable-shared, or \-Ddefault_library=static for meson.
 .I Makeall
-builds the program again when the archive changes, so two kinds stay shared:
+builds the program again when the archive changes.
+Three kinds stay shared:
 one whose package has other libraries that are shared, as
 .I makeall
 cannot tell which of them changed;
-and one whose user takes an hour to build, as libdav1d in ffmpeg.
+one whose user takes an hour to build, as libdav1d in ffmpeg;
+and one that has a name inside which its user has too: libplacebo and mpv
+have json_parse, libinput and X's driver for it strv_join.
+A shared library hides it, but from an archive
+.IR ld (1)
+can take one for both, and say nothing.
+Nm \-g on the archive and on the program's object files shows such names.
 .PP
 An archive does not bring the libraries that it needs itself:
 pkg-config \-\-static names them.

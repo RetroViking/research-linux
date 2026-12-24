@@ -307,7 +307,8 @@ life() {
 		build() {
 			test $n = 1
 			mkdir \$D/bin
-			echo 'int lx(void); int main(void) { return lx(); }' >b.c
+			echo 'int lx(void);' >b.c
+			echo 'int main(void) { return lx(); }' >>b.c
 			\$CC -Wl,--allow-shlib-undefined -o \$D/bin/both b.c \\
 				-L$R/lib -llx
 		}
