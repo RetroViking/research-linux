@@ -2,6 +2,12 @@
 # streamline_config.pl finds them, but in awk, as there's no Perl
 # input: the names of src's Makefiles; config and lsmod: the ISO's
 # stops at a Kconfig line it doesn't know, or a driver could go without a word
+BEGIN {
+	# those that say something of the option they are under, or end a menu
+	words = " bool def_bool def_string def_tristate default depends hex" \
+		" imply int modules prompt range select string transitional" \
+		" tristate visible endchoice endmenu mainmenu "
+}
 function die(m) {
 	print "streamline: " m | "cat >&2"
 	exit 1
@@ -14,8 +20,9 @@ function width(l,   i, w) {
 }
 # dep[option] what it depends on, defaults too; sel[option] who selects it
 # prompt[option] if it has a tristate or prompt line
-function kconfig(f,   l, b, cont, st, c, i, r) {
-	st = "NONE"
+# st where a line is: in no option, in a new one, or in one with a dep
+# w the first word of l, a the rest
+function kconfig(f,   l, b, cont, st, c, i, r, w, a) {
 	while ((r = getline l <f) > 0) {
 		# help text: blank lines, and those indented as far as its first
 		if (help) {
@@ -33,51 +40,51 @@ function kconfig(f,   l, b, cont, st, c, i, r) {
 			b = l
 			continue
 		}
-		if (l ~ /^[ \t]*source[ \t]/) {
-			sub(/^[ \t]*source[ \t]+"?/, "", l)
-			sub(/".*/, "", l)
-			gsub(/\$\(SRCARCH\)/, "x86", l)
-			if (!(l in seen)) {
-				seen[l]
-				kconfig(l)
+		gsub(/^[ \t]+|[ \t]+$/, "", l)
+		w = a = l
+		sub(/[ \t].*/, "", w)
+		sub(/^[^ \t]*[ \t]*/, "", a)
+		if (w == "source") {
+			gsub(/"/, "", a)
+			gsub(/\$\(SRCARCH\)/, "x86", a)
+			if (!(a in seen)) {
+				seen[a]
+				kconfig(a)
 			}
-		} else if (l ~ /^[ \t]*(menu)?config[ \t]+[^ \t]+[ \t]*$/) {
-			c = l
-			sub(/^[ \t]*(menu)?config[ \t]+/, "", c)
-			sub(/[ \t]+$/, "", c)
-			st = "NEW"
+		} else if (w == "config" || w == "menuconfig") {
+			c = a
+			st = "new"
 			for (i = 0; i < nif; i++) {
 				dep[c] = (i ? dep[c] " " : "") ifs[i]
-				st = "DEP"
+				st = "dep"
 			}
-		} else if (st != "NONE" && sub(/^[ \t]*depends[ \t]+on[ \t]+/, "", l)) {
-			dep[c] = (st == "NEW" ? "" : dep[c] " ") l
-			st = "DEP"
-		} else if (st != "NONE" && sub(/^[ \t]*def(_bool|_tristate|ault)[ \t]+/, "", l)) {
-			if (l !~ /^[ymn][ \t]*$/) {
-				sub(/.*[ \t]if[ \t]+/, "", l)
-				dep[c] = dep[c] " " l
-			}
-		} else if (st != "NONE" && sub(/^[ \t]*select[ \t]+/, "", l)) {
-			sub(/[ \t].*/, "", l)
-			sel[l] = sel[l] " " c
-		} else if (st != "NONE" && l ~ /^[ \t]*(tristate[ \t]+[^ \t]|prompt([^A-Za-z0-9_]|$))/)
-			prompt[c]
-		else if (sub(/^[ \t]*if[ \t]+/, "", l)) {
-			gsub(/^[^A-Za-z0-9_]+|[^A-Za-z0-9_]+$/, "", l)
-			gsub(/[^A-Za-z0-9_]+/, ":", l)
-			ifs[nif++] = l
-		} else if (l ~ /^[ \t]*endif([^A-Za-z0-9_]|$)/) {
+		} else if (w == "if") {
+			gsub(/^[^A-Za-z0-9_]+|[^A-Za-z0-9_]+$/, "", a)
+			gsub(/[^A-Za-z0-9_]+/, ":", a)
+			ifs[nif++] = a
+		} else if (w == "endif") {
 			if (nif) nif--
-		} else if (l ~ /^[ \t]*help[ \t]*$/) {
-			help = 1
-			st = "NONE"
-		} else if (l ~ /^[ \t]*(comment|choice|menu)([^A-Za-z0-9_]|$)/)
-			st = "NONE"
-		# what doesn't change an option's needs, and macros
-		else if (l !~ /^[ \t]*(bool|def_bool|def_string|def_tristate|default|depends|endchoice|endmenu|hex|imply)([^A-Za-z0-9_]|$)/ &&
-		    l !~ /^[ \t]*(int|mainmenu|modules|prompt|range|select|string|transitional|tristate|visible)([^A-Za-z0-9_]|$)/ &&
-		    l !~ /^[ \t]*([A-Za-z0-9_-]+[ \t]*[:+]?=|\$\(|$)/)
+		} else if (w ~ /^(help|comment|choice|menu)$/) {
+			help = w == "help"
+			st = ""
+		} else if (index(words, " " w " ")) {
+			if (st == "")
+				continue
+			if (w == "depends") {
+				sub(/^on[ \t]+/, "", a)
+				dep[c] = (st == "new" ? "" : dep[c] " ") a
+				st = "dep"
+			} else if (w ~ /^def(_bool|_tristate|ault)$/ &&
+			    a !~ /^[ymn]$/) {
+				sub(/.*[ \t]if[ \t]+/, "", a)
+				dep[c] = dep[c] " " a
+			} else if (w == "select") {
+				sub(/[ \t].*/, "", a)
+				sel[a] = sel[a] " " c
+			} else if (w == "prompt" || w == "tristate" && a != "")
+				prompt[c]
+		# and macros
+		} else if (l !~ /^([A-Za-z0-9_-]+[ \t]*[:+]?=|\$\(|$)/)
 			die(f ": " l)
 	}
 	if (r < 0)
@@ -125,7 +132,8 @@ function pick(p,   c, f) {
 		b = t = ""
 		while (match(l, /\$\([^)]*\)/)) {
 			v = substr(l, RSTART + 2, RLENGTH - 3)
-			t = t substr(l, 1, RSTART - 1) (v in var ? var[v] : substr(l, RSTART, RLENGTH))
+			t = t substr(l, 1, RSTART - 1)
+			t = t (v in var ? var[v] : substr(l, RSTART, RLENGTH))
 			l = substr(l, RSTART + RLENGTH)
 		}
 		l = t l
@@ -153,7 +161,8 @@ END {
 	kconfig("Kconfig")
 	while ((getline l <config) > 0)
 		if (match(l, /CONFIG_[A-Za-z0-9_]*=[my]/))
-			orig[substr(l, RSTART, RLENGTH - 2)] = substr(l, RSTART + RLENGTH - 1, 1)
+			orig[substr(l, RSTART, RLENGTH - 2)] = \
+				substr(l, RSTART + RLENGTH - 1, 1)
 	while ((getline l <lsmod) > 0)
 		if (l ~ /^[^ \t]/ && l !~ /^Module/) {
 			sub(/[ \t].*/, "", l)

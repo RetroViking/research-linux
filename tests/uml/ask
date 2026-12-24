@@ -6,7 +6,8 @@
 # off	poweroff, a check of the disks, and it boots again
 # console	what the console has said since the boot
 # dir has files that go over the system's, as root, for an rc not yet installed
-import atexit, os, pty, select, shutil, signal, subprocess, sys, tempfile, time, tty
+import atexit, os, pty, select, shutil, signal, subprocess, sys
+import tempfile, time, tty
 
 here = os.path.dirname(os.path.abspath(__file__)) + '/'
 if not os.path.exists(here + 'linux'):
@@ -45,8 +46,9 @@ def root():
 
 # not lazy, or ubd fills the console with what it cannot do later
 def mkfs(tree, image, size, **how):
-	subprocess.check_call([here + 'mke2fs', '-qtext4', '-d', tree, '-E',
-		'lazy_itable_init=0,lazy_journal_init=0', d + image, size], **how)
+	subprocess.check_call([here + 'mke2fs', '-qtext4', '-d', tree,
+		'-E', 'lazy_itable_init=0,lazy_journal_init=0',
+		d + image, size], **how)
 
 def write(f, s, mode='w'):
 	with open(f, mode) as f:
@@ -54,8 +56,8 @@ def write(f, s, mode='w'):
 
 # the static programs under 3 MB, /etc, and what rc starts
 def make():
-	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/' + user, 'boot', 'dev', \
-			'mnt', 'proc', 'sys', 'tmp':
+	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/' + user, \
+			'boot', 'dev', 'mnt', 'proc', 'sys', 'tmp':
 		os.makedirs(r + p)
 	os.chmod(r + 'tmp', 0o1777)
 	os.symlink('../bin', r + 'usr/bin')
@@ -68,13 +70,15 @@ def make():
 	for l in subprocess.check_output(['ldd', bus], text=True).split():
 		if l.startswith('/lib'):
 			shutil.copy2(l, r + 'lib')
+	skip = shutil.ignore_patterns('shadow', 'bluetooth',
+		'wpa_supplicant.conf')
 	for n in new:
 		for p in 'bin', 'etc', 'usr/lib/hotplugd', 'usr/lib/dbus-1':
 			if (n or p != 'bin') and os.path.isdir(n + '/' + p):
-				shutil.copytree(n + '/' + p, r + p, symlinks=True,
-					dirs_exist_ok=True, ignore=shutil.ignore_patterns(
-					'shadow', 'bluetooth', 'wpa_supplicant.conf'))
-	write(r + 'etc/shadow', 'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))
+				shutil.copytree(n + '/' + p, r + p, ignore=skip,
+					symlinks=True, dirs_exist_ok=True)
+	write(r + 'etc/shadow',
+		'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))
 	os.chmod(r + 'etc/shadow', 0o600)
 	write(r + 'etc/wpa_supplicant.conf',
 		'ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel\n')
@@ -91,7 +95,8 @@ def make():
 				mkfs(h, c + '.img', '64M')
 			else:
 				write(d + c + '.img', b'\0' * (40 << 20), 'wb')
-				subprocess.check_output(['/etc/mkfs.fat', '-F32', d + c + '.img'])
+				subprocess.check_output(['/etc/mkfs.fat',
+					'-F32', d + c + '.img'])
 	write(r + 'etc/fstab', tab)
 	mkfs(r, 'a.img', '96M', preexec_fn=root)
 
@@ -101,8 +106,8 @@ def said(t):
 # reads both terminals: 0 is the console, 1 the first
 def pump(end, why):
 	if time.time() > end:
-		sys.exit('ask: %s:\n%s\nthe console:\n%s' % (why, said(1)[-600:],
-			said(0)[-900:]))
+		sys.exit('ask: %s:\n%s\nthe console:\n%s' %
+			(why, said(1)[-600:], said(0)[-900:]))
 	for f in select.select(ttys, [], [], .05)[0]:
 		try:
 			out[ttys.index(f)] += os.read(f, 65536)
@@ -127,8 +132,8 @@ def boot():
 	global uml, ttys, out, pos
 	pair = [pty.openpty(), pty.openpty()]
 	ttys, out, pos = [m for m, s in pair], [b'', b''], 0
-	line = ['mem=150M', 'root=/dev/ubda', 'ro', 'quiet', 'con=null', 'ssl=null',
-		'uml_dir=' + d]
+	line = ['mem=150M', 'root=/dev/ubda', 'ro', 'quiet', 'con=null',
+		'ssl=null', 'uml_dir=' + d]
 	for i, (m, s) in enumerate(pair):
 		tty.setraw(s)
 		line.append('con%d=fd:%d,fd:%d' % (i, s, s))
@@ -138,8 +143,8 @@ def boot():
 		stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 	for m, s in pair:
 		os.close(s)
-	for w, s in (b'login: ', user), (b'assword: ', 'ask'), \
-			(b'$ ', 'PS1=; set +o emacs +o vi; stty -echo; echo re""ady'):
+	quiet = 'PS1=; set +o emacs +o vi; stty -echo; echo re""ady'
+	for w, s in (b'login: ', user), (b'assword: ', 'ask'), (b'$ ', quiet):
 		until(w)
 		say(s)
 	until(b'ready\r\n')
@@ -169,4 +174,5 @@ for c in args:
 		say(c + '; echo "=:" $?')
 		a = until(b'=: ', 60)
 		e = until(b'\n').strip()
-		print('$ %s\n%s' % (c, a), end='' if e == '0' else '(exit %s)\n' % e)
+		print('$ %s\n%s' % (c, a),
+			end='' if e == '0' else '(exit %s)\n' % e)
