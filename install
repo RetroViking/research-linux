@@ -4,7 +4,7 @@
 # run again on the same disk, it goes on where it stopped
 set -e
 r=RetroViking/research-linux
-die() { echo "install: $*" >&2; exit 1; }
+die() { echo "install: $*" 1>&2; exit 1; }
 test -d /sys/firmware/efi || die 'boot the ISO in UEFI mode'
 # the kernel then logs each firmware file a driver loads
 grep -q 'firmware_class\.dyndbg=+p' /proc/cmdline ||

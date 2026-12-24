@@ -51,7 +51,7 @@ case $1 in
 		msg="$msg, and its disk stopped: unplug it"
 	esac
 	exec notify-send 'Device unmounted' "$msg";;
-?*)	echo 'usage: mountctl [-u]' >&2
+?*)	echo 'usage: mountctl [-u]' 1>&2
 	exit 1
 esac
 

@@ -23,7 +23,7 @@ build() {
 		do	/usr/lib/gimp/ld.so --list --library-path \
 				usr/lib:$g/x86_64-linux-gnu $f 2>&1
 		done | grep 'not found\|cannot open'
-	then	echo "scantailor-advanced: $v can't start here" >&2
+	then	echo "scantailor-advanced: $v can't start here" 1>&2
 		exit 1
 	fi
 	mkdir $D/bin

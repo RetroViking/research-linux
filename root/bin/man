@@ -7,7 +7,7 @@ do	case $i in
 	[0-9]*)	sec=$i;;
 	*)	fil=`echo man$sec*/$i.[0-9]*`
 		case $fil in
-		*\*)	echo $i not found >&2;;
+		*\*)	echo $i not found 1>&2;;
 		*)	all="$all $fil"
 		esac
 	esac

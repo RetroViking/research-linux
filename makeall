@@ -9,7 +9,7 @@ case $1 in
 esac
 
 die() {
-	echo "$*" >&2
+	echo "$*" 1>&2
 	exit 1
 }
 
@@ -41,7 +41,7 @@ up() {
 		gh release upload packages $t/$p.tar.zst --clobber
 	then	rm -f $P/unsent
 	else	touch $P/unsent
-		echo "$p: not uploaded: the next makeall sends it" >&2
+		echo "$p: not uploaded: the next makeall sends it" 1>&2
 	fi
 	rm -r $t
 }
@@ -51,7 +51,7 @@ up() {
 case $opt in
 -n)	;;
 *)	exec 9<.
-	flock -n 9 || echo makeall: waiting for the one that runs >&2
+	flock -n 9 || echo makeall: waiting for the one that runs 1>&2
 	flock 9
 	doas rm -rf tmp.*
 esac
@@ -568,7 +568,7 @@ drop() {
 	others
 	test -f $P/files && comm -23 $P/files $t | del
 	c="gh release delete-asset packages $p.tar.zst -y"
-	$c || echo "$p: its asset stays in the release: $c" >&2
+	$c || echo "$p: its asset stays in the release: $c" 1>&2
 	doas rm -rf $P
 	f=`find local root -name old -prune -o -type f -exec grep -lw $p {} +`
 	case $f in ?*) echo "$p: still named in" $f; esac

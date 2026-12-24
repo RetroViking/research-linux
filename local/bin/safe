@@ -7,7 +7,7 @@ PDF md doc docx odt djvu azw3 epub mobi txt apk html tar.gz tar.bz2 tar.xz
 gz zip rar 7z
 '
 if [ $# -lt 3 -o "$1" != mv -a "$1" != cp ]
-then	echo try again >&2
+then	echo try again 1>&2
 	exit 1
 fi
 cmd=$1 o= r=0
@@ -17,7 +17,7 @@ cp)	o=-R
 esac
 for to do :; done
 if [ $# -gt 2 -a ! -d "$to" ]
-then	echo "'$to' is a file" >&2
+then	echo "'$to' is a file" 1>&2
 	exit 1
 fi
 : one at a time in a directory, or two could take the same name

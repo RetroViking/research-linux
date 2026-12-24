@@ -3,7 +3,7 @@
 # git, archives and compiles are real, doas, gh and the root aren't
 case $# in
 2)	;;
-*)	echo usage: makeall old new >&2
+*)	echo usage: makeall old new 1>&2
 	exit 1
 esac
 T=/tmp/compare.makeall

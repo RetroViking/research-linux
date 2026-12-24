@@ -21,7 +21,7 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 	done 2>/dev/null | sort -uk2 >$f
 	test $again = false -a "$list" || exit 0
 
-	exec >&2
+	exec 1>&2
 	echo These files changed this turn:
 	echo "$list" | sed 30q
 	echo -n 'If that was coding work, do the steps in the section of your '

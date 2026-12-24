@@ -167,7 +167,7 @@ Whichever it is, it looks like this, which is v7's in spirit:
 case $1 in
 mv)	p=Move;;
 cp)	p=Copy;;
-*)	echo usage: sendto mv or sendto cp >&2
+*)	echo usage: sendto mv or sendto cp 1>&2
 	exit 1
 esac
 for i
@@ -194,6 +194,7 @@ done
   file, and one apostrophe swallows the code up to the next one. A glob goes in single
   quotes, or the shell reads the directory for files that match: `: '??-??' is no name`, and
   `: setbg '[-s] [file or directory]', else the last one`.
+- An error goes to `1>&2`, with the digit, as v7 wrote it each time.
 - `echo` prints, as in v7, which had no `printf`. `printf` is for two cases. One is a text
   that isn't known, as a file name or a download: dash's `echo`, like Korn's, takes a `-n`
   at its start for the option, and acts on a backslash in it (`\1` became a control
@@ -453,7 +454,7 @@ All that helps with style is named here, so that none is missed. Read what your 
 
 - v7's own: `calendar`, `lorder`, `man`, `nohup`, `plot`, `rc` and `spell` are the ones to copy. They're in v7's archive (`tests/README.md` says how to get it): `bsdtar -xOf /usr/src/tests/v7/v7.tar.gz bin/spell`.
 - Bourne's shell tutorial, `usr/doc/shell/t?` in the same archive, by the same command. His layout is second to none: it's part of the shell's philosophy, as indentation is of Python's.
-- [tests/v7/commands.md](tests/v7/commands.md): what v7's shell and commands had, what is often taken for theirs, and what of it ours refuse. For the first two mantles. What it leaves in doubt, v7 itself answers in some six seconds: `tests/v7/ask 'command'`.
+- [tests/v7/commands.md](tests/v7/commands.md): what v7's shell and commands had, what is often taken for theirs, and where ours differ. For the first two mantles. What it leaves in doubt, v7 itself answers in some six seconds: `tests/v7/ask 'command'`.
 - v7's shell itself, which runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy on [Sven Mascheck's page](https://www.in-ulm.de/~mascheck/bourne/index.html), built in `~/local/src/v7_shell`. A script of the first two mantles is run in it, not judged by eye, and compared with itself in dash (`WITH`, in `tests/README.md`). It isn't v7's to the letter: it takes `#` comments and `set -a`, and its `*` matches `.profile`, as the 9th Edition's did, where v7's wanted the dot written. Not with its `-n`: that runs no command, `read` neither, so a `while read` never ends.
 - `jsh`, Heirloom's shell, for the third: `jsh -n` refuses what Korn added. It's for checking, not for use. It builds in seconds from github.com/eunuchs/heirloom-project (`heirloom/heirloom-sh`), with `CC='gcc -std=gnu89 -fcommon -w -D_GNU_SOURCE'`, and `sigsegv_stack[SIGSTKSZ]` in `fault.c` given a number. It passes much that isn't v7's.
 - `bourne`, Sven Mascheck's history: which feature came with which Bourne shell.

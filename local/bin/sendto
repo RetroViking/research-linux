@@ -3,7 +3,7 @@
 case $1 in
 mv)	p=Move past=moved;;
 cp)	p=Copy past=copied;;
-*)	echo usage: sendto mv or sendto cp >&2
+*)	echo usage: sendto mv or sendto cp 1>&2
 	exit 1
 esac
 d=`sed 's/[ 	]*#.*//; /^$/d; s/^[^ 	]*[ 	]*//' \
