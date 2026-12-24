@@ -3,18 +3,17 @@
 # the network and Bluetooth's state are the bar's to show
 for p in hotplugd keyd dbus-daemon bluetoothd wpa_supplicant sdhcp cron \
 	dwm status clipkeep xhidecursor pipewire wireplumber films
-do	pgrep -x $p >/dev/null || echo "not running: $p"
+do	pgrep -x $p >/dev/null || echo not running: $p
 done
 while read d m _
 do	case $d in
-	'#'*)	continue
+	[!#]*)	grep -q " $m " /proc/mounts || echo not mounted: $m
 	esac
-	grep -q " $m " /proc/mounts || echo "not mounted: $m"
 done </etc/fstab
 grep -q '^/' /proc/swaps || echo no swap
 test -d /sys/class/bluetooth/hci0 || echo no Bluetooth controller
 # with no card, WirePlumber makes a dummy
-wpctl status | sed '/Sources:/,$d' | grep -v Dummy | grep -q '\*.*vol:' ||
+wpctl status | sed '/Sources:/,$d; /Dummy/d' | grep -q '\*.*vol:' ||
 echo no sound card
 # 0 to 3 are err and worse
 # recovery: the shutdown before left a disk unclean
