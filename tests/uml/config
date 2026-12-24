@@ -76,3 +76,16 @@ CONFIG_MAC80211=y
 CONFIG_MAC80211_RC_MINSTREL=y
 CONFIG_WLAN=y
 CONFIG_MAC80211_HWSIM=y
+# Bluetooth, on radios that BlueZ's btvirt makes through /dev/vhci
+# the keys of the headphones, and a sound card whose end is its beginning
+CONFIG_RFKILL=y
+CONFIG_BT=y
+CONFIG_BT_BREDR=y
+CONFIG_BT_HCIVHCI=y
+CONFIG_INPUT=y
+CONFIG_INPUT_MISC=y
+CONFIG_INPUT_UINPUT=y
+CONFIG_SOUND=y
+CONFIG_SND=y
+CONFIG_SND_DRIVERS=y
+CONFIG_SND_ALOOP=y
