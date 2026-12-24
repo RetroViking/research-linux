@@ -15,7 +15,7 @@ Many others have asked what a minimalist distro is, and have put real work into 
 - oasis, static throughout: <https://github.com/oasislinux/oasis>, and its start scripts, in Plan 9's rc: <https://github.com/oasislinux/etc>
 - KISS: <https://codeberg.org/kiss-community>, where `repo` and `community` hold the recipes, `kiss` is its `makeall`, and `init` what runs at boot. The first ones, at <https://github.com/kisslinux/>, are archived, with nothing new since April 2024. Its Firefox is built without D-Bus.
 - Morpheus: <https://git.2f30.org/morpheus/>, <https://git.2f30.org/fs/> and [its file list](https://git.2f30.org/fs/files.html). `git://git.2f30.org` answers no clone (2026-12-23): read it on the web. The others clone in seconds.
-- Iglunix, which has no GNU program but `make`, by its own word: <https://github.com/iglunix/iglunix>. It builds the kernel with byacc and OpenBSD's `m4`, by two short patches, though for an old one (6.1). For "GNU's tools", in the README.
+- Iglunix, which has no GNU program but `make`, by its own word: <https://github.com/iglunix/iglunix>. Its README has a table of what it takes in the place of each, such as byacc for `bison`, and OpenBSD's `m4`. It builds the kernel so, with `YACC=yacc`, though an old one (6.1). For "GNU's tools", in our README.
 - All that run on musl, twenty-five of them: <https://wiki.musl-libc.org/projects-using-musl>. Each has met what musl breaks, and its patches are there to take.
 - sinit with daemontools, from nothing: <https://troubleshooters.com/linux/diy/suckless_init_on_plop.htm> (random info I found while googling)
 
