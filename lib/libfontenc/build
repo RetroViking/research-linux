@@ -1,3 +1,4 @@
 git=https://gitlab.freedesktop.org/xorg/lib/libfontenc.git
 ref='tags/libfontenc-1.*'
 deps='xorgproto zlib'
+conf=-Ddefault_library=static
