@@ -1,6 +1,7 @@
 # prefix /, as gcc finds its files from libdir, which must be $prefix/lib
 # passes in /lib/gcc, as v7 kept c0, c1 and c2 in /lib
 # patched to put its libraries in /lib, not lib64
+# and to take the name of any locale, as musl does: std::locale("") threw
 # git needs Perl for the pages
 # no LTO, which no recipe asks for
 # rm: fixincludes' copies of X11's and Python's headers would hide theirs
