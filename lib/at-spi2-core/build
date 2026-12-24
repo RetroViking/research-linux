@@ -1,11 +1,12 @@
 # GTK 3 needs its bridge, not its bus, which is for screen readers
+# without X, which would only say where that bus is
 # Firefox would start the bus even with NO_AT_BRIDGE
 # patched to build without its tests, which need libxml2
 git=https://gitlab.gnome.org/GNOME/at-spi2-core.git
 ref='tags/2.[0-9][02468].*'
-deps='dbus glib libXtst libXi'
-conf='-Duse_systemd=false -Ddefault_bus=dbus-daemon -Dintrospection=disabled \
-	-Dgtk2_atk_adaptor=false'
+deps='dbus glib'
+conf='-Dx11=disabled -Duse_systemd=false -Ddefault_bus=dbus-daemon \
+	-Dintrospection=disabled -Dgtk2_atk_adaptor=false'
 rm='etc/xdg lib/gnome-settings-daemon-3.0 usr/lib/python3*
 	usr/lib/at-spi-bus-launcher usr/lib/at-spi2-registryd usr/lib/dbus-1
 	usr/lib/defaults'
