@@ -35,7 +35,8 @@ jq -r '.session_id, .stop_hook_active // false, .cwd' | {
 	for i in $list
 	do	read l <$i || continue
 		case $l,$i in
-		'#!'*sh,*|*/build)	set -- "$@" "$i";;
+		'#!'*sh,*|*/build|*/profile|*/kshrc|*/aliasrc)
+			set -- "$@" "$i";;
 		*.[ch]|*.patch)	c=1
 		esac
 	done 2>/dev/null
