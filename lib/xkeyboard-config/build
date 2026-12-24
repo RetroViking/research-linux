@@ -2,3 +2,7 @@ git=https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git
 ref='tags/xkeyboard-config-2.*'
 deps=python
 conf=-Dxorg-rules-symlinks=true
+# patched to make no .lst files, which takes Perl
+# rm: the other lists of layouts, for a desktop's settings
+r=usr/lib/xkeyboard-config-2/rules
+rm="$r/*.xml $r/xkb.dtd $r/README"

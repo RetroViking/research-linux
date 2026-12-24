@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 18:13:30 +0200
+Subject: [PATCH] No .lst files, which take Perl to make, and which nothing
+ here reads
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ rules/meson.build | 13 +------------
+ 1 file changed, 1 insertion(+), 12 deletions(-)
+
+diff --git a/rules/meson.build b/rules/meson.build
+index 94e07d1..6b221bd 100644
+--- a/rules/meson.build
++++ b/rules/meson.build
+@@ -14,7 +14,6 @@ if python.language_version().version_compare('<@0@'.format(MINIMUM_PYTHON_VERSIO
+         python.language_version()
+     ))
+ endif
+-xml2lst = find_program('xml2lst.pl')
+ rules_template = files('rules.in')
+ rules_files = []
+ registry_files = []
+@@ -61,20 +60,10 @@ foreach ruleset: ['base', 'evdev']
+                                      copy: true,
+                                      install: true,
+                                      install_dir: dir_xkb_rules)
+-
+-    # Third: generate the evdev.lst and base.lst files
+-    lst_file = f'@ruleset@.lst'
+-    custom_target(lst_file,
+-                  build_by_default: true,
+-                  command: [xml2lst, ruleset_xml],
+-                  capture: true,
+-                  output: lst_file,
+-                  install: true,
+-                  install_dir: dir_xkb_rules)
+ endforeach
+ 
+ if get_option('xorg-rules-symlinks')
+-  foreach suffix: ['', '.lst', '.xml']
++  foreach suffix: ['', '.xml']
+     install_symlink('xorg' + suffix,
+                     pointing_to: 'base' + suffix,
+                     install_dir: dir_xkb_rules)
