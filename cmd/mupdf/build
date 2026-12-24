@@ -1,4 +1,5 @@
-# one libmupdf for both, as it holds 35 MB of fonts
+# one libmupdf for both, as it holds 11 MB of fonts
+# patched to take Chinese, Japanese and Korean from /usr/lib/font
 # its own freetype, as /lib's has no brotli, for the WOFF2 of EPUBs
 # its own harfbuzz, as /lib's links /lib's freetype
 # git has the libraries as submodules
@@ -11,6 +12,8 @@ build() {
 	# hidden, the fonts that no setting here names are dropped by the
 	# linker: Droid CJK, Tangut, SignWriting, 14 MB
 	echo '{ local: _binary_*; };' >fonts.map
+	# its own copy of what the patch finds, 24 MB
+	: >resources/fonts/han/SourceHanSerif-Regular.ttc
 	make build=release shared=yes OUT=$o HAVE_GLUT=no USE_SYSTEM_ZLIB=yes \
 		USE_SYSTEM_LIBJPEG=yes USE_SYSTEM_GUMBO=yes \
 		XLIB_LDFLAGS=-Wl,--gc-sections,--version-script=fonts.map \

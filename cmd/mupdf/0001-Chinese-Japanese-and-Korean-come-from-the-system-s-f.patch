@@ -1,0 +1,63 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 17:43:01 +0200
+Subject: [PATCH] Chinese, Japanese and Korean come from the system's font, not
+ from a copy
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ source/fitz/noto.c | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/source/fitz/noto.c b/source/fitz/noto.c
+index 9b359df..5ff6c70 100644
+--- a/source/fitz/noto.c
++++ b/source/fitz/noto.c
+@@ -23,7 +23,10 @@
+ #include "mupdf/fitz.h"
+ #include "mupdf/ucdn.h"
+ 
++#include <fcntl.h>
+ #include <string.h>
++#include <sys/mman.h>
++#include <unistd.h>
+ 
+ /*
+ 	Base 14 PDF fonts from URW.
+@@ -162,6 +165,26 @@ static font_entry inbuilt_fonts[] =
+ #undef FONT_DATA
+ #undef FONT_SIZE
+ 
++/* The system's font for Chinese, Japanese and Korean, in place of a copy.
++ * Its faces are in the order of Source Han Serif's in the table. */
++static const unsigned char *
++map_cjk_font(int *size)
++{
++	static const unsigned char *data;
++	static int len;
++	int fd;
++
++	if (!data && (fd = open("/usr/lib/font/NotoSansCJK-Regular.ttc", O_RDONLY)) >= 0)
++	{
++		len = lseek(fd, 0, SEEK_END);
++		data = mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, 0);
++		if (data == MAP_FAILED)
++			data = NULL;
++		close(fd);
++	}
++	return *size = len, data;
++}
++
+ static const unsigned char *
+ search_by_script_lang_strict(int *size, int *subfont, int script, int language)
+ {
+@@ -180,6 +203,9 @@ search_by_script_lang_strict(int *size, int *subfont, int script, int language)
+ 		*size = INBUILT_SIZE(e);
+ 		if (subfont)
+ 			*subfont = e->subfont;
++		/* Source Han Serif's file was emptied for the build */
++		if (e->data && *size == 0)
++			return map_cjk_font(size);
+ 		return e->data;
+ 	}
+ 

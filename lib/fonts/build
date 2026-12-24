@@ -1,4 +1,5 @@
-# Noto Sans Mono: st, monospace; CJK: dwm; Symbols 2: what those lack (✻, ⏵)
+# Noto Sans Mono: st, monospace; CJK: dwm, mupdf
+# Symbols 2: what those lack (✻, ⏵)
 # Noto Color Emoji; Font Awesome and Nerd Font: the bar's and lf's icons
 # Libertinus: sans, serif and math; Adwaita Sans: GTK
 # no version: makeall fonts fetches them anew
