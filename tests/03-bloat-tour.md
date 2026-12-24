@@ -4,6 +4,12 @@ Please walk the directory tree (bin, dev, etc... till everything is covered) and
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
+Before any search, ask the disk what nobody has read in a month. It keeps when each file was last read, to within a day, and v7's find asked for it in the same way. A search through the files reads them all, and empties the answer. Everything was installed anew on 2026-12-24, so it says nothing before 2027-01-24.
+
+```
+find /bin /etc /lib /usr/include /usr/lib /usr/man -type f -atime +30
+```
+
 ## v7, booted in SIMH
 
 ```
@@ -112,22 +118,34 @@ $
 - A shared library with one user is shared by nobody: 29 of 153, on 2026-12-24, before 18 went into their users. This names them, and recipe(5) says which of them stay. One that is also loaded by name (libva, libnotify) has more users than it shows:
 
   ```
-  find /bin /etc /lib /usr/lib -type f ! -path '/usr/lib/gimp/*' | xargs readelf -d 2>/dev/null |
+  find /bin /etc /lib /usr/lib -type f ! -path '/usr/lib/scantailor-advanced/*' | xargs readelf -d 2>/dev/null |
   sed -n 's|.*(NEEDED).*\[\(.*\)\]|/lib/\1|p' | sort | uniq -c | sed -n 's/^ *1 //p' | xargs ls 2>/dev/null
   ```
 - A program is tried without its suspects on a virtual screen, before and after, with the files moved aside, not deleted. And the check is made to fail once: fontconfig's copies all read the live settings, through FONTCONFIG_PATH, and so agreed.
 
-## Weighed then, and left as they are
+## What found the most, the second time (2026-12-24)
+
+- What comes already built, which the first tour's searches left out: GIMP did as much with 317 MB as with 670, until it went whole, the same day. Three looks found it: the tables for debuggers in each program (`readelf -SW`), the libraries that no program's NEEDED names, and those there twice, by their soname and by their full version.
+- What runs, by the memory it holds (VmRSS, in /proc/*/status): rclone held 68 MB, more than X, to show one directory to a television. films does it now.
+- A reason that has lapsed: rclone was here for cloud drives, whose settings had not changed in 11 months. `ls -lt ~/local/etc ~/local/var/state` and the shell's history say when a program was last used.
+- `fdupes -r` on /bin, /lib and /usr/lib: git was there three times.
+- What a recipe leaves out, again: PipeWire's deleted the program for AVB, and kept its plugins; libnl's deleted four libraries, and kept their 97 headers. And each .pc file, whose library should be there: ask `pkg-config --libs-only-l` of each, and look in /lib for .so and .a.
+- A copy of what the system has: 24 of libmupdf's 45 MB were a font for Chinese, Japanese and Korean, with its faces in the same order as the one in /usr/lib/font.
+- A trial without the suspects must fail once, to prove that it is without them. setxkbmap passed on a copy without its lists, as it falls back on the installed files, which had them; once these were gone too, no key changed the layout, for some minutes.
+- What has not been built since something left may not build any more: xkeyboard-config wanted Perl, days after Perl had gone. A package without a `time` file has never been built by this makeall.
+- An old program can differ from itself: GIMP's pixels change in the last bit when the computer is busy, as babl picks its conversions by timing them. Run the old one twice first, or the new one gets the blame.
+
+## Weighed, and left as they are
 
 Raise one again only if its reason no longer holds:
 
-- /usr/lib/getconf (libc names it).
 - Six of fontconfig's settings in use name fonts that aren't here (Vera, Unifont, Delicious), but without them its answers change.
 - WirePlumber's scripts for cameras, Flatpak and Snap (40 KB): its settings require the cameras'.
 - PipeWire's modules that no setting names: pactl loads some by name, and Bluetooth others.
 - libinput's quirks and ALSA's and PipeWire's settings for other sound cards: small, and another laptop, or a headset, may need them.
-- gcrt1.o and its like, which only -pg links: v7 had mcrt0.o in /lib.
-- GIMP's own LLVM and mesa (170 MB): its GTK's libepoxy loads them for OpenGL. Nobody has tried GIMP without them.
+- NotoSansCJK-Bold (20 MB): Firefox takes it for bold Chinese, Japanese and Korean.
+- The pointers wait and progress (9 MB of the 12 in /usr/lib/icons): 60 pictures each, in six sizes, of which X takes one. A program to cut them would be more code than it is worth.
+- libdril_dri.so (120 KB) in /lib/dri: X's second way to OpenGL, if glamor fails.
 - PROC_CHILDREN stays in the kernel, though only checkpoint/restore had turned it on: Claude Code reads those files.
 - mountctl still mounts a disc, though this kernel has no driver for a disc drive (3774a82e): a future laptop may have one. ISO 9660 and UDF stay too, as a USB stick can hold an ISO. eject went.
 - Libertinus Math: it alone has the letters of formulas (1,168 characters), and without it Firefox draws boxes for them.

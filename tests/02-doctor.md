@@ -46,6 +46,11 @@ How it was done the second time, and what to use again:
 - A step noted before it was done: the version, written before the source had moved, and before the files were on the disk. What says "done" comes last, after a sync.
 - A list of what to keep, where what is not on it is deleted (watchlater): the list must be of what to delete.
 - Errors that nobody can see: an exit status not looked at, a message sent to /dev/null (rc's e2fsck).
+- A program that looks for its libraries in the directory it was built in works until the next build, which breaks it halfway: eleven of binutils' did, the assembler too (found by test 03, 2026-12-24). This names them, and should name none:
+
+  ```
+  find /bin /etc /lib /usr/lib -type f | xargs readelf -d 2>/dev/null | grep 'R.*PATH.*/usr/src'
+  ```
 
 It is sound, as tried, so look elsewhere first: rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu.
 
