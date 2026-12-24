@@ -311,8 +311,6 @@ where you are
 a language, cf /usr/lib/python3.15
 .IP ranlib
 the index of an archive
-.IP rclone
-your files on other people's computers; serves films, for xinitrc
 .IP readelf
 what a program holds, and which libraries it asks for
 .IP readlink
@@ -625,8 +623,6 @@ every library, and what programs load as they run. The version is left out here:
 .RS
 .IP alsa-lib/
 lets ALSA's programs play through PipeWire
-.IP bfd-plugins/
-the linker's, for archives that name what they need
 .IP dbus/
 .IP glib/
 headers that depend on the computer
@@ -675,14 +671,12 @@ GCC's own: what the processor cannot do in one instruction
 .IP libatomic_asneeded
 GCC's, for memory that threads share
 .IP libstdc++
-.IP libsupc++
 the C++ library
 .IP libbfd
 .IP libsframe
 binutils' own: object files, instructions, and the tables in them
 .IP libfl
-.IP liby
-flex's and bison's, for the programs they write; ar links the first
+flex's, for the scanners it writes; ar links it
 .IP libluajit
 Lua, for mpv
 .IP liblua
