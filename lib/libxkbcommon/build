@@ -1,7 +1,8 @@
 # for xdotool
 git=https://github.com/xkbcommon/libxkbcommon.git
 ref='tags/xkbcommon-*'
-deps='libxcb xkeyboard-config bison'
-conf='-Denable-wayland=false -Denable-tools=false \
-	-Denable-xkbregistry=false -Dxkb-config-root=/usr/lib/X11/xkb \
+deps='xkeyboard-config bison'
+conf='-Ddefault_library=static -Denable-x11=false -Denable-wayland=false \
+	-Denable-tools=false -Denable-xkbregistry=false \
+	-Dxkb-config-root=/usr/lib/X11/xkb \
 	-Dx-locale-root=/usr/lib/X11/locale'

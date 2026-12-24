@@ -2,11 +2,11 @@
 url='https://distfiles.ariadne.space/pkgconf/pkgconf-$v.tar.xz'
 ver='latest https://distfiles.ariadne.space/pkgconf/ pkgconf'
 rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic
-	lib/pkgconfig usr/include usr/man/man7
+	lib/pkgconfig lib/libpkgconf.a usr/include usr/man/man7
 	usr/man/man5/pkgconf-personality.5'
 build() {
 	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib \
-		--datarootdir=/usr/lib --mandir=/usr/man \
+		--datarootdir=/usr/lib --mandir=/usr/man --disable-shared \
 		--with-system-libdir=/lib --with-system-includedir=/usr/include
 	make
 	make install DESTDIR=$D
