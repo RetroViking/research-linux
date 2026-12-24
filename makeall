@@ -317,8 +317,12 @@ trim() (
 		usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal tmp/* $rm
 	find . -name '*.la' -exec rm {} +
 	# static programs link with libc.a alone
+	# an archive that stays needs its names, not its debugging tables
 	for a in `find . -name 'lib*.a' ! -name libc.a`
-	do	test -e ${a%.a}.so && rm $a
+	do	if [ -e ${a%.a}.so ]
+		then	rm $a
+		else	strip -g $a
+		fi
 	done
 	# whatever its build passed the linker: libtool drops -s
 	# strip refuses a script, harmlessly, but breaks a kernel: not /boot
