@@ -4,5 +4,5 @@
 git=https://https.git.savannah.gnu.org/git/readline.git
 ref=heads/master
 deps=ncurses
-conf='--with-curses --with-shared-termcap-library'
+conf='--with-curses --disable-shared'
 rm='usr/lib/readline lib/libhistory.* lib/pkgconfig/history.pc'
