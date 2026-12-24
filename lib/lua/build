@@ -1,15 +1,14 @@
-# for vis, which is static, so for musl alone
+# for vis, which is static
 # WirePlumber builds its own, and mpv's is LuaJIT
 url='https://www.lua.org/ftp/lua-$v.tar.gz'
 ver='latest https://www.lua.org/ftp/ lua'
 static=musl
 build() {
 	make -C src liblua.a CC=$CC SYSCFLAGS=-DLUA_USE_POSIX
-	l=$D/usr/lib/musl
-	mkdir -p $l/lib/pkgconfig $l/include
-	cp src/liblua.a $l/lib
-	cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h $l/include
-	cat >$l/lib/pkgconfig/lua.pc <<-!
+	mkdir -p $D/lib/pkgconfig $D/usr/include
+	cp src/liblua.a $D/lib
+	cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h $D/usr/include
+	cat >$D/lib/pkgconfig/lua.pc <<-!
 	Name: Lua
 	Description: Lua
 	Version: $v

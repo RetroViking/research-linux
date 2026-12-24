@@ -1,4 +1,4 @@
-# GNU's, for the kernel's, glibc's and gcc's builds
+# GNU's, for the kernel's and gcc's builds
 # git, like the other GNU tools', needs gettext and texinfo
 # the header is for modules make loads, which is off
 url='https://ftp.gnu.org/gnu/make/make-$v.tar.gz'

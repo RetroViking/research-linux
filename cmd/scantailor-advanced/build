@@ -2,11 +2,11 @@
 # each build is for the CPU GitHub lent (-march=native, until their #199)
 # if it needs AVX-512, which this one lacks, the .deb's program may not
 # one that can't start here is refused, and the one before stays
-# libdbus is the system's, as theirs brings systemd's and libgcrypt
+# it is for glibc, and starts on GIMP's, with GIMP's libdbus
 ver='tag https://github.com/ScanTailor-Advanced/scantailor-advanced v'
-deps='squashfs-tools dbus'
+deps='squashfs-tools gimp'
 build() {
-	l=/usr/lib/scantailor-advanced
+	l=/usr/lib/scantailor-advanced g=/usr/lib/gimp/usr/lib
 	u=https://github.com/ScanTailor-Advanced/scantailor-advanced/releases/download/v$v/scantailor-advanced
 	# only AVX-512 has k0 to k7
 	avx() { objdump -d usr/bin/scantailor-advanced | grep -q '%k[0-7]'; }
@@ -17,15 +17,20 @@ build() {
 		liblz4.so.1)
 	avx && unpack ${u}_${v}_amd64.deb -O 'data.tar*' | bsdtar -xf - \
 		./usr/bin
-	if avx || LD_LIBRARY_PATH=usr/lib ldd usr/bin/scantailor-advanced \
-		usr/plugins/platforms/libqxcb.so | grep 'not found'
+	gimpld usr/bin/scantailor-advanced
+	if avx || for f in usr/bin/scantailor-advanced \
+			usr/plugins/platforms/libqxcb.so
+		do	/usr/lib/gimp/ld.so --list --library-path \
+				usr/lib:$g/x86_64-linux-gnu $f 2>&1
+		done | grep 'not found\|cannot open'
 	then	echo "scantailor-advanced: $v can't start here" >&2
 		exit 1
 	fi
 	mkdir $D/bin
 	cat >$D/bin/scantailor-advanced <<-!
 	#!/bin/sh
-	LD_LIBRARY_PATH=$l/usr/lib exec $l/usr/bin/scantailor-advanced "\$@"
+	LD_LIBRARY_PATH=$l/usr/lib:$g/x86_64-linux-gnu \\
+		exec $l/usr/bin/scantailor-advanced "\$@"
 	!
 	chmod 755 $D/bin/scantailor-advanced
 }

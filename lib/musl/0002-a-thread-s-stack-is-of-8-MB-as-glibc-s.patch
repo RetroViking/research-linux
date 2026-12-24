@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: PlaySomeJazz <otakusempai@gmail.com>
+Date: Thu, 24 Dec 2026 02:31:33 +0200
+Subject: [PATCH] a thread's stack is of 8 MB, as glibc's
+
+At 128 KB, cairo, Mesa and others crash, and each distribution patches
+them one by one. It takes no memory until it is used.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/internal/pthread_impl.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/internal/pthread_impl.h b/src/internal/pthread_impl.h
+index de2b9d8..a0c07d7 100644
+--- a/src/internal/pthread_impl.h
++++ b/src/internal/pthread_impl.h
+@@ -194,7 +194,7 @@ extern hidden volatile int __abort_lock[1];
+ extern hidden unsigned __default_stacksize;
+ extern hidden unsigned __default_guardsize;
+ 
+-#define DEFAULT_STACK_SIZE 131072
++#define DEFAULT_STACK_SIZE (8<<20)
+ #define DEFAULT_GUARD_SIZE 8192
+ 
+ #define DEFAULT_STACK_MAX (8<<20)

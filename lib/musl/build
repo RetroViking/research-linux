@@ -1,36 +1,30 @@
-# for static programs: cat is 19 KB, where glibc makes it 700
-# only builds see it, through musl-gcc
+# the C library: shared, and libc.a for what is static
 # GitHub: musl's own tags, as git.musl-libc.org is slow
 git=https://github.com/kraj/musl
 ref='tags/v1.*'
-# glibc's locale, for widths.c
-deps=glibc
 build() {
-	# how many columns a character takes, as glibc has it
+	# how many columns a character takes, as glibc 2.44 has it
 	# musl's own tables are of 2019, and st draws newer emoji two wide
-	cc -o widths ../widths.c
-	./widths 0 >src/ctype/nonspacing.h
-	./widths 2 >src/ctype/wide.h
-	# -Os, as it's most of every program: printf is 8 KB, not 15
-	./configure --prefix=/usr/lib/musl --disable-shared CFLAGS=-Os
+	cp ../nonspacing.h ../wide.h src/ctype
+	./configure --prefix=/usr --libdir=/lib --syslibdir=/lib \
+		--disable-wrapper --enable-optimize=internal,malloc,string
+	# it's most of a static program: printf is 8 KB, not 15
+	make lib/libc.a CFLAGS=-Os
 	make
 	make install DESTDIR=$D
-	for h in linux asm asm-generic
-	do	ln -s ../../../include/$h $D/usr/lib/musl/include
-	done
-	# static even for a build's own helpers, as libc.a is all there is
+	mkdir -p $D/bin $D/usr/lib/build
+	# its loader is ldd too, by that name
+	ln -s ../lib/libc.so $D/bin/ldd
+	# static even for a build's own helpers
 	# small, whatever a makefile asks: no unwinding tables, no unused
 	# functions, no padding, no RELRO, which needs a dynamic linker
 	# gcc links libatomic by default
-	rm -r $D/usr/lib/musl/bin
-	mkdir $D/usr/lib/build
 	cat >$D/usr/lib/build/musl-gcc <<-\!
 	#!/bin/sh
 	exec cc "$@" -static -fno-link-libatomic -Os \
 		-fno-asynchronous-unwind-tables \
 		-ffunction-sections -fdata-sections \
-		-Wl,--gc-sections,-z,noseparate-code,-z,norelro \
-		-specs /usr/lib/musl/lib/musl-gcc.specs
+		-Wl,--gc-sections,-z,noseparate-code,-z,norelro
 	!
 	chmod 755 $D/usr/lib/build/musl-gcc
 }

@@ -63,7 +63,9 @@ trap 'rm -r $N' 0
 # LC_ALL=C, as comm needs one order everywhere
 LC_ALL=C CC=cc CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS=
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
-export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH
+# or samu starts two more, which can fill the memory
+SAMUFLAGS=$MAKEFLAGS
+export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH SAMUFLAGS
 
 # what is fetched runs as root in the end: no http, by a redirect neither
 # file is for tests/compare/makeall
@@ -158,6 +160,14 @@ pymod() {
 	l=`python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'`
 	mkdir -p $D$l
 	cp -R $1 $D$l
+}
+
+# for recipes: has the glibc program $1 start on the glibc GIMP brings
+# a shorter name than the one it had, so nothing moves
+gimpld() {
+	o=`grep -abo /lib64/ld-linux-x86-64.so.2 $1 | sed 's/:.*//;q'`
+	printf '/usr/lib/gimp/ld.so\0' |
+		dd of=$1 bs=1 seek=$o conv=notrunc 2>/dev/null
 }
 
 # for recipes: unpacks AppImage $1 into $D$2, without running it
@@ -295,7 +305,10 @@ trim() (
 	for f in $rm
 	do	test -e "$f" -o -h "$f" || echo "$p: rm: no $f"
 	done
-	for f in $rm; do test -f $f && rm -f usr/man/man?/${f##*/}.[0-9]*; done
+	# -h, as a link may have lost its program already (captoinfo, tic)
+	for f in $rm
+	do	test -f $f -o -h $f && rm -f usr/man/man?/${f##*/}.[0-9]*
+	done
 	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc \
 		usr/lib/help usr/man/man3 lib/systemd usr/lib/systemd \
 		lib/udev usr/lib/udev usr/lib/sysusers.d usr/lib/tmpfiles.d \
@@ -303,8 +316,8 @@ trim() (
 		usr/lib/zsh etc/profile.d usr/lib/metainfo usr/lib/gdb \
 		usr/lib/gettext usr/lib/vala lib/cmake usr/lib/aclocal tmp/* $rm
 	find . -name '*.la' -exec rm {} +
-	# only musl's programs link statically
-	for a in `find . -name 'lib*.a'`
+	# static programs link with libc.a alone
+	for a in `find . -name 'lib*.a' ! -name libc.a`
 	do	test -e ${a%.a}.so && rm $a
 	done
 	# whatever its build passed the linker: libtool drops -s
@@ -463,7 +476,7 @@ installed() {
 # checks $D, and installs it
 put() {
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	grep -Ev '^/(dev|lib64|mnt|proc|sys|tmp|usr|usr/bin)$' files.new |
+	grep -Ev '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new |
 	grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)' &&
 	die "$p: these files break the layout"
 	# one program for each job
@@ -495,11 +508,8 @@ pkg() {
 	chmod 755 $D
 	cd $P
 	src
-	# nothing of glibc's: pkg-config too sees only musl's libraries (libnl)
 	case $static in
 	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
-		PKG_CONFIG_LIBDIR=/usr/lib/musl/lib/pkgconfig
-		export PKG_CONFIG_LIBDIR
 	esac
 	# apart, as a recipe may use these names (transmission's w)
 	(build)
@@ -509,7 +519,7 @@ pkg() {
 }
 
 # -b: puts back the version that place kept of $p, and keeps this one
-# with static programs alone, as glibc may be what is bad
+# with static programs alone, as musl's libc.so may be what is bad
 back() {
 	PATH=/bin
 	cd $P
@@ -572,9 +582,11 @@ one() (
 			test "$opt" = -n || die "$p: not built, as $q failed"
 		esac
 		# what links a static archive holds a copy of it
+		# as what is static does of musl, which is shared too
 		f=`dir $q`
 		test -f $P/version -a $f/version -nt $P/version &&
-		grep -q '\.a$' $f/files && ! grep -q '\.so[.0-9]*$' $f/files &&
+		grep -q '\.a$' $f/files && { test $q = "$static" ||
+			! grep -q '\.so[.0-9]*$' $f/files; } &&
 		why=$q
 	done
 	# what links a library that its package dropped, as deps may not say it

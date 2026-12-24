@@ -1,4 +1,4 @@
-# its own Lua, by checksum, as the system's is for musl
+# its own Lua, by checksum, as the system's is static
 git=https://gitlab.freedesktop.org/pipewire/wireplumber.git
 ref='tags/0.*'
 deps='pipewire glib'

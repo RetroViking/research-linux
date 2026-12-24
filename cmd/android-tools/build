@@ -1,9 +1,18 @@
 # Google's own build, as adb builds only inside Android's tree
+# it is for glibc, and starts on GIMP's
 # the version is from the list its SDK manager reads
 ver='listed https://dl.google.com/android/repository/repository2-3.xml \
 	"platform-tools_r\([0-9.]*\)-linux\.zip"'
+deps=gimp
 build() {
-	mkdir $D/bin
+	mkdir -p $D/bin $D/usr/lib
 	unpack https://dl.google.com/android/repository/platform-tools_r$v-linux.zip \
-		-C $D/bin --strip-components 1 platform-tools/adb
+		-C $D/usr/lib --strip-components 1 platform-tools/adb
+	gimpld $D/usr/lib/adb
+	cat >$D/bin/adb <<-\!
+	#!/bin/sh
+	LD_LIBRARY_PATH=/usr/lib/gimp/usr/lib/x86_64-linux-gnu \
+		exec /usr/lib/adb "$@"
+	!
+	chmod 755 $D/bin/adb
 }

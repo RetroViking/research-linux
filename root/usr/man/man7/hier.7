@@ -34,7 +34,7 @@ a display server without a screen, to test a program
 .IP [
 test, by the name that scripts write in an if
 .IP adb
-speaks to an Android phone
+speaks to an Android phone, cf /usr/lib/adb
 .IP addr2line
 the line of source that an address in a program comes from
 .IP ar
@@ -175,10 +175,7 @@ how full the memory is
 .IP fzf
 picks a line as you type
 .IP getconf
-.IP getent
-.IP iconv
-.IP locale
-glibc's: its limits, its tables, its character sets, its languages; builds and scripts ask them
+the system's limits, for builds
 .IP gh
 speaks to GitHub, for
 .IR makeall (8)
@@ -222,9 +219,8 @@ sends a signal
 the shell you type to
 .IP ld
 linker: joins object files into a program
-.IP ld.so
 .IP ldd
-start a dynamic program, and say which libraries it takes
+says which libraries a program takes
 .IP less
 shows text one screen at a time
 .IP lf
@@ -666,14 +662,10 @@ the C preprocessor, as in v7; cc \-E does the same
 passes of
 .IR cc (1):
 cc1, cc1plus and collect2; and the libraries it links into every program
-.IP gconv/
-glibc's character sets, for iconv
 .IP gtk/
 GTK's modules
 .IP imlib2/
 its loaders, one for each kind of picture
-.IP locale/
-en_US.UTF-8, the one locale
 .IP pipewire/
 .IP spa/
 .IP wireplumber/
@@ -686,21 +678,19 @@ what libpulse and pactl share
 X's drivers and extensions
 .IP *.o
 the start of every program: C's first instructions, before main
-.IP ld-linux-x86-64
-starts a dynamic program, and finds its libraries
+.IP ld-musl-x86_64
+a link to libc.so, which starts the dynamic programs too, and finds their libraries
 .IP libc
-.IP libc_nonshared
-glibc: system calls, standard I/O, etc. (2)
-.IP libm
-.IP libmvec
-mathematics, and the same on many numbers at once
+musl: system calls, standard I/O, etc. (2); libc.a is for the static programs
+.IP libcrypt
 .IP libdl
+.IP libm
 .IP libpthread
+.IP libresolv
 .IP librt
 .IP libutil
-parts of libc since 2021: old programs ask for them by name
-.IP libresolv
-asks the name server
+.IP libxnet
+empty: all of it is in libc, but builds ask for them by name
 .IP libgcc_s
 .IP libgcc_s_asneeded
 GCC's own: what the processor cannot do in one instruction
@@ -721,6 +711,12 @@ binutils' own: object files, instructions, and the tables in them
 flex's and bison's, for the programs they write; ar links the first
 .IP libluajit
 Lua, for mpv
+.IP liblua
+.IP liblpeg
+Lua, and its patterns, for vis
+.IP libnl-3
+.IP libnl-genl-3
+speaks to the kernel about the network, for wpa_supplicant
 .IP libpkgconf
 reads pkgconfig/
 .IP libreadline
@@ -919,8 +915,6 @@ X's own old fonts, which the display server needs to start
 .IP libXmuu
 X's first toolkit, for xclip and xset
 .RE
-.IP /lib64
-a link to lib, for the name glibc's programs have written in them
 .IP /lost+found/
 files that
 .IR e2fsck (8)
@@ -957,6 +951,8 @@ what programs keep for themselves: data, helpers, and their defaults (/etc has o
 .RS
 .IP X11/
 its error messages, colours and keyboards
+.IP adb
+the program that /bin/adb starts, on GIMP's glibc
 .IP alsa/
 .IP alsa-card-profile/
 what is known of each sound card
@@ -983,8 +979,6 @@ mesa's exceptions, for single programs
 a program that comes already built, in a directory of its own
 .IP font/
 the fonts, and fontconfig's settings, which FONTCONFIG_PATH names
-.IP getconf/
-getconf's answers for the C compiler
 .IP gio-launch-desktop
 starts a program, for GLib
 .IP git-core/
@@ -1012,8 +1006,6 @@ itself, a Python program
 magic.mgc, by which
 .IR file (1)
 knows files
-.IP musl/
-musl, and the libraries only static programs link; builds read it, and no program loads it
 .IP pipewire/
 .IP spa/
 .IP wireplumber/
@@ -1162,17 +1154,9 @@ v7 had one more disk, and it was /usr.
 .IR e2fsck (8)
 makes it again at each full check.
 .TP
-/lib64
-Every glibc program has /lib64/ld-linux-x86-64.so.2 written in it,
-the one name that the rules for x86-64 fix.
-.TP
 /usr/bin
 Many scripts start with #!/usr/bin/env, which the kernel reads literally.
 v7's own rc had it in PATH; here it is a link, as one directory is enough.
-.TP
-glibc, beside musl
-Firefox and the other programs that come already built need it.
-README.md says the rest.
 .SH "WHAT OTHER LINUX SYSTEMS HAVE"
 There is no /sbin and no /usr/local: every program is in /bin,
 but for those only the system or root should run, which are in /etc,

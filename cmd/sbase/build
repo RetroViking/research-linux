@@ -1,4 +1,4 @@
-# others have bc, dc, make, tar and flock; glibc's getconf knows all of sysconf
+# others have bc, dc, make, tar and flock
 # true, false and nohup are v7's scripts, in root
 # env, id -un, ln and rm do for printenv, whoami, logname, link and unlink
 # no syslog for logger, no TFTP
@@ -6,7 +6,7 @@
 git=https://git.suckless.org/sbase
 ref=heads/master
 static=musl
-rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/getconf bin/true
+rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/true
 	bin/false bin/nohup bin/logger bin/tftp bin/printenv bin/whoami
 	bin/logname bin/link bin/unlink bin/uudecode bin/uuencode bin/pathchk
 	bin/sha224sum bin/sha384sum bin/sha512-224sum bin/sha512-256sum'

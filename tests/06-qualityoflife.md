@@ -28,7 +28,7 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 
 ## Updating
 
-- What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, glibc, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
+- What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, musl, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
 - What changes, or stops changing, without a word? That's worse than what stops: a release that never comes looks like no news. A recipe's `ref`, `url` and `ver` each assume something of upstream (how it names tags, the look of a page, a series of versions), so ask what makeall would say on the day that's no longer true.
   `./alpine` compares our versions with Alpine's. In its first run it found readline without the six fixes that GNU publishes beside its tarball.
 - What does a recipe spell out that upstream adds to? Tesseract's gave each kind of SIMD file its flags, and 5.5.6 brought a new kind, which stopped the build. It leaves AVX-512 out now, where the new ones come.
@@ -44,7 +44,7 @@ On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing l
 
 Suppose that today's update of a program, of a library that half the system links, of the kernel, or of makeall itself is bad. How long until we work again, and with what, if that computer is the only one?
 
-Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad glibc, on the small system of `compare/makeall`. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
+Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad `libc.so`, on the small system of `compare/makeall`. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
 
 ## Other computers
 
@@ -63,7 +63,7 @@ What archinstall asks, gone through on 2026-12-23:
 | keyboard | assumes the US layout |
 | host's name | assumes `machine` |
 | swap | assumes 8 GB, whatever the memory |
-| language | English, as glibc has one locale here |
+| language | English, as musl has no other |
 | mirrors, bootloader, kernels, desktop, applications, clock | not worth asking: there is one of each, and that is the system |
 
 So a desktop with a cable installs, and then has no network; a virtual machine too, with a slow X. To mend, the first of them first, once there is a second computer.

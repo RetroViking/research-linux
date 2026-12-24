@@ -1,11 +1,12 @@
 # for SIByL's harness, with npm, and yt-dlp's JavaScript challenges
 # node-gyp downloads the headers itself
+# its unofficial builds, as the official ones are for glibc
 ver='tag https://github.com/nodejs/node v'
 rm=usr/lib/node/bin/npx
 build() {
 	l=$D/usr/lib/node
 	mkdir -p $l $D/bin $D/usr/man/man1
-	unpack https://nodejs.org/dist/v$v/node-v$v-linux-x64.tar.xz -C $l \
+	unpack https://unofficial-builds.nodejs.org/download/release/v$v/node-v$v-linux-x64-musl.tar.xz -C $l \
 		--strip-components 1
 	mv $l/share/man/man1/node.1 $D/usr/man/man1
 	rm -r $l/include $l/share $l/*.md

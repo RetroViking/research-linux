@@ -5,7 +5,7 @@ set icons
 set drawbox
 set mouse
 set period 1
-set hiddenfiles ".ssh:lib64:lost+found"
+set hiddenfiles ".ssh:lost+found"
 set previewer ~/local/etc/lf/previewer
 
 cmd open &{{

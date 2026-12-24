@@ -1,4 +1,4 @@
-# for glibc's build, which uses commands that POSIX's sed lacks
+# for the kernel's build, which uses commands that POSIX's sed lacks
 url='https://ftp.gnu.org/gnu/sed/sed-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/sed/ sed'
 conf=--bindir=/usr/lib/build

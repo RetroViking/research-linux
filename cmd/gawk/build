@@ -1,4 +1,4 @@
-# for glibc's build
+# for builds that ask for GNU's
 url='https://ftp.gnu.org/gnu/gawk/gawk-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/gawk/ gawk'
 static=musl

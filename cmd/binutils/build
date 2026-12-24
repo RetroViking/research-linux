@@ -6,7 +6,7 @@ url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
 deps='flex zlib zstd'
 skip='gas/testsuite ld/testsuite gprofng'
-rm='usr/x86_64-pc-linux-gnu bin/strings bin/ld.bfd bin/gprof bin/elfedit
+rm='usr/x86_64-pc-linux-musl bin/strings bin/ld.bfd bin/gprof bin/elfedit
 	usr/man/man1/dlltool.1 usr/man/man1/windmc.1 usr/man/man1/windres.1
 	lib/lib*.a lib/libbfd.so lib/libopcodes.so usr/include'
 build() {

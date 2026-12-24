@@ -24,4 +24,6 @@ build() {
 	echo '(check-updates no)' >>$D/usr/lib/gimp/usr/etc/gimp/3.0/gimprc
 	mkdir $D/bin
 	ln -s ../usr/lib/gimp/AppRun $D/bin/gimp
+	# for adb and ScanTailor, which are for glibc too: see gimpld
+	ln -s usr/lib64/ld-linux-x86-64.so.2 $D/usr/lib/gimp/ld.so
 }

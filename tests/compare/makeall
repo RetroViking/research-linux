@@ -141,8 +141,9 @@ install: ga
 	recipe lib/musl <<-\!
 	ver='echo 1'
 	build() {
-		mkdir -p $D/usr/lib/musl/lib
-		echo >$D/usr/lib/musl/lib/libc.a
+		mkdir $D/lib
+		echo >$D/lib/libc.a
+		echo >$D/lib/libc.so
 	}
 	!
 	recipe sys <<-\!
@@ -150,7 +151,7 @@ install: ga
 	build() { mkdir $D/boot; echo >$D/boot/linux; }
 	!
 	recipe root <<-\!
-	build() { mkdir $D/etc $D/dev; echo >$D/etc/rc; ln -s lib $D/lib64; }
+	build() { mkdir $D/etc $D/dev; echo >$D/etc/rc; }
 	!
 	recipe cmd/own <<-\!
 	build() { mkdir $D/bin; cp own.sh $D/bin/own; }
@@ -238,6 +239,7 @@ life() {
 	step 'go back' -b lb
 	step 'the bad release is passed over'
 	step 'and forth' -b lb
+	step 'what is static holds musl' musl
 	step 'a version forgotten' mod
 	step 'back from it' -b mod
 	step 'its bad one is passed over' -n

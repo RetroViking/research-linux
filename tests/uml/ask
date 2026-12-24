@@ -58,11 +58,10 @@ def make():
 			'mnt', 'proc', 'sys', 'tmp':
 		os.makedirs(r + p)
 	os.chmod(r + 'tmp', 0o1777)
-	os.symlink('lib', r + 'lib64')
 	os.symlink('../bin', r + 'usr/bin')
 	for f in os.scandir('/bin'):
 		if f.is_symlink() or f.stat().st_size < 3e6 and \
-				b'ld-linux' not in open(f, 'rb').read(4096):
+				b'ld-musl' not in open(f, 'rb').read(4096):
 			shutil.copy2(f, r + 'bin', follow_symlinks=False)
 	bus = '/bin/dbus-daemon'
 	shutil.copy2(bus, r + 'bin')

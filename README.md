@@ -155,7 +155,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **The tree.** The names under which you find files. It is made for people, not for the computer. Each directory holds one kind of thing, and has a short name, because you type it: `bin` holds the programs. | v7's tree, and `/boot`, `/lib64`, `/mnt`, `/proc` and `/sys`: `man hier` says why | `/bin`, `/dev`, `/etc`, `/lib`, `/tmp`, `/usr` | The same as here, and `/home`, `/media`, `/opt`, `/root`, `/run`, `/srv` and `/var`. `/bin`, `/lib` and `/sbin` are now links into `/usr` |
+| **The tree.** The names under which you find files. It is made for people, not for the computer. Each directory holds one kind of thing, and has a short name, because you type it: `bin` holds the programs. | v7's tree, and `/boot`, `/mnt`, `/proc` and `/sys`: `man hier` says why | `/bin`, `/dev`, `/etc`, `/lib`, `/tmp`, `/usr` | The same as here, and `/home`, `/media`, `/opt`, `/root`, `/run`, `/srv` and `/var`. `/bin`, `/lib` and `/sbin` are now links into `/usr` |
 | **File system.** The way the kernel writes the tree on the disk. | ext4 | v7's own, with names of 14 letters at most | ext4 (Ubuntu) or Btrfs (Fedora), which can also keep copies of an earlier state |
 | **Device files.** The hardware, as files in `/dev`. To write to `/dev/tty` is to write on the screen. | The kernel makes them, and `hotplugd` gives them their groups | You made each one with `mknod` | The kernel makes them, and udev, a part of systemd, gives them their groups and more names |
 | **Kernel files.** Files that are not on the disk. When you read one, the kernel answers a question. | `/proc` and `/sys` | None: `ps` read the kernel's memory | `/proc` and `/sys` |
@@ -181,7 +181,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 |---|---|---|---|
 | **Compiler.** It translates C, which people read, into the instructions that the processor obeys. | `cc`, which is GCC | `cc`, by Dennis Ritchie | GCC or Clang, if you install it: most people do not need one |
 | **Assembler and linker.** They make the instructions into a file, and join files into a program. | `as` and `ld`, of GNU binutils | `as` and `ld` | The same as here, with the compiler |
-| **C library.** The code that all C programs need, for example to open a file or print a line. | musl, copied into each static program; glibc, shared by the others | `libc.a`, copied into each program | glibc, shared by all |
+| **C library.** The code that all C programs need, for example to open a file or print a line. | musl, copied into each static program, and shared by the others | `libc.a`, copied into each program | glibc, shared by all |
 | **Other libraries.** Code that many programs need, for example to draw a letter. | `/lib`, where each library has one name | `/lib` and `/usr/lib`, 13 in all | `/usr/lib`. A library has its full version in its name, and a link with a shorter one, so that two versions can be there together |
 | **make.** It knows which files come from which, and makes again only the old ones. | GNU `make`, and Meson or a finished `configure` before it for many packages | `make` | The same as here, and CMake, if you install them |
 | **Sources.** The text that the programs are made from. | `/usr/src` | `/usr/src` and `/usr/sys` | Not on the computer, but one command gets them: `apt source` |
@@ -262,6 +262,8 @@ build it.
   `configure.ac`, the package comes from its release, which has a finished `configure`.
 - **CMake.** A package that needs it is built without it by its recipe (transmission), or
   replaced: the IJG's libjpeg is here for libjpeg-turbo, and scrot for maim.
+- **glibc.** musl does its work, in one file of 0.6 MB. Only GIMP brings a glibc, for itself: see
+  "Work in progress".
 - **PAM.** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
 - **Perl.** No package needs it to build or to run. Only the manual pages of some programs
   need it, and those pages are not here.
@@ -273,15 +275,14 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **glibc** | The programs that come already built need it: Firefox, ScanTailor, Node, `adb`, and Claude Code. The programs that load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python) need a shared C library, but it can be musl: Alpine runs them on it. Alpine also has Firefox, Node and `adb` for musl, and Claude Code has a build for it. ScanTailor has none, but it starts on the glibc that GIMP brings. glibc can go when Firefox runs here on musl, and all the dynamic programs are built again with it. |
-| **Dynamic programs** (79 of the 206 in `/bin`, December 2026) | They share their libraries with the programs of the line above. A static `git` needs a second zlib, built with musl, and we do not keep one library twice. So a program is static when no dynamic program needs its libraries. |
-| **`/lib64`** | One link. Each glibc program has the name `/lib64/ld-linux-x86-64.so.2` in it, because the rules for x86-64 fix that name. It goes with glibc. |
+| **GIMP's glibc** | GIMP comes with its own glibc, in its own directory. ScanTailor and `adb` exist for glibc only, and start on that one. It goes when GIMP is built here, and the other two are replaced. |
+| **Dynamic programs** (74 of the 215 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. |
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
-| **GNU's tools** | GCC, binutils and `make` build the system. The builds of glibc and the kernel need GNU's `grep`, `sed`, `awk`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
+| **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `awk`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So is `yt-dlp`. |
-| **Programs that come already built** | Firefox takes too long to build on this computer. GIMP and ScanTailor need CMake or more. |
+| **Programs that come already built** | Firefox takes too long to build on this computer. Void Linux builds it for musl, and we take it from there. GIMP and ScanTailor need CMake or more. |
 
 ## How we work on it: the tests
 
@@ -387,9 +388,10 @@ there. Two packages can stop the computer itself:
 - **The kernel.** Turn the computer off and on, and press the key of the boot menu (step 4 of
   the next section). Choose `Research Linux, old kernel`, the kernel that ran before. Then run
   `makeall -b sys`, and the usual entry starts that kernel too.
-- **musl.** The shell, `doas` and `mv` have it in them, so they cannot undo it. Go into the
-  system from the ISO (see "To repair the system"), and copy the files back from the `old`
-  directories, `cmd/*/old` and `lib/musl/old`.
+- **musl.** The dynamic programs share it, and the static ones have it in them. If only the
+  dynamic programs fail, run `makeall -b musl`, which uses static programs alone. If the shell,
+  `doas` and `mv` fail too, go into the system from the ISO (see "To repair the system"), and
+  copy the files back from the `old` directories, `cmd/*/old` and `lib/musl/old`.
 
 ## Installing it
 
@@ -517,3 +519,4 @@ It keeps the history of that repository. It grew inside Arch, in phases, all don
 - [x] 5. GTK and the upstream binaries.
 - [x] 6. A partition of its own, dual-booting with Arch, since deleted.
 - [x] 7. The rest of the programs.
+- [x] 8. musl in the place of glibc, for all that is built here.

@@ -54,7 +54,7 @@ put back the version of the packages named that the last build replaced,
 and keep the one that was there, so that the same command goes forth again.
 The release left is passed over until upstream has another, or you name the package.
 What misses a library then is built again.
-It uses static programs alone, so that it can undo a bad glibc.
+It uses static programs alone, so that it can undo a bad libc.so.
 To go back further, name the release in the recipe,
 ref=tags/v1.2.3 or ver='echo 1.2.3', and build the package.
 Delete that line when a later release is good.
@@ -95,7 +95,7 @@ Deletes from $D what nothing here uses
 translations; documentation but for man pages, and those of section 3;
 systemd's and udev's files; other shells' completions, and profile.d;
 what only other tools read (AppStream, gdb, gettext, Vala, CMake, autoconf, libtool);
-a static archive whose shared library is there too, as only musl's programs link statically;
+a static archive whose shared library is there too, but for libc.a, as static programs link nothing else;
 what the recipe's rm names; and the directories left empty.
 .TP
 Puts the rest in order
@@ -137,7 +137,7 @@ What links a library that a new release gave another soname, and so another name
 A release that keeps its sonames makes nothing else build.
 .PP
 What links a library that is only an archive, and so holds a copy of it, once that library is newer:
-each static program with musl, vis with Lua.
+each static program with musl, which is shared too, and vis with Lua.
 .PP
 If one of these fails, each
 .I makeall

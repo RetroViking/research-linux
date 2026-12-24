@@ -1,8 +1,8 @@
-# for wpa_supplicant, which is static, so for musl alone
+# for wpa_supplicant, which is static
 url='https://github.com/thom311/libnl/releases/download/libnl$v/libnl-`echo $v | tr _ .`.tar.gz'
 ver='tag https://github.com/thom311/libnl libnl'
 static=musl
-conf='--disable-cli --prefix=/usr/lib/musl --libdir=/usr/lib/musl/lib'
+conf='--disable-cli --prefix=/usr --libdir=/lib'
 # what only libnl-route's tools read, and what wpa_supplicant doesn't link
-rm='etc/libnl usr/man/man8 usr/lib/musl/lib/libnl-[inrx]*
-	usr/lib/musl/lib/pkgconfig/libnl-[inrx]*'
+rm='etc/libnl usr/man/man8 lib/libnl-[inrx]*
+	lib/pkgconfig/libnl-[inrx]*'

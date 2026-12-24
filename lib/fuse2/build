@@ -1,6 +1,5 @@
 # simple-mtpfs speaks FUSE 2
 # no fusermount, as mountctl mounts as root
-# ulockmgr_server doesn't build with a glibc that has closefrom
 url='https://github.com/libfuse/libfuse/releases/download/fuse-2.$v/fuse-2.$v.tar.gz'
 ver='tag https://github.com/libfuse/libfuse fuse-2.'
 conf='--disable-util --disable-example'

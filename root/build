@@ -13,7 +13,6 @@ build() {
 	cp -R bin etc usr $D
 	mkdir $D/dev $D/mnt $D/proc $D/sys $D/tmp
 	chmod 1777 $D/tmp
-	ln -s lib $D/lib64
 	ln -s ../bin $D/usr/bin
 	ln -s /usr/src/makeall $D/bin/makeall
 	# v7's mount wrote it there; the kernel lists it itself
