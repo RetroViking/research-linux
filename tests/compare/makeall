@@ -342,16 +342,22 @@ life() {
 	step 'stopped in git gc' lb
 	rm $T/bin/git
 	sed 's/^build() {/&\
-false/' $S/cmd/uses/build >$T/uses
+echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	mv $T/uses $S/cmd/uses/build
 	step 'a new soname, whose user does not build'
 	mkdir $S/tmp.cut
 	>$S/lib/lb/src/.git/index.lock
-	sed '/^false/d' $S/cmd/uses/build >$T/uses
+	sed '/^echo >>lb.c; false/d' $S/cmd/uses/build >$T/uses
 	mv $T/uses $S/cmd/uses/build
 	step 'it builds'
 	lib 4.0 4
 	step 'a release, after a cut'
+	>$S/cmd/uses/src/.git/building
+	echo >>$S/cmd/uses/src/lb.c
+	step 'a build cut by the power' uses
+	echo >>$S/cmd/uses/src/lb.c
+	step 'a change of yours' uses
+	git -C $S/cmd/uses/src checkout -q .
 	step 'nothing is left to do'
 }
 

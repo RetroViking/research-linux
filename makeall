@@ -255,7 +255,9 @@ src() {
 	test -d src || git init -q src
 	cd src
 	# what a run cut short leaves: git's locks, a rebase not stopped for you
+	# and what a build changed, which would pass for yours
 	find .git -name '*.lock' -exec rm -f {} +
+	test ! -f .git/building || { git checkout -qf; rm .git/building; }
 	if test -d .git/rebase-merge -a ! -f .git/rebase-merge/stopped-sha
 	then	rm -r .git/rebase-merge
 		git checkout -qf master
@@ -507,6 +509,7 @@ put() {
 room() {
 	D=`mktemp -d -p $S`
 	trap 'doas rm -rf $D' 0
+	trap 'exit 1' 1 2 15
 	chmod 755 $D
 	cd $P
 }
@@ -515,6 +518,11 @@ pkg() {
 	w=`date +%s`
 	room
 	src
+	if test "$git$url"
+	then	trap 'doas rm -rf $D
+			cd $S/$P/src && git checkout -qf && rm .git/building' 0
+		>.git/building
+	fi
 	case $static in
 	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
 	esac
@@ -528,9 +536,7 @@ pkg() {
 	expr `date +%s` - $w >time || :
 	if test "$git$url"
 	then	patches
-		# as the commits have it, not as the build left it
 		git -C src clean -fdxq
-		git -C src checkout -q -- .
 	fi
 	installed
 }
