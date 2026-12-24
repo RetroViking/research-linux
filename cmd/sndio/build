@@ -1,0 +1,14 @@
+# OpenBSD's sound server: sndiod mixes what plays, and sndioctl is its volume
+url='https://sndio.org/sndio-$v.tar.gz'
+ver='latest https://sndio.org/ sndio'
+deps=alsa-lib
+# rm: mpv and ffmpeg play and record files, and nothing here speaks MIDI
+rm='bin/aucat bin/midicat'
+build() {
+	./configure --prefix=/usr --exec-prefix=/usr --bindir=/bin \
+		--libdir=/lib --datadir=/usr/lib --mandir=/usr/man
+	make
+	make install DESTDIR=$D
+	# the name Firefox looks for; what changed since is not what it uses
+	ln -s libsndio.so.9 $D/lib/libsndio.so.7.0
+}

@@ -1,0 +1,64 @@
+.TH BTD 8
+.SH NAME
+btd \- play on Bluetooth headphones
+.SH SYNOPSIS
+.B /etc/btd
+.SH DESCRIPTION
+.I Btd
+connects Bluetooth headphones and speakers.
+.I /etc/rc
+starts it.
+The kernel does the radio, the pairing and the encryption.
+.I Btd
+does the rest: it keeps the keys, encodes the sound in SBC, which all of them
+understand, and makes keys of a keyboard of their buttons (play, pause, next).
+.PP
+To
+.IR sndiod (8),
+.I btd
+is a sound device, snd,1/0.
+Each time a program plays,
+.I sndiod
+tries it first.
+Without headphones,
+.I btd
+hangs up, and
+.I sndiod
+takes the speakers.
+When headphones connect,
+.I btd
+sends a SIGHUP to
+.IR sndiod ,
+and what plays moves to them.
+When they go, it moves back.
+.PP
+Headphones play a sound 0.1 to 0.2 seconds after they get it.
+Many of them say how long; for the others,
+.I btd
+assumes 125 ms.
+Programs learn this through
+.IR sndiod ,
+so that the picture of a film waits for its sound.
+.PP
+Only what you have paired can connect: the kernel refuses all others.
+.SH FILES
+.TP
+/etc/btkeys
+what is paired, one on a line: its address, the type of its key, the length of
+its PIN, its key, its name
+.TP
+/tmp/bt.socket
+where
+.IR bt (1)
+asks
+.TP
+/tmp/sndio/sock1
+where
+.I sndiod
+plays
+.SH SEE ALSO
+bt(1), sndiod(8), rc(8)
+.SH BUGS
+The microphone of the headphones is not used.
+.br
+Only one device plays at a time.

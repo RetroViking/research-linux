@@ -1,0 +1,10 @@
+# headphones, without BlueZ, D-Bus and GLib; written here
+deps=sbc
+build() {
+	mkdir -p $D/bin $D/etc $D/usr/man/man1 $D/usr/man/man8
+	s='-DBTSOCK="/tmp/bt.socket"'
+	$CC $CFLAGS $LDFLAGS "$s" -o $D/etc/btd btd.c -lsbc
+	$CC $CFLAGS $LDFLAGS "$s" -o $D/bin/bt bt.c
+	cp bt.1 $D/usr/man/man1
+	cp btd.8 $D/usr/man/man8
+}

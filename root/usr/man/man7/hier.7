@@ -55,6 +55,8 @@ speaks to bluetoothd, for menu
 .IP bsdtar
 .IP tar
 puts files in an archive, and takes them out
+.IP bt
+your Bluetooth headphones: pairs and connects them
 .IP bzip2
 makes files smaller, the old way: some sources still come so
 .IP c++
@@ -340,6 +342,9 @@ mounts an Android phone, for mountctl
 how large a program's parts are
 .IP sleep
 waits
+.IP sndiod
+.IP sndioctl
+mixes what programs play; and its volume
 .IP sort
 sorts lines
 .IP split
@@ -517,6 +522,11 @@ the Bluetooth pairings; written by bluetoothd, whose STATE_DIRECTORY it is, as t
 the backlight's; written by shutdown, for
 .IR hotplug (8)
 to set at the next boot
+.IP btd
+plays on Bluetooth headphones,
+.IR btd (8)
+.IP btkeys
+those you have paired, with their keys; written by btd
 .IP cron
 the clock daemon,
 .IR cron (8)
@@ -770,6 +780,8 @@ how programs play sound: ALSA's way, and PulseAudio's
 how they do it now
 .IP libsndfile
 sound files, for pactl
+.IP libsndio
+how programs play through sndiod; Firefox looks for it under the name of version 7
 .IP libsbc
 Bluetooth headphones' sound
 .IP libavcodec

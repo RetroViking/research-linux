@@ -1,0 +1,43 @@
+.TH BT 1
+.SH NAME
+bt \- your Bluetooth headphones
+.SH SYNOPSIS
+.B bt
+[
+.B scan
+]
+.PP
+.B bt pair | connect | disconnect | forget
+address
+.SH DESCRIPTION
+.I Bt
+asks
+.IR btd (8),
+which plays on your headphones and speakers.
+Without arguments, it prints a line for each that you have paired: + if it is
+connected, or \-, then its address and its name.
+.TP
+.B scan
+looks around for some 10 seconds, and prints the address and the name of each
+one that is new.
+Put yours in pairing mode first.
+.TP
+.B pair
+agrees on a key with it.
+From then on, it connects by itself when you turn it on.
+.TP
+.B connect
+connects one that is paired.
+Another one that plays gives way.
+.TP
+.B disconnect
+lets it go, until you connect it, or turn it on again.
+.TP
+.B forget
+deletes its key.
+.SH SEE ALSO
+btd(8), intro(1) for the menu that does all this
+.SH DIAGNOSTICS
+Exit status is 0 if it was done, 1 if it was not, and 2 if
+.I bt
+was not used as above.
