@@ -59,6 +59,7 @@ esac
 # N: the versions ask finds, and the list of others
 N=`mktemp -d`
 trap 'rm -r $N' 0
+trap 'exit 1' 1 2 15
 
 # LC_ALL=C, as comm needs one order everywhere
 LC_ALL=C CC=cc CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS=
