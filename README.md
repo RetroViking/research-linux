@@ -502,6 +502,9 @@ that it knows. Super+Shift+I joins a new one.
   program that uses the most memory. If this does not help, press `s`, `u` and `o` in the
   same way, some seconds apart. This writes the disks and turns off the power. It is safer
   than the power button.
+- *The bar shows `[ ! ]` after DISK, and you cannot save.* The disk made an error, and the kernel
+  now only reads it, so that the damage does not grow. Restart: the start mends the files. If it
+  happens again, copy your files to another disk, because this one is near its end.
 - *The battery is almost empty.* Below 25% the bar shows `[ ! ]`. Below 5% the computer turns
   itself off.
 

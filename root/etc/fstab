@@ -5,5 +5,5 @@ sysfs	/sys	sysfs	nosuid,nodev,noexec	0 0
 tmpfs	/tmp	tmpfs	nosuid,nodev	0 0
 /dev/sda1	/boot	vfat	rw	0 0
 # sda2 holds your home and the swap file
-/dev/sda2	/mnt	ext4	rw	0 2
+/dev/sda2	/mnt	ext4	rw,errors=remount-ro	0 2
 /mnt/usr/m	/usr/m	none	bind	0 0

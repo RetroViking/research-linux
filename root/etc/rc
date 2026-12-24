@@ -21,18 +21,16 @@ do	/etc/e2fsck -p $d
 	case $? in
 	[01])	;;
 	[23])	/etc/halt -r;;
-	*)	echo $d is damaged. Type: /etc/e2fsck $d >&2
-		echo Then exit, or /etc/halt -r if it says REBOOT >&2
-		sh >&2
+	*)	echo $d is damaged. Type: /etc/e2fsck $d 1>&2
+		echo Then exit, or /etc/halt -r if it says REBOOT 1>&2
+		sh 1>&2
 	esac
 done
-/etc/mount -o remount,rw /
+: a disk that errs is written no more, and the next boot mends it
+/etc/mount -o remount,rw,errors=remount-ro /
 mkdir /dev/pts /dev/shm
-: for /dev/stderr in scripts and /dev/fd in bash
+: for bash, and what Claude Code unpacks
 ln -s /proc/self/fd /dev/fd
-ln -s fd/0 /dev/stdin
-ln -s fd/1 /dev/stdout
-ln -s fd/2 /dev/stderr
 /etc/mount -a
 : the swap device of v7
 ln -s /mnt/swapfile /dev/swap
@@ -41,8 +39,6 @@ ln -s /mnt/swapfile /dev/swap
 while read k v
 do	echo $v >/proc/sys/$k
 done <<!
-vm/dirty_ratio 40
-vm/vfs_cache_pressure 50
 net/ipv4/tcp_congestion_control bbr
 net/ipv4/ping_group_range 0 2147483647
 net/ipv6/conf/wlan0/use_tempaddr 2

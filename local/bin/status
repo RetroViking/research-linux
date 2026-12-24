@@ -88,14 +88,17 @@ do	otd=$td
 		esac
 	done </proc/meminfo
 	read rc </sys/class/thermal/thermal_zone0/temp && cpu=$((rc/1000))°C
-	# the last mount point that holds your home
-	while read _ _ _ _ c d
-	do	case $HOME/ in
-		${d%/}/*)	disk=$c
-		esac
-	done <<-!
-	`df`
+	{
+		read _
+		read _ _ _ _ disk _
+	} <<-!
+	`df $HOME`
 	!
+	# ext4's own count, until the next boot mends the disk
+	for e in /sys/fs/ext4/*/errors_count
+	do	read c <$e
+		test $c -eq 0 || disk="[ ! ] $disk"
+	done
 	read bs <$B/status
 	case $bs in
 	Full)	b=;;
