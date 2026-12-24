@@ -678,7 +678,7 @@ then	for f in */files */*/files
 	done >$N/.stays
 	cat $N/.stays
 	sed 's/ .*//' $N/.stays >$N/.gone
-	# and what those need themselves, as libXmu libXt
+	# and what those need themselves
 	while l=`links $N/.gone`; test "$l"
 	do	echo "$l" >>$N/.gone
 	done

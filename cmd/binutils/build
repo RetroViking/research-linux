@@ -17,12 +17,12 @@ build() {
 		gas/doc/.dirstamp
 	./configure --prefix=/usr --bindir=/bin --libdir=/lib \
 		--datarootdir=/usr/lib --mandir=/usr/man \
-		--enable-shared=bfd,ld,libctf,libsframe \
+		--enable-shared=bfd,ld,libsframe \
 		--enable-plugins --enable-default-hash-style=gnu \
 		--with-system-zlib --disable-gold --disable-gdb \
 		--disable-gdbserver --disable-sim --disable-gprofng \
 		--disable-readline --disable-libdecnumber --disable-nls \
-		--disable-werror
+		--disable-libctf --disable-werror
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D

@@ -1,4 +1,0 @@
-url='https://www.x.org/releases/individual/lib/libICE-$v.tar.xz'
-ver='latest https://www.x.org/releases/individual/lib/ libICE'
-deps='xorgproto xtrans'
-conf=--disable-specs
