@@ -2,5 +2,5 @@
 # no fusermount, as mountctl mounts as root
 url='https://github.com/libfuse/libfuse/releases/download/fuse-2.$v/fuse-2.$v.tar.gz'
 ver='tag https://github.com/libfuse/libfuse fuse-2.'
-conf='--disable-util --disable-example'
+conf='--disable-util --disable-example --disable-shared'
 rm='usr/man lib/libulockmgr.* usr/include/ulockmgr.h'
