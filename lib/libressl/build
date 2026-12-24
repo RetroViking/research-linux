@@ -3,4 +3,4 @@
 url='https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-$v.tar.gz'
 ver='tag https://github.com/libressl/portable v'
 conf=--with-openssldir=/usr/lib/ssl
-rm='bin/* usr/lib/ssl'
+rm='bin/* usr/lib/ssl usr/man/man5'

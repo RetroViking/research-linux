@@ -3,3 +3,8 @@ ref='tags/VER-2-*'
 deps='zlib libpng'
 conf='-Dharfbuzz=disabled -Dbrotli=disabled -Dpng=enabled -Dbzip2=disabled \
 	-Dzlib=enabled'
+build() {
+	# it calls autoconf's, which git doesn't have, so meson
+	rm configure
+	std
+}
