@@ -51,7 +51,7 @@ to see the difference show.
 
   A script that names files or programs by their paths, as `/etc/rc` does, needs `FAKE`,
   which puts them in the home, or it would reach the real ones.
-- `compare/makeall old new` takes both versions of `makeall` through some fifty steps in a
+- `compare/makeall old new` takes both versions of `makeall` through some forty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short. It takes a minute, and nothing it does leaves `/tmp`.

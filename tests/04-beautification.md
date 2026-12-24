@@ -48,5 +48,30 @@ Weighed, and left as they are:
 - np and wp, yours, in their own styles, but for wp's first line. np's `^` is a pipe in jsh.
 - The C: clipkeep and our patches keep to each project's style. Some lines are over 80 columns, dwm's table of keys above all; wrapping a comment isn't worth a new init. Wrap them when the code beside them changes.
 - An address, and the text of a file that a recipe writes, may be over 80 columns.
-- mpv's two Lua scripts, which are others'.
 
+## How the second run went (2026-12-24)
+
+It went where the first had not: our C, the settings, the Lua and the awk. The hook had done its work: in 240 scripts and recipes, not one habit was back.
+
+What found the most:
+
+- A patch read against upstream, hunk by hunk, with two questions: can anything turn this on, and what would the next release stop on? dwm's renamed `config.def.h`, so each touch of it by upstream stopped the update, and upstream touches it most.
+- Every name that points at something: a font, a theme, a file, a setting, a key in a page. "Adwaita Mono", "Adwaita-dark" and `/etc/inputrc` were Arch's, four of Firefox's settings were gone, and dwm's page named the wrong key.
+- The program itself, asked for its defaults: cmus writes them all as it quits, `mpv --list-options` prints them, Firefox tells them through Marionette, meson's own reader (`mesonbuild.optinterpreter`) gave those of 186 options in a second, and a `configure` run with an option and without leaves two trees to compare.
+- A file of ours inside a patch, as st-copyout was, is seen by no check: beside the recipe it is.
+- `compare/screen`, made for this run.
+
+Memory was wrong five times, and a run said so each time:
+
+- Transparency "cannot be seen without a compositor": it dims reversed text.
+- dunst's `frame_color` does nothing with a frame of 0: it hides the frame of the progress bar.
+- `--disable-werror` is only for development versions: this release of binutils is marked as one.
+- curl's `off` turns brotli off: it means that nobody asked, so it looks for it.
+- The first check of the fonts' settings was silent because it asked about the two that do nothing.
+
+Weighed, and left as they are:
+
+- st's transparency and dwm's tray, at the user's word: nothing here uses them today.
+- Options that turn off a library that is not here, but could come for another package (curl's brotli, imlib2's formats): libinput once found vis's Lua, and wanted it.
+- The 20 lines that `v7/ask` and `uml/ask` share: a module for both would be longer.
+- `htoprc`, which htop writes itself.
