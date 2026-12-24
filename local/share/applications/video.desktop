@@ -1,4 +1,4 @@
 [Desktop Entry]
 Type=Application
 Name=Video viewer
-Exec=/usr/bin/mpv --terminal=no %f
+Exec=mpv --terminal=no %f

@@ -9,14 +9,13 @@
     frame_width = 0
     corner_radius = 10
     idle_threshold = 120
-    font = Adwaita Mono 10
-    markup = full
+    font = Monospace 10
     format = "<span weight='bold' font='12'>%s</span>\n%b"
-    icon_position = left
     min_icon_size = 50
     max_icon_size = 60
     mouse_left_click = do_action, close_current
 
+# frame_color is that of the progress bar, as frame_width is 0
 [urgency_low]
     background = "#181825"
     foreground = "#CDD6F4"

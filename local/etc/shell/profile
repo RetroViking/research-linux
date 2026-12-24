@@ -17,7 +17,7 @@ PIPX_BIN_DIR=$DOTS/bin
 PIPX_MAN_DIR=$XDG_DATA_HOME/man
 PIPX_COMPLETION_DIR=$XDG_DATA_HOME
 INPUTRC=$XDG_CONFIG_HOME/shell/inputrc
-WL=${XDG_VIDEOS_DIR:-$HOME/videos}/Watchlist
+WL=$XDG_VIDEOS_DIR/Watchlist
 PIX=$XDG_DATA_HOME/icons
 NOTES_DIR=$XDG_DATA_HOME/notes
 NOTES_FILE=$XDG_DATA_HOME/capture
@@ -29,8 +29,6 @@ FZF_DEFAULT_OPTS='--layout=reverse --height 40%'
 : explained atop the icons file
 LF_COLORS=`awk '$3 ~ /^..;..$/ { printf "%s=%s:", $1, $3 }' \
 	$XDG_CONFIG_HOME/lf/icons`
-: Firefox, smooth scrolling and touchpads
-MOZ_USE_XINPUT2=1
 
 shortcuts 2>/dev/null
 

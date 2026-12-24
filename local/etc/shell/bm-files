@@ -18,5 +18,5 @@ cfmc	$XDG_CONFIG_HOME/cmus/rc		# cmus (music player) settings and keys
 cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
 cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
 cfX	$XDG_CONFIG_HOME/nsxiv/exec/key-handler	# nsxiv (image viewer) key/script handler
-cfd	/usr/src/cmd/dwm/src/config.h	# dwm config: commit it in src, then makeall dwm
+cfd	/usr/src/cmd/dwm/src/config.def.h	# dwm config: commit it in src, then makeall dwm
 tt	$NOTES_FILE
