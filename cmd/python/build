@@ -11,7 +11,8 @@ conf='--with-ensurepip=no --disable-test-modules --without-static-libpython \
 	--without-readline'
 rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter
 	usr/lib/python3.*/turtledemo usr/lib/python3.*/turtle.py
-	usr/lib/python3.*/__pycache__/turtle.* usr/include/python3.*/internal'
+	usr/lib/python3.*/__pycache__/turtle.* usr/include/python3.*/internal
+	lib/pkgconfig/python*-embed.pc'
 build() {
 	std
 	find $D -name '*.opt-[12].pyc' -exec rm {} +

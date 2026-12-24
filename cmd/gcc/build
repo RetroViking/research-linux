@@ -15,7 +15,8 @@ skip='gcc/testsuite !gcc/testsuite/selftests libgo gotools gcc/go libffi
 	gcc/objcp libsanitizer libitm libquadmath libssp libvtv'
 rm='lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-musl-* bin/gcov*
 	bin/gcc-ar bin/gcc-nm bin/gcc-ranlib lib/libcc1.* lib/libstdc++exp.a
-	lib/libstdc++fs.a lib/libstdc++.modules.json lib/gcc/*/*/plugin
+	lib/libstdc++fs.a lib/libstdc++.modules.json lib/libsupc++.a
+	lib/gcc/*/*/libgcov.a lib/gcc/*/*/plugin
 	lib/gcc/*/*/include-fixed lib/gcc/*/*/install-tools
 	lib/gcc/*/*/lto-wrapper lib/gcc/*/*/g++-mapper-server usr/man/man7
 	usr/include/c++/*/experimental usr/include/c++/*/parallel

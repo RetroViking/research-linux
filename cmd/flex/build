@@ -4,4 +4,4 @@ url='https://github.com/westes/flex/releases/download/v$v/flex-$v.tar.gz'
 ver='tag https://github.com/westes/flex v'
 deps=m4
 conf=--bindir=/usr/lib/build
-rm='lib/pkgconfig usr/include'
+rm='lib/pkgconfig usr/include usr/lib/build/flex++'

@@ -26,8 +26,7 @@ build() {
 		*)	rm -r $f
 		esac
 	done
-	# most libraries come twice, by the name that programs ask for
-	# and by their full version, which nothing does
+	# most libraries are there twice, by soname and by full version
 	cd lib/x86_64-linux-gnu
 	for f in *.so.*.*
 	do	s=`readelf -d $f | sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`

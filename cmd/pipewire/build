@@ -7,7 +7,9 @@ conf='-Dsession-managers=[] -Dexamples=disabled -Dtests=disabled \
 	-Drlimits-install=false -Dpipewire-jack=disabled \
 	-Dpipewire-v4l2=disabled -Dgsettings=disabled \
 	-Dgsettings-pulse-schema=disabled -Dflatpak=disabled -Davahi=disabled \
-	-Draop=disabled -Dreadline=disabled'
+	-Draop=disabled -Dreadline=disabled -Davb=disabled \
+	-Daudiotestsrc=disabled -Dvideotestsrc=disabled \
+	-Dvideoconvert=disabled -Dlegacy-rtkit=false'
 rm='bin/pipewire-aes67 bin/pipewire-avb bin/pw-* bin/spa-*
 	usr/lib/pipewire/*.avail usr/lib/pipewire/filter-chain*
 	usr/lib/pipewire/jack.conf usr/lib/pipewire/minimal.conf

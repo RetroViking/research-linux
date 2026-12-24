@@ -4,5 +4,7 @@ ver='tag https://github.com/thom311/libnl libnl'
 static=musl
 conf='--disable-cli --prefix=/usr --libdir=/lib'
 # what only libnl-route's tools read, and what wpa_supplicant doesn't link
-rm='etc/libnl usr/man/man8 lib/libnl-[inrx]*
-	lib/pkgconfig/libnl-[inrx]*'
+# and the headers of those four libraries
+h=usr/include/libnl3/netlink
+rm="etc/libnl usr/man/man8 lib/libnl-[inrx]* lib/pkgconfig/libnl-[inrx]*
+	$h/route $h/fib_lookup $h/netfilter $h/idiag $h/xfrm"

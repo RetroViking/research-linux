@@ -2,3 +2,5 @@
 url='https://www.x.org/releases/individual/proto/xcb-proto-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/proto/ xcb-proto'
 deps=python
+# python's recipe deletes these too
+rm='usr/lib/python3.*/site-packages/xcbgen/__pycache__/*.opt-*'

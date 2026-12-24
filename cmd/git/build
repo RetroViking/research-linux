@@ -1,5 +1,7 @@
 # rm: what needs perl, python, Tcl or expat, the servers, the sample hooks
-# and the pages for those who write git tools
+# the pages for those who write git tools
+# http-fetch, for servers with packfile URIs
+# mergetool, as none of its 23 programs is here
 # its pages come built, as they need asciidoc
 git=https://github.com/git/git
 # 3.0 needs Rust: 2.98 is the last but two before it, and 2.* gets fixes after
@@ -12,7 +14,9 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man1/git-citool.1 usr/man/man1/gitweb.1
 	usr/man/man5/gitweb.conf.5 usr/man/man1/git-http-push.1
 	usr/man/man5/gitformat-* usr/man/man5/gitprotocol-*
-	usr/man/man7/gitcvs-migration.7
+	usr/man/man7/gitcvs-migration.7 usr/lib/git-core/mergetools
+	usr/lib/git-core/git-mergetool* usr/lib/git-core/git-difftool--helper
+	usr/man/man1/git-difftool.1 usr/lib/git-core/git-http-fetch
 	`for c in $x; do echo usr/lib/git-core/git-$c; done`"
 build() {
 	# musl's regular expressions don't have REG_STARTEND
