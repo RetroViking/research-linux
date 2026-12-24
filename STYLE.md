@@ -20,6 +20,7 @@ Choose the implementation that needs the least code, one so simple and direct it
 - Think long-range: build on stable standards, not on stopgaps, which only postpone the work until they die. This is about foundations; features still wait until they're needed.
 - Before writing new code, find the existing implementation and extend it. Before writing a new program, see whether existing ones, glued by the shell, already do the job.
 - Fix a bug in the shared implementation, consolidating look-alike copies first, so the fix applies everywhere. The fix itself must not add any of the uncleanliness in the checklist below.
+- A patch is as small as it can be: the next release can stop on each line more. A setting is changed in upstream's own file, its makefile and its docs stay, and what is ours alone is a file beside the recipe, where it is seen and checked.
 - C follows suckless's coding style (https://suckless.org/coding_style/) and the pages it links: Pike's notes on programming in C, the Plan 9 C compiler's, OpenBSD's style(9), Linux's coding style and Go at Google. Read them before editing C.
 
 ## The cleanliness checklist
