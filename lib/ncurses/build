@@ -2,10 +2,8 @@
 # configure has no option against form and menu, which nothing links
 git=https://github.com/ThomasDickey/ncurses-snapshots
 ref='tags/v[0-9]_[0-9]'
-conf='--with-shared --with-normal --without-debug --without-ada \
-	--without-tests --without-cxx-binding --enable-widec --enable-pc-files \
-	--with-pkg-config-libdir=/lib/pkgconfig \
-	--with-default-terminfo-dir=/usr/lib/terminfo'
+conf='--with-shared --without-debug --without-tests --without-cxx-binding \
+	--enable-pc-files'
 rm='bin/clear bin/tabs bin/toe bin/infocmp bin/captoinfo bin/infotocap
 	usr/lib/tabset lib/libformw.* lib/libmenuw.* lib/pkgconfig/formw.pc
 	lib/pkgconfig/menuw.pc usr/include/form.h usr/include/menu.h

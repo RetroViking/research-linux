@@ -4,6 +4,7 @@
 # gas and binutils are in the list, or their programs load libraries from src
 # rm: the tooldir's copies; ld.bfd, which is ld; strings, as sbase has it
 # git needs Perl for the pages
+# no werror, which a release can have on (development.sh)
 url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
 deps='flex zlib zstd'
@@ -20,9 +21,7 @@ build() {
 		--datarootdir=/usr/lib --mandir=/usr/man \
 		--enable-shared=bfd,binutils,gas,ld,libsframe \
 		--disable-plugins --enable-default-hash-style=gnu \
-		--with-system-zlib --disable-gold --disable-gdb \
-		--disable-gdbserver --disable-sim --disable-gprofng \
-		--disable-readline --disable-libdecnumber --disable-nls \
+		--with-system-zlib --disable-gprofng --disable-nls \
 		--disable-libctf --disable-werror
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true

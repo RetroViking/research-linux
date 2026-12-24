@@ -6,9 +6,9 @@ url='https://www.kernel.org/pub/linux/bluetooth/bluez-$v.tar.xz'
 ver='latest https://www.kernel.org/pub/linux/bluetooth/ bluez'
 deps='dbus glib readline'
 conf='--disable-systemd --disable-udev --disable-tools --disable-monitor \
-	--disable-cups --disable-obex --disable-mesh --disable-midi \
-	--disable-manpages --enable-library --with-dbusconfdir=/usr/lib \
-	--disable-shared --with-pic LIBS="-Wl,--as-needed -lncursesw"'
+	--disable-cups --disable-obex --disable-manpages --enable-library \
+	--with-dbusconfdir=/usr/lib --disable-shared --with-pic \
+	LIBS="-Wl,--as-needed -lncursesw"'
 rm=etc/bluetooth
 build() {
 	std

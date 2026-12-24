@@ -31,10 +31,8 @@ build() {
 		--includedir=/usr/include \
 		--with-gxx-include-dir=/usr/include/c++/`cat ../gcc/BASE-VER` \
 		--enable-languages=c,c++ --disable-lto --disable-multilib \
-		--disable-bootstrap --disable-libsanitizer \
-		--enable-default-pie --without-isl --enable-default-ssp \
-		--with-system-zlib --disable-nls --disable-werror \
-		--disable-libitm --disable-libquadmath --disable-libssp \
+		--disable-bootstrap --enable-default-pie \
+		--enable-default-ssp --with-system-zlib --disable-nls \
 		--disable-libgomp
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true

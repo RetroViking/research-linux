@@ -6,8 +6,7 @@ rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic
 	usr/man/man5/pkgconf-personality.5'
 build() {
 	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib \
-		--datarootdir=/usr/lib --mandir=/usr/man --disable-shared \
-		--with-system-libdir=/lib --with-system-includedir=/usr/include
+		--datarootdir=/usr/lib --mandir=/usr/man --disable-shared
 	make
 	make install DESTDIR=$D
 	ln -s pkgconf $D/usr/lib/build/pkg-config

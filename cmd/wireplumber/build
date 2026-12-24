@@ -2,7 +2,6 @@
 git=https://gitlab.freedesktop.org/pipewire/wireplumber.git
 ref='tags/0.*'
 deps='pipewire glib'
-conf='-Dsystem-lua=false -Ddoc=disabled -Dintrospection=disabled \
-	-Dsystemd=disabled -Dsystemd-user-service=false -Delogind=disabled \
-	-Dtests=false'
+conf='-Ddoc=disabled -Dintrospection=disabled -Dsystemd=disabled \
+	-Dsystemd-user-service=false -Delogind=disabled -Dtests=false'
 rm='bin/wpexec lib/liblua.a lib/pkgconfig usr/include'

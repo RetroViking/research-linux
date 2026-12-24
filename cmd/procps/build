@@ -4,8 +4,7 @@ url='https://downloads.sourceforge.net/procps-ng/procps-ng-$v.tar.xz'
 ver='tag https://gitlab.com/procps-ng/procps.git v'
 static=musl
 build() {
-	./configure --without-ncurses --without-systemd --disable-nls \
-		--disable-shared
+	./configure --without-ncurses --disable-nls --disable-shared
 	make LDFLAGS="$LDFLAGS -all-static" src/pgrep
 	mkdir -p $D/bin $D/usr/man/man1
 	cp src/pgrep $D/bin

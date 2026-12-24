@@ -3,7 +3,7 @@ ref='tags/v*'
 static=musl
 build() {
 	./configure --prefix=/usr --bindir=/bin --mandir=/usr/man \
-		--sysconfdir=/etc --without-pam --enable-static
+		--sysconfdir=/etc
 	make
 	make install DESTDIR=$D BINOWN=`id -u` BINGRP=`id -g`
 }
