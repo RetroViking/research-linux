@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: PlaySomeJazz <otakusempai@gmail.com>
+Date: Thu, 24 Dec 2026 09:06:37 +0200
+Subject: [PATCH] its functions have IJG's short names, jStdError for
+ jpeg_std_error
+
+Firefox, which is Void's, brings libjpeg-turbo, with the same names, and
+musl takes the first of a name for all: GTK's file dialog, which uses this
+one, called turbo's, and showed no JPEG.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ jconfig.cfg | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/jconfig.cfg b/jconfig.cfg
+index c4548fc..deab5b4 100644
+--- a/jconfig.cfg
++++ b/jconfig.cfg
+@@ -13,7 +13,7 @@
+ #undef NEED_BSD_STRINGS
+ #undef NEED_SYS_TYPES_H
+ #undef NEED_FAR_POINTERS
+-#undef NEED_SHORT_EXTERNAL_NAMES
++#define NEED_SHORT_EXTERNAL_NAMES
+ /* Define this if you get warnings about undefined structures. */
+ #undef INCOMPLETE_TYPES_BROKEN
+ 
