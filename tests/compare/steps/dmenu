@@ -1,0 +1,41 @@
+: for compare/screen: clicks, wheel and keys, on both layouts; what is picked is printed
+i() { for a in alpha 'beta long name' gamma; do for n in 1 2 3 4 5 6 7 8 9; do echo $a $n; done; done; }
+m() { kill $p; i | $P "$@" & p=$!; xdotool sleep .25; } 2>/dev/null
+c() { xdotool mousemove $1 $2 click ${3-1}; }
+: a line of items: the input, the arrows, items, and the blank after the last
+m; c 20 9
+m; c 480 9
+m; c 520 9
+m; c 700 9
+m; c 1300 9
+m; c 1360 9
+c 462 9
+m -p Prompt; c 60 9
+m -p Prompt; c 640 9
+m -p Prompt; xdotool type gam; c 700 9
+kill $p; echo one | $P & p=$!; xdotool sleep .2; c 900 9
+c 480 9
+: a list
+m -l 8 -p Which; c 300 9
+m -l 8 -p Which; c 300 30
+m -l 8 -p Which; c 300 90
+m -l 40; c 900 700
+c 900 300
+: more than one, with Control
+m -l 8; xdotool keydown ctrl; c 300 50; c 300 70
+xdotool keyup ctrl; c 300 90
+: the other buttons
+printf 'gamma 3' | xclip; printf beta | xclip -sel clip
+m -l 8; c 300 60 5
+c 300 60 5
+c 300 60 4
+c 300 60 2; xdotool sleep .1
+c 300 9; xdotool keydown shift; c 300 60 2; xdotool keyup shift; xdotool sleep .1
+c 300 60 3; wait $p; echo $?
+: with Num Lock on, too
+xdotool key Num_Lock; m -l 8; c 300 60; xdotool key Num_Lock
+: keys
+m -i -l 5; xdotool type BETA
+xdotool key Down Down Tab
+xdotool key Return
+m; xdotool key Escape; wait $p; echo $?

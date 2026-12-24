@@ -1,0 +1,54 @@
+#!/bin/sh
+: screen old new steps shows after which steps two builds of an X program differ
+: a step is a line of commands, with P for the program, in a home of its own
+: what it leaves on the screen counts, and what it prints
+: W seconds from a step to its picture
+: OUT where the first two pictures that differ go
+case $# in
+3)	;;
+*)	echo usage: screen old new steps 1>&2
+	exit 1
+esac
+T=`mktemp -d`
+trap 'rm -rf $T' 0
+trap 'exit 1' 1 2 15
+steps=`readlink -f "$3"`
+
+: $1 its name, $2 the program, $3 the display
+run() (
+	P=`readlink -f "$2"` HOME=$T/$1 DISPLAY=$3 n=0
+	XDG_RUNTIME_DIR=$HOME SHELL=/bin/sh ENV= PS1='$ '
+	export P HOME DISPLAY XDG_RUNTIME_DIR SHELL ENV PS1
+	mkdir $HOME
+	cd $HOME
+	Xvfb $3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset 2>/dev/null &
+	x=$!
+	trap 'kill $x' 0
+	until xset q; do xdotool sleep .1; done >/dev/null 2>&1
+	while read -r l
+	do	case $l in
+		''|:*)	continue
+		esac
+		n=`expr $n + 1`
+		eval "$l" </dev/null >>log 2>&1
+		xdotool sleep ${W:-.15}
+		scrot - >$n.png
+		printf '%s\n' "`cat $n.png log | cksum` $n $l"
+		>log
+	done <"$steps" >$T/$1.sums
+)
+run old "$1" :91 &
+run new "$2" :92 &
+wait
+
+diff $T/old.sums $T/new.sums | sed -n 's/^> [0-9]* [0-9]* //p' >$T/d
+if [ -s $T/d ]
+then	read n l <$T/d
+	cp $T/old/$n.png ${OUT:=/tmp/screen}.old.png
+	cp $T/new/$n.png $OUT.new.png
+	sed 's/^[0-9]* /differs: /' $T/d
+	echo "the first: $OUT.old.png $OUT.new.png"
+fi
+echo "`grep -c . $T/new.sums` steps, `cut -d' ' -f1 $T/new.sums | sort -u |
+	grep -c .` pictures, `grep -c . $T/d` differ"
+test ! -s $T/d

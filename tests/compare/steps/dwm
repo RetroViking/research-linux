@@ -1,0 +1,81 @@
+: for compare/screen: keys, patches and a restart; the terminals are the st of the system
+k() { xdotool key $1; }
+o() { st "$@" & xdotool sleep .25; }
+$P & p=$!; xdotool sleep .3
+o -T one -e sleep 99
+o -T two -e sleep 99
+o -T three -e sleep 99
+o -T four -e sleep 99
+: the stack
+k super+j
+k super+j
+k super+k
+k super+v
+k super+shift+j
+k super+shift+j
+k super+shift+j
+k super+shift+j
+k super+shift+k
+k super+shift+k
+k super+j
+k super+shift+v
+k super+space
+: tags
+k super+shift+2
+k super+2
+k super+shift+j
+k super+ctrl+1
+k super+shift+k
+k super+1
+k super+backslash
+k super+1
+k super+ctrl+shift+3
+k super+0
+k super+1
+: gaps, sizes and layouts
+k super+g
+k super+shift+g
+k super+a
+k super+a
+k super+shift+a
+k super+shift+apostrophe
+k super+shift+apostrophe
+k super+l
+k super+h
+k super+shift+l
+k super+shift+h
+k super+shift+f
+k super+shift+f
+k super+shift+space
+k super+shift+space
+k super+b
+k super+b
+: fullscreen, which a new window ends
+k super+f
+k super+f
+k super+f
+o -T five -e sleep 99
+: scratchpads
+k super+shift+Return; xdotool sleep .5
+k super+shift+Return
+k super+shift+Return
+k super+apostrophe; xdotool sleep .5
+k super+apostrophe
+: the bar
+xdotool mousemove 10 760 click 1
+xdotool mousemove 35 760 click 1
+xdotool mousemove 10 760 click 3
+xdotool mousemove 10 760 click 1
+xdotool mousemove 700 760 click 2
+xsetroot -name 'a status'
+: swallowing
+o -T parent -e sh -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
+k super+k
+k super+j
+k q
+: a restart keeps the tags
+kill -1 $p; xdotool sleep .3
+k super+2
+k super+1
+k super+q
+kill $p; k super+j; wait $p; echo $?

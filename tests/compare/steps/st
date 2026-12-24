@@ -1,0 +1,60 @@
+: for compare/screen: what st draws, scrolls and shows as pictures, and its keys
+: t writes to the terminal, k presses a key in it
+t() { printf "$@" >&3; }
+k() { xdotool key $1; }
+e() { t "\033[$1"; }
+s='emoji 😀 👍🏽 ❤ ✔ ⚠ ✻ ⏺ ⏵ icons     cjk 漢字 かな 한국 braille ⠿⡇⣿ é ñ ș ț 𝒳 ⎇\r\n'
+b='┌──┬──┐ ╔═╦╗ ╭─╮\r\n│░▒│▓█│ ║ ║║ │ │\r\n├──┼──┤ ╠═╬╣ ╰─╯\r\n│▀▄│▌▐│ ╚═╩╝ ┏┳┓\r\n└──┴──┘ ▁▃▅▇ ┗┻┛\r\n'
+mkfifo f; $P -g 110x38 -e sh -c 'stty -echo raw; exec cat f' & exec 3>f
+w=`xdotool search --sync --onlyvisible --class St | tail -1`; xdotool windowfocus --sync $w
+: styles and colours, then what the font lacks
+for i in 0 1 2 3 4 7 8 9 '1;3' '1;4;3' 31 '1;34' 42 '38;5;208' '48;5;27' '38;2;10;200;90' '3;7'; do t "\033[%smText %s gjQ \033[m" $i "$i"; done
+t "\r\n$b"; e '1;31m'; t "$b"; e m
+t "$s"; xdotool sleep .5
+for i in 3 1 '1;3'; do e ${i}m; t "$s"; e m; done; xdotool sleep .6
+: the scrollback
+i=0; while test $i -lt 200; do t 'line %d %0*d\r\n' $i `expr $i % 90` 0; i=`expr $i + 1`; done
+k alt+k
+k alt+u
+k alt+j
+k shift+Prior
+k alt+Prior
+k alt+Up
+k alt+d
+k shift+Next
+k alt+Down
+t 'output ends it\r\n'
+xdotool mousemove 300 300 click --repeat 4 4
+xdotool click --repeat 2 5
+k alt+j
+: regions, and lines and characters put in and taken out
+e '5;15r'; e '5;1H'; t '\033M\033M\033M\033Minserted'; e r
+e '6;20r'; e '20;1H'; t '\n\n\n\n\nbelow'; e r
+e '10;1H'; e 3L; e '20;1H'; e 2M; e '25;5H'; e 4@; e '26;3H'; e 5P
+e '1;1H'; t '\033M\033M\033M\033M\033Mtop'
+: a full-screen program, and the window made larger and smaller
+e '?1049h'; e 44m; e 2J; t 'full screen program'; e m
+k alt+k
+xdotool windowsize --sync $w 1200 700 sleep .1
+e '?1049l'
+xdotool windowsize --sync $w 700 400 sleep .1
+k alt+u
+xdotool windowsize --sync $w 1300 760 sleep .1
+: the font larger and smaller
+k alt+shift+k
+k alt+shift+u
+t "$s$b"; xdotool sleep .3
+k alt+shift+j
+k alt+shift+Home
+: the shapes of the cursor, a reset, a selection, copied and pasted
+e '4 q'
+e '6 q'
+e '2 q'
+t '\033cafter a reset\r\nselect these words here\r\n'
+xdotool mousemove --window $w 20 24 mousedown 1 mousemove --window $w 150 24 mouseup 1
+k alt+c; xclip -o -sel clip
+: a picture, text over it, and both scrolled
+$P -e sh -c 'st-sixel /usr/src/local/share/yeri.jpg 40 15 >six' 2>/dev/null; cat six >&3; xdotool sleep .3
+e '4;4H'; t 'over the picture'
+e '37;1H'; t '\n\n\n\n\n\n'
+k alt+u

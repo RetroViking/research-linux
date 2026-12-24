@@ -32,7 +32,7 @@ back. [04-beautification](04-beautification.md) says how to find more, and what 
 
 ## Comparing old and new
 
-A script rewritten must do what it did. Two tools show whether it does; each prints what
+A script rewritten must do what it did. Three tools show whether it does; each prints what
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
 
@@ -51,10 +51,19 @@ to see the difference show.
 
   A script that names files or programs by their paths, as `/etc/rc` does, needs `FAKE`,
   which puts them in the home, or it would reach the real ones.
-- `compare/makeall old new` takes both versions of `makeall` through some forty steps in a
+- `compare/makeall old new` takes both versions of `makeall` through some fifty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short. It takes a minute, and nothing it does leaves `/tmp`.
+
+- `compare/screen old new steps` runs two builds of an X program, each on a server of its own,
+  through the same steps, a line of commands each, and says after which of them the screens
+  differ, or what was printed. `compare/steps` has those for dwm, st and dmenu, some 20 seconds
+  each: for a change to our patches, and for a release that moved them.
+
+  ```
+  cd compare; ./screen /bin/dwm ../../cmd/dwm/src/dwm steps/dwm
+  ```
 
 ## Our system, booted without a reboot
 
