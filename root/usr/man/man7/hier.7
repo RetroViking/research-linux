@@ -34,7 +34,7 @@ a display server without a screen, to test a program
 .IP [
 test, by the name that scripts write in an if
 .IP adb
-speaks to an Android phone, cf /usr/lib/adb
+speaks to an Android phone, cf /usr/lib/android-tools
 .IP addr2line
 the line of source that an address in a program comes from
 .IP ar
@@ -175,8 +175,6 @@ the system's limits, for builds
 .IP gh
 speaks to GitHub, for
 .IR makeall (8)
-.IP gimp
-edits pictures, cf /usr/lib/gimp
 .IP git
 keeps the history of sources, cf /usr/lib/git-core
 .IP grep
@@ -912,8 +910,6 @@ what programs keep for themselves: data, helpers, and their defaults (/etc has o
 .RS
 .IP X11/
 its error messages, colours and keyboards
-.IP adb
-the program that /bin/adb starts, on GIMP's glibc
 .IP alsa/
 .IP alsa-card-profile/
 what is known of each sound card
@@ -933,11 +929,11 @@ its plugins and colours
 who may say what on the bus
 .IP drirc.d/
 mesa's exceptions, for single programs
+.IP android-tools/
 .IP firefox/
-.IP gimp/
 .IP node/
 .IP scantailor-advanced/
-a program that comes already built, in a directory of its own
+a program that comes already built, in a directory of its own; ScanTailor brings a glibc too
 .IP font/
 the fonts, and fontconfig's settings, which FONTCONFIG_PATH names
 .IP gio-launch-desktop

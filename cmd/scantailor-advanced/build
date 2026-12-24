@@ -2,35 +2,59 @@
 # each build is for the CPU GitHub lent (-march=native, until their #199)
 # if it needs AVX-512, which this one lacks, the .deb's program may not
 # one that can't start here is refused, and the one before stays
-# it is for glibc, and starts on GIMP's, with GIMP's libdbus
+# it is for glibc: what an AppImage leaves to the system comes from Debian
+# from testing, as a new glibc runs old programs, and an old one not the new
 ver='tag https://github.com/ScanTailor-Advanced/scantailor-advanced v'
-deps='squashfs-tools gimp'
+deps=squashfs-tools
 build() {
-	l=/usr/lib/scantailor-advanced g=/usr/lib/gimp/usr/lib
+	l=/usr/lib/scantailor-advanced m=https://deb.debian.org/debian
 	u=https://github.com/ScanTailor-Advanced/scantailor-advanced/releases/download/v$v/scantailor-advanced
-	# only AVX-512 has k0 to k7
-	avx() { objdump -d usr/bin/scantailor-advanced | grep -q '%k[0-7]'; }
-	appimage $u-v$v-x86_64.AppImage $l
+	curl -fLo $D/a $u-v$v-x86_64.AppImage
+	# the squashfs is after the ELF: e_shoff + e_shentsize * e_shnum
+	set -- `od -An -tu8 -j40 -N8 $D/a` `od -An -tu2 -j58 -N4 $D/a`
+	mkdir -p $D/bin $D/usr/lib $D/x
+	unsquashfs -q -no-progress -no-xattrs -o `expr $1 + $2 \* $3` \
+		-d $D$l $D/a
 	cd $D$l
 	rm -rf .DirIcon [!u]* usr/share usr/translations
-	(cd usr/lib; rm -f libdbus-1.so.3 libsystemd.so.0 libgcrypt.so.20 \
-		liblz4.so.1)
+	# only AVX-512 has k0 to k7
+	avx() { objdump -d usr/bin/scantailor-advanced | grep -q '%k[0-7]'; }
 	avx && unpack ${u}_${v}_amd64.deb -O 'data.tar*' | bsdtar -xf - \
 		./usr/bin
-	gimpld usr/bin/scantailor-advanced
-	if avx || for f in usr/bin/scantailor-advanced \
-			usr/plugins/platforms/libqxcb.so
-		do	/usr/lib/gimp/ld.so --list --library-path \
-				usr/lib:$g/x86_64-linux-gnu $f 2>&1
-		done | grep 'not found\|cannot open'
-	then	echo "scantailor-advanced: $v can't start here" 1>&2
-		exit 1
+	curl -fsL $m/dists/testing/main/binary-amd64/Packages.xz |
+		xz -dc >$D/i
+	for q in libc6 libgcc-s1 libstdc++6 zlib1g libuuid1 libgpg-error0 \
+		libexpat1 libfontconfig1 libfreetype6 libharfbuzz0b libx11-6 \
+		libx11-xcb1 libxcb1 libice6 libsm6 libgl1 libglx0 libegl1 \
+		libglvnd0
+	do	set -- `awk -v RS= -v q=$q '$2 == q' $D/i |
+			sed -n 's/^\(Filename\|SHA256\): //p'`
+		curl -fsLo $D/a $m/$1
+		test `sha256sum $D/a | sed 's/ .*//'` = $2 ||
+		die "scantailor-advanced: $q is not what Debian's index says"
+		bsdtar -xOf $D/a 'data.tar*' | bsdtar -xf - -C $D/x '*.so*'
+	done
+	x=$D/x/usr/lib/x86_64-linux-gnu
+	# beside the program, as Qt looks for its files from there
+	cp $x/ld-linux-x86-64.so.2 usr/bin/ld.so
+	loads() {
+		for f in usr/bin/scantailor-advanced usr/plugins/*/*.so
+		do	usr/bin/ld.so --list --library-path usr/lib$1 $f 2>&1
+		done
+	}
+	loads :$x | sed -n "s|.* => \($x/[^ ]*\) .*|\1|p" | sort -u |
+		while read f
+		do	cp -L $f usr/lib
+		done
+	if avx || loads | grep 'not found\|cannot open'
+	then	die "scantailor-advanced: $v can't start here"
 	fi
-	mkdir $D/bin
+	rm -r $D/x $D/i $D/a
 	cat >$D/bin/scantailor-advanced <<-!
 	#!/bin/sh
-	LD_LIBRARY_PATH=$l/usr/lib:$g/x86_64-linux-gnu \\
-		exec $l/usr/bin/scantailor-advanced "\$@"
+	d=$l/usr
+	exec \$d/bin/ld.so --library-path \$d/lib \\
+		\$d/bin/scantailor-advanced "\$@"
 	!
 	chmod 755 $D/bin/scantailor-advanced
 }

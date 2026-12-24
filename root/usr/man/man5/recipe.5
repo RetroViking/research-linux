@@ -87,6 +87,9 @@ finds what is in the \e(...\e) of the pattern, on any page.
 .TP
 tag \fIrepository\fP [ \fIprefix\fP ]
 finds the newest tag that is the prefix and a number.
+.TP
+packaged \fIname\fP
+finds the version of a package in Void Linux, which builds for musl.
 .SH "WHAT BUILD() CAN USE"
 .TP
 std
@@ -99,8 +102,10 @@ unpack \fIaddress option\fP ...
 gets an archive, and unpacks it with the options of
 .IR bsdtar (1).
 .TP
-appimage \fIaddress directory\fP
-unpacks an AppImage, and does not run it.
+void \fIname\fP ...
+gets packages from Void Linux, checks them against its index,
+and unpacks them into $D/x.
+Build() takes from there what it needs, and deletes the rest.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is an archive instead, and goes into that program,

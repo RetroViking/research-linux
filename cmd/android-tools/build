@@ -1,18 +1,23 @@
-# Google's own build, as adb builds only inside Android's tree
-# it is for glibc, and starts on GIMP's
-# the version is from the list its SDK manager reads
-ver='listed https://dl.google.com/android/repository/repository2-3.xml \
-	"platform-tools_r\([0-9.]*\)-linux\.zip"'
-deps=gimp
+# Void's: adb builds only inside Android's tree, and Google's is for glibc
+# with those of its libraries that aren't here beside it
+ver='packaged android-tools'
 build() {
-	mkdir -p $D/bin $D/usr/lib
-	unpack https://dl.google.com/android/repository/platform-tools_r$v-linux.zip \
-		-C $D/usr/lib --strip-components 1 platform-tools/adb
-	gimpld $D/usr/lib/adb
+	l=$D/usr/lib/android-tools
+	mkdir -p $D/bin $l
+	void android-tools abseil-cpp brotli fmt liblz4 libprotobuf
+	mv $D/x/usr/bin/adb $l
+	cd $l
+	# the loader says what is missing, until nothing is
+	while	f=`LD_LIBRARY_PATH=. ldd ./adb 2>&1 |
+			sed -n 's/^Error loading .* \(.*\): No.*/\1/p'`
+		test "$f"
+	do	(cd $D/x/usr/lib; cp -L $f $l)
+	done
+	rm -r $D/x
 	cat >$D/bin/adb <<-\!
 	#!/bin/sh
-	LD_LIBRARY_PATH=/usr/lib/gimp/usr/lib/x86_64-linux-gnu \
-		exec /usr/lib/adb "$@"
+	d=/usr/lib/android-tools
+	LD_LIBRARY_PATH=$d exec $d/adb "$@"
 	!
 	chmod 755 $D/bin/adb
 }

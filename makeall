@@ -29,7 +29,7 @@ needs() {
 
 # sends $p to the release that install unpacks, or marks it unsent
 # not sys, as each machine builds its own
-# not through /tmp, which is RAM: gimp is 200 MB
+# not through /tmp, which is RAM: firefox is 90 MB
 up() {
 	test $p = sys && return
 	t=`mktemp -d -p $S`
@@ -102,6 +102,17 @@ tag() {
 	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
 }
 
+# Void Linux's packages for musl, with the checksum of each
+void=https://repo-default.voidlinux.org/current/musl
+index() {
+	curl -fsL $void/x86_64-musl-repodata | bsdtar -xOf - index.plist
+}
+
+# the version of package $1 there
+packaged() {
+	index | sed -n "s|.*>$1-\([0-9][0-9._]*\)</string>|\1|p" | head -1
+}
+
 # of what's written here, the version is its last commit
 newest() {
 	if test "$git"
@@ -162,23 +173,19 @@ pymod() {
 	cp -R $1 $D$l
 }
 
-# for recipes: has the glibc program $1 start on the glibc GIMP brings
-# a shorter name than the one it had, so nothing moves
-gimpld() {
-	o=`grep -abo /lib64/ld-linux-x86-64.so.2 $1 | sed 's/:.*//;q'`
-	printf '/usr/lib/gimp/ld.so\0' |
-		dd of=$1 bs=1 seek=$o conv=notrunc 2>/dev/null
-}
-
-# for recipes: unpacks AppImage $1 into $D$2, without running it
-# its squashfs starts where its ELF ends: e_shoff + e_shentsize * e_shnum
-appimage() {
-	curl -fLo $D/a $1
-	set -- $2 `od -An -tu8 -j40 -N8 $D/a` `od -An -tu2 -j58 -N4 $D/a`
-	mkdir -p $D${1%/*}
-	unsquashfs -q -no-progress -no-xattrs -o `expr $2 + $3 \* $4` \
-		-d $D$1 $D/a
-	rm $D/a
+# for recipes: unpacks these packages of Void Linux into $D/x
+void() {
+	mkdir $D/x
+	index >$D/i
+	for q
+	do	f=`sed -n "s|.*<string>\($q-[0-9][^-<]*_[0-9]*\)<.*|\1|p" $D/i |
+			head -1`.x86_64-musl.xbps
+		curl -fLo $D/a $void/$f
+		grep -q `sha256sum $D/a | sed 's/ .*//'` $D/i ||
+		die "$p: $f is not what Void's index says"
+		bsdtar -xf $D/a -C $D/x ./usr
+	done
+	rm $D/i $D/a
 }
 
 # the standard builds; conf is expanded only now
@@ -551,7 +558,7 @@ drop() {
 	done
 	P=`dir $p`
 	# deps can miss a library that is linked, or loaded by name
-	# not one the package brings itself, as GIMP does many
+	# not one the package brings itself, as Firefox does
 	l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
 	case $l in
 	?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u |

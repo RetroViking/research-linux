@@ -2,26 +2,13 @@
 # with those of its libraries that aren't here beside it, where it looks first
 # mimeapps.list names the desktop file
 # rm: what reports to Mozilla, and a list for its updater
-r=https://repo-default.voidlinux.org/current/musl
-ver='curl -fsL $r/x86_64-musl-repodata | bsdtar -xOf - index.plist |
-	sed -n "s|.*>firefox-\([0-9][0-9._]*\)</string>|\1|p" |
-	head -1'
+ver='packaged firefox'
 deps='gtk3 libXcomposite ffmpeg'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files'
 build() {
 	l=$D/usr/lib/firefox
-	mkdir -p $D/bin $D/usr/lib/applications $D/x
-	curl -fsLo $D/r $r/x86_64-musl-repodata
-	bsdtar -xOf $D/r index.plist >$D/i
-	for p in firefox nss nspr libffi libjpeg-turbo
-	do	f=`sed -n "s|.*<string>\($p-[0-9][^-<]*_[0-9]*\)<.*|\1|p" \
-			$D/i | head -1`.x86_64-musl.xbps
-		curl -fLo $D/a $r/$f
-		# the index has each one's checksum
-		grep -q `sha256sum $D/a | sed 's/ .*//'` $D/i ||
-		die "firefox: $f is not what Void's index says"
-		bsdtar -xf $D/a -C $D/x ./usr/lib
-	done
+	mkdir -p $D/bin $D/usr/lib/applications
+	void firefox nss nspr libffi libjpeg-turbo
 	mv $D/x/usr/lib/firefox $l
 	(cd $D/x/usr/lib
 	for f in libnss3 libnssutil3 libsmime3 libssl3 libsoftokn3 \
@@ -29,7 +16,7 @@ build() {
 	do	mv $f.so $l
 	done
 	for f in libffi.so.7 libjpeg.so.8; do cp -L $f $l && rm $f; done)
-	rm -r $D/x $D/a $D/i $D/r
+	rm -r $D/x
 	# what Void has and this system lacks
 	LD_LIBRARY_PATH=$l ldd $l/libxul.so >/dev/null
 	ln -s ../usr/lib/firefox/firefox $D/bin

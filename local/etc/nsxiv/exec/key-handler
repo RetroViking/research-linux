@@ -27,10 +27,6 @@ y)	xclip -filter | while read f
 	done | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
 	xclip -sel c &&
 	notify-send Copied 'Filename(s)';;
-g)	: read first, as a job in the background reads /dev/null
-	set -f
-	set -- `cat`
-	gimp "$@" &;;
 l)	rotate 270 transpose=2;;
 r)	rotate 90 transpose=1;;
 f)	rotate 180 hflip,vflip;;

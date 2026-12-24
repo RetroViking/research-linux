@@ -1,4 +1,4 @@
-# unsquashfs, for the recipes of AppImages
+# unsquashfs, for ScanTailor's AppImage
 git=https://github.com/plougher/squashfs-tools
 ref='tags/[0-9]*'
 deps='zlib xz zstd'
