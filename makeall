@@ -326,9 +326,7 @@ trim() (
 	done
 	# whatever its build passed the linker: libtool drops -s
 	# strip refuses a script, harmlessly, but breaks a kernel: not /boot
-	# an upstream binary stays as it came
 	# writable, or strip fails on it (mandoc)
-	test "$git$url" -o -z "$ver" &&
 	find . -type f ! -path './boot/*' \( -perm -100 -o -name '*.so*' \) \
 		-exec chmod u+w {} + \
 		-exec strip --strip-unneeded {} + 2>/dev/null || :

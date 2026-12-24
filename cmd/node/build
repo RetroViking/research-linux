@@ -1,6 +1,7 @@
 # for SIByL's harness, with npm, and yt-dlp's JavaScript challenges
 # node-gyp downloads the headers itself
 # its unofficial builds, as the official ones are for glibc
+# man opens no page by its path, so npm's go: npm install -h says the same
 ver='tag https://github.com/nodejs/node v'
 rm=usr/lib/node/bin/npx
 build() {
@@ -9,6 +10,7 @@ build() {
 	unpack https://unofficial-builds.nodejs.org/download/release/v$v/node-v$v-linux-x64-musl.tar.xz -C $l \
 		--strip-components 1
 	mv $l/share/man/man1/node.1 $D/usr/man/man1
-	rm -r $l/include $l/share $l/*.md
+	rm -r $l/include $l/share $l/*.md $l/lib/node_modules/npm/docs \
+		$l/lib/node_modules/npm/man
 	for f in node npm; do ln -s ../usr/lib/node/bin/$f $D/bin; done
 }

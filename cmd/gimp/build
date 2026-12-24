@@ -1,5 +1,8 @@
 # its makers' AppImage: some libraries of its source need CMake or Rust
-# what goes is for those who write plug-ins, with their demos (goat, gjs)
+# what goes: what writers of plug-ins need, with their demos (goat, gjs)
+# mesa, LLVM and z3: GTK asks for OpenGL as it starts, and GIMP draws without it
+# gimp-console, as gimp -i does its job
+# cursors, which GIMP's own libXcursor looks for in /usr/share alone
 # AppRun starts in its own directory, as the programs name ld.so relative to it
 # no check for updates: that's makeall's, and GIO's https needs GVFS
 ver='curl -fsL https://www.gimp.org/gimp_versions.json |
@@ -11,15 +14,26 @@ build() {
 	(cd $D/usr/lib/gimp/usr
 	rm -r share/locale include share/pkgconfig lib/*/pkgconfig \
 		lib/python3.*/test lib/python3.*/config-* bin/gimptool* \
-		bin/gimp-test-clipboard* bin/gjs* lib/*/libgjs.so* \
-		lib/*/libmozjs-*.so* lib/*/girepository-1.0/Gjs*.typelib \
-		share/org/gnome \
+		bin/gimp-test-clipboard* bin/gimp-console* bin/gjs* \
+		lib/*/libgjs.so* lib/*/libmozjs-*.so* lib/*/libLLVM.so* \
+		lib/*/libz3.so* lib/*/libgallium-* lib/*/libGLX_* \
+		lib/*/libEGL_* lib/*/girepository-1.0/Gjs*.typelib \
+		share/org/gnome share/icons/Adwaita/cursors \
 		lib/*/gimp/*/extensions/org.gimp.extension.goat-exercises
 	for f in lib/python3/dist-packages/*
 	do	case ${f##*/} in
 		gi|cairo|pygtkcompat|PyGObject*|pycairo*)	;;
 		*)	rm -r $f
 		esac
+	done
+	# most libraries come twice, by the name that programs ask for
+	# and by their full version, which nothing does
+	cd lib/x86_64-linux-gnu
+	for f in *.so.*.*
+	do	s=`readelf -d $f | sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`
+		if [ -f "$s" -a ! "$s" -ef $f ]
+		then	ln -sf $s $f
+		fi
 	done)
 	echo '(check-updates no)' >>$D/usr/lib/gimp/usr/etc/gimp/3.0/gimprc
 	mkdir $D/bin
