@@ -1,12 +1,12 @@
 # no configure in git: built directly, with the name and version it would define
 git=https://github.com/astrand/xclip
 ref='tags/*'
-deps='libXmu'
+deps=libX11
 build() {
 	t=${v%% *}
 	$CC $CFLAGS $LDFLAGS -DPACKAGE_NAME='"xclip"' \
 		-DPACKAGE_VERSION="\"${t##*/}\"" \
-		-o xclip xclip.c xclib.c xcprint.c -lXmu -lX11
+		-o xclip xclip.c xclib.c xcprint.c -lX11
 	mkdir -p $D/bin $D/usr/man/man1
 	cp xclip $D/bin
 	cp xclip.1 $D/usr/man/man1

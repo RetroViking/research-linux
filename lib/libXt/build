@@ -1,4 +1,4 @@
 url='https://www.x.org/releases/individual/lib/libXt-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libXt'
 deps='libSM libX11'
-conf=--disable-specs
+conf='--disable-specs --disable-shared'

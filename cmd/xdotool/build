@@ -4,7 +4,8 @@ git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
 deps='libXtst libXinerama libxkbcommon'
 build() {
-	make xdotool.static
+	l=`pkg-config --static --libs x11 xtst xinerama xkbcommon`
+	make xdotool.static LDFLAGS="$LDFLAGS -Wl,--as-needed" LIBXDO_LIBS="$l"
 	mkdir $D/bin
 	cp xdotool.static $D/bin/xdotool
 }

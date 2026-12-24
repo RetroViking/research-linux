@@ -1,4 +1,4 @@
 url='https://www.x.org/releases/individual/lib/libXtst-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libXtst'
 deps=libXi
-conf=--disable-specs
+conf='--disable-specs --disable-shared'

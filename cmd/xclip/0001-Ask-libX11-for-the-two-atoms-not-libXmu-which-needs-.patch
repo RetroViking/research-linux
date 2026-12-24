@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 14:14:36 +0200
+Subject: [PATCH] Ask libX11 for the two atoms, not libXmu, which needs libXt
+ for them
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ xclip.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/xclip.c b/xclip.c
+index 5fc760c..048518e 100644
+--- a/xclip.c
++++ b/xclip.c
+@@ -23,17 +23,21 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <ctype.h>
++#include <string.h>
+ #ifdef HAVE_ICONV
+ #include <errno.h>
+ #include <iconv.h>
+ #endif
+ #include <X11/Xlib.h>
+ #include <X11/Xatom.h>
+-#include <X11/Xmu/Atoms.h>
++#include <X11/Xresource.h>
+ #include "xcdef.h"
+ #include "xcprint.h"
+ #include "xclib.h"
+ 
++#define XA_CLIPBOARD(d) XInternAtom(d, "CLIPBOARD", False)
++#define XA_UTF8_STRING(d) XInternAtom(d, "UTF8_STRING", False)
++
+ /* command line option table for XrmParseCommand() */
+ XrmOptionDescRec opt_tab[14];
+ 
