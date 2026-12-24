@@ -1,0 +1,218 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:05:52 +0200
+Subject: [PATCH] join: no unpaired line is lost, and -o holds for them too
+
+Once a file ended, -a and -v lost what was left of the other if the last
+lines had made a pair, or if a file was empty. Now a file that has ended
+sorts after all, and one loop does for both.
+
+A key was compared for the length of the longer one, past the end of the
+other: with -t :, a sorted after a1.
+
+-o, which held only for pairs, holds for the lines without one, as POSIX
+says and v7's did, with -e for the fields that are missing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ join.1 |  16 --------
+ join.c | 116 ++++++++++++++++++++++++++-------------------------------
+ 2 files changed, 52 insertions(+), 80 deletions(-)
+
+diff --git a/join.1 b/join.1
+index 6d1f4be..81cf48f 100644
+--- a/join.1
++++ b/join.1
+@@ -73,15 +73,6 @@ would print the join field, the first field of
+ .Ar file2 ,
+ then the third field of
+ .Ar file1 .
+-.Pp
+-Only paired lines are formatted with the
+-.Fl o
+-option.
+-Unpairable lines (selected with
+-.Fl a
+-or
+-.Fl v )
+-are printed raw.
+ .It Fl t Ar delim
+ Use the arbitrary string
+ .Ar delim
+@@ -94,12 +85,5 @@ instead of normal output.
+ .Sh STANDARDS
+ POSIX.1-2013.
+ .Pp
+-With the following exception:
+-.Bl -bullet -offset indent
+-.It
+-Unpairable lines ignore formatting specified with
+-.Fl o .
+-.El
+-.Pp
+ The possibility of specifying multibyte delimiters of arbitrary
+ length is an extension to the specification.
+diff --git a/join.c b/join.c
+index d3e2343..19a6bb5 100644
+--- a/join.c
++++ b/join.c
+@@ -100,10 +100,8 @@ prjoin(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ 	struct field *joinfield;
+ 	size_t i;
+ 
+-	if (jfa >= la->nf || jfb >= lb->nf)
+-		return;
+-
+-	joinfield = &la->fields[jfa];
++	joinfield = jfa < la->nf ? &la->fields[jfa] :
++	            jfb < lb->nf ? &lb->fields[jfb] : NULL;
+ 
+ 	if (oflag) {
+ 		for (i = 0; i < output.ns; i++) {
+@@ -119,7 +117,7 @@ prjoin(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ 					prfield(&lb->fields[sp->fldno]);
+ 				else if (replace)
+ 					fputs(replace, stdout);
+-			} else if (sp->fileno == 0) {
++			} else if (joinfield) {
+ 				prfield(joinfield);
+ 			}
+ 
+@@ -147,9 +145,17 @@ prjoin(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ 	putchar('\n');
+ }
+ 
++/* a line without a pair, from la or lb: the other is NULL */
+ static void
+-prline(struct jline *lp)
++prline(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ {
++	static struct jline none;
++	struct jline *lp = la ? la : lb;
++
++	if (oflag) {
++		prjoin(la ? la : &none, lb ? lb : &none, jfa, jfb);
++		return;
++	}
+ 	if (fwrite(lp->text.data, 1, lp->text.len, stdout) != lp->text.len)
+ 		eprintf("fwrite:");
+ 	putchar('\n');
+@@ -167,7 +173,10 @@ jlinecmp(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ 		status = 1;
+ 	} else {
+ 		status = memcmp(la->fields[jfa].s, lb->fields[jfb].s,
+-		                MAX(la->fields[jfa].len, lb->fields[jfb].len));
++		                MIN(la->fields[jfa].len, lb->fields[jfb].len));
++		if (!status)
++			status = (la->fields[jfa].len > lb->fields[jfb].len) -
++			         (la->fields[jfa].len < lb->fields[jfb].len);
+ 		LIMIT(status, -1, 1);
+ 	}
+ 
+@@ -365,70 +374,49 @@ join(FILE *fa, FILE *fb, size_t jfa, size_t jfb)
+ 
+ 	initspan(&spa);
+ 	initspan(&spb);
+-	cmp = eofa = eofb = 0;
+ 
+ 	addtospan(&spa, fa, RESET);
+ 	addtospan(&spb, fb, RESET);
+ 
+-	while (spa.nl && spb.nl) {
+-		if ((cmp = jlinecmp(spa.lines[0], spb.lines[0], jfa, jfb)) < 0) {
+-			if (unpairsa)
+-				prline(spa.lines[0]);
+-			if (!addtospan(&spa, fa, RESET)) {
+-				if (unpairsb) {    /* a is EOF'd; print the rest of b */
+-					do
+-						prline(spb.lines[0]);
+-					while (addtospan(&spb, fb, RESET));
+-				}
+-				eofa = eofb = 1;
+-			} else {
+-				continue;
+-			}
+-		} else if (cmp > 0) {
+-			if (unpairsb)
+-				prline(spb.lines[0]);
+-			if (!addtospan(&spb, fb, RESET)) {
+-				if (unpairsa) {    /* b is EOF'd; print the rest of a */
+-					do
+-						prline(spa.lines[0]);
+-					while (addtospan(&spa, fa, RESET));
+-				}
+-				eofa = eofb = 1;
+-			} else {
+-				continue;
+-			}
+-		} else if (cmp == 0) {
+-			/* read all consecutive matching lines from a */
+-			do {
+-				if (!addtospan(&spa, fa, EXPAND)) {
+-					eofa = 1;
+-					spa.nl++;
+-					break;
+-				}
+-			} while (jlinecmp(spa.lines[spa.nl-1], spb.lines[0], jfa, jfb) == 0);
+-
+-			/* read all consecutive matching lines from b */
+-			do {
+-				if (!addtospan(&spb, fb, EXPAND)) {
+-					eofb = 1;
+-					spb.nl++;
+-					break;
+-				}
+-			} while (jlinecmp(spa.lines[0], spb.lines[spb.nl-1], jfa, jfb) == 0);
+-
+-			if (pairs)
+-				prspanjoin(&spa, &spb, jfa, jfb);
+-
+-		} else {      /* FIELD_ERROR: both lines lacked join fields */
++	while (spa.nl || spb.nl) {
++		cmp = !spb.nl ? -1 : !spa.nl ? 1 :
++		      jlinecmp(spa.lines[0], spb.lines[0], jfa, jfb);
++		if (cmp < 0) {
+ 			if (unpairsa)
+-				prline(spa.lines[0]);
++				prline(spa.lines[0], NULL, jfa, jfb);
++			if (!addtospan(&spa, fa, RESET))
++				spa.nl = 0;
++		}
++		if (cmp > 0 || cmp == FIELD_ERROR) {
+ 			if (unpairsb)
+-				prline(spb.lines[0]);
+-			eofa = addtospan(&spa, fa, RESET) ? 0 : 1;
+-			eofb = addtospan(&spb, fb, RESET) ? 0 : 1;
+-			if (!eofa && !eofb)
+-				continue;
++				prline(NULL, spb.lines[0], jfa, jfb);
++			if (!addtospan(&spb, fb, RESET))
++				spb.nl = 0;
+ 		}
++		if (cmp)
++			continue;
++		eofa = eofb = 0;
++
++		/* read all consecutive matching lines from a */
++		do {
++			if (!addtospan(&spa, fa, EXPAND)) {
++				eofa = 1;
++				spa.nl++;
++				break;
++			}
++		} while (jlinecmp(spa.lines[spa.nl-1], spb.lines[0], jfa, jfb) == 0);
++
++		/* read all consecutive matching lines from b */
++		do {
++			if (!addtospan(&spb, fb, EXPAND)) {
++				eofb = 1;
++				spb.nl++;
++				break;
++			}
++		} while (jlinecmp(spa.lines[0], spb.lines[spb.nl-1], jfa, jfb) == 0);
++
++		if (pairs)
++			prspanjoin(&spa, &spb, jfa, jfb);
+ 
+ 		if (eofa) {
+ 			spa.nl = 0;

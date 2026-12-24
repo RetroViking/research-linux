@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:01:39 +0200
+Subject: [PATCH] find: -size, and all that takes a number, past 2 GB, where an
+ int overflowed
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ find.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/find.c b/find.c
+index 5bc1a1f..07036ce 100644
+--- a/find.c
++++ b/find.c
+@@ -76,8 +76,8 @@ struct okarg {
+ /* for all arguments that take a number
+  * +n, n, -n mean > n, == n, < n respectively */
+ struct narg {
+-	int (*cmp)(int a, int b);
+-	int n;
++	int (*cmp)(intmax_t a, intmax_t b);
++	intmax_t n;
+ };
+ 
+ struct sizearg {
+@@ -168,9 +168,9 @@ static void find(char *path, struct findhist *hist);
+ static void usage(void);
+ 
+ /* for comparisons with narg */
+-static int cmp_gt(int a, int b) { return a >  b; }
+-static int cmp_eq(int a, int b) { return a == b; }
+-static int cmp_lt(int a, int b) { return a <  b; }
++static int cmp_gt(intmax_t a, intmax_t b) { return a >  b; }
++static int cmp_eq(intmax_t a, intmax_t b) { return a == b; }
++static int cmp_lt(intmax_t a, intmax_t b) { return a <  b; }
+ 
+ /* order from find(1p), may want to alphabetize */
+ static struct pri_info primaries[] = {

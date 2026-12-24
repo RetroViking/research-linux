@@ -84,13 +84,11 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | at | `time [day] [file]` | |
 | cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here | `*/5`, names, `#` |
 
-**What v7 took, and ours refuses** (tried on both, 2026-12-23). A script of the first mantle can't use these here:
+**What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. But:
 
-- a number as an option: `nice -5`, `split -2`, `uniq -1` and `uniq +2`, `sort +1 -2`, `tail +3` and a letter after it (`tail -3c`), `join -j1 2`; and `sort -T`;
-- a letter: `od -c`, and an offset; `ls -s` and `-g`; `grep -y` and `-b`; `find -inum`; `dd`'s `files` and EBCDIC;
-- a word: `who am i`, `who file`. `df /usr` lists every file system, whatever it's given;
-- a command: `sum`, `egrep`, `fgrep`, `newgrp`, and those that went on the first walk (`../01-v7ification.md`).
+- the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
+- a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
+- only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
+- a command is not here: `sum`, `egrep`, `fgrep`, `newgrp`, and those that went on the first walk (`../01-v7ification.md`).
 
-The rest of what their pages say works: `ar as basename bc cal cat chmod chown cmp col comm cp date dc diff du echo ed expr file kill ln make mkdir mknod mv nm passwd pr ps pwd rev rm sleep strip su sync tar tee test time touch tr tsort tty wc`.
-
-**Not in v7, which RL's scripts run** (each conversion has to keep, or find v7's way around): `head` (it's `sed 10q`), `cut` (awk, or `expr :`), `paste`, `xargs`, `printf`, `dirname` (`expr "$f" : '\(.*\)/'`), `readlink`, `mktemp`, `env`, `id`, `install`, `seq`, `setsid`, `watch`, `tput`, `flock`, `pgrep`/`pkill` (v7: `ps` and `kill`), `which` (`command -v`, itself not v7's), `hostname`, `uptime`, `free`, `zcat`, `chroot`, `locale`, and the modern daemons' own clients (`wpa_cli`, `bluetoothctl`, `ip`, …), which have no v7 counterpart.
+**Not in v7, which RL's scripts run** (each conversion has to keep, or find v7's way around): `head` (it's `sed 10q`), `cut` (awk, or `expr :`), `paste`, `xargs`, `printf`, `dirname` (`expr "$f" : '\(.*\)/'`), `readlink`, `mktemp`, `env`, `id`, `install`, `seq`, `setsid`, `tput`, `flock`, `pgrep`/`pkill` (v7: `ps` and `kill`), `which` (`command -v`, itself not v7's), `hostname`, `uptime`, `free`, `zcat`, `chroot`, `locale`, and the modern daemons' own clients (`wpa_cli`, `bluetoothctl`, `ip`, …), which have no v7 counterpart.

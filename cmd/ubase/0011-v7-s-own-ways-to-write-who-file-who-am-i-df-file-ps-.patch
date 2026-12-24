@@ -1,0 +1,287 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:05:52 +0200
+Subject: [PATCH] v7's own ways to write: who file, who am i, df file, ps alx
+
+ps took alx for nothing, without a word, and printed its short list.
+df says what it does: -h and -k were there, -i and -s never.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ df.1  | 22 +++++++++++++---------
+ df.c  | 60 ++++++++++++++++++++++++++++++++++++++++++++++++++++-------
+ ps.1  |  4 +++-
+ ps.c  |  9 +++++++++
+ who.1 | 16 +++++++++++++++-
+ who.c | 32 +++++++++++++++++++++----------
+ 6 files changed, 115 insertions(+), 28 deletions(-)
+
+diff --git a/df.1 b/df.1
+index 290a328..c4a1587 100644
+--- a/df.1
++++ b/df.1
+@@ -6,22 +6,26 @@
+ .Nd show file system usage
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl ahis
++.Op Fl ahk
++.Op Ar file ...
+ .Sh DESCRIPTION
+ .Nm
+-displays the amount of disk space available on a file system.
+-If no arguments are given,
++displays the amount of disk space available on the file system that holds each
++.Ar file ,
++or that is on it, if it is a disk.
++If no
++.Ar file
++is given,
+ .Nm
+-shows all the file systems using 512-byte blocks.
++shows all the file systems.
++The blocks are of 512 bytes.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl a
+ Show all file systems including dummy ones. This is the default
+ option.
+ .It Fl h
+-Not implemented.
+-.It Fl i
+-Not implemented.
+-.It Fl s
+-Not implemented.
++Show sizes a person can read, as 48G.
++.It Fl k
++Use blocks of 1024 bytes.
+ .El
+diff --git a/df.c b/df.c
+index 245cca3..47f3c3a 100644
+--- a/df.c
++++ b/df.c
+@@ -1,4 +1,5 @@
+ /* See LICENSE file for copyright and license details. */
++#include <sys/stat.h>
+ #include <sys/statvfs.h>
+ 
+ #include <mntent.h>
+@@ -83,10 +84,53 @@ mnt_show(const char *fsname, const char *dir)
+ 	return 0;
+ }
+ 
++static FILE *
++mnt_open(void)
++{
++	FILE *fp;
++
++	if (!(fp = setmntent("/proc/mounts", "r")))
++		eprintf("setmntent %s:", "/proc/mounts");
++	return fp;
++}
++
++/* the file system that has path in it, or on it if path is a disk: of its
++ * mount points, the last */
++static int
++file_show(const char *path)
++{
++	struct mntent *me;
++	struct stat st, mst;
++	char *fsname = NULL, *dir = NULL;
++	dev_t dev;
++	FILE *fp;
++
++	if (stat(path, &st) < 0) {
++		weprintf("stat %s:", path);
++		return -1;
++	}
++	dev = S_ISBLK(st.st_mode) ? st.st_rdev : st.st_dev;
++	fp = mnt_open();
++	while ((me = getmntent(fp)) != NULL) {
++		if (stat(me->mnt_dir, &mst) < 0 || mst.st_dev != dev)
++			continue;
++		free(fsname);
++		free(dir);
++		fsname = estrdup(me->mnt_fsname);
++		dir = estrdup(me->mnt_dir);
++	}
++	endmntent(fp);
++	if (!dir) {
++		weprintf("%s: not mounted\n", path);
++		return -1;
++	}
++	return mnt_show(fsname, dir);
++}
++
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-a]\n", argv0);
++	eprintf("usage: %s [-ahk] [file ...]\n", argv0);
+ }
+ 
+ int
+@@ -109,9 +153,6 @@ main(int argc, char *argv[])
+ 		hflag = 0;
+ 		blksize = 1024;
+ 		break;
+-	case 's':
+-	case 'i':
+-		eprintf("not implemented\n");
+ 	default:
+ 		usage();
+ 	} ARGEND;
+@@ -123,9 +164,14 @@ main(int argc, char *argv[])
+ 		printf("Filesystem  %ld-blocks      Used     "
+ 		       "Avail Capacity  Mounted on\n", blksize);
+ 
+-	fp = setmntent("/proc/mounts", "r");
+-	if (!fp)
+-		eprintf("setmntent %s:", "/proc/mounts");
++	if (argc) {
++		for (; *argv; argv++)
++			if (file_show(*argv) < 0)
++				ret = 1;
++		return ret;
++	}
++
++	fp = mnt_open();
+ 	while ((me = getmntent(fp)) != NULL) {
+ 		if (aflag == 0)
+ 			if (strcmp(me->mnt_type, "rootfs") == 0)
+diff --git a/ps.1 b/ps.1
+index 9716030..c1e531e 100644
+--- a/ps.1
++++ b/ps.1
+@@ -6,13 +6,15 @@
+ .Nd display process status
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl aAdeflx
++.Op Fl aAdeflx | Ar aAdeflx
+ .Sh DESCRIPTION
+ .Nm
+ displays information about active processes.  When given no options,
+ .Nm
+ prints information about processes of the current user that has a
+ controlling terminal.
++The options may do without their dash, as v7's did:
++.Ql ps alx .
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl a
+diff --git a/ps.c b/ps.c
+index f1c7b30..4b685e2 100644
+--- a/ps.c
++++ b/ps.c
+@@ -182,6 +182,15 @@ usage(void)
+ int
+ main(int argc, char *argv[])
+ {
++	char *s;
++
++	/* v7's options have no dash */
++	if (argc > 1 && argv[1][0] != '-') {
++		s = emalloc(strlen(argv[1]) + 2);
++		sprintf(s, "-%s", argv[1]);
++		argv[1] = s;
++	}
++
+ 	ARGBEGIN {
+ 	case 'a':
+ 		flags |= PS_aflag;
+diff --git a/who.1 b/who.1
+index bae98c6..9ba9d99 100644
+--- a/who.1
++++ b/who.1
+@@ -7,10 +7,24 @@
+ .Sh SYNOPSIS
+ .Nm
+ .Op Fl lm
++.Op Ar file
++.Nm
++.Ar am i
+ .Sh DESCRIPTION
+ .Nm
+ prints a list of who has logged on, their controlling tty, and the
+-time at which they logged on.
++time at which they logged on, as
++.Ar file
++or else
++.Pa /etc/utmp
++says.
++Any two words, as in
++.Ql who am i
++or
++.Ql who are you ,
++do what
++.Fl m
++does.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl l
+diff --git a/who.c b/who.c
+index 28e29dd..8251b8f 100644
+--- a/who.c
++++ b/who.c
+@@ -12,7 +12,7 @@
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-ml]\n", argv0);
++	eprintf("usage: %s [-ml] [file | am i]\n", argv0);
+ }
+ 
+ int
+@@ -21,18 +21,13 @@ main(int argc, char *argv[])
+ 	struct utmp usr;
+ 	FILE *ufp;
+ 	char timebuf[sizeof "yyyy-mm-dd hh:mm"];
+-	char *tty;
++	char *tty, *file = UTMP_PATH;
+ 	int mflag = 0, lflag = 0;
+ 	time_t t;
+ 
+ 	ARGBEGIN {
+ 	case 'm':
+ 		mflag = 1;
+-		tty = ttyname(0);
+-		if (!tty)
+-			eprintf("ttyname: stdin:");
+-		if (!strncmp(tty, "/dev/", 5))
+-			tty += 5;
+ 		break;
+ 	case 'l':
+ 		lflag = 1;
+@@ -41,11 +36,28 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND;
+ 
+-	if (argc > 0)
++	switch (argc) {
++	case 0:
++		break;
++	case 1:
++		file = argv[0];
++		break;
++	case 2:	/* any two words, as v7's */
++		mflag = 1;
++		break;
++	default:
+ 		usage();
++	}
++
++	if (mflag) {
++		if (!(tty = ttyname(0)))
++			eprintf("ttyname: stdin:");
++		if (!strncmp(tty, "/dev/", 5))
++			tty += 5;
++	}
+ 
+-	if (!(ufp = fopen(UTMP_PATH, "r")))
+-		eprintf("fopen: %s:", UTMP_PATH);
++	if (!(ufp = fopen(file, "r")))
++		eprintf("fopen: %s:", file);
+ 
+ 	while (fread(&usr, sizeof(usr), 1, ufp) == 1) {
+ 		if (!*usr.ut_name || !*usr.ut_line ||

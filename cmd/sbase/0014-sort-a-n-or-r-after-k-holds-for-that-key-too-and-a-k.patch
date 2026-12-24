@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:01:39 +0200
+Subject: [PATCH] sort: a -n or -r after -k holds for that key too, and a key's
+ own flags override the global ones, as POSIX says
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sort.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/sort.c b/sort.c
+index 99376ca..6d0210b 100644
+--- a/sort.c
++++ b/sort.c
+@@ -328,6 +328,7 @@ main(int argc, char *argv[])
+ {
+ 	FILE *fp, *ofp = stdout;
+ 	struct linebuf linebuf = EMPTY_LINEBUF;
++	struct keydef *kd;
+ 	size_t i;
+ 	int global_flags = 0, ret = 0;
+ 	char *outfile = NULL;
+@@ -352,7 +353,7 @@ main(int argc, char *argv[])
+ 		global_flags |= MOD_I;
+ 		break;
+ 	case 'k':
+-		addkeydef(EARGF(usage()), global_flags);
++		addkeydef(EARGF(usage()), 0);
+ 		break;
+ 	case 'm':
+ 		/* more or less for free, but for performance-reasons,
+@@ -383,6 +384,10 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND
+ 
++	/* a key's own flags override the global ones, given before or after */
++	TAILQ_FOREACH(kd, &kdhead, entry)
++		if (!kd->flags)
++			kd->flags = global_flags;
+ 	/* -b shall only apply to custom key definitions */
+ 	if (TAILQ_EMPTY(&kdhead) && global_flags)
+ 		addkeydef("1", global_flags & ~(MOD_STARTB | MOD_ENDB));

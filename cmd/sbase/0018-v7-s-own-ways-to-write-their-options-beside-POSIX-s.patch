@@ -1,0 +1,1456 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:05:52 +0200
+Subject: [PATCH] v7's own ways to write their options, beside POSIX's
+
+nice -5, --5; split -2; uniq -1 +2; sort +1 -2, -T, and options after
+files; tail +3, -3c, +2b, -r; join -j1 2, -j 2, -a alone, -o 1.1 2.2;
+od -c, -h, and an offset; ls -s, -g; grep -y, -b; find -inum; tty -s;
+dd files=, cbs=, sizes in w, conv=ascii, ebcdic and ibm, and so POSIX's
+block and unblock, which were all it lacked.
+
+Old scripts use them, v7's own among them (nohup, spell, tar). Each was
+tried on v7 too, and gives what v7 gave, but for sizes in blocks, which
+are the disk's.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ arg.h   |   5 ++
+ dd.1    |  62 +++++++++++++++++++++++--
+ dd.c    | 140 ++++++++++++++++++++++++++++++++++++++++++++++++++------
+ find.1  |   3 ++
+ find.c  |   9 ++++
+ grep.1  |  11 +++--
+ grep.c  |  12 ++++-
+ join.1  |  15 +++++-
+ join.c  |  27 +++++++++++
+ ls.1    |  13 ++++--
+ ls.c    |  27 +++++++++--
+ nice.1  |  12 ++++-
+ nice.c  |   6 +++
+ od.1    |  42 +++++++++++++----
+ od.c    |  37 ++++++++++++++-
+ sort.1  |  34 +++++++++++++-
+ sort.c  |  45 +++++++++++++++++-
+ split.1 |  10 ++--
+ split.c |   5 ++
+ tail.1  |  30 ++++++++++--
+ tail.c  |  54 +++++++++++++++++++++-
+ tty.1   |   4 ++
+ tty.c   |   9 +++-
+ uniq.1  |  12 ++++-
+ uniq.c  |  11 +++++
+ 25 files changed, 576 insertions(+), 59 deletions(-)
+
+diff --git a/arg.h b/arg.h
+index 0b23c53..11bd1a9 100644
+--- a/arg.h
++++ b/arg.h
+@@ -41,6 +41,11 @@ extern char *argv0;
+ 					case '8':\
+ 					case '9'
+ 
++/* v7's +NUM, where ARGBEGIN stops: use it, put argv0 in its place, and
++ * begin again */
++#define ARGPLUS()	(argc && argv[0][0] == '+' &&\
++				argv[0][1] >= '0' && argv[0][1] <= '9')
++
+ #define ARGEND			}\
+ 			}
+ 
+diff --git a/dd.1 b/dd.1
+index 39c5c22..964772f 100644
+--- a/dd.1
++++ b/dd.1
+@@ -40,6 +40,17 @@ or
+ .Cm sync
+ is specified, input blocks are copied as single output blocks, even
+ when the input block is short.
++.It Cm cbs= Ns Ar expr
++Set the length of a record to
++.Ar expr ,
++for the conversions
++.Cm block , unblock , ascii , ebcdic
++and
++.Cm ibm .
++.It Cm files= Ns Ar n
++Read
++.Ar n
++files from the input, each to its end, as a tape has them.
+ .It Cm skip= Ns Ar n
+ Skip
+ .Ar n
+@@ -64,6 +75,35 @@ using
+ Map lowercase characters to the corresponding uppercase character
+ using
+ .Fn toupper .
++.It Cm block
++Make each line a record of
++.Cm cbs
++bytes, without its newline: a shorter one is filled with blanks, and a longer
++one cut.
++.It Cm unblock
++Make each record of
++.Cm cbs
++bytes a line, without the blanks at its end.
++.It Cm ascii
++Convert EBCDIC to ASCII, then
++.Cm unblock ,
++if
++.Cm cbs
++is given.
++.It Cm ebcdic
++Convert ASCII to EBCDIC, after
++.Cm block ,
++if
++.Cm cbs
++is given.
++.It Cm ibm
++The same, with the
++.Ql \&! ,
++.Ql \&[ ,
++.Ql \&]
++and
++.Ql \&|
++of IBM's printers.
+ .It Cm swab
+ Swap each pair of bytes in the input block.
+ If there is an odd number of bytes in a block, the last one is
+@@ -79,13 +119,25 @@ In case of a partial input block, pad with null bytes to form a
+ complete block.
+ .El
+ .El
++.Pp
++An
++.Ar expr
++is a number of bytes, or, with
++.Cm k , b
++or
++.Cm w
++after it, of 1024, 512 or 2 bytes.
++An
++.Cm x
++between two of them multiplies them.
+ .Sh STANDARDS
+ The
+ .Nm
+ utility is compliant with the
+ .St -p1003.1-2008
+-specification, except that it does not implement the
+-.Cm block
+-and
+-.Cm unblock
+-conversions.
++specification.
++The
++.Cm files
++operand and the
++.Cm w
++are v7's.
+diff --git a/dd.c b/dd.c
+index 36eb409..0c6153c 100644
+--- a/dd.c
++++ b/dd.c
+@@ -8,7 +8,27 @@
+ 
+ #include "util.h"
+ 
+-static off_t ifull, ofull, ipart, opart;
++static off_t ifull, ofull, ipart, opart, ntrunc;
++
++/* ASCII to EBCDIC, as in the CACM of November 1968; its inverse is made */
++static unsigned char ebcdic[257] =
++	"\x00\x01\x02\x03\x37\x2d\x2e\x2f\x16\x05\x25\x0b\x0c\x0d\x0e\x0f"
++	"\x10\x11\x12\x13\x3c\x3d\x32\x26\x18\x19\x3f\x27\x1c\x1d\x1e\x1f"
++	"\x40\x4f\x7f\x7b\x5b\x6c\x50\x7d\x4d\x5d\x5c\x4e\x6b\x60\x4b\x61"
++	"\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\x7a\x5e\x4c\x7e\x6e\x6f"
++	"\x7c\xc1\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xd1\xd2\xd3\xd4\xd5\xd6"
++	"\xd7\xd8\xd9\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\x4a\xe0\x5a\x5f\x6d"
++	"\x79\x81\x82\x83\x84\x85\x86\x87\x88\x89\x91\x92\x93\x94\x95\x96"
++	"\x97\x98\x99\xa2\xa3\xa4\xa5\xa6\xa7\xa8\xa9\xc0\x6a\xd0\xa1\x07"
++	"\x20\x21\x22\x23\x24\x15\x06\x17\x28\x29\x2a\x2b\x2c\x09\x0a\x1b"
++	"\x30\x31\x1a\x33\x34\x35\x36\x08\x38\x39\x3a\x3b\x04\x14\x3e\xe1"
++	"\x41\x42\x43\x44\x45\x46\x47\x48\x49\x51\x52\x53\x54\x55\x56\x57"
++	"\x58\x59\x62\x63\x64\x65\x66\x67\x68\x69\x70\x71\x72\x73\x74\x75"
++	"\x76\x77\x78\x80\x8a\x8b\x8c\x8d\x8e\x8f\x90\x9a\x9b\x9c\x9d\x9e"
++	"\x9f\xa0\xaa\xab\xac\xad\xae\xaf\xb0\xb1\xb2\xb3\xb4\xb5\xb6\xb7"
++	"\xb8\xb9\xba\xbb\xbc\xbd\xbe\xbf\xca\xcb\xcc\xcd\xce\xcf\xda\xdb"
++	"\xdc\xdd\xde\xdf\xea\xeb\xec\xed\xee\xef\xfa\xfb\xfc\xfd\xfe\xff";
++static unsigned char ascii[256];
+ 
+ static void
+ usage(void)
+@@ -27,6 +47,7 @@ parsesize(char *expr)
+ 		switch (*s) {
+ 		case 'k': n <<= 10; s++; break;
+ 		case 'b': n <<= 9; s++; break;
++		case 'w': n <<= 1; s++; break;
+ 		}
+ 		if (*s != 'x' || !s[1])
+ 			break;
+@@ -64,11 +85,64 @@ ucase(unsigned char *buf, size_t len)
+ 		buf[0] = toupper(buf[0]);
+ }
+ 
++static void
++translate(unsigned char *buf, size_t len, const unsigned char *map)
++{
++	for (; len > 0; buf++, len--)
++		buf[0] = map[buf[0]];
++}
++
++/* lines to records of cbs bytes, filled with blanks */
++static size_t
++block(unsigned char *d, const unsigned char *s, size_t len, size_t cbs)
++{
++	static size_t col;
++	unsigned char *p = d;
++
++	for (; len > 0; s++, len--) {
++		if (*s == '\n') {
++			for (; col < cbs; col++)
++				*p++ = ' ';
++			col = 0;
++		} else if (col++ < cbs) {
++			*p++ = *s;
++		} else if (col == cbs + 1) {
++			ntrunc++;
++		}
++	}
++	return p - d;
++}
++
++/* records of cbs bytes to lines, without the blanks at their end */
++static size_t
++unblock(unsigned char *d, const unsigned char *s, size_t len, size_t cbs)
++{
++	static size_t col, blanks;
++	unsigned char *p = d;
++
++	for (; len > 0; s++, len--) {
++		if (*s == ' ') {
++			blanks++;
++		} else {
++			for (; blanks > 0; blanks--)
++				*p++ = ' ';
++			*p++ = *s;
++		}
++		if (++col == cbs) {
++			*p++ = '\n';
++			col = blanks = 0;
++		}
++	}
++	return p - d;
++}
++
+ static void
+ summary(void)
+ {
+ 	fprintf(stderr, "%"PRIdMAX"+%"PRIdMAX" records in\n", (intmax_t)ifull, (intmax_t)ipart);
+ 	fprintf(stderr, "%"PRIdMAX"+%"PRIdMAX" records out\n", (intmax_t)ofull, (intmax_t)opart);
++	if (ntrunc)
++		fprintf(stderr, "%"PRIdMAX" truncated records\n", (intmax_t)ntrunc);
+ }
+ 
+ int
+@@ -81,14 +155,18 @@ main(int argc, char *argv[])
+ 		NOERROR = 1 << 3,
+ 		NOTRUNC = 1 << 4,
+ 		SYNC    = 1 << 5,
++		ASCII   = 1 << 6,
++		EBCDIC  = 1 << 7,
++		BLOCK   = 1 << 8,
++		UNBLOCK = 1 << 9,
+ 	} conv = 0;
+ 	char *arg, *val, *end;
+ 	const char *iname = "-", *oname = "-";
+-	int ifd = 0, ofd = 1, eof = 0;
+-	size_t len, bs = 0, ibs = 512, obs = 512, ipos = 0, opos = 0;
+-	off_t skip = 0, seek = 0, count = -1;
++	int ifd = 0, ofd = 1, eof = 0, i;
++	size_t len, bs = 0, cbs = 0, ibs = 512, obs = 512, ipos = 0, opos = 0;
++	off_t skip = 0, seek = 0, count = -1, files = 1;
+ 	ssize_t ret;
+-	unsigned char *buf;
++	unsigned char *buf, *rec = NULL, *in;
+ 
+ 	argv0 = argc ? (argc--, *argv++) : "dd";
+ 	for (; argc > 0; argc--, argv++) {
+@@ -107,6 +185,10 @@ main(int argc, char *argv[])
+ 			obs = parsesize(val);
+ 		} else if (strcmp(arg, "bs") == 0) {
+ 			bs = parsesize(val);
++		} else if (strcmp(arg, "cbs") == 0) {
++			cbs = parsesize(val);
++		} else if (strcmp(arg, "files") == 0) {
++			files = estrtonum(val, 1, LLONG_MAX);
+ 		} else if (strcmp(arg, "skip") == 0) {
+ 			skip = estrtonum(val, 0, LLONG_MAX);
+ 		} else if (strcmp(arg, "seek") == 0) {
+@@ -130,7 +212,21 @@ main(int argc, char *argv[])
+ 					conv |= NOTRUNC;
+ 				else if (strcmp(val, "sync") == 0)
+ 					conv |= SYNC;
+-				else
++				else if (strcmp(val, "block") == 0)
++					conv |= BLOCK;
++				else if (strcmp(val, "unblock") == 0)
++					conv |= UNBLOCK;
++				else if (strcmp(val, "ascii") == 0)
++					conv |= ASCII | UNBLOCK;
++				else if (strcmp(val, "ebcdic") == 0)
++					conv |= EBCDIC | BLOCK;
++				else if (strcmp(val, "ibm") == 0) {
++					conv |= EBCDIC | BLOCK;
++					ebcdic['!'] = 0x5a;
++					ebcdic['['] = 0xad;
++					ebcdic[']'] = 0xbd;
++					ebcdic['|'] = 0x4f;
++				} else
+ 					eprintf("unknown conv flag '%s'\n", val);
+ 				val = end;
+ 			} while (val);
+@@ -153,7 +249,14 @@ main(int argc, char *argv[])
+ 			eprintf("open %s:", oname);
+ 	}
+ 
+-	len = MAX(ibs, obs) + ibs;
++	for (i = 0; i < 256; i++)
++		ascii[ebcdic[i]] = i;
++	if (!(conv & (BLOCK | UNBLOCK)))
++		cbs = 0;
++	if (cbs)
++		rec = emalloc(ibs);
++	/* a newline can become a whole record */
++	len = MAX(ibs, obs) + ibs * (cbs + 1);
+ 	buf = emalloc(len);
+ 	if (skip && lseek(ifd, skip * ibs, SEEK_SET) < 0) {
+ 		while (skip--) {
+@@ -179,8 +282,12 @@ main(int argc, char *argv[])
+ 				eof = 1;
+ 				break;
+ 			}
+-			ret = read(ifd, buf + ipos, ibs);
++			in = rec ? rec : buf + ipos;
++			ret = read(ifd, in, ibs);
+ 			if (ret == 0) {
++				/* v7's: a tape has files, each with its end */
++				if (--files > 0)
++					continue;
+ 				eof = 1;
+ 				break;
+ 			}
+@@ -196,20 +303,27 @@ main(int argc, char *argv[])
+ 			if (ret < ibs) {
+ 				ipart++;
+ 				if (conv & SYNC) {
+-					memset(buf + ipos + ret, 0, ibs - ret);
++					memset(in + ret, 0, ibs - ret);
+ 					ret = ibs;
+ 				}
+ 			} else {
+ 				ifull++;
+ 			}
+ 			if (conv & SWAB)
+-				bswap(buf + ipos, ret);
++				bswap(in, ret);
++			if (conv & ASCII)
++				translate(in, ret, ascii);
+ 			if (conv & LCASE)
+-				lcase(buf + ipos, ret);
++				lcase(in, ret);
+ 			if (conv & UCASE)
+-				ucase(buf + ipos, ret);
++				ucase(in, ret);
++			if (cbs)
++				ret = (conv & UNBLOCK ? unblock : block)
++				      (buf + ipos, in, ret, cbs);
++			if (conv & EBCDIC)
++				translate(buf + ipos, ret, ebcdic);
+ 			ipos += ret;
+-			if (bs && !(conv & (SWAB | LCASE | UCASE)))
++			if (bs && !(conv & ~(NOERROR | NOTRUNC | SYNC)))
+ 				break;
+ 		}
+ 		if (ipos == opos)
+diff --git a/find.1 b/find.1
+index 00f2630..da7f743 100644
+--- a/find.1
++++ b/find.1
+@@ -75,6 +75,9 @@ regular file
+ .It Ar s
+ socket
+ .El
++.It Fl inum Ar n
++True if the number of the file's inode is
++.Ar n .
+ .It Fl links Ar n
+ True if file has
+ .Ar n
+diff --git a/find.c b/find.c
+index 07036ce..240d49e 100644
+--- a/find.c
++++ b/find.c
+@@ -124,6 +124,7 @@ static int pri_prune  (struct arg *arg);
+ static int pri_perm   (struct arg *arg);
+ static int pri_type   (struct arg *arg);
+ static int pri_links  (struct arg *arg);
++static int pri_inum   (struct arg *arg);
+ static int pri_user   (struct arg *arg);
+ static int pri_group  (struct arg *arg);
+ static int pri_size   (struct arg *arg);
+@@ -183,6 +184,7 @@ static struct pri_info primaries[] = {
+ 	{ "-perm"   , pri_perm   , get_perm_arg , free_extra   , 1 },
+ 	{ "-type"   , pri_type   , get_type_arg , NULL         , 1 },
+ 	{ "-links"  , pri_links  , get_n_arg    , free_extra   , 1 },
++	{ "-inum"   , pri_inum   , get_n_arg    , free_extra   , 1 },
+ 	{ "-user"   , pri_user   , get_user_arg , NULL         , 1 },
+ 	{ "-group"  , pri_group  , get_group_arg, NULL         , 1 },
+ 	{ "-size"   , pri_size   , get_size_arg , free_extra   , 1 },
+@@ -349,6 +351,13 @@ pri_links(struct arg *arg)
+ 	return n->cmp(arg->st->st_nlink, n->n);
+ }
+ 
++static int
++pri_inum(struct arg *arg)
++{
++	struct narg *n = arg->extra.p;
++	return n->cmp(arg->st->st_ino, n->n);
++}
++
+ static int
+ pri_user(struct arg *arg)
+ {
+diff --git a/grep.1 b/grep.1
+index 9de0294..5238a44 100644
+--- a/grep.1
++++ b/grep.1
+@@ -6,7 +6,7 @@
+ .Nd search files for patterns
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl EFHchilnqsvx
++.Op Fl EFHbchilnqsvwxy
+ .Op Fl e Ar pattern
+ .Op Fl f Ar file
+ .Op Ar pattern
+@@ -35,6 +35,9 @@ expression.
+ .It Fl H
+ Prefix each matching line with its filename in the output.
+ This is the default when there is more than one file specified.
++.It Fl b
++Prefix each matching line with the number, from 0, of the block of 512 bytes
++that it ends in.
+ .It Fl c
+ Print only a count of matching lines.
+ .It Fl e Ar pattern
+@@ -51,7 +54,7 @@ treated as a BRE.
+ (`-').
+ .It Fl h
+ Do not prefix each line with 'filename:' prefix.
+-.It Fl i
++.It Fl i | y
+ Match lines case insensitively.
+ .It Fl l
+ Print only the names of files with matching lines.
+@@ -91,4 +94,6 @@ POSIX.1-2013.
+ .Pp
+ The
+ .Op Fl Hhw
+-flags are an extension to that specification.
++flags are an extension to that specification, and
++.Fl b
++is v7's.
+diff --git a/grep.c b/grep.c
+index 3b0d844..2fc16f9 100644
+--- a/grep.c
++++ b/grep.c
+@@ -21,6 +21,7 @@ static int fmatch(const char *, const char *);
+ static int Eflag;
+ static int Fflag;
+ static int Hflag;
++static int bflag;
+ static int eflag;
+ static int fflag;
+ static int hflag;
+@@ -103,10 +104,12 @@ grep(FILE *fp, const char *str)
+ 	static size_t size = 0;
+ 	ssize_t len = 0;
+ 	long c = 0, n;
++	off_t off = 0;
+ 	struct pattern *pnode;
+ 	int match, result = NoMatch;
+ 
+ 	for (n = 1; (len = getline(&buf, &size, fp)) > 0; n++) {
++		off += len;
+ 		/* Remove the trailing newline if one is present. */
+ 		if (buf[len - 1] == '\n')
+ 			buf[len - 1] = '\0';
+@@ -145,6 +148,9 @@ grep(FILE *fp, const char *str)
+ 			default:
+ 				if (!hflag && (many || Hflag))
+ 					printf("%s:", str);
++				/* v7's: the block that has the line's end */
++				if (bflag)
++					printf("%lld:", (long long)(off - 1) / 512);
+ 				if (mode == 'n')
+ 					printf("%ld:", n);
+ 				puts(buf);
+@@ -165,7 +171,7 @@ end:
+ static void
+ usage(void)
+ {
+-	enprintf(Error, "usage: %s [-EFHchilnqsvwx] [-e pattern] [-f file] "
++	enprintf(Error, "usage: %s [-EFHbchilnqsvwxy] [-e pattern] [-f file] "
+ 	         "[pattern] [file ...]\n", argv0);
+ }
+ 
+@@ -194,6 +200,9 @@ main(int argc, char *argv[])
+ 		Hflag = 1;
+ 		hflag = 0;
+ 		break;
++	case 'b':
++		bflag = 1;
++		break;
+ 	case 'e':
+ 		arg = EARGF(usage());
+ 		if (!(fp = fmemopen(arg, strlen(arg) + 1, "r")))
+@@ -222,6 +231,7 @@ main(int argc, char *argv[])
+ 		mode = ARGC();
+ 		break;
+ 	case 'i':
++	case 'y':
+ 		flags |= REG_ICASE;
+ 		iflag = 1;
+ 		break;
+diff --git a/join.1 b/join.1
+index 81cf48f..1648b01 100644
+--- a/join.1
++++ b/join.1
+@@ -48,6 +48,12 @@ field of file 2.
+ Print unpairable lines from file
+ .Ar fileno
+ in addition to normal output.
++.It Fl a
++Alone, print those of both files.
++.It Fl j Ar field | Fl j1 Ar field | Fl j2 Ar field
++Join on the
++.Ar field Ns th
++field of both files | file 1 | file 2.
+ .It Fl e Ar string
+ When used with
+ .Fl o ,
+@@ -63,7 +69,7 @@ may be either
+ or 0 (representing the join field).
+ Elements in
+ .Ar list
+-may be separated by blanks or commas.
++may be separated by blanks or commas, or be arguments of their own.
+ For example,
+ .Bd -literal -offset indent
+ join -o "0 2.1 1.3"
+@@ -87,3 +93,10 @@ POSIX.1-2013.
+ .Pp
+ The possibility of specifying multibyte delimiters of arbitrary
+ length is an extension to the specification.
++The
++.Fl a
++alone, the
++.Fl j ,
++and the
++.Ar list
++of several arguments are v7's.
+diff --git a/join.c b/join.c
+index 19a6bb5..a9026a3 100644
+--- a/join.c
++++ b/join.c
+@@ -67,6 +67,14 @@ usage(void)
+ 	        "[-a | -v fileno] [-t delim] file1 file2\n", argv0);
+ }
+ 
++/* one of v7's -o's fields, each an argument, and not a file as 1.c */
++static int
++isfield(char *s)
++{
++	return s && (*s == '1' || *s == '2') && s[1] == '.' && s[2] &&
++	       !s[2 + strspn(s + 2, "0123456789")];
++}
++
+ static void
+ prfield(struct field *fp)
+ {
+@@ -453,6 +461,12 @@ main(int argc, char *argv[])
+ 		jf[1] = estrtonum(EARGF(usage()), 1, MIN(LLONG_MAX, SIZE_MAX));
+ 		break;
+ 	case 'a':
++		/* v7's, alone: both files */
++		if (!argv[0][1] && argv[1] && strcmp(argv[1], "1") &&
++		    strcmp(argv[1], "2")) {
++			unpairsa = unpairsb = 1;
++			break;
++		}
+ 		fno = EARGF(usage());
+ 		if (strcmp(fno, "1") == 0)
+ 			unpairsa = 1;
+@@ -464,10 +478,23 @@ main(int argc, char *argv[])
+ 	case 'e':
+ 		replace = EARGF(usage());
+ 		break;
++	case 'j':
++		/* v7's: -j1 m is -1 m, -j2 m is -2 m, -j m is both */
++		n = argv[0][1];
++		if (!argv[1] || (n && ((n != '1' && n != '2') || argv[0][2])))
++			usage();
++		argc--, argv++;
++		brk_ = 1;
++		jf[n == '2'] = estrtonum(*argv, 1, MIN(LLONG_MAX, SIZE_MAX));
++		if (!n)
++			jf[1] = jf[0];
++		break;
+ 	case 'o':
+ 		oflag = 1;
+ 		initolist(&output);
+ 		makeolist(&output, EARGF(usage()));
++		for (; isfield(argv[1]); argc--)
++			makeolist(&output, *++argv);
+ 		break;
+ 	case 't':
+ 		sep = EARGF(usage());
+diff --git a/ls.1 b/ls.1
+index 26a41e6..faff56f 100644
+--- a/ls.1
++++ b/ls.1
+@@ -6,8 +6,8 @@
+ .Nd list directory contents
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl iqr
+-.Op Fl ln
++.Op Fl iqrs
++.Op Fl gln
+ .Op Fl A | a
+ .Op Fl 1
+ .Op Fl h | F | p
+@@ -43,6 +43,10 @@ and disables
+ .Fl S
+ and
+ .Fl t .
++.It Fl g
++Like
++.Fl l ,
++but without the owner.
+ .It Fl H
+ List information about the targets of symbolic links specified on the command
+ line instead of the links themselves.
+@@ -75,6 +79,9 @@ flag is set implicitly.
+ Reverse the sort order.
+ .It Fl S
+ Sort files by size (in decreasing order).
++.It Fl s
++Print how many blocks of 512 bytes each file takes, and, for a directory, their
++total.
+ .It Fl t
+ Sort files by last file status/modification time instead of by name.
+ .It Fl U
+@@ -88,7 +95,7 @@ sorting or printing.
+ .Sh STANDARDS
+ POSIX.1-2013.
+ Except for the
+-.Op Fl Ckmpsx
++.Op Fl Ckmpx
+ flags.
+ .Pp
+ The
+diff --git a/ls.c b/ls.c
+index 42964a9..adc8e60 100644
+--- a/ls.c
++++ b/ls.c
+@@ -28,6 +28,7 @@ struct entry {
+ 	dev_t   dev;
+ 	dev_t   rdev;
+ 	ino_t   ino, tino;
++	blkcnt_t blocks;
+ };
+ 
+ static struct {
+@@ -42,6 +43,7 @@ static int cflag = 0;
+ static int dflag = 0;
+ static int Fflag = 0;
+ static int fflag = 0;
++static int gflag = 0;
+ static int Hflag = 0;
+ static int hflag = 0;
+ static int iflag = 0;
+@@ -52,6 +54,7 @@ static int pflag = 0;
+ static int qflag = 0;
+ static int Rflag = 0;
+ static int rflag = 0;
++static int sflag = 0;
+ static int Uflag = 0;
+ static int uflag = 0;
+ static int first = 1;
+@@ -87,6 +90,7 @@ mkent(struct entry *ent, char *path, int dostat, int follow)
+ 	ent->dev   = st.st_dev;
+ 	ent->rdev  = st.st_rdev;
+ 	ent->ino   = st.st_ino;
++	ent->blocks = st.st_blocks;
+ 	if (S_ISLNK(ent->mode)) {
+ 		if (stat(path, &st) == 0) {
+ 			ent->tmode = st.st_mode;
+@@ -148,6 +152,8 @@ output(const struct entry *ent)
+ 
+ 	if (iflag)
+ 		printf("%lu ", (unsigned long)ent->ino);
++	if (sflag)
++		printf("%4lld ", (long long)ent->blocks);
+ 	if (!lflag) {
+ 		printname(ent->name);
+ 		puts(indicator(ent->mode));
+@@ -203,7 +209,10 @@ output(const struct entry *ent)
+ 		strftime(buf, sizeof(buf), fmt, tm);
+ 	else
+ 		snprintf(buf, sizeof(buf), "%lld", (long long)(ent->t.tv_sec));
+-	printf("%s %4ld %-8.8s %-8.8s ", mode, (long)ent->nlink, pwname, grname);
++	printf("%s %4ld ", mode, (long)ent->nlink);
++	if (!gflag)
++		printf("%-8.8s ", pwname);
++	printf("%-8.8s ", grname);
+ 
+ 	if (S_ISBLK(ent->mode) || S_ISCHR(ent->mode))
+ 		printf("%4u, %4u ", major(ent->rdev), minor(ent->rdev));
+@@ -251,6 +260,7 @@ lsdir(const char *path, const struct entry *dir)
+ 	DIR *dp;
+ 	struct entry *ent, *ents = NULL;
+ 	struct dirent *d;
++	long long total = 0;
+ 	size_t i, n = 0;
+ 	char prefix[PATH_MAX];
+ 
+@@ -272,8 +282,10 @@ lsdir(const char *path, const struct entry *dir)
+ 
+ 		ents = ereallocarray(ents, ++n, sizeof(*ents));
+ 		if (mkent(&ents[n - 1], estrdup(d->d_name), Fflag || iflag ||
+-		    lflag || pflag || Rflag || sort, Lflag) < 0)
++		    lflag || pflag || Rflag || sflag || sort, Lflag) < 0)
+ 			free(ents[--n].name);
++		else if (sflag)
++			total += ents[n - 1].blocks;
+ 	}
+ 
+ 	closedir(dp);
+@@ -286,6 +298,8 @@ lsdir(const char *path, const struct entry *dir)
+ 		printname(dir->name);
+ 		puts(":");
+ 	}
++	if (sflag)
++		printf("total %lld\n", total);
+ 	for (i = 0; i < n; i++)
+ 		output(&ents[i]);
+ 
+@@ -367,7 +381,7 @@ ls(const char *path, const struct entry *ent, int listdir)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-1AacdFfHhiLlnpqRrtUu] [file ...]\n", argv0);
++	eprintf("usage: %s [-1AacdFfgHhiLlnpqRrstUu] [file ...]\n", argv0);
+ }
+ 
+ int
+@@ -404,6 +418,10 @@ main(int argc, char *argv[])
+ 	case 'F':
+ 		Fflag = 1;
+ 		break;
++	case 'g':
++		lflag = 1;
++		gflag = 1;
++		break;
+ 	case 'H':
+ 		Hflag = 1;
+ 		break;
+@@ -438,6 +456,9 @@ main(int argc, char *argv[])
+ 	case 'S':
+ 		sort = 'S';
+ 		break;
++	case 's':
++		sflag = 1;
++		break;
+ 	case 't':
+ 		sort = 't';
+ 		break;
+diff --git a/nice.1 b/nice.1
+index 18bbe58..61bcd99 100644
+--- a/nice.1
++++ b/nice.1
+@@ -6,7 +6,7 @@
+ .Nd run command with altered niceness
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl n Ar inc
++.Op Fl n Ar inc | Fl Ns Ar inc
+ .Ar cmd
+ .Op Ar arg ...
+ .Sh DESCRIPTION
+@@ -18,7 +18,7 @@ with the current niceness plus
+ A negative niceness is reserved to the superuser.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+-.It Fl n Ar inc
++.It Fl n Ar inc | Fl Ns Ar inc
+ Change niceness by
+ .Ar inc ,
+ ranging from
+@@ -34,3 +34,11 @@ Default is 10.
+ .Xr renice 2
+ .Sh STANDARDS
+ POSIX.1-2013.
++.Pp
++The
++.Fl Ns Ar inc
++is v7's: \-5 is
++.Fl n
++5, and \-\-5 is
++.Fl n
++\-5.
+diff --git a/nice.c b/nice.c
+index d036e26..e04a4de 100644
+--- a/nice.c
++++ b/nice.c
+@@ -2,6 +2,7 @@
+ #include <sys/resource.h>
+ 
+ #include <errno.h>
++#include <limits.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+ 
+@@ -30,6 +31,11 @@ main(int argc, char *argv[])
+ 	case 'n':
+ 		val = estrtonum(EARGF(usage()), PRIO_MIN, PRIO_MAX);
+ 		break;
++	case '-':	/* v7's: -5 for -n 5, --5 for -n -5 */
++	ARGNUM:
++		val = estrtonum(argv[0], -NZERO, NZERO);
++		brk_ = 1;
++		break;
+ 	default:
+ 		usage();
+ 		break;
+diff --git a/od.1 b/od.1
+index b960f30..57a15f1 100644
+--- a/od.1
++++ b/od.1
+@@ -6,12 +6,21 @@
+ .Nd octal dump
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl bdosvx
++.Op Fl bcdhosvx
+ .Op Fl A Ar addrformat
+ .Op Fl E | e
+ .Op Fl j Ar skip
+ .Op Fl t Ar outputformat...
+ .Op Ar file ...
++.Nm
++.Op Fl bcdhosvx
++.Op Ar file
++.Sm off
++.Op Cm +
++.Ar offset
++.Op Cm \&.
++.Op Cm b
++.Sm on
+ .Sh DESCRIPTION
+ .Nm
+ writes an octal dump of each
+@@ -22,6 +31,18 @@ If no
+ is given
+ .Nm
+ reads from stdin.
++.Pp
++With an
++.Ar offset ,
++it starts there, and not at the beginning.
++The offset is octal, or decimal with a dot after it, as the addresses then are.
++With a
++.Cm b ,
++it is in blocks of 512 bytes.
++Without a
++.Ar file
++it needs the
++.Cm + .
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl A Ar addressformat
+@@ -38,20 +59,23 @@ or Big Endian
+ system-independently.
+ .It Fl b
+ Equivalent to
+-.Fl t o1 .
++.Fl t Ar o1 .
++.It Fl c
++Equivalent to
++.Fl t Ar c .
+ .It Fl d
+ Equivalent to
+-.Fl t u2 .
++.Fl t Ar u2 .
+ .It Fl j Ar skip
+ Ignore the first
+ .Ar skip
+ bytes of input.
+ .It Fl o
+ Equivalent to
+-.Fl t o2 .
++.Fl t Ar o2 .
+ .It Fl s
+ Equivalent to
+-.Fl t d2 .
++.Fl t Ar d2 .
+ .It Fl t Ar outputformat
+ .Ar outputformat
+ is a list of a|c|d|o|u|x followed by a digit or C|S|I|L and sets
+@@ -63,9 +87,9 @@ The default is octal with 2 bytes.
+ .It Fl v
+ Always set.
+ Write all input data, including duplicate lines.
+-.It Fl x
++.It Fl h | x
+ Equivalent to
+-.Fl t x2 .
++.Fl t Ar x2 .
+ .El
+ .Sh STANDARDS
+ POSIX.1-2013.
+@@ -77,4 +101,6 @@ flag is interpreted as 'u'.
+ .Pp
+ The
+ .Op Ee
+-flags are an extension to that specification.
++flags are an extension to that specification, and
++.Fl h
++is v7's.
+diff --git a/od.c b/od.c
+index 120d88f..42c6446 100644
+--- a/od.c
++++ b/od.c
+@@ -197,11 +197,35 @@ addtype(char format, int len)
+ 	TAILQ_INSERT_TAIL(&head, t, entry);
+ }
+ 
++/* v7's [+]offset[.][b]: octal, or decimal with the dot, and b is 512 bytes */
++static int
++oldoffset(char *s)
++{
++	off_t n;
++	int dot;
++
++	s += *s == '+';
++	dot = s[strspn(s, "0123456789")] == '.';
++	n = strtoll(s, &s, dot ? 10 : 8);
++	s += dot;
++	if (*s == 'b') {
++		n *= 512;
++		s++;
++	}
++	if (*s)
++		return 0;
++	skip = n;
++	if (dot)
++		addr_format = 'd';
++	return 1;
++}
++
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-bdosvx] [-A addressformat] [-E | -e] [-j skip] "
+-	        "[-t outputformat] [file ...]\n", argv0);
++	eprintf("usage: %s [-bcdhosvx] [-A addressformat] [-E | -e] [-j skip] "
++	        "[-t outputformat] [file ... | [file] [+]offset[.][b]]\n",
++	        argv0);
+ }
+ 
+ int
+@@ -224,6 +248,9 @@ main(int argc, char *argv[])
+ 	case 'b':
+ 		addtype('o', 1);
+ 		break;
++	case 'c':
++		addtype('c', 1);
++		break;
+ 	case 'd':
+ 		addtype('u', 2);
+ 		break;
+@@ -291,6 +318,7 @@ main(int argc, char *argv[])
+ 	case 'v':
+ 		/* always set - use uniq(1) to handle duplicate lines */
+ 		break;
++	case 'h':
+ 	case 'x':
+ 		addtype('x', 2);
+ 		break;
+@@ -298,6 +326,11 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND
+ 
++	if (((argc == 1 && *argv[0] == '+') ||
++	     (argc == 2 && (*argv[1] == '+' || isdigit(*argv[1])))) &&
++	    oldoffset(argv[argc - 1]))
++		argv[--argc] = NULL;
++
+ 	if (TAILQ_EMPTY(&head))
+ 		addtype('o', 2);
+ 	/* line length is lcm of type lengths and >= 16 by doubling */
+diff --git a/sort.1 b/sort.1
+index f5a2121..765492b 100644
+--- a/sort.1
++++ b/sort.1
+@@ -10,6 +10,8 @@
+ .Op Fl o Ar outfile
+ .Op Fl t Ar delim
+ .Op Fl k Ar key ...
++.Op Cm + Ns Ar pos1 Op Fl Ns Ar pos2
++.Op Fl T Ar directory
+ .Op Ar file ...
+ .Sh DESCRIPTION
+ .Nm
+@@ -73,8 +75,8 @@ refers to the last column of every line, and
+ refers to the last character of the ending column.
+ .Sy f
+ can be used to specify options
+-.Sy ( n , b )
+-that only apply to this key definition.
++.Sy ( b , d , f , i , n , r )
++that only apply to this key definition, in place of those given for all.
+ .Sy b
+ is special in that it only applies to the column that it was specified after.
+ .It Fl m
+@@ -93,6 +95,34 @@ Set
+ as the field delimiter.
+ .It Fl u
+ Print equal lines only once.
++.It Cm + Ns Ar pos1 Op Fl Ns Ar pos2
++A key too, from
++.Ar pos1
++to just before
++.Ar pos2 ,
++or to the end of the line.
++Each is
++.Sm off
++.Ar m
++.Op . Ar n
++.Op Ar f ,
++.Sm on
++which skips
++.Ar m
++columns, and then
++.Ar n
++characters: +1 \-2 is
++.Fl k
++2,2.
++.It Fl T Ar directory
++Does nothing, as there are no temporary files to put there.
+ .El
+ .Sh STANDARDS
+ POSIX.1-2013.
++.Pp
++The
++.Cm + Ns Ar pos1
++and
++.Fl T
++are v7's, as are options after a
++.Ar file .
+diff --git a/sort.c b/sort.c
+index 6d0210b..ecb591c 100644
+--- a/sort.c
++++ b/sort.c
+@@ -316,6 +316,26 @@ addkeydef(char *kdstr, int flags)
+ 	TAILQ_INSERT_TAIL(&kdhead, kd, entry);
+ }
+ 
++/* v7's +m.n[flags] [-m.n[flags]], which count what is skipped, for -k */
++static void
++addoldkey(char *start, char *end)
++{
++	char key[BUFSIZ];
++	long m, n;
++	int len;
++
++	m = strtol(start, &start, 10);
++	n = *start == '.' ? strtol(start + 1, &start, 10) : 0;
++	len = snprintf(key, sizeof(key), "%ld.%ld%s", m + 1, n + 1, start);
++	if (end) {
++		m = strtol(end, &end, 10);
++		n = *end == '.' ? strtol(end + 1, &end, 10) : 0;
++		snprintf(key + len, sizeof(key) - len, ",%ld.%ld%s",
++		         m + !!n, n, end);
++	}
++	addkeydef(key, 0);
++}
++
+ static void
+ usage(void)
+ {
+@@ -331,12 +351,17 @@ main(int argc, char *argv[])
+ 	struct keydef *kd;
+ 	size_t i;
+ 	int global_flags = 0, ret = 0;
+-	char *outfile = NULL;
++	char *outfile = NULL, **files = argv, **last = argv, *end;
+ 
++opts:
+ 	ARGBEGIN {
+ 	case 'C':
+ 		Cflag = 1;
+ 		break;
++	case 'T':
++		/* v7's directory for temporary files: there are none */
++		(void)EARGF(usage());
++		break;
+ 	case 'b':
+ 		global_flags |= MOD_STARTB | MOD_ENDB;
+ 		break;
+@@ -384,6 +409,24 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND
+ 
++	/* v7 took options after files, and among them its keys */
++	if (ARGPLUS()) {
++		end = argv[1] && argv[1][0] == '-' && isdigit(argv[1][1]) ?
++		      argv[1] + 1 : NULL;
++		addoldkey(*argv + 1, end);
++		argc -= !!end;
++		argv += !!end;
++	} else if (argc) {
++		*last++ = *argv;
++	}
++	if (argc) {
++		*argv = argv0;
++		goto opts;
++	}
++	*last = NULL;
++	argc = last - files;
++	argv = files;
++
+ 	/* a key's own flags override the global ones, given before or after */
+ 	TAILQ_FOREACH(kd, &kdhead, entry)
+ 		if (!kd->flags)
+diff --git a/split.1 b/split.1
+index 63b3b52..09795b9 100644
+--- a/split.1
++++ b/split.1
+@@ -7,7 +7,7 @@
+ .Sh SYNOPSIS
+ .Nm
+ .Op Fl a Ar num
+-.Op Fl b Ar num[k|m|g] | Fl l Ar num
++.Op Fl b Ar num[k|m|g] | Fl l Ar num | Fl Ns Ar num
+ .Op Fl d
+ .Op Ar file Op Ar prefix
+ .Sh DESCRIPTION
+@@ -27,10 +27,10 @@ Set suffix length to
+ .Ar num
+ characters.
+ The default is 2.
+-.It Fl b Ar num[k|m|g] | Fl l Ar num
++.It Fl b Ar num[k|m|g] | Fl l Ar num | Fl Ns Ar num
+ Start a new file every
+ .Ar num
+-bytes | lines.
++bytes | lines | lines.
+ The units k, m, and g are case insensitive and powers of 2, not 10.
+ The default is 1000 lines.
+ .It Fl d
+@@ -43,4 +43,6 @@ POSIX.1-2013.
+ .Pp
+ The
+ .Op Fl d
+-flag and g unit are an extension to that specification.
++flag and g unit are an extension to that specification, and
++.Fl Ns Ar num
++is v7's.
+diff --git a/split.c b/split.c
+index 7033a28..60c34c7 100644
+--- a/split.c
++++ b/split.c
+@@ -71,6 +71,11 @@ main(int argc, char *argv[])
+ 		always = 0;
+ 		size = estrtonum(EARGF(usage()), 1, MIN(LLONG_MAX, SSIZE_MAX));
+ 		break;
++	ARGNUM:	/* v7's -l */
++		always = 0;
++		if (!(size = ARGNUMF()))
++			usage();
++		break;
+ 	default:
+ 		usage();
+ 	} ARGEND
+diff --git a/tail.1 b/tail.1
+index c425aac..df7ae8b 100644
+--- a/tail.1
++++ b/tail.1
+@@ -7,7 +7,10 @@
+ .Sh SYNOPSIS
+ .Nm
+ .Op Fl f
+-.Op Fl c Ar num | Fl m Ar num | Fl n Ar num | Fl Ns Ar num
++.Op Fl c Ar num | Fl m Ar num | Fl n Ar num | Fl r
++.Op Ar file ...
++.Nm
++.Oo Fl | Cm + Oc Ns Ar num Ns Op Cm lbcr
+ .Op Ar file ...
+ .Sh DESCRIPTION
+ .Nm
+@@ -21,10 +24,10 @@ is given,
+ reads from stdin.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+-.It Fl c Ar num | Fl m Ar num | Fl n Ar num | Fl Ns Ar num
++.It Fl c Ar num | Fl m Ar num | Fl n Ar num
+ Display final
+ .Ar num
+-bytes | characters | lines | lines.
++bytes | characters | lines.
+ If
+ .Ar num
+ begins with '+'
+@@ -40,6 +43,21 @@ If one
+ is specified, append lines to output as
+ .Ar file
+ grows.
++.It Fl r
++Display all the lines, the last one first.
++.It Oo Fl | Cm + Oc Ns Ar num Ns Op Cm lbcr
++Display the final
++.Ar num
++lines, or what follows from the
++.Ar num Ns th .
++With
++.Cm b
++or
++.Cm c
++these are blocks of 512 bytes, or bytes.
++With
++.Cm r
++they are the final lines, the last one first.
+ .El
+ .Sh SEE ALSO
+ .Xr head 1
+@@ -47,5 +65,7 @@ grows.
+ POSIX.1-2013.
+ .Pp
+ The
+-.Op Fl Ns Ar num
+-syntax is an extension to that specification.
++.Fl r
++and the
++.Ar num
++that stands alone are v7's.
+diff --git a/tail.c b/tail.c
+index bbc5ad5..5184722 100644
+--- a/tail.c
++++ b/tail.c
+@@ -13,6 +13,7 @@
+ #include "util.h"
+ 
+ static char mode = 'n';
++static int rflag = 0;
+ 
+ static int
+ dropinit(int fd, const char *fname, size_t count)
+@@ -135,6 +136,15 @@ taketail(int fd, const char *fname, size_t count)
+ 			memmove(buf, p, len);
+ 		}
+ 	}
++	/* the last line needs its newline to be first */
++	if (rflag && len && buf[len - 1] != '\n')
++		buf[len++] = '\n';
++	for (; rflag && len; len = p - buf) {
++		for (p = buf + len - 1; p > buf && p[-1] != '\n'; p--)
++			;
++		if (writeall(1, p, buf + len - p) < 0)
++			eprintf("write:");
++	}
+ 	if (writeall(1, buf, len) < 0)
+ 		eprintf("write:");
+ 	return 0;
+@@ -143,7 +153,36 @@ taketail(int fd, const char *fname, size_t count)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-f] [-c num | -m num | -n num | -num] [file ...]\n", argv0);
++	eprintf("usage: %s [-f] [-c num | -m num | -n num | -r | "
++	        "[-+]num[lbcr]] [file ...]\n", argv0);
++}
++
++/* v7's number[lbcr]: lines, blocks, bytes, or lines from the last */
++static size_t
++oldnum(char *s, int plus)
++{
++	size_t n = strtoul(s, &s, 10);
++
++	switch (*s) {
++	case 'b':
++		n = (n - plus) * 512 + plus; /* FALLTHROUGH */
++	case 'c':
++		mode = 'c';
++		break;
++	case 'r':
++		if (plus)
++			usage();
++		rflag = 1;
++		break;
++	case 'l':
++	case '\0':
++		return n;
++	default:
++		usage();
++	}
++	if (s[1])
++		usage();
++	return n;
+ }
+ 
+ int
+@@ -170,13 +209,24 @@ main(int argc, char *argv[])
+ 		if (strchr(numstr, '+'))
+ 			tail = dropinit;
+ 		break;
++	case 'r':
++		rflag = 1;
++		n = SIZE_MAX;
++		break;
+ 	ARGNUM:
+-		n = ARGNUMF();
++		n = oldnum(argv[0], 0);
++		brk_ = 1;
+ 		break;
+ 	default:
+ 		usage();
+ 	} ARGEND
+ 
++	if (ARGPLUS()) {
++		n = oldnum(*argv + 1, 1);
++		tail = dropinit;
++		argc--, argv++;
++	}
++
+ 	if (!argc) {
+ 		if (tail(0, "<stdin>", n) < 0)
+ 			ret = 1;
+diff --git a/tty.1 b/tty.1
+index 11580e3..00ea05b 100644
+--- a/tty.1
++++ b/tty.1
+@@ -6,9 +6,13 @@
+ .Nd print terminal name
+ .Sh SYNOPSIS
+ .Nm
++.Op Fl s
+ .Sh DESCRIPTION
+ .Nm
+ writes the name of the terminal open on stdin to stdout.
++With
++.Fl s
++it writes nothing, and only its exit status answers.
+ .Sh EXIT STATUS
+ .Bl -tag -width Ds
+ .It 0
+diff --git a/tty.c b/tty.c
+index 6515128..bd57ee4 100644
+--- a/tty.c
++++ b/tty.c
+@@ -7,15 +7,19 @@
+ static void
+ usage(void)
+ {
+-	enprintf(2, "usage: %s\n", argv0);
++	enprintf(2, "usage: %s [-s]\n", argv0);
+ }
+ 
+ int
+ main(int argc, char *argv[])
+ {
+ 	char *tty;
++	int sflag = 0;
+ 
+ 	ARGBEGIN {
++	case 's':
++		sflag = 1;
++		break;
+ 	default:
+ 		usage();
+ 	} ARGEND
+@@ -24,7 +28,8 @@ main(int argc, char *argv[])
+ 		usage();
+ 
+ 	tty = ttyname(STDIN_FILENO);
+-	puts(tty ? tty : "not a tty");
++	if (!sflag)
++		puts(tty ? tty : "not a tty");
+ 
+ 	enfshut(2, stdout, "<stdout>");
+ 	return !tty;
+diff --git a/uniq.1 b/uniq.1
+index 8ed1a01..4c0305f 100644
+--- a/uniq.1
++++ b/uniq.1
+@@ -8,8 +8,8 @@
+ .Nm
+ .Op Fl c
+ .Op Fl d | u
+-.Op Fl f Ar num
+-.Op Fl s Ar num
++.Op Fl f Ar num | Fl Ns Ar num
++.Op Fl s Ar num | Cm + Ns Ar num
+ .Op Ar input Op Ar output
+ .Sh DESCRIPTION
+ .Nm
+@@ -40,6 +40,14 @@ Print duplicate | unique lines only.
+ Ignore the first
+ .Ar num
+ fields | characters in each input line when doing comparisons.
++.It Fl Ns Ar num | Cm + Ns Ar num
++The same.
+ .El
+ .Sh STANDARDS
+ POSIX.1-2013.
++.Pp
++The
++.Fl Ns Ar num
++and
++.Cm + Ns Ar num
++are v7's.
+diff --git a/uniq.c b/uniq.c
+index f1ad6a7..6693c49 100644
+--- a/uniq.c
++++ b/uniq.c
+@@ -104,6 +104,7 @@ main(int argc, char *argv[])
+ 	int ret = 0, i;
+ 	char *fname[2] = { "<stdin>", "<stdout>" };
+ 
++opts:
+ 	ARGBEGIN {
+ 	case 'c':
+ 		countfmt = "%7ld ";
+@@ -120,10 +121,20 @@ main(int argc, char *argv[])
+ 	case 's':
+ 		sskip = estrtonum(EARGF(usage()), 0, INT_MAX);
+ 		break;
++	ARGNUM:	/* v7's -f */
++		fskip = ARGNUMF();
++		break;
+ 	default:
+ 		usage();
+ 	} ARGEND
+ 
++	/* v7's -s, which may be before its -f */
++	if (ARGPLUS()) {
++		sskip = estrtonum(*argv + 1, 0, INT_MAX);
++		*argv = argv0;
++		goto opts;
++	}
++
+ 	if (argc > 2)
+ 		usage();
+ 
