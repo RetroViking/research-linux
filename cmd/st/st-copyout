@@ -1,0 +1,33 @@
+#!/bin/sh
+: copies the output of a command in the text on stdin, picked in dmenu
+: the last line is a prompt, and so is one that starts with its first word
+: or with any word and then the rest of it, as '/tmp % make' for '~ %'
+t=`cat`
+
+: w the first word of the prompt, r the rest of it
+: k commands, the newest last, o the last output of each, '$1' what to do then
+outputs() {
+	printf '%s\n' "$t" | awk '
+	function prompt(s, i) {
+		s = s " "
+		i = index(s, " ")
+		return index(s, w " ") == 1 ||
+			r && i > 1 && index(substr(s, i), r " ") == 1
+	}
+	{ l[NR] = $0 }
+	NF { w = $1; r = $0 }
+	END {
+		r = substr(r, length(w) + 1)
+		for (i = 1; i <= NR; i++)
+			if (prompt(l[i])) o[k[++n] = l[i]] = ""
+			else if (n) o[k[n]] = o[k[n]] l[i] "\n"
+		'"$1"'
+	}'
+}
+
+c=`outputs 'for (; n; n--)
+	if (o[k[n]] ~ /[^ \n]/ && !s[k[n]]++) print k[n]'`
+test "$c" &&
+c=`printf '%s\n' "$c" | dmenu -i -l 10 -p "Copy which command's output?"` &&
+export c &&
+printf %s "`outputs 'printf "%s", o[ENVIRON["c"]]'`" | xclip -sel clip

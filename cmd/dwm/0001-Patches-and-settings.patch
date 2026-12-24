@@ -1,189 +1,68 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
-Date: Sun, 13 Dec 2026 23:29:19 +0200
-Subject: [PATCH] Patches and settings, which README.md describes
+Date: Thu, 24 Dec 2026 20:03:42 +0200
+Subject: [PATCH] Patches and settings
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+config.def.h has the settings and the keys, dwm.1 the keys for windows.
+
+After https://dwm.suckless.org/patches, each with only what is used here:
+
+- scratchpads: a floating terminal and a calculator that come and go.
+- swallow: a graphical program started from a terminal takes its place until
+  it exits.
+- vanitygaps: gaps between the windows of the tiled layout. The other layout
+  is the floating one.
+- stacker: a key moves the window along the stack, and one goes to the master.
+- actualfullscreen: a new tiled window ends the fullscreen of the focused one,
+  if it opens where you see it.
+- hide vacant tags, and underline tags.
+- restartsig and preserveonrestart: at SIGHUP dwm becomes the new build, and
+  the windows keep their tags. SIGTERM ends it.
+- systray, one tray at the right end of the focused monitor's bar. It answers
+  a GTK icon that asks for the size it has, or an icon that docks alone stays
+  blank.
+
+And of our own:
+
+- A window opens centered, and none is larger than the screen less the bar, as
+  it opens or when it asks to grow: GTK's file chooser asks for 45 lines of
+  its font, more than 768 pixels.
+- Programs start with posix_spawn, not fork.
+- Each font sits on the first one's baseline, and a character that the fonts
+  lack is looked up once: dmenu's patch says why. Font Awesome comes after the
+  emoji in the settings, so that its icons are its own.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- .gitignore   |   2 +
- Makefile     |  15 +-
- README       |  48 ----
- README.md    |  46 ++++
- config.def.h | 117 ---------
- config.h     | 215 ++++++++++++++++
+ config.def.h | 221 ++++++++++++-----
  config.mk    |   2 +-
  drw.c        |   7 +-
- dwm.1        | 163 +++++++-----
- dwm.c        | 709 +++++++++++++++++++++++++++++++++++++++++++--------
- dwm.png      | Bin 373 -> 0 bytes
- 11 files changed, 970 insertions(+), 354 deletions(-)
- create mode 100644 .gitignore
- delete mode 100644 README
- create mode 100644 README.md
- delete mode 100644 config.def.h
- create mode 100644 config.h
- delete mode 100644 dwm.png
+ dwm.1        | 164 ++++++++-----
+ dwm.c        | 662 +++++++++++++++++++++++++++++++++++++++++++--------
+ 5 files changed, 831 insertions(+), 225 deletions(-)
 
-diff --git a/.gitignore b/.gitignore
-new file mode 100644
-index 0000000..72c4cc2
---- /dev/null
-+++ b/.gitignore
-@@ -0,0 +1,2 @@
-+dwm
-+*.o
-diff --git a/Makefile b/Makefile
-index ffa69b4..bae8f4f 100644
---- a/Makefile
-+++ b/Makefile
-@@ -13,22 +13,11 @@ all: dwm
- 
- ${OBJ}: config.h config.mk
- 
--config.h:
--	cp config.def.h $@
--
- dwm: ${OBJ}
- 	${CC} -o $@ ${OBJ} ${LDFLAGS}
- 
- clean:
--	rm -f dwm ${OBJ} dwm-${VERSION}.tar.gz
--
--dist: clean
--	mkdir -p dwm-${VERSION}
--	cp -R LICENSE Makefile README config.def.h config.mk\
--		dwm.1 drw.h util.h ${SRC} dwm.png transient.c dwm-${VERSION}
--	tar -cf dwm-${VERSION}.tar dwm-${VERSION}
--	gzip dwm-${VERSION}.tar
--	rm -rf dwm-${VERSION}
-+	rm -f dwm ${OBJ}
- 
- install: all
- 	mkdir -p ${DESTDIR}${PREFIX}/bin
-@@ -42,4 +31,4 @@ uninstall:
- 	rm -f ${DESTDIR}${PREFIX}/bin/dwm\
- 		${DESTDIR}${MANPREFIX}/man1/dwm.1
- 
--.PHONY: all clean dist install uninstall
-+.PHONY: all clean install uninstall
-diff --git a/README b/README
-deleted file mode 100644
-index 95d4fd0..0000000
---- a/README
-+++ /dev/null
-@@ -1,48 +0,0 @@
--dwm - dynamic window manager
--============================
--dwm is an extremely fast, small, and dynamic window manager for X.
--
--
--Requirements
--------------
--In order to build dwm you need the Xlib header files.
--
--
--Installation
--------------
--Edit config.mk to match your local setup (dwm is installed into
--the /usr/local namespace by default).
--
--Afterwards enter the following command to build and install dwm (if
--necessary as root):
--
--    make clean install
--
--
--Running dwm
-------------
--Add the following line to your .xinitrc to start dwm using startx:
--
--    exec dwm
--
--In order to connect dwm to a specific display, make sure that
--the DISPLAY environment variable is set correctly, e.g.:
--
--    DISPLAY=foo.bar:1 exec dwm
--
--(This will start dwm on display :1 of the host foo.bar.)
--
--In order to display status info in the bar, you can do something
--like this in your .xinitrc:
--
--    while xsetroot -name "`date` `uptime | sed 's/.*,//'`"
--    do
--    	sleep 1
--    done &
--    exec dwm
--
--
--Configuration
---------------
--The configuration of dwm is done by creating a custom config.h
--and (re)compiling the source code.
-diff --git a/README.md b/README.md
-new file mode 100644
-index 0000000..c434133
---- /dev/null
-+++ b/README.md
-@@ -0,0 +1,46 @@
-+# dwm
-+
-+[dwm](https://dwm.suckless.org) 6.8 (git master) with a few patches. All settings
-+and key bindings are in `config.h`; `man ./dwm.1` lists the window management keys.
-+
-+## Patches
-+
-+- [scratchpads](https://dwm.suckless.org/patches/scratchpads/): a floating terminal
-+  (<kbd>super+shift+enter</kbd>) and calculator (<kbd>super+'</kbd> or the Calculator key) that toggle in and out of view.
-+- [swallow](https://dwm.suckless.org/patches/swallow/): a graphical program started from
-+  a terminal takes the terminal's place until it exits.
-+- [vanitygaps](https://dwm.suckless.org/patches/vanitygaps/), cut down to the tile layout.
-+  The only layouts are tile and floating.
-+- [stacker](https://dwm.suckless.org/patches/stacker/): <kbd>super+shift+j/k</kbd> move a
-+  window down/up the stack, <kbd>super+v</kbd> focuses the master window.
-+- [actualfullscreen](https://dwm.suckless.org/patches/actualfullscreen/) (<kbd>super+f</kbd>).
-+  A new tiled window ends fullscreen on the focused one.
-+- [hide vacant tags](https://dwm.suckless.org/patches/hide_vacant_tags/) and
-+  [underlined tags](https://dwm.suckless.org/patches/underlinetags/) in the bar.
-+- [restartsig](https://dwm.suckless.org/patches/restartsig/) and
-+  [preserveonrestart](https://dwm.suckless.org/patches/preserveonrestart/):
-+  <kbd>super+F5</kbd> or `pkill -HUP dwm` restarts dwm (to load a new build) without
-+  losing the windows' tags. There is no quit key; `pkill dwm` quits.
-+- [systray](https://dwm.suckless.org/patches/systray/), cut down to one tray at the right end of
-+  the focused monitor's bar. Unlike upstream's, it answers a GTK3 icon's resize request even
-+  when the size stays the same, so an icon that docks alone isn't left blank.
-+- New windows open centered.
-+- Programs are started with `posix_spawn` instead of `fork`.
-+- `drw.c` draws every font on the first font's baseline, so icons and emoji line up with the
-+  text, and looks up a fallback font once: upstream's second lookup lets a `fonts.conf` that
-+  lists Noto Color Emoji for `sans-serif` hand every missing icon to that font, which draws boxes.
-+  Font Awesome comes after the emoji font in `config.h`, so its icons always use its own design.
-+
-+## Installation
-+
-+Needs the X11, Xft, Xinerama, fontconfig and xcb-res headers (on Arch: `libx11 libxft
-+libxinerama libxcb`), plus the fonts named in `config.h`.
-+
-+```sh
-+make
-+sudo make install
-+pkill -HUP dwm    # if dwm is already running (or super+F5)
-+```
-+
-+Start it with `exec dwm` at the end of `~/.xinitrc`. The bar shows the root window
-+name; set it with `xsetroot -name` from any status script.
 diff --git a/config.def.h b/config.def.h
-deleted file mode 100644
-index d759236..0000000
+index d759236..ed40aef 100644
 --- a/config.def.h
-+++ /dev/null
-@@ -1,117 +0,0 @@
--/* See LICENSE file for copyright and license details. */
--
--/* appearance */
++++ b/config.def.h
+@@ -1,117 +1,208 @@
+ /* See LICENSE file for copyright and license details. */
+ 
++#define TERMINAL "st"
++#define TERMCLASS "St"
++#define BROWSER "firefox"
++
+ /* appearance */
 -static const unsigned int borderpx  = 1;        /* border pixel of windows */
--static const unsigned int snap      = 32;       /* snap pixel */
--static const int showbar            = 1;        /* 0 means no bar */
++static const unsigned int borderpx  = 0;        /* border pixel of windows */
+ static const unsigned int snap      = 32;       /* snap pixel */
++static const unsigned int gappih    = 20;       /* horiz inner gap between windows */
++static const unsigned int gappiv    = 10;       /* vert inner gap between windows */
++static const unsigned int gappoh    = 10;       /* horiz outer gap between windows and screen edge */
++static const unsigned int gappov    = 30;       /* vert outer gap between windows and screen edge */
++static int smartgaps                = 1;        /* 1 means no outer gap when there is only one window */
++static const unsigned int systrayspacing = 2;   /* systray spacing */
+ static const int showbar            = 1;        /* 0 means no bar */
 -static const int topbar             = 1;        /* 0 means bottom bar */
 -static const char *fonts[]          = { "monospace:size=10" };
 -static const char dmenufont[]       = "monospace:size=10";
@@ -192,56 +71,87 @@ index d759236..0000000
 -static const char col_gray3[]       = "#bbbbbb";
 -static const char col_gray4[]       = "#eeeeee";
 -static const char col_cyan[]        = "#005577";
--static const char *colors[][3]      = {
--	/*               fg         bg         border   */
++static const int topbar             = 0;        /* 0 means bottom bar */
++static const char *fonts[]          = { "Noto Sans CJK KR:style=Regular:size=10", "NotoColorEmoji:pixelsize=10:antialias=true:autohint=true", "Font Awesome 7 Free:style=Solid:size=10", "Font Awesome 7 Brands:size=10" };
+ static const char *colors[][3]      = {
+ 	/*               fg         bg         border   */
 -	[SchemeNorm] = { col_gray3, col_gray1, col_gray2 },
 -	[SchemeSel]  = { col_gray4, col_cyan,  col_cyan  },
--};
--
--/* tagging */
--static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
--
--static const Rule rules[] = {
--	/* xprop(1):
--	 *	WM_CLASS(STRING) = instance, class
--	 *	WM_NAME(STRING) = title
--	 */
++	[SchemeNorm] = { "#bbbbbb", "#000000", "#444444" },
++	[SchemeSel]  = { "#eeeeee", "#000000", "#770000" },
+ };
+ 
+ /* tagging */
+ static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
+ 
++static const unsigned int ulinepad    = 5;      /* horizontal padding between the underline and tag */
++static const unsigned int ulinestroke = 2;      /* thickness / height of the underline */
++
++/* scratchpads, toggled with togglescratch {.ui = index}; the rules below give them their tag */
++static const char *spterm[] = { TERMINAL, "-n", "spterm", "-g", "120x34", NULL };
++static const char *spcalc[] = { TERMINAL, "-n", "spcalc", "-f", "monospace:size=16", "-g", "50x20", "-e", "bc", "-lq", NULL };
++static const char **scratchpads[] = { spterm, spcalc };
++
+ static const Rule rules[] = {
+ 	/* xprop(1):
+ 	 *	WM_CLASS(STRING) = instance, class
+ 	 *	WM_NAME(STRING) = title
+ 	 */
 -	/* class      instance    title       tags mask     isfloating   monitor */
 -	{ "Gimp",     NULL,       NULL,       0,            1,           -1 },
 -	{ "firefox",  NULL,       NULL,       1 << 8,       0,           -1 },
--};
--
--/* layout(s) */
++	/* class      instance     title           tags mask  isfloating  isterminal  monitor */
++	{ TERMCLASS,  NULL,        NULL,           0,         0,          1,          -1 },
++	{ TERMCLASS,  "floatterm", NULL,           0,         1,          1,          -1 },
++	{ TERMCLASS,  "spterm",    NULL,           SPTAG(0),  1,          1,          -1 },
++	{ TERMCLASS,  "spcalc",    NULL,           SPTAG(1),  1,          1,          -1 },
+ };
+ 
+ /* layout(s) */
 -static const float mfact     = 0.55; /* factor of master area size [0.05..0.95] */
 -static const int nmaster     = 1;    /* number of clients in master area */
 -static const int resizehints = 1;    /* 1 means respect size hints in tiled resizals */
 -static const int lockfullscreen = 1; /* 1 will force focus on the fullscreen window */
 -static const int refreshrate = 120;  /* refresh rate (per second) for client move/resize */
--
--static const Layout layouts[] = {
--	/* symbol     arrange function */
--	{ "[]=",      tile },    /* first entry is default */
--	{ "><>",      NULL },    /* no layout function means floating behavior */
++static const float mfact        = 0.55; /* factor of master area size [0.05..0.95] */
++static const int nmaster        = 1;    /* number of clients in master area */
++static const int resizehints    = 0;    /* 1 means respect size hints in tiled resizals */
++static const int lockfullscreen = 1;    /* 1 will force focus on the fullscreen window */
++static const int refreshrate    = 120;  /* refresh rate (per second) for client move/resize */
+ 
+ static const Layout layouts[] = {
+ 	/* symbol     arrange function */
+ 	{ "[]=",      tile },    /* first entry is default */
+ 	{ "><>",      NULL },    /* no layout function means floating behavior */
 -	{ "[M]",      monocle },
--};
--
--/* key definitions */
+ };
+ 
+ /* key definitions */
 -#define MODKEY Mod1Mask
--#define TAGKEYS(KEY,TAG) \
--	{ MODKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
--	{ MODKEY|ControlMask,           KEY,      toggleview,     {.ui = 1 << TAG} }, \
--	{ MODKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
--	{ MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
--
++#define MODKEY Mod4Mask
+ #define TAGKEYS(KEY,TAG) \
+ 	{ MODKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
+ 	{ MODKEY|ControlMask,           KEY,      toggleview,     {.ui = 1 << TAG} }, \
+ 	{ MODKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
+ 	{ MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
++/* j/k: next/previous window, v: master (focusstack moves focus, pushstack the window) */
++#define STACKKEYS(MOD,ACTION) \
++	{ MOD,                          XK_j,     ACTION##stack,  {.i = +1 } }, \
++	{ MOD,                          XK_k,     ACTION##stack,  {.i = -1 } }, \
++	{ MOD,                          XK_v,     ACTION##stack,  {.i = 0 } },
+ 
 -/* helper for spawning shell commands in the pre dwm-5.0 fashion */
--#define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
--
++/* helpers for spawning commands: SHCMD goes through the shell, RUN execs argv directly */
+ #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
++#define RUN(...)   { .v = (const char*[]){ __VA_ARGS__, NULL } }
+ 
 -/* commands */
 -static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
 -static const char *dmenucmd[] = { "dmenu_run", "-m", dmenumon, "-fn", dmenufont, "-nb", col_gray1, "-nf", col_gray3, "-sb", col_cyan, "-sf", col_gray4, NULL };
 -static const char *termcmd[]  = { "st", NULL };
--
--static const Key keys[] = {
++#include <X11/XF86keysym.h>
+ 
+ static const Key keys[] = {
 -	/* modifier                     key        function        argument */
 -	{ MODKEY,                       XK_p,      spawn,          {.v = dmenucmd } },
 -	{ MODKEY|ShiftMask,             XK_Return, spawn,          {.v = termcmd } },
@@ -276,116 +186,6 @@ index d759236..0000000
 -	TAGKEYS(                        XK_8,                      7)
 -	TAGKEYS(                        XK_9,                      8)
 -	{ MODKEY|ShiftMask,             XK_q,      quit,           {0} },
--};
--
--/* button definitions */
--/* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
--static const Button buttons[] = {
--	/* click                event mask      button          function        argument */
--	{ ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
--	{ ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
--	{ ClkWinTitle,          0,              Button2,        zoom,           {0} },
--	{ ClkStatusText,        0,              Button2,        spawn,          {.v = termcmd } },
--	{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },
--	{ ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} },
--	{ ClkClientWin,         MODKEY,         Button3,        resizemouse,    {0} },
--	{ ClkTagBar,            0,              Button1,        view,           {0} },
--	{ ClkTagBar,            0,              Button3,        toggleview,     {0} },
--	{ ClkTagBar,            MODKEY,         Button1,        tag,            {0} },
--	{ ClkTagBar,            MODKEY,         Button3,        toggletag,      {0} },
--};
--
-diff --git a/config.h b/config.h
-new file mode 100644
-index 0000000..305a93e
---- /dev/null
-+++ b/config.h
-@@ -0,0 +1,215 @@
-+/* See LICENSE file for copyright and license details. */
-+
-+#define TERMINAL "st"
-+#define TERMCLASS "St"
-+#define BROWSER "firefox"
-+
-+/* appearance */
-+static const unsigned int borderpx  = 0;        /* border pixel of windows */
-+static const unsigned int snap      = 32;       /* snap pixel */
-+static const unsigned int gappih    = 20;       /* horiz inner gap between windows */
-+static const unsigned int gappiv    = 10;       /* vert inner gap between windows */
-+static const unsigned int gappoh    = 10;       /* horiz outer gap between windows and screen edge */
-+static const unsigned int gappov    = 30;       /* vert outer gap between windows and screen edge */
-+static int smartgaps                = 1;        /* 1 means no outer gap when there is only one window */
-+static const int swallowfloating    = 0;        /* 1 means swallow floating windows by default */
-+static const unsigned int systrayspacing = 2;   /* systray spacing */
-+static const int showbar            = 1;        /* 0 means no bar */
-+static const int topbar             = 0;        /* 0 means bottom bar */
-+static const char *fonts[]          = { "Noto Sans CJK KR:style=Regular:size=10", "NotoColorEmoji:pixelsize=10:antialias=true:autohint=true", "Font Awesome 7 Free:style=Solid:size=10", "Font Awesome 7 Brands:size=10" };
-+static const char *colors[][3]      = {
-+	/*               fg         bg         border   */
-+	[SchemeNorm] = { "#bbbbbb", "#000000", "#444444" },
-+	[SchemeSel]  = { "#eeeeee", "#000000", "#770000" },
-+};
-+
-+/* tagging */
-+static const char *tags[] = { "1", "2", "3", "4", "5", "6", "7", "8", "9" };
-+
-+static const unsigned int ulinepad     = 5;     /* horizontal padding between the underline and tag */
-+static const unsigned int ulinestroke  = 2;     /* thickness / height of the underline */
-+static const unsigned int ulinevoffset = 0;     /* how far above the bottom of the bar the line should appear */
-+static const int ulineall              = 0;     /* 1 to show underline on all tags, 0 for just the active ones */
-+
-+/* scratchpads, toggled with togglescratch {.ui = index}; the rules below give them their tag */
-+static const char *spterm[] = { TERMINAL, "-n", "spterm", "-g", "120x34", NULL };
-+static const char *spcalc[] = { TERMINAL, "-n", "spcalc", "-f", "monospace:size=16", "-g", "50x20", "-e", "bc", "-lq", NULL };
-+static const char **scratchpads[] = { spterm, spcalc };
-+
-+static const Rule rules[] = {
-+	/* xprop(1):
-+	 *	WM_CLASS(STRING) = instance, class
-+	 *	WM_NAME(STRING) = title
-+	 */
-+	/* class      instance     title           tags mask  isfloating  isterminal  noswallow  monitor */
-+	{ "Gimp",     NULL,        NULL,           1 << 8,    0,          0,          0,         -1 },
-+	{ TERMCLASS,  NULL,        NULL,           0,         0,          1,          0,         -1 },
-+	{ NULL,       NULL,        "Event Tester", 0,         0,          0,          1,         -1 }, /* xev */
-+	{ TERMCLASS,  "floatterm", NULL,           0,         1,          1,          0,         -1 },
-+	{ TERMCLASS,  "spterm",    NULL,           SPTAG(0),  1,          1,          0,         -1 },
-+	{ TERMCLASS,  "spcalc",    NULL,           SPTAG(1),  1,          1,          0,         -1 },
-+};
-+
-+/* layout(s) */
-+static const float mfact        = 0.55; /* factor of master area size [0.05..0.95] */
-+static const int nmaster        = 1;    /* number of clients in master area */
-+static const int resizehints    = 0;    /* 1 means respect size hints in tiled resizals */
-+static const int lockfullscreen = 1;    /* 1 will force focus on the fullscreen window */
-+static const int refreshrate    = 120;  /* refresh rate (per second) for client move/resize */
-+
-+static const Layout layouts[] = {
-+	/* symbol     arrange function */
-+	{ "[]=",      tile },    /* first entry is default */
-+	{ "><>",      NULL },    /* no layout function means floating behavior */
-+};
-+
-+/* key definitions */
-+#define MODKEY Mod4Mask
-+#define TAGKEYS(KEY,TAG) \
-+	{ MODKEY,                       KEY,      view,           {.ui = 1 << TAG} }, \
-+	{ MODKEY|ControlMask,           KEY,      toggleview,     {.ui = 1 << TAG} }, \
-+	{ MODKEY|ShiftMask,             KEY,      tag,            {.ui = 1 << TAG} }, \
-+	{ MODKEY|ControlMask|ShiftMask, KEY,      toggletag,      {.ui = 1 << TAG} },
-+/* j/k: next/previous window, v: master (focusstack moves focus, pushstack the window) */
-+#define STACKKEYS(MOD,ACTION) \
-+	{ MOD,                          XK_j,     ACTION##stack,  {.i = INC(+1) } }, \
-+	{ MOD,                          XK_k,     ACTION##stack,  {.i = INC(-1) } }, \
-+	{ MOD,                          XK_v,     ACTION##stack,  {.i = 0 } },
-+
-+/* helpers for spawning commands: SHCMD goes through the shell, RUN execs argv directly */
-+#define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
-+#define RUN(...)   { .v = (const char*[]){ __VA_ARGS__, NULL } }
-+
-+#include <X11/XF86keysym.h>
-+
-+static const Key keys[] = {
 +	/* modifier                     key                       function        argument */
 +	STACKKEYS(MODKEY,                                         focus)
 +	STACKKEYS(MODKEY|ShiftMask,                               push)
@@ -409,7 +209,7 @@ index 0000000..305a93e
 +	/* one cmus, as the music plays in its window */
 +	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pidof cmus >/dev/null || exec $TERMINAL -e cmus") },
 +	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
-+	{ MODKEY,                       XK_c,                     spawn,          RUN(TERMINAL, "-n", "floatterm", "-g", "60x20", "-e", "bluetoothctl") },
++	{ MODKEY,                       XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
 +	{ Mod1Mask,                     XK_space,                 spawn,          RUN("menu", "sybil") },
 +	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no `xclip -o`") },
@@ -453,8 +253,7 @@ index 0000000..305a93e
 +	{ MODKEY,                       XK_b,                     togglebar,      {0} },
 +	{ MODKEY|ShiftMask,             XK_BackSpace,             spawn,          RUN("menu", "kill") },
 +	{ MODKEY,                       XK_t,                     spawn,          RUN("menu", "tsp") },
-+	{ MODKEY,                       XK_n,                     spawn,          RUN(TERMINAL, "-e", "vim", "-c", "VimwikiIndex") },
-+	{ MODKEY|ShiftMask,             XK_n,                     spawn,          RUN(TERMINAL, "-e", "podboat") },
++	{ MODKEY,                       XK_n,                     spawn,          SHCMD("exec $TERMINAL -e vis $XDG_DATA_HOME/vimwiki/index.md") },
 +	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsraft") },
 +	{ MODKEY,                       XK_comma,                 spawn,          RUN("cmus-remote", "-r") },
 +	{ MODKEY|ShiftMask,             XK_comma,                 spawn,          RUN("cmus-remote", "-k", "0") },
@@ -470,7 +269,6 @@ index 0000000..305a93e
 +	{ MODKEY|ShiftMask,             XK_q,                     spawn,          RUN("menu", "shutdown") },
 +	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mountctl") },
 +	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "-u") },
-+	{ MODKEY|ShiftMask,             XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
 +	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */
 +	{ MODKEY,                       XK_space,                 zoom,           {0} },
@@ -498,24 +296,29 @@ index 0000000..305a93e
 +	{ 0,                            XF86XK_Launch1,           spawn,          RUN("xset", "dpms", "force", "off") },
 +	{ 0,                            XF86XK_MonBrightnessUp,   spawn,          RUN("ch", "br", "5", "+") },
 +	{ 0,                            XF86XK_MonBrightnessDown, spawn,          RUN("ch", "br", "5", "-") },
-+};
-+
-+/* button definitions */
-+/* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
-+static const Button buttons[] = {
-+	/* click                event mask      button          function        argument */
-+	{ ClkWinTitle,          0,              Button2,        zoom,           {0} },
-+	{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },
+ };
+ 
+ /* button definitions */
+ /* click can be ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle, ClkClientWin, or ClkRootWin */
+ static const Button buttons[] = {
+ 	/* click                event mask      button          function        argument */
+-	{ ClkLtSymbol,          0,              Button1,        setlayout,      {0} },
+-	{ ClkLtSymbol,          0,              Button3,        setlayout,      {.v = &layouts[2]} },
+ 	{ ClkWinTitle,          0,              Button2,        zoom,           {0} },
+-	{ ClkStatusText,        0,              Button2,        spawn,          {.v = termcmd } },
+ 	{ ClkClientWin,         MODKEY,         Button1,        movemouse,      {0} },
+-	{ ClkClientWin,         MODKEY,         Button2,        togglefloating, {0} },
 +	{ ClkClientWin,         MODKEY,         Button2,        defaultgaps,    {0} },
-+	{ ClkClientWin,         MODKEY,         Button3,        resizemouse,    {0} },
+ 	{ ClkClientWin,         MODKEY,         Button3,        resizemouse,    {0} },
 +	{ ClkClientWin,         MODKEY,         Button4,        incrgaps,       {.i = +1} },
 +	{ ClkClientWin,         MODKEY,         Button5,        incrgaps,       {.i = -1} },
-+	{ ClkTagBar,            0,              Button1,        view,           {0} },
-+	{ ClkTagBar,            0,              Button3,        toggleview,     {0} },
-+	{ ClkTagBar,            MODKEY,         Button1,        tag,            {0} },
-+	{ ClkTagBar,            MODKEY,         Button3,        toggletag,      {0} },
+ 	{ ClkTagBar,            0,              Button1,        view,           {0} },
+ 	{ ClkTagBar,            0,              Button3,        toggleview,     {0} },
+ 	{ ClkTagBar,            MODKEY,         Button1,        tag,            {0} },
+ 	{ ClkTagBar,            MODKEY,         Button3,        toggletag,      {0} },
 +	{ ClkRootWin,           0,              Button2,        togglebar,      {0} },
-+};
+ };
+-
 diff --git a/config.mk b/config.mk
 index 982dc21..0ba7d43 100644
 --- a/config.mk
@@ -562,7 +365,7 @@ index 9fdd1a4..439db13 100644
  
  			FcCharSetDestroy(fccharset);
 diff --git a/dwm.1 b/dwm.1
-index ddc8321..1f16a80 100644
+index ddc8321..76f81b2 100644
 --- a/dwm.1
 +++ b/dwm.1
 @@ -5,31 +5,29 @@ dwm \- dynamic window manager
@@ -613,7 +416,7 @@ index ddc8321..1f16a80 100644
  .SH OPTIONS
  .TP
  .B \-v
-@@ -43,115 +41,154 @@ is read and displayed in the status text area. It can be set with the
+@@ -43,115 +41,157 @@ is read and displayed in the status text area. It can be set with the
  command.
  .TP
  .B Button1
@@ -701,11 +504,9 @@ index ddc8321..1f16a80 100644
  Focus previous window.
  .TP
 -.B Mod1\-i
--Increase number of windows in master area.
 +.B Mod4\-v
 +Focus the master window.
- .TP
--.B Mod1\-d
++.TP
 +.B Mod4\-Shift\-j
 +Move focused window down the stack.
 +.TP
@@ -715,7 +516,11 @@ index ddc8321..1f16a80 100644
 +.B Mod4\-Shift\-v
 +Move focused window to the master area.
 +.TP
-+.B Mod4\-Shift\-o
++.B Mod4\-Shift\-l
+ Increase number of windows in master area.
+ .TP
+-.B Mod1\-d
++.B Mod4\-Shift\-h
  Decrease number of windows in master area.
  .TP
 -.B Mod1\-l
@@ -814,7 +619,7 @@ index ddc8321..1f16a80 100644
  dwm is customized by creating a custom config.h and (re)compiling the source
  code. This keeps it fast, secure and simple.
 diff --git a/dwm.c b/dwm.c
-index 84cebd8..5b80a71 100644
+index 84cebd8..92764fb 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -28,6 +28,7 @@
@@ -834,17 +639,7 @@ index 84cebd8..5b80a71 100644
  
  #include "drw.h"
  #include "util.h"
-@@ -47,21 +50,36 @@
- /* macros */
- #define BUTTONMASK              (ButtonPressMask|ButtonReleaseMask)
- #define CLEANMASK(mask)         (mask & ~(numlockmask|LockMask) & (ShiftMask|ControlMask|Mod1Mask|Mod2Mask|Mod3Mask|Mod4Mask|Mod5Mask))
-+#define GETINC(X)               ((X) - 2000)
-+#define INC(X)                  ((X) + 2000)
- #define INTERSECT(x,y,w,h,m)    (MAX(0, MIN((x)+(w),(m)->wx+(m)->ww) - MAX((x),(m)->wx)) \
-                                * MAX(0, MIN((y)+(h),(m)->wy+(m)->wh) - MAX((y),(m)->wy)))
-+#define ISINC(X)                ((X) > 1000 && (X) < 3000)
- #define ISVISIBLE(C)            ((C->tags & C->mon->tagset[C->mon->seltags]))
-+#define MOD(N,M)                ((N)%(M) < 0 ? (N)%(M) + (M) : (N)%(M))
+@@ -53,15 +56,26 @@
  #define MOUSEMASK               (BUTTONMASK|PointerMotionMask)
  #define WIDTH(X)                ((X)->w + 2 * (X)->bw)
  #define HEIGHT(X)               ((X)->h + 2 * (X)->bw)
@@ -873,12 +668,12 @@ index 84cebd8..5b80a71 100644
  enum { WMProtocols, WMDelete, WMState, WMTakeFocus, WMLast }; /* default atoms */
  enum { ClkTagBar, ClkLtSymbol, ClkStatusText, ClkWinTitle,
         ClkClientWin, ClkRootWin, ClkLast }; /* clicks */
-@@ -91,9 +109,11 @@ struct Client {
+@@ -91,9 +105,11 @@ struct Client {
  	int basew, baseh, incw, inch, maxw, maxh, minw, minh, hintsvalid;
  	int bw, oldbw;
  	unsigned int tags;
 -	int isfixed, isfloating, isurgent, neverfocus, oldstate, isfullscreen;
-+	int isfixed, isfloating, isurgent, neverfocus, oldstate, isfullscreen, isterminal, noswallow;
++	int isfixed, isfloating, isurgent, neverfocus, oldstate, isfullscreen, isterminal;
 +	pid_t pid;
  	Client *next;
  	Client *snext;
@@ -886,7 +681,7 @@ index 84cebd8..5b80a71 100644
  	Monitor *mon;
  	Window win;
  };
-@@ -118,6 +138,10 @@ struct Monitor {
+@@ -118,6 +134,10 @@ struct Monitor {
  	int by;               /* bar geometry */
  	int mx, my, mw, mh;   /* screen size */
  	int wx, wy, ww, wh;   /* window area  */
@@ -897,16 +692,15 @@ index 84cebd8..5b80a71 100644
  	unsigned int seltags;
  	unsigned int sellt;
  	unsigned int tagset[2];
-@@ -137,6 +161,8 @@ typedef struct {
+@@ -137,6 +157,7 @@ typedef struct {
  	const char *title;
  	unsigned int tags;
  	int isfloating;
 +	int isterminal;
-+	int noswallow;
  	int monitor;
  } Rule;
  
-@@ -156,6 +182,7 @@ static void configure(Client *c);
+@@ -156,6 +177,7 @@ static void configure(Client *c);
  static void configurenotify(XEvent *e);
  static void configurerequest(XEvent *e);
  static Monitor *createmon(void);
@@ -914,7 +708,7 @@ index 84cebd8..5b80a71 100644
  static void destroynotify(XEvent *e);
  static void detach(Client *c);
  static void detachstack(Client *c);
-@@ -175,18 +202,18 @@ static int gettextprop(Window w, Atom atom, char *text, unsigned int size);
+@@ -175,18 +197,18 @@ static int gettextprop(Window w, Atom atom, char *text, unsigned int size);
  static void grabbuttons(Client *c, int focused);
  static void grabkeys(void);
  static void incnmaster(const Arg *arg);
@@ -935,7 +729,7 @@ index 84cebd8..5b80a71 100644
  static Monitor *recttomon(int x, int y, int w, int h);
  static void resize(Client *c, int x, int y, int w, int h, int interact);
  static void resizeclient(Client *c, int x, int y, int w, int h);
-@@ -197,24 +224,35 @@ static void scan(void);
+@@ -197,24 +219,34 @@ static void scan(void);
  static int sendevent(Client *c, Atom proto);
  static void sendmon(Client *c, Monitor *m);
  static void setclientstate(Client *c, long state);
@@ -952,7 +746,6 @@ index 84cebd8..5b80a71 100644
 +static void sigchld(int unused);
 +static void sigquit(int sig);
  static void spawn(const Arg *arg);
-+static int stackpos(const Arg *arg);
  static void tag(const Arg *arg);
  static void tagmon(const Arg *arg);
  static void tile(Monitor *m);
@@ -971,11 +764,10 @@ index 84cebd8..5b80a71 100644
  static void updatebarpos(Monitor *m);
  static void updatebars(void);
  static void updateclientlist(void);
-@@ -233,6 +271,20 @@ static int xerrordummy(Display *dpy, XErrorEvent *ee);
+@@ -233,6 +265,19 @@ static int xerrordummy(Display *dpy, XErrorEvent *ee);
  static int xerrorstart(Display *dpy, XErrorEvent *ee);
  static void zoom(const Arg *arg);
  
-+static pid_t getparentprocess(pid_t p);
 +static int isdescprocess(pid_t p, pid_t c);
 +static Client *swallowingclient(Window w);
 +static Client *termforwin(const Client *c);
@@ -992,7 +784,7 @@ index 84cebd8..5b80a71 100644
  /* variables */
  static const char broken[] = "broken";
  static char stext[256];
-@@ -256,16 +308,21 @@ static void (*handler[LASTEvent]) (XEvent *) = {
+@@ -256,16 +301,21 @@ static void (*handler[LASTEvent]) (XEvent *) = {
  	[MapRequest] = maprequest,
  	[MotionNotify] = motionnotify,
  	[PropertyNotify] = propertynotify,
@@ -1016,17 +808,15 @@ index 84cebd8..5b80a71 100644
  
  /* configuration, allows nested code to access above variables */
  #include "config.h"
-@@ -296,7 +353,9 @@ applyrules(Client *c)
+@@ -296,6 +346,7 @@ applyrules(Client *c)
  		&& (!r->class || strstr(class, r->class))
  		&& (!r->instance || strstr(instance, r->instance)))
  		{
 +			c->isterminal = r->isterminal;
  			c->isfloating = r->isfloating;
-+			c->noswallow  = r->noswallow;
  			c->tags |= r->tags;
  			for (m = mons; m && m->num != r->monitor; m = m->next);
- 			if (m)
-@@ -307,7 +366,7 @@ applyrules(Client *c)
+@@ -307,7 +358,7 @@ applyrules(Client *c)
  		XFree(ch.res_class);
  	if (ch.res_name)
  		XFree(ch.res_name);
@@ -1035,7 +825,7 @@ index 84cebd8..5b80a71 100644
  }
  
  int
-@@ -417,7 +476,7 @@ attachstack(Client *c)
+@@ -417,7 +468,7 @@ attachstack(Client *c)
  void
  buttonpress(XEvent *e)
  {
@@ -1044,7 +834,7 @@ index 84cebd8..5b80a71 100644
  	Arg arg = {0};
  	Client *c;
  	Monitor *m;
-@@ -432,15 +491,20 @@ buttonpress(XEvent *e)
+@@ -432,15 +483,20 @@ buttonpress(XEvent *e)
  	}
  	if (ev->window == selmon->barwin) {
  		i = x = 0;
@@ -1068,7 +858,7 @@ index 84cebd8..5b80a71 100644
  			click = ClkStatusText;
  		else
  			click = ClkWinTitle;
-@@ -514,9 +578,33 @@ cleanupmon(Monitor *mon)
+@@ -514,9 +570,33 @@ cleanupmon(Monitor *mon)
  void
  clientmessage(XEvent *e)
  {
@@ -1102,7 +892,7 @@ index 84cebd8..5b80a71 100644
  	if (!c)
  		return;
  	if (cme->message_type == netatom[NetWMState]) {
-@@ -572,7 +660,7 @@ configurenotify(XEvent *e)
+@@ -572,7 +652,7 @@ configurenotify(XEvent *e)
  				for (c = m->clients; c; c = c->next)
  					if (c->isfullscreen)
  						resizeclient(c, m->mx, m->my, m->mw, m->mh);
@@ -1111,7 +901,21 @@ index 84cebd8..5b80a71 100644
  			}
  			focus(NULL);
  			arrange(NULL);
-@@ -643,20 +731,41 @@ createmon(void)
+@@ -603,11 +683,11 @@ configurerequest(XEvent *e)
+ 			}
+ 			if (ev->value_mask & CWWidth) {
+ 				c->oldw = c->w;
+-				c->w = ev->width;
++				c->w = MIN(ev->width, m->ww - 2 * c->bw); /* as in manage() */
+ 			}
+ 			if (ev->value_mask & CWHeight) {
+ 				c->oldh = c->h;
+-				c->h = ev->height;
++				c->h = MIN(ev->height, m->wh - 2 * c->bw);
+ 			}
+ 			if ((c->x + c->w) > m->mx + m->mw && c->isfloating)
+ 				c->x = m->mx + (m->mw / 2 - WIDTH(c) / 2); /* center in x direction */
+@@ -643,20 +723,41 @@ createmon(void)
  	m->nmaster = nmaster;
  	m->showbar = showbar;
  	m->topbar = topbar;
@@ -1154,7 +958,7 @@ index 84cebd8..5b80a71 100644
  }
  
  void
-@@ -700,7 +809,7 @@ dirtomon(int dir)
+@@ -700,7 +801,7 @@ dirtomon(int dir)
  void
  drawbar(Monitor *m)
  {
@@ -1163,7 +967,7 @@ index 84cebd8..5b80a71 100644
  	int boxs = drw->fonts->h / 9;
  	int boxw = drw->fonts->h / 6 + 2;
  	unsigned int i, occ = 0, urg = 0;
-@@ -711,32 +820,35 @@ drawbar(Monitor *m)
+@@ -711,32 +812,35 @@ drawbar(Monitor *m)
  
  	/* draw status first so it can be overdrawn by tags later */
  	if (m == selmon) { /* status is only drawn on selected monitor */
@@ -1193,8 +997,8 @@ index 84cebd8..5b80a71 100644
 -			drw_rect(drw, x + boxs, boxs, boxw, boxw,
 -				m == selmon && selmon->sel && selmon->sel->tags & 1 << i,
 -				urg & 1 << i);
-+		if (ulineall || m->tagset[m->seltags] & 1 << i)
-+			drw_rect(drw, x + ulinepad, bh - ulinestroke - ulinevoffset, (ulinepad * 2) > w ? 0 : w - (ulinepad * 2), ulinestroke, 1, 0);
++		if (m->tagset[m->seltags] & 1 << i)
++			drw_rect(drw, x + ulinepad, bh - ulinestroke, w - 2 * ulinepad, ulinestroke, 1, 0);
  		x += w;
  	}
  	w = TEXTW(m->ltsymbol);
@@ -1206,7 +1010,7 @@ index 84cebd8..5b80a71 100644
  		if (m->sel) {
  			drw_setscheme(drw, scheme[m == selmon ? SchemeSel : SchemeNorm]);
  			drw_text(drw, x, 0, w, bh, lrpad / 2, m->sel->name, 0);
-@@ -747,7 +859,7 @@ drawbar(Monitor *m)
+@@ -747,7 +851,7 @@ drawbar(Monitor *m)
  			drw_rect(drw, x, 0, w, bh, 1, 1);
  		}
  	}
@@ -1215,7 +1019,7 @@ index 84cebd8..5b80a71 100644
  }
  
  void
-@@ -785,7 +897,7 @@ expose(XEvent *e)
+@@ -785,7 +889,7 @@ expose(XEvent *e)
  	XExposeEvent *ev = &e->xexpose;
  
  	if (ev->count == 0 && (m = wintomon(ev->window)))
@@ -1224,42 +1028,18 @@ index 84cebd8..5b80a71 100644
  }
  
  void
-@@ -840,27 +952,15 @@ focusmon(const Arg *arg)
- void
- focusstack(const Arg *arg)
- {
--	Client *c = NULL, *i;
-+	int i = stackpos(arg);
-+	Client *c, *p;
+@@ -844,8 +948,8 @@ focusstack(const Arg *arg)
  
--	if (!selmon->sel || (selmon->sel->isfullscreen && lockfullscreen))
-+	if (i < 0 || !selmon->sel || (selmon->sel->isfullscreen && lockfullscreen))
+ 	if (!selmon->sel || (selmon->sel->isfullscreen && lockfullscreen))
  		return;
 -	if (arg->i > 0) {
 -		for (c = selmon->sel->next; c && !ISVISIBLE(c); c = c->next);
--		if (!c)
--			for (c = selmon->clients; c && !ISVISIBLE(c); c = c->next);
--	} else {
--		for (i = selmon->clients; i != selmon->sel; i = i->next)
--			if (ISVISIBLE(i))
--				c = i;
--		if (!c)
--			for (; i; i = i->next)
--				if (ISVISIBLE(i))
--					c = i;
--	}
--	if (c) {
--		focus(c);
--		restack(selmon);
--	}
-+	for (p = NULL, c = selmon->clients; c && (i || !ISVISIBLE(c));
-+	    i -= ISVISIBLE(c) ? 1 : 0, p = c, c = c->next);
-+	focus(c ? c : p);
-+	restack(selmon);
- }
- 
- Atom
-@@ -999,6 +1099,13 @@ isuniquegeom(XineramaScreenInfo *unique, size_t n, XineramaScreenInfo *info)
++	if (arg->i >= 0) { /* 0 is the master */
++		for (c = arg->i ? selmon->sel->next : NULL; c && !ISVISIBLE(c); c = c->next);
+ 		if (!c)
+ 			for (c = selmon->clients; c && !ISVISIBLE(c); c = c->next);
+ 	} else {
+@@ -999,6 +1103,13 @@ isuniquegeom(XineramaScreenInfo *unique, size_t n, XineramaScreenInfo *info)
  }
  #endif /* XINERAMA */
  
@@ -1273,7 +1053,7 @@ index 84cebd8..5b80a71 100644
  void
  keypress(XEvent *e)
  {
-@@ -1034,12 +1141,17 @@ killclient(const Arg *arg)
+@@ -1034,12 +1145,17 @@ killclient(const Arg *arg)
  void
  manage(Window w, XWindowAttributes *wa)
  {
@@ -1292,7 +1072,7 @@ index 84cebd8..5b80a71 100644
  	/* geometry */
  	c->x = c->oldx = wa->x;
  	c->y = c->oldy = wa->y;
-@@ -1054,15 +1166,24 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1054,15 +1170,27 @@ manage(Window w, XWindowAttributes *wa)
  	} else {
  		c->mon = selmon;
  		applyrules(c);
@@ -1318,16 +1098,21 @@ index 84cebd8..5b80a71 100644
 -	c->x = MAX(c->x, c->mon->wx);
 -	c->y = MAX(c->y, c->mon->wy);
  	c->bw = borderpx;
++	/* no larger than the space the bar leaves: GTK's file chooser asks for 45 lines */
++	c->w = MIN(c->w, c->mon->ww - 2 * c->bw);
++	c->h = MIN(c->h, c->mon->wh - 2 * c->bw);
 +	c->x = c->mon->mx + (c->mon->mw - WIDTH(c)) / 2;
 +	c->y = c->mon->my + (c->mon->mh - HEIGHT(c)) / 2;
  
  	wc.border_width = c->bw;
  	XConfigureWindow(dpy, w, CWBorderWidth, &wc);
-@@ -1083,11 +1204,15 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1083,11 +1211,17 @@ manage(Window w, XWindowAttributes *wa)
  		(unsigned char *) &(c->win), 1);
  	XMoveResizeWindow(dpy, c->win, c->x + 2 * sw, c->y, c->w, c->h); /* some windows require this */
  	setclientstate(c, NormalState);
-+	if (selmon->sel && selmon->sel->isfullscreen && !c->isfloating)
++	/* only where the new window shows: one opened on another tag leaves it */
++	if (selmon->sel && selmon->sel->isfullscreen && !c->isfloating &&
++	    c->mon == selmon && ISVISIBLE(c))
 +		setfullscreen(selmon->sel, 0);
  	if (c->mon == selmon)
  		unfocus(selmon->sel, 0);
@@ -1339,7 +1124,7 @@ index 84cebd8..5b80a71 100644
  	focus(NULL);
  }
  
-@@ -1113,21 +1238,6 @@ maprequest(XEvent *e)
+@@ -1113,21 +1247,6 @@ maprequest(XEvent *e)
  		manage(ev->window, &wa);
  }
  
@@ -1361,7 +1146,7 @@ index 84cebd8..5b80a71 100644
  void
  motionnotify(XEvent *e)
  {
-@@ -1228,7 +1338,13 @@ propertynotify(XEvent *e)
+@@ -1228,7 +1347,13 @@ propertynotify(XEvent *e)
  	Window trans;
  	XPropertyEvent *ev = &e->xproperty;
  
@@ -1376,36 +1161,39 @@ index 84cebd8..5b80a71 100644
  		updatestatus();
  	else if (ev->state == PropertyDelete)
  		return; /* ignore */
-@@ -1259,9 +1375,26 @@ propertynotify(XEvent *e)
+@@ -1258,10 +1383,29 @@ propertynotify(XEvent *e)
+ 	}
  }
  
++/* moves the focused window down the stack, up, or for 0 to the master */
  void
 -quit(const Arg *arg)
 +pushstack(const Arg *arg)
  {
 -	running = 0;
-+	int i = stackpos(arg);
-+	Client *sel = selmon->sel, *c, *p;
++	Client *sel = selmon->sel, *c, **p;
++	int i = 0, n;
 +
-+	if (i < 0 || !sel)
++	if (!sel)
 +		return;
-+	else if (i == 0) {
-+		detach(sel);
-+		attach(sel);
-+	} else {
-+		for (p = NULL, c = selmon->clients; c; p = c, c = c->next)
-+			if (!(i -= (ISVISIBLE(c) && c != sel)))
-+				break;
-+		c = c ? c : p;
-+		detach(sel);
-+		sel->next = c->next;
-+		c->next = sel;
++	for (c = selmon->clients; c != sel; c = c->next)
++		i += !!ISVISIBLE(c);
++	for (n = i; c; c = c->next)
++		n += !!ISVISIBLE(c);
++	i = arg->i ? (i + arg->i + n) % n : 0;
++	/* i: how many come before it */
++	detach(sel);
++	for (p = &selmon->clients; i; p = &c->next) {
++		c = *p;
++		i -= !!ISVISIBLE(c);
 +	}
++	sel->next = *p;
++	*p = sel;
 +	arrange(selmon);
  }
  
  Monitor *
-@@ -1432,6 +1565,7 @@ sendmon(Client *c, Monitor *m)
+@@ -1432,6 +1576,7 @@ sendmon(Client *c, Monitor *m)
  	c->tags = m->tagset[m->seltags]; /* assign tags of target monitor */
  	attach(c);
  	attachstack(c);
@@ -1413,7 +1201,7 @@ index 84cebd8..5b80a71 100644
  	if (c->isfullscreen)
  		resizeclient(c, m->mx, m->my, m->mw, m->mh);
  	focus(NULL);
-@@ -1472,6 +1606,14 @@ sendevent(Client *c, Atom proto)
+@@ -1472,6 +1617,14 @@ sendevent(Client *c, Atom proto)
  	return exists;
  }
  
@@ -1428,7 +1216,7 @@ index 84cebd8..5b80a71 100644
  void
  setfocus(Client *c)
  {
-@@ -1510,6 +1652,16 @@ setfullscreen(Client *c, int fullscreen)
+@@ -1510,6 +1663,16 @@ setfullscreen(Client *c, int fullscreen)
  	}
  }
  
@@ -1445,7 +1233,7 @@ index 84cebd8..5b80a71 100644
  void
  setlayout(const Arg *arg)
  {
-@@ -1547,11 +1699,14 @@ setup(void)
+@@ -1547,11 +1710,14 @@ setup(void)
  	Atom utf8string;
  	struct sigaction sa;
  
@@ -1463,7 +1251,7 @@ index 84cebd8..5b80a71 100644
  
  	/* clean up any zombies (inherited from .xinitrc etc) immediately */
  	while (waitpid(-1, NULL, WNOHANG) > 0);
-@@ -1575,6 +1730,9 @@ setup(void)
+@@ -1575,6 +1741,9 @@ setup(void)
  	wmatom[WMTakeFocus] = XInternAtom(dpy, "WM_TAKE_FOCUS", False);
  	netatom[NetActiveWindow] = XInternAtom(dpy, "_NET_ACTIVE_WINDOW", False);
  	netatom[NetSupported] = XInternAtom(dpy, "_NET_SUPPORTED", False);
@@ -1473,7 +1261,7 @@ index 84cebd8..5b80a71 100644
  	netatom[NetWMName] = XInternAtom(dpy, "_NET_WM_NAME", False);
  	netatom[NetWMState] = XInternAtom(dpy, "_NET_WM_STATE", False);
  	netatom[NetWMCheck] = XInternAtom(dpy, "_NET_SUPPORTING_WM_CHECK", False);
-@@ -1582,6 +1740,9 @@ setup(void)
+@@ -1582,6 +1751,9 @@ setup(void)
  	netatom[NetWMWindowType] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE", False);
  	netatom[NetWMWindowTypeDialog] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DIALOG", False);
  	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
@@ -1483,15 +1271,7 @@ index 84cebd8..5b80a71 100644
  	/* init cursors */
  	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
  	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
-@@ -1605,6 +1766,7 @@ setup(void)
- 	XChangeProperty(dpy, root, netatom[NetSupported], XA_ATOM, 32,
- 		PropModeReplace, (unsigned char *) netatom, NetLast);
- 	XDeleteProperty(dpy, root, netatom[NetClientList]);
-+	XDeleteProperty(dpy, root, netatom[NetClientInfo]);
- 	/* select events */
- 	wa.cursor = cursor[CurNormal]->cursor;
- 	wa.event_mask = SubstructureRedirectMask|SubstructureNotifyMask
-@@ -1635,6 +1797,10 @@ showhide(Client *c)
+@@ -1635,6 +1807,10 @@ showhide(Client *c)
  	if (!c)
  		return;
  	if (ISVISIBLE(c)) {
@@ -1502,7 +1282,7 @@ index 84cebd8..5b80a71 100644
  		/* show clients top down */
  		XMoveResizeWindow(dpy, c->win, c->x, c->y, c->w, c->h);
  		if ((!c->mon->lt[c->mon->sellt]->arrange || c->isfloating) && !c->isfullscreen)
-@@ -1647,32 +1813,77 @@ showhide(Client *c)
+@@ -1647,32 +1823,59 @@ showhide(Client *c)
  	}
  }
  
@@ -1533,22 +1313,6 @@ index 84cebd8..5b80a71 100644
  
 -	if ((pid = fork()) == -1) {
 -		fprintf(stderr, "dwm: fork failed: %s\n", strerror(errno));
-+int
-+stackpos(const Arg *arg)
-+{
-+	int n, i;
-+	Client *c;
-+
-+	if (!selmon->clients)
-+		return -1;
-+	if (!ISINC(arg->i))
-+		return arg->i;
-+	if (!selmon->sel)
-+		return -1;
-+	for (i = 0, c = selmon->clients; c != selmon->sel; i += ISVISIBLE(c) ? 1 : 0, c = c->next);
-+	for (n = i; c; n += ISVISIBLE(c) ? 1 : 0, c = c->next);
-+	return MOD(i + GETINC(arg->i), n);
-+}
 +
 +void
 +swallow(Client *p, Client *c)
@@ -1556,7 +1320,7 @@ index 84cebd8..5b80a71 100644
 +	Window w;
 +	XWindowChanges wc;
 +
-+	if (c->noswallow || c->isterminal)
++	if (c->isfloating)
  		return;
 -	}
 -	if (pid == 0) {
@@ -1572,8 +1336,6 @@ index 84cebd8..5b80a71 100644
 -		execvp(((char **)arg->v)[0], (char **)arg->v);
 -		die("dwm: execvp '%s' failed:", ((char **)arg->v)[0]);
 -	}
-+	if (!swallowfloating && c->isfloating)
-+		return;
 +
 +	detach(c);
 +	detachstack(c);
@@ -1600,7 +1362,7 @@ index 84cebd8..5b80a71 100644
  }
  
  void
-@@ -1680,6 +1891,7 @@ tag(const Arg *arg)
+@@ -1680,6 +1883,7 @@ tag(const Arg *arg)
  {
  	if (selmon->sel && arg->ui & TAGMASK) {
  		selmon->sel->tags = arg->ui & TAGMASK;
@@ -1608,7 +1370,7 @@ index 84cebd8..5b80a71 100644
  		focus(NULL);
  		arrange(selmon);
  	}
-@@ -1696,28 +1908,41 @@ tagmon(const Arg *arg)
+@@ -1696,28 +1900,41 @@ tagmon(const Arg *arg)
  void
  tile(Monitor *m)
  {
@@ -1664,7 +1426,7 @@ index 84cebd8..5b80a71 100644
  		}
  }
  
-@@ -1726,7 +1951,8 @@ togglebar(const Arg *arg)
+@@ -1726,7 +1943,8 @@ togglebar(const Arg *arg)
  {
  	selmon->showbar = !selmon->showbar;
  	updatebarpos(selmon);
@@ -1674,7 +1436,7 @@ index 84cebd8..5b80a71 100644
  	arrange(selmon);
  }
  
-@@ -1744,6 +1970,53 @@ togglefloating(const Arg *arg)
+@@ -1744,6 +1962,53 @@ togglefloating(const Arg *arg)
  	arrange(selmon);
  }
  
@@ -1728,7 +1490,7 @@ index 84cebd8..5b80a71 100644
  void
  toggletag(const Arg *arg)
  {
-@@ -1754,6 +2027,7 @@ toggletag(const Arg *arg)
+@@ -1754,6 +2019,7 @@ toggletag(const Arg *arg)
  	newtags = selmon->sel->tags ^ (arg->ui & TAGMASK);
  	if (newtags) {
  		selmon->sel->tags = newtags;
@@ -1736,7 +1498,7 @@ index 84cebd8..5b80a71 100644
  		focus(NULL);
  		arrange(selmon);
  	}
-@@ -1789,6 +2063,19 @@ unmanage(Client *c, int destroyed)
+@@ -1789,6 +2055,19 @@ unmanage(Client *c, int destroyed)
  {
  	Monitor *m = c->mon;
  	XWindowChanges wc;
@@ -1756,7 +1518,7 @@ index 84cebd8..5b80a71 100644
  
  	detach(c);
  	detachstack(c);
-@@ -1821,7 +2108,8 @@ unmapnotify(XEvent *e)
+@@ -1821,7 +2100,8 @@ unmapnotify(XEvent *e)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -1766,7 +1528,7 @@ index 84cebd8..5b80a71 100644
  }
  
  void
-@@ -1846,6 +2134,32 @@ updatebars(void)
+@@ -1846,6 +2126,32 @@ updatebars(void)
  	}
  }
  
@@ -1799,7 +1561,7 @@ index 84cebd8..5b80a71 100644
  void
  updatebarpos(Monitor *m)
  {
-@@ -2017,7 +2331,7 @@ updatestatus(void)
+@@ -2017,7 +2323,7 @@ updatestatus(void)
  {
  	if (!gettextprop(root, XA_WM_NAME, stext, sizeof(stext)))
  		strcpy(stext, "dwm-"VERSION);
@@ -1808,56 +1570,47 @@ index 84cebd8..5b80a71 100644
  }
  
  void
-@@ -2072,6 +2386,181 @@ view(const Arg *arg)
+@@ -2072,6 +2378,172 @@ view(const Arg *arg)
  	arrange(selmon);
  }
  
++/* the process that opened w, by the server's word */
 +pid_t
 +winpid(Window w)
 +{
-+	pid_t result = 0;
-+	xcb_res_client_id_spec_t spec = {0};
-+	xcb_generic_error_t *e = NULL;
-+	xcb_res_query_client_ids_cookie_t c;
++	pid_t pid = 0;
++	xcb_res_client_id_spec_t spec = { w, XCB_RES_CLIENT_ID_MASK_LOCAL_CLIENT_PID };
 +	xcb_res_query_client_ids_reply_t *r;
 +	xcb_res_client_id_value_iterator_t i;
 +
-+	spec.client = w;
-+	spec.mask = XCB_RES_CLIENT_ID_MASK_LOCAL_CLIENT_PID;
-+	c = xcb_res_query_client_ids(xcon, 1, &spec);
-+	if (!(r = xcb_res_query_client_ids_reply(xcon, c, &e)))
++	r = xcb_res_query_client_ids_reply(xcon,
++		xcb_res_query_client_ids(xcon, 1, &spec), NULL);
++	if (!r)
 +		return 0;
-+	for (i = xcb_res_query_client_ids_ids_iterator(r); i.rem; xcb_res_client_id_value_next(&i))
-+		if (i.data->spec.mask & XCB_RES_CLIENT_ID_MASK_LOCAL_CLIENT_PID) {
-+			result = *xcb_res_client_id_value_value(i.data);
-+			break;
-+		}
++	i = xcb_res_query_client_ids_ids_iterator(r);
++	if (i.rem && xcb_res_client_id_value_value_length(i.data))
++		pid = *xcb_res_client_id_value_value(i.data);
 +	free(r);
-+	return result == (pid_t)-1 ? 0 : result;
++	return pid;
 +}
 +
-+pid_t
-+getparentprocess(pid_t p)
-+{
-+	unsigned int v = 0;
-+	FILE *f;
-+	char buf[256];
 +
-+	snprintf(buf, sizeof(buf), "/proc/%u/stat", (unsigned)p);
-+	if (!(f = fopen(buf, "r")))
-+		return 0;
-+	if (fscanf(f, "%*u %*s %*c %u", &v) != 1)
-+		v = 0;
-+	fclose(f);
-+	return (pid_t)v;
-+}
-+
++/* whether process c is p, or was started by it, or by one that p started ... */
 +int
 +isdescprocess(pid_t p, pid_t c)
 +{
-+	while (p != c && c != 0)
-+		c = getparentprocess(c);
-+	return (int)c;
++	FILE *f;
++	char path[32];
++
++	while (c && c != p) {
++		snprintf(path, sizeof(path), "/proc/%d/stat", c);
++		c = 0;
++		if ((f = fopen(path, "r"))) {
++			fscanf(f, "%*d (%*[^)]) %*c %d", &c);
++			fclose(f);
++		}
++	}
++	return c;
 +}
 +
 +Client *
@@ -1990,7 +1743,7 @@ index 84cebd8..5b80a71 100644
  Client *
  wintoclient(Window w)
  {
-@@ -2161,6 +2650,8 @@ main(int argc, char *argv[])
+@@ -2161,6 +2633,8 @@ main(int argc, char *argv[])
  		fputs("warning: no locale support\n", stderr);
  	if (!(dpy = XOpenDisplay(NULL)))
  		die("dwm: cannot open display");
@@ -1999,7 +1752,7 @@ index 84cebd8..5b80a71 100644
  	checkotherwm();
  	setup();
  #ifdef __OpenBSD__
-@@ -2169,6 +2660,8 @@ main(int argc, char *argv[])
+@@ -2169,6 +2643,8 @@ main(int argc, char *argv[])
  #endif /* __OpenBSD__ */
  	scan();
  	run();
@@ -2008,18 +1761,3 @@ index 84cebd8..5b80a71 100644
  	cleanup();
  	XCloseDisplay(dpy);
  	return EXIT_SUCCESS;
-diff --git a/dwm.png b/dwm.png
-deleted file mode 100644
-index b1f9ba7e5f4cc7350ee2392ebcea5fcbe00fb49b..0000000000000000000000000000000000000000
-GIT binary patch
-literal 0
-HcmV?d00001
-
-literal 373
-zcmeAS@N?(olHy`uVBq!ia0vp^2Y@($g9*gC@m3f}u_bxCyD<C*!3BGlPX>x`7I;J!
-zGca%iWx0hJ8D`Cq01C2~c>21sUt<^MF=V?Ztt9{yk}YwKC~?lu%}vcKVQ?-=O)N=G
-zQ7F$W$xsN%NL6t6^bL5QqM8R(c+=CxF{I+w+q;fj4F)_6j>`Z3pZ>_($QEQ&92OXP
-z%lpEKGwG8$G-U1H{@Y%;mx-mNK|p|siBVAj$Z~Mt-~h6K0!}~{PyozQ07(f5fTdVi
-zm=-zT`NweeJ#%S&{fequZGmkDDC*%x$$Sa*fAP=$`nJkhx1Y~k<8b2;Hq)FOdV=P$
-q&oWzoxz_&nv&n0)xBzV8k*jsxheTIy&cCY600f?{elF{r5}E*x)opSB
-

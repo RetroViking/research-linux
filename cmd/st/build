@@ -1,14 +1,17 @@
 # tic writes to TERMINFO; only the entry TERM names stays, st-256color
 # not by rm, which would take st's page with the entry st
+# st-copyout and st-urlhandler are for its keys, st-sixel for lf: st(1)
 git=https://git.suckless.org/st
 ref=heads/master
 deps='libX11 libXft fontconfig ncurses imlib2'
-conf='X11INC=/usr/include X11LIB=/lib'
 build() {
 	export TERMINFO=$D/usr/lib/terminfo
 	mkdir -p $TERMINFO
 	std
 	rm $TERMINFO/s/st $TERMINFO/s/st-[!2]*
-	# only st runs them
-	mv $D/bin/st-copyout $D/bin/st-urlhandler $D/usr/lib
+	cp ../st-copyout ../st-urlhandler $D/usr/lib
+	$CC $CFLAGS $LDFLAGS -o $D/bin/st-sixel ../st-sixel.c -lImlib2
+	for i in st-copyout st-sixel st-urlhandler
+	do	ln -s st.1 $D/usr/man/man1/$i.1
+	done
 }

@@ -1,0 +1,29 @@
+#!/bin/sh
+: st-urlhandler -o opens, -c copies a URL in the text on stdin, the newest first
+: what ends a sentence, or closes a bracket not opened in it, is not of the URL
+case $1 in
+-o)	p=Follow;;
+-c)	p=Copy
+esac
+u=`awk '
+BEGIN {
+	url = "((https?|gopher|gemini|ftps?|git)://|www[.]|magnet:[?])"
+	url = url "[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+"
+}
+{
+	while (match($0, url)) {
+		u = substr($0, RSTART, RLENGTH)
+		$0 = substr($0, RSTART + RLENGTH)
+		sub(/[.,:;!?]+$/, "", u)
+		if (u !~ /\(/) sub(/\)+$/, "", u)
+		sub(/^www\./, "http://www.", u)
+		l[n++] = u
+	}
+}
+END { while (n--) if (!s[l[n]]++) print l[n] }'`
+test "$u" &&
+u=`echo "$u" | dmenu -i -l 10 -p "$p which url?"` &&
+case $1 in
+-o)	setsid -f xdg-open "$u" >/dev/null 2>&1;;
+-c)	echo -n "$u" | xclip -sel clip
+esac
