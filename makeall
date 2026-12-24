@@ -614,9 +614,9 @@ one() (
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build
-	why= bad=
+	why= broke=
 	for q in `needs $p`
-	do	case " $failed " in *" $q "*) bad=$q; esac
+	do	case " $failed " in *" $q "*) broke=$q; esac
 		# what links a static archive holds a copy of it
 		# as what is static does of musl, which is shared too
 		f=`dir $q`
@@ -659,7 +659,7 @@ one() (
 		exit 2
 	esac
 	# not before, or what is up to date would fail too
-	test -z "$bad" || die "$p: not built, as $bad failed"
+	test -z "$broke" || die "$p: not built, as $broke failed"
 	echo "== $p $v"
 	(set -e; $how)
 	case $? in
