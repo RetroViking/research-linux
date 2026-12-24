@@ -152,4 +152,4 @@ Raise one again only if its reason no longer holds:
 
 ## Once something may go
 
-Apply the recipe's new lines to an empty copy of the package, made from its files list, and delete from the disk what that copy lost: it tests the recipe, and leaves the disk as a rebuild would.
+Name it in the recipe's rm, and run `makeall -r <name>`: it leaves the disk as a build would, and says what went. `makeall -b <name>` puts it back.

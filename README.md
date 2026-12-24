@@ -309,6 +309,7 @@ does the same for the full system, and gets the new releases too.
 | `makeall -n` | only says what has a new release |
 | `makeall -d dwm` | removes `dwm` |
 | `makeall -b dwm` | goes back to the version of `dwm` before the last build |
+| `makeall -r dwm` | builds nothing, and deletes what the recipe of `dwm` now says to delete |
 | `makeall -u` | builds nothing, and sends the installed packages to GitHub, where `install` gets them |
 
 Only one `makeall` works at a time, and a second one waits: two together can fill the memory of

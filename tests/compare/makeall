@@ -227,6 +227,18 @@ life() {
 	step 'a change uncommitted' ga
 	git -C $S/cmd/ga/src commit -qam mine
 	step 'a change' ga
+	# -r builds nothing, and leaves what is open in src
+	cp $S/cmd/ga/build $T/ga
+	sed 's/rm=bin.gone/rm="bin\/gone bin\/gb"/' $T/ga >$S/cmd/ga/build
+	echo '/* open */' >>$S/cmd/ga/src/ga.c
+	step 'trimmed without a build' -r ga
+	git -C $S/cmd/ga/src diff | tail -1
+	git -C $S/cmd/ga/src checkout -q .
+	step 'and back' -b ga
+	mv $T/ga $S/cmd/ga/build
+	step 'musl trimmed' -r musl
+	step 'which builds nothing again'
+	step 'trim nothing' -r
 	rm -rf $S/cmd/ga/src
 	step 'a fresh clone' ga
 	cd $U/ga

@@ -71,8 +71,7 @@ lib/libfoo.* deletes a library with its archive:
 keeps an archive that is alone.
 .IP
 It acts at the next build.
-If that is long, delete the files from the disk and from the package's files by hand,
-then run makeall \-u \fIname\fP.
+Makeall \-r \fIname\fP does it at once, without one.
 .TP
 build()
 a build of its own, where the standard one is not correct for the package.

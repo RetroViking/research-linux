@@ -1,10 +1,10 @@
 #!/bin/sh
-# makeall [-n | -u | -d | -b] [package ...]: see makeall(8)
+# makeall [-n | -u | -d | -b | -r] [package ...]: see makeall(8)
 S=/usr/src
 cd $S || exit
 opt=
 case $1 in
--[nudb])	opt=$1
+-[nudbr])	opt=$1
 	shift
 esac
 
@@ -309,8 +309,9 @@ src() {
 trim() (
 	cd $D
 	# a release moved or dropped them, or never had them
+	# or, with -r, the last build deleted them
 	for f in $rm
-	do	test -e "$f" -o -h "$f" || echo "$p: rm: no $f"
+	do	test -e "$f" -o -h "$f" -o x$opt = x-r || echo "$p: rm: no $f"
 	done
 	# -h, as a link may have lost its program already (captoinfo, tic)
 	for f in $rm
@@ -500,6 +501,28 @@ put() {
 	doas chown -R 0:0 $D
 	case $s in ?*) doas chmod u+s $s; esac
 	place
+}
+
+# D: where $p installs; goes, however this ends
+room() {
+	D=`mktemp -d -p $S`
+	trap 'doas rm -rf $D' 0
+	chmod 755 $D
+	cd $P
+}
+
+pkg() {
+	w=`date +%s`
+	room
+	src
+	case $static in
+	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
+	esac
+	# apart, as a recipe may use these names (transmission's w)
+	(build)
+	cd $S/$P
+	trim
+	put
 	rm -f bad
 	# seconds, to find what's slow
 	expr `date +%s` - $w >time || :
@@ -512,22 +535,20 @@ put() {
 	installed
 }
 
-pkg() {
-	w=`date +%s`
-	# D: where it installs; goes, however this ends
-	D=`mktemp -d -p $S`
-	trap 'doas rm -rf $D' 0
-	chmod 755 $D
-	cd $P
-	src
-	case $static in
-	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
-	esac
-	# apart, as a recipe may use these names (transmission's w)
-	(build)
-	cd $S/$P
+# -r: what is installed of $p, trimmed by the recipe as it is now
+# --uid, or bsdtar drops the setuid bit
+# a file first, as a pipe hides what bsdtar could not read
+# version keeps its time, or what holds a copy of $p is built again
+retrim() {
+	test -f $P/files || die "$p: not installed"
+	room
+	sed s/.// files | bsdtar --uid `id -u` --gid `id -g` -cnf $D/a \
+		-C / -T -
+	bsdtar -xpf $D/a -C $D
+	rm $D/a
 	trim
 	put
+	sync
 }
 
 # -b: puts back the version that place kept of $p, and keeps this one
@@ -618,6 +639,8 @@ one() (
 	how=pkg
 	case $opt,$why in
 	-b,$p)	how=back v="the version before";;
+	-r,$p)	how=retrim v="by its recipe as it is now";;
+	-r,*)	exit 2;;
 	*)	v=`cat $N/$p 2>/dev/null`
 		test "$v" || v=`newest`
 	esac
@@ -659,7 +682,7 @@ all=`for b in */build */*/build
 	done | tsort`
 # sixteen upstreams at a time: one by one, they take minutes
 case $opt$# in
--b0)	die "makeall: -b goes back on the packages named";;
+-[br]0)	die "makeall: $opt acts on the packages named";;
 0|-n0)	n=0
 	for p in $all
 	do	ask &

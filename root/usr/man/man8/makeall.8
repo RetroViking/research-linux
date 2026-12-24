@@ -11,6 +11,8 @@ makeall \- build and install the system
 .B \-d
 |
 .B \-b
+|
+.B \-r
 ] [
 .I package ...
 ]
@@ -58,6 +60,15 @@ It uses static programs alone, so that it can undo a bad libc.so.
 To go back further, name the release in the recipe,
 ref=tags/v1.2.3 or ver='echo 1.2.3', and build the package.
 Delete that line when a later release is good.
+.TP
+.B \-r
+Trim:
+delete from the packages named, as they are installed, what their recipes' rm now names,
+and send them to the repo's release.
+It builds nothing.
+What a recipe's build() deletes by itself waits for the next build.
+.B \-b
+undoes this, but then it cannot go back further.
 .PP
 One runs at a time, and another waits for it, but for
 .BR \-n :
