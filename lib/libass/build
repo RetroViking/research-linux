@@ -1,3 +1,4 @@
 git=https://github.com/libass/libass
 ref='tags/[0-9]*'
 deps='freetype fribidi harfbuzz fontconfig'
+conf=-Ddefault_library=static
