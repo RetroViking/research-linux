@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:07:56 +0200
+Subject: [PATCH] An interactive ksh ignores SIGTERM, as ksh(1), POSIX and v7
+ say
+
+It caught it, and answered with a new line and a second prompt: so
+poweroff looked as if Enter had been pressed twice, once init's shutdown
+sent TERM to all. A line half typed was lost too.
+
+What it starts gets its own handling back at the fork, as a subshell
+that execs nothing would keep on ignoring it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ jobs.c | 3 +++
+ main.c | 6 +++++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/jobs.c b/jobs.c
+index d8bfc11..0eda1b4 100644
+--- a/jobs.c
++++ b/jobs.c
+@@ -489,6 +489,9 @@ exchild(struct op *t, int flags, volatile int *xerrok,
+ 		if (flags & XCOPROC)
+ 			coproc_cleanup(false);
+ 		sigprocmask(SIG_SETMASK, &omask, NULL);
++		/* only the shell you type to ignores it */
++		if (Flag(FTALKING) && !sigtraps[SIGTERM].trap)
++			setsig(&sigtraps[SIGTERM], trapsig, SS_RESTORE_ORIG);
+ 		cleanup_parents_env();
+ 		/* If FMONITOR or FTALKING is set, these signals are ignored,
+ 		 * if neither FMONITOR nor FTALKING are set, the signals have
+diff --git a/main.c b/main.c
+index 05b0388..81e043b 100644
+--- a/main.c
++++ b/main.c
+@@ -388,8 +388,12 @@ main(int argc, char *argv[])
+ 	Flag(FMONITOR) = 0;
+ 	j_init(i);
+ 	/* Do this after j_init(), as tty_fd is not initialized 'til then */
+-	if (Flag(FTALKING))
++	if (Flag(FTALKING)) {
+ 		x_init();
++		/* as v7's and ksh(1) say: caught, it printed a second prompt
++		 * at each poweroff */
++		setsig(&sigtraps[SIGTERM], SIG_IGN, SS_RESTORE_ORIG);
++	}
+ 
+ 	l = genv->loc;
+ 	l->argv = make_argv(argc - (argi - 1), &argv[argi - 1]);
