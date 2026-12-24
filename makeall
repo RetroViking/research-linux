@@ -614,13 +614,9 @@ one() (
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build
-	why=
+	why= bad=
 	for q in `needs $p`
-	do	# -n builds nothing, so a dependency's failure doesn't matter
-		case " $failed " in
-		*" $q "*)
-			test "$opt" = -n || die "$p: not built, as $q failed"
-		esac
+	do	case " $failed " in *" $q "*) bad=$q; esac
 		# what links a static archive holds a copy of it
 		# as what is static does of musl, which is shared too
 		f=`dir $q`
@@ -662,6 +658,8 @@ one() (
 	-n)	echo "$p: $b -> $v"
 		exit 2
 	esac
+	# not before, or what is up to date would fail too
+	test -z "$bad" || die "$p: not built, as $bad failed"
 	echo "== $p $v"
 	(set -e; $how)
 	case $? in
