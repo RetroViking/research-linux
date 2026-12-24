@@ -26,7 +26,7 @@ build() {
 	%fma.o: CXXFLAGS += -mfma
 	%/dotproduct.o: CXXFLAGS += -O3 -ffast-math -fopenmp-simd -DOPENMP_SIMD
 	EOF
-	c++ $LDFLAGS -o tesseract $o `pkg-config --libs lept`
+	c++ $LDFLAGS -o tesseract $o `pkg-config --static --libs lept`
 	t=$D/usr/lib/tessdata
 	mkdir -p $D/bin $t $D/usr/man/man1
 	cp tesseract $D/bin
