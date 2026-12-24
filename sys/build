@@ -47,4 +47,6 @@ build() {
 	then	cp /boot/olinux $D/boot
 	fi
 	cp $KBUILD_OUTPUT/arch/x86/boot/bzImage $D/boot/linux
+	# half of obj, and each build links it again
+	find $KBUILD_OUTPUT -name '*vmlinux*' -exec rm {} +
 }
