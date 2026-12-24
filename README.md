@@ -280,7 +280,7 @@ the reason goes.
 | **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
-| **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `awk`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
+| **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television. |
 | **Programs that come already built** | Firefox takes too long to build on this computer. Void Linux builds it for musl, and we take it from there, and `adb` too. ScanTailor needs CMake. |
 

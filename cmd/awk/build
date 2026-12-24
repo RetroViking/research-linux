@@ -1,4 +1,4 @@
-# the one true awk, v7's; builds run gawk, first in their PATH
+# the one true awk, v7's
 # make takes no LDFLAGS; HOSTCC, as cc has no static C library
 git=https://github.com/onetrueawk/awk
 ref='tags/2*'
