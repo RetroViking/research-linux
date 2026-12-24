@@ -143,7 +143,7 @@ install: ga
 	build() {
 		mkdir $D/lib
 		echo >$D/lib/libc.a
-		echo >$D/lib/libc.so
+		cp /lib/libc.so $D/lib
 	}
 	!
 	recipe sys <<-\!
@@ -281,6 +281,40 @@ life() {
 	step 'in the middle of a rebase' ga
 	git -C $S/cmd/ga/src rebase --abort
 	rm -rf $S/cmd/ga/src $S/cmd/ga/*.patch
+
+	# both is linked with lx, which needs ly, and is not built again
+	for n in 1 2
+	do	recipe lib/ly <<-!
+		ver='echo $n'
+		build() {
+			mkdir \$D/lib
+			echo 'int ly(void) { return 1; }' >ly.c
+			\$CC -shared -fPIC -Wl,-soname,libly.so.$n \\
+				-o \$D/lib/libly.so.$n ly.c
+		}
+		!
+		recipe lib/lx <<-!
+		deps=ly ver='echo $n'
+		build() {
+			mkdir \$D/lib
+			echo 'int ly(void); int lx(void) { return ly(); }' >lx.c
+			\$CC -shared -fPIC -Wl,-soname,liblx.so.$n \\
+				-o \$D/lib/liblx.so.$n lx.c -L$R/lib -lly
+		}
+		!
+		recipe cmd/both <<-!
+		deps=lx ver='echo 1'
+		build() {
+			test $n = 1
+			mkdir \$D/bin
+			echo 'int lx(void); int main(void) { return lx(); }' >b.c
+			\$CC -Wl,--allow-shlib-undefined -o \$D/bin/both b.c \\
+				-L$R/lib -llx
+		}
+		!
+		step "a library that needs another, $n"
+	done
+	rm -r $S/cmd/both $S/lib/lx $S/lib/ly
 
 	# what a run cut short, or a rebuild that fails, leaves to the next one
 	lib 3.0 3

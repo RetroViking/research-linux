@@ -673,9 +673,14 @@ then	for f in */files */*/files
 	do	links $f | sed "s|$| stays, for ${f%/files}|"
 	done >$N/.stays
 	cat $N/.stays
-	sed 's/ .*//' $N/.stays | sort -u >$N/.gone
-	comm -23 gone $N/.gone | del
-	cat $N/.gone >gone
+	sed 's/ .*//' $N/.stays >$N/.gone
+	# and what those need themselves, as libXmu libXt
+	while l=`links $N/.gone`; test "$l"
+	do	echo "$l" >>$N/.gone
+	done
+	sort -u $N/.gone >$N/.stays
+	comm -23 gone $N/.stays | del
+	cat $N/.stays >gone
 fi
 test -s gone || rm -f gone
 # GLib reads them only compiled
