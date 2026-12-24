@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:32:40 +0200
+Subject: [PATCH] od: lines that repeat are one *, unless -v is given, as POSIX
+ and v7 have it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ od.1 |  9 ++++-----
+ od.c | 25 +++++++++++++++++++++++--
+ 2 files changed, 27 insertions(+), 7 deletions(-)
+
+diff --git a/od.1 b/od.1
+index 57a15f1..953c9a5 100644
+--- a/od.1
++++ b/od.1
+@@ -85,17 +85,16 @@ he\fIx\fRadecimal format, processing the given amount of bytes or the length
+ of \fIC\fRhar, \fIS\fRhort, \fII\fRnteger or \fIL\fRong.
+ The default is octal with 2 bytes.
+ .It Fl v
+-Always set.
+-Write all input data, including duplicate lines.
++Write all the lines.
++Otherwise those that repeat the one before are a single
++.Ql * .
+ .It Fl h | x
+ Equivalent to
+ .Fl t Ar x2 .
+ .El
+ .Sh STANDARDS
+ POSIX.1-2013.
+-Except that the
+-.Op Fl v
+-flag is always enabled and the 'd' parameter for the
++Except that the 'd' parameter for the
+ .Op Fl t
+ flag is interpreted as 'u'.
+ .Pp
+diff --git a/od.c b/od.c
+index 42c6446..90c1d2b 100644
+--- a/od.c
++++ b/od.c
+@@ -22,6 +22,7 @@ static off_t skip = 0;
+ static off_t max = -1;
+ static size_t linelen = 1;
+ static int big_endian;
++static int vflag = 0;
+ 
+ static void
+ printaddress(off_t addr)
+@@ -127,6 +128,26 @@ printline(const unsigned char *line, size_t len, off_t addr)
+ 	}
+ }
+ 
++/* a whole line, or one * for all that repeat the one before */
++static void
++putline(const unsigned char *line, off_t addr)
++{
++	static unsigned char *prev;
++	static int star;
++
++	if (!vflag && prev && !memcmp(line, prev, linelen)) {
++		if (!star)
++			puts("*");
++		star = 1;
++		return;
++	}
++	if (!prev)
++		prev = emalloc(linelen);
++	memcpy(prev, line, linelen);
++	star = 0;
++	printline(line, linelen, addr);
++}
++
+ static int
+ od(int fd, char *fname, int last)
+ {
+@@ -156,7 +177,7 @@ od(int fd, char *fname, int last)
+ 		for (i = 0; i < n; i++, addr++) {
+ 			line[lineoff++] = buf[i];
+ 			if (lineoff == linelen) {
+-				printline(line, lineoff, addr - lineoff + 1);
++				putline(line, addr - lineoff + 1);
+ 				lineoff = 0;
+ 			}
+ 		}
+@@ -316,7 +337,7 @@ main(int argc, char *argv[])
+ 		}
+ 		break;
+ 	case 'v':
+-		/* always set - use uniq(1) to handle duplicate lines */
++		vflag = 1;
+ 		break;
+ 	case 'h':
+ 	case 'x':

@@ -1,0 +1,99 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 16:32:40 +0200
+Subject: [PATCH] ls: -l starts a directory's list with its total, as POSIX and
+ v7 have it
+
+In blocks of 512 bytes, or with -h as a person reads it, and so what -s
+prints for each file.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ls.1 |  8 +++++---
+ ls.c | 19 +++++++++++++++----
+ 2 files changed, 20 insertions(+), 7 deletions(-)
+
+diff --git a/ls.1 b/ls.1
+index faff56f..9f70acb 100644
+--- a/ls.1
++++ b/ls.1
+@@ -51,7 +51,7 @@ but without the owner.
+ List information about the targets of symbolic links specified on the command
+ line instead of the links themselves.
+ .It Fl h
+-Show filesizes in human\-readable format.
++Show filesizes, and what files take, in human\-readable format.
+ .It Fl i
+ Print the index number of each file.
+ .It Fl L
+@@ -61,6 +61,8 @@ themselves.
+ List detailed information about each file, including their type, permissions,
+ links, owner, group, size or major and minor numbers if the file is a
+ character/block device, and last file status/modification time.
++A directory's list starts with the total its files take, in blocks of 512
++bytes.
+ .It Fl n
+ List detailed information about each file, including their type, permissions,
+ links, owner, group, size or major and minor numbers if the file is a
+@@ -80,8 +82,8 @@ Reverse the sort order.
+ .It Fl S
+ Sort files by size (in decreasing order).
+ .It Fl s
+-Print how many blocks of 512 bytes each file takes, and, for a directory, their
+-total.
++Print how many blocks of 512 bytes each file takes, and a directory's total, as
++.Fl l .
+ .It Fl t
+ Sort files by last file status/modification time instead of by name.
+ .It Fl U
+diff --git a/ls.c b/ls.c
+index adc8e60..025ceec 100644
+--- a/ls.c
++++ b/ls.c
+@@ -140,6 +140,17 @@ printname(const char *name)
+ 	}
+ }
+ 
++static char *
++blocks(long long n)
++{
++	static char buf[32];
++
++	if (hflag)
++		return humansize(n * 512);
++	snprintf(buf, sizeof(buf), "%lld", n);
++	return buf;
++}
++
+ static void
+ output(const struct entry *ent)
+ {
+@@ -153,7 +164,7 @@ output(const struct entry *ent)
+ 	if (iflag)
+ 		printf("%lu ", (unsigned long)ent->ino);
+ 	if (sflag)
+-		printf("%4lld ", (long long)ent->blocks);
++		printf("%4s ", blocks(ent->blocks));
+ 	if (!lflag) {
+ 		printname(ent->name);
+ 		puts(indicator(ent->mode));
+@@ -284,7 +295,7 @@ lsdir(const char *path, const struct entry *dir)
+ 		if (mkent(&ents[n - 1], estrdup(d->d_name), Fflag || iflag ||
+ 		    lflag || pflag || Rflag || sflag || sort, Lflag) < 0)
+ 			free(ents[--n].name);
+-		else if (sflag)
++		else if (lflag || sflag)
+ 			total += ents[n - 1].blocks;
+ 	}
+ 
+@@ -298,8 +309,8 @@ lsdir(const char *path, const struct entry *dir)
+ 		printname(dir->name);
+ 		puts(":");
+ 	}
+-	if (sflag)
+-		printf("total %lld\n", total);
++	if (lflag || sflag)
++		printf("total %s\n", blocks(total));
+ 	for (i = 0; i < n; i++)
+ 		output(&ents[i]);
+ 
