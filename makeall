@@ -32,9 +32,6 @@ needs() {
 # not through /tmp, which is RAM: gimp is 200 MB
 up() {
 	test $p = sys && return
-	# until musl is master, or install would unpack a mixture
-	touch $P/unsent
-	return
 	t=`mktemp -d -p $S`
 	if	{	sed s/.// $P/files
 			echo usr/src/$P/files
