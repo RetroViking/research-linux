@@ -16,13 +16,12 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	`for c in $x; do echo usr/lib/git-core/git-$c; done`"
 build() {
 	# musl's regular expressions don't have REG_STARTEND
-	# mv refuses a file that is there twice, by a hard link
 	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core \
 		sharedir=/usr/lib template_dir=/usr/lib/git-core/templates \
 		mandir=/usr/man bash_completion_dir=/usr/lib/bash-completion \
 		NO_PERL=1 NO_PYTHON=1 NO_OPENSSL=1 NO_TCLTK=1 NO_GETTEXT=1 \
 		NO_EXPAT=1 SKIP_DASHED_BUILT_INS=1 NO_RUST=1 \
-		NO_REGEX=NeedsStartEnd NO_CROSS_DIRECTORY_HARDLINKS=1 \
+		NO_REGEX=NeedsStartEnd INSTALL_SYMLINKS=1 \
 		LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D
