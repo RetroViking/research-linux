@@ -14,17 +14,21 @@ trap 'rm -rf $T' 0
 trap 'exit 1' 1 2 15
 steps=`readlink -f "$3"`
 
-: $1 its name, $2 the program, $3 the display
+: $1 its name, $2 the program
+: the server picks a display, and says which on 3 once it is ready
 run() (
-	P=`readlink -f "$2"` HOME=$T/$1 DISPLAY=$3 n=0
+	P=`readlink -f "$2"` HOME=$T/$1
 	XDG_RUNTIME_DIR=$HOME SHELL=/bin/sh ENV= PS1='$ '
-	export P HOME DISPLAY XDG_RUNTIME_DIR SHELL ENV PS1
 	mkdir $HOME
 	cd $HOME
-	Xvfb $3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset 2>/dev/null &
+	mkfifo d
+	Xvfb -displayfd 3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset \
+		3>d 2>/dev/null &
 	x=$!
 	trap 'kill $x' 0
-	until xset q; do xdotool sleep .1; done >/dev/null 2>&1
+	read n <d
+	DISPLAY=:$n n=0
+	export P HOME DISPLAY XDG_RUNTIME_DIR SHELL ENV PS1
 	while read -r l
 	do	case $l in
 		''|:*)	continue
@@ -37,8 +41,8 @@ run() (
 		>log
 	done <"$steps" >$T/$1.sums
 )
-run old "$1" :91 &
-run new "$2" :92 &
+run old "$1" &
+run new "$2" &
 wait
 
 diff $T/old.sums $T/new.sums | sed -n 's/^> [0-9]* [0-9]* //p' >$T/d

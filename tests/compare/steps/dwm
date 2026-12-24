@@ -73,6 +73,8 @@ o -T parent -e sh -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; sleep 99'; x
 k super+k
 k super+j
 k q
+cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; :'; xdotool sleep .4
+k q
 : a restart keeps the tags
 kill -1 $p; xdotool sleep .3
 k super+2
