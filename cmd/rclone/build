@@ -1,9 +1,0 @@
-# its settings are in ~/local/etc/rclone
-ver='tag https://github.com/rclone/rclone v'
-build() {
-	mkdir -p $D/bin $D/usr/man/man1
-	unpack https://github.com/rclone/rclone/releases/download/v$v/rclone-v$v-linux-amd64.zip \
-		-C $D --strip-components 1 '*/rclone' '*/rclone.1'
-	mv $D/rclone $D/bin
-	mv $D/rclone.1 $D/usr/man/man1
-}
