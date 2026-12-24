@@ -276,13 +276,13 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **ScanTailor's glibc** | ScanTailor exists for glibc only, so it brings one, from Debian, in its own directory. It goes when ScanTailor is built here, or replaced. |
+| **ScanTailor's glibc** | ScanTailor's makers build it for glibc only, so it brings one, from Debian, in its own directory. It goes when ScanTailor is built here, or replaced. Qt 5, which it needs, accepts this system, but nobody has built it here yet: that takes an hour or two. |
 | **Dynamic programs** (74 of the 207 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. |
+| **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. FreeBSD has a small program for that, without BlueZ: one like it for Linux would end this. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
-| **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television. |
+| **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libxcb run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there, and `adb` too. Node, `lf`, `fzf` and `gh` come from their developers: the last three need Go's compiler, which is larger than the three together. ScanTailor needs CMake. |
 
 ## How we work on it: the tests
