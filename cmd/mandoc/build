@@ -6,9 +6,11 @@ url='https://mandoc.bsd.lv/snapshots/mandoc-$v.tar.gz'
 ver='latest https://mandoc.bsd.lv/snapshots/ mandoc'
 static=musl
 rm='bin/apropos bin/whatis bin/makewhatis bin/soelim bin/demandoc usr/man/man5'
+# UTF8_LOCALE, as it asks locale, which musl lacks, and then does without
 build() {
 	cat >configure.local <<-EOF
 	CC=$CC
+	UTF8_LOCALE=en_US.UTF-8
 	PREFIX=/usr
 	BINDIR=/bin
 	SBINDIR=/bin

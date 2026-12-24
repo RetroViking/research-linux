@@ -4,7 +4,8 @@ git=https://github.com/open-simh/simh
 ref=heads/master
 deps='pcre2 libpng zlib'
 build() {
-	make pdp11 NOVIDEO=1 NONETWORK=1
+	# musl gives fseeko64 and its like only when asked
+	make pdp11 GCC='cc -D_LARGEFILE64_SOURCE' NOVIDEO=1 NONETWORK=1
 	mkdir $D/bin
 	cp BIN/pdp11 $D/bin
 }

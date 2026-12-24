@@ -4,10 +4,16 @@ url='https://sourceware.org/elfutils/ftp/$v/elfutils-$v.tar.bz2'
 ver='listed https://sourceware.org/elfutils/ftp/ "href=\"\(0\.[0-9]*\)/"'
 deps=zlib
 build() {
+	# libelf uses none of the three, which musl lacks; the commands do,
+	# with color.c and printversion.c
+	for f in argp_parse fts_close _obstack_free
+	do	export ac_cv_search_$f='none required'
+	done
 	./configure --prefix=/usr --libdir=/lib --disable-debuginfod \
 		--disable-libdebuginfod --disable-nls --without-bzlib \
 		--without-lzma --without-zstd
-	make -C lib
+	make -C lib libeu_a_OBJECTS="xasprintf.o xstrdup.o xstrndup.o \
+		xmalloc.o next_prime.o crc32.o crc32_file.o eu-search.o error.o"
 	make -C libelf
 	make -C libelf install DESTDIR=$D
 	mkdir -p $D/lib/pkgconfig

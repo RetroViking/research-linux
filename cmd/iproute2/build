@@ -8,7 +8,8 @@ static=musl
 x='fou gue ioam l2tp macsec mptcp mroute sr tunnel vrf xfrm'
 rm=`for c in $x; do echo usr/man/man8/ip-$c.8; done`
 build() {
-	./configure --libbpf_force off
+	# or it takes libelf, which is only shared
+	PKG_CONFIG=false ./configure --libbpf_force off
 	make SUBDIRS='lib ip man/man8'
 	mkdir -p $D/bin $D/usr/man/man8
 	cp ip/ip $D/bin
