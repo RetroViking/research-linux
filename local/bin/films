@@ -1,0 +1,94 @@
+#!/bin/python3
+# films [port]: ~/srv/media/movies and tv over WebDAV, read-only, for NOVA
+# http.server lacks PROPFIND, which lists a directory, and Range, to seek
+import functools, os, re, sys
+from email.utils import formatdate
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import quote
+from xml.sax.saxutils import escape
+
+ROOT = os.path.expanduser('~/srv/media')
+SHOWN = ['movies', 'tv']
+
+LIST = '''<?xml version="1.0" encoding="UTF-8"?>
+<D:multistatus xmlns:D="DAV:">
+%s</D:multistatus>
+'''
+ENTRY = '''<D:response><D:href>%s</D:href><D:propstat><D:prop>
+<D:displayname>%s</D:displayname><D:getlastmodified>%s</D:getlastmodified>
+%s</D:prop><D:status>HTTP/1.1 200 OK</D:status></D:propstat></D:response>
+'''
+DIR = '<D:resourcetype><D:collection/></D:resourcetype>'
+FILE = '<D:resourcetype/><D:getcontentlength>%d</D:getcontentlength>'
+
+class Films(SimpleHTTPRequestHandler):
+	protocol_version = 'HTTP/1.1'
+
+	# '' for what is not shown, which is then not found
+	def translate_path(self, path):
+		p = os.path.normpath(super().translate_path(path))
+		top = os.path.relpath(p, ROOT).split('/')[0]
+		return p if top in ['.'] + SHOWN else ''
+
+	def reply(self, code, body=b'', **headers):
+		self.send_response(code)
+		for h in headers:
+			self.send_header(h.replace('_', '-'), headers[h])
+		self.send_header('Content-Length', len(body))
+		self.end_headers()
+		self.wfile.write(body)
+
+	# a page for a browser would name what is not shown
+	def list_directory(self, path):
+		self.reply(200)
+
+	def do_OPTIONS(self):
+		self.reply(200, DAV='1', Allow='OPTIONS, GET, HEAD, PROPFIND')
+
+	def do_PROPFIND(self):
+		self.rfile.read(int(self.headers.get('Content-Length', 0)))
+		p = self.translate_path(self.path)
+		if not os.path.exists(p):
+			return self.send_error(404)
+		l = [p]
+		if os.path.isdir(p) and self.headers.get('Depth') != '0':
+			l += [p + '/' + n for n in os.listdir(p)
+				if p != ROOT or n in SHOWN]
+		x = ''
+		for f in filter(os.path.exists, l):
+			d = os.path.isdir(f)
+			u = f[len(ROOT):] + '/' * d
+			x += ENTRY % (quote(os.fsencode(u)),
+				escape(os.path.basename(f)),
+				formatdate(os.path.getmtime(f), usegmt=True),
+				DIR if d else FILE % os.path.getsize(f))
+		# replace, or one name that is not UTF-8 fails the whole list
+		self.reply(207, (LIST % x).encode(errors='replace'),
+			Content_Type='text/xml; charset=utf-8')
+
+	def do_GET(self):
+		p = self.translate_path(self.path)
+		r = re.fullmatch(r'bytes=(\d*)-(\d*)',
+			self.headers.get('Range', ''))
+		if not r or not os.path.isfile(p):
+			return super().do_GET()
+		n = os.path.getsize(p)
+		a, b = r.groups()
+		if a:
+			a, b = int(a), min(int(b or n), n - 1)
+		else:
+			a, b = max(n - int(b or 0), 0), n - 1
+		if a > b:
+			return self.reply(416, Content_Range='bytes */%d' % n)
+		self.send_response(206)
+		self.send_header('Content-Type', self.guess_type(p))
+		self.send_header('Content-Range', 'bytes %d-%d/%d' % (a, b, n))
+		self.send_header('Content-Length', b - a + 1)
+		self.end_headers()
+		with open(p, 'rb') as f:
+			self.connection.sendfile(f, a, b - a + 1)
+
+port = int(sys.argv[1]) if sys.argv[1:] else 8080
+handler = functools.partial(Films, directory=ROOT)
+# None, or it wakes up twice a second
+ThreadingHTTPServer(('', port), handler).serve_forever(None)

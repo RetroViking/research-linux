@@ -2,7 +2,7 @@
 # boot: what did not come up, half a minute after a login, when all is started
 # the network and Bluetooth's state are the bar's to show
 for p in hotplugd keyd dbus-daemon bluetoothd wpa_supplicant sdhcp cron \
-	dwm status clipkeep xhidecursor pipewire wireplumber rclone
+	dwm status clipkeep xhidecursor pipewire wireplumber films
 do	pgrep -x $p >/dev/null || echo "not running: $p"
 done
 while read d m _

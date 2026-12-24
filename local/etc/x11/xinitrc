@@ -10,15 +10,6 @@ clipkeep &
 : it may outlive X
 test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
 : films and TV shows, for the phone, over WebDAV on port 8080
-: a socket made here, on IPv4 alone, as --addr takes the public IPv6 address too
-: without --config rclone makes ~/.config/rclone
-python3 -c 'import os, socket, sys
-s = socket.create_server(("", 8080))
-s.set_inheritable(True)
-os.dup2(s.fileno(), 3)
-os.environ.update(LISTEN_FDS="1", LISTEN_PID=str(os.getpid()))
-os.execvp(sys.argv[1], sys.argv[1:])' \
-	rclone serve webdav -q --config /dev/null --read-only \
-	--include '/{movies,tv}/**' $HOME/srv/media &
+films &
 
 exec dwm
