@@ -2,7 +2,7 @@
 git=https://gitlab.freedesktop.org/libinput/libinput.git
 ref='tags/1.[0-9]*.[0-9]'
 deps='libevdev mtdev libudev-zero'
-conf='-Dlibwacom=false -Ddebug-gui=false -Dtests=false'
+conf='-Dlua-plugins=disabled -Dlibwacom=false -Ddebug-gui=false -Dtests=false'
 # etc/libinput is empty, for overrides
 rm='etc/libinput bin/libinput usr/lib/libinput/libinput-*
 	usr/man/man1/libinput-quirks-*'

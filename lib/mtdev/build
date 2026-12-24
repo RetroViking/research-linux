@@ -1,4 +1,5 @@
 # no public git
 url='https://bitmath.org/code/mtdev/mtdev-$v.tar.bz2'
 ver='latest https://bitmath.org/code/mtdev/ mtdev'
+conf='--disable-shared --with-pic'
 rm='bin/*'

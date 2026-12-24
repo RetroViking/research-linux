@@ -1,5 +1,5 @@
 git=https://gitlab.freedesktop.org/libevdev/libevdev.git
 ref='tags/libevdev-1.*'
 deps=python
-conf='-Dtests=disabled -Ddocumentation=disabled'
+conf='-Ddefault_library=static -Dtests=disabled -Ddocumentation=disabled'
 rm='bin/*'
