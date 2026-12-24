@@ -52,6 +52,16 @@ Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows
 
 The pages of small sites are saved in `~/projects/distro/doc`, as sites go down: `init`, `autoconf`, `musl`, `rocks`, `sucks`, `harm-less`.
 
+### Weighed, and left
+
+Each was tried here, on the day given. Look again only if its reason has gone.
+
+- muon, Meson in C (2026-12-25): it sets up 51 of our 57 packages that use Meson, in a second or two each, where Meson takes five. glib, gtk3, at-spi2-core, intel-vaapi-driver, pulseaudio and wireplumber stop it, each on a trifle. But only Meson would go, 4.3 MB: Python stays for `yt-dlp`, and for the scripts of mesa, glib and libxcb. Two tools for one job are worse than one, so it is all or nothing.
+- QuickJS for Node, in `yt-dlp` (2026-12-25): the same answers in twice the time, 44 seconds and not 22. Node is here for the user's own work too.
+- GNU's `install`, `ln` and `dd` (2026-12-25): the kernel needs them on four lines only (`install file -m 644 directory`, `ln -n`, `dd status=none`), but each `make install` finds them first, so to drop them is to build every package again and compare.
+- Qt 6 from Void, for ScanTailor (2026-12-25): it brings Kerberos, LDAP, OpenSSL and 40 MB of ICU.
+- musl's development branch (2026-12-25): what it has since our release, in memory safety, we have as patches.
+
 ## Overcome our own limits
 
 To be the best is also to overcome what limits the system today. "Work in progress", in [the README](../README.md), lists it: the dynamic programs, which keep the system from being static throughout; on bad software, such as D-Bus, GLib and GTK, and systemd's interfaces; on programs that come already built. The reasons there say why each one stays for now, not that it must stay forever. Take them one at a time, the one that holds back the most first:

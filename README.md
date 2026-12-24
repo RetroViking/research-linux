@@ -283,7 +283,7 @@ the reason goes.
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television. |
-| **Programs that come already built** | Firefox takes too long to build on this computer. Void Linux builds it for musl, and we take it from there, and `adb` too. ScanTailor needs CMake. |
+| **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there, and `adb` too. Node, `lf`, `fzf` and `gh` come from their developers: the last three need Go's compiler, which is larger than the three together. ScanTailor needs CMake. |
 
 ## How we work on it: the tests
 
