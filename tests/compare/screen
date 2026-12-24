@@ -39,7 +39,7 @@ run() (
 		scrot - >$n.png
 		printf '%s\n' "`cat $n.png log | cksum` $n $l"
 		>log
-	done <"$steps" >$T/$1.sums
+	done <$steps >$T/$1.sums
 )
 run old "$1" &
 run new "$2" &
