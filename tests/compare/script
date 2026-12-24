@@ -29,7 +29,7 @@ sed -f $T/sed "$1" >$T/old && sed -f $T/sed "$2" >$T/new || exit
 : whatever is left would be the real thing
 for d in PATH= $FAKE
 do	grep "\(^\|[^A-Za-z0-9_.}]\)$d/" $T/old $T/new && {
-		echo 'script: these would reach the real programs, or files' 1>&2
+		echo 'script: these would reach real programs, or files' 1>&2
 		rm -rf $T
 		exit 1
 	}

@@ -6,6 +6,6 @@ static=musl
 build() {
 	$CC $CFLAGS -c lp*.c
 	ar rc liblpeg.a lp*.o
-	mkdir -p $D/lib
+	mkdir $D/lib
 	cp liblpeg.a $D/lib
 }
