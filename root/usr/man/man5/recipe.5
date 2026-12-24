@@ -101,6 +101,23 @@ gets an archive, and unpacks it with the options of
 .TP
 appimage \fIaddress directory\fP
 unpacks an AppImage, and does not run it.
+.SH "A LIBRARY WITH ONE USER"
+A library is shared so that many programs can use one copy.
+If only one uses it, it is an archive instead, and goes into that program,
+which can stay dynamic for the rest.
+Its conf says \-\-disable-shared, or \-Ddefault_library=static for meson.
+.I Makeall
+builds the program again when the archive changes, so two kinds stay shared:
+one whose package has other libraries that are shared, as
+.I makeall
+cannot tell which of them changed;
+and one whose user takes an hour to build, as libdav1d in ffmpeg.
+.PP
+An archive does not bring the libraries that it needs itself:
+pkg-config \-\-static names them.
+A program without them does not link.
+A shared library does, and fails only when it is loaded: ldd says so first.
+What goes into a shared library needs \-\-with-pic, which meson does by itself.
 .SH "SEE ALSO"
 makeall(8), hier(7)
 .SH BUGS

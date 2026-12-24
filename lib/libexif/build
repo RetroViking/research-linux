@@ -2,4 +2,4 @@
 # git needs gettext
 url='https://github.com/libexif/libexif/releases/download/v$v/libexif-$v.tar.bz2'
 ver='tag https://github.com/libexif/libexif v'
-conf=--disable-docs
+conf='--disable-docs --disable-shared'
