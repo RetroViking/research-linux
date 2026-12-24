@@ -1,17 +1,44 @@
 # 05: be the best
 
-Do your best to beat absolutely everything else available (a core goal of the project), but also be aware of how other people do it in case you're missing something. Just for referencing, because we have to go above and beyond these various and diverse attempts:
+Do your best to beat absolutely everything else available (a core goal of the project), but also be aware of how other people do it in case you're missing something.
 
-- <https://git.2f30.org/fs/files.html>
-- <https://github.com/oasislinux/etc>
-- <https://troubleshooters.com/linux/diy/suckless_init_on_plop.htm> (saved as ~/projects/distro/doc/init; random info I found while googling)
-- <https://suckless.org/faq/> (about why they don't like autoconf; the three pages it links are saved as ~/projects/distro/doc/autoconf)
-- <https://github.com/oasislinux/oasis>
-- <https://git.2f30.org/morpheus/>
-- <https://git.2f30.org/fs/>
-- <https://github.com/kisslinux/>
+Many others have asked what a minimalist distro is, and have put real work into an answer. Ours is a thing of its own, a tribute to v7, but there is much we'd never discover playing solo: a problem we struggle with for weeks may have a known, established solution, ready in the community, to which we're blind. So referencing is important. Look for:
 
-`git://git.2f30.org` answers no clone (2026-12-23): read its files on the web. The other three clone in seconds. What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job.
+- a way out of what still plagues "Work in progress", in the README, that someone has found already;
+- better software than ours, which would end some dependency hell and library-vomit;
+- simpler ways to do what we do, easier to maintain and to use, that put our overengineered workflows to shame;
+- packages already built, as Void's Firefox for musl, which took us way too long to think of;
+- where we have the upper hand: useful to know too, and not to take for granted, but to take further.
+
+## The other systems
+
+- oasis, static throughout: <https://github.com/oasislinux/oasis>, and its start scripts, in Plan 9's rc: <https://github.com/oasislinux/etc>
+- KISS: <https://codeberg.org/kiss-community>, where `repo` and `community` hold the recipes, `kiss` is its `makeall`, and `init` what runs at boot. The first ones, at <https://github.com/kisslinux/>, are archived, with nothing new since April 2024. Its Firefox is built without D-Bus.
+- Morpheus: <https://git.2f30.org/morpheus/>, <https://git.2f30.org/fs/> and [its file list](https://git.2f30.org/fs/files.html). `git://git.2f30.org` answers no clone (2026-12-23): read it on the web. The others clone in seconds.
+- Iglunix, which has no GNU program but `make`, by its own word: <https://github.com/iglunix/iglunix>. It builds the kernel with byacc and OpenBSD's `m4`, by two short patches, though for an old one (6.1). For "GNU's tools", in the README.
+- All that run on musl, twenty-five of them: <https://wiki.musl-libc.org/projects-using-musl>. Each has met what musl breaks, and its patches are there to take.
+- sinit with daemontools, from nothing: <https://troubleshooters.com/linux/diy/suckless_init_on_plop.htm> (random info I found while googling)
+
+What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job.
+
+## Better software
+
+- <https://suckless.org/rocks/> and <https://wiki.musl-libc.org/alternatives>: small programs and libraries, by what they do
+- <https://github.com/173duprot/harm-less>: the same, the best first, by one person's taste, not updated since 2023
+- <https://suckless.org/sucks/>, and its page on [systemd](https://suckless.org/sucks/systemd/): what to avoid, why, and what to take in its place
+- <https://suckless.org/faq/>: why they don't like autoconf
+
+A name on a list is only a lead: see that it still lives, and that it does what ours does. herbe, for example, shows notes without D-Bus or a daemon, in 220 lines, but one after another, where `ch` replaces its own as the volume changes.
+
+Who has a program built already, or a recipe for it, [Repology](https://repology.org) says, for all systems at once:
+
+```
+curl https://repology.org/api/v1/project/scantailor-advanced | jq -r '.[].repo' | sort -u
+```
+
+Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows Void's packages for glibc alone, so ask Void's musl index too, as makeall's `void` does. ScanTailor is on none of them (2026-12-25).
+
+The pages of small sites are saved in `~/projects/distro/doc`, as sites go down: `init`, `autoconf`, `musl`, `rocks`, `sucks`, `harm-less`.
 
 ## Overcome our own limits
 

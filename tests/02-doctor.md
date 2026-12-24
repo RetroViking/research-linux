@@ -7,7 +7,7 @@ Some links for convenience; your search is not limited here, I'm just providing 
 - <https://github.com/oasislinux/oasis>
 - <https://git.2f30.org/morpheus/>
 - <https://git.2f30.org/fs/>
-- <https://github.com/kisslinux/>
+- <https://codeberg.org/kiss-community>
 
 ## Stress the programs
 

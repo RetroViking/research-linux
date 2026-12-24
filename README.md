@@ -252,9 +252,10 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 
 ## What is not here
 
-suckless and cat-v explain why these programs are [harmful](https://harmful.cat-v.org/software/).
-If a package needs one of them, look first for another package, then for another way to
-build it.
+[suckless](https://suckless.org/sucks/) and [cat-v](https://harmful.cat-v.org/software/) explain
+why these programs are harmful. If a package needs one of them, look first for another package,
+for example among [those that suckless recommends](https://suckless.org/rocks/), then for another
+way to build it.
 
 - **systemd** and its parts (udev, logind, journald). sinit, `/etc/rc`, `hotplugd` and
   `login` do their work. libudev-zero answers the programs that ask for udev.
@@ -342,10 +343,11 @@ There are three kinds of programs:
 ### To add a package
 
 1. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`, or let Claude write it. See
-   first how [KISS](https://github.com/kisslinux/repo),
+   first how [KISS](https://codeberg.org/kiss-community/repo),
    [Alpine](https://gitlab.alpinelinux.org/alpine/aports),
    [Void](https://github.com/void-linux/void-packages/tree/master/srcpkgs) and
    [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package.
+   [Repology](https://repology.org) names all the systems that have it.
 2. Run `makeall <name>`. It names each new file that [hier(7)](root/usr/man/man7/hier.7) does
    not explain. Say there what the file is for. If you cannot, delete it with `rm` in the
    recipe.
