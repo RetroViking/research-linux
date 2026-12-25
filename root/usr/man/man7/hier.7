@@ -62,6 +62,8 @@ the C++ compiler
 makes C++'s names readable
 .IP cal
 the calendar
+.IP calendar
+reminds you of the dates in your file calendar, by mail
 .IP cat
 joins files
 .IP cc
@@ -206,6 +208,8 @@ asks for your password, and starts your shell
 lists a directory
 .IP lsusb
 lists what is on USB
+.IP mail
+shows your letters, and sends one to a user of this computer
 .IP make
 builds what is older than its source
 .IP makeall
@@ -846,6 +850,30 @@ keyd's
 .RS
 .IP bin
 a link to /bin, as many scripts start with #!/usr/bin/env
+.IP doc/
+the second volume of v7's manual: papers that teach, where a page of
+.IR man (1)
+answers
+.RS
+.IP beginners
+UNIX for Beginners, the first to read
+.IP edtut
+.IP adv.ed
+the editor ed, and then more of it
+.IP shell
+the shell, by Bourne, who wrote it
+.IP awk
+.IP make
+.IP sed
+each of these programs
+.IP bc
+.IP dc
+the calculators
+.IP uprog
+UNIX Programming: what a C program asks of the system
+.IP cacm
+the UNIX Time-Sharing System: what it is, by Ritchie and Thompson
+.RE
 .IP include/
 standard #include files, and each library's
 .IP lib/
@@ -943,6 +971,20 @@ public files
 the character set,
 .IR ascii (7)
 .RE
+.IP spool/
+what waits
+.RS
+.IP calendar
+the day on which
+.IR calendar (1)
+last sent mail; written by it
+.IP mail/
+mailboxes, written by
+.IR mail (1)
+.RS
+.IP ...
+.RE
+.RE
 .IP src/
 the system's source, a git repository
 .RS
@@ -1028,7 +1070,8 @@ it is out of PATH, so scripts name it in full.
 What the compiler, the linker and the loader take is in /lib.
 What one program keeps for itself is in /usr/lib:
 its data, and the programs that only it runs, as diffh was, for diff.
-What you read is in /usr/man and /usr/pub.
+What you read is in /usr/man, /usr/doc and /usr/pub,
+and what waits for you, as mail does, in /usr/spool.
 What a program keeps while it runs is in /tmp,
 and the little that must last is in /etc.
 .PP

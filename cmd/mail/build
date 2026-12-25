@@ -1,0 +1,9 @@
+# letters between the users of this computer, and from calendar; from v7's mail.c
+# setuid, to write in the mailbox of another
+static=musl
+build() {
+	mkdir -p $D/bin $D/usr/man/man1 $D/usr/spool/mail
+	$CC $CFLAGS $LDFLAGS -o $D/bin/mail mail.c
+	chmod u+s $D/bin/mail
+	cp mail.1 $D/usr/man/man1
+}

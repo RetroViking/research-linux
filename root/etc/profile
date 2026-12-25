@@ -9,5 +9,6 @@ export XDG_DATA_DIRS=/usr/lib FONTCONFIG_PATH=/usr/lib/font NO_AT_BRIDGE=1
 export XDG_CACHE_HOME=$DOTS/var/cache XDG_CONFIG_HOME=$DOTS/etc
 export XDG_DATA_HOME=$DOTS/share XDG_STATE_HOME=$DOTS/var/state
 export ENV=$XDG_CONFIG_HOME/shell/kshrc XDG_RUNTIME_DIR=/tmp/$USER
+export MAIL=/usr/spool/mail/$USER
 test -d $XDG_RUNTIME_DIR || mkdir -m 700 $XDG_RUNTIME_DIR
 test -r $XDG_CONFIG_HOME/shell/profile && . $XDG_CONFIG_HOME/shell/profile

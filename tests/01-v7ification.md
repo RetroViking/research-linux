@@ -31,7 +31,7 @@ Raise one again only if its reason no longer holds:
 - The password hashes stay in /etc/shadow: in /etc/passwd, where v7 had them, any user could read them, daemon included.
 - /etc/fstab stays: v7's rc mounted /usr by name, but v8 had fstab.
 - accton, ddate, update, wall, write and mesg don't come back: there is one user, and Linux syncs the disks itself.
-- look, spell and calendar, with /usr/dict, only if I say I'd use them; so too man's -w, and egrep and fgrep as commands of their own. No /usr/adm, as the system keeps no log.
+- look and spell, with /usr/dict, only if I say I'd use them (calendar came on 2026-12-25, with mail); so too man's -w, and egrep and fgrep as commands of their own. No /usr/adm, as the system keeps no log.
 - A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
 - Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.
 - pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop and keyd's place in /bin stay at my word.

@@ -1,0 +1,118 @@
+.TH MAIL 1
+.SH NAME
+mail \- send or receive mail among users
+.SH SYNOPSIS
+.B mail
+person ...
+.br
+.B mail
+[
+.B \-pqr
+] [
+.B \-f
+file ]
+.SH DESCRIPTION
+.I Mail
+with no person prints your mail,
+message by message, in last-in, first-out order;
+.B \-r
+causes first-in, first-out order.
+With
+.BR \-p ,
+the mail is printed with no questions asked;
+otherwise, for each message,
+.I mail
+reads a line from the standard input to direct disposition of the message.
+.TP
+newline
+Go on to next message.
+.TP
+d
+Delete message and go on to the next. dq deletes it, and quits.
+.TP
+p
+Print message again.
+.TP
+\-
+Go back to previous message.
+.TP
+.RI "s [" " file " "] ..."
+Save the message in the named
+.I files
+(`mbox' default), and delete it.
+.TP
+.RI "w [" " file " "] ..."
+The same, without its first line.
+.TP
+.RI "m [" " person " "] ..."
+Mail the message to the named
+.I persons
+(yourself is default), and delete it.
+.TP
+EOT (control-D)
+Put unexamined mail back in the mailbox and stop.
+.TP
+q
+Same as EOT.
+.TP
+x
+Exit, without changing the mailbox file.
+.TP
+!command
+Escape to the shell to do
+.IR command .
+.TP
+?
+Print a command summary.
+.PP
+An interrupt stops the printing of the current letter.
+With
+.BR \-q ,
+it ends
+.IR mail ,
+without changing the mailbox.
+.PP
+When
+.I persons
+are named,
+.I mail
+takes the standard input up to an end-of-file
+(or a line with just `.')
+and adds it to each person's mailbox.
+The message is preceded by the sender's name and a postmark.
+Lines that look like postmarks are prepended with `>'.
+A
+.I person
+is a user name recognized by
+.IR login (1).
+An empty message is not sent.
+.PP
+The
+.B \-f
+option causes the named file, e.g. `mbox',
+to be printed as if it were the mail file.
+.PP
+Each user owns his own mailbox,
+which is by default generally readable but not writable.
+The command does not delete an empty mailbox nor change its mode,
+so a user may make it unreadable if desired.
+.PP
+While there is mail for you, each new terminal says so.
+One that is open says when a letter comes:
+.IR ksh (1)
+looks at $MAIL.
+.SH FILES
+.ta 2i
+/usr/spool/mail/*	mailboxes
+.br
+/etc/passwd	to identify sender and locate persons
+.br
+mbox	saved mail
+.br
+dead.letter	unmailable text
+.SH "SEE ALSO"
+calendar(1), environ(5)
+.SH BUGS
+It knows only the users of this computer.
+v7's could send to another, by
+.IR uucp .

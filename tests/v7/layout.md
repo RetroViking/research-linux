@@ -55,5 +55,6 @@ What the questions don't make plain, or what is easily taken for something else.
 - There is one disk, so the first question is gone, and the second halves with it: one `/bin`, and no `/usr/tmp`. To bring them back would be the letter without its reason. Nor is there a place for programs that people share, as `/usr/public` was in 4.2BSD ("binaries of user programs - write permission to everyone"): there is one person.
 - `/lib` and `/usr/lib` stay two by the second question alone: what the compiler, the linker and the loader take, and what one program keeps for itself.
 - `/tmp` in memory is v7's, to the letter: small, fast, and empty after each start.
+- `/usr/doc` and `/usr/spool` came on 2026-12-25, for the reasons that v7 had: a paper teaches where a page answers, and mail waits.
 - v7's tape had two file systems: one of binaries, "so UNIX will run", and one with "all of the source and documentation". Ours are the release named `packages`, and this repository.
 - `/usr/src/root` has a second copy of what v7 kept once: `/etc/rc`, `man`, the pages. v7's `dump` saved a whole disk, and git saves a directory.

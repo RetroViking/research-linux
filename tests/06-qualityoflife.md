@@ -62,7 +62,7 @@ What decides this is what it stands on, more than how well it is written:
 
 Some jobs can't be finished, as what they follow never stands still: `yt-dlp` follows YouTube, and Firefox the web. Those stay other people's, however large.
 
-So before one is written, and for each that we have (`btd`, `notify-send`, `clipkeep`, `unmute`, `films`, and the scripts): what does it stand on, and which of it can change without asking us? Then read its `git log`. A mistake of ours mended, or a wish of the user's, is no fault. A change because something moved under it is: put it on firmer ground, or give the job back to a program that others maintain.
+So before one is written, and for each that we have (`btd`, `notify-send`, `clipkeep`, `unmute`, `mail`, `films`, and the scripts): what does it stand on, and which of it can change without asking us? Then read its `git log`. A mistake of ours mended, or a wish of the user's, is no fault. A change because something moved under it is: put it on firmer ground, or give the job back to a program that others maintain.
 
 The first find, of 2026-12-25: `menu` and `status` asked the `state` of rfkill whether Bluetooth and Wi-Fi are on. The kernel calls that file stable, but its page there adds that there will likely be another attempt to remove it. The bar would then have said `BT off` for ever. They read `soft` now, which the same page prefers. So read the page, not only the name of its directory.
 

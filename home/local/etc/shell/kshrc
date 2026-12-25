@@ -4,6 +4,9 @@ PS1='\[\e[1;35m\]\w\[\e[m\] % '
 HISTSIZE=100000 HISTFILE=$XDG_STATE_HOME/ksh_history
 set -o vi -o vi-tabcomplete
 
+# as login says in v7, but X covers what login says here
+test -s "$MAIL" && echo You have mail.
+
 . $XDG_CONFIG_HOME/shell/shortcutrc
 . $XDG_CONFIG_HOME/shell/aliasrc
 

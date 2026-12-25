@@ -34,7 +34,7 @@ The hook also names each script in your `~/local` that lost its execute bit, whi
 
 ## Commands that fail here
 
-`slips` holds the forms that Claude types from habit, and that this system does not have: `head -c`,
+`slips` holds the forms that Claude types from habit, and that this system does not have: `cat -n`,
 `sed -i`, `timeout`. Each line has a pattern, a proof, and what to type. A hook,
 `home/local/etc/claude/recall`, looks there before each command of Claude's, and puts what it finds beside the
 result, as the error often went to `/dev/null`. `tidy` asks it about the scripts that changed.
@@ -131,8 +131,7 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
 
 - `v7/v7.tar.gz` is v7 itself: its programs, their source (`usr/src`) and their pages
   (`usr/man`; hier(7) is `usr/man/man7/hier.7`), and its papers, as troff source (`usr/doc`;
-  Bourne's shell tutorial is `usr/doc/shell`, and `usr/doc/summary` lists what the system
-  had). It isn't in git. To get it, here:
+  `usr/doc/summary` lists what the system had). Eleven of them are printed in `/usr/doc`. It isn't in git. To get it, here:
 
   ```
   curl -o v7/v7.tar.gz https://www.tuhs.org/Archive/Distributions/Research/Henry_Spencer_v7/v7.tar.gz
@@ -143,5 +142,8 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
   where ours differ.
 - `v7/layout.md` says why each directory of v7 is there, and what that means here.
 - `v7/ask 'command' ...` boots v7 in SIMH, on a copy of its disk, and prints what it answers, in
-  some six seconds: for what neither its pages nor its source make plain.
+  some six seconds: for what neither its pages nor its source make plain. It also printed the papers
+  of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
+  To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
+  and compare each backslash, `>>` and `"` with the source: `nroff` lost some.
 - v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.

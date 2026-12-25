@@ -409,8 +409,9 @@ trim() (
 			test -f $m -a ! -e $n && ln -s ${m##*/} $n
 		done
 	done
-	# but the layout's, at the top
-	find ./*/* -depth -type d -exec rmdir {} + 2>/dev/null || :
+	# but the layout's, at the top, and mail's, empty until there is some
+	find ./*/* -depth -type d ! -path ./usr/spool/mail \
+		-exec rmdir {} + 2>/dev/null || :
 	# they print a library's flags, for builds
 	for f in bin/*-config
 	do	test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }
@@ -526,8 +527,9 @@ installed() {
 # checks $D, and installs it
 put() {
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
-	grep -Ev '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new |
-	grep -Ev '^/(bin|boot|etc|lib|usr/(include|lib|man|pub))(/|$)' &&
+	grep -Ev -e '^/(bin|boot|etc|lib)(/|$)' \
+		-e '^/usr/(doc|include|lib|man|pub|spool)(/|$)' \
+		-e '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new &&
 	die "$p: these files break the layout"
 	# one program for each job
 	others

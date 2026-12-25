@@ -171,7 +171,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **awk.** A small language for text in columns. | `awk` of its authors | `awk` | `gawk` or `mawk` |
 | **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano` or `vim`, and a graphical one |
 | **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |
-| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc` | `man`, a short script, with `nroff` | man-db, with groff. It can also search all the pages |
+| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc`; and v7's papers, in `/usr/doc` | `man`, a short script, with `nroff`; and papers, in `/usr/doc` | man-db, with groff. It can also search all the pages |
 | **Character table.** The computer keeps numbers, not letters. The table gives each letter its number. | `/usr/pub/ascii`, and UTF-8 for the letters of all languages | `/usr/pub/ascii` | `man ascii`, and UTF-8 |
 | **Archives.** Many files in one, made smaller. | `tar` (of libarchive), `gzip`, `bzip2`, `xz`, `zstd` | `tar`, for tapes, which made nothing smaller | GNU `tar`, `gzip`, `bzip2`, `xz`, `zstd` |
 
@@ -218,6 +218,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM, which can also ask a server or a fingerprint reader |
 | **root.** The user who can do everything. You become root for one command. | `doas` and `su` | `su` | `sudo`, `su` and polkit |
 | **Jobs at set times.** | `cron` | `cron` | systemd's timers, and `cron` |
+| **Mail.** Letters between the users of one computer, and from its programs. | `mail`, and `calendar`, which reminds you of dates | `mail` and `calendar` | None: people read their mail on the web, or in Thunderbird, if they install it |
 | **Log.** What the programs say when nobody looks. | None: errors go to the console, and are lost when you turn off the computer | `/usr/adm/messages`, for errors of the hardware | journald, a part of systemd, which keeps all; Ubuntu also has rsyslog |
 
 ## Principles
