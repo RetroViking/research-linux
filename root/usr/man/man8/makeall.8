@@ -234,6 +234,11 @@ leaves out, and each name there that is no longer on the disk.
 Say in /usr/src/root/usr/man/man7/hier.7 what the file is for,
 or name it in the recipe's rm.
 .PP
+Each program of /bin and /etc that does not start any more,
+because a library that it needs is not there, or has lost a function.
+.B makeall \-b
+puts the library back.
+.PP
 The programs that run, and keep the files that this run replaced until they start again:
 at your next login, if they are of the screen, as Xorg, dwm and st;
 or at the next boot, if they are linux, which is the kernel, or init, or what

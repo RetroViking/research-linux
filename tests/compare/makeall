@@ -16,11 +16,11 @@ export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_NAME \
 
 commit() { git add -A && git commit -qm "$1"; }
 
-# lib version soname: a tarball of lb
+# lib version soname [function]: a tarball of lb
 lib() {
 	mkdir $U/lb-$1
 	cd $U/lb-$1
-	echo 'int lb(void) { return 1; }' >lb.c
+	echo "int ${3-lb}(void) { return 1; }" >lb.c
 	cat >configure <<!
 #!/bin/sh
 cat >Makefile <<\M
@@ -213,6 +213,8 @@ life() {
 		s|^	PATH=/bin$|	PATH=\$T/bin:/bin|
 		/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
+		s|/bin/\\* /etc/\\*|\$R/bin/*|
+		s|ldd \\\$f|LD_LIBRARY_PATH=\$R/lib &|
 		s|/proc/\[0-9\]|\$R&|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
 	# or it would be the real doas, on the real root
@@ -363,6 +365,8 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	echo >>$S/cmd/uses/src/lb.c
 	step 'a change of yours' uses
 	git -C $S/cmd/uses/src checkout -q .
+	lib 5.0 4 other
+	step 'a library that loses a function'
 	step 'nothing is left to do'
 }
 

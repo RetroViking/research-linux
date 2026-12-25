@@ -732,6 +732,10 @@ s=/usr/lib/glib-2.0/schemas
 case $built in
 ?*)	test -d $s && doas /usr/lib/build/glib-compile-schemas $s
 	tests/hier
+	# musl looks for every name as a program starts, and so does its ldd
+	for f in /bin/* /etc/*
+	do	ldd $f 2>&1 | grep -m1 '^Error'
+	done
 	# a program keeps the files it began with, though they are replaced
 	l=`doas grep -lsE ' /(bin|etc|lib|usr/lib)/.* \(deleted\)$' \
 		/proc/[0-9]*/maps | sed 's/maps$/comm/' | xargs cat | sort -u`
