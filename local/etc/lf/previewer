@@ -57,7 +57,7 @@ text/*|*/xml|application/*json)
 	pad <$f
 	exit;;
 audio/*|application/octet-stream)
-	# what ffprobe can't read (/etc/utmp) goes on to file
+	# what ffprobe can't read (/etc/utmp) goes on to the last line
 	i=`ffprobe -hide_banner "$f" 2>&1` && printf '%s\n' "$i" | pad && exit;;
 application/*zip*|application/*tar|application/x-xz|\
 application/x-7z-compressed|application/*rar*)
