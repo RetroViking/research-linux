@@ -5,8 +5,9 @@ Subject: [PATCH] sndiod: open a device in the modes of its sub-devices
 
 As sndiod(8) says of -f. It opened the microphone with -m play too.
 ---
- sndiod/dev.c | 6 +++++-
- 1 file changed, 5 insertions(+), 1 deletion(-)
+ sndiod/dev.c     | 6 +++++-
+ sndiod/siofile.c | 2 +-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
 
 diff --git a/sndiod/dev.c b/sndiod/dev.c
 index 6160de1..a8236d5 100644
@@ -25,3 +26,16 @@ index 6160de1..a8236d5 100644
  	d->round = dev_round;
  	d->bufsz = dev_bufsz;
  	d->rate = dev_rate;
+diff --git a/sndiod/siofile.c b/sndiod/siofile.c
+index 155134e..93ae249 100644
+--- a/sndiod/siofile.c
++++ b/sndiod/siofile.c
+@@ -105,7 +105,7 @@ dev_sio_open(struct dev *d)
+ 	struct sio_par par;
+ 	unsigned int rate, mode;
+ 
+-	mode = SIO_PLAY | SIO_REC;
++	mode = d->mode & (SIO_PLAY | SIO_REC);
+ 	d->sio.hdl = sio_open(d->path, mode, 1);
+ 	if (d->sio.hdl == NULL) {
+ 		mode = SIO_PLAY;
