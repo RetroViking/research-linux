@@ -1402,7 +1402,12 @@ called(int fd)
 	if ((s = accept4(fds[fd].fd, (struct sockaddr *)&a, &n,
 	    SOCK_NONBLOCK | SOCK_CLOEXEC)) < 0)
 		return;
-	if (fd != LSDP && memcmp(peer, a.addr, 6)) {
+	if (fd == LSDP && !wants && fds[SIG].fd < 0) {
+		/* some look only for a telephone, and go: so we call them,
+		 * unless they speak of sound first */
+		memcpy(peer, a.addr, 6);
+		calls = in(2000);
+	} else if (fd != LSDP && memcmp(peer, a.addr, 6)) {
 		if (wants == 'c' || (fd == LAVC && fds[SIG].fd >= 0)) {
 			close(s);
 			return;
