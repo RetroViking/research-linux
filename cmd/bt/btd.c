@@ -42,6 +42,7 @@
 #define RING    (1 << 17)       /* bytes, 0.7 s */
 #define DELAY   125             /* ms, of headphones that do not say */
 #define IDLE    5000            /* ms without sound, and the radio rests */
+#define LOUD    84              /* of 127, the most they may begin with */
 
 #define MIN(a, b)       ((a) < (b) ? (a) : (b))
 #define MAX(a, b)       ((a) > (b) ? (a) : (b))
@@ -910,13 +911,17 @@ static void
 louder(int v)
 {
 	struct msg m;
-	int new = level < 0;
+	unsigned char b = LOUD;
 
-	level = v;
-	if (new) {
+	if (level < 0) {
+		/* a phone may have left them at the top: not into your ears */
+		if (v > LOUD)
+			order(CONTROL, SETVOLUME, &b, 1);
+		level = MIN(v, LOUD);
 		describe();
 		return;
 	}
+	level = v;
 	memset(&m, 0xff, sizeof(m));
 	m.u.set.addr = htons(1);
 	m.u.set.val = htons(v);

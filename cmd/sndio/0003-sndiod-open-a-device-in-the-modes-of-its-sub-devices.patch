@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 04:15:02 +0200
+Subject: [PATCH] sndiod: open a device in the modes of its sub-devices
+
+As sndiod(8) says of -f. It opened the microphone with -m play too.
+---
+ sndiod/dev.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/sndiod/dev.c b/sndiod/dev.c
+index 6160de1..a8236d5 100644
+--- a/sndiod/dev.c
++++ b/sndiod/dev.c
+@@ -856,7 +856,11 @@ dev_allocbufs(struct dev *d)
+ int
+ dev_open(struct dev *d)
+ {
+-	d->mode = MODE_AUDIOMASK;
++	struct opt *o;
++
++	d->mode = 0;
++	for (o = opt_list; o != NULL; o = o->next)
++		d->mode |= o->mode & MODE_AUDIOMASK;
+ 	d->round = dev_round;
+ 	d->bufsz = dev_bufsz;
+ 	d->rate = dev_rate;

@@ -1,0 +1,24 @@
+.TH UNMUTE 8
+.SH NAME
+unmute \- open a sound card
+.SH SYNOPSIS
+.B /etc/unmute
+.I control
+.SH DESCRIPTION
+The kernel starts each sound card muted.
+.I Unmute
+turns on what you hear, all the way up: the master, the speakers and the plug of
+the headphones.
+So
+.IR sndiod (8)
+alone makes the sound fainter.
+It also lets the card mute the speakers while headphones are in the plug.
+.PP
+.I /etc/hotplug
+runs it for each card, whose
+.I control
+is /dev/snd/controlC0, controlC1, and so on.
+.SH SEE ALSO
+sndiod(8), hotplugd(8)
+.SH BUGS
+It knows the names that Intel's sound cards give to their parts.
