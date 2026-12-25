@@ -67,7 +67,7 @@ xdotool mousemove 35 760 click 1
 xdotool mousemove 10 760 click 3
 xdotool mousemove 10 760 click 1
 xdotool mousemove 700 760 click 2
-xsetroot -name 'a status'
+xprop -root -f WM_NAME 8s -set WM_NAME 'a status'
 : swallowing
 o -T parent -e sh -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
 k super+k

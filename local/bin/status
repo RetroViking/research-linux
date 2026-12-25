@@ -4,7 +4,9 @@
 # builtins, so that a busy computer still shows it
 LC_ALL=C export LC_ALL
 T=/tmp/p$$
-trap 'rm -f $T; xsetroot -name ""; exit' 0 1 2 3 15
+# the name of the root window, which dwm shows
+bar() { xprop -root -f WM_NAME 8s -set WM_NAME "$1"; }
+trap 'rm -f $T; bar ""; exit' 0 1 2 3 15
 
 B=`echo /sys/class/power_supply/BAT?*`
 E=`echo /sys/class/net/e*/operstate`
@@ -107,6 +109,6 @@ do	otd=$td
 		b="  BATT $c% ($bs)  ::"
 	esac
 	m="$b$ts$t  DISK $disk  |  RAM $(((a-f)*100/a))%  |  TEMP $cpu"
-	xsetroot -name "$m  |  BT $bt  |  WIFI $net  |  $td  $eth$vpn"
+	bar "$m  |  BT $bt  |  WIFI $net  |  $td  $eth$vpn"
 	sleep 10 & wait
 done

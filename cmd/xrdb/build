@@ -1,4 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/app/xrdb.git
-ref='tags/xrdb-1.*'
-deps=libXmu
-conf=-Dcpp=/lib/cpp

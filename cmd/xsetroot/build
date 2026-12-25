@@ -1,3 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/app/xsetroot.git
-ref='tags/xsetroot-*'
-deps='libXmu libXcursor xbitmaps'

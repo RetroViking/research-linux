@@ -70,11 +70,13 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 		(file.modified and ' [+] ' or ' ')
 	local n = #file.lines
 	local pos = (' %d%% L:%d/%d  C:%d '):format(
-		n > 0 and sel.line * 100 // n or 0, sel.line, n, sel.col)
+		n > 0 and math.floor(sel.line * 100 / n) or 0, sel.line, n, sel.col)
 	win:status(left, (win.syntax or '') .. '  ' .. pos)
 	local y, w, a = win.height - 1, win.width, m and #m[1] + 2 or 0
 	for x = 0, a - 1 do win:style_pos(style[vis.mode], x, y) end
-	for x = a, utf8.len(left) - 1 do win:style_pos(info, x, y) end
+	-- by the first byte of each letter, as Lua 5.2 has no utf8
+	local _, len = left:gsub('[^\128-\191]', '')
+	for x = a, len - 1 do win:style_pos(info, x, y) end
 	for x = w - #pos, w - 1 do win:style_pos(info, x, y) end
 	-- the terminal's title, which dwm's bar shows, as with vim's set title
 	if m and name ~= title then
@@ -89,7 +91,5 @@ vis.events.subscribe(vis.events.FILE_SAVE_POST, function(file, path)
 	local base = path:match('[^/]*$')
 	if base == 'bm-files' or base == 'bm-dirs' then
 		vis:command('!shortcuts')
-	elseif base == 'xresources' then
-		vis:command('!xrdb -nocpp ' .. path)
 	end
 end)

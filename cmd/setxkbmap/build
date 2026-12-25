@@ -1,3 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/app/setxkbmap.git
-ref='tags/setxkbmap-1.*'
-deps='libxkbfile libXrandr'

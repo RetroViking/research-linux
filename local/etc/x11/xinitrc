@@ -4,7 +4,6 @@ test "$DBUS_SESSION_BUS_ADDRESS" || exec dbus-run-session "$0"
 setbg &
 status &
 xset r rate 300 50 s 1800 dpms 1800 1800 1800
-xrdb -nocpp $XDG_CONFIG_HOME/x11/xresources
 xhidecursor &
 clipkeep &
 : the sound, unless it has outlived X: c the card that is not HDMI

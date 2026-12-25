@@ -3,7 +3,6 @@
 # keys	filename				description
 bf	$XDG_CONFIG_HOME/shell/bm-files		# This file, a list of bookmarked files
 bd	$XDG_CONFIG_HOME/shell/bm-dirs		# A list of bookmarked directories similar to this file
-cfx	$XDG_CONFIG_HOME/x11/xresources		# Colors, themes and variables for X11
 
 
 # These do not update automatically, but on the next new instance of a program:

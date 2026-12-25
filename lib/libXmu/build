@@ -1,16 +1,14 @@
-# what xset, xrdb, xauth and xsetroot use: four files
+# what xset uses: two files
 # built directly, as configure wants libXt for the rest
 url='https://www.x.org/releases/individual/lib/libXmu-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libXmu'
 deps=libX11
 build() {
-	cd src
-	$CC $CFLAGS -I../include -c CursorName.c DefErrMsg.c GetHost.c Lower.c
-	ar rc libXmuu.a *.o
+	$CC $CFLAGS -Iinclude -c src/DefErrMsg.c src/Lower.c
+	ar rc libXmuu.a DefErrMsg.o Lower.o
 	mkdir -p $D/lib/pkgconfig $D/usr/include/X11/Xmu
 	cp libXmuu.a $D/lib
-	cd ../include/X11/Xmu
-	cp CurUtil.h Error.h SysUtil.h $D/usr/include/X11/Xmu
+	cp include/X11/Xmu/Error.h $D/usr/include/X11/Xmu
 	cat >$D/lib/pkgconfig/xmuu.pc <<-!
 	Name: Xmuu
 	Description: Mini Xmu Library
