@@ -5,5 +5,4 @@ deps='freetype glib'
 skip=test
 conf='-Dtests=disabled -Ddocs=disabled -Dglib=enabled -Dgobject=disabled \
 	-Dcairo=disabled -Dicu=disabled -Dsubset=disabled -Draster=disabled \
-	-Dvector=disabled -Dgpu=disabled'
-rm='bin/*'
+	-Dvector=disabled -Dgpu=disabled -Dutilities=disabled'

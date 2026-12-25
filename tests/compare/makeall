@@ -293,7 +293,7 @@ life() {
 	cd $U/ga
 	echo 'int main(void) { return 9; }' >ga.c
 	commit three
-	git tag v1.11
+	git tag v1.10a
 	step 'a conflict' ga
 	step 'in the middle of a rebase' ga
 	git -C $S/cmd/ga/src rebase --abort
