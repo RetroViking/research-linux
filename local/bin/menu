@@ -141,9 +141,14 @@ bt)
 			btdo connect "${x#* }";;
 		Disconnect\ *)
 			btdo disconnect "${x#* }";;
-		Pair*)	say bluetooth-on 'Looking for devices for 10 seconds' \
-				'Put yours in pairing mode'
+		Pair*)	say bluetooth-on 'Looking for headphones and speakers' \
+				'For 10 seconds: put yours in pairing mode'
 			l=`bt scan | sed 's/^/- /'`
+			case $l in
+			'')	say bluetooth-off \
+					'No headphones or speakers found'
+				exit
+			esac
 			x=`btname Pair` &&
 			btdo pair "$x" &&
 			btdo connect "$x";;
