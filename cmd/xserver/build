@@ -12,7 +12,9 @@ conf='-Dxorg=true -Dxephyr=false -Dxnest=false -Dglamor=true \
 	-Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
 	-Dlinux_apm=false -Dlinux_acpi=false'
 # rm: modules for drivers other than modesetting, and for X's own tests
-rm='bin/gtf lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
+# protocol.txt is read only with SELinux, XSecurity or dtrace, all off
+rm='bin/gtf lib/xorg/protocol.txt
+	lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
 	lib/xorg/modules/libint10.so lib/xorg/modules/libshadowfb.so
 	lib/xorg/modules/libvgahw.so lib/xorg/modules/libwfb.so
 	lib/xorg/modules/input/inputtest_drv.so usr/include/xorg/exa.h
