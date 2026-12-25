@@ -100,6 +100,12 @@ Test 06 starts from these two. Each says nothing of what is well.
 or X's. Silence is health. It does not run by itself: Claude runs it first when you ask for a
 check after a reboot, half a minute after you log in, when all has started.
 
+## The messages
+
+`notify` builds `cmd/notify-send` and tries it on hidden screens, in five seconds: clicks, the
+end of a message, many at once, odd text. It prints what is wrong, and a count. Run it after a
+change to that program, and look at a message too: it does not see letters that are missing.
+
 ## Comparing the disk with hier(7)
 
 `hier` prints each file that hier(7) leaves out, and each name in it that is not on the disk.
