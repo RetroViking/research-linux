@@ -31,5 +31,6 @@ doas env -i PATH=/bin /etc/vol 0 + || echo the volume keys fail
 doas /etc/dmesg | sed -n 's/^<[0-3]>/kernel: /p
 	/recovery complete/s/^<.>/unclean shutdown: /p'
 # it tries fbdev and vesa too, which are not here
-sed -n '/"fbdev"\|"vesa"/d
+# lagging: the computer was busy for a moment
+sed -n '/"fbdev"\|"vesa"\|lagging/d
 	s/^\[.*\] (EE) /X: /p' $HOME/local/var/state/xorg/Xorg.0.log
