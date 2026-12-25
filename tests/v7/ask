@@ -1,8 +1,9 @@
 #!/bin/python3
 # ask command ...: what v7 itself answers, in SIMH, on a copy of its disk
 # DISK: the disk, an RP06 with v7 on it, where it is not the user's own
-# each command is a line of v7's shell; # there erases a character
-import atexit, os, pty, select, shutil, sys, tempfile, time
+# WAIT: the seconds that an answer may take, 10; a paper of /usr/doc takes 60
+# each command is a line of v7's shell; there # erases a character, @ a line
+import atexit, os, pty, select, shutil, signal, sys, tempfile, time
 
 disk = os.environ.get('DISK') or \
 	os.path.expanduser('~/local/src/SIMH/unix_v7/rp06-0.disk')
@@ -20,6 +21,7 @@ if pid == 0:
 out, pos = b'', 0
 
 # however it ends: the disk is 174 MB, in memory
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
 @atexit.register
 def end():
 	os.kill(pid, 9)
@@ -28,7 +30,7 @@ def end():
 # what came before w, looked for after the last one found
 def until(w):
 	global out, pos
-	t = time.time() + 10
+	t = time.time() + int(os.environ.get('WAIT', 10))
 	while (i := out.find(w, pos)) < 0:
 		if time.time() > t:
 			sys.exit('ask: no %r after: %s' %
@@ -48,9 +50,11 @@ for w, s in ((b'Disabling XQ', 'boot'), (b': ', 'hp(0,0)unix'),
 	until(w)
 	say(s)
 until(b'ready\r\n')
+# what ends an answer, and is in none
+end = 'end%d' % os.getpid()
 for c in sys.argv[1:]:
 	say(c)
-	say('echo "=:" $?')
-	a = until(b'=: ')
+	say('echo %s $?' % end)
+	a = until(end.encode() + b' ')
 	r = until(b'\n').strip()
 	print('$ %s\n%s' % (c, a), end='' if r == '0' else '(exit %s)\n' % r)

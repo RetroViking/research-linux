@@ -56,8 +56,8 @@ def write(f, s, mode='w'):
 
 # the static programs under 3 MB, and /etc
 def make():
-	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/' + user, \
-			'boot', 'dev', 'mnt', 'proc', 'sys', 'tmp':
+	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/spool/mail', \
+			'usr/' + user, 'boot', 'dev', 'mnt', 'proc', 'sys', 'tmp':
 		os.makedirs(r + p)
 	os.chmod(r + 'tmp', 0o1777)
 	os.symlink('../bin', r + 'usr/bin')
