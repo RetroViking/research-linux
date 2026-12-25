@@ -3,7 +3,7 @@
 # GitHub: the stable maintainer's mirror, as git.kernel.org takes seconds
 git=https://github.com/gregkh/linux
 ref='tags/v*'
-deps='bc bison coreutils elfutils flex grep gzip rsync sed zstd'
+deps='bc bison coreutils elfutils flex grep gzip sed zstd'
 # ! are read: every architecture's Kconfig, fs/hostfs's makefile, NFS's XDR
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig
 	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
@@ -37,7 +37,11 @@ build() {
 	# stops at an option a release renamed or removed: mend config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 make olddefconfig
 	make
-	make headers_install INSTALL_HDR_PATH=$D/usr
+	# as headers_install, which wants rsync
+	make headers
+	mkdir $D/usr
+	cp -R $KBUILD_OUTPUT/usr/include $D/usr
+	find $D/usr/include -type f ! -name '*.h' -exec rm {} +
 	mkdir $D/boot
 	# olinux: the kernel that runs, for when the new one doesn't boot
 	# linux, unless it never booted: then olinux stays

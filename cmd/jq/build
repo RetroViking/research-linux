@@ -1,6 +1,0 @@
-# for Claude Code's hooks
-url='https://github.com/jqlang/jq/releases/download/jq-$v/jq-$v.tar.gz'
-ver='tag https://github.com/jqlang/jq jq-'
-static=musl
-conf='--disable-docs'
-rm='lib usr/include bin/onig-config'

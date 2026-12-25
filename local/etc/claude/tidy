@@ -2,7 +2,16 @@
 # tidy start, at each prompt: notes the state of /usr/src and of Claude's repo
 # git stash create: what isn't committed too, changing nothing
 # tidy stop, as a turn ends, sends Claude back, once, if files changed since
-jq -r '.session_id, .stop_hook_active // false, .cwd' | {
+# JSON, on one line: a quote inside a value has a backslash before it
+sed -n '
+	h
+	s/.*[{,]"session_id":"\([^"]*\)".*/\1/p
+	g
+	/[{,]"stop_hook_active":true/!s/.*/false/
+	s/.*[{,]"stop_hook_active":true.*/true/
+	p
+	g
+	s/.*[{,]"cwd":"\([^"]*\)".*/\1/p' | {
 	read id
 	read again
 	read dir

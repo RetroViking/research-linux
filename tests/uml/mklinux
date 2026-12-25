@@ -8,12 +8,13 @@ h=$PWD s=/usr/src/sys/src e=/usr/src/cmd/e2fsprogs/src
 PATH=/usr/lib/build:$PATH LC_ALL=C
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo`
 export PATH LC_ALL MAKEFLAGS
-# links to the source take no room, but on its own disk; makeall skips .uml
+# not in /tmp, which is RAM; makeall skips .uml
 t=/usr/src/.uml
 rm -rf $t
 mkdir -p $t/e2
 trap 'rm -rf $t' 0
-rsync -a --exclude .git --link-dest=$s $s/ $t/linux
+mkdir $t/linux
+cp -R $s/* $t/linux
 git -C $s archive HEAD arch/um | bsdtar -xf - -C $t/linux
 cd $t/linux
 make ARCH=um O=$t/obj KCONFIG_ALLCONFIG=$h/config allnoconfig

@@ -45,7 +45,7 @@ A name on a list is only a lead: see that it still lives, and that it does what 
 Who has a program built already, or a recipe for it, [Repology](https://repology.org) says, for all systems at once:
 
 ```
-curl https://repology.org/api/v1/project/scantailor-advanced | jq -r '.[].repo' | sort -u
+curl https://repology.org/api/v1/project/scantailor-advanced | tr , '\012' | sed -n 's/.*"repo": *"\([^"]*\).*/\1/p' | sort -u
 ```
 
 Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows Void's packages for glibc alone, so ask Void's musl index too, as makeall's `void` does. ScanTailor is on none of them (2026-12-25).
