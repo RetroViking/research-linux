@@ -1,14 +1,12 @@
 # for builds, yt-dlp and your own programs
 # no pip: python3 -m ensurepip --user puts it in your home
-# no readline, or it depends on which of the two came first
 # no _hashlib, as LibreSSL lacks scrypt: hashlib has no pbkdf2_hmac either
 # sqlite, for yt-dlp to read Firefox's cookies
 git=https://github.com/python/cpython
 ref='tags/v3.*'
 deps='zlib zstd libressl libffi xz bzip2 sqlite ncurses'
 skip='Lib/test Doc'
-conf='--with-ensurepip=no --disable-test-modules --without-static-libpython \
-	--without-readline'
+conf='--with-ensurepip=no --disable-test-modules --without-static-libpython'
 rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter
 	usr/lib/python3.*/turtledemo usr/lib/python3.*/turtle.py
 	usr/lib/python3.*/__pycache__/turtle.* usr/include/python3.*/internal
