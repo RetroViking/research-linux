@@ -18,8 +18,9 @@ cmd open &{{
 			printf '%s\n' "${f##*/}"
 		} | sort -n | uniq | tee $l | grep -nxF "${f##*/}" | cut -d: -f1
 	}
-	case `file --mime-type -Lb "$f"` in
-	text/*|application/json|inode/x-empty|application/x-subrip)
+	t=`file "$f"`
+	case ${t##*:?} in
+	text/*|application/json|inode/x-empty)
 		lf -remote "send $id \$$EDITOR \$fx";;
 	image/gif|video/*|audio/*)
 		i=`list 'mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif'`

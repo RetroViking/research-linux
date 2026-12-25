@@ -38,7 +38,8 @@ frame() {
 # t: the path, with _ for /
 IFS=/; set -- $f; IFS=_; t="$XDG_CACHE_HOME/lf/$*.jpg"; unset IFS
 
-case `file -Lb --mime-type -- "$f"` in
+k=`file "$f"` k=${k##*:?}
+case $k in
 image/*)
 	draw "$f"
 	thumb ffmpeg -i "$f" -frames:v 1 -y "$t";;
@@ -63,4 +64,4 @@ application/x-7z-compressed|application/*rar*)
 	bsdtar -tf "$f" | pad
 	exit
 esac
-file -Lb -- "$f" | fold -s -w $((w - 2)) | pad
+printf '  %s\n' "$k"

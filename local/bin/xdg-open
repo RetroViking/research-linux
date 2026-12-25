@@ -1,7 +1,8 @@
 #!/bin/sh
 : a file or URL, in what mimeapps.list names first for its type, else BROWSER
 if [ -e "$1" ]
-then	t=`file -Lb --mime-type -- "$1"`
+then	t=`file "$1"`
+	t=${t##*:?}
 else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
 fi
 d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" $XDG_CONFIG_HOME/mimeapps.list`

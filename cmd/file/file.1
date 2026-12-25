@@ -1,0 +1,22 @@
+.TH FILE 1
+.SH NAME
+file \- determine file type
+.SH SYNOPSIS
+.B file
+file ...
+.SH DESCRIPTION
+.I File
+performs a series of tests on each argument
+in an attempt to classify it,
+by what it holds, whatever its name.
+It prints the name, and the MIME type, as image/png, text/plain or inode/directory.
+Mimeapps.list says what opens each one.
+.PP
+Of a link, it says what the file is that it leads to.
+What it does not know is application/octet-stream.
+.SH "SEE ALSO"
+mimeapps.list and lfrc, in $XDG_CONFIG_HOME
+.SH BUGS
+It often makes mistakes.
+It knows the kinds that something here opens, and few more:
+a C program, too, is text/plain.

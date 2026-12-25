@@ -1,7 +1,8 @@
-# for lf; static, as nothing else uses libmagic
-url='https://astron.com/pub/file/file-$v.tar.gz'
-ver='latest https://astron.com/pub/file/ file'
+# v7's, for the files of today; written here
+# others' has a table of 10 MB, most of it for kinds that nothing here opens
 static=musl
-conf='--disable-zlib --disable-bzlib --disable-xzlib --disable-zstdlib \
-	--disable-lzlib'
-rm='lib usr/include'
+build() {
+	mkdir -p $D/bin $D/usr/man/man1
+	$CC $CFLAGS $LDFLAGS -o $D/bin/file file.c
+	cp file.1 $D/usr/man/man1
+}

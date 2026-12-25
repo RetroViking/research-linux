@@ -12,7 +12,8 @@ case $1 in
 esac
 
 if [ "$f" ]
-then	case `file -biL "$f"` in
+then	t=`file "$f"`
+	case ${t##*:?} in
 	image/*)	;;
 	inode/dir*)
 		f=`find "$f" -type f | grep -iE '\.(jpe?g|png)$' | awk '
