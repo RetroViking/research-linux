@@ -1,22 +1,32 @@
-# v7 had diff, pr and col; patch is Larry Wall's, of 1985; rdate sets the clock
+# v7 had diff, pr, col and m4; patch is Larry Wall's; rdate sets the clock
 # no git: one tarball of the whole tree, 216 MB, with no top directory
 # compat (patches 0003, 0004) stands in for its libc
-# lib/libc's four functions are those musl lacks
+# lib/libc's four functions are those musl lacks; ohash is m4's
+# m4 is for flex, which cannot be in deps, as each needs the other
 url='https://cdn.openbsd.org/pub/OpenBSD/$v/src.tar.gz'
 ver='listed https://cdn.openbsd.org/pub/OpenBSD/ \
 	"href=\"\([0-9]*\.[0-9]\)/\""'
 tar='--exclude CVS usr.bin/diff usr.bin/patch usr.bin/pr usr.bin/col \
-	usr.sbin/rdate lib/libc/stdlib/strtonum.c \
-	lib/libc/stdlib/recallocarray.c lib/libc/gen/warnc.c \
-	lib/libc/gen/vwarnc.c'
+	usr.bin/m4 usr.sbin/rdate lib/libutil/ohash.[ch] \
+	lib/libc/stdlib/strtonum.c lib/libc/stdlib/recallocarray.c \
+	lib/libc/gen/warnc.c lib/libc/gen/vwarnc.c'
+deps=yacc
 static=musl
 build() {
-	mkdir -p $D/bin $D/etc $D/usr/man/man1 $D/usr/man/man8
+	mkdir -p $D/bin $D/etc $D/usr/lib/build $D/usr/man/man1 \
+		$D/usr/man/man8
 	for p in diff patch pr col
 	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h -o $D/bin/$p \
 			usr.bin/$p/*.c lib/libc/*/*.c
 		cp usr.bin/$p/$p.1 $D/usr/man/man1
 	done
+	m=usr.bin/m4
+	yacc -d -o $m/parser.c $m/parser.y
+	flex -o $m/tokenizer.c $m/tokenizer.l
+	$CC $CFLAGS $LDFLAGS -D__BEGIN_DECLS= -D__END_DECLS= -DEXTENDED \
+		-I$m -Ilib/libutil -Icompat -include compat.h \
+		-o $D/usr/lib/build/m4 $m/*.c lib/libutil/*.c lib/libc/*/*.c
+	cp $m/m4.1 $D/usr/man/man1
 	# NO_UTIL, or it logs to wtmp, which isn't kept here
 	$CC $CFLAGS $LDFLAGS -DNO_UTIL -Icompat -include compat.h \
 		-o $D/etc/rdate usr.sbin/rdate/*.c lib/libc/*/*.c -lm

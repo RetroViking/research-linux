@@ -4,7 +4,8 @@ git=https://github.com/onetrueawk/awk
 ref='tags/2*'
 static=musl
 build() {
-	make CC=$CC HOSTCC=$CC CFLAGS="$CFLAGS $LDFLAGS"
+	make CC=$CC HOSTCC=$CC CFLAGS="$CFLAGS $LDFLAGS" \
+		YACC='yacc -d -b awkgram'
 	mkdir -p $D/bin $D/usr/man/man1
 	cp a.out $D/bin/awk
 	cp awk.1 $D/usr/man/man1

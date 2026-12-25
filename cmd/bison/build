@@ -1,9 +1,0 @@
-url='https://ftp.gnu.org/gnu/bison/bison-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/bison/ bison'
-deps=m4
-conf=--bindir=/usr/lib/build
-# rm: parsers in Java and D, reports in HTML
-# liby.a, which nothing links: as an archive, it makes makeall build sys again
-s=usr/lib/bison/skeletons
-rm="$s/d.m4 $s/d-skel.m4 $s/lalr1.d $s/java*.m4 $s/lalr1.java
-	usr/lib/bison/xslt usr/lib/bison/README.md lib/liby.a"

@@ -1,0 +1,11 @@
+# byacc, Berkeley's yacc: its makers keep it, and v7's grammars run as they are
+# btyacc: the grammars of mesa and libxkbcommon ask for what it adds
+url='https://invisible-island.net/archives/byacc/byacc-$v.tgz'
+ver='listed https://invisible-island.net/archives/byacc/ \
+	"byacc-\([0-9]*\)\.tgz"'
+conf='--bindir=/usr/lib/build --enable-btyacc'
+build() {
+	std
+	# the name that meson files look for, after bison
+	ln -s yacc $D/usr/lib/build/byacc
+}

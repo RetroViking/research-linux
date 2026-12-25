@@ -1,3 +1,0 @@
-url='https://ftp.gnu.org/gnu/m4/m4-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/m4/ m4'
-conf=--bindir=/usr/lib/build

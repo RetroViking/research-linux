@@ -2,6 +2,6 @@
 # the header is for scanners in C++
 url='https://github.com/westes/flex/releases/download/v$v/flex-$v.tar.gz'
 ver='tag https://github.com/westes/flex v'
-deps=m4
+deps=openbsd
 conf=--bindir=/usr/lib/build
 rm='lib/pkgconfig usr/include usr/lib/build/flex++'
