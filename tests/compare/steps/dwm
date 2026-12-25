@@ -1,6 +1,7 @@
 : for compare/screen: keys, patches and a restart; the terminals are the st of the system
 k() { xdotool key $1; }
-o() { st "$@" & xdotool sleep .25; }
+: st is silenced, as it prints an error, or none, when its shell ends
+o() { st "$@" 2>/dev/null & xdotool sleep .25; }
 $P & p=$!; xdotool sleep .3
 o -T one -e sleep 99
 o -T two -e sleep 99
@@ -74,6 +75,8 @@ k super+k
 k super+j
 k q
 cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; :'; xdotool sleep .4
+k q
+o -T parent -e sh -c 'setsid nsxiv /usr/src/local/share/icons/wifi-on.png; :'; xdotool sleep .4
 k q
 : a restart keeps the tags
 kill -1 $p; xdotool sleep .3

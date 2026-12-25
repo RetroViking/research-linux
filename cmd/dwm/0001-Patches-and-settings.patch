@@ -9,7 +9,8 @@ After https://dwm.suckless.org/patches, each with only what is used here:
 
 - scratchpads: a floating terminal and a calculator that come and go.
 - swallow: a graphical program started from a terminal takes its place until
-  it exits.
+  it exits. Not one that setsid cut off from the terminal, as Claude Code
+  does with all it runs: it hid Claude's own.
 - vanitygaps: gaps between the windows of the tiled layout. The other layout
   is the floating one.
 - stacker: a key moves the window along the stack, and one goes to the master.
@@ -37,9 +38,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  config.def.h | 220 ++++++++++++-----
  config.mk    |   2 +-
  drw.c        |   7 +-
- dwm.1        | 164 ++++++++-----
- dwm.c        | 662 +++++++++++++++++++++++++++++++++++++++++++--------
- 5 files changed, 830 insertions(+), 225 deletions(-)
+ dwm.1        | 166 ++++++++-----
+ dwm.c        | 664 +++++++++++++++++++++++++++++++++++++++++++--------
+ 5 files changed, 834 insertions(+), 225 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
 index d759236..1a27b61 100644
@@ -364,10 +365,10 @@ index 9fdd1a4..439db13 100644
  
  			FcCharSetDestroy(fccharset);
 diff --git a/dwm.1 b/dwm.1
-index ddc8321..76f81b2 100644
+index ddc8321..931ab16 100644
 --- a/dwm.1
 +++ b/dwm.1
-@@ -5,31 +5,29 @@ dwm \- dynamic window manager
+@@ -5,31 +5,31 @@ dwm \- dynamic window manager
  .B dwm
  .RB [ \-v ]
  .SH DESCRIPTION
@@ -411,11 +412,13 @@ index ddc8321..76f81b2 100644
  .P
 -dwm draws a small border around windows to indicate the focus state.
 +A program started from a terminal temporarily takes the terminal's place
-+("swallows" it); the terminal comes back when the program exits.
++("swallows" it); the terminal comes back when the program exits. One started with
++.BR setsid (1)
++opens beside it.
  .SH OPTIONS
  .TP
  .B \-v
-@@ -43,115 +41,157 @@ is read and displayed in the status text area. It can be set with the
+@@ -43,115 +43,157 @@ is read and displayed in the status text area. It can be set with the
  command.
  .TP
  .B Button1
@@ -618,7 +621,7 @@ index ddc8321..76f81b2 100644
  dwm is customized by creating a custom config.h and (re)compiling the source
  code. This keeps it fast, secure and simple.
 diff --git a/dwm.c b/dwm.c
-index 84cebd8..92764fb 100644
+index 84cebd8..50473c4 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -28,6 +28,7 @@
@@ -1281,7 +1284,7 @@ index 84cebd8..92764fb 100644
  		/* show clients top down */
  		XMoveResizeWindow(dpy, c->win, c->x, c->y, c->w, c->h);
  		if ((!c->mon->lt[c->mon->sellt]->arrange || c->isfloating) && !c->isfullscreen)
-@@ -1647,32 +1823,59 @@ showhide(Client *c)
+@@ -1647,32 +1823,58 @@ showhide(Client *c)
  	}
  }
  
@@ -1304,21 +1307,20 @@ index 84cebd8..92764fb 100644
 -	struct sigaction sa;
 -	pid_t pid;
 +	extern char **environ;
- 
--	if (arg->v == dmenucmd)
--		snprintf(dmenumon, sizeof(dmenumon), "%d", selmon->num);
++
 +	posix_spawnp(NULL, ((char **)arg->v)[0], NULL, NULL, (char **)arg->v, environ);
 +}
  
--	if ((pid = fork()) == -1) {
--		fprintf(stderr, "dwm: fork failed: %s\n", strerror(errno));
-+
+-	if (arg->v == dmenucmd)
+-		snprintf(dmenumon, sizeof(dmenumon), "%d", selmon->num);
 +void
 +swallow(Client *p, Client *c)
 +{
 +	Window w;
 +	XWindowChanges wc;
-+
+ 
+-	if ((pid = fork()) == -1) {
+-		fprintf(stderr, "dwm: fork failed: %s\n", strerror(errno));
 +	if (c->isfloating)
  		return;
 -	}
@@ -1361,7 +1363,7 @@ index 84cebd8..92764fb 100644
  }
  
  void
-@@ -1680,6 +1883,7 @@ tag(const Arg *arg)
+@@ -1680,6 +1882,7 @@ tag(const Arg *arg)
  {
  	if (selmon->sel && arg->ui & TAGMASK) {
  		selmon->sel->tags = arg->ui & TAGMASK;
@@ -1369,7 +1371,7 @@ index 84cebd8..92764fb 100644
  		focus(NULL);
  		arrange(selmon);
  	}
-@@ -1696,28 +1900,41 @@ tagmon(const Arg *arg)
+@@ -1696,28 +1899,41 @@ tagmon(const Arg *arg)
  void
  tile(Monitor *m)
  {
@@ -1425,7 +1427,7 @@ index 84cebd8..92764fb 100644
  		}
  }
  
-@@ -1726,7 +1943,8 @@ togglebar(const Arg *arg)
+@@ -1726,7 +1942,8 @@ togglebar(const Arg *arg)
  {
  	selmon->showbar = !selmon->showbar;
  	updatebarpos(selmon);
@@ -1435,7 +1437,7 @@ index 84cebd8..92764fb 100644
  	arrange(selmon);
  }
  
-@@ -1744,6 +1962,53 @@ togglefloating(const Arg *arg)
+@@ -1744,6 +1961,53 @@ togglefloating(const Arg *arg)
  	arrange(selmon);
  }
  
@@ -1489,7 +1491,7 @@ index 84cebd8..92764fb 100644
  void
  toggletag(const Arg *arg)
  {
-@@ -1754,6 +2019,7 @@ toggletag(const Arg *arg)
+@@ -1754,6 +2018,7 @@ toggletag(const Arg *arg)
  	newtags = selmon->sel->tags ^ (arg->ui & TAGMASK);
  	if (newtags) {
  		selmon->sel->tags = newtags;
@@ -1497,7 +1499,7 @@ index 84cebd8..92764fb 100644
  		focus(NULL);
  		arrange(selmon);
  	}
-@@ -1789,6 +2055,19 @@ unmanage(Client *c, int destroyed)
+@@ -1789,6 +2054,19 @@ unmanage(Client *c, int destroyed)
  {
  	Monitor *m = c->mon;
  	XWindowChanges wc;
@@ -1517,7 +1519,7 @@ index 84cebd8..92764fb 100644
  
  	detach(c);
  	detachstack(c);
-@@ -1821,7 +2100,8 @@ unmapnotify(XEvent *e)
+@@ -1821,7 +2099,8 @@ unmapnotify(XEvent *e)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -1527,7 +1529,7 @@ index 84cebd8..92764fb 100644
  }
  
  void
-@@ -1846,6 +2126,32 @@ updatebars(void)
+@@ -1846,6 +2125,32 @@ updatebars(void)
  	}
  }
  
@@ -1560,7 +1562,7 @@ index 84cebd8..92764fb 100644
  void
  updatebarpos(Monitor *m)
  {
-@@ -2017,7 +2323,7 @@ updatestatus(void)
+@@ -2017,7 +2322,7 @@ updatestatus(void)
  {
  	if (!gettextprop(root, XA_WM_NAME, stext, sizeof(stext)))
  		strcpy(stext, "dwm-"VERSION);
@@ -1569,7 +1571,7 @@ index 84cebd8..92764fb 100644
  }
  
  void
-@@ -2072,6 +2378,172 @@ view(const Arg *arg)
+@@ -2072,6 +2377,175 @@ view(const Arg *arg)
  	arrange(selmon);
  }
  
@@ -1593,23 +1595,26 @@ index 84cebd8..92764fb 100644
 +	return pid;
 +}
 +
-+
-+/* whether process c is p, or was started by it, or by one that p started ... */
++/* whether process c is p, or was started by it, or by one that p started ...
++ * and none is cut off by setsid, as the terminal does not wait for that */
 +int
 +isdescprocess(pid_t p, pid_t c)
 +{
 +	FILE *f;
 +	char path[32];
++	int tty;
 +
-+	while (c && c != p) {
++	while (c != p) {
 +		snprintf(path, sizeof(path), "/proc/%d/stat", c);
-+		c = 0;
++		tty = 0;
 +		if ((f = fopen(path, "r"))) {
-+			fscanf(f, "%*d (%*[^)]) %*c %d", &c);
++			fscanf(f, "%*d (%*[^)]) %*c %d %*d %*d %d", &c, &tty);
 +			fclose(f);
 +		}
++		if (!tty)
++			return 0;
 +	}
-+	return c;
++	return 1;
 +}
 +
 +Client *
@@ -1742,7 +1747,7 @@ index 84cebd8..92764fb 100644
  Client *
  wintoclient(Window w)
  {
-@@ -2161,6 +2633,8 @@ main(int argc, char *argv[])
+@@ -2161,6 +2635,8 @@ main(int argc, char *argv[])
  		fputs("warning: no locale support\n", stderr);
  	if (!(dpy = XOpenDisplay(NULL)))
  		die("dwm: cannot open display");
@@ -1751,7 +1756,7 @@ index 84cebd8..92764fb 100644
  	checkotherwm();
  	setup();
  #ifdef __OpenBSD__
-@@ -2169,6 +2643,8 @@ main(int argc, char *argv[])
+@@ -2169,6 +2645,8 @@ main(int argc, char *argv[])
  #endif /* __OpenBSD__ */
  	scan();
  	run();
