@@ -1,7 +1,7 @@
 #!/bin/sh
 # boot: what did not come up, half a minute after a login, when all is started
 # the network and Bluetooth's state are the bar's to show
-# boot once: for the hook of Claude's sessions, the first time after each boot
+# boot once: a hook at each message to Claude, which runs once after a boot
 case $1 in
 once)	read s _ </proc/uptime
 	test ${s%.*} -gt 90 -a ! -e /tmp/boot.seen || exit 0

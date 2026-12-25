@@ -100,8 +100,8 @@ Test 06 starts from these two. Each says nothing of what is well.
 ## After a boot
 
 `boot` names what did not come up: a daemon, a disk, the sound, the volume keys, an error in
-the kernel's log or X's. Silence is health. The first session of Claude's after each boot runs it by
-itself, as `boot once`, a hook in `local/etc/claude/settings.json`, so nobody has to ask.
+the kernel's log or X's. Silence is health. Claude runs it by itself, at your first message once the
+computer has been on for 90 seconds, as `boot once`, a hook in `local/etc/claude/settings.json`.
 Run it by hand half a minute after a login, when all has started.
 
 ## The messages

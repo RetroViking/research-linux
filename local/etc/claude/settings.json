@@ -10,11 +10,11 @@
   },
   "theme": "dark",
   "hooks": {
-    "SessionStart": [
-      { "hooks": [{ "type": "command", "command": "sh /usr/src/tests/boot once" }] }
-    ],
     "UserPromptSubmit": [
-      { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy start" }] }
+      { "hooks": [
+        { "type": "command", "command": "sh /usr/src/tests/boot once" },
+        { "type": "command", "command": "sh /usr/src/local/etc/claude/tidy start" }
+      ] }
     ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy stop" }] }
