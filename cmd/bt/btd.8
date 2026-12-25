@@ -40,6 +40,13 @@ Programs learn this through
 .IR sndiod ,
 so that the picture of a film waits for its sound.
 .PP
+The volume that
+.IR sndioctl (1)
+sets is the one of the headphones themselves, which their buttons change too.
+For those without one,
+.I sndiod
+makes the sound itself fainter.
+.PP
 Only what you have paired can connect: the kernel refuses all others.
 .SH FILES
 .TP
@@ -57,7 +64,7 @@ where
 .I sndiod
 plays
 .SH SEE ALSO
-bt(1), sndiod(8), rc(8)
+bt(1), sndioctl(1), sndiod(8), rc(8)
 .SH BUGS
 The microphone of the headphones is not used.
 .br

@@ -50,8 +50,8 @@
 #define LE16(p)         ((p)[1] << 8 | (p)[0])
 
 /* what is polled: the kernel, those that listen, those that talk */
-enum { MGMT, RFKILL, LCMD, LSOUND, LSDP, LAVC, LAVD, CMD, SOUND, SDP, AVC,
-	SIG, MEDIA, NFD };
+enum { MGMT, RFKILL, LCMD, LSOUND, LSDP, LAVC, LAVD, CMD, SOUND, LEVEL, SDP,
+	AVC, SIG, MEDIA, NFD };
 
 /* the kernel's Bluetooth, for which there is no header; it is little-endian */
 #define SOL_L2CAP 6
@@ -90,7 +90,7 @@ enum { US = 1 };
 
 /* sndio's messages, as in its amsg.h: what is not set is ~0 */
 enum { SACK, SGETPAR, SSETPAR, SSTART, SSTOP, SDATA, SFLOW, SMOVE,
-	SHELLO = 10, SBYE, SAUTH };
+	SHELLO = 10, SBYE, SAUTH, SSET = 14, SSYNC, SSUB };
 struct msg {
 	uint32_t cmd, pad;
 	union {
@@ -105,8 +105,22 @@ struct msg {
 			uint32_t id;
 			char opt[12], who[12];
 		} hello;
+		struct {
+			uint16_t addr, val;
+		} set;
 		int32_t n;
 	} u;
+};
+/* a control: ours is the volume, output.level */
+struct desc {
+	char node[16];
+	uint16_t unit, pad;
+	char node1[16];
+	uint16_t unit1, pad1;
+	char func[16], group[16];
+	uint8_t type, pad2;
+	uint16_t addr, max, val;
+	char pad3[16], display[32];
 };
 
 struct dev {
@@ -130,6 +144,7 @@ static unsigned char seps[16];  /* their endpoints that play */
 static int nseps, sep;
 static unsigned char conf[4];   /* of SBC, as A2DP writes it */
 static int reports, delay;      /* whether they tell their delay; ms */
+static int level = -1;          /* their volume, to 127, if they have one */
 
 static sbc_t sbc;
 static int mtu;
@@ -149,6 +164,7 @@ static long long moved;         /* frames that it has been told of */
 static long long acts, rests, calls, faster;
 
 static void drop(void);
+static void louder(int);
 static void hush(void);
 static void press(int, int);
 
@@ -249,7 +265,8 @@ mgmt(int op, const void *data, int len)
 
 	memcpy(b + 6, data, len);
 	trace("asks", b, 6 + len);
-	if (write(fds[MGMT].fd, b, 6 + len) < 0)
+	/* or it knows that device from a btd before */
+	if (write(fds[MGMT].fd, b, 6 + len) < 0 && errno != EEXIST)
 		perror("btd: mgmt");
 }
 
@@ -515,8 +532,9 @@ call(int i, int psm)
 
 /* SDP: what they may ask about us */
 
-/* a source of sound, and a player with buttons: no more than play and stop */
-static const unsigned char records[2][64] = { {
+/* a source of sound; a player that their buttons command, no more than play
+ * and stop; and one who sets their volume, or they would not let us */
+static const unsigned char records[3][80] = { {
 	0x09, 0, 0, 0x0a, 0, 1, 0, 0,
 	0x09, 0, 1, 0x35, 3, 0x19, 0x11, 0x0a,
 	0x09, 0, 4, 0x35, 16, 0x35, 6, 0x19, 1, 0, 0x09, 0, 25,
@@ -530,6 +548,14 @@ static const unsigned char records[2][64] = { {
 		0x35, 6, 0x19, 0, 23, 0x09, 1, 0,
 	0x09, 0, 5, 0x35, 3, 0x19, 0x10, 2,
 	0x09, 0, 9, 0x35, 8, 0x35, 6, 0x19, 0x11, 0x0e, 0x09, 1, 0,
+}, {
+	0x09, 0, 0, 0x0a, 0, 1, 0, 2,
+	0x09, 0, 1, 0x35, 6, 0x19, 0x11, 0x0e, 0x19, 0x11, 0x0f,
+	0x09, 0, 4, 0x35, 16, 0x35, 6, 0x19, 1, 0, 0x09, 0, 23,
+		0x35, 6, 0x19, 0, 23, 0x09, 1, 4,
+	0x09, 0, 5, 0x35, 3, 0x19, 0x10, 2,
+	0x09, 0, 9, 0x35, 8, 0x35, 6, 0x19, 0x11, 0x0e, 0x09, 1, 5,
+	0x09, 3, 0x11, 0x09, 0, 2,
 } };
 
 /* the element at p: where its data is, and in *end where that ends */
@@ -727,6 +753,28 @@ press(int key, int down)
 	held = down ? key : 0;
 }
 
+/* a command to them, of those that AVRCP added to AV/C
+ * a notice is answered twice: at once, and when there is something new */
+enum { CONTROL, NOTIFY = 3, ACCEPTED = 9, CHANGED = 0xd, INTERIM = 0xf };
+enum { REGISTER = 0x31, SETVOLUME = 0x50 };
+
+static void
+order(int kind, int what, const unsigned char *data, int n)
+{
+	unsigned char b[32] = { (kind + 1) << 4, 0x11, 0x0e, kind, 9 << 3, 0,
+		0, 0x19, 0x58, what, 0, 0, n };
+
+	memcpy(b + 13, data, n);
+	write(fds[AVC].fd, b, 13 + n);
+}
+
+/* tell us of your volume, now, and when it changes */
+static void
+notice(void)
+{
+	order(NOTIFY, REGISTER, (unsigned char []){ 0xd, 0, 0, 0, 0 }, 5);
+}
+
 /* a frame of AV/C behind 3 bytes: whose answer it is, and what for
  * it comes back with the answer in it */
 static void
@@ -741,16 +789,25 @@ avrcp(int fd)
 		shut(fd);
 		return;
 	}
-	/* an answer, or in parts, which only what we lack needs */
-	if (n < 6 || *b & 0xe)
+	/* in parts, which only what we lack needs */
+	if (n < 6 || *b & 0xc)
 		return;
+	if (*b & 2) {
+		/* that they obeyed says nothing new, and may come late */
+		if (n >= 15 && !b[5] && b[9] == REGISTER && b[13] == 0xd &&
+		    (b[3] == INTERIM || b[3] == CHANGED))
+			louder(b[14] & 0x7f);
+		if (n >= 15 && !b[5] && b[9] == REGISTER && b[3] == CHANGED)
+			notice();
+		return;
+	}
 	*b |= 2;
 	b[3] = 8;                       /* not implemented */
 	if (b[5] == 0x7c && n >= 8) {   /* a button */
 		for (i = 0; i < LEN(buttons); i++)
 			if (buttons[i].button == (b[6] & 0x7f)) {
 				press(buttons[i].key, !(b[6] & 0x80));
-				b[3] = 9;
+				b[3] = ACCEPTED;
 			}
 	} else if (b[5] == 0x30 || b[5] == 0x31) {
 		/* what kind of device: 9 is a panel, of buttons */
@@ -766,39 +823,41 @@ avrcp(int fd)
 /* sndio: we are a device of sndiod's, whose clock says what you have heard */
 
 static void
-tell(struct msg *m, int cmd)
+tell(int i, int cmd, struct msg *m)
 {
 	m->cmd = htonl(cmd);
-	write(fds[SOUND].fd, m, sizeof(*m));
+	write(fds[i].fd, m, sizeof(*m));
 }
 
 static void
-count(int cmd, int n)
+count(int i, int cmd, int n)
 {
 	struct msg m;
 
 	memset(&m, 0xff, sizeof(m));
 	m.u.n = htonl(n);
-	tell(&m, cmd);
+	tell(i, cmd, &m);
 }
 
 static void
 hush(void)
 {
 	shut(SOUND);
+	shut(LEVEL);
 	got = left = playing = 0;
 	rests = in(IDLE);
 }
 
 /* sndiod tries us first each time a program plays: without headphones we
- * hang up, and it takes the speakers; it is also what we call when they come */
+ * hang up, and it takes the speakers; it is also what we call when they come
+ * a second connection of its is for the volume */
 static void
 sounded(int fd)
 {
 	struct msg m[2];
 	struct timeval t = { 0, 100000 };
 	socklen_t n = sizeof(int);
-	int s, pid;
+	int s, pid, to;
 
 	if ((s = accept4(fds[fd].fd, NULL, NULL, SOCK_CLOEXEC)) < 0)
 		return;
@@ -814,14 +873,64 @@ sounded(int fd)
 			close(sndiod);
 		sndiod = pid;
 	}
-	if (ntohs(m[1].u.hello.mode) != 1 || stage < OPEN ||
-	    fds[MEDIA].fd < 0 || fds[SOUND].fd >= 0) {
+	to = ntohs(m[1].u.hello.mode);
+	to = to == 1 ? SOUND : to & 0x300 ? LEVEL : -1;
+	if (to < 0 || stage < OPEN || fds[MEDIA].fd < 0 || fds[to].fd >= 0) {
 		close(s);
 		return;
 	}
 	fcntl(s, F_SETFL, O_NONBLOCK);
-	use(SOUND, s);
-	count(SACK, 0);
+	use(to, s);
+	count(to, SACK, 0);
+}
+
+/* the volume that they have themselves; with none, sndiod does it */
+static void
+describe(void)
+{
+	struct desc d = { .node = "output", .unit = 0xffff, .unit1 = 0xffff,
+		.func = "level", .type = 2, .addr = htons(1),
+		.max = htons(127), .val = htons(level) };
+
+	if (level >= 0) {
+		count(LEVEL, SDATA, sizeof(d));
+		write(fds[LEVEL].fd, &d, sizeof(d));
+	}
+	count(LEVEL, SSYNC, 0);
+}
+
+/* they tell their volume: once we ask, and when their buttons change it */
+static void
+louder(int v)
+{
+	struct msg m;
+	int new = level < 0;
+
+	level = v;
+	if (new) {
+		describe();
+		return;
+	}
+	memset(&m, 0xff, sizeof(m));
+	m.u.set.addr = htons(1);
+	m.u.set.val = htons(v);
+	tell(LEVEL, SSET, &m);
+}
+
+static void
+volume(int fd)
+{
+	struct msg m;
+	unsigned char v;
+
+	if (read(fds[fd].fd, &m, sizeof(m)) != sizeof(m)) {
+		shut(fd);
+	} else if (ntohl(m.cmd) == SSUB) {
+		describe();
+	} else if (ntohl(m.cmd) == SSET && level >= 0) {
+		level = v = MIN(ntohs(m.u.set.val), 127);
+		order(CONTROL, SETVOLUME, &v, 1);
+	}
 }
 
 static void
@@ -844,17 +953,17 @@ message(void)
 		msg.u.par.rate = htonl(RATE);
 		msg.u.par.round = htonl(ROUND);
 		msg.u.par.bufsz = msg.u.par.appbufsz = htonl(bufsz);
-		tell(&msg, SGETPAR);
+		tell(SOUND, SGETPAR, &msg);
 		break;
 	case SSTART:
 		playing = 1;
 		rests = start = moved = wr = rd = 0;
-		count(SFLOW, bufsz);
+		count(SOUND, SFLOW, bufsz);
 		break;
 	case SSTOP:
 		playing = 0;
 		rests = in(IDLE);
-		count(SSTOP, 0);
+		count(SOUND, SSTOP, 0);
 		break;
 	case SDATA:
 		if (playing && n > 0 && wr + n - rd <= RING) {
@@ -939,8 +1048,8 @@ tick(void)
 	}
 	heard = (now - start) * RATE / 1000000;
 	for (; moved + ROUND <= heard; moved += ROUND) {
-		count(SFLOW, ROUND);
-		count(SMOVE, ROUND);
+		count(SOUND, SFLOW, ROUND);
+		count(SOUND, SMOVE, ROUND);
 	}
 	while (rd / FRAME <= heard + ahead) {
 		n = (mtu - 13) / (int)sbc_get_frame_length(&sbc);
@@ -1226,6 +1335,7 @@ drop(void)
 	shut(AVC);
 	hush();
 	stage = asked = 0;
+	level = -1;
 	delay = DELAY;
 	acts = rests = calls = faster = 0;
 	if (wants == 'c')
@@ -1256,6 +1366,8 @@ called(int fd)
 	use(to, s);
 	if (to == MEDIA)
 		opened();
+	else if (to == AVC)
+		notice();
 }
 
 /* our own call has an answer */
@@ -1277,6 +1389,8 @@ through(int i)
 		ask(DISCOVER);
 	else if (i == MEDIA)
 		opened();
+	else
+		notice();
 }
 
 /* nothing is said on it, so it was closed */
@@ -1375,6 +1489,7 @@ main(void)
 		[MGMT] = event, [RFKILL] = rfkill, [LCMD] = listens,
 		[LSOUND] = sounded, [LSDP] = called, [LAVC] = called,
 		[LAVD] = called, [CMD] = command, [SOUND] = sound,
+		[LEVEL] = volume,
 		[SDP] = sdp, [AVC] = avrcp, [SIG] = signals, [MEDIA] = media,
 	};
 	struct sockhci a = { AF_BLUETOOTH, 0xffff, 3 };
