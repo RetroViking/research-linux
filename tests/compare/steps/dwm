@@ -1,4 +1,5 @@
 : for compare/screen: keys, patches and a restart; the terminals are the st of the system
+: no key that reaches the live session: super+F5 signals its dwm too, super+p its cmus
 k() { xdotool key $1; }
 : st is silenced, as it prints an error, or none, when its shell ends
 o() { st "$@" 2>/dev/null & xdotool sleep .25; }
@@ -78,9 +79,13 @@ cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'nsxiv /usr/src/local/share/
 k q
 o -T parent -e sh -c 'setsid nsxiv /usr/src/local/share/icons/wifi-on.png; :'; xdotool sleep .4
 k q
-: a restart keeps the tags
-kill -1 $p; xdotool sleep .3
+: a restart keeps the tags, and a hidden terminal
+o -T parent -e sh -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
+: the text of the bar wakes dwm, which sees a signal only at an event
+kill -1 $p; xprop -root -f WM_NAME 8s -set WM_NAME 'a status'; xdotool sleep .3
 k super+2
 k super+1
+k super+k
+k q
 k super+q
 kill $p; k super+j; wait $p; echo $?
