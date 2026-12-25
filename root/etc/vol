@@ -1,7 +1,8 @@
 #!/bin/sh
 # keyd runs this as root: ch vol, as whoever is logged in on the VT on screen
 # chrt, as keyd's real-time priority, inherited, starves the rest
-# env, as doas clears it: notify-send needs X, which is :0
+# env, as doas clears it
+# :0 is X, where notify-send draws
 read t </sys/class/tty/tty0/active
 while read u l _
 do	case $l in $t) break; esac

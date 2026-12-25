@@ -13,7 +13,8 @@ done </etc/fstab
 grep -q '^/' /proc/swaps || echo no swap
 test -d /sys/class/bluetooth/hci0 || echo no Bluetooth controller
 sndioctl -n -f snd/0 output.level >/dev/null 2>&1 || echo no sound card
-# as keyd runs it, out of X; by 0, so that only the message shows
+# as keyd runs it, out of X
+# by 0, so that only the message shows
 doas env -i PATH=/bin /etc/vol 0 + || echo the volume keys fail
 # 0 to 3 are err and worse
 # recovery: the shutdown before left a disk unclean

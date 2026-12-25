@@ -96,8 +96,8 @@ Test 06 starts from these two. Each says nothing of what is well.
 
 ## After a boot
 
-`boot` names what did not come up: a daemon, a disk, the sound, an error in the kernel's log
-or X's. Silence is health. It does not run by itself: Claude runs it first when you ask for a
+`boot` names what did not come up: a daemon, a disk, the sound, the volume keys, an error in
+the kernel's log or X's. Silence is health. It does not run by itself: Claude runs it first when you ask for a
 check after a reboot, half a minute after you log in, when all has started.
 
 ## The messages
