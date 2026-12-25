@@ -16,7 +16,6 @@
 #include <unistd.h>
 
 #include <Imlib2.h>
-#include <X11/Xatom.h>
 #include <X11/Xft/Xft.h>
 #include <X11/Xlib.h>
 #include <X11/extensions/Xinerama.h>
@@ -56,6 +55,7 @@ static const unsigned long away = 120000;       /* then messages wait */
 
 static Display *dpy;
 static Window root, win;
+static int screen;
 static Atom prop;
 static Msg q[20];               /* the most urgent first, then the oldest */
 static int n;
@@ -91,6 +91,7 @@ static XftFont *
 font(int bold, FcChar32 c)
 {
 	static XftFont *f[2][16];
+	const char *name;
 	FcCharSet *set;
 	FcPattern *p;
 	FcResult r;
@@ -98,13 +99,14 @@ font(int bold, FcChar32 c)
 
 	for (i = 0; i < LEN(f[0]); i++) {
 		if (!f[bold][i]) {
-			p = FcNameParse((const FcChar8 *)fonts[i == 1 ? 2 : bold]);
+			name = fonts[i == 1 ? 2 : bold];
+			p = FcNameParse((const FcChar8 *)name);
 			if (i > 1) {
 				set = FcCharSetCreate();
 				FcCharSetAddChar(set, c);
 				FcPatternAddCharSet(p, FC_CHARSET, set);
 			}
-			p = XftFontMatch(dpy, DefaultScreen(dpy), p, &r);
+			p = XftFontMatch(dpy, screen, p, &r);
 			f[bold][i] = XftFontOpenPattern(dpy, p);
 			if (i > 1 && !XftCharExists(dpy, f[bold][i], c)) {
 				XftFontClose(dpy, f[bold][i]);
@@ -132,7 +134,8 @@ text(XftDraw *d, XftColor *col, int bold, const char *s, int x, int y, int w)
 	if (!*s)
 		return 0;
 	for (y += base->ascent; *s && y - top < tall; s += len) {
-		if ((len = FcUtf8ToUcs4((const FcChar8 *)s, &c, strlen(s))) < 1) {
+		len = FcUtf8ToUcs4((const FcChar8 *)s, &c, strlen(s));
+		if (len < 1) {
 			len = 1;
 			c = '?';
 		}
@@ -147,7 +150,7 @@ text(XftDraw *d, XftColor *col, int bold, const char *s, int x, int y, int w)
 			continue;
 		XftTextExtents32(dpy, g[k].font, &c, 1, &e);
 		if (at + e.xOff > w && c != ' ') {
-			/* the word moves down, or is cut if it fills the line */
+			/* the word moves down, or is cut if it is too long */
 			if (word < k && g[word].x == x)
 				word = k;
 			dx = word < k ? g[word].x - x : at;
@@ -255,8 +258,8 @@ draw(void)
 {
 	static XftColor c[3][2], sep;
 	static GC gc;
-	Visual *v = DefaultVisual(dpy, DefaultScreen(dpy));
-	Colormap map = DefaultColormap(dpy, DefaultScreen(dpy));
+	Visual *v = DefaultVisual(dpy, screen);
+	Colormap map = DefaultColormap(dpy, screen);
 	XRectangle r[1 + 2 * 10];
 	XineramaScreenInfo *s;
 	XftDraw *d;
@@ -282,7 +285,7 @@ draw(void)
 		h += q[i].h + line;
 	}
 	h -= line;
-	p = XCreatePixmap(dpy, win, width, h, DefaultDepth(dpy, DefaultScreen(dpy)));
+	p = XCreatePixmap(dpy, win, width, h, DefaultDepth(dpy, screen));
 	d = XftDrawCreate(dpy, p, v, map);
 	XSetForeground(dpy, gc, sep.pixel);
 	XFillRectangle(dpy, p, gc, 0, 0, width, h);
@@ -302,7 +305,7 @@ draw(void)
 		y = s[i].y_org;
 		XFree(s);
 	} else {
-		x = DisplayWidth(dpy, DefaultScreen(dpy));
+		x = DisplayWidth(dpy, screen);
 		y = 0;
 	}
 	XMoveResizeWindow(dpy, win, x - corner - width, y + corner, width, h);
@@ -357,7 +360,7 @@ receive(void)
 	return len;
 }
 
-/* what is over goes, unless nobody is here to see it, or the pointer is on it */
+/* what is over goes, but not while nobody is here, or the pointer is on it */
 static int
 expire(void)
 {
@@ -402,7 +405,8 @@ serve(void)
 	if (!(dpy = XOpenDisplay(NULL)))
 		exit(1);
 	XSetErrorHandler(ignore);
-	root = DefaultRootWindow(dpy);
+	screen = DefaultScreen(dpy);
+	root = RootWindow(dpy, screen);
 	prop = XInternAtom(dpy, "_NOTIFY_SEND", False);
 	XGrabServer(dpy);
 	if (XGetSelectionOwner(dpy, prop) == None) {

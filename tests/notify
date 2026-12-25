@@ -1,5 +1,5 @@
 #!/bin/sh
-: notify builds cmd/notify-send, and tries it on hidden screens, in some 15 s
+: notify builds cmd/notify-send, and tries it on hidden screens, in some 5 s
 : it prints what is wrong, and a count
 cd ${0%/*}/../cmd/notify-send || exit
 T=`mktemp -d`
@@ -140,13 +140,16 @@ odd() {
 	bits = [b'a', b' ', b'-', b'\n', b'\t', b'\r', b'\x01', b'\xff',
 	    b'\xe2\x82', b'W' * 40, b'%s', '日💾\ufe0f\u0301\U0010ffff'.encode()]
 	def words(n):
-	    return b''.join(pick(bits) for i in range(random.randrange(n))) or b'x'
+	    n = random.randrange(1, n)
+	    return b''.join(pick(bits) for i in range(n))
 	for i in range(300):
 	    a = [os.environ['N'], '-t', pick(['1', '40', '300']),
-	        '-r', str(random.randrange(30)), '-i', pick(['/tmp', '/gone', '$0']),
+	        '-r', str(random.randrange(30)),
+	        '-i', pick(['/tmp', '/gone', '$0']),
 	        '-h', 'int:value:' + pick(['-5', '0', '1', '3', '50', '999']),
 	        '-u', pick(['low', 'normal', 'critical']), '--',
-	        words(pick([5, 60, 1500])), words(pick([5, 90, 4000]))]
+	        words(pick([5, 60, 1500])),
+	        words(pick([5, 90, 4000]))]
 	    if subprocess.run(a).returncode:
 	        print('odd text:', a)
 	!
