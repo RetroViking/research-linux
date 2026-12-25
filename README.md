@@ -364,7 +364,7 @@ recipe of the worse one deletes it, and says why.
 
 Run `makeall -d <name>`. It refuses if another package needs this one, or one of its
 libraries. At its end, it names the settings, the scripts and the lines of `hier(7)` that
-still speak of the package. Delete those, and commit.
+still speak of the package, or of its commands. Delete those, and commit.
 
 ### To change a program
 

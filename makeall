@@ -611,6 +611,7 @@ back() {
 
 # -d: package $p, its file in the release and its directory
 # unless another needs it; says what still names it, as it may run it
+# c: its name, and what it has in /bin and /etc
 drop() {
 	for b in */build */*/build
 	do	q=${b%/build} q=${q#*/}
@@ -632,13 +633,15 @@ drop() {
 		?*)	die "makeall: these need $p's libraries:" $f
 		esac
 	esac
+	c=`echo $p; sed -n 's|^/bin/||p; s|^/etc/||p' $P/files 2>/dev/null`
 	others
 	test -f $P/files && comm -23 $P/files $t | del
 	unsend $p.tar.zst ||
 	echo "$p: its file stays in the release named packages" 1>&2
 	doas rm -rf $P
-	f=`find local root -name old -prune -o -type f -exec grep -lw $p {} +`
-	case $f in ?*) echo "$p: still named in" $f; esac
+	find local root -name old -prune -o -type f \
+		-exec grep -IowHF "$c" {} + | sort -u |
+		sed "s/^/$p: still named in /"
 }
 
 # builds package $p, if there's a reason to, given the packages named

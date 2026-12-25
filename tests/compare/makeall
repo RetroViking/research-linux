@@ -174,10 +174,12 @@ install: ga
 	build() { mkdir $D/etc $D/dev; echo >$D/etc/rc; }
 	!
 	recipe cmd/own <<-\!
-	build() { mkdir $D/bin; cp own.sh $D/bin/own; }
+	build() { mkdir $D/bin; cp own.sh $D/bin/own; cp own.sh $D/bin/mine; }
 	!
 	echo '#!/bin/sh' >$S/cmd/own/own.sh
 	echo own >$S/local/x
+	echo run mine >$S/local/y
+	echo owner, mines >$S/local/z
 	cat >$S/tests/hier <<-\!
 	#!/bin/sh
 	echo hier
