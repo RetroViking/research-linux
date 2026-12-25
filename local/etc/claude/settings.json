@@ -10,6 +10,9 @@
   },
   "theme": "dark",
   "hooks": {
+    "SessionStart": [
+      { "hooks": [{ "type": "command", "command": "sh /usr/src/tests/boot once" }] }
+    ],
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy start" }] }
     ],

@@ -1,11 +1,20 @@
 #!/bin/sh
 # boot: what did not come up, half a minute after a login, when all is started
 # the network and Bluetooth's state are the bar's to show
+# boot once: for the hook of Claude's sessions, the first time after each boot
+case $1 in
+once)	read s _ </proc/uptime
+	test ${s%.*} -gt 90 -a ! -e /tmp/boot.seen || exit 0
+	>/tmp/boot.seen
+esac
 for p in hotplugd keyd btd wpa_supplicant cron \
 	dbus-daemon dwm status clipkeep xhidecursor sndiod films
 do	pgrep -x $p >/dev/null || echo not running: $p
 done
-test `pgrep -xc sdhcp` = 2 || echo not running: sdhcp, for eth0 or for wlan0
+for i in /sys/class/net/[eu]* /sys/class/net/wl*
+do	test ! -e $i || pgrep -f "/sdhcp .*${i##*/}" >/dev/null ||
+	echo not running: sdhcp, for ${i##*/}
+done
 while read d m _
 do	case $d in
 	[!#]*)	grep -q " $m " /proc/mounts || echo not mounted: $m
