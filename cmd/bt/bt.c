@@ -24,8 +24,12 @@ main(int argc, char *argv[])
 	dprintf(s, "%s %s\n", argc > 1 ? argv[1] : "",
 	        argc > 2 ? argv[2] : "");
 	read(s, &status, 1);
+	if (status == '1')
+		fputs("bt: ", stderr);
 	while ((n = read(s, b, sizeof(b))) > 0)
-		write(1, b, n);
+		write(status == '0' ? 1 : 2, b, n);
+	if (status == '1')
+		fputc('\n', stderr);
 	if (status == '2')
 		fputs("usage: bt [scan]\n"
 		      "       bt pair|connect|disconnect|forget address\n",

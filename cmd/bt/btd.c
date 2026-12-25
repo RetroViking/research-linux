@@ -49,8 +49,10 @@
 #define BE16(p)         ((p)[0] << 8 | (p)[1])
 #define LE16(p)         ((p)[1] << 8 | (p)[0])
 
-/* what is polled: the kernel, those that listen, those that talk */
-enum { MGMT, RFKILL, LCMD, LSOUND, LSDP, LAVC, LAVD, CMD, SOUND, LEVEL, SDP,
+/* what is polled, in this order: L is who listens for the one without it
+ * bt and sndiod: the old one leaves before the new one comes
+ * the headphones: their call comes before we see how our own went */
+enum { MGMT, RFKILL, CMD, LCMD, SOUND, LEVEL, LSOUND, LSDP, LAVC, LAVD, SDP,
 	AVC, SIG, MEDIA, NFD };
 
 /* the kernel's Bluetooth, for which there is no header; it is little-endian */
@@ -160,10 +162,10 @@ static long long wr, rd;        /* bytes of the stream, come and gone */
 static long long start;         /* us, when its clock began */
 static long long moved;         /* frames that it has been told of */
 
-/* ms, when each is due, or 0: our move, rest, their buttons, more bits */
+/* ms, when each is due, or 0: our move, rest, a call of ours, more bits */
 static long long acts, rests, calls, faster;
 
-static void drop(void);
+static void drop(int);
 static void hangup(void);
 static void louder(int);
 
@@ -249,7 +251,8 @@ text(const unsigned char *a)
 	return s;
 }
 
-/* ends the command that waits: bt exits with status, and prints s */
+/* ends the command that waits: bt exits with status, and prints s
+ * after a 1, s is the reason why it failed */
 static void
 answer(int status, const char *s)
 {
@@ -449,9 +452,9 @@ event(int fd)
 			if (!p[2])
 				mgmtdev(ALLOW, p + 3, 1);
 			if (wants == 'p')
-				answer(p[2] != 0, "");
+				answer(p[2] != 0, p[2] ? strerror(EACCES) : "");
 		} else if (op == SCAN && p[2] && wants == 's')
-			answer(1, "");
+			answer(1, strerror(ENETDOWN));
 		break;
 	case ADDED:
 		if (hci < 0)
@@ -460,7 +463,7 @@ event(int fd)
 	case REMOVED:
 		if (hci == LE16(b + 2)) {
 			hci = -1;
-			drop();
+			drop(ENODEV);
 		}
 		break;
 	case NEWKEY:
@@ -1149,7 +1152,7 @@ answered(int kind, const unsigned char *p, int n)
 		else if (sig == START || sig == SUSPEND)
 			acts = in(2000);        /* again, then */
 		else
-			drop();
+			drop(EPROTO);
 		return;
 	}
 	switch (sig) {
@@ -1162,7 +1165,7 @@ answered(int kind, const unsigned char *p, int n)
 		if (nseps)
 			ask(ALLCAPS);
 		else
-			drop();
+			drop(EPROTO);
 		break;
 	case GETCAPS:
 	case ALLCAPS:
@@ -1171,7 +1174,7 @@ answered(int kind, const unsigned char *p, int n)
 		else if (++sep < nseps)
 			ask(ALLCAPS);
 		else
-			drop();
+			drop(EPROTO);
 		break;
 	case SETCONF:
 		stage = SETCONF;
@@ -1256,7 +1259,7 @@ signals(int fd)
 	n = read(fds[fd].fd, b, sizeof(b));
 	trace("avdtp <", b, n);
 	if (n <= 0)
-		drop();
+		drop(ECONNRESET);
 	else if (n < 2 || *b & 0xc)
 		;                       /* in parts, which none of ours needs */
 	else if (!(*b & 3))
@@ -1299,7 +1302,7 @@ command(int fd)
 		*arg++ = '\0';
 	if (!*l || wants || hci < 0) {
 		if (*l)
-			dprintf(s, "1");
+			dprintf(s, "1%s", strerror(wants ? EBUSY : ENODEV));
 		else
 			list(s);
 		close(s);
@@ -1312,20 +1315,23 @@ command(int fd)
 		set(SCAN, 1);
 	} else if (!arg || !address(arg, a)) {
 		answer(2, "");
+	} else if (!strcmp(l, "pair") && find(devs, ndevs, a)) {
+		answer(1, "It is paired: forget it first");
 	} else if (!strcmp(l, "pair")) {
 		wants = 'p';
 		memcpy(mate, a, 6);
 		set(BONDABLE, 1);
 		mgmtdev(PAIR, a, 3);
 	} else if (!(d = find(devs, ndevs, a))) {
-		answer(1, "");
+		answer(1, strerror(ENODEV));
 	} else if (!strcmp(l, "connect")) {
 		wants = 'c';
-		if (memcmp(peer, a, 6) || fds[SIG].fd < 0) {
+		if (memcmp(peer, a, 6) || fds[SIG].fd < 0 ||
+		    fds[SIG].events == POLLOUT) {
 			hangup();
 			memcpy(peer, a, 6);
 			asked = DISCOVER;
-			acts = in(10000);
+			acts = in(12000);
 			call(SIG, PSMAVD);
 		} else if (fds[MEDIA].fd >= 0)
 			answer(0, "");
@@ -1370,17 +1376,17 @@ hangup(void)
 	acts = rests = calls = faster = 0;
 }
 
-/* the headphones are gone */
+/* the headphones are gone, or did not come */
 static void
-drop(void)
+drop(int why)
 {
 	hangup();
 	if (wants == 'c')
-		answer(1, "");
+		answer(1, strerror(why));
 }
 
-/* a second channel for AVDTP is for the sound; from others, they take over
- * our own call may be on its way to them, and is not needed any more */
+/* a device that is not the one we have takes over with a channel for AVDTP, but
+ * not while you wait for another; a second such channel is for the sound */
 static void
 called(int fd)
 {
@@ -1391,18 +1397,23 @@ called(int fd)
 	if ((s = accept4(fds[fd].fd, (struct sockaddr *)&a, &n,
 	    SOCK_NONBLOCK | SOCK_CLOEXEC)) < 0)
 		return;
-	if (fd == LAVD) {
-		if (stage == OPEN && !memcmp(peer, a.addr, 6))
-			to = MEDIA;
-		else {
-			if (memcmp(peer, a.addr, 6))
-				drop();
-			else
-				hangup();
-			memcpy(peer, a.addr, 6);
-			acts = in(1000);
-			to = SIG;
+	if (fd != LSDP && memcmp(peer, a.addr, 6)) {
+		if (wants == 'c' || (fd == LAVC && fds[SIG].fd >= 0)) {
+			close(s);
+			return;
 		}
+		hangup();
+		memcpy(peer, a.addr, 6);
+	}
+	if (fd == LAVD && stage == OPEN) {
+		to = MEDIA;
+	} else if (fd == LAVD) {
+		if (stage)
+			hangup();
+		/* our own call to it may be on its way, but this one will do */
+		asked = calls = 0;
+		acts = in(1000);
+		to = SIG;
 	}
 	use(to, s);
 	if (to == MEDIA)
@@ -1420,12 +1431,17 @@ through(int i)
 
 	getsockopt(fds[i].fd, SOL_SOCKET, SO_ERROR, &e, &n);
 	/* or it failed at once, which is no error of the socket's */
-	e |= fds[i].revents & POLLHUP;
+	if (!e && fds[i].revents & POLLHUP)
+		e = EHOSTUNREACH;
 	fds[i].events = POLLIN;
 	if (e && i == AVC)
 		shut(AVC);
-	else if (e)
-		drop();
+	else if (e && i == SIG && acts > in(1000)) {
+		/* it may be calling another, or us: again, until acts */
+		shut(SIG);
+		calls = in(1000);
+	} else if (e)
+		drop(e);
 	else if (i == SIG)
 		ask(DISCOVER);
 	else if (i == MEDIA)
@@ -1463,7 +1479,7 @@ timers(void)
 
 	if (due(&acts)) {
 		if (asked || (stage && fds[MEDIA].fd < 0))
-			drop();
+			drop(ETIMEDOUT);
 		else if (!stage)
 			ask(DISCOVER);
 	}
@@ -1471,8 +1487,12 @@ timers(void)
 		ask(START);
 	if (due(&rests) && stage == START && !asked)
 		ask(SUSPEND);
-	if (due(&calls) && fds[AVC].fd < 0)
-		call(AVC, PSMAVC);
+	if (due(&calls)) {
+		if (fds[SIG].fd < 0)
+			call(SIG, PSMAVD);
+		else if (fds[AVC].fd < 0)
+			call(AVC, PSMAVC);
+	}
 	if (due(&faster) && ++sbc.bitpool < conf[3])
 		faster = in(1000);
 	if (playing)

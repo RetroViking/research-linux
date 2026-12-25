@@ -28,6 +28,8 @@ From then on, it connects by itself when you turn it on.
 .TP
 .B connect
 connects one that is paired.
+This may take 10 seconds, as it calls twice: one that you have just turned on
+is often busy calling your phone.
 Another one that plays gives way.
 .TP
 .B disconnect
@@ -38,6 +40,6 @@ deletes its key.
 .SH SEE ALSO
 btd(8), intro(1) for the menu that does all this
 .SH DIAGNOSTICS
-Exit status is 0 if it was done, 1 if it was not, and 2 if
+Exit status is 0 if it was done, 1 if it was not, with the reason, and 2 if
 .I bt
 was not used as above.
