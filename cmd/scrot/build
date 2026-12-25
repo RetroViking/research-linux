@@ -1,4 +1,0 @@
-# for maimpick
-url='https://github.com/resurrecting-open-source-projects/scrot/releases/download/$v/scrot-$v.tar.gz'
-ver='tag https://github.com/resurrecting-open-source-projects/scrot'
-deps='imlib2 libXcomposite libXfixes libXrandr'

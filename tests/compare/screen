@@ -36,7 +36,8 @@ run() (
 		n=`expr $n + 1`
 		eval "$l" </dev/null >>log 2>&1
 		xdotool sleep ${W:-.15}
-		scrot - >$n.png
+		ffmpeg -nostdin -v error -f x11grab -draw_mouse 0 -i $DISPLAY \
+			-frames:v 1 $n.png
 		printf '%s\n' "`cat $n.png log | cksum` $n $l"
 		>log
 	done <$steps >$T/$1.sums
