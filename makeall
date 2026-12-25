@@ -39,8 +39,8 @@ up() {
 		} | bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst \
 			-C / -T - &&
 		unsend $p.tar.zst &&
-		github -o /dev/null -T $t/$p.tar.zst -X POST \
-			-H 'Content-Type: application/zstd' "$to?name=$p.tar.zst"
+		github -o /dev/null -H 'Content-Type: application/zstd' \
+			-X POST -T $t/$p.tar.zst "$to?name=$p.tar.zst"
 	then	rm -f $P/unsent
 	else	touch $P/unsent
 		echo "$p: not uploaded: the next makeall sends it" 1>&2

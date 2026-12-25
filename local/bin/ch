@@ -65,7 +65,7 @@ br)
 		-h int:value:$p -i $PIX/brightness.png Brightness $p%;;
 
 kb)
-	# xkbcomp, which X needs, says which layout there is, and loads the other
+	# xkbcomp, which X needs, names the layout now, and loads the other
 	l='ro(std)'
 	xkbcomp $DISPLAY - 2>/dev/null |
 		grep -q '^xkb_symbols.*ro(std)' && l=us

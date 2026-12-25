@@ -4,6 +4,7 @@ d=${XDG_PICTURES_DIR?} t=`date +%Y%m%d_%H%M%S` s=${1-0}
 mkdir -p $d
 
 : a PNG of the screen, or of what the options say, s seconds later
+: -select_region takes the whole screen after a click without a drag
 shot() {
 	ffmpeg -nostdin -v error -f x11grab -framerate 5 -draw_mouse 0 "$@" \
 		-i $DISPLAY -ss $s -frames:v 1 -c:v png -f image2pipe -

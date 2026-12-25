@@ -56,7 +56,7 @@ parts() {
 		mounted $p && continue
 		m=`cd $d/device; cat vendor model name 2>/dev/null` || :
 		m=`echo $m`
-		echo "💾/dev/${p##*/} (`size $p`, $m)"
+		printf '💾/dev/%s (%s, %s)\n' ${p##*/} `size $p` "$m"
 	done
 }
 
@@ -85,9 +85,10 @@ case $1 in
 		done
 		test ! "$disk" || {
 			cd $disk/device
-			echo 1 | doas tee scsi_disk/*/manage_runtime_start_stop \
-				delete >/dev/null ||
-			fail "$to unmounted" "Its disk, ${disk##*/}, did not stop."
+			set -- scsi_disk/*/manage_runtime_start_stop delete
+			echo 1 | doas tee "$@" >/dev/null ||
+			fail "$to unmounted" \
+				"Its disk, ${disk##*/}, did not stop."
 			msg="$msg, and its disk stopped: unplug it"
 		}
 	esac
