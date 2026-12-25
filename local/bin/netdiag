@@ -33,9 +33,9 @@ check() {
 : a card removed and found again is a new interface
 restart() {
 	pkill -x wpa_supplicant
-	pkill -x sdhcp
+	pkill -f "sdhcp.* $w"
 	wpa_supplicant -B -i $w -c /etc/wpa_supplicant.conf
-	sdhcp -d $w &
+	sdhcp -d -m 1 $w &
 }
 
 online() {

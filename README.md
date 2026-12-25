@@ -191,7 +191,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Network.** It joins the Wi-Fi network, and gets an address there. | `wpa_supplicant` and `sdhcp`; no cable yet | `uucp`, by telephone | NetworkManager, with `wpa_supplicant`: Wi-Fi, cable, telephone and VPN |
+| **Network.** It joins the Wi-Fi network, or uses the cable, and gets an address there. | `wpa_supplicant` for Wi-Fi, and `sdhcp` for the address | `uucp`, by telephone | NetworkManager, with `wpa_supplicant`: Wi-Fi, cable, telephone and VPN |
 | **Clock.** It sets the time. | `rdate`, each hour | You typed the date | `chrony` or systemd-timesyncd, all the time |
 | **Sound.** It mixes the sound of the programs. | OpenBSD's `sndiod` | None | PipeWire |
 | **Bluetooth.** Headphones and speakers without a wire. | `btd`, written here, with a `dmenu` menu | None | BlueZ, with the desktop's menu |
@@ -419,9 +419,9 @@ hardware.
    press `e`, add ` firmware_class.dyndbg=+p` to the end of the line, and press Enter. With
    this option, the kernel names each firmware file that a driver loads, and `install` reads
    those names.
-5. **Join the Wi-Fi network** that you will use, as the new system uses only Wi-Fi. It learns
-   the network here, and you can add others later. `iwctl device list` shows the name of the
-   device, if it is not `wlan0`.
+5. **Join the network.** A cable needs nothing from you. If you will use Wi-Fi, join your network
+   now: the new system learns it here, and you can add others later. `iwctl device list` shows
+   the name of the device, if it is not `wlan0`.
 
    ```
    iwctl --passphrase '<password>' station wlan0 connect '<network>'
@@ -495,7 +495,8 @@ are. Two pages explain them:
 - [`man environ`](root/usr/man/man5/environ.5): which directory is for what.
 
 The computer remembers each Wi-Fi network that you join, and joins by itself the strongest one
-that it knows. Super+Shift+I joins a new one.
+that it knows. Super+Shift+I joins a new one. While a cable is in, the computer uses it in the
+place of Wi-Fi.
 
 ### When something is wrong
 

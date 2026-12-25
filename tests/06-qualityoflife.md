@@ -54,7 +54,7 @@ So go through what people ordinarily do with a laptop: plug in a screen, a proje
 
 This is no licence for the edge cases that STYLE.md's checklist hunts. The measure is whether an ordinary person would meet it in the first year. What the user has turned down is no gap either. Propose what takes a few lines, and put the rest in TODO.txt's LATER, with its cure: a gap that we know of and wrote down is a choice, and one that a stranger finds is not.
 
-The first, of 2026-12-25: dwm, dmenu and our `notify-send` know several screens, but nothing of ours calls `xrandr` to turn one on. It waits in LATER for a second screen.
+The first two, of 2026-12-25. A cable did nothing, though the kernel had its driver and the bar a place for it: it works now. And dwm, dmenu and our `notify-send` know several screens, but nothing of ours calls `xrandr` to turn one on: that waits in LATER for a second screen.
 
 ## Other computers
 
@@ -68,7 +68,7 @@ What archinstall asks, gone through on 2026-12-23:
 | disk | asks, but takes all of it: no room beside Windows, no `/home` of its own |
 | firmware | finds what the ISO loaded; not Intel's sound firmware (SOF), which linux-firmware lacks |
 | graphics driver | assumes Haswell's (crocus) |
-| network | takes the ISO's Wi-Fi networks; `rc` asks for an address on `wlan0` alone, so a cable does nothing, on this laptop too, whose bar would show it |
+| network | takes the ISO's Wi-Fi networks; `rc` asks for an address on `wlan0` and `eth0`, the first port alone. Where one of the two is missing, it works, but `rc` complains of it on the console at each boot |
 | time zone | assumes Bucharest's |
 | keyboard | assumes the US layout |
 | host's name | assumes `machine` |
@@ -76,7 +76,7 @@ What archinstall asks, gone through on 2026-12-23:
 | language | English, as musl has no other |
 | mirrors, bootloader, kernels, desktop, applications, clock | not worth asking: there is one of each, and that is the system |
 
-So a desktop with a cable installs, and then has no network; a virtual machine too, with a slow X. To mend, the first of them first, once there is a second computer.
+Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest waits for a second computer, the first of them first.
 
 ## Time
 

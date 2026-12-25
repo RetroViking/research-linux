@@ -76,6 +76,10 @@ def make():
 			if (n or p != 'bin') and os.path.isdir(n + '/' + p):
 				shutil.copytree(n + '/' + p, r + p, ignore=skip,
 					symlinks=True, dirs_exist_ok=True)
+	# eth0, whose cable is plugged in once its other end is up
+	rc = open(r + 'etc/rc').read()
+	write(r + 'etc/rc', rc.replace('export PATH\n', 'export PATH\n'
+		'ip link add eth0 type veth\nip link set veth0 name cable\n'))
 	write(r + 'etc/shadow',
 		'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))
 	os.chmod(r + 'etc/shadow', 0o600)

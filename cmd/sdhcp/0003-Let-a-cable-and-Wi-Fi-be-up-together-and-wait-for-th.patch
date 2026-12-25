@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 12:13:19 +0200
+Subject: [PATCH] Let a cable and Wi-Fi be up together, and wait for the link
+
+The default route named no interface, so with both on one network the
+kernel gave the second to the first. -m sets its metric, by which the
+kernel prefers one of the two. And without a link it asked each second,
+for ever: it waits for one now.
+---
+ sdhcp.1 |  9 +++++++--
+ sdhcp.c | 18 ++++++++++++++----
+ 2 files changed, 21 insertions(+), 6 deletions(-)
+
+diff --git a/sdhcp.1 b/sdhcp.1
+index 3b4ea95..de9d668 100644
+--- a/sdhcp.1
++++ b/sdhcp.1
+@@ -10,6 +10,7 @@
+ .Op Fl e Ar program
+ .Op Fl f
+ .Op Fl i
++.Op Fl m Ar metric
+ .Op Ar interface
+ .Op Ar client-id
+ .Sh DESCRIPTION
+@@ -17,8 +18,9 @@
+ is a simple, tiny DHCP client. It runs until it enters the "Bound"
+ state, then forks to the background and runs as a daemon to keep
+ the lease alive.
+-When the link comes back up, as after a radio switch, it asks for a lease
+-again: the route went with the link.
++When the link comes back up, as after a radio switch or with a cable, it asks
++for a lease again: the route went with the link.
++Without a link it waits for one.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl d
+@@ -32,6 +34,9 @@ Variables will be set, see VARIABLES.
+ run in foreground.
+ .It Fl i
+ don't change interface information such as an IP address.
++.It Fl m Ar metric
++of the default route, 0 if not given.
++Of two interfaces that are up, the kernel uses the one with the lowest.
+ .El
+ .Sh VARIABLES
+ The following variables are set:
+diff --git a/sdhcp.c b/sdhcp.c
+index 9161e9e..d478f42 100644
+--- a/sdhcp.c
++++ b/sdhcp.c
+@@ -98,7 +98,7 @@ static time_t starttime;
+ static char *ifname = "eth0";
+ static unsigned char cid[16];
+ static char *program = "";
+-static int sock, timers[3], nl, ifindex, running = 1;
++static int sock, timers[3], nl, ifindex, running;
+ /* sav */
+ static unsigned char server[4];
+ static unsigned char client[4];
+@@ -109,6 +109,7 @@ static unsigned char dns[4];
+ static int dflag = 1; /* change DNS in /etc/resolv.conf ? */
+ static int iflag = 1; /* set IP ? */
+ static int fflag = 0; /* run in foreground */
++static int metric = 0; /* of the default route: the lowest is used */
+ 
+ #define IP(a, b, c, d) (unsigned char[4]){ a, b, c, d }
+ 
+@@ -179,7 +180,9 @@ setip(unsigned char ip[4], unsigned char mask[4], unsigned char gateway[4])
+ 	ioctl(fd, SIOCSIFNETMASK, &ifreq);
+ 	ifreq.ifr_flags = IFF_UP | IFF_RUNNING | IFF_BROADCAST | IFF_MULTICAST;
+ 	ioctl(fd, SIOCSIFFLAGS, &ifreq);
+-	/* gw */
++	/* gw, by this interface, though another may be on the same network */
++	rtreq.rt_dev = ifname;
++	rtreq.rt_metric = metric + 1;
+ 	rtreq.rt_flags = (RTF_UP | RTF_GATEWAY);
+ 	iptoaddr(&(rtreq.rt_gateway), gateway, 0);
+ 	iptoaddr(&(rtreq.rt_genmask), IP(0, 0, 0, 0), 0);
+@@ -412,7 +415,8 @@ run(void)
+ 
+ Init:
+ 	dhcpsend(DHCPdiscover, Broadcast);
+-	timeout.it_value.tv_sec = 1;
++	/* 0, no timeout, while there is no link */
++	timeout.it_value.tv_sec = !!running;
+ 	timeout.it_value.tv_nsec = 0;
+ 	settimeout(0, &timeout);
+ 	goto Selecting;
+@@ -423,6 +427,7 @@ Selecting:
+ 			memcpy(client, bp.yiaddr, sizeof(client));
+ 			optget(&bp, server, ODserverid, sizeof(server));
+ 			goto Requesting;
++		case Linkup:
+ 		case Timeout0:
+ 			goto Init;
+ 		}
+@@ -532,7 +537,7 @@ cleanexit(int unused)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-d] [-e program] [-f] [-i] [ifname] [clientid]\n", argv0);
++	eprintf("usage: %s [-d] [-e program] [-f] [-i] [-m metric] [ifname] [clientid]\n", argv0);
+ }
+ 
+ int
+@@ -558,6 +563,9 @@ main(int argc, char *argv[])
+ 	case 'i': /* don't set ip */
+ 		iflag = 0;
+ 		break;
++	case 'm': /* metric of the default route */
++		metric = atoi(EARGF(usage()));
++		break;
+ 	default:
+ 		usage();
+ 		break;
+@@ -601,6 +609,8 @@ main(int argc, char *argv[])
+ 		eprintf("netlink socket:");
+ 	if (bind(nl, (void *)&nladdr, sizeof(nladdr)) == -1)
+ 		eprintf("netlink bind:");
++	ioctl(sock, SIOCGIFFLAGS, &ifreq);
++	running = ifreq.ifr_flags & IFF_RUNNING;
+ 
+ 	for (i = 0; i < LEN(timers); ++i) {
+ 		timers[i] = timerfd_create(CLOCK_BOOTTIME, TFD_CLOEXEC);

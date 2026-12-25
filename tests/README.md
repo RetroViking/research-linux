@@ -79,8 +79,9 @@ cd uml; ./ask -n ../../root 'echo hi >note' off 'cat note' console
 ```
 With `-n`, the files of a directory go over the system's: here, those of `root` that are not
 installed yet. On its console `swapon`, `keyd` and `bluetoothd` complain, as it has no swap file,
-keys or Bluetooth, and nothing else should. `wlan0` is there, `/dev/sda` is a disk to pull out
-(`echo 1 >/sys/block/sda/device/delete`), and two ends of a cable can be made (veth).
+keys or Bluetooth, and nothing else should. `wlan0` is there, and `eth0`, whose cable goes in with
+`doas ip link set cable up`. `/dev/sda` is a disk to pull out
+(`echo 1 >/sys/block/sda/device/delete`).
 `uml/mklinux` makes the kernel, once, in some ten minutes.
 
 ## What the updates will bring
