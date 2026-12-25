@@ -48,5 +48,12 @@ When the last one goes, nothing is left running.
 .PP
 The colours, the sizes and the times are at the top of its source,
 /usr/src/cmd/notify-send/notify-send.c.
+.SH ENVIRONMENT
+DISPLAY and XAUTHORITY say which screen.
+What starts outside X, as from
+.IR keyd (1)
+or
+.IR cron (8),
+must set them: /etc/vol does.
 .SH DIAGNOSTICS
 Exit status is 1 if there is no display, or the arguments are wrong.
