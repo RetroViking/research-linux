@@ -1,6 +1,5 @@
 #!/bin/sh
 # keyd runs this as root: ch vol, as whoever is logged in on the VT on screen
-# chrt, as keyd's real-time priority, inherited, starves the rest
 # env, as doas clears it
 # :0 is X, where notify-send draws
 read t </sys/class/tty/tty0/active
@@ -11,6 +10,6 @@ done <<!
 !
 test $u || exit
 h=/usr/$u/local
-exec chrt -o 0 doas -u $u env DISPLAY=:0 XAUTHORITY=/tmp/$u/Xauthority \
+exec doas -u $u env DISPLAY=:0 XAUTHORITY=/tmp/$u/Xauthority \
 	XDG_RUNTIME_DIR=/tmp/$u XDG_CONFIG_HOME=$h/etc \
 	XDG_STATE_HOME=$h/var/state PIX=$h/share/icons $h/bin/ch vol "$@"

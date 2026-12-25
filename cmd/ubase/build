@@ -1,5 +1,5 @@
 # dd and mknod are sbase's; tput clear does for clear, init for respawn
-# findmnt, ls -lis, : >file and a loop for mountpoint, stat, truncate, watch
+# df, ls -lis, : >file and a loop for mountpoint, stat, truncate, watch
 # no modules, initramfs, disc drive, logs in /var, write, wall
 # nor account without a shell
 # so none of their tools

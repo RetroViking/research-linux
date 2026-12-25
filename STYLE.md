@@ -208,9 +208,9 @@ done
   A pattern names files (`for f in *`, `printf '%s\n' *`), `test` asks about one, `readlink`
   says where a link goes, and `who` who is on a terminal.
 - `read`, but `read -r` where a backslash really comes: what someone typed (a password, a
-  network's or a phone's name), a file's text, and what `wpa_cli`, `lsblk -P` and
-  `findmnt -P` print, who write one for each letter that isn't ASCII (`printf %b` turns
-  them back, but after any `eval`). Not for file names: of 70,000 here, none has one.
+  network's or a phone's name), a file's text, and what `wpa_cli` and `/proc/mounts`
+  say, which write a backslash and a number for some letters (`printf %b` turns
+  them back). Not for file names: of 70,000 here, none has one.
 - What is printed again and again, or fails in the same way, is a function (`die`, `say`),
   as is each phase of what won't fit on a screen.
 

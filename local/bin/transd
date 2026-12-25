@@ -1,6 +1,7 @@
 #!/bin/sh
 : unfinished ones are kept apart, as watchlater sorts what is in torrents
-transmission-daemon -w $HOME/srv/media/torrents \
-	--incomplete-dir $HOME/srv/media/incomplete || exit
-: the bar reads transmission only when signaled
-waitpid `pidof -s transmission-daemon` && pkill -12 status &
+: the bar reads transmission only when signaled, so here once it has ended
+{	transmission-daemon -f -w $HOME/srv/media/torrents \
+		--incomplete-dir $HOME/srv/media/incomplete
+	pkill -12 status
+} >/dev/null 2>&1 &

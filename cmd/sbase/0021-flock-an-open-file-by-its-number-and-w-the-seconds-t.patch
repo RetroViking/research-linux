@@ -1,0 +1,134 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:29:54 +0200
+Subject: [PATCH] flock: an open file by its number, and -w, the seconds to
+ wait
+
+As util-linux has them, for scripts that hold a lock while they run
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ flock.1 | 11 +++++++++++
+ flock.c | 34 ++++++++++++++++++++++++++++++----
+ 2 files changed, 41 insertions(+), 4 deletions(-)
+
+diff --git a/flock.1 b/flock.1
+index 9dfaf39..d0d36dc 100644
+--- a/flock.1
++++ b/flock.1
+@@ -7,6 +7,11 @@
+ .Sh SYNOPSIS
+ .Nm
+ .Op Fl nosux
++.Op Fl w Ar seconds
++.Ar fd
++.Nm
++.Op Fl nosux
++.Op Fl w Ar seconds
+ .Ar file
+ .Ar cmd Op arg ...
+ .Sh DESCRIPTION
+@@ -17,6 +22,10 @@ parallel.
+ If
+ .Ar file
+ does not exist, it will be created.
++.Pp
++With a number alone, the lock is on that open file of the shell, as after
++.Ic exec 9>lock ,
++and lasts until it is closed.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl n
+@@ -29,6 +38,8 @@ program holding on to the lock.
+ Acquire a shared lock.
+ .It Fl u
+ Release the lock.
++.It Fl w Ar seconds
++Fail if the lock has not come in that time, which can be a fraction.
+ .It Fl x
+ Acquire an exclusive lock.
+ This is the default.
+diff --git a/flock.c b/flock.c
+index fc2b6ed..041eaba 100644
+--- a/flock.c
++++ b/flock.c
+@@ -1,10 +1,14 @@
+ /* See LICENSE file for copyright and license details. */
+ #include <sys/file.h>
++#include <sys/time.h>
+ #include <sys/wait.h>
+ 
+ #include <errno.h>
+ #include <fcntl.h>
++#include <limits.h>
++#include <signal.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <unistd.h>
+ 
+ #include "util.h"
+@@ -12,12 +16,21 @@
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-nosux] file cmd [arg ...]\n", argv0);
++	eprintf("usage: %s [-nosux] [-w seconds] fd | file cmd [arg ...]\n",
++	        argv0);
++}
++
++static void
++alarmed(int sig)
++{
+ }
+ 
+ int
+ main(int argc, char *argv[])
+ {
++	struct itimerval it = { 0 };
++	struct sigaction sa = { .sa_handler = alarmed };
++	double w;
+ 	int fd, status, savederrno, flags = LOCK_EX, nonblk = 0, oflag = 0;
+ 	pid_t pid;
+ 
+@@ -34,6 +47,13 @@ main(int argc, char *argv[])
+ 	case 'u':
+ 		flags = LOCK_UN;
+ 		break;
++	case 'w':
++		w = estrtod(EARGF(usage()));
++		it.it_value.tv_sec = w;
++		it.it_value.tv_usec = (w - it.it_value.tv_sec) * 1e6;
++		sigaction(SIGALRM, &sa, NULL);
++		setitimer(ITIMER_REAL, &it, NULL);
++		break;
+ 	case 'x':
+ 		flags = LOCK_EX;
+ 		break;
+@@ -41,18 +61,24 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND
+ 
+-	if (argc < 2)
++	if (!argc)
+ 		usage();
+ 
+-	if ((fd = open(*argv, O_RDONLY | O_CREAT, 0644)) < 0)
++	if (argc == 1)
++		fd = estrtonum(*argv, 0, INT_MAX);
++	else if ((fd = open(*argv, O_RDONLY | O_CREAT, 0644)) < 0)
+ 		eprintf("open %s:", *argv);
+ 
+ 	if (flock(fd, flags | nonblk)) {
+-		if (nonblk && errno == EWOULDBLOCK)
++		if (errno == EWOULDBLOCK || errno == EINTR)
+ 			return 1;
+ 		eprintf("flock:");
+ 	}
+ 
++	alarm(0);
++	if (argc == 1)
++		return 0;
++
+ 	switch ((pid = fork())) {
+ 	case -1:
+ 		eprintf("fork:");

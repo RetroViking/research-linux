@@ -7,6 +7,10 @@ say() {
 	notify-send -i $PIX/$i.png "$@"
 }
 
+: radio kind off, to /dev/rfkill: kind 1 is Wi-Fi, 2 Bluetooth, off 1 or 0
+: 3 is for all of that kind
+radio() { printf "\0\0\0\0\\$1\3\\$2\0" >/dev/rfkill; }
+
 : l what bt lists: s + connected or -, a address, d name
 btmenu() {
 	printf '%s\n' "$l" | while read -r s a d
@@ -143,7 +147,7 @@ sybil)
 bt)
 	n=Bluetooth s=35
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/soft`" -ne 0 ]
-	then	set on enabled 'rfkill unblock bluetooth' bluetooth-on
+	then	set on enabled 'radio 2 0' bluetooth-on
 	else	l=`bt`
 		x=`btmenu | dmenu -i -l 10 -p Bluetooth`
 		case $x in
@@ -166,7 +170,7 @@ bt)
 			x=`btname Forget` &&
 			btdo forget "$x" forgotten;;
 		Turn*)	y=Yes
-			set off disabled 'rfkill block bluetooth' bluetooth-off
+			set off disabled 'radio 2 1' bluetooth-off
 		esac
 	fi;;
 
@@ -175,7 +179,7 @@ wifi)
 	set -- /sys/class/net/w*
 	w=${1##*/}
 	if [ "`cat $1/phy80211/rfkill*/soft`" -ne 0 ]
-	then	set on enabled 'rfkill unblock wlan' wifi-on
+	then	set on enabled 'radio 1 0' wifi-on
 	else	x=`wifimenu | dmenu -i -l 20 -p Wi-Fi`
 		case $x in
 		Connect\ *)
@@ -191,7 +195,7 @@ wifi)
 			ok remove_network `netid "$x"` && ok save_config &&
 			say wifi-off "$x forgotten";;
 		Turn*)	y=Yes
-			set off disabled 'rfkill block wlan' wifi-off
+			set off disabled 'radio 1 1' wifi-off
 		esac
 	fi;;
 

@@ -1,4 +1,4 @@
-# others have bc, dc, make, tar and flock
+# others have bc, dc, make and tar
 # true, false and nohup are v7's scripts, in root
 # env, id -un, ln and rm do for printenv, whoami, logname, link and unlink
 # pr -n -t, pr -4 -t and sort -o for nl, cols and sponge
@@ -7,7 +7,7 @@
 git=https://git.suckless.org/sbase
 ref=heads/master
 static=musl
-rm='share bin/bc bin/dc bin/make bin/tar bin/flock bin/true
+rm='share bin/bc bin/dc bin/make bin/tar bin/true
 	bin/false bin/nohup bin/logger bin/tftp bin/printenv bin/whoami
 	bin/logname bin/link bin/unlink bin/uudecode bin/uuencode bin/pathchk
 	bin/nl bin/cols bin/sponge

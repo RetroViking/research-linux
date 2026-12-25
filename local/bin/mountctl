@@ -9,22 +9,60 @@ fail() {
 	exit 1
 }
 
+: $1 its directory in /sys, whose dev is the number that mountinfo has
+: not its name, as the root is /dev/root there
+mounted() { grep -q " `cat $1/dev` " /proc/self/mountinfo; }
+
+: $1 the same, which counts in 512 bytes
+: expr fails when it prints 0, as for an extended partition
+size() {
+	s=`expr \`cat $1/size\` / 2048` || :
+	if [ $s -lt 1024 ]
+	then	echo ${s}M
+	else	echo `expr $s / 1024`G
+	fi
+}
+
+: what is mounted, but the system
+: %b undoes what the kernel writes for a blank
+mounts() {
+	while read -r dev to _
+	do	case $dev,$to in
+		*,/boot*|*,/)	;;
+		simple-mtpfs-*)	printf '📱%b (%s)\n' "$to" $dev;;
+		/dev/*)	printf '💾%b (%s, %s)\n' "$to" $dev \
+				`size /sys/class/block/${dev##*/}`
+		esac
+	done </proc/mounts
+}
+
+phones() {
+	simple-mtpfs -l 2>/dev/null | while read l
+	do	grep -q "^simple-mtpfs-${l%%:*} " /proc/mounts ||
+		printf '📱%s\n' "$l"
+	done
+}
+
+: partitions and discs that are not mounted, with the maker of their disk
+: a card reader has a name in place of a model
+parts() {
+	for p in /sys/class/block/*
+	do	d=`readlink -f $p`
+		case $p in
+		*/sr*)	;;
+		*)	test -f $p/partition || continue
+			d=${d%/*}
+		esac
+		mounted $p && continue
+		m=`cd $d/device; cat vendor model name 2>/dev/null` || :
+		m=`echo $m`
+		echo "💾/dev/${p##*/} (`size $p`, $m)"
+	done
+}
+
 case $1 in
 -u)
-	list=`
-		findmnt -t fuse -lno SOURCE,TARGET | while read dev to
-		do	case $dev in
-			simple-mtpfs-*)	printf '📱%s (%s)\n' "$to" "$dev"
-			esac
-		done
-		findmnt --real -lno SOURCE,SIZE,TARGET | while read dev size to
-		do	case $to in
-			/boot*|/)	;;
-			*)	printf '💾%s (%s, %s)\n' \
-					"$to" "$dev" $size
-			esac
-		done
-	`
+	list=`mounts`
 	test "$list"
 	pick=`printf '%s\n' "$list" | dmenu -i -p 'Unmount which device?'`
 	test "$pick"
@@ -38,39 +76,27 @@ case $1 in
 	: a USB disk unplugged spinning retracts its heads hard
 	: deleted, it is gone until replugged, so not a stick or a card reader
 	part=${pick##*/}
-	part=${part%%,*}
-	disk=`lsblk -dno PKNAME "/dev/$part"` || :
-	disk=${disk:-$part}
-	usb=`lsblk -dnro TRAN,RM "/dev/$disk"` || :
-	case $usb,`lsblk -nro MOUNTPOINT "/dev/$disk"` in
-	'usb 0,')
-		cd /sys/block/$disk/device
-		echo 1 | doas tee scsi_disk/*/manage_runtime_start_stop delete \
-			>/dev/null ||
-		fail "$to unmounted" "Its disk, $disk, did not stop."
-		msg="$msg, and its disk stopped: unplug it"
+	disk=`readlink -f "/sys/class/block/${part%%,*}"` || :
+	test -f "$disk/partition" && disk=${disk%/*}
+	case $disk,`cat "$disk/removable" 2>/dev/null` in
+	*/usb*,0)
+		for p in $disk $disk/${disk##*/}*
+		do	mounted $p && disk=
+		done
+		test ! "$disk" || {
+			cd $disk/device
+			echo 1 | doas tee scsi_disk/*/manage_runtime_start_stop \
+				delete >/dev/null ||
+			fail "$to unmounted" "Its disk, ${disk##*/}, did not stop."
+			msg="$msg, and its disk stopped: unplug it"
+		}
 	esac
 	exec notify-send 'Device unmounted' "$msg";;
 ?*)	echo 'usage: mountctl [-u]' 1>&2
 	exit 1
 esac
 
-: only root reads types and labels
-: %b undoes what lsblk escapes, after eval, which would run a $ in a label
-list=`
-	simple-mtpfs -l 2>/dev/null | while read l
-	do	findmnt -S simple-mtpfs-${l%%:*} >/dev/null ||
-		printf '📱%s\n' "$l"
-	done
-	doas lsblk -Ppo NAME,TYPE,SIZE,LABEL,FSTYPE,MOUNTPOINT | while read -r l
-	do	eval "$l"
-		case $TYPE,$MOUNTPOINT in
-		part,|rom,)
-			printf '💾%s (%s%b%s)\n' "$NAME" "$SIZE" \
-				"${LABEL:+, $LABEL}" "${FSTYPE:+, $FSTYPE}"
-		esac
-	done
-`
+list=`phones; parts`
 test "$list"
 pick=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
 
@@ -96,18 +122,14 @@ case $pick in
 	exec notify-send '💾 Device Mounted' "$dev mounted"
 	ask
 	: ubase mount guesses no type, and wants options before the device
-	type=${pick##* }
-	type=${type%)}
-	case $type in
-	ntfs)	type=ntfs3
-	esac
-	: these record no owner
-	own=
-	case $type in
-	vfat|exfat|ntfs3)	own="-o uid=`id -u`,gid=`id -g`"
-	esac
-	doas mount -t $type $own "$dev" "$to" || fail "💾 $dev not mounted"
-	notify-send '💾 Device Mounted' "$dev mounted to $to";;
+	: the first three record no owner
+	: vfat first, as a stick formatted anew can keep the mark of an ext4
+	own="-o uid=`id -u`,gid=`id -g`"
+	for t in "vfat $own" "exfat $own" "ntfs3 $own" ext4 iso9660 udf
+	do	doas mount -t $t "$dev" "$to" 2>/dev/null &&
+		exec notify-send '💾 Device Mounted' "$dev mounted to $to"
+	done
+	fail "💾 $dev not mounted";;
 📱*)	n=${pick#📱}
 	n=${n%%:*}
 	phone() {

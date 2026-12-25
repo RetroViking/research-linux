@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:29:54 +0200
+Subject: [PATCH] What keyd runs does not inherit its real-time priority
+
+With it, a command of the volume keys starved the rest
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/daemon.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/daemon.c b/src/daemon.c
+index cf901eb..2e61c59 100644
+--- a/src/daemon.c
++++ b/src/daemon.c
+@@ -623,7 +623,8 @@ int run_daemon(int argc, char *argv[])
+ 	setvbuf(stderr, NULL, _IOLBF, 0);
+ 
+ 	sp.sched_priority = 49;
+-	if (pthread_setschedparam(pthread_self(), SCHED_FIFO, &sp)) {
++	if (pthread_setschedparam(pthread_self(),
++	    SCHED_FIFO | SCHED_RESET_ON_FORK, &sp)) {
+ 		perror("pthread_setschedparam");
+ 		exit(-1);
+ 	}
