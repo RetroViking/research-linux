@@ -1,7 +1,6 @@
 # patched: htop-vim's keys, as in the AUR
-# lm-sensors, loaded as it starts, for the CPU's temperature
 url='https://github.com/htop-dev/htop/releases/download/$v/htop-$v.tar.xz'
 ver='tag https://github.com/htop-dev/htop'
-deps='ncurses lm-sensors'
-conf='--enable-sensors'
+deps=ncurses
+conf=--disable-sensors
 rm='usr/lib/applications usr/lib/icons usr/lib/pixmaps'

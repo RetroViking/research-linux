@@ -4,7 +4,8 @@
 git=https://gitlab.freedesktop.org/mesa/mesa.git
 ref='tags/mesa-*'
 deps='libdrm expat zlib zstd libX11 libxcb libXext libXfixes libXxf86vm
-	libxshmfence libXrandr mako packaging pyyaml lm-sensors'
+	libxshmfence libXrandr mako packaging pyyaml'
 conf='-Dplatforms=x11 -Dgallium-drivers=crocus -Dvulkan-drivers= \
-	-Dllvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled -Dglx=dri'
+	-Dllvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled \
+	-Dlmsensors=disabled -Dglx=dri'
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'
