@@ -18,6 +18,15 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 	done | sed -n 's/_p[0-9]*-r/-r/; s/-r[0-9]*$//; s/^[PV]://p' |
 		paste -d ' ' - -
 } | awk '
+# ours, and the name that Alpine has for it
+BEGIN {
+	n = split("gh github-cli node nodejs python python3 gtk3 gtk+3.0 " \
+		"tesseract tesseract-ocr procps procps-ng opendoas doas " \
+		"libnl libnl3 lpeg lua-lpeg tsp ts py3-pyyaml py3-yaml " \
+		"intel-vaapi-driver libva-intel-driver", w)
+	for (i = 1; i < n; i += 2)
+		name[w[i]] = w[i + 1]
+}
 function newer(a, b,  i, n, m, x, y) {
 	gsub(/[^0-9]+/, " ", a)
 	gsub(/[^0-9]+/, " ", b)
@@ -27,7 +36,11 @@ function newer(a, b,  i, n, m, x, y) {
 		if (x[i] != y[i]) return y[i] + 0 > x[i] + 0
 	return m > n
 }
-$1 == "="	{ v[tolower($2)] = $3; next }
+$1 == "="	{
+	p = tolower($2)
+	v[p in name ? name[p] : p] = $3
+	next
+}
 $1 in v && v[$1] ~ /[0-9][._-][0-9]/ && newer(v[$1], $2) {
 	print $1 ": " v[$1] ", Alpine " $2
 }'

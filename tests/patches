@@ -1,25 +1,29 @@
 #!/bin/sh
 # patches [package ...]: which of our commits the next release would stop on
 # or has already: tried on upstream's development branch, src left alone
-# mandoc has no git, only CVS
+# mandoc and libjpeg have no git
 cd /usr/src
 T=`mktemp -d -p .`
 trap 'rm -rf $T' 0
 # the git of a package whose recipe names a tarball
+# ver often says it, as it asks that git for its tags
 up() {
 	case $1 in
 	binutils)	echo https://sourceware.org/git/binutils-gdb.git;;
 	bluez)	echo https://github.com/bluez/bluez;;
 	dash)	echo https://git.kernel.org/pub/scm/utils/dash/dash.git;;
 	gcc)	echo https://github.com/gcc-mirror/gcc;;
-	htop)	echo https://github.com/htop-dev/htop;;
-	jq)	echo https://github.com/jqlang/jq;;
 	make)	echo https://git.savannah.gnu.org/git/make.git;;
 	openbsd)	echo https://github.com/openbsd/src;;
+	sndio)	echo https://github.com/ratchov/sndio;;
 	sys)	echo https://github.com/torvalds/linux;;
-	transmission)	echo https://github.com/transmission/transmission;;
-	*)	git=
+	*)	git= ver=
 		. ./$2/build
+		case $ver in
+		'tag '*)
+			set -- $ver
+			git=$2
+		esac
 		echo $git
 	esac
 }
