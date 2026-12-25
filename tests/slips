@@ -9,7 +9,6 @@
 ^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i: the Edit tool, ed -s, or another file and mv
 ^file -	! file -b f | grep -q 'cannot stat'	file has no options: it prints the name, a tab and the MIME type
 ^(nl|tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v nl || command -v column || command -v lsblk	not here: pr -tn for nl, bsdtar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
-^head (-[^ ]+ )*-c	head -c 1 f	head has no -c: dd bs=1 count=N, or cut -c1-N for each line
 ^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
 ^ps (-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time

@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 19:48:15 +0200
+Subject: [PATCH] head: -c, the first bytes, as POSIX has it since 2024
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ head.1 | 10 +++++++---
+ head.c | 12 ++++++++++--
+ 2 files changed, 17 insertions(+), 5 deletions(-)
+
+diff --git a/head.1 b/head.1
+index 0bf3127..eeafc18 100644
+--- a/head.1
++++ b/head.1
+@@ -1,4 +1,4 @@
+-.Dd October 8, 2015
++.Dd December 25, 2026
+ .Dt HEAD 1
+ .Os sbase
+ .Sh NAME
+@@ -6,7 +6,7 @@
+ .Nd display initial lines of files
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl n Ar num | Fl Ns Ar num
++.Op Fl c Ar num | Fl n Ar num | Fl Ns Ar num
+ .Op Ar file ...
+ .Sh DESCRIPTION
+ .Nm
+@@ -22,6 +22,10 @@ is given
+ reads from stdin.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
++.It Fl c Ar num
++Display initial
++.Ar num
++bytes.
+ .It Fl n Ar num | Fl Ns Ar num
+ Display initial
+ .Ar num
+@@ -33,7 +37,7 @@ Default is 10.
+ .Sh SEE ALSO
+ .Xr tail 1
+ .Sh STANDARDS
+-POSIX.1-2013.
++POSIX.1-2024.
+ .Pp
+ The
+ .Op Fl Ns num
+diff --git a/head.c b/head.c
+index ae550c0..f7dad29 100644
+--- a/head.c
++++ b/head.c
+@@ -6,14 +6,19 @@
+ 
+ #include "util.h"
+ 
++static int cflag = 0;
++
+ static void
+ head(FILE *fp, const char *fname, size_t n)
+ {
+ 	char *buf = NULL;
+ 	size_t i = 0, size = 0;
+ 	ssize_t len;
++	int c;
+ 
+-	while (i < n && (len = getline(&buf, &size, fp)) > 0) {
++	for (; cflag && i < n && (c = getc(fp)) != EOF; i++)
++		putchar(c);
++	while (i < n && !cflag && (len = getline(&buf, &size, fp)) > 0) {
+ 		fwrite(buf, 1, len, stdout);
+ 		i += (len && (buf[len - 1] == '\n'));
+ 	}
+@@ -25,7 +30,7 @@ head(FILE *fp, const char *fname, size_t n)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-num | -n num] [file ...]\n", argv0);
++	eprintf("usage: %s [-num | -c num | -n num] [file ...]\n", argv0);
+ }
+ 
+ int
+@@ -36,6 +41,9 @@ main(int argc, char *argv[])
+ 	int ret = 0, newline = 0, many = 0;
+ 
+ 	ARGBEGIN {
++	case 'c':
++		cflag = 1;
++		/* FALLTHROUGH */
+ 	case 'n':
+ 		n = estrtonum(EARGF(usage()), 0, MIN(LLONG_MAX, SIZE_MAX));
+ 		break;
