@@ -36,7 +36,7 @@ sed -n '
 	echo -n 'If that was coding work, do the steps in the section of your '
 	echo -n 'global CLAUDE.md headed When a coding task is done, unless '
 	echo you already have. Otherwise stop.
-	# a live script written anew can lose its x: xinitrc did, and X with it
+	# live scripts without the x they have here: xinitrc without it starts no X
 	git -C /usr/src ls-files -s local | sed -n 's/^100755.*	local//p' |
 	while read i
 	do	test ! -f ~/local$i -o -x ~/local$i ||
