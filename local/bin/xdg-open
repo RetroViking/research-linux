@@ -8,6 +8,13 @@ d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" $XDG_CONFIG_HOME/mimeapps.list`
 for f in $XDG_DATA_HOME/applications/$d /usr/lib/applications/$d
 do	test -f $f && break
 done
-test -f $f || exec $BROWSER "$1"
+: what Firefox cannot show, it would save once more
+if [ ! -f $f ]
+then	case $t in
+	x-scheme*|text/*|audio/*|video/*|*xml|*json|image/avif)
+		exec $BROWSER "$1"
+	esac
+	exec notify-send "Nothing here opens ${1##*/}" "$t"
+fi
 : %f, %U and the like become the file, quoted for eval
 eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$1"/;s/%.//g;p;q;}' $f`"

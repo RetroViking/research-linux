@@ -25,10 +25,8 @@ cmd open &{{
 		i=`list 'mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif'`
 		setsid -f mpv --terminal=no --playlist=- \
 			--playlist-start=`expr $i - 1` >/dev/null 2>&1 <$l;;
-	image/vnd.djvu)
-		: nothing here reads DjVu;;
 	image/jpeg|image/png|image/webp|image/bmp|image/x-*)
-		: xdg-open gives the others, SVG and AVIF, to Firefox
+		: xdg-open gives SVG and AVIF to Firefox
 		i=`list 'jpe?g|bmp|png|webp'`
 		setsid -f nsxiv -afiq -n $i <$l;;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done

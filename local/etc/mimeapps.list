@@ -1,4 +1,4 @@
-# any other type opens in $BROWSER
+# any other type opens in $BROWSER, if that can show it
 [Default Applications]
 text/plain=text.desktop;
 text/x-shellscript=text.desktop;
