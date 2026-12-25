@@ -32,6 +32,17 @@ back. [04-beautification](04-beautification.md) says how to find more, and what 
 The hook also names each script in your `~/local` that lost its execute bit, which the copy in
 `local/` has: with `xinitrc`, X does not start.
 
+## Commands that fail here
+
+`slips` holds the forms that Claude types from habit, and that this system does not have: `head -c`,
+`sed -i`, `timeout`. Each line has a pattern, a proof, and what to type. A hook,
+`local/etc/claude/recall`, looks there before each command of Claude's, and puts what it finds beside the
+result, as the error often went to `/dev/null`. `tidy` asks it about the scripts that changed.
+
+`reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
+else since test 06 was last done. It also runs each proof: one that no longer fails is a line to
+delete. It takes some seconds. [06-qualityoflife](06-qualityoflife.md) says what to do with the answer.
+
 ## Comparing old and new
 
 A script rewritten must do what it did. Three tools show whether it does; each prints what
@@ -130,6 +141,7 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
   processes.
 - `v7/commands.md` says what v7's shell and commands support, for scripts in its style, and
   where ours differ.
+- `v7/layout.md` says why each directory of v7 is there, and what that means here.
 - `v7/ask 'command' ...` boots v7 in SIMH, on a copy of its disk, and prints what it answers, in
   some six seconds: for what neither its pages nor its source make plain.
 - v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.

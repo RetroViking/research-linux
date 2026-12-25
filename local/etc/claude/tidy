@@ -83,5 +83,12 @@ sed -n '
 	do	test "$why" && l=`grep -nE -- "$p" "$@" /dev/null` &&
 		printf '%s\n' "Habit: $why:" "$l"
 	done </usr/src/tests/muscle-memory
+	# what fails here; not in these, which have GNU's tools first in PATH
+	for i
+	do	case $i in
+		*/build|/usr/src/makeall|/usr/src/install)	;;
+		*)	awk -f ${0%/*}/recall "$i"
+		esac
+	done
 	exit 2
 }

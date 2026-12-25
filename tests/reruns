@@ -1,0 +1,72 @@
+#!/bin/python3 -I
+# reruns [day]: what Claude ran since then that failed by habit, and that slips
+# does not know; without a day, since the last 06 in log
+# and the lines of slips that are no longer true
+import collections, glob, json, os, re, subprocess, sys, tempfile, time
+
+os.chdir("/usr/src/tests")
+
+# how a program refuses an option, and a shell a program that is not there
+# its name is in one of the three groups
+odd = re.compile(r"""^(?:.*:\ )?usage:\ (?:\S*/)?([\w.+-]+)
+	| ^(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
+	| ^(?:\S*/)?([\w.+-]+):\ .*(?:strtonum|\bbad\b|illegal|invalid|unknown|unrecogni[sz]ed)
+	""", re.M | re.I | re.X)
+
+def notes(*commands):
+	"what recall says of them: a line for each that has a slip"
+	hook = "".join(json.dumps({"command": c}, separators=(",", ":")) + "\n" for c in commands)
+	return subprocess.run(["awk", "-f", "../local/etc/claude/recall"], input=hook,
+		capture_output=True, text=True).stdout
+
+def where(name, command):
+	"the line of a command that runs name"
+	return next((l.strip() for l in command.split("\n")
+		if re.search(r"(?<![\w/.-])%s(\s|$)" % re.escape(name), l)), "")
+
+with tempfile.TemporaryDirectory() as d:
+	open(d + "/f", "w").write("a\nb\n")
+	for line in open("slips"):
+		if line[0] == "#":
+			continue
+		pattern, proof, say = line.rstrip("\n").split("\t")
+		if say not in notes(proof):
+			print("does not match its own proof:", pattern)
+		if subprocess.run(["sh", "-c", proof], cwd=d, env={"PATH": "/bin"},
+				stdin=subprocess.DEVNULL, capture_output=True).returncode == 0:
+			print("no longer true:", say)
+
+day = sys.argv[1] if sys.argv[1:] else \
+	[l[:10] for l in open("log") if l[11:13] == "06"][-1]
+asked, ran, sessions = {}, [], set()
+for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True):
+	if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) < day:
+		continue
+	for line in open(f, errors="replace"):
+		if '"type":"tool_' not in line:
+			continue
+		d = json.loads(line)
+		if d.get("timestamp", "") < day or "message" not in d:
+			continue
+		for b in d["message"]["content"]:
+			if b["type"] == "tool_use" and b["name"] == "Bash":
+				asked[b["id"]] = b["input"].get("command", "")
+			elif b["type"] == "tool_result" and b["tool_use_id"] in asked:
+				# a list, printed, has \n for its new lines
+				ran.append((asked.pop(b["tool_use_id"]),
+					str(b.get("content")).replace("\\n", "\n")))
+				sessions.add(f)
+
+# a result can be a file that says usage: so the command must have the name
+new = collections.defaultdict(list)
+for command, result in ran:
+	for m in odd.finditer(result):
+		l = where(m[m.lastindex], command)
+		if l and not notes(command):
+			new[m[0].strip()[:70]].append(l)
+			break
+print(f"since {day}: {len(ran)} commands in {len(sessions)} sessions;",
+	notes(*(c for c, r in ran)).count("\n"), "had a slip that is known,",
+	sum(map(len, new.values())), "one that is not")
+for said, lines in sorted(new.items(), key=lambda x: -len(x[1])):
+	print(f"{len(lines):3}  {said}\n     {lines[0][:150]}")

@@ -16,6 +16,11 @@
         { "type": "command", "command": "sh /usr/src/local/etc/claude/tidy start" }
       ] }
     ],
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [
+        { "type": "command", "command": "awk -f /usr/src/local/etc/claude/recall || :" }
+      ] }
+    ],
     "Stop": [
       { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy stop" }] }
     ]

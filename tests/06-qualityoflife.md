@@ -16,6 +16,31 @@ Test 02 looks for what is broken. This one looks for what works, but only becaus
 
 A fix takes a step away. A script, an option or a page that one of us must remember to use adds one: make the next ordinary run (makeall, install, rc) do the work, or say what's wrong. Checks belong where something changes on its own, such as a release or a download, not against our own typos. And makeall has to stay small enough to hold in mind whole: a rare nuisance that takes 30 lines to prevent is better left, and written down here as left.
 
+## Where the problem begins
+
+Don't make a problem by solving one. Shared libraries were to save space. They brought a linker that runs each time a program starts, versions of libraries, then versions of the functions in them, and updates of one program that break another: a cure that needs cures. Plan 9 has none of it. Its makers "were able to solve problems where we thought they should be solved" ([Plan 9 from Bell Labs](https://9p.io/sys/doc/9.html)). What many programs need there is one server, which each of them opens as a file: `/net/cs` looks up names, where Unix put a library in every program that asks for one. A robot that picks clothes up from the floor has to be bought, charged and mended. A wardrobe leaves nothing to pick up.
+
+So ask of each fix, those of this test included:
+
+1. Where does the problem begin? Mend it there, once, for all who would meet it.
+2. What will the fix need? Somebody who remembers it, a version to follow, a check that it still works. If that is more than the problem costs, leave the problem, and write it down here as left.
+3. Is the problem still there? Shared libraries saved space when disks were small. Today fewer libraries, and programs built small, save more. A fix whose problem has gone goes too.
+
+The first find, of 2026-12-25. Four notes, in Claude's memory and in test 01, said how to get around `tr`, which could not take a NUL, and some thirty commands had met it. POSIX says that `tr` must, and five lines in it ended all of that. `touch -d` had a note too: it took UTC for local time. Neither was a habit to remember: both were bugs to mend.
+
+## What Claude types twice
+
+Claude knows GNU's tools best, and types their options here from habit. From 2026-12-17 to 12-25 one command in fifteen had such a form, in 93 sessions of 96, and four in ten of those failed without a word, as `2>/dev/null` took the error. Claude wrote it down each time, in a memory that it reads after the mistake.
+
+So the notes act by themselves now. `slips` has each form as a pattern, with what to type in its place. A hook, `../local/etc/claude/recall`, looks there before each command, and puts the note beside the result. It doesn't stop the command: a wrong note costs a line, and a wrong stop would cost the command.
+
+1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures that `slips` doesn't know, and the lines of `slips` that are no longer true.
+2. Read Claude's memory (`~/.claude/projects/*/memory`) for commands that did something else than expected.
+3. Of each, ask where it begins. If v7 or POSIX has the form, our tool falls short: mend it. If not, it's a habit, and gets a line in `slips`. Then the note goes from memory, and so does one that is no longer true.
+4. If a form comes back visit after visit, the note beside the result is too late for it: name it in the global CLAUDE.md, which Claude reads first. `cat -n` was named there on 2026-12-25, and the next 654 commands had none.
+
+This is a robot too, and it picks up after Claude. Once two visits find hardly a slip, `slips`, `recall` and `reruns` go.
+
 ## Patching
 
 For every patch in cmd, lib and sys: will the next release make us touch it again?
@@ -140,4 +165,4 @@ Weighed, and left as they are:
 
 ## When you're done
 
-Put in `log`'s note, beside what was done, three numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version. On 2026-12-25: eight more such sessions in the two days since; 109 patches, 14 of them upstream's own, which its next release drops; and two conflicts, mupdf's, mended, and transmission's.
+Put in `log`'s note, beside what was done, some numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). And a fourth since 2026-12-25, which `./reruns` says: how many of Claude's commands had a slip. The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version. On 2026-12-25: eight more such sessions in the two days since; 109 patches, 14 of them upstream's own, which its next release drops; and two conflicts, mupdf's, mended, and transmission's; and 6.6 slips in 100 commands.

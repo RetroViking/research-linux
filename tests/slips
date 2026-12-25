@@ -1,0 +1,32 @@
+# what Claude types from habit, and fails here, often without a word
+# most typed first: a pattern for awk, a proof, and what to type, with tabs between
+# ^ is where a command starts; ^/bin/ is not for the shell tool, whose grep and find are its own
+# the proof fails for as long as the line is true, beside a file f that has the lines a and b
+# no quotes " and no \ in the last: it goes into JSON
+^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
+^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
+^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
+^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i: the Edit tool, ed -s, or another file and mv
+^file -	! file -b f | grep -q 'cannot stat'	file has no options: it prints the name, a tab and the MIME type
+^(nl|tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v nl || command -v column || command -v lsblk	not here: pr -tn for nl, bsdtar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
+^head (-[^ ]+ )*-c	head -c 1 f	head has no -c: dd bs=1 count=N, or cut -c1-N for each line
+^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
+^ps (-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
+^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time
+,[+][0-9]+[pd]	sed -n '1,+1p' f	sed has no ,+N: grep -A N, or /usr/lib/build/sed, which is GNU's
+^timeout [-0-9$]	timeout 1 true	no timeout: the shell tool has its own; or cmd & p=$!; sleep N; kill $p
+/dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
+^du -[a-zA-Z]*[mcb]	du -m f	du has no -m, -c or -b: du -sk, du -sh
+^(perl|strace|gdb|ss|netstat|lsof|script|gawk)( [^=]|$)	command -v perl || command -v strace || command -v ss	not here: awk for perl and gawk, /proc/net/tcp and /proc/PID/fd for ss and lsof, pty of python3 for script
+^sleep [0-9]*[.][0-9]	sleep 0.1	sleep takes whole seconds; in bash, read -rt .1 <> <(:) waits less
+^/bin/grep (-[^ ]+ )*-[a-zA-Z]*[ABCPamorz]	/bin/grep -o a f	the system's grep, which doas, xargs, -exec and scripts run, has no -r -o -a -m -A -B -C -P: /usr/lib/build/grep has
+^stat [^=]	stat f	no stat: ls -l, test, or os.stat of python3
+^man -	! man -k cat 2>&1 | grep -q 'not found'	man takes a section and names, no options: the pages are /usr/man/man?/
+^rsync( |$)	command -v rsync	no rsync: cp -R, or tar
+^date .*%[0-9]*N	date +%N | grep -q [0-9]	date has no %N, and prints nothing for it: bash has EPOCHREALTIME
+^unshare .*-([a-zA-Z]*[frCT]|-)	unshare -r true	unshare has only -m -u -i -n -p -U: no -f, -r or --
+^sort (-[^ ]+ )*-[a-zA-Z]*[VhRz]	sort -V f	sort has no -V, -h, -R or -z: sort -t. -k1,1n -k2,2n
+^sed .*s/[^/]*/[^/]*\\t	test "$(printf a | sed 's/a/\t/')" != t	sed puts a t where the replacement has a backslash and t: type the tab itself
+^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
+^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
+^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm

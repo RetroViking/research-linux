@@ -1,0 +1,56 @@
+#!/bin/awk -f
+# recall, a hook before each command of Claude's: what in it fails here
+# it lets the command run, and Claude reads the note beside the result
+# settings.json has || : after it, as awk fails with 2, which stops every command
+# recall script ...: the same of scripts, for tidy
+# tests/slips has the patterns, and tests/reruns finds new ones
+
+# each command gets a line of its own, so ^ is a newline, and $ one too
+# all patterns look at the whole text at once: piece by piece took 30 times longer
+BEGIN {
+	hook = ARGC == 1
+	FS = "\t"
+	while ((getline <"/usr/src/tests/slips") > 0) {
+		if (/^#/) continue
+		# in a script, every grep is the system's
+		if (!hook) sub(/^\^\/bin\//, "^", $1)
+		gsub(/\[\^/, "[^\n", $1)
+		gsub(/[.][*]/, "[^\n]*", $1)
+		gsub(/[|][$][)]/, "|\n|$)", $1)
+		if (!sub(/^\^\/bin/, "\n/bin", $1)) sub(/^\^/, "\n(/bin/)?", $1)
+		pat[++n] = $1
+		say[n] = $3
+	}
+}
+
+# the command, out of the hook's JSON
+hook {
+	if (!match($0, /"command":"([^"\\]|\\.)*"/)) next
+	$0 = substr($0, RSTART + 11, RLENGTH - 12)
+	gsub(/\\\\/, "\001")
+	gsub(/\\n/, "\n")
+	gsub(/\\t/, " ")
+	gsub(/\\"/, "\"")
+	gsub(/\001/, "\\")
+	# in prose an option is named so, and no command is written so
+	gsub(/`[^`\n|]* -[a-zA-Z]+`/, "")
+}
+
+{
+	gsub(/ -exec /, "\n/bin/")
+	gsub(/[ \t]*[|;&(`{\n]+[ \t]*/, "\n")
+	$0 = "\n" $0
+	while (gsub(/\n(do|then|else|if|while|until|!|time|[A-Za-z_]+=[^ \t\n]*)[ \t]+/, "\n"))
+		;
+	# the grep that these run is the system's
+	while (gsub(/\n(\/bin\/)?(doas|exec|command|nohup|setsid|env|xargs)[ \t]+(-[^ \t\n]*[ \t]+)*/, "\n/bin/"))
+		;
+	out = ""
+	for (i = 1; i <= n; i++)
+		if ($0 ~ pat[i])
+			if (hook) out = out "\\n" say[i]
+			else print FILENAME ":" FNR ": " say[i]
+	if (out)
+		print "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\"," \
+			"\"additionalContext\":\"Fails on this system, by /usr/src/tests/slips:" out "\"}}"
+}
