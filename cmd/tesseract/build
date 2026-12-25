@@ -2,6 +2,7 @@
 # git builds only with autotools or CMake: built directly
 # each SIMD file has its instructions, as tesseract picks one when it starts
 # no AVX-512: releases add files for it, each with flags of its own
+# tessdata_fast: a sixth of the size, faster, and on screenshots more exact
 # no debug fonts, a TIFF, for which leptonica would need libtiff
 git=https://github.com/tesseract-ocr/tesseract
 ref='tags/[0-9]*'
@@ -38,6 +39,6 @@ build() {
 	done
 	for l in eng ita
 	do	curl -fLo $t/$l.traineddata \
-			https://github.com/tesseract-ocr/tessdata/raw/4.1.0/$l.traineddata
+			https://github.com/tesseract-ocr/tessdata_fast/raw/4.1.0/$l.traineddata
 	done
 }
