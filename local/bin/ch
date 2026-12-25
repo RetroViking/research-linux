@@ -20,6 +20,7 @@ vol)
 	exec 7>$r.step
 	flock -w .05 7 || exit
 	get
+	test $d || exit
 	case $2,$p in
 	mute,0)	read p <$r.mute || p=50;;
 	mute,*)	echo $p >$r.mute

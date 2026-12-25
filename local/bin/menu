@@ -27,7 +27,7 @@ btname() {
 	dmenu -i -l 10 -p "$1 which device?"
 }
 
-: $1 command of bt, $2 name of the device, $3 what to say, if not commanded
+: $1 command of bt, $2 name of the device, $3 its past, unless it ends in ed
 btdo() {
 	a=`printf '%s\n' "$l" | while read -r s a d
 		do	test "$d" = "$2" && echo $a
