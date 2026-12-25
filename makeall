@@ -66,12 +66,15 @@ LC_ALL=C CC=cc CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS=
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 # or samu starts two more, which can fill the memory
 SAMUFLAGS=$MAKEFLAGS
-export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH SAMUFLAGS
+# a server silent for 30 s is given up, or a night's run waits till morning
+GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30
+export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH SAMUFLAGS \
+	GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME
 
 # what is fetched runs as root in the end: no http, by a redirect neither
 # file is for tests/compare/makeall
 curl() {
-	command curl --proto =https,file "$@"
+	command curl --proto =https,file --connect-timeout 30 -y 30 "$@"
 }
 
 # the newest version on page $1, where pattern $2 has its \(...\)

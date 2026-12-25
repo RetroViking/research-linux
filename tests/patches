@@ -3,6 +3,8 @@
 # or has already: tried on upstream's development branch, src left alone
 # mandoc and libjpeg have no git
 cd /usr/src
+# as makeall, or one dead server holds up all
+export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30
 T=`mktemp -d -p .`
 trap 'rm -rf $T' 0
 # the git of a package whose recipe names a tarball
