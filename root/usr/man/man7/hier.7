@@ -27,8 +27,6 @@ every program (1); most are static, and v7 had some 150
 .IP X
 .IP Xorg
 the display server, which lets programs draw on the screen
-.IP Xephyr
-a display server in a window, to try a window manager
 .IP Xvfb
 a display server without a screen, to test a program
 .IP [
@@ -79,9 +77,6 @@ change whose a file is
 changes who may read, write or run a file
 .IP chroot
 runs a program in another root
-.IP chrt
-gives a program real-time priority, for
-.IR vol (8)
 .IP cksum
 .IP md5sum
 .IP sha1sum
@@ -157,11 +152,9 @@ finds files that are the same
 .IP ffprobe
 convert sound and films, and describe them
 .IP file
-says what kind a file is, cf /usr/lib/misc
+says what kind a file is, for lf and xdg-open
 .IP find
 walks a tree
-.IP findmnt
-what is mounted where, for mountctl
 .IP firefox
 the web browser, cf /usr/lib/firefox
 .IP flock
@@ -170,13 +163,8 @@ one at a time: a lock for scripts
 breaks long lines
 .IP free
 how full the memory is
-.IP fzf
-picks a line as you type
 .IP getconf
 the system's limits, for builds
-.IP gh
-speaks to GitHub, for
-.IR makeall (8)
 .IP git
 keeps the history of sources, cf /usr/lib/git-core
 .IP grep
@@ -191,8 +179,7 @@ the first lines, and the last
 .IP hostname
 the computer's name
 .IP hsetroot
-.IP xsetroot
-the picture, or the colour, behind the windows
+the picture behind the windows
 .IP htop
 what is running, and what it costs
 .IP id
@@ -205,8 +192,6 @@ the network's addresses and devices
 joins two sorted files on a column
 .IP jpegtran
 turns a JPEG without loss, for nsxiv
-.IP jq
-takes JSON apart
 .IP keyd
 the keys' other jobs: a daemon
 .IP kill
@@ -227,8 +212,6 @@ gives a file another name
 asks for your password, and starts your shell
 .IP ls
 lists a directory
-.IP lsblk
-lists the disks, for mountctl
 .IP lsusb
 lists what is on USB
 .IP make
@@ -317,25 +300,18 @@ what a program holds, and which libraries it asks for
 where a link leads
 .IP rev
 reverses lines
-.IP rfkill
-the radios' switches, for menu
 .IP rm
 removes files
-.IP rsync
-copies only what changed
 .IP scantailor-advanced
 cleans scanned pages, cf /usr/lib
-.IP scrot
-takes a picture of the screen
 .IP sed
 edits text as it passes
 .IP seq
 counts
 .IP setsid
 runs a program apart from the terminal
-.IP setxkbmap
 .IP xkbcomp
-the keyboard's layout, for X
+the keyboard's layout, for X and ch
 .IP simple-mtpfs
 mounts an Android phone, for mountctl
 .IP size
@@ -398,8 +374,8 @@ runs a program in a view of its own, to test scripts
 since when the computer runs
 .IP vis
 the editor
-.IP waitpid
-waits for a program that is not your child
+.IP vis-menu
+picks a line as you type, for se and np
 .IP wc
 counts lines, words and letters
 .IP which
@@ -414,8 +390,6 @@ connects sound to the devices, and what gives it orders
 speaks to wpa_supplicant, and makes a network's key
 .IP xargs
 makes arguments of lines
-.IP xauth
-who may draw on the display
 .IP xclip
 the clipboard
 .IP xdotool
@@ -425,11 +399,9 @@ hides the pointer as you type
 .IP xinit
 starts X
 .IP xprop
-a window's properties
+a window's properties, and the text of the bar, for status
 .IP xrandr
 the screens
-.IP xrdb
-the settings of X's programs
 .IP xset
 the keyboard's speed, and when the screen goes dark
 .IP xz
@@ -688,11 +660,9 @@ the C++ library
 binutils' own: object files, instructions, and the tables in them
 .IP libfl
 flex's, for the scanners it writes; ar links it
-.IP libluajit
-Lua, for mpv
 .IP liblua
 .IP liblpeg
-Lua, and its patterns, for vis
+Lua, for mpv and vis; and its patterns, for vis
 .IP libnl-3
 .IP libnl-genl-3
 speaks to the kernel about the network, for wpa_supplicant
@@ -758,8 +728,6 @@ shape letters; and write from right to left
 draw letters; and find a font by name
 .IP libnotify
 sends dunst the messages of Firefox
-.IP libsensors
-the processor's heat, for htop
 .IP libbluetooth
 speaks to the radio
 .IP libusb
@@ -801,7 +769,7 @@ films in AV1
 .IP libplacebo
 subtitles, and colours, for mpv
 .IP libImlib2
-pictures, for nsxiv, scrot and hsetroot
+pictures, for nsxiv and hsetroot
 .IP libexif
 which way up a photograph is, for nsxiv
 .IP libpng
@@ -853,16 +821,9 @@ how a program speaks to X
 .IP libxcb-sync
 .IP libxcb-xfixes
 .IP libxcb-xkb
-.IP libxcb-xv
 X's extensions, one library each
 .IP libxcb-dri2
 one that nothing links, but mesa's gl.pc names it, for builds
-.IP libxcb-util
-.IP libxcb-image
-.IP libxcb-keysyms
-.IP libxcb-render-util
-.IP libxcb-icccm
-small helpers of libxcb
 .IP libXext
 .IP libXfixes
 .IP libXrender
@@ -887,7 +848,7 @@ letters, for dwm, st and dmenu
 .IP libfontenc
 X's own old fonts, which the display server needs to start
 .IP libXmuu
-the names of pointers and errors, for xset, xsetroot, xrdb and xauth
+the text of X's errors, for xset
 .RE
 .IP /lost+found/
 files that
@@ -980,10 +941,6 @@ open a link, and quote a name
 the faults of each touchpad
 .IP meson/
 itself, a Python program
-.IP misc/
-magic.mgc, by which
-.IR file (1)
-knows files
 .IP pipewire/
 .IP spa/
 .IP wireplumber/
@@ -993,7 +950,7 @@ how to build with what has only headers
 .IP python*/
 its modules
 .IP ssl/
-the CA certificates: whom to believe on the web; SSL_CERT_FILE names them
+the CA certificates: whom to believe on the web
 .IP st-copyout
 .IP st-urlhandler
 helpers of
@@ -1021,7 +978,7 @@ this manual,
 .IP man1/
 commands
 .IP man4/
-X's drivers, and magic
+X's drivers
 .IP man5/
 file formats
 .IP man7/

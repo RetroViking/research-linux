@@ -4,5 +4,9 @@ ver='latest https://www.x.org/releases/individual/lib/ libxcb'
 deps='xcb-proto libXau libXdmcp'
 conf='--disable-composite --disable-damage --disable-dbe --disable-dpms \
 	--disable-record --disable-screensaver --disable-xfree86-dri \
-	--disable-xtest --disable-xvmc --disable-xinerama --disable-xinput'
-rm='usr/include/xcb/xinerama.h usr/include/xcb/xinput.h'
+	--disable-xtest --disable-xv --disable-xvmc --disable-xinerama \
+	--disable-xinput'
+# x: the headers come all the same
+x='composite damage dbe dpms ge record screensaver xevie xf86dri xinerama xinput
+	xprint xselinux xtest xv xvmc'
+rm=`for h in $x; do echo usr/include/xcb/$h.h; done`

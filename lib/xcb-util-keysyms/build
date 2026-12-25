@@ -1,4 +1,0 @@
-# for Xephyr
-url='https://xcb.freedesktop.org/dist/xcb-util-keysyms-$v.tar.xz'
-ver='latest https://xcb.freedesktop.org/dist/ xcb-util-keysyms'
-deps=xcb-util

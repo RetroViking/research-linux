@@ -1,8 +1,0 @@
-# the library alone, for htop
-# without sensors3.conf, it names sensors as the kernel does
-git=https://github.com/hramrach/lm-sensors
-ref='tags/V*'
-rm=usr/man
-build() {
-	make install-lib PREFIX=/usr LIBDIR=/lib MANDIR=/usr/man DESTDIR=$D
-}
