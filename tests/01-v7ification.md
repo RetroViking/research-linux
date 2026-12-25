@@ -2,6 +2,12 @@
 
 Your task: help me bring the two OSes (Research Linux and unix v7) closer together.
 
+## From inside
+
+v7 is an answer: look for the question. Why is a directory there, or a file in it? What forced it, and does that still hold here? Where it does, v7's answer is ours too. Where it doesn't, to copy it is the letter without the spirit. `/usr/bin` came because a disk of 256K was full, so here there is one `/bin`.
+
+[v7/layout.md](v7/layout.md) does this for the whole tree, with the evidence: read it first, and correct it where you learn better. The evidence is in v7's papers (`usr/doc/setup` and `usr/doc/regen` above all) and in the manuals of the editions before it, more than in hier(7), which says what and not why. Don't lean on your memory, or on a famous account, where there is a source: [the one that everybody quotes](https://lists.busybox.net/pipermail/busybox/2010-December/074114.html) has the wrong disks, and gives Thompson and Ritchie a `/sbin` and a `/home` that no edition up to v7 had.
+
 ## The how
 
 Consult the hier(7) page of unix v7. It's in v7/v7.tar.gz (`bsdtar -xOf v7/v7.tar.gz usr/man/man7/hier.7 | mandoc`), and on <https://www.unix.com/man-page/v7/7/hier/>. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md
@@ -29,6 +35,8 @@ Raise one again only if its reason no longer holds:
 - A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
 - Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.
 - pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop and keyd's place in /bin stay at my word.
+- The repo is `/usr/src`, not `/usr` (2026-12-25). `/usr` has your home in it, and the repo is public: one `git add` too many would publish it, and one `git clean` would delete it. Nearly half of what `root/` has goes to `/etc` and `/bin`, which aren't in `/usr`. And `/usr/lib` and `/usr/include` are made from `/usr/src`.
+- `/usr/bin` stays a link, and not a second directory, for programs that everybody may use (2026-12-25): the reason for two is gone, and each script would have to know in which one a program is.
 - /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin until X is next built, as X has its path in it.
 
 ## How the second walk went (2026-12-23)
@@ -41,4 +49,4 @@ The first walk had matched the names and the places, so there was little left to
 - Asking of each name in /bin who runs it. Those that one program alone runs are its helpers, and go in /usr/lib; hier(7) says so now.
 - Asking v7 itself, in SIMH (`v7/ask`). It corrected `v7/commands.md` where v7's pages are silent: `expr length`, `tail -r`.
 
-A check that found nothing had read nothing, three times in this walk: a list with paths from another directory, sbase's tr, which writes no NUL, and an empty X server that forgets all once its last client leaves. Print how much was read beside what was found.
+A check that found nothing had read nothing, three times in this walk: a list with paths from another directory, sbase's tr, which wrote no NUL until 2026-12-25, and an empty X server that forgets all once its last client leaves. Print how much was read beside what was found.

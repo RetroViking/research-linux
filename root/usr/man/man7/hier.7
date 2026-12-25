@@ -1019,6 +1019,23 @@ what you serve
 .RE
 .ad
 .PD
+.SH "WHERE A FILE GOES"
+Ask who opens it.
+.PP
+What you type is in /bin.
+What only the system or root should run is in /etc, with what it reads:
+it is out of PATH, so scripts name it in full.
+What the compiler, the linker and the loader take is in /lib.
+What one program keeps for itself is in /usr/lib:
+its data, and the programs that only it runs, as diffh was, for diff.
+What you read is in /usr/man and /usr/pub.
+What a program keeps while it runs is in /tmp,
+and the little that must last is in /etc.
+.PP
+v7 had to ask another question first: must it be there when /usr is not?
+The root was on a small, fast disk, and /usr, for the users, on a large, slow one.
+When the root was full, /bin, /lib and /tmp each got a second half in /usr.
+Here there is one disk, so /bin and /tmp have none, and /usr/lib is not one.
 .SH "WHAT V7 DID NOT HAVE"
 Each of these is here because something forces it, and goes when that does.
 .TP
@@ -1033,6 +1050,7 @@ v7's kernel was /unix, but the firmware can read only the ESP.
 .TP
 /mnt
 A disk that comes and goes needs an empty directory to be mounted on.
+The 5th and 6th Editions had this one.
 v7 had one more disk, and it was /usr.
 .TP
 /lost+found
@@ -1041,16 +1059,11 @@ makes it again at each full check.
 .TP
 /usr/bin
 Many scripts start with #!/usr/bin/env, which the kernel reads literally.
-v7's own rc had it in PATH; here it is a link, as one directory is enough.
+It is a link, as one directory is enough.
 .SH "WHAT OTHER LINUX SYSTEMS HAVE"
-There is no /sbin and no /usr/local: every program is in /bin,
-but for those only the system or root should run, which are in /etc,
-out of PATH, as in v7: scripts name them in full.
-A program that only another one runs is in /usr/lib, as diffh was, for diff.
-There is no /run and no /var: what a program keeps while it runs is in /tmp,
-and the little that must last is in /etc.
-There is no /usr/share: data is in /usr/lib,
-and XDG_DATA_DIRS, in /etc/profile, tells GLib and GTK so.
+There is no /sbin, /usr/local, /run, /var or /usr/share:
+the places above do their work.
+XDG_DATA_DIRS, in /etc/profile, tells GLib and GTK that their data is in /usr/lib.
 .PP
 There are no translations, and no documentation but these pages.
 curl, ffmpeg, xdotool and mpv have no page,
