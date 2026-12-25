@@ -1,10 +1,11 @@
-# for vis, which is static
-# WirePlumber builds its own, and mpv's is LuaJIT
+# for vis, which is static, and for mpv, which is not: hence -fPIC
+# 5.2: mpv takes nothing newer, and vis nothing older; it is finished
+# WirePlumber builds its own
 url='https://www.lua.org/ftp/lua-$v.tar.gz'
-ver='latest https://www.lua.org/ftp/ lua'
+ver='listed https://www.lua.org/ftp/ "lua-\(5\.2\.[0-9]*\)\.tar\.gz"'
 static=musl
 build() {
-	make -C src liblua.a CC=$CC SYSCFLAGS=-DLUA_USE_POSIX
+	make -C src liblua.a CC=$CC SYSCFLAGS=-DLUA_USE_POSIX MYCFLAGS=-fPIC
 	mkdir -p $D/lib/pkgconfig $D/usr/include
 	cp src/liblua.a $D/lib
 	cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h $D/usr/include
