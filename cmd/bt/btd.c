@@ -850,7 +850,6 @@ static void
 hush(void)
 {
 	shut(SOUND);
-	shut(LEVEL);
 	got = left = playing = 0;
 	rests = in(IDLE);
 }
@@ -1374,6 +1373,7 @@ hangup(void)
 	shut(SIG);
 	shut(MEDIA);
 	shut(AVC);
+	shut(LEVEL);
 	hush();
 	stage = asked = 0;
 	level = -1;
