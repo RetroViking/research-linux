@@ -1,0 +1,52 @@
+.TH NOTIFY-SEND 1
+.SH NAME
+notify-send \- show a message in the corner of the screen
+.SH SYNOPSIS
+.B notify-send
+[
+.B \-A
+answer ] [
+.B \-h
+int:value:percent ] [
+.B \-i
+picture ] [
+.B \-r
+number ] [
+.B \-t
+ms ] [
+.B \-u
+low | normal | critical ] title [ text ]
+.SH DESCRIPTION
+.I Notify-send
+shows the title and the text for 5 seconds, on the monitor with the pointer.
+A message stays while the pointer is on it,
+and while nobody has touched the keyboard or the mouse for two minutes.
+A click removes it, and a click of the right button removes all.
+.TP
+.B \-A
+waits until the message goes, and prints the answer if it was clicked.
+.TP
+.B \-h
+draws a bar, as for the volume.
+.TP
+.B \-i
+draws a picture beside the text, of a format that
+.IR nsxiv (1)
+knows.
+.TP
+.B \-r
+takes the place of the message that had the same number.
+.TP
+.B \-t
+is how long it stays; 0 is until a click.
+.TP
+.B \-u
+puts critical messages first, for a quarter of an hour, and low ones last.
+.PP
+The first message stays in the background, and shows those that come meanwhile.
+When the last one goes, nothing is left running.
+.PP
+The colours, the sizes and the times are at the top of its source,
+/usr/src/cmd/notify-send/notify-send.c.
+.SH DIAGNOSTICS
+Exit status is 1 if there is no display, or the arguments are wrong.

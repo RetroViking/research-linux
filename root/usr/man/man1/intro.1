@@ -89,8 +89,9 @@ It does not read DjVu.
 .IR cmus (1)
 plays music, with the keys and colours of ncmpcpp: ~/local/etc/cmus/rc shows them.
 .TP
-dunst
-The icons of its messages, in ~/local/share/icons, must be PNG,
+.IR notify-send (1)
+shows the messages of our scripts.
+Their icons, in ~/local/share/icons, must be PNG,
 because nothing here reads SVG for it.
 To convert one, which draws gradients in black:
 mutool draw \-c rgba \-w 50 \-h 50 \-o x.png x.svg

@@ -1,0 +1,9 @@
+# messages in the corner of the screen, without D-Bus; written here
+deps='imlib2 libXft libXinerama libXScrnSaver'
+build() {
+	mkdir -p $D/bin $D/usr/man/man1
+	$CC $CFLAGS $LDFLAGS -D_XOPEN_SOURCE=700 -I/usr/include/freetype2 \
+		-o $D/bin/notify-send notify-send.c -lImlib2 -lXft \
+		-lfontconfig -lXinerama -lXss -lXext -lX11 -lm
+	cp notify-send.1 $D/usr/man/man1
+}

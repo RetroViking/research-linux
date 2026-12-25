@@ -44,7 +44,7 @@ vol)
 	0)	set -- -i $PIX/volume-mute.png Volume Muted;;
 	*)	set -- -h int:value:$p -i $PIX/volume-on.png Volume $p%
 	esac
-	exec notify-send -e -a volume -u low -t 2000 -r 9993 "$@";;
+	exec notify-send -u low -t 2000 -r 9993 "$@";;
 
 br)
 	# CIE lightness, p of 100 to n of m: ((p+16)^3-16^3)/(116^3-16^3)
@@ -61,7 +61,7 @@ br)
 	test $n = $c && n=$((c$31)) n=$((n<0?0:n>m?m:n))
 	echo $n >brightness
 	pc $n
-	exec notify-send -e -a backlight -u low -t 1000 -r 9994 \
+	exec notify-send -u low -t 1000 -r 9994 \
 		-h int:value:$p -i $PIX/brightness.png Brightness $p%;;
 
 kb)

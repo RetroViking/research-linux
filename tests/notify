@@ -1,0 +1,171 @@
+#!/bin/sh
+: notify builds cmd/notify-send, and tries it on hidden screens, in some 15 s
+: it prints what is wrong, and a count
+cd ${0%/*}/../cmd/notify-send || exit
+T=`mktemp -d`
+trap 'rm -rf $T' 0
+trap 'exit 1' 1 2 15
+
+: $1 the program, $2 what sed changes in it
+build() {
+	sed "$2" notify-send.c |
+	cc -O2 -D_XOPEN_SOURCE=700 -I/usr/include/freetype2 -o $1 -x c - \
+		-lImlib2 -lXft -lfontconfig -lXinerama -lXss -lXext -lX11 -lm
+}
+
+: what, the answer wanted, the one it gave
+is() {
+	case $3 in
+	"$2")	echo ok;;
+	*)	echo "$1: $3, not $2"
+	esac
+}
+up() { pgrep -f "^$N" | grep -c .; }
+z() { xdotool sleep $1; }
+
+: $1 a test below, on a server that ends with it, after 40 s at most
+run() (
+	mkdir $T/$1
+	cp ${2-$T/n} $T/$1/n
+	N=$T/$1/n
+	mkfifo $T/$1/d
+	Xvfb -displayfd 3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset \
+		3>$T/$1/d 2>/dev/null &
+	x=$!
+	(sleep 40; kill $x) >/dev/null 2>&1 &
+	trap "kill $! $x 2>/dev/null" 0
+	read d <$T/$1/d
+	DISPLAY=:$d
+	export DISPLAY N
+	$1
+)
+
+clicks() {
+	xdotool mousemove 10 700
+	$N -t 9000 -A yes a b >$T/a &
+	p=$!
+	z .5
+	xdotool mousemove 1100 70 click 4 click 5
+	z .1
+	is 'after the wheel' 2 `up`
+	xdotool click 1
+	wait $p
+	is 'a click' yes "`cat $T/a`"
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
+	do	$N -t 0 $i
+	done
+	$N -t 0 -A yes a b >$T/a &
+	p=$!
+	z .5
+	xdotool click 3
+	wait $p
+	z .1
+	is 'a right click' '' "`cat $T/a`"
+	is 'left after it' 0 `up`
+}
+
+ends() {
+	xdotool mousemove 10 700
+	$N -t 300 -A yes a b >$T/b
+	is 'the end' '' "`cat $T/b`"
+	$N -t 300 a
+	xdotool mousemove 1100 70
+	z .8
+	is 'under the pointer' 1 `up`
+	xdotool mousemove 10 700
+	z .6
+	is 'without it' 0 `up`
+	$N -t 900 -A yes a &
+	z .2
+	kill $!
+	$N -t 900 b
+	z .3
+	is 'after a sender died' 1 `up`
+	z 1
+	is 'its end' 0 `up`
+	exec 9>$T/lock
+	flock 9
+	$N -t 900 a
+	exec 9>&-
+	flock -n $T/lock true
+	is 'the lock of who called' 0 $?
+	$N 2>/dev/null
+	is 'no title' 1 $?
+	DISPLAY=:99 $N a 2>/dev/null
+	is 'no display' 1 $?
+}
+
+absent() {
+	xdotool mousemove 10 700
+	z 1.6
+	$N -t 300 a
+	z .9
+	is 'nobody here' 1 `up`
+	xdotool mousemove 20 600
+	z .7
+	is 'somebody back' 0 `up`
+}
+
+: a message that comes just as the last one goes
+leaving() {
+	$N -t 100 a
+	z .13
+	$N -t 900 b
+	z .2
+	is leaving 1 `up`
+}
+
+: many at once
+crossing() {
+	b=0
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20
+	do	l=
+		for j in 1 2 3 4 5 6 7 8
+		do	$N -t 30 -A yes $i $j &
+			l="$l $!"
+		done
+		wait $l && b=`expr $b + 8`
+	done
+	is crossing 160 $b
+}
+
+: letters cut in two, control characters, words too long, no picture
+odd() {
+	$N -t 0 -u critical a
+	z .3
+	p=`pgrep -f "^$N"`
+	python3 - <<-!
+	import os, random, subprocess
+	pick = random.choice
+	bits = [b'a', b' ', b'-', b'\n', b'\t', b'\r', b'\x01', b'\xff',
+	    b'\xe2\x82', b'W' * 40, b'%s', '日💾\ufe0f\u0301\U0010ffff'.encode()]
+	def words(n):
+	    return b''.join(pick(bits) for i in range(random.randrange(n))) or b'x'
+	for i in range(300):
+	    a = [os.environ['N'], '-t', pick(['1', '40', '300']),
+	        '-r', str(random.randrange(30)), '-i', pick(['/tmp', '/gone', '$0']),
+	        '-h', 'int:value:' + pick(['-5', '0', '1', '3', '50', '999']),
+	        '-u', pick(['low', 'normal', 'critical']), '--',
+	        words(pick([5, 60, 1500])), words(pick([5, 90, 4000]))]
+	    if subprocess.run(a).returncode:
+	        print('odd text:', a)
+	!
+	z 1
+	is 'the one that shows' "$p" "`pgrep -f "^$N"`"
+}
+
+: m thinks after 1.5 s that nobody is here, and takes 60 ms to go
+build $T/n && build $T/m 's/away = [0-9]*/away = 1500/
+	s/if (!(new = receive()))/& poll(0, 0, 60),/' || exit
+{
+	run clicks &
+	run ends &
+	run absent $T/m &
+	run leaving $T/m &
+	run crossing &
+	run odd &
+	wait
+} >$T/out 2>&1
+grep -v '^ok$' $T/out
+echo "`grep -c . $T/out` answers, `grep -vc '^ok$' $T/out` wrong"
+test `grep -c '^ok$' $T/out` = 17

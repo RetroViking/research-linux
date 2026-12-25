@@ -205,7 +205,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Window manager.** It puts the windows in their places. | `dwm` | None | The same part of the desktop: GNOME's Mutter or KDE's KWin |
 | **Terminal.** The place where you type to the shell. | `st`, a program | A machine, which printed on paper or had a screen | Ptyxis (GNOME) or Konsole (KDE) |
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
-| **Messages.** Short notes that programs show you. | `dunst` | `write` and `wall`, from other people | The desktop's |
+| **Messages.** Short notes that programs show you. | `notify-send` | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox or Chrome |
 | **Documents.** | `mupdf` to read, Microsoft's Word on the web to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
 | **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
@@ -278,8 +278,8 @@ the reason goes.
 |---|---|
 | **ScanTailor's glibc** | ScanTailor's makers build it for glibc only, so it brings one, from Debian, in its own directory. It goes when ScanTailor is built here, or replaced. Qt 5, which it needs, accepts this system, but nobody has built it here yet: that takes an hour or two. |
 | **Dynamic programs** (77 of the 210 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **D-Bus** | `dunst` and Firefox send their messages through it. BlueZ held it until December 2026, because nothing else played on Bluetooth headphones on Linux: now `btd` does. A small program for the messages comes next, in the place of `dunst`. Then only its library stays, because Firefox does not start without it. |
-| **PipeWire and BlueZ** | Nothing uses them since `sndiod` and `btd` do their work. They are on the disk for some weeks more, to go back to. |
+| **D-Bus** | Only Firefox uses it, to send its messages to `dunst`: Firefox can also show them itself. The daemon goes with the programs of the next row. Its library stays, because Firefox does not start without it. |
+| **PipeWire, BlueZ and `dunst`** | `sndiod`, `btd` and `notify-send` do their work since December 2026. They are on the disk for some weeks more, to go back to. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
