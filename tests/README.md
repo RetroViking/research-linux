@@ -29,6 +29,8 @@ A new test is a new file, with the next number.
 `muscle-memory` holds the ones found to do nothing, each as a pattern and the reason. The hook
 `local/etc/claude/tidy` looks for them in each script that Claude changes, so that they do not come
 back. [04-beautification](04-beautification.md) says how to find more, and what goes in.
+The hook also names each script in your `~/local` that lost its execute bit, which the copy in
+`local/` has: with `xinitrc`, X does not start.
 
 ## Comparing old and new
 

@@ -36,6 +36,12 @@ sed -n '
 	echo -n 'If that was coding work, do the steps in the section of your '
 	echo -n 'global CLAUDE.md headed When a coding task is done, unless '
 	echo you already have. Otherwise stop.
+	# a live script written anew can lose its x: xinitrc did, and X with it
+	git -C /usr/src ls-files -s local | sed -n 's/^100755.*	local//p' |
+	while read i
+	do	test ! -f ~/local$i -o -x ~/local$i ||
+		echo "~/local$i has lost its x: chmod 755"
+	done
 	IFS='
 '
 	set -f
