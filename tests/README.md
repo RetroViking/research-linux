@@ -27,16 +27,16 @@ A new test is a new file, with the next number.
 ## Lines that habit writes
 
 `muscle-memory` holds the ones found to do nothing, each as a pattern and the reason. The hook
-`local/etc/claude/tidy` looks for them in each script that Claude changes, so that they do not come
+`home/local/etc/claude/tidy` looks for them in each script that Claude changes, so that they do not come
 back. [04-beautification](04-beautification.md) says how to find more, and what goes in.
 The hook also names each script in your `~/local` that lost its execute bit, which the copy in
-`local/` has: with `xinitrc`, X does not start.
+`home/local` has: with `xinitrc`, X does not start.
 
 ## Commands that fail here
 
 `slips` holds the forms that Claude types from habit, and that this system does not have: `head -c`,
 `sed -i`, `timeout`. Each line has a pattern, a proof, and what to type. A hook,
-`local/etc/claude/recall`, looks there before each command of Claude's, and puts what it finds beside the
+`home/local/etc/claude/recall`, looks there before each command of Claude's, and puts what it finds beside the
 result, as the error often went to `/dev/null`. `tidy` asks it about the scripts that changed.
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
@@ -53,8 +53,8 @@ to see the difference show.
   programs it calls. Its first lines say how to tell it which, and what they answer:
 
   ```
-  git show HEAD:local/bin/linkhandler >/tmp/old
-  STUBS='setsid curl xdg-open dl transadd' compare/script /tmp/old ../local/bin/linkhandler https://a/b.png
+  git show HEAD:home/local/bin/linkhandler >/tmp/old
+  STUBS='setsid curl xdg-open dl transadd' compare/script /tmp/old ../home/local/bin/linkhandler https://a/b.png
   ```
   With `WITH`, the second runs in another shell, and may be the same script:
 
@@ -112,7 +112,7 @@ Test 06 starts from these two. Each says nothing of what is well.
 
 `boot` names what did not come up: a daemon, a disk, the sound, the volume keys, an error in
 the kernel's log or X's. Silence is health. Claude runs it by itself, at your first message once the
-computer has been on for 90 seconds, as `boot once`, a hook in `local/etc/claude/settings.json`.
+computer has been on for 90 seconds, as `boot once`, a hook in `home/local/etc/claude/settings.json`.
 Run it by hand half a minute after a login, when all has started.
 
 ## The messages

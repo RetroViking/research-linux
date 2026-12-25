@@ -296,9 +296,9 @@ wrong, asks you about what changes the design, and writes a line in `tests/log`.
 [tests/README.md](tests/README.md) gives the procedure.
 
 Claude Code reads this file and `STYLE.md` without help: `CLAUDE.md` loads them here, and
-`local/etc/claude/CLAUDE.md`, its instructions for all projects, loads them everywhere. A
-hook, `local/etc/claude/tidy`, runs each time Claude stops. If Claude changed files, the hook
-gives it the rules for scripts and the lines that break them. Another, `local/etc/claude/recall`,
+`home/local/etc/claude/CLAUDE.md`, its instructions for all projects, loads them everywhere. A
+hook, `home/local/etc/claude/tidy`, runs each time Claude stops. If Claude changed files, the hook
+gives it the rules for scripts and the lines that break them. Another, `home/local/etc/claude/recall`,
 runs before each command of Claude's. It names what in the command does not work on this
 system, from the list in `tests/slips`.
 
@@ -491,7 +491,7 @@ To leave, type `exit`, then `umount -R /mnt`.
 
 ## Your files
 
-`install` copies `local/` to `/usr/<you>/local`, where all your settings, data and scripts
+`install` copies `home/local` to `/usr/<you>/local`, where all your settings, data and scripts
 are. Two pages explain them:
 
 - [`man intro`](root/usr/man/man1/intro.1): the menus that open with a key (Bluetooth, Wi-Fi,

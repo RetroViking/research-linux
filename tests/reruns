@@ -16,7 +16,7 @@ odd = re.compile(r"""^(?:.*:\ )?usage:\ (?:\S*/)?([\w.+-]+)
 def notes(*commands):
 	"what recall says of them: a line for each that has a slip"
 	hook = "".join(json.dumps({"command": c}, separators=(",", ":")) + "\n" for c in commands)
-	return subprocess.run(["awk", "-f", "../local/etc/claude/recall"], input=hook,
+	return subprocess.run(["awk", "-f", "../home/local/etc/claude/recall"], input=hook,
 		capture_output=True, text=True).stdout
 
 with tempfile.TemporaryDirectory() as d:

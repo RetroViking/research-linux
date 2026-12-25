@@ -639,7 +639,7 @@ drop() {
 	unsend $p.tar.zst ||
 	echo "$p: its file stays in the release named packages" 1>&2
 	doas rm -rf $P
-	find local root -name old -prune -o -type f \
+	find home root -name old -prune -o -type f \
 		-exec grep -IowHF "$c" {} + | sort -u |
 		sed "s/^/$p: still named in /"
 }

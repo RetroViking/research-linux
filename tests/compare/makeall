@@ -55,7 +55,7 @@ recipe() {
 
 setup() {
 	rm -rf $T/root $T/src $T/up $T/bin $T/has
-	mkdir -p $T/bin $T/has $U/ga $S/local $S/tests $R/bin $R/etc $R/lib \
+	mkdir -p $T/bin $T/has $U/ga $S/home $S/tests $R/bin $R/etc $R/lib \
 		$R/usr/lib $R/usr/man
 	ln -s $S $R/usr/src
 	cat >$T/bin/doas <<-\!
@@ -177,9 +177,9 @@ install: ga
 	build() { mkdir $D/bin; cp own.sh $D/bin/own; cp own.sh $D/bin/mine; }
 	!
 	echo '#!/bin/sh' >$S/cmd/own/own.sh
-	echo own >$S/local/x
-	echo run mine >$S/local/y
-	echo owner, mines >$S/local/z
+	echo own >$S/home/x
+	echo run mine >$S/home/y
+	echo owner, mines >$S/home/z
 	cat >$S/tests/hier <<-\!
 	#!/bin/sh
 	echo hier

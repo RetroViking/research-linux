@@ -32,7 +32,7 @@ The first find, of 2026-12-25. Four notes, in Claude's memory and in test 01, sa
 
 Claude knows GNU's tools best, and types their options here from habit. From 2026-12-17 to 12-25 one command in fifteen had such a form, in 93 sessions of 96, and four in ten of those failed without a word, as `2>/dev/null` took the error. Claude wrote it down each time, in a memory that it reads after the mistake.
 
-So the notes act by themselves now. `slips` has each form as a pattern, with what to type in its place. A hook, `../local/etc/claude/recall`, looks there before each command, and puts the note beside the result. It doesn't stop the command: a wrong note costs a line, and a wrong stop would cost the command.
+So the notes act by themselves now. `slips` has each form as a pattern, with what to type in its place. A hook, `../home/local/etc/claude/recall`, looks there before each command, and puts the note beside the result. It doesn't stop the command: a wrong note costs a line, and a wrong stop would cost the command.
 
 1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures that `slips` doesn't know, and the lines of `slips` that are no longer true. Then type one on purpose, `date +%N`, and see the note come: the hook reads what Claude Code sends it, and that can change without a word.
 2. Read Claude's memory (`~/.claude/projects/*/memory`) for commands that did something else than expected.

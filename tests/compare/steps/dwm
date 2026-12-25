@@ -71,16 +71,16 @@ xdotool mousemove 10 760 click 1
 xdotool mousemove 700 760 click 2
 xprop -root -f WM_NAME 8s -set WM_NAME 'a status'
 : swallowing
-o -T parent -e sh -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
+o -T parent -e sh -c 'nsxiv /usr/src/home/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
 k super+k
 k super+j
 k q
-cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; :'; xdotool sleep .4
+cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'nsxiv /usr/src/home/local/share/icons/wifi-on.png; :'; xdotool sleep .4
 k q
-o -T parent -e sh -c 'setsid nsxiv /usr/src/local/share/icons/wifi-on.png; :'; xdotool sleep .4
+o -T parent -e sh -c 'setsid nsxiv /usr/src/home/local/share/icons/wifi-on.png; :'; xdotool sleep .4
 k q
 : a restart keeps the tags, and a hidden terminal
-o -T parent -e sh -c 'nsxiv /usr/src/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
+o -T parent -e sh -c 'nsxiv /usr/src/home/local/share/icons/wifi-on.png; sleep 99'; xdotool sleep .4
 : the text of the bar wakes dwm, which sees a signal only at an event
 kill -1 $p; xprop -root -f WM_NAME 8s -set WM_NAME 'a status'; xdotool sleep .3
 k super+2

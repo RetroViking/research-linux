@@ -54,7 +54,7 @@ t '\033cafter a reset\r\nselect these words here\r\n'
 xdotool mousemove --window $w 20 24 mousedown 1 mousemove --window $w 150 24 mouseup 1
 k alt+c; xclip -o -sel clip
 : a picture, text over it, and both scrolled
-$P -e sh -c 'st-sixel /usr/src/local/share/yeri.jpg 40 15 >six' 2>/dev/null; cat six >&3; xdotool sleep .3
+$P -e sh -c 'st-sixel /usr/src/home/local/share/yeri.jpg 40 15 >six' 2>/dev/null; cat six >&3; xdotool sleep .3
 e '4;4H'; t 'over the picture'
 e '37;1H'; t '\n\n\n\n\n\n'
 k alt+u

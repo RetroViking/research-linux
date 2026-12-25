@@ -12,17 +12,17 @@
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [
-        { "type": "command", "command": "sh /usr/src/tests/boot once" },
-        { "type": "command", "command": "sh /usr/src/local/etc/claude/tidy start" }
+        { "type": "command", "command": "sh /usr/src/tests/boot once || :" },
+        { "type": "command", "command": "sh /usr/src/home/local/etc/claude/tidy start || :" }
       ] }
     ],
     "PreToolUse": [
       { "matcher": "Bash", "hooks": [
-        { "type": "command", "command": "awk -f /usr/src/local/etc/claude/recall || :" }
+        { "type": "command", "command": "awk -f /usr/src/home/local/etc/claude/recall || :" }
       ] }
     ],
     "Stop": [
-      { "hooks": [{ "type": "command", "command": "sh /usr/src/local/etc/claude/tidy stop" }] }
+      { "hooks": [{ "type": "command", "command": "sh /usr/src/home/local/etc/claude/tidy stop" }] }
     ]
   },
   "autoMode": {
