@@ -1,8 +1,0 @@
-# for np, wp and se
-ver='tag https://github.com/junegunn/fzf v'
-build() {
-	mkdir -p $D/bin $D/usr/man/man1
-	unpack https://github.com/junegunn/fzf/releases/download/v$v/fzf-$v-linux_amd64.tar.gz -C $D/bin
-	curl -fLo $D/usr/man/man1/fzf.1 \
-		https://raw.githubusercontent.com/junegunn/fzf/v$v/man/man1/fzf.1
-}

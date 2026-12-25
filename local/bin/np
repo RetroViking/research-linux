@@ -18,12 +18,12 @@ while	test -s $N
 do	tput clear
 	read -r note <$N; test "x$note" = x && del && continue
 	log "$note\n\n"
-	c=`printf '%s\n' * "$mkc" "$rmn" ^ fzf`
+	c=`printf '%s\n' * "$mkc" "$rmn" ^ vis-menu -l 20`
 	case $c in
 	"$mkc")	log 'Enter title:\n' 36; read c; test x$c = x && continue
 		test ! -f $c && add \($c\) "$note" ||
 			{ tput clear; log 'Duplicate\n' 31; sleep 1;} ;;
-	"$rmn")	log 'Delete?' 31; a=`printf '%s\n' yes no^fzf`
+	"$rmn")	log 'Delete?' 31; a=`printf '%s\n' yes no^vis-menu`
 		test "$a" = yes && del;;
 	'')	tput clear; log 'Interrupted\n' 31; exit;;
 	*)	add \($c\) "$note"

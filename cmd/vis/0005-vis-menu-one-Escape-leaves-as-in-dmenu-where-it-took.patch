@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:43:50 +0200
+Subject: [PATCH] vis-menu: one Escape leaves, as in dmenu, where it took two
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vis-menu.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/vis-menu.c b/vis-menu.c
+index f4c24a0..8a62934 100644
+--- a/vis-menu.c
++++ b/vis-menu.c
+@@ -34,6 +34,7 @@
+ #include "util.c"
+ 
+ #include <fcntl.h>
++#include <poll.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -405,6 +406,9 @@ run(void) {
+ 		switch_top:
+ 		switch(c) {
+ 		case CONTROL('['):
++			/* the keys that begin with it send the rest at once */
++			if (poll(&(struct pollfd){ 0, POLLIN }, 1, 50) < 1)
++				return 1;
+ 			xread(0, &c, 1);
+ 			esc_switch_top:
+ 			switch(c) {

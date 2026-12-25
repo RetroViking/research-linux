@@ -14,8 +14,8 @@ alias \
 
 mcd() { mkdir -p "$1" && cd "$1"; }
 se() {
-	c=`find $DOTS/bin -type f -print | fzf -d / --with-nth -1`
-	test $c && $EDITOR $c
+	c=`find $DOTS/bin -type f | sed 's|.*/||' | sort | vis-menu -l 20` &&
+	$EDITOR $DOTS/bin/$c
 }
 g() {
 	l=${1:-`xclip -o`}
@@ -36,7 +36,6 @@ alias \
 	cp1='safe cp' \
 	mv1='safe mv' \
 	bc='bc -ql' \
-	rsync='rsync -vrPlu' \
 	mkd='mkdir -p' \
 	y='yt-dlp "`xclip -o`"' \
 	t=tsp \

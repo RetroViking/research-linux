@@ -8,7 +8,7 @@ test $# -ne 1 && exit
 	https://wp3.com/category
 do
 	echo "$b (\`curl -sL $b/$1/|awk -vRS=page/ '$1+0>m{m=$1+0}END{print m?m:1}'\`)" &
-done | fzf -m
+done | dmenu -l 5 -p 'Which, with Ctrl+Enter for several?'
 `}
 
 test ! "$S" && exit

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:47:51 +0200
+Subject: [PATCH] vis-menu: nothing of it stays on the screen once it ends
+
+Below the cursor, its bar stayed over the lines that came next
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vis-menu.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/vis-menu.c b/vis-menu.c
+index 8a62934..828776a 100644
+--- a/vis-menu.c
++++ b/vis-menu.c
+@@ -150,7 +150,7 @@ calcoffsets(void) {
+ 
+ static void
+ cleanup(void) {
+-	if (barpos == 0) fprintf(stderr, "\n");
++	if (barpos == 0) fprintf(stderr, "\033[G\033[J");
+ 	else fprintf(stderr, "\033[G\033[K");
+ 	tcsetattr(0, TCSANOW, &tio_old);
+ }
