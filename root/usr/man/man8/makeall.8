@@ -135,8 +135,7 @@ The version before stays in the package's old, for
 as links to its files, which cost no time, and the room of what changed.
 .TP
 Sends it
-to the release named packages of the repository, as \fIpackage\fP.tar.zst, with
-.IR gh :
+to the release named packages of the repository, as \fIpackage\fP.tar.zst:
 its files, its files list and its version.
 Not the kernel, which each computer builds for itself.
 If that fails, as without a network, it leaves a file named unsent,
@@ -205,13 +204,17 @@ sends each package that it builds to the release named packages of the repositor
 Only its owner can write there, so make a copy of the repository on GitHub, then:
 .TP
 1.
-Log in with gh auth login.
+On GitHub, make a token that may write your repositories' contents
+(Settings, Developer settings, Personal access tokens).
+Type git config \-\-global credential.helper store,
+and at the first push give your name there, and the token as the password.
 .TP
 2.
 Make /usr/src follow your copy: git remote set-url origin \fIaddress\fP
 .TP
 3.
-Make the release with gh release create packages, and fill it with makeall \-u.
+Push, and on the page of your copy make a release with the tag packages (Releases, Draft a new release).
+Fill it with makeall \-u.
 .TP
 4.
 Write the name of your copy in r= of /usr/src/install.

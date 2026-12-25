@@ -28,7 +28,7 @@ Raise one again only if its reason no longer holds:
 - look, spell and calendar, with /usr/dict, only if I say I'd use them; so too man's -w, and egrep and fgrep as commands of their own. No /usr/adm, as the system keeps no log.
 - A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
 - Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.
-- pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop, gh and keyd's place in /bin stay at my word.
+- pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop and keyd's place in /bin stay at my word.
 - /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin until X is next built, as X has its path in it.
 
 ## How the second walk went (2026-12-23)

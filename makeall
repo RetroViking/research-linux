@@ -38,7 +38,9 @@ up() {
 			echo usr/src/$P/version
 		} | bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst \
 			-C / -T - &&
-		gh release upload packages $t/$p.tar.zst --clobber
+		unsend $p.tar.zst &&
+		github -o /dev/null -T $t/$p.tar.zst -X POST \
+			-H 'Content-Type: application/zstd' "$to?name=$p.tar.zst"
 	then	rm -f $P/unsent
 	else	touch $P/unsent
 		echo "$p: not uploaded: the next makeall sends it" 1>&2
@@ -67,14 +69,41 @@ MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 # or samu starts two more, which can fill the memory
 SAMUFLAGS=$MAKEFLAGS
 # a server silent for 30 s is given up, or a night's run waits till morning
-GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30
+# nor does git ask for a password, as it does where a repository is gone
+GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
 export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH SAMUFLAGS \
-	GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME
+	GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME GIT_TERMINAL_PROMPT
 
 # what is fetched runs as root in the end: no http, by a redirect neither
 # file is for tests/compare/makeall
 curl() {
 	command curl --proto =https,file --connect-timeout 30 -y 30 "$@"
+}
+
+# GitHub's API, as the user that git knows there
+# the token goes by stdin, as ps shows arguments
+github() {
+	printf 'protocol=https\nhost=github.com\n\n' | git credential fill |
+		sed -n 's/^password=/Authorization: Bearer /p' |
+		curl -fsS --compressed -H @- "$@"
+}
+
+# deletes file $1 of the release named packages, if it is there
+# to: the address that takes a new one
+unsend() {
+	set -- $1 `git config remote.origin.url |
+		sed 's|.*github.com[/:]||; s|\.git$||'`
+	set -- `github \
+		https://api.github.com/repos/$2/releases/tags/packages |
+		tr , '\012' | sed -n '
+			s/.*"upload_url": *"\([^{"]*\).*/\1/p
+			/"url": *"[^"]*\/assets\//h
+			/"name": *"'$1'"/{
+				g
+				s/.*"\(https[^"]*\)".*/\1/p
+			}'`
+	to=$1
+	test "$to" && { test ! "$2" || github -X DELETE $2; }
 }
 
 # the newest version on page $1, where pattern $2 has its \(...\)
@@ -580,8 +609,8 @@ back() {
 	installed
 }
 
-# -d: package $p, its asset and its directory, unless another needs it
-# then says what still names it, as it may run it
+# -d: package $p, its file in the release and its directory
+# unless another needs it; says what still names it, as it may run it
 drop() {
 	for b in */build */*/build
 	do	q=${b%/build} q=${q#*/}
@@ -605,8 +634,8 @@ drop() {
 	esac
 	others
 	test -f $P/files && comm -23 $P/files $t | del
-	c="gh release delete-asset packages $p.tar.zst -y"
-	$c || echo "$p: its asset stays in the release: $c" 1>&2
+	unsend $p.tar.zst ||
+	echo "$p: its file stays in the release named packages" 1>&2
 	doas rm -rf $P
 	f=`find local root -name old -prune -o -type f -exec grep -lw $p {} +`
 	case $f in ?*) echo "$p: still named in" $f; esac

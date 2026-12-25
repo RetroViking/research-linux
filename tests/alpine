@@ -20,7 +20,7 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 } | awk '
 # ours, and the name that Alpine has for it
 BEGIN {
-	n = split("gh github-cli node nodejs python python3 gtk3 gtk+3.0 " \
+	n = split("node nodejs python python3 gtk3 gtk+3.0 " \
 		"tesseract tesseract-ocr procps procps-ng opendoas doas " \
 		"libnl libnl3 lpeg lua-lpeg tsp ts py3-pyyaml py3-yaml " \
 		"intel-vaapi-driver libva-intel-driver", w)
