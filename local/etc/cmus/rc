@@ -1,5 +1,6 @@
 # with what's new in it, at each start
 add ~/music
+set output_plugin=sndio
 
 # ncmpcpp's look, though cmus colours a row, not a column
 set color_win_title_fg=blue

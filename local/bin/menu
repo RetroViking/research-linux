@@ -8,15 +8,12 @@ say() {
 	notify-send -i $PIX/$i.png "$@"
 }
 
-: c connected, a address, d name, b battery
+: l what bt lists: s + connected or -, a address, d name
 btmenu() {
-	c=`bluetoothctl devices Connected`
-	bluetoothctl devices Paired | while read -r _ a d
-	do	case $c in
-		*$a*)	b=`bluetoothctl info $a |
-			sed -n 's/.*Battery Percentage.*(\(.*\))/ (\1%)/p'`
-			printf 'Disconnect %s\n' "$d$b";;
-		*)	printf 'Connect %s\n' "$d"
+	printf '%s\n' "$l" | while read -r s a d
+	do	case $s in
+		+)	printf 'Disconnect %s\n' "$d";;
+		-)	printf 'Connect %s\n' "$d"
 		esac
 	done
 	echo Pair a new device
@@ -24,14 +21,20 @@ btmenu() {
 	echo Turn Bluetooth off
 }
 
-: $1 command of bluetoothctl, $2 name of the device
-bt() {
-	a=`bluetoothctl devices | while read -r _ a d
+: a name of those in l
+btname() {
+	printf '%s\n' "$l" | cut -d' ' -f3- |
+	dmenu -i -l 10 -p "$1 which device?"
+}
+
+: $1 command of bt, $2 name of the device, $3 what to say, if not commanded
+btdo() {
+	a=`printf '%s\n' "$l" | while read -r s a d
 		do	test "$d" = "$2" && echo $a
 		done`
-	if bluetoothctl $1 $a >/dev/null
-	then	say bluetooth-on "$2 ${1%e}ed"
-	else	say bluetooth-off "Couldn't $1 $2"
+	if e=`bt $1 $a 2>&1`
+	then	say bluetooth-on "$2 ${3-$1ed}"
+	else	say bluetooth-off "Couldn't $1 $2" "$e"
 		return 1
 	fi
 }
@@ -131,32 +134,22 @@ sybil)
 bt)
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -ne 1 ]
 	then	set on enabled 'rfkill unblock bluetooth'
-	else	x=`btmenu | dmenu -i -l 10 -p Bluetooth`
+	else	l=`bt`
+		x=`btmenu | dmenu -i -l 10 -p Bluetooth`
 		case $x in
 		Connect\ *)
-			bt connect "${x#* }";;
+			btdo connect "${x#* }";;
 		Disconnect\ *)
-			x=${x#* }
-			bt disconnect "${x% (*%)}";;
+			btdo disconnect "${x#* }";;
 		Pair*)	say bluetooth-on 'Looking for devices for 10 seconds' \
 				'Put yours in pairing mode'
-			bluetoothctl --timeout 10 scan on >/dev/null
-			p=`bluetoothctl devices Paired`
-			: '??-??-??-??-??-??' is a device with no name
-			: trust, so that it connects by itself
-			x=`bluetoothctl devices | while read -r _ a d
-				do	case $p,$d in
-					*$a*|*,??-??-??-??-??-??)	;;
-					*)	printf '%s\n' "$d"
-					esac
-				done |
-				dmenu -i -l 10 -p 'Pair which device?'` &&
-			bt pair "$x" && bluetoothctl trust $a >/dev/null &&
-			bt connect "$x";;
+			l=`bt scan | sed 's/^/- /'`
+			x=`btname Pair` &&
+			btdo pair "$x" &&
+			btdo connect "$x";;
 		Forget*)
-			x=`bluetoothctl devices Paired | cut -d' ' -f3- |
-				dmenu -i -l 10 -p 'Forget which device?'` &&
-			bt remove "$x";;
+			x=`btname Forget` &&
+			btdo forget "$x" forgotten;;
 		Turn*)	y=Yes
 			set off disabled 'rfkill block bluetooth'
 		esac

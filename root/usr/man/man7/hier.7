@@ -904,10 +904,16 @@ the kernel's answers about devices
 .IP /tmp/
 temporary files, in memory; and what other systems keep in /run
 .RS
-.IP dbus/
-the system's bus
+.IP bt.socket
+where
+.IR bt (1)
+asks btd
+.IP sndio/
+the headphones, a sound device of btd
+.IP sndio-1000/
+where your programs play: sndiod
 .IP \fIyou\fP/
-your XDG_RUNTIME_DIR: your session's bus, PipeWire's sockets
+your XDG_RUNTIME_DIR: your session's bus, the cookie of sndio
 .IP wpa_supplicant/
 wpa_cli's sockets
 .IP keyd.socket

@@ -193,8 +193,8 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 |---|---|---|---|
 | **Network.** It joins the Wi-Fi network, and gets an address there. | `wpa_supplicant` and `sdhcp`; no cable yet | `uucp`, by telephone | NetworkManager, with `wpa_supplicant`: Wi-Fi, cable, telephone and VPN |
 | **Clock.** It sets the time. | `rdate`, each hour | You typed the date | `chrony` or systemd-timesyncd, all the time |
-| **Sound.** It mixes the sound of the programs. | PipeWire | None | PipeWire |
-| **Bluetooth.** Headphones and speakers without a wire. | BlueZ, with a `dmenu` menu | None | BlueZ, with the desktop's menu |
+| **Sound.** It mixes the sound of the programs. | OpenBSD's `sndiod` | None | PipeWire |
+| **Bluetooth.** Headphones and speakers without a wire. | `btd`, written here, with a `dmenu` menu | None | BlueZ, with the desktop's menu |
 | **Keys.** It changes what a key does. | `keyd` | None | The desktop's settings |
 
 ### The screen
@@ -278,7 +278,8 @@ the reason goes.
 |---|---|
 | **ScanTailor's glibc** | ScanTailor's makers build it for glibc only, so it brings one, from Debian, in its own directory. It goes when ScanTailor is built here, or replaced. Qt 5, which it needs, accepts this system, but nobody has built it here yet: that takes an hour or two. |
 | **Dynamic programs** (74 of the 207 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, PipeWire, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **D-Bus** | BlueZ, `dunst` and Firefox send their messages through it. BlueZ is the one that holds it: it cannot be built without D-Bus, and nothing else here plays sound on Bluetooth headphones. FreeBSD has a small program for that, without BlueZ: one like it for Linux would end this. |
+| **D-Bus** | `dunst` and Firefox send their messages through it. BlueZ held it until December 2026, because nothing else played on Bluetooth headphones on Linux: now `btd` does. A small program for the messages comes next, in the place of `dunst`. Then only its library stays, because Firefox does not start without it. |
+| **PipeWire and BlueZ** | Nothing uses them since `sndiod` and `btd` do their work. They are on the disk for some weeks more, to go back to. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. BlueZ, `dunst` and WirePlumber need GLib too. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg, libinput and PipeWire ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep`, `sed`, `m4` and `bison`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |

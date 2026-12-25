@@ -53,9 +53,7 @@ hostname machine
 ip link set lo up
 /etc/hotplugd &
 keyd &
-mkdir /tmp/dbus
-dbus-daemon --system
-STATE_DIRECTORY=/etc/bluetooth /usr/lib/bluetooth/bluetoothd &
+/etc/btd &
 /etc/wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
 : the clock, at each lease, in the background, as sdhcp waits for it
 /etc/sdhcp -d -e '/etc/rdate -n pool.ntp.org &' wlan0 &

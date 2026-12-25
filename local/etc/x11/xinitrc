@@ -7,8 +7,14 @@ xset r rate 300 50 s 1800 dpms 1800 1800 1800
 xrdb -nocpp $XDG_CONFIG_HOME/x11/xresources
 xhidecursor &
 clipkeep &
-: it may outlive X
-test -S $XDG_RUNTIME_DIR/pipewire-0 || pipewire &
+: the sound, unless it has outlived X: c the card that is not HDMI
+: snd,1/0 is btd, when headphones are there, and nobody records: -m play
+: sndiod begins at the top, and volume is what ch wrote last
+case `pgrep -x sndiod` in
+'')	c=`sed -n 's/^0\(.\)-.*Analog.*/\1/p' /proc/asound/pcm`
+	sndiod -f rsnd/$c -F snd,1/0 -m play -s default
+	sndioctl -q -f snd/0 output.level=`cat $XDG_STATE_HOME/volume`
+esac
 : films and TV shows, for the phone, over WebDAV on port 8080
 films &
 

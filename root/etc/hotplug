@@ -36,6 +36,9 @@ esac
 case $DEVNAME in
 dri/*)	own video 660;;
 input/*)	own input 660;;
+snd/controlC*)
+	own audio 660
+	/etc/unmute $f;;
 snd/*)	own audio 660;;
 bus/usb/*)	own wheel 664;;
 fuse)	own root 666;;

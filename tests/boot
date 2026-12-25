@@ -1,8 +1,8 @@
 #!/bin/sh
 # boot: what did not come up, half a minute after a login, when all is started
 # the network and Bluetooth's state are the bar's to show
-for p in hotplugd keyd dbus-daemon bluetoothd wpa_supplicant sdhcp cron \
-	dwm status clipkeep xhidecursor pipewire wireplumber films
+for p in hotplugd keyd btd wpa_supplicant sdhcp cron \
+	dbus-daemon dwm status clipkeep xhidecursor sndiod films
 do	pgrep -x $p >/dev/null || echo not running: $p
 done
 while read d m _
@@ -12,9 +12,7 @@ do	case $d in
 done </etc/fstab
 grep -q '^/' /proc/swaps || echo no swap
 test -d /sys/class/bluetooth/hci0 || echo no Bluetooth controller
-# with no card, WirePlumber makes a dummy
-wpctl status | sed '/Sources:/,$d; /Dummy/d' | grep -q '\*.*vol:' ||
-echo no sound card
+sndioctl -n -f snd/0 output.level >/dev/null 2>&1 || echo no sound card
 # 0 to 3 are err and worse
 # recovery: the shutdown before left a disk unclean
 doas /etc/dmesg | sed -n 's/^<[0-3]>/kernel: /p

@@ -5,36 +5,42 @@
 case $1 in
 
 vol)
-	# the lock: a held key's steps, one at a time
-	# pactl, as bursts of wpctl set-volume freeze the volume
-	step() { flock -w .05 "$0" pactl set-sink-volume @DEFAULT_SINK@ $1%; }
-
-	# ch.vol: the volume last shown, so that a step up at 100% does nothing
-	# s: that step, made below after all if another program lowered it since
+	# the volume of sndiod, or of the headphones themselves, while they play
+	# p of 100, d the device: 0 is the speakers, whose p is kept for xinitrc
 	r=$XDG_RUNTIME_DIR/ch
-	case $2 in
-	mute)	wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle;;
-	*)	read p 2>/dev/null <$r.vol
-		case $3$p in
-		+100)	s=$2;;
-		*)	step $3$2 || exit
-		esac
+	get() {
+		{ read -r p; read -r d; } <<-!
+		`sndioctl -n output.level server.device`
+		!
+		p=${p%.*}${p#*.} p=${p#0} p=${p#0} p=${p#0}
+		p=$(((p + 5) / 10))
+	}
+
+	# a held key's steps, one at a time; mute is 0, and in ch.mute what was
+	exec 7>$r.step
+	flock -w .05 7 || exit
+	get
+	case $2,$p in
+	mute,0)	read p <$r.mute || p=50;;
+	mute,*)	echo $p >$r.mute
+		p=0;;
+	*)	p=$((p$3$2)) p=$((p<0?0:p>100?100:p))
 	esac
+	set -- $((p / 100)).$((p / 10 % 10))$((p % 10))
+	sndioctl -q output.level=$1
+	case $d in
+	0)	echo $1 >$XDG_STATE_HOME/volume
+	esac
+	exec 7>&-
 
 	# one shows, one waits, the rest leave: what waits reads the newest
 	exec 8>$r.wait 9>$r.show
 	flock -n 8 || exit
 	flock 9
 	exec 8>&-
-	v=`wpctl get-volume @DEFAULT_AUDIO_SINK@`
-	p=${v#* } p=${p%% *}
-	p=${p%.*}${p#*.} p=${p#0} p=${p#0}
-	test $s && test $p -lt 100 && step +$s && p=$((p + s))
-	test $p -gt 100 && pactl set-sink-volume @DEFAULT_SINK@ 100% && p=100
-	echo $p >$r.vol
-
-	case $v in
-	*MUTED*)	set -- -i $PIX/volume-mute.png Volume Muted;;
+	get
+	case $p in
+	0)	set -- -i $PIX/volume-mute.png Volume Muted;;
 	*)	set -- -h int:value:$p -i $PIX/volume-on.png Volume $p%
 	esac
 	exec notify-send -e -a volume -u low -t 2000 -r 9993 "$@";;
