@@ -48,14 +48,20 @@ try() {
 		return
 	fi
 	b=`git -C $s rev-parse upstream` m=`git -C $s rev-parse master`
-	t=`git merge-tree --write-tree --name-only --no-messages \
-		--merge-base=$b FETCH_HEAD $m 2>err`
-	case $? in
-	0)	git diff --quiet FETCH_HEAD $t &&
-		echo "$1: upstream has it all";;
-	1)	echo "$1: conflict:" `echo "$t" | sed 1d`;;
-	*)	echo "$1: `sed '$!d' err`"
-	esac
+	# one by one, as makeall replays them: those that upstream has fall away
+	c=`git rev-parse FETCH_HEAD`
+	for m in `git rev-list --reverse $b..$m`
+	do	t=`git merge-tree --write-tree --name-only --no-messages \
+			--merge-base=$m^ $c $m 2>err`
+		case $? in
+		0)	c=`git commit-tree -p $c -m $m $t`;;
+		1)	echo "$1: conflict:" `echo "$t" | sed 1d`
+			return;;
+		*)	echo "$1: `sed '$!d' err`"
+			return
+		esac
+	done
+	git diff --quiet FETCH_HEAD $c && echo "$1: upstream has it all"
 }
 
 n=0
