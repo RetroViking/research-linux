@@ -265,6 +265,8 @@ way to build it.
   replaced: the IJG's libjpeg is here for libjpeg-turbo, and scrot for maim.
 - **glibc.** musl does its work, in one file of 0.6 MB. Only ScanTailor brings a glibc, for itself: see
   "Work in progress".
+- **DRM.** The films of Netflix and similar sites need Widevine, which Google makes for glibc
+  only. They do not play here.
 - **PAM.** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
 - **Perl.** No package needs it to build or to run. Only the manual pages of some programs
   need it, and those pages are not here.
@@ -308,7 +310,7 @@ does the same for the full system, and gets the new releases too.
 |---|---|
 | `makeall` | updates everything: gets each new release, puts your changes on it, builds it, installs it |
 | `makeall dwm` | builds and installs `dwm`, also when there is no new release |
-| `makeall -n` | only says what has a new release |
+| `makeall -n` | only says what has a new release, and how long it takes to build |
 | `makeall -d dwm` | removes `dwm` |
 | `makeall -b dwm` | goes back to the version of `dwm` before the last build |
 | `makeall -r dwm` | builds nothing, and deletes what the recipe of `dwm` now says to delete |
@@ -317,7 +319,8 @@ does the same for the full system, and gets the new releases too.
 Only one `makeall` works at a time, and a second one waits: two together can fill the memory of
 a small computer, and stop it for hours. If a package fails, the installed one stays as it was.
 If the power fails, run `makeall` again: it goes on from there. At its end, it tells you what
-only you can decide, such as the purpose of a new file.
+only you can decide, such as the purpose of a new file. It also names the programs that run as
+they were before: log in again, or restart the computer, and they are the new ones.
 [`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `sys` for

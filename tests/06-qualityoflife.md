@@ -10,7 +10,7 @@ Test 02 looks for what is broken. This one looks for what works, but only becaus
 
 ## How to look
 
-1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt (WATCH above all, as each item there is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first.
+1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt (WATCH above all, as each item there is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first. Most of all, read what the user typed: their messages to Claude since then (`~/.claude/projects/*/*.jsonl`), and the history of their shell. What they ask each time is a cost, and so is what they never do.
 2. Then do each job below as a stranger would, with only the README. Count the commands, the decisions, and the waits.
 3. Then leave the list. It holds what we know already, and the best find is a cost so familiar that nobody sees it as one. What do we do every week? What do we wait for? What must we remember? What do we explain to each other again and again? What needs no thought at all on Arch, Alpine, KISS, oasis or OpenBSD, but does here?
 
@@ -24,7 +24,7 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 - Will it still apply? Don't wait for the release to say so: `./patches` tries them all now, on each upstream's development branch, in a minute. That a patch applies doesn't mean that it's right: read what upstream changed around it. A conflict there may be with the next major version alone (transmission's): the branch of the next release says more.
 - Can it be made to last? In this order: send it upstream (bugreports.md), as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
 
-  Two examples, of 2026-12-23. mesa's took a file out of a list where upstream then added another: it names its own files now, and leaves upstream's list alone. musl's said `< 0x60` where upstream then wrote `<= 0x5f`: it's upstream's own commit now, which goes by itself.
+  Three examples. mesa's took a file out of a list where upstream then added another: it names its own files now, and leaves upstream's list alone. musl's said `< 0x60` where upstream then wrote `<= 0x5f`: it's upstream's own commit now, which goes by itself. mupdf's changed the end of a function, where upstream then added lines: it's one block of its own now, which does the same as the library loads.
 
 ## Our own programs
 
@@ -41,25 +41,30 @@ So before one is written, and for each that we have (`btd`, `notify-send`, `clip
 
 The first find, of 2026-12-25: `menu` and `status` asked the `state` of rfkill whether Bluetooth and Wi-Fi are on. The kernel calls that file stable, but its page there adds that there will likely be another attempt to remove it. The bar would then have said `BT off` for ever. They read `soft` now, which the same page prefers. So read the page, not only the name of its directory.
 
+All were gone through that day. `btd`, `unmute`, `clipkeep` and `notify-send` stand on the kernel's sockets and ioctls and on X, which hold. Two points are less firm. `btd` speaks the protocol between sndiod and its library, which is sndio's own, though its version is the same since 2012: after a release of sndio, try the headphones. And `xinitrc` knows the sound card by the word Analog, which its driver writes. `transadd` and `wp` read web pages, and can break any day, but break only themselves.
+
 ## Updating
 
 - What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, musl, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
 - What changes, or stops changing, without a word? That's worse than what stops: a release that never comes looks like no news. A recipe's `ref`, `url` and `ver` each assume something of upstream (how it names tags, the look of a page, a series of versions), so ask what makeall would say on the day that's no longer true.
-  `./alpine` compares our versions with Alpine's. In its first run it found readline without the six fixes that GNU publishes beside its tarball.
+  `./alpine` compares our versions with Alpine's. In its first run it found readline without the six fixes that GNU publishes beside its tarball. In its second visit the test found the script itself blind to thirteen packages, Node and Python among them, which Alpine has under other names.
+  The other blind spot was `makeall`'s: it took a letter at the end of a version for a test release, so tmux's 3.8a would never have come.
+  On 2026-12-25 each of the 138 upstreams that have a git was asked for its last commit: only xclip has gone on for years without a release, and every system has the same old one.
+- What waits for ever? That day a server that fell silent held up `makeall -n` for minutes, and would have held a run at night until the morning. It is given up after 30 seconds now.
 - What does a recipe spell out that upstream adds to? Tesseract's gave each kind of SIMD file its flags, and 5.5.6 brought a new kind, which stopped the build. It leaves AVX-512 out now, where the new ones come.
-- What builds, but doesn't run? How would we know before the user does?
+- What builds, but doesn't run? How would we know before the user does? Since 2026-12-25 `makeall` ends by asking musl's `ldd` about each program of `/bin` and `/etc`, so a library that lost a function shows at once. Not covered: what a program loads while it runs, as GTK's modules and the graphics drivers.
 
 ## Adding and removing
 
 Add a small program we don't have, then remove it. Was anything needed that the README doesn't say? Does anything stay behind? Which lines do many recipes repeat, that makeall could know by itself?
 
-On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which recipe(5) says now.
+On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which recipe(5) says now. On 2026-12-25, `tmux`: three lines, one command, and nothing left behind.
 
 ## Going back
 
 Suppose that today's update of a program, of a library that half the system links, of the kernel, or of makeall itself is bad. How long until we work again, and with what, if that computer is the only one?
 
-Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad `libc.so`, on the small system of `compare/makeall`. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
+Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad `libc.so`, on the small system of `compare/makeall`; and for the kernel, in `uml/ask`, on a `/boot` of its kind, back and forth. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
 
 ## What anyone would expect
 
@@ -70,6 +75,26 @@ So go through what people ordinarily do with a laptop: plug in a screen, a proje
 This is no licence for the edge cases that STYLE.md's checklist hunts. The measure is whether an ordinary person would meet it in the first year. What the user has turned down is no gap either. Propose what takes a few lines, and put the rest in TODO.txt's LATER, with its cure: a gap that we know of and wrote down is a choice, and one that a stranger finds is not.
 
 The first two, of 2026-12-25. A cable did nothing, though the kernel had its driver and the bar a place for it: it works now. And dwm, dmenu and our `notify-send` know several screens, but nothing of ours calls `xrandr` to turn one on: that waits in LATER for a second screen.
+
+Gone through on 2026-12-25, by reading the kernel's options and our scripts. What has a star was not tried on a real one.
+
+| What people do | Here |
+|---|---|
+| plug in a screen or a projector | nothing turns it on: LATER |
+| plug in a cable | the computer uses it, before Wi-Fi* |
+| plug in a USB network card, or a phone as a modem | nothing happens: DECIDE |
+| plug in a mouse or a keyboard | works* |
+| join them by Bluetooth | not possible, and the menu and `man btd` say so |
+| plug in headphones | the speakers go quiet* |
+| plug in a USB headset | nothing happens: TODO has the cure |
+| plug in a disk, a stick, a card, a phone | Super+Shift+Z mounts FAT, exFAT, NTFS, ext4 and Android, and says when it can't |
+| open a file from someone | `mupdf` shows PDF, EPUB and Word's; that nothing opens the rest is said, since that day |
+| read a page in another script | letters, since that day, but for Tibetan; they were boxes |
+| watch Netflix | not possible, and the README says why |
+| accept the terms of a hotel's Wi-Fi | Firefox asks by itself* |
+| travel to another time zone | `TZ` in root/etc/profile, `makeall root`, and a login |
+| restart, or log out | no key does it: DECIDE |
+| close the lid, lock the screen, print, use the camera | nothing happens, and the user wants it so |
 
 ## Other computers
 
@@ -95,17 +120,17 @@ Until 2026-12-25 a desktop with a cable installed, and then had no network. The 
 
 ## Time
 
-`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? gcc takes 44 minutes, two or three times a year, and mesa 17. `makeall -n` takes 28 seconds, where it took 149 while it asked one upstream at a time.
+`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? ffmpeg takes 54 minutes, gcc 50, the kernel 40 and mesa 17, and `makeall` says before each build how long the last one took. ffmpeg was weighed on 2026-12-25: without its encoders it would take less, but one that is missing shows only on the day that it's wanted. `makeall -n` takes 28 seconds, where it took 149 while it asked one upstream at a time.
 
 ## Known
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
-- bugreports.md: twelve reports wait to be sent, twelve more entries name patches that upstream still lacks, and four are already with theirs. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
+- Nobody runs `makeall` by habit, so updates, those of security too, come only when a session of Claude's names a package. DECIDE has a cure: an entry in the menu for leaving, for bedtime.
+- bugreports.md: 24 reports wait to be sent, when the user says so. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
 - What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
 - Two of ours stand on what moves. `films` is built on Python's `http.server`, and Python takes parts out of its library: `cgi` is gone, and so is a class of `http.server` itself, though not the one we use. `install` learns which firmware a computer needs from the kernel's log.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
-- A file deleted by a recipe's new `rm` goes from the disk only at the next build, or by hand, as test 03 did with thousands.
 
 Weighed, and left as they are:
 
@@ -115,4 +140,4 @@ Weighed, and left as they are:
 
 ## When you're done
 
-Put in `log`'s note, beside what was done, three numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version.
+Put in `log`'s note, beside what was done, three numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version. On 2026-12-25: eight more such sessions in the two days since; 109 patches, 14 of them upstream's own, which its next release drops; and two conflicts, mupdf's, mended, and transmission's.
