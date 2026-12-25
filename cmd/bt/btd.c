@@ -164,6 +164,7 @@ static long long moved;         /* frames that it has been told of */
 static long long acts, rests, calls, faster;
 
 static void drop(void);
+static void hangup(void);
 static void louder(int);
 static void hush(void);
 static void press(int, int);
@@ -194,10 +195,13 @@ die(const char *s)
 static void
 trace(const char *s, const unsigned char *b, int n)
 {
-	fprintf(stderr, "%lld %s", us() / 1000, s);
+	char l[8192];
+	int k = sprintf(l, "%lld %s", us() / 1000, s);
+
 	for (; n-- > 0; b++)
-		fprintf(stderr, " %02x", *b);
-	fputc('\n', stderr);
+		k += sprintf(l + k, " %02x", *b);
+	l[k++] = '\n';
+	write(2, l, k);
 }
 #else
 #define trace(s, b, n)
@@ -923,13 +927,18 @@ volume(int fd)
 	struct msg m;
 	unsigned char v;
 
-	if (read(fds[fd].fd, &m, sizeof(m)) != sizeof(m)) {
-		shut(fd);
-	} else if (ntohl(m.cmd) == SSUB) {
+	if (read(fds[fd].fd, &m, sizeof(m)) != sizeof(m))
+		m.cmd = htonl(SBYE);
+	switch (ntohl(m.cmd)) {
+	case SSUB:
 		describe();
-	} else if (ntohl(m.cmd) == SSET && level >= 0) {
+		break;
+	case SSET:
 		level = v = MIN(ntohs(m.u.set.val), 127);
 		order(CONTROL, SETVOLUME, &v, 1);
+		break;
+	default:
+		shut(fd);
 	}
 }
 
@@ -1016,6 +1025,7 @@ packet(int n)
 		    sizeof(b) - len, &w) > 0)
 			len += w;
 	}
+	trace("sound >", b, len);
 	if (stage != START || write(fds[MEDIA].fd, b, len) >= 0 ||
 	    errno != EAGAIN)
 		return;
@@ -1032,19 +1042,16 @@ static void
 tick(void)
 {
 	long long now = us(), heard;
-	int ahead = MIN(bufsz - WAIT, delay * RATE / 1000), i, n;
+	int ahead = MIN(bufsz - WAIT, delay * RATE / 1000), n;
 
 	if (!start) {
 		if (stage != START || wr < bufsz * FRAME)
 			return;
-		/* sndiod begins with a bufsz of silence: we need not send it */
-		start = now;
-		rd = ahead * FRAME;
-		for (i = 0; i < rd; i++)
-			if (ring[i]) {
-				start += ahead * 1000000LL / RATE;
-				rd = 0;
-			}
+		/* sndiod begins with silence, which we need not send */
+		while (rd < ahead * FRAME && !ring[rd])
+			rd++;
+		rd -= rd % FRAME;
+		start = now + (ahead - rd / FRAME) * 1000000LL / RATE;
 	}
 	heard = (now - start) * RATE / 1000000;
 	for (; moved + ROUND <= heard; moved += ROUND) {
@@ -1122,6 +1129,7 @@ opened(void)
 	sbc_finish(&sbc);
 	sbc_init_a2dp(&sbc, 0, conf, sizeof(conf));
 	sbc.bitpool = conf[3];
+	acts = 0;
 	calls = in(2000);
 	if (wants == 'c')
 		answer(0, "");
@@ -1209,7 +1217,7 @@ commanded(int lab, int sig, const unsigned char *p, int n)
 		sep = 0;
 		seps[0] = p[1] >> 2;
 		stage = SETCONF;
-		acts = 0;
+		acts = in(5000);
 		break;
 	case OPEN:
 	case START:
@@ -1224,10 +1232,11 @@ commanded(int lab, int sig, const unsigned char *p, int n)
 		break;
 	case CLOSE:
 	case ABORT:
+		avdtp(ACCEPT, lab, sig, NULL, 0);
 		stage = 0;
 		shut(MEDIA);
 		hush();
-		break;
+		return;
 	case DELAYED:
 		if (n >= 3 && BE16(p + 1))
 			delay = BE16(p + 1) / 10;
@@ -1257,35 +1266,48 @@ signals(int fd)
 		answered(*b & 3, b + 2, n - 2);
 }
 
-/* the program bt */
+/* The program bt */
 
+static void
+list(int s)
+{
+	struct dev *d;
+
+	dprintf(s, "0");
+	for (d = devs; d < devs + ndevs; d++)
+		dprintf(s, "%c %s %s\n", fds[MEDIA].fd >= 0 &&
+		        !memcmp(d->addr, peer, 6) ? '+' : '-',
+		        text(d->addr), d->name);
+}
+
+/* one that waits for the radio is CMD, and the others need not wait for it */
 static void
 command(int fd)
 {
+	struct timeval t = { 0, 100000 };
 	unsigned char a[6];
 	char l[64], *arg;
 	struct dev *d;
-	int n;
+	int s, n;
 
-	if ((n = read(fds[fd].fd, l, sizeof(l) - 1)) <= 0 || wants) {
-		shut(fd);
-		wants = 0;
+	if ((s = accept4(fds[fd].fd, NULL, NULL, SOCK_CLOEXEC)) < 0)
 		return;
-	}
-	l[n] = '\0';
+	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &t, sizeof(t));
+	n = read(s, l, sizeof(l) - 1);
+	l[MAX(n, 0)] = '\0';
 	l[strcspn(l, "\n")] = '\0';
 	if ((arg = strchr(l, ' ')))
 		*arg++ = '\0';
-	if (!*l) {
-		dprintf(fds[fd].fd, "0");
-		for (d = devs; d < devs + ndevs; d++)
-			dprintf(fds[fd].fd, "%c %s %s\n", fds[MEDIA].fd >= 0 &&
-			        !memcmp(d->addr, peer, 6) ? '+' : '-',
-			        text(d->addr), d->name);
-		shut(fd);
-	} else if (hci < 0) {
-		answer(1, "");
-	} else if (!strcmp(l, "scan")) {
+	if (!*l || wants || hci < 0) {
+		if (*l)
+			dprintf(s, "1");
+		else
+			list(s);
+		close(s);
+		return;
+	}
+	use(CMD, s);
+	if (!strcmp(l, "scan")) {
 		nseen = 0;
 		wants = 's';
 		set(SCAN, 1);
@@ -1299,16 +1321,18 @@ command(int fd)
 	} else if (!(d = find(devs, ndevs, a))) {
 		answer(1, "");
 	} else if (!strcmp(l, "connect")) {
-		if (fds[MEDIA].fd >= 0 && !memcmp(peer, a, 6)) {
-			answer(0, "");
-			return;
-		}
-		drop();
-		memcpy(peer, a, 6);
 		wants = 'c';
-		asked = DISCOVER;
-		acts = in(10000);
-		call(SIG, PSMAVD);
+		if (memcmp(peer, a, 6) || fds[SIG].fd < 0) {
+			hangup();
+			memcpy(peer, a, 6);
+			asked = DISCOVER;
+			acts = in(10000);
+			call(SIG, PSMAVD);
+		} else if (fds[MEDIA].fd >= 0)
+			answer(0, "");
+		else if (!stage && !asked && !acts)
+			ask(DISCOVER);
+		/* or it is they who call, and we are about to be through */
 	} else if (!strcmp(l, "disconnect")) {
 		mgmtdev(DISCONNECT, a, -1);
 		answer(0, "");
@@ -1322,11 +1346,18 @@ command(int fd)
 		answer(2, "");
 }
 
+/* it was interrupted */
+static void
+quits(int fd)
+{
+	shut(fd);
+	wants = 0;
+}
+
 /* What is polled */
 
-/* the headphones are gone */
 static void
-drop(void)
+hangup(void)
 {
 	if (held)
 		press(held, 0);
@@ -1338,11 +1369,19 @@ drop(void)
 	level = -1;
 	delay = DELAY;
 	acts = rests = calls = faster = 0;
+}
+
+/* the headphones are gone */
+static void
+drop(void)
+{
+	hangup();
 	if (wants == 'c')
 		answer(1, "");
 }
 
-/* a second channel for AVDTP is for the sound; from others, they take over */
+/* a second channel for AVDTP is for the sound; from others, they take over
+ * our own call may be on its way to them, and is not needed any more */
 static void
 called(int fd)
 {
@@ -1357,7 +1396,10 @@ called(int fd)
 		if (stage == OPEN && !memcmp(peer, a.addr, 6))
 			to = MEDIA;
 		else {
-			drop();
+			if (memcmp(peer, a.addr, 6))
+				drop();
+			else
+				hangup();
 			memcpy(peer, a.addr, 6);
 			acts = in(1000);
 			to = SIG;
@@ -1406,17 +1448,6 @@ media(int fd)
 	hush();
 }
 
-static void
-listens(int fd)
-{
-	int s;
-
-	if ((s = accept4(fds[fd].fd, NULL, NULL, SOCK_CLOEXEC)) < 0)
-		return;
-	use(CMD, s);
-	wants = 0;
-}
-
 static int
 due(long long *t)
 {
@@ -1432,7 +1463,7 @@ timers(void)
 	int ready = fds[MEDIA].fd >= 0 && fds[MEDIA].events == POLLIN;
 
 	if (due(&acts)) {
-		if (asked)
+		if (asked || (stage && fds[MEDIA].fd < 0))
 			drop();
 		else if (!stage)
 			ask(DISCOVER);
@@ -1486,9 +1517,9 @@ int
 main(void)
 {
 	static void (*const handle[NFD])(int) = {
-		[MGMT] = event, [RFKILL] = rfkill, [LCMD] = listens,
+		[MGMT] = event, [RFKILL] = rfkill, [LCMD] = command,
 		[LSOUND] = sounded, [LSDP] = called, [LAVC] = called,
-		[LAVD] = called, [CMD] = command, [SOUND] = sound,
+		[LAVD] = called, [CMD] = quits, [SOUND] = sound,
 		[LEVEL] = volume,
 		[SDP] = sdp, [AVC] = avrcp, [SIG] = signals, [MEDIA] = media,
 	};

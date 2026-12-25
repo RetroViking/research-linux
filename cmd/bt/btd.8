@@ -39,6 +39,10 @@ assumes 125 ms.
 Programs learn this through
 .IR sndiod ,
 so that the picture of a film waits for its sound.
+This is exact up to 119 ms with the usual buffer of
+.IR sndiod ,
+and up to 209 ms with
+.BR "sndiod -b 12000" .
 .PP
 The volume that
 .IR sndioctl (1)
