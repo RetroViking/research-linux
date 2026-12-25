@@ -1,8 +1,10 @@
 # Noto Sans Mono: st, monospace; CJK: dwm, mupdf
 # Symbols 2: what those lack (✻, ⏵)
+# Sans Living: Arabic, Hindi, Thai, Georgian, all other scripts of today
 # Noto Color Emoji; Font Awesome and Nerd Font: the bar's and lf's icons
 # Libertinus: sans, serif and math; Adwaita Sans: GTK
-# no version: makeall fonts fetches them anew
+# each release of the emoji, once a year, brings all of them anew
+ver='tag https://github.com/googlefonts/noto-emoji v'
 build() {
 	d=$D/usr/lib/font
 	mkdir -p $d
@@ -11,6 +13,7 @@ build() {
 		notofonts/notofonts.github.io/raw/main/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Regular.ttf \
 		notofonts/notofonts.github.io/raw/main/fonts/NotoSansMono/hinted/ttf/NotoSansMono-Bold.ttf \
 		notofonts/notofonts.github.io/raw/main/fonts/NotoSansSymbols2/hinted/ttf/NotoSansSymbols2-Regular.ttf \
+		notofonts/notofonts.github.io/raw/main/megamerge/NotoSansLiving-Regular.ttf \
 		notofonts/noto-cjk/raw/main/Sans/OTC/NotoSansCJK-Regular.ttc \
 		notofonts/noto-cjk/raw/main/Sans/OTC/NotoSansCJK-Bold.ttc \
 		googlefonts/noto-emoji/raw/main/2D/fonts/NotoColorEmoji.ttf \
