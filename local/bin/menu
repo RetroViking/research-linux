@@ -120,8 +120,18 @@ tsp)
 	test "$t" && tsp -k ${t%% *} && pkill -10 status;;
 
 shutdown)
-	test "`(echo Yes; echo No) | dmenu -i -p 'Shutdown?'`" = Yes &&
-	doas poweroff;;
+	: dwm would only look at a signal when the next event comes, so xinit
+	: Update leaves its terminal open if a package fails
+	case `printf '%s\n' 'Shut down' Restart 'Log out' \
+		'Update, then shut down' | dmenu -i -p Leave` in
+	Shut*)	doas poweroff;;
+	Restart)
+		doas reboot;;
+	Log*)	pkill -x xinit;;
+	Update*)
+		exec $TERMINAL -e sh -c \
+			'/usr/src/makeall && doas poweroff; exec $SHELL'
+	esac;;
 
 sybil)
 	if [ -e $DOTS/bin/sybil-add ]

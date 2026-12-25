@@ -32,6 +32,13 @@ is built without a TLS library.
 .IR Rc (8)
 says how to join one without X.
 .TP
+Super+Shift+Q
+Shut down, restart, or log out, which starts a new login.
+The last entry, for bedtime, updates the system with
+.IR makeall (8),
+and then shuts down.
+If a package fails, it does not: its terminal stays open, and says which.
+.TP
 Super+Shift+Z, Super+Shift+M
 Mount a disk or an Android phone, and unmount it.
 Unmount a disk before you pull it out, or you can lose what you copied.

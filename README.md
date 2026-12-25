@@ -321,6 +321,7 @@ a small computer, and stop it for hours. If a package fails, the installed one s
 If the power fails, run `makeall` again: it goes on from there. At its end, it tells you what
 only you can decide, such as the purpose of a new file. It also names the programs that run as
 they were before: log in again, or restart the computer, and they are the new ones.
+Super+Shift+Q does both, and more: at bedtime, choose `Update, then shut down`.
 [`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `sys` for
