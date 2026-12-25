@@ -46,6 +46,16 @@ Suppose that today's update of a program, of a library that half the system link
 
 Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad `libc.so`, on the small system of `compare/makeall`. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
 
+## What anyone would expect
+
+We work from what the user does today: one laptop, one screen, Wi-Fi. That says what comes first, not what may be missing. A gap that makes the system look like an amateur's is a fault, even if nobody here has met it yet: the user has one screen now, but doesn't rule out a second.
+
+So go through what people ordinarily do with a laptop: plug in a screen, a projector, a cable, a mouse or another keyboard, close the lid, travel to another time zone. For each, does it work, does it fail and say so, or does nothing happen? The last is the worst. Ask the same when one program takes another's place: what did the old one do for others, that we never used?
+
+This is no licence for the edge cases that STYLE.md's checklist hunts. The measure is whether an ordinary person would meet it in the first year. What the user has turned down is no gap either. Propose what takes a few lines, and put the rest in TODO.txt's LATER, with its cure: a gap that we know of and wrote down is a choice, and one that a stranger finds is not.
+
+The first, of 2026-12-25: dwm, dmenu and our `notify-send` know several screens, but nothing of ours calls `xrandr` to turn one on. It waits in LATER for a second screen.
+
 ## Other computers
 
 Today the system fits one laptop, and `install` fits it to others only in part. archinstall is the measure: go through what it asks, one menu at a time, as test 01 goes through hier(7) (https://github.com/archlinux/archinstall, archinstall/lib/global_menu.py). For each, does `install` ask it, find it by itself, take this laptop's answer without saying so, or leave the user to discover it? To find is better than to ask, and to ask better than to assume. Not every menu is worth having (LVM, a choice of bootloaders), so say which aren't, and why. Think of real cases: a desktop with an AMD card and a cable instead of Wi-Fi, a new Intel laptop, a disk shared with Windows, a virtual machine for someone who only wants a look. And of what comes after the install: a device bought next year, or a second computer that follows the same repo.
