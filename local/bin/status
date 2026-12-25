@@ -106,7 +106,7 @@ do	otd=$td
 		test $c -le 25 && c="[ ! ] $c"
 		b="  BATT $c% ($bs)  ::"
 	esac
-	xsetroot -name "$b$ts$t  DISK $disk  |  RAM $(((a-f)*100/a))%  |  \
-TEMP $cpu  |  BT $bt  |  WIFI $net  |  $td  $eth$vpn"
+	m="$b$ts$t  DISK $disk  |  RAM $(((a-f)*100/a))%  |  TEMP $cpu"
+	xsetroot -name "$m  |  BT $bt  |  WIFI $net  |  $td  $eth$vpn"
 	sleep 10 & wait
 done

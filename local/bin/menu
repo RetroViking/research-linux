@@ -1,6 +1,5 @@
 #!/bin/sh
 : menu name, one of those below, each a key in dwm
-n=
 
 say() {
 	i=$1
@@ -132,8 +131,9 @@ sybil)
 	fi;;
 
 bt)
+	n=Bluetooth s=35
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/soft`" -ne 0 ]
-	then	set on enabled 'rfkill unblock bluetooth'
+	then	set on enabled 'rfkill unblock bluetooth' bluetooth-on
 	else	l=`bt`
 		x=`btmenu | dmenu -i -l 10 -p Bluetooth`
 		case $x in
@@ -151,19 +151,16 @@ bt)
 			x=`btname Forget` &&
 			btdo forget "$x" forgotten;;
 		Turn*)	y=Yes
-			set off disabled 'rfkill block bluetooth'
+			set off disabled 'rfkill block bluetooth' bluetooth-off
 		esac
-	fi
-	: on or off
-	case $1 in
-	o*)	n=Bluetooth s=35 i=bluetooth-$1
-	esac;;
+	fi;;
 
 wifi)
+	n=Wi-Fi s=35
 	set -- /sys/class/net/w*
 	w=${1##*/}
 	if [ "`cat $1/phy80211/rfkill*/soft`" -ne 0 ]
-	then	set on enabled 'rfkill unblock wlan'
+	then	set on enabled 'rfkill unblock wlan' wifi-on
 	else	x=`wifimenu | dmenu -i -l 20 -p Wi-Fi`
 		case $x in
 		Connect\ *)
@@ -179,25 +176,22 @@ wifi)
 			ok remove_network `netid "$x"` && ok save_config &&
 			say wifi-off "$x forgotten";;
 		Turn*)	y=Yes
-			set off disabled 'rfkill block wlan'
+			set off disabled 'rfkill block wlan' wifi-off
 		esac
-	fi
-	: on or off
-	case $1 in
-	o*)	n=Wi-Fi s=35 i=wifi-$1
-	esac;;
+	fi;;
 
 transmission)
-	n=Transmission s=12 i=transmission
+	n=Transmission s=12
 	if pidof transmission-daemon >/dev/null
-	then	set off disabled 'transmission-remote --exit'
-	else	set on enabled transd
+	then	set off disabled 'transmission-remote --exit' transmission
+	else	set on enabled transd transmission
 	fi
 
 esac
 
-: n what is turned on or off, i icon, s signal for the bar, y already asked
-test $n &&
+: $1 on or off, $2 its past, $3 the command, $4 the icon, once set
+: n what is turned, s signal for the bar, y already asked
+test "$4" &&
 test "${y:-`(echo No; echo Yes) |
 	dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
-say $i "$n $2" && sleep 1 && pkill -$s status
+say $4 "$n $2" && sleep 1 && pkill -$s status
