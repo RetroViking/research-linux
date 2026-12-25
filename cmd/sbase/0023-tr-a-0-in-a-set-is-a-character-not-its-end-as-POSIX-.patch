@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 19:04:54 +0200
+Subject: [PATCH] tr: a \0 in a set is a character, not its end, as POSIX says
+
+tr '\0' '\n' changed nothing, and tr '\n' '\0' had an empty set.
+With -s, a NUL that begins the input is no repetition.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tr.c | 11 ++++++-----
+ 1 file changed, 6 insertions(+), 5 deletions(-)
+
+diff --git a/tr.c b/tr.c
+index 8cac453..306be67 100644
+--- a/tr.c
++++ b/tr.c
+@@ -90,10 +90,11 @@ makeset(char *str, struct range **set, unsigned *checks)
+ 	size_t q, setranges = 0;
+ 	int    factor, base;
+ 
+-	/* rstr defines at most len ranges */
+-	unescape(str);
+-	rstr = ereallocarray(NULL, utflen(str) + 1, sizeof(*rstr));
+-	len = utftorunestr(str, rstr);
++	/* rstr defines at most len ranges; a \0 in it doesn't end it */
++	n = unescape(str);
++	rstr = ereallocarray(NULL, n + 1, sizeof(*rstr));
++	len = utfntorunestr(str, n, rstr);
++	rstr[len] = 0;
+ 	*set = ereallocarray(NULL, len, sizeof(**set));
+ 
+ 	for (i = 0; i < len; i++) {
+@@ -190,7 +191,7 @@ usage(void)
+ int
+ main(int argc, char *argv[])
+ {
+-	Rune r, lastrune = 0;
++	Rune r, lastrune = -1;
+ 	size_t off1, off2, i, m;
+ 	int ret = 0;
+ 

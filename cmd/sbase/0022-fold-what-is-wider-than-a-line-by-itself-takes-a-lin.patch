@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 19:04:54 +0200
+Subject: [PATCH] fold: what is wider than a line by itself takes a line, where
+ it printed newlines without end
+
+A tab in fold -w 7, or a two-byte letter in fold -b -w 1, was put back to
+be tried on the next line, where it fitted no better.
+A tab that ends at the last column stays on its line, and -s breaks after
+the blank before a tab that does not fit, not after that tab.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ fold.c | 11 +++++++----
+ 1 file changed, 7 insertions(+), 4 deletions(-)
+
+diff --git a/fold.c b/fold.c
+index 6c7b9e7..4b60f01 100644
+--- a/fold.c
++++ b/fold.c
+@@ -21,7 +21,7 @@ foldline(struct line *l, const char *fname) {
+ 
+ 	for (i = 0, last = 0, col = 0, spacesect = 0; i < l->len; i += runelen) {
+ 		if (col >= width && ((l->data[i] != '\r' && l->data[i] != '\b') || bflag)) {
+-			if (bflag && col > width)
++			if (bflag && col > width && i - runelen > last)
+ 				i -= runelen;	/* never split a character */
+ 			len = ((sflag && spacesect) ? spacesect : i) - last;
+ 			if (fwrite(l->data + last, 1, len, stdout) != len)
+@@ -37,8 +37,6 @@ foldline(struct line *l, const char *fname) {
+ 		runelen = charntorune(&r, l->data + i, l->len - i);
+ 		if (!runelen || r == Runeerror)
+ 			eprintf("charntorune: %s: invalid utf\n", fname);
+-		if (sflag && isblankrune(r))
+-			spacesect = i + runelen;
+ 		if (!bflag && iscntrl(l->data[i])) {
+ 			switch(l->data[i]) {
+ 			case '\b':
+@@ -49,13 +47,18 @@ foldline(struct line *l, const char *fname) {
+ 				break;
+ 			case '\t':
+ 				col += (8 - (col % 8));
+-				if (col >= width)
++				/* no room: again, on the next line */
++				if (col > width && i > last) {
+ 					i--;
++					continue;
++				}
+ 				break;
+ 			}
+ 		} else {
+ 			col += bflag ? runelen : 1;
+ 		}
++		if (sflag && isblankrune(r))
++			spacesect = i + runelen;
+ 	}
+ 	if (l->len - last)
+ 		fwrite(l->data + last, 1, l->len - last, stdout);

@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 19:04:54 +0200
+Subject: [PATCH] touch: -d with a Z is UTC, as POSIX says, where it was the
+ local time
+
+It added tm_gmtoff, which strptime leaves at 0.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ touch.c | 7 +------
+ 1 file changed, 1 insertion(+), 6 deletions(-)
+
+diff --git a/touch.c b/touch.c
+index 1ae7a20..f120245 100644
+--- a/touch.c
++++ b/touch.c
+@@ -92,13 +92,8 @@ parsetime(char *str)
+ 
+ 	if (!strptime(str, format, &t))
+ 		eprintf("strptime %s: Invalid date format\n", str);
+-	if (zulu) {
+-		t.tm_hour += t.tm_gmtoff / 60;
+-		t.tm_gmtoff = 0;
+-		t.tm_zone = "Z";
+-	}
+ 
+-	return mktime(&t);
++	return zulu ? timegm(&t) : mktime(&t);
+ }
+ 
+ static void
