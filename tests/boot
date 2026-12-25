@@ -8,7 +8,7 @@ once)	read s _ </proc/uptime
 	>/tmp/boot.seen
 esac
 for p in hotplugd keyd btd wpa_supplicant cron \
-	dbus-daemon dwm status clipkeep xhidecursor sndiod films
+	dwm status clipkeep xhidecursor sndiod films
 do	pgrep -x $p >/dev/null || echo not running: $p
 done
 for i in /sys/class/net/[eu]* /sys/class/net/wl*

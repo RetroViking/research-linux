@@ -1,7 +1,7 @@
-# ffmpeg decodes, and sndiod plays; pulseaudio, for pipewire-pulse, goes with it
+# ffmpeg decodes, and sndiod plays
 git=https://github.com/cmus/cmus
 ref='tags/v*'
-deps='ffmpeg pulseaudio sndio ncurses'
+deps='ffmpeg sndio ncurses'
 rm='usr/lib/cmus/*.theme'
 build() {
 	./configure prefix=/usr bindir=/bin datadir=/usr/lib libdir=/usr/lib \

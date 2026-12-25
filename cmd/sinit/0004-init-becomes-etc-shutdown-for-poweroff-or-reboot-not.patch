@@ -15,10 +15,10 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  1 file changed, 20 insertions(+), 15 deletions(-)
 
 diff --git a/sinit.c b/sinit.c
-index ae97f0b..07239e9 100644
+index badac5f..6d1d3db 100644
 --- a/sinit.c
 +++ b/sinit.c
-@@ -15,6 +15,7 @@
+@@ -14,6 +14,7 @@
  #define NTTY	16
  
  static void getty(int);
@@ -26,7 +26,7 @@ index ae97f0b..07239e9 100644
  static void sigpoweroff(void);
  static void sigreap(void);
  static void sigreboot(void);
-@@ -41,8 +42,6 @@ static struct {
+@@ -40,8 +41,6 @@ static struct {
  	pid_t pid;
  } tty[NTTY];
  static pid_t rcpid;
@@ -35,7 +35,7 @@ index ae97f0b..07239e9 100644
  
  int
  main(void)
-@@ -78,21 +77,31 @@ getty(int i)
+@@ -76,21 +75,31 @@ getty(int i)
  {
  	char dev[sizeof "/dev/" + sizeof tty->name], *argv[LEN(gettycmd)];
  
@@ -73,7 +73,7 @@ index ae97f0b..07239e9 100644
  }
  
  static void
-@@ -117,8 +126,7 @@ sigreap(void)
+@@ -115,8 +124,7 @@ sigreap(void)
  static void
  sigreboot(void)
  {
@@ -83,7 +83,7 @@ index ae97f0b..07239e9 100644
  }
  
  /*
-@@ -133,7 +141,7 @@ sigttys(void)
+@@ -131,7 +139,7 @@ sigttys(void)
  	FILE *fp;
  	int i, j, n = 0;
  
@@ -92,7 +92,7 @@ index ae97f0b..07239e9 100644
  		return;
  	while (n < NTTY && fgets(line, sizeof line, fp)) {
  		line[strcspn(line, "\n")] = '\0';
-@@ -178,10 +186,7 @@ spawn(char *const argv[])
+@@ -176,10 +184,7 @@ spawn(char *const argv[])
  
  	switch ((pid = fork())) {
  	case 0:

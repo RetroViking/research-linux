@@ -1,6 +1,5 @@
 # for vis, which is static, and for mpv, which is not: hence -fPIC
 # 5.2: mpv takes nothing newer, and vis nothing older; it is finished
-# WirePlumber builds its own
 url='https://www.lua.org/ftp/lua-$v.tar.gz'
 ver='listed https://www.lua.org/ftp/ "lua-\(5\.2\.[0-9]*\)\.tar\.gz"'
 static=musl

@@ -48,8 +48,6 @@ GNU's shell, for Claude Code, and the script that edits the kernel's configurati
 .IP bc
 .IP dc
 calculators
-.IP bluetoothctl
-speaks to bluetoothd, for menu
 .IP bsdtar
 .IP tar
 puts files in an archive, and takes them out
@@ -105,10 +103,6 @@ columns of a file
 the shell that runs scripts
 .IP date
 the time
-.IP dbus-daemon
-carries messages between programs: one for the system, one for your session
-.IP dbus-run-session
-starts your session's bus, for xinitrc
 .IP dd
 copies in blocks
 .IP df
@@ -124,8 +118,6 @@ the menu; and the one that starts programs
 runs a command as root
 .IP du
 how much disk files take
-.IP dunst
-shows the messages of Firefox
 .IP dwm
 the window manager
 .IP echo
@@ -258,8 +250,6 @@ shows pictures
 copy an object file, and show what it holds
 .IP od
 a file's bytes as numbers
-.IP pactl
-the sound's volume and outputs, for ch
 .IP passwd
 changes your password
 .IP paste
@@ -274,9 +264,6 @@ a PDP-11, on which v7 itself runs
 find programs by name, and signal them
 .IP ping
 asks a computer if it is there
-.IP pipewire
-.IP pipewire-pulse
-mix the sound of programs
 .IP poweroff
 .IP reboot
 signal
@@ -382,9 +369,6 @@ counts lines, words and letters
 where a program is
 .IP who
 who is logged in
-.IP wireplumber
-.IP wpctl
-connects sound to the devices, and what gives it orders
 .IP wpa_cli
 .IP wpa_passphrase
 speaks to wpa_supplicant, and makes a network's key
@@ -469,7 +453,7 @@ disks and their parts
 .IP shm/
 memory that programs share: files, for the C library
 .IP snd/
-sound cards, for PipeWire
+sound cards, for sndiod
 .IP swap
 the swap device: a link to the swap file, which
 .IR rc (8)
@@ -488,8 +472,6 @@ makes
 .IP /etc/
 essential data and dangerous maintenance utilities
 .RS
-.IP bluetooth/
-the Bluetooth pairings; written by bluetoothd, whose STATE_DIRECTORY it is, as there is no /var
 .IP brightness
 the backlight's; written by shutdown, for
 .IR hotplug (8)
@@ -604,8 +586,6 @@ X's settings,
 .IP /lib/
 every library, and what programs load as they run. The version is left out here: libX11 is libX11.so.6
 .RS
-.IP alsa-lib/
-lets ALSA's programs play through PipeWire
 .IP dbus/
 .IP glib/
 headers that depend on the computer
@@ -622,14 +602,8 @@ cc1, cc1plus and collect2; and the libraries it links into every program
 GTK's modules
 .IP imlib2/
 its loaders, one for each kind of picture
-.IP pipewire/
-.IP spa/
-.IP wireplumber/
-their modules
 .IP pkgconfig/
 how to link each library, for builds
-.IP pulseaudio/
-what libpulse and pactl share
 .IP xorg/
 X's drivers and extensions
 .IP *.o
@@ -666,8 +640,6 @@ Lua, for mpv and vis; and its patterns, for vis
 .IP libnl-3
 .IP libnl-genl-3
 speaks to the kernel about the network, for wpa_supplicant
-.IP libreadline
-edits a line, for bluetoothctl
 .IP libncursesw
 .IP libpanelw
 draws on a terminal
@@ -696,17 +668,17 @@ LibreSSL: secret letters, for curl, git and ffmpeg
 .IP libcurl
 gets a file from an address
 .IP libdbus
-speaks to the bus
+speaks to a bus that is not here: Firefox and GTK do not start without it
 .IP libglib
 .IP libgobject
 .IP libgio
 .IP libgmodule
-GLib: what GTK, bluetoothd and dunst stand on
+GLib: what GTK stands on
 .IP libgtk
 .IP libgdk
 GTK 3: Firefox's menus and buttons
 .IP libgdk_pixbuf
-GTK's pictures, and dunst's
+GTK's pictures
 .IP libatk
 .IP libatk-bridge
 .IP libatspi
@@ -714,7 +686,7 @@ GTK for screen readers; GTK does not start without them
 .IP libpango
 .IP libpangocairo
 .IP libpangoft2
-lays out text, for GTK and dunst
+lays out text, for GTK
 .IP libcairo
 .IP libcairo-gobject
 draws lines and shapes
@@ -726,16 +698,12 @@ shape letters; and write from right to left
 .IP libfreetype
 .IP libfontconfig
 draw letters; and find a font by name
-.IP libnotify
-sends dunst the messages of Firefox
-.IP libbluetooth
-speaks to the radio
 .IP libusb
 .IP libmtp
 .IP libfuse
 USB; Android phones; and file systems that are programs, for simple-mtpfs
 .IP libudev
-libudev-zero: tells X, libinput and PipeWire of the devices, as udev is not here
+libudev-zero: tells X and libinput of the devices, as udev is not here
 .IP libinput
 .IP libevdev
 .IP libmtdev
@@ -744,13 +712,7 @@ keyboard, touchpad and mouse, for X
 .IP libxkbfile
 what each key means
 .IP libasound
-.IP libpulse
-how programs play sound: ALSA's way, and PulseAudio's
-.IP libpipewire
-.IP libwireplumber
-how they do it now
-.IP libsndfile
-sound files, for pactl
+ALSA's: opens the sound card, for sndiod
 .IP libsndio
 how programs play through sndiod; Firefox looks for it under the name of version 7
 .IP libsbc
@@ -892,22 +854,15 @@ what programs keep for themselves: data, helpers, and their defaults (/etc has o
 .IP X11/
 its error messages, colours and keyboards
 .IP alsa/
-.IP alsa-card-profile/
 what is known of each sound card
 .IP applications/
 which files a program opens, for GTK's menus
 .IP bison/
 the parsers it writes, before yours is in them
-.IP bluetooth/
-bluetoothd, which
-.IR rc (8)
-starts
 .IP build/
 the tools only builds run: GNU's grep and sed, m4, bison, flex, meson, the *-config scripts, ...
 .IP cmus/
 its plugins and colours
-.IP dbus/
-who may say what on the bus
 .IP drirc.d/
 mesa's exceptions, for single programs
 .IP android-tools/
@@ -940,10 +895,6 @@ open a link, and quote a name
 the faults of each touchpad
 .IP meson/
 itself, a Python program
-.IP pipewire/
-.IP spa/
-.IP wireplumber/
-their settings and scripts
 .IP pkgconfig/
 how to build with what has only headers
 .IP python*/
@@ -1102,7 +1053,7 @@ There is no /usr/share: data is in /usr/lib,
 and XDG_DATA_DIRS, in /etc/profile, tells GLib and GTK so.
 .PP
 There are no translations, and no documentation but these pages.
-curl, ffmpeg, dunst, xdotool and mpv have no page,
+curl, ffmpeg, xdotool and mpv have no page,
 as their releases leave it to Perl or Python to make:
 their recipes, /usr/src/*/*/build, say what shows their help.
 .SH "A LIBRARY HAS ONE NAME"

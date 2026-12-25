@@ -1,8 +1,0 @@
-# for bluetoothctl, whose build includes history.h
-# libreadline holds libhistory too
-# master is the newest release with its patches, which no tarball has
-git=https://https.git.savannah.gnu.org/git/readline.git
-ref=heads/master
-deps=ncurses
-conf='--with-curses --disable-shared'
-rm='usr/lib/readline lib/libhistory.* lib/pkgconfig/history.pc'

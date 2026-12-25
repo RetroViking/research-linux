@@ -1,5 +1,6 @@
 # headphones, without BlueZ, D-Bus and GLib; written here
 deps=sbc
+static=musl
 build() {
 	mkdir -p $D/bin $D/etc $D/usr/man/man1 $D/usr/man/man8
 	s='-DBTSOCK="/tmp/bt.socket"'

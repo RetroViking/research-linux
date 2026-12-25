@@ -1,10 +1,11 @@
 # x11, vaapi and lua named, or meson drops them without a word
+# no alsa: it would come before sndio, and sndiod holds the card
 # its page needs docutils: mpv --list-options lists its options
 git=https://github.com/mpv-player/mpv
 ref='tags/v*'
-deps='ffmpeg libass libplacebo libva libjpeg lua pipewire pulseaudio sndio
+deps='ffmpeg libass libplacebo libva libjpeg lua sndio
 	libXScrnSaver libXpresent'
 conf='-Dprefer_static=true -Dx11=enabled -Dvaapi=enabled -Dlua=lua \
-	-Dsndio=enabled -Dlibcurl=disabled -Dlibarchive=disabled \
-	-Dlibmpv=false -Dmanpage-build=disabled'
+	-Dsndio=enabled -Dalsa=disabled -Dlibcurl=disabled \
+	-Dlibarchive=disabled -Dlibmpv=false -Dmanpage-build=disabled'
 rm=usr/lib/icons

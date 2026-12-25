@@ -54,7 +54,7 @@ def write(f, s, mode='w'):
 	with open(f, mode) as f:
 		f.write(s)
 
-# the static programs under 3 MB, /etc, and what rc starts
+# the static programs under 3 MB, and /etc
 def make():
 	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/' + user, \
 			'boot', 'dev', 'mnt', 'proc', 'sys', 'tmp':
@@ -65,12 +65,7 @@ def make():
 		if f.is_symlink() or f.stat().st_size < 3e6 and \
 				b'ld-musl' not in open(f, 'rb').read(4096):
 			shutil.copy2(f, r + 'bin', follow_symlinks=False)
-	for l in subprocess.check_output(['ldd', '/etc/btd'],
-			text=True).split():
-		if l.startswith('/lib'):
-			shutil.copy2(l, r + 'lib')
-	skip = shutil.ignore_patterns('shadow', 'bluetooth', 'btkeys',
-		'wpa_supplicant.conf')
+	skip = shutil.ignore_patterns('shadow', 'btkeys', 'wpa_supplicant.conf')
 	for n in new:
 		for p in 'bin', 'etc', 'usr/lib/hotplugd':
 			if (n or p != 'bin') and os.path.isdir(n + '/' + p):

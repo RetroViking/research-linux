@@ -18,34 +18,26 @@ now that init starts them, init sets it, for all it starts.
 
 So no respawn process need wait beside each getty.
 ---
- config.def.h |   5 +++
- sinit.c      | 106 ++++++++++++++++++++++++++++++++++++++++++++++++---
- 2 files changed, 106 insertions(+), 5 deletions(-)
+ config.def.h |   3 ++
+ sinit.c      | 104 ++++++++++++++++++++++++++++++++++++++++++++++++---
+ 2 files changed, 102 insertions(+), 5 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index a68b895..ce1fa67 100644
+index a68b895..e830d0d 100644
 --- a/config.def.h
 +++ b/config.def.h
-@@ -3,3 +3,8 @@
+@@ -3,3 +3,6 @@
  static char *const rcinitcmd[]     = { "/etc/rc", NULL };
  static char *const rcrebootcmd[]   = { "/etc/shutdown", "reboot", NULL };
  static char *const rcpoweroffcmd[] = { "/etc/shutdown", "poweroff", NULL };
 +/* each line of ttys marked 1 gets gettycmd, with /dev/<line> in place of the NULL */
 +static const char ttys[]           = "/etc/ttys";
 +static char *const gettycmd[]      = { "/etc/getty", NULL, "linux", NULL };
-+/* the realtime priority PipeWire takes, which rtkit would grant: what init starts inherits it, the logins too */
-+static const struct rlimit rtprio  = { 95, 95 };
 diff --git a/sinit.c b/sinit.c
-index 9e96276..ae97f0b 100644
+index 9e96276..badac5f 100644
 --- a/sinit.c
 +++ b/sinit.c
-@@ -1,20 +1,25 @@
- /* See LICENSE file for copyright and license details. */
- #include <sys/reboot.h>
-+#include <sys/resource.h>
- #include <sys/types.h>
- #include <sys/wait.h>
- 
+@@ -6,15 +6,19 @@
  #include <signal.h>
  #include <stdio.h>
  #include <stdlib.h>
@@ -66,7 +58,7 @@ index 9e96276..ae97f0b 100644
  
  static struct {
  	int sig;
-@@ -24,11 +29,20 @@ static struct {
+@@ -24,11 +28,20 @@ static struct {
  	{ SIGCHLD, sigreap     },
  	{ SIGALRM, sigreap     },
  	{ SIGINT,  sigreboot   },
@@ -87,17 +79,16 @@ index 9e96276..ae97f0b 100644
  
  int
  main(void)
-@@ -43,7 +57,8 @@ main(void)
+@@ -43,7 +56,7 @@ main(void)
  	sigprocmask(SIG_BLOCK, &set, NULL);
  	/* Ctrl-Alt-Del sends SIGINT, a reboot through /etc/shutdown, not the kernel's instant reset */
  	reboot(RB_DISABLE_CAD);
 -	spawn(rcinitcmd);
-+	setrlimit(RLIMIT_RTPRIO, &rtprio);
 +	rcpid = spawn(rcinitcmd);
  	while (1) {
  		alarm(TIMEO);
  		sigwait(&set, &sig);
-@@ -58,30 +73,110 @@ main(void)
+@@ -58,30 +71,110 @@ main(void)
  	return 0;
  }
  
@@ -211,7 +202,7 @@ index 9e96276..ae97f0b 100644
  	case 0:
  		sigprocmask(SIG_UNBLOCK, &set, NULL);
  		setsid();
-@@ -91,4 +186,5 @@ spawn(char *const argv[])
+@@ -91,4 +184,5 @@ spawn(char *const argv[])
  	case -1:
  		perror("fork");
  	}

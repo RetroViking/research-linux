@@ -1,0 +1,9 @@
+# the library alone, as nothing here speaks on a bus
+# Firefox and GTK link it, and do not start without it
+# even minor versions are releases
+git=https://gitlab.freedesktop.org/dbus/dbus.git
+ref='tags/dbus-1.*[02468].*'
+conf='-Dmessage_bus=false -Dtools=false -Dmodular_tests=disabled \
+	-Dx11_autolaunch=disabled'
+# rm: usr/lib/xml is for tools that check XML
+rm=usr/lib/xml

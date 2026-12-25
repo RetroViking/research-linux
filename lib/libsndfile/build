@@ -1,7 +1,0 @@
-# for libpulse and pactl
-# git needs GNU AutoGen
-# gnu17, as 1.2.2 defines a bool, which C23 forbids
-url='https://github.com/libsndfile/libsndfile/releases/download/$v/libsndfile-$v.tar.xz'
-ver='tag https://github.com/libsndfile/libsndfile'
-conf='--disable-external-libs --disable-mpeg \
-	--disable-full-suite CFLAGS="$CFLAGS -std=gnu17"'

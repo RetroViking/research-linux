@@ -12,7 +12,6 @@ trap 'rm -rf $T' 0
 up() {
 	case $1 in
 	binutils)	echo https://sourceware.org/git/binutils-gdb.git;;
-	bluez)	echo https://github.com/bluez/bluez;;
 	dash)	echo https://git.kernel.org/pub/scm/utils/dash/dash.git;;
 	gcc)	echo https://github.com/gcc-mirror/gcc;;
 	make)	echo https://git.savannah.gnu.org/git/make.git;;

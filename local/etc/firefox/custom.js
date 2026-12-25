@@ -1,3 +1,4 @@
+user_pref("alerts.useSystemBackend", false);
 user_pref("browser.backspace_action", 0);
 user_pref("browser.newtabpage.enabled", false);
 user_pref("browser.preferences.defaultPerformanceSettings.enabled", false);
