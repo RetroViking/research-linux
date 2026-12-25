@@ -53,7 +53,7 @@ run uptime 'free -m' 'ip -s addr' 'ip route' 'ip -6 route' 'ip neigh' \
 	'cat /etc/resolv.conf' 'cat /proc/net/wireless' 'wpa_cli status' \
 	'cat /proc/net/sockstat' rfkill \
 	'pgrep -a "transmission|yt-dlp|curl|ffmpeg"' \
-	'bluetoothctl --timeout 5 devices Connected' dmesg \
+	bt dmesg \
 	'(cd /sys/kernel/debug/ieee80211/phy*/ath9k && cat reset queues xmit)'
 check && exit
 : ath9k is built in, so unbound and bound, not reloaded
