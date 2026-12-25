@@ -166,8 +166,6 @@ static long long acts, rests, calls, faster;
 static void drop(void);
 static void hangup(void);
 static void louder(int);
-static void hush(void);
-static void press(int, int);
 
 static long long
 us(void)
@@ -269,7 +267,7 @@ mgmt(int op, const void *data, int len)
 
 	memcpy(b + 6, data, len);
 	trace("asks", b, 6 + len);
-	/* or it knows that device from a btd before */
+	/* EEXIST: a btd before us has allowed that device already */
 	if (write(fds[MGMT].fd, b, 6 + len) < 0 && errno != EEXIST)
 		perror("btd: mgmt");
 }
@@ -798,10 +796,11 @@ avrcp(int fd)
 		return;
 	if (*b & 2) {
 		/* that they obeyed says nothing new, and may come late */
-		if (n >= 15 && !b[5] && b[9] == REGISTER && b[13] == 0xd &&
-		    (b[3] == INTERIM || b[3] == CHANGED))
-			louder(b[14] & 0x7f);
-		if (n >= 15 && !b[5] && b[9] == REGISTER && b[3] == CHANGED)
+		if (n < 15 || b[5] || b[9] != REGISTER || b[13] != 0xd ||
+		    (b[3] != INTERIM && b[3] != CHANGED))
+			return;
+		louder(b[14] & 0x7f);
+		if (b[3] == CHANGED)
 			notice();
 		return;
 	}
@@ -1487,13 +1486,15 @@ wait(void)
 	long long t[] = { acts, rests, calls, faster }, n = in(0), least = -1;
 	int i;
 
-	if (playing && start)
-		least = MIN(10, (start + (moved + ROUND) * 1000000 / RATE -
-		                 us()) / 1000 + 1);
+	/* below 0, poll would wait for ever: we may be late already */
+	if (playing && start) {
+		least = start + (moved + ROUND) * 1000000 / RATE - us();
+		least = MIN(10, MAX(0, least / 1000 + 1));
+	}
 	for (i = 0; i < LEN(t); i++)
 		if (t[i] && (least < 0 || t[i] - n < least))
 			least = MAX(t[i] - n, 0);
-	return least < 0 ? -1 : MAX(least, 0);
+	return least;
 }
 
 static int
