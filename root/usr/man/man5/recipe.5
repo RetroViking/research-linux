@@ -109,6 +109,14 @@ void \fIname\fP ...
 gets packages from Void Linux, checks them against its index,
 and unpacks them into $D/x.
 Build() takes from there what it needs, and deletes the rest.
+.SH "ONE SUBJECT, ONE LIBRARY"
+A library is a bundle for one subject, as v7's libm held 16 files of mathematics.
+V7 had more than one for a subject only where a program must choose:
+libplot, libt300 and libt4014 draw the same lines on different devices.
+So what its makers cut in pieces is joined, if the pieces are parts of one thing
+and what links them is built here, as libxcb.
+Its recipe builds the pieces as archives,
+and links them into one with \-Wl,\-\-whole\-archive.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is an archive instead, and goes into that program,

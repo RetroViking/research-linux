@@ -321,7 +321,7 @@ index d759236..1a27b61 100644
  };
 -
 diff --git a/config.mk b/config.mk
-index 982dc21..0ba7d43 100644
+index 982dc21..f74ff11 100644
 --- a/config.mk
 +++ b/config.mk
 @@ -23,7 +23,7 @@ FREETYPEINC = /usr/include/freetype2
@@ -329,7 +329,7 @@ index 982dc21..0ba7d43 100644
  # includes and libs
  INCS = -I${X11INC} -I${FREETYPEINC}
 -LIBS = -L${X11LIB} -lX11 ${XINERAMALIBS} ${FREETYPELIBS}
-+LIBS = -L${X11LIB} -lX11 ${XINERAMALIBS} ${FREETYPELIBS} -lX11-xcb -lxcb -lxcb-res
++LIBS = -L${X11LIB} -lX11 ${XINERAMALIBS} ${FREETYPELIBS} -lX11-xcb `pkg-config --libs xcb xcb-res`
  
  # flags
  CPPFLAGS = -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_XOPEN_SOURCE=700L -DVERSION=\"${VERSION}\" ${XINERAMAFLAGS}

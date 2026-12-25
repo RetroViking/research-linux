@@ -1,12 +1,29 @@
-# DRI2 stays, though nothing links it: mesa's gl.pc names it, for builds
+# one library, as libXext holds the extensions of Xlib, not in pieces
+# Firefox asks for a piece by its name
+# DRI2 stays, though nothing uses it: mesa's gl.pc names it, for builds
 url='https://www.x.org/releases/individual/lib/libxcb-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libxcb'
 deps='xcb-proto libXau libXdmcp'
 conf='--disable-composite --disable-damage --disable-dbe --disable-dpms \
 	--disable-record --disable-screensaver --disable-xfree86-dri \
 	--disable-xtest --disable-xv --disable-xvmc --disable-xinerama \
-	--disable-xinput --disable-xkb'
+	--disable-xinput --disable-xkb --disable-shared --with-pic'
 # x: the headers come all the same
 x='composite damage dbe dpms ge record screensaver xevie xf86dri xinerama xinput
 	xkb xprint xselinux xtest xv xvmc'
 rm=`for h in $x; do echo usr/include/xcb/$h.h; done`
+build() {
+	std
+	cd $D/lib
+	$CC -shared -Wl,-soname,libxcb.so.1 -o libxcb.so.1 \
+		-Wl,--whole-archive libxcb*.a -Wl,--no-whole-archive \
+		-lXau -lXdmcp
+	rm libxcb*.a
+	ln -s libxcb.so.1 libxcb-shm.so.0
+	for f in pkgconfig/xcb-*.pc
+	do	ed - $f <<-\!
+			/^Libs:/s/-lxcb-.*/-lxcb/
+			w
+		!
+	done
+}
