@@ -8,13 +8,14 @@ h=$PWD s=/usr/src/sys/src e=/usr/src/cmd/e2fsprogs/src
 PATH=/usr/lib/build:$PATH LC_ALL=C
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo`
 export PATH LC_ALL MAKEFLAGS
+# links to the source, but to arch/um, which sys does without
 # not in /tmp, which is RAM; makeall skips .uml
 t=/usr/src/.uml
 rm -rf $t
-mkdir -p $t/e2
+mkdir -p $t/linux/arch $t/e2
 trap 'rm -rf $t' 0
-mkdir $t/linux
-cp -R $s/* $t/linux
+ln -s $s/[!a]* $t/linux
+ln -s $s/arch/[!u]* $t/linux/arch
 git -C $s archive HEAD arch/um | bsdtar -xf - -C $t/linux
 cd $t/linux
 make ARCH=um O=$t/obj KCONFIG_ALLCONFIG=$h/config allnoconfig
