@@ -1,0 +1,128 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 04:50:53 +0200
+Subject: [PATCH] sndio: obey pause and seek at once
+
+sio_stop played the buffer out first, 300 ms, and a write that blocks held the
+lock that pause waits for. So say how much fits, and drop the rest.
+---
+ op/sndio.c | 44 ++++++++++++++++++++++++++++++++++++--------
+ 1 file changed, 36 insertions(+), 8 deletions(-)
+
+diff --git a/op/sndio.c b/op/sndio.c
+index bbcb387..b836eec 100644
+--- a/op/sndio.c
++++ b/op/sndio.c
+@@ -23,6 +23,7 @@
+ #include <sys/stat.h>
+ #include <errno.h>
+ #include <fcntl.h>
++#include <poll.h>
+ #include <string.h>
+ #include <unistd.h>
+ #include <sndio.h>
+@@ -37,6 +38,7 @@ static struct sio_par par;
+ static struct sio_hdl *hdl;
+ static int sndio_volume = SIO_MAXVOL;
+ static int sndio_paused;
++static int sndio_space;
+ 
+ static int sndio_mixer_set_volume(int l, int r)
+ {
+@@ -58,6 +60,17 @@ static int sndio_mixer_get_volume(int *l, int *r)
+ 	return OP_ERROR_SUCCESS;
+ }
+ 
++static void sndio_onmove(void *arg, int delta)
++{
++	sndio_space += delta * par.bps * par.pchan;
++}
++
++static int sndio_start(void)
++{
++	sndio_space = par.bufsz * par.bps * par.pchan;
++	return sio_start(hdl);
++}
++
+ static int sndio_set_sf(sample_format_t sf)
+ {
+ 	struct sio_par apar;
+@@ -98,7 +111,7 @@ static int sndio_set_sf(sample_format_t sf)
+ 		return -OP_ERROR_SAMPLE_FORMAT;
+ 	}
+ 
+-	par.appbufsz = par.rate * 300 / 1000;
++	par.appbufsz = par.rate * 100 / 1000;
+ 	apar = par;
+ 
+ 	if (!sio_setpar(hdl, &par))
+@@ -114,7 +127,8 @@ static int sndio_set_sf(sample_format_t sf)
+ 
+ 	sndio_mixer_set_volume(sndio_volume, sndio_volume);
+ 
+-	if (!sio_start(hdl))
++	sio_onmove(hdl, sndio_onmove, NULL);
++	if (!sndio_start())
+ 		return -OP_ERROR_INTERNAL;
+ 
+ 	return OP_ERROR_SUCCESS;
+@@ -164,13 +178,24 @@ static int sndio_write(const char *buf, int cnt)
+ 	if (rc == 0)
+ 		return -OP_ERROR_INTERNAL;
+ 
++	sndio_space -= rc;
+ 	return rc;
+ }
+ 
++/* without it, a seek is heard only after what is in the buffer */
++static int sndio_drop(void)
++{
++	if (!sndio_paused && (!sio_flush(hdl) || !sndio_start()))
++		return -OP_ERROR_INTERNAL;
++
++	return OP_ERROR_SUCCESS;
++}
++
+ static int sndio_pause(void)
+ {
+ 	if (!sndio_paused) {
+-		if (!sio_stop(hdl))
++		/* sio_stop would play the buffer out first */
++		if (!sio_flush(hdl))
+ 			return -OP_ERROR_INTERNAL;
+ 		sndio_paused = 1;
+ 	}
+@@ -181,7 +206,7 @@ static int sndio_pause(void)
+ static int sndio_unpause(void)
+ {
+ 	if (sndio_paused) {
+-		if (!sio_start(hdl))
++		if (!sndio_start())
+ 			return -OP_ERROR_INTERNAL;
+ 		sndio_paused = 0;
+ 	}
+@@ -191,10 +216,12 @@ static int sndio_unpause(void)
+ 
+ static int sndio_buffer_space(void)
+ {
+-	/*
+-	 * Do as if there's always some space and let sio_write() block.
+-	 */
+-	return par.bufsz * par.bps * par.pchan;
++	struct pollfd pfd[sio_nfds(hdl)];
++
++	/* a write that blocks would hold up pause and seek */
++	poll(pfd, sio_pollfd(hdl, pfd, POLLOUT), 0);
++	sio_revents(hdl, pfd);
++	return sndio_space;
+ }
+ 
+ static int sndio_mixer_init(void)
+@@ -224,6 +251,7 @@ const struct output_plugin_ops op_pcm_ops = {
+ 	.exit = sndio_exit,
+ 	.open = sndio_open,
+ 	.close = sndio_close,
++	.drop = sndio_drop,
+ 	.write = sndio_write,
+ 	.pause = sndio_pause,
+ 	.unpause = sndio_unpause,

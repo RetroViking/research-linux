@@ -10,11 +10,14 @@ clipkeep &
 : the sound, unless it has outlived X: c the card that is not HDMI
 : snd,1/0 is btd, when headphones are there, and nobody records: -m play
 : sndiod begins at the top, and volume is what ch wrote last
+: AUDIODEVICE for Firefox, which plays on the speakers alone without it
 case `pgrep -x sndiod` in
 '')	c=`sed -n 's/^0\(.\)-.*Analog.*/\1/p' /proc/asound/pcm`
 	sndiod -f rsnd/$c -F snd,1/0 -m play -s default
 	sndioctl -q -f snd/0 output.level=`cat $XDG_STATE_HOME/volume`
 esac
+AUDIODEVICE=snd/default
+export AUDIODEVICE
 : films and TV shows, for the phone, over WebDAV on port 8080
 films &
 
