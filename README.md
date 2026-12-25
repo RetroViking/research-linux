@@ -262,10 +262,9 @@ way to build it.
   `login` do their work. libudev-zero answers the programs that ask for udev.
 - **autoconf, automake and libtool.** If the git repository of a package has only
   `configure.ac`, the package comes from its release, which has a finished `configure`.
-- **CMake.** A package that needs it is built without it by its recipe (transmission), or
-  replaced: the IJG's libjpeg is here for libjpeg-turbo.
-- **glibc.** musl does its work, in one file of 0.6 MB. Only ScanTailor brings a glibc, for itself: see
-  "Work in progress".
+- **CMake.** A package that needs it is built without it by its recipe (transmission,
+  ScanTailor), or replaced: the IJG's libjpeg is here for libjpeg-turbo.
+- **glibc.** musl does its work, in one file of 0.6 MB.
 - **DRM.** The films of Netflix and similar sites need Widevine, which Google makes for glibc
   only. They do not play here.
 - **PAM.** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
@@ -279,14 +278,13 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **ScanTailor's glibc** | ScanTailor's makers build it for glibc only, so it brings one, from Debian, in its own directory. It goes when ScanTailor is built here, or replaced. Qt 5, which it needs, accepts this system, but nobody has built it here yet: that takes an hour or two. |
-| **Dynamic programs** (62 of the 204 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (63 of the 204 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **D-Bus** | Only its library is here, and no program speaks on it: Firefox and GTK do not start without the library. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libxcb run. |
-| **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there, and `adb` too. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. ScanTailor needs CMake. |
+| **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there, and `adb` too. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 
 ## How we work on it: the tests
 

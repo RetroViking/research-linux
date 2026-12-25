@@ -425,7 +425,7 @@ trim() (
 )
 
 # those of the libraries in gone that the files in list $1 are linked with
-# not one that the list has itself, as ScanTailor's
+# not one that the list has itself, as Firefox's
 links() {
 	readelf -d `grep -E '^/(bin|lib|usr/lib)/' $1` 2>/dev/null |
 		sed -n 's|.*(NEEDED).*\[\(.*\)\]|/lib/\1|p' | sort -u |

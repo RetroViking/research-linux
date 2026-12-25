@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 21:27:35 +0200
+Subject: [PATCH] builds with a Qt that has no OpenGL
+
+The setting to turn it on is then grey, as where the driver cannot.
+---
+ src/core/ImageViewBase.cpp | 5 ++++-
+ src/core/OpenGLSupport.cpp | 8 ++++++++
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+
+diff --git a/src/core/ImageViewBase.cpp b/src/core/ImageViewBase.cpp
+index b934316..32e1494 100644
+--- a/src/core/ImageViewBase.cpp
++++ b/src/core/ImageViewBase.cpp
+@@ -8,7 +8,8 @@
+ 
+ #include <QApplication>
+ 
+-#if QT_VERSION_MAJOR == 5
++#if defined(QT_NO_OPENGL)
++#elif QT_VERSION_MAJOR == 5
+ #include <QGLWidget>
+ #define QOpenGLWidget QGLWidget
+ #else
+@@ -154,11 +155,13 @@ ImageViewBase::ImageViewBase(const QImage& image,
+    */
+   viewport()->setAutoFillBackground(false);
+ 
++#ifndef QT_NO_OPENGL
+   if (ApplicationSettings::getInstance().isOpenGlEnabled()) {
+     if (OpenGLSupport::supported()) {
+       setViewport(new QOpenGLWidget());
+     }
+   }
++#endif
+ 
+   setFrameShape(QFrame::NoFrame);
+   viewport()->setFocusPolicy(Qt::WheelFocus);
+diff --git a/src/core/OpenGLSupport.cpp b/src/core/OpenGLSupport.cpp
+index 95a9079..88eb0a7 100644
+--- a/src/core/OpenGLSupport.cpp
++++ b/src/core/OpenGLSupport.cpp
+@@ -4,12 +4,17 @@
+ #include "OpenGLSupport.h"
+ 
+ #include <QOffscreenSurface>
++#ifndef QT_NO_OPENGL
+ #include <QOpenGLContext>
+ #include <QOpenGLFunctions>
++#endif
+ #include <QSettings>
+ #include <QSurfaceFormat>
+ 
+ bool OpenGLSupport::supported() {
++#ifdef QT_NO_OPENGL
++  return false;
++#else
+   QSurfaceFormat format;
+   format.setSamples(2);
+   format.setAlphaBufferSize(8);
+@@ -28,15 +33,18 @@ bool OpenGLSupport::supported() {
+     return false;
+   }
+   return true;
++#endif
+ }
+ 
+ QString OpenGLSupport::deviceName() {
+   QString name;
++#ifndef QT_NO_OPENGL
+   QOpenGLContext context;
+   QOffscreenSurface surface;
+   if (context.create() && (surface.create(), true) && context.makeCurrent(&surface)) {
+     name = QString::fromUtf8((const char*) context.functions()->glGetString(GL_RENDERER));
+     context.doneCurrent();
+   }
++#endif
+   return name;
+ }

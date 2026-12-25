@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:57:33 +0200
+Subject: [PATCH] thumbnails are kept without the photo's colour profile
+
+A Samsung phone pads it by two bytes past the length it says. libpng 1.6.59
+refuses to write such a one, so the file ended after 33 bytes, and the
+thumbnail was made again each time.
+---
+ src/core/ThumbnailPixmapCache.cpp | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/src/core/ThumbnailPixmapCache.cpp b/src/core/ThumbnailPixmapCache.cpp
+index 8f830a9..b78e400 100644
+--- a/src/core/ThumbnailPixmapCache.cpp
++++ b/src/core/ThumbnailPixmapCache.cpp
+@@ -6,6 +6,7 @@
+ #include <GrayImage.h>
+ #include <Scale.h>
+ 
++#include <QColorSpace>
+ #include <QCoreApplication>
+ #include <QCryptographicHash>
+ #include <QDebug>
+@@ -644,7 +645,10 @@ QImage ThumbnailPixmapCache::Impl::makeThumbnail(const QImage& image, const QSiz
+     // This will be faster than QImage::scale().
+     return scaleToGray(GrayImage(image), toSize);
+   }
+-  return image.scaled(toSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
++  QImage thumbnail(image.scaled(toSize, Qt::KeepAspectRatio, Qt::SmoothTransformation));
++  // A photo's colour profile can be padded past its own length, and libpng then writes no file.
++  thumbnail.setColorSpace(QColorSpace());
++  return thumbnail;
+ }
+ 
+ void ThumbnailPixmapCache::Impl::queuedToInProgress(const LoadQueue::iterator& lqIt) {
