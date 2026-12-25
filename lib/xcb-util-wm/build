@@ -1,0 +1,6 @@
+# for ScanTailor
+url='https://xcb.freedesktop.org/dist/xcb-util-wm-$v.tar.xz'
+ver='latest https://xcb.freedesktop.org/dist/ xcb-util-wm'
+deps=xcb-util
+conf=--disable-shared
+rm='lib/libxcb-ewmh.* lib/pkgconfig/xcb-ewmh.pc usr/include/xcb/xcb_ewmh.h'

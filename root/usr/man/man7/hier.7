@@ -713,6 +713,7 @@ libudev-zero: tells X and libinput of the devices, as udev is not here
 .IP libmtdev
 keyboard, touchpad and mouse, for X
 .IP libxkbcommon
+.IP libxkbcommon-x11
 .IP libxkbfile
 what each key means
 .IP libasound
@@ -776,19 +777,14 @@ tells X when a picture is ready
 .IP libX11-xcb
 .IP libxcb
 how a program speaks to X
-.IP libxcb-dri3
-.IP libxcb-glx
-.IP libxcb-present
-.IP libxcb-randr
-.IP libxcb-render
-.IP libxcb-res
-.IP libxcb-shape
 .IP libxcb-shm
-.IP libxcb-sync
-.IP libxcb-xfixes
-X's extensions, one library each
-.IP libxcb-dri2
-one that nothing links, but mesa's gl.pc names it, for builds
+libxcb, by the name that Firefox asks for
+.IP libxcb-util
+.IP libxcb-image
+.IP libxcb-keysyms
+.IP libxcb-render-util
+.IP libxcb-icccm
+small helpers of libxcb, for ScanTailor
 .IP libXext
 .IP libXfixes
 .IP libXrender

@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 21:19:35 +0200
+Subject: [PATCH] byacc reads the grammar: yacc -s, %error-verbose
+
+-s, or it takes the quoted names for tokens, and defines default.
+---
+ meson.build          | 4 ++--
+ src/xkbcomp/parser.y | 2 +-
+ 2 files changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index 77cce09..57b6602 100644
+--- a/meson.build
++++ b/meson.build
+@@ -326,12 +326,12 @@ have_version_script = cc.links(
+ map_to_def = find_program('scripts/map-to-def')
+ 
+ # libxkbcommon.
+-bison = find_program('bison', 'win_bison', required: true, version: '>= 3.6')
++bison = find_program('yacc')
+ yacc = bison
+ yacc_gen = generator(
+     bison,
+     output: ['@BASENAME@.c', '@BASENAME@.h'],
+-    arguments: ['--defines=@OUTPUT1@', '-o', '@OUTPUT0@', '-p', '_xkbcommon_', '@INPUT@'],
++    arguments: ['-s', '--defines=@OUTPUT1@', '-o', '@OUTPUT0@', '-p', '_xkbcommon_', '@INPUT@'],
+ )
+ libxkbcommon_sources = [
+     'src/compose/constants.h',
+diff --git a/src/xkbcomp/parser.y b/src/xkbcomp/parser.y
+index 2e8e4f0..110ce0a 100644
+--- a/src/xkbcomp/parser.y
++++ b/src/xkbcomp/parser.y
+@@ -91,7 +91,7 @@ resolve_keysym(struct parser_param *param, struct sval name, xkb_keysym_t *sym_r
+ %lex-param      { struct scanner *param_scanner }
+ %parse-param    { struct parser_param *param }
+ 
+-%define parse.error detailed
++%error-verbose
+ 
+ %token
+         END_OF_FILE     0 "end of file"
