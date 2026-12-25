@@ -67,10 +67,10 @@ do	otd=$td
 	esac
 	# looked for each pass: hci0 comes 7 s into boot, after a quick login
 	# hci0:<handle> is a connection, which /etc/hotplug signals
-	set -- $H/rfkill*/state $H:*
+	set -- $H/rfkill*/soft $H:*
 	read bt <$1
 	case $bt in
-	1)	bt=on;;
+	0)	bt=on;;
 	*)	bt=off
 	esac
 	test -e $2 && bt=connected

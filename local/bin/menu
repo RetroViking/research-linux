@@ -132,7 +132,7 @@ sybil)
 	fi;;
 
 bt)
-	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/state`" -ne 1 ]
+	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/soft`" -ne 0 ]
 	then	set on enabled 'rfkill unblock bluetooth'
 	else	l=`bt`
 		x=`btmenu | dmenu -i -l 10 -p Bluetooth`
@@ -162,7 +162,7 @@ bt)
 wifi)
 	set -- /sys/class/net/w*
 	w=${1##*/}
-	if [ "`cat $1/phy80211/rfkill*/state`" -ne 1 ]
+	if [ "`cat $1/phy80211/rfkill*/soft`" -ne 0 ]
 	then	set on enabled 'rfkill unblock wlan'
 	else	x=`wifimenu | dmenu -i -l 20 -p Wi-Fi`
 		case $x in
