@@ -118,17 +118,14 @@ packaged() {
 	index | sed -n "s|.*>$1-\([0-9][0-9._]*\)</string>|\1|p" | head -1
 }
 
-# of what's written here, the version is git's sum of its files
+# of what's written here, the version is the sum of its files, committed or not
 newest() {
 	if test "$git"
 	then	release $git "$ref"
 	elif test "$ver"
 	then	eval "$ver"
-	else	# in an index of its own, so committed or not
-		(export GIT_INDEX_FILE=$N/.$p
-		cp .git/index $N/.$p
-		git add -A $P
-		git write-tree --prefix=$P/)
+	else	git ls-files -co --exclude-standard $P | sort |
+			xargs cksum | cksum
 	fi
 }
 
