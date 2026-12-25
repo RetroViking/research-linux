@@ -1,14 +1,13 @@
 # main, for TearFree
-# Xephyr and Xvfb are Claude's test servers
+# Xvfb is Claude's test server
 # no setuid wrapper: it drops root anyway where the GPU has a kernel driver
 # built-ins, as there are no X font directories
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
 deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
 	libXau libXdmcp xtrans libpciaccess libudev-zero mesa xkbcomp
-	xkeyboard-config libX11 libXext xcb-util xcb-util-image xcb-util-keysyms
-	xcb-util-renderutil xcb-util-wm libressl'
-conf='-Dxorg=true -Dxephyr=true -Dxnest=false -Dglamor=true \
+	xkeyboard-config libX11 libXext libressl'
+conf='-Dxorg=true -Dxephyr=false -Dxnest=false -Dglamor=true \
 	-Dsystemd_logind=false -Dxwayland=false -Dxkb_dir=/usr/lib/X11/xkb \
 	-Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
 	-Dlinux_apm=false -Dlinux_acpi=false'
