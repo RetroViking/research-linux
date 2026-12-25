@@ -114,13 +114,17 @@ packaged() {
 	index | sed -n "s|.*>$1-\([0-9][0-9._]*\)</string>|\1|p" | head -1
 }
 
-# of what's written here, the version is its last commit
+# of what's written here, the version is git's sum of its files
 newest() {
 	if test "$git"
 	then	release $git "$ref"
 	elif test "$ver"
 	then	eval "$ver"
-	else	git log -1 --format=%H -- $P
+	else	# in an index of its own, so committed or not
+		(export GIT_INDEX_FILE=$N/.$p
+		cp .git/index $N/.$p
+		git add -A $P
+		git write-tree --prefix=$P/)
 	fi
 }
 
@@ -639,13 +643,15 @@ one() (
 	-u)	up
 		exit 2
 	esac
-	how=pkg
+	how=pkg m=
 	case $opt,$why in
 	-b,$p)	how=back v="the version before";;
 	-r,$p)	how=retrim v="by its recipe as it is now";;
 	-r,*)	exit 2;;
 	*)	v=`cat $N/$p 2>/dev/null`
 		test "$v" || v=`newest`
+		# what its last build took
+		m=`cat $P/time 2>/dev/null` && m=", `expr $m / 60 + 1` min"
 	esac
 	case $v in '') die "$p: no release found"; esac
 	b=`cat $P/version 2>/dev/null`
@@ -655,12 +661,12 @@ one() (
 		test "$why" -a "$opt" != -n || exit 2
 	esac
 	case $opt in
-	-n)	echo "$p: $b -> $v"
+	-n)	echo "$p: $b -> $v$m"
 		exit 2
 	esac
 	# not before, or what is up to date would fail too
 	test -z "$broke" || die "$p: not built, as $broke failed"
-	echo "== $p $v"
+	echo "== $p $v$m"
 	(set -e; $how)
 	case $? in
 	0)	up;;
@@ -725,5 +731,12 @@ s=/usr/lib/glib-2.0/schemas
 case $built in
 ?*)	test -d $s && doas /usr/lib/build/glib-compile-schemas $s
 	tests/hier
+	# a program keeps the files it began with, though they are replaced
+	l=`doas grep -lsE ' /(bin|etc|lib|usr/lib)/.* \(deleted\)$' \
+		/proc/[0-9]*/maps | sed 's/maps$/comm/' | xargs cat | sort -u`
+	case " $built " in *' sys '*) l="linux $l"; esac
+	case $l in
+	?*)	echo makeall: the old still run, until started again: $l
+	esac
 esac
 case $failed in ?*) die "makeall: failed:$failed"; esac

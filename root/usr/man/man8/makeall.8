@@ -214,6 +214,8 @@ Make the release with gh release create packages, and fill it with makeall \-u.
 4.
 Write the name of your copy in r= of /usr/src/install.
 .SH "WHAT IT TELLS YOU"
+Before each build, how many minutes the last one took.
+.PP
 Of a package that was there before, each file that this build added or dropped,
 as new: or gone:. A directory stands for what is in it.
 Name in the recipe's rm what nothing here needs.
@@ -231,6 +233,12 @@ which names each file that
 leaves out, and each name there that is no longer on the disk.
 Say in /usr/src/root/usr/man/man7/hier.7 what the file is for,
 or name it in the recipe's rm.
+.PP
+The programs that run, and keep the files that this run replaced until they start again:
+at your next login, if they are of the screen, as Xorg, dwm and st;
+or at the next boot, if they are linux, which is the kernel, or init, or what
+.IR rc (8)
+starts.
 .SH FILES
 .TP
 \fIpackage\fP/build

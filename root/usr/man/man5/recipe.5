@@ -22,8 +22,10 @@ A change to the source is a commit in the package's src, which
 .I makeall
 saves as a patch.
 A program written here, as cmd/clipkeep, has no git and no url:
-its source is beside its recipe, and its version is the last commit that changed it.
-So commit it first: until then, makeall finds no release.
+its source is beside its recipe, and its version is the sum of its files,
+so that
+.I makeall
+builds it when one of them changes.
 What we add whole to another package, as st's helpers, is beside its recipe too.
 .TP
 git

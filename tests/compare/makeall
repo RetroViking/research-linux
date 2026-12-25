@@ -213,6 +213,7 @@ life() {
 		s|^	PATH=/bin$|	PATH=\$T/bin:/bin|
 		/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
+		s|/proc/\[0-9\]|\$R&|
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
 	# or it would be the real doas, on the real root
 	if sed -n "/doas sh -e*c '/,/'/p" $S/makeall | grep '"\$f"' ||
@@ -222,6 +223,10 @@ life() {
 	step 'what is new' -n
 	step 'all of it'
 	step 'nothing to do'
+	echo '# more' >>$S/cmd/own/own.sh
+	step 'our own, changed and not committed'
+	(cd $S && commit own)
+	step 'our own, committed'
 	step 'no such package' none
 	echo '/* mine */' >>$S/cmd/ga/src/ga.c
 	step 'a change uncommitted' ga
