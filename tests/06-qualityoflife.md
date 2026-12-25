@@ -34,7 +34,7 @@ Claude knows GNU's tools best, and types their options here from habit. From 202
 
 So the notes act by themselves now. `slips` has each form as a pattern, with what to type in its place. A hook, `../local/etc/claude/recall`, looks there before each command, and puts the note beside the result. It doesn't stop the command: a wrong note costs a line, and a wrong stop would cost the command.
 
-1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures that `slips` doesn't know, and the lines of `slips` that are no longer true.
+1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures that `slips` doesn't know, and the lines of `slips` that are no longer true. Then type one on purpose, `date +%N`, and see the note come: the hook reads what Claude Code sends it, and that can change without a word.
 2. Read Claude's memory (`~/.claude/projects/*/memory`) for commands that did something else than expected.
 3. Of each, ask where it begins. If v7 or POSIX has the form, our tool falls short: mend it. If not, it's a habit, and gets a line in `slips`. Then the note goes from memory, and so does one that is no longer true.
 4. If a form comes back visit after visit, the note beside the result is too late for it: name it in the global CLAUDE.md, which Claude reads first. `cat -n` was named there on 2026-12-25, and the next 654 commands had none.

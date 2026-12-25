@@ -10,7 +10,7 @@ So `/usr` was not made because the system had no room. It was there first, and i
 
 | Edition | What changed |
 |---|---|
-| 1st, 1971 | There are `/bin`, `/etc` and `/usr`. `/etc` is *et cetera*, all that is no command: `init` and `passwd`, but also the libraries (`/etc/liba.a`), the passes of the assembler and the compilers (`/etc/as2`, `/etc/f1`), `roff`'s table of suffixes, and a map of the keyboard (`cat /etc/kbd`) |
+| 1st, 1971 | There are `/bin`, `/etc` and `/usr`, beside `/dev` and `/tmp`. `/etc` is *et cetera*, all that is no command: `init` and `passwd`, but also the libraries (`/etc/liba.a`), the passes of the assembler and the compilers (`/etc/as2`, `/etc/f1`), `roff`'s table of suffixes, and a map of the keyboard (`cat /etc/kbd`) |
 | 2nd, 1972 | The libraries go to `/usr/lib`, C's passes with them, and what people read to `/usr/pub` |
 | 3rd, 1973 | "/bin overflowed the small (256K), fast fixed-head drive. Thus was /usr/bin born, and the idea of a search path reinstated" (McIlroy). C's passes and library come to `/lib` |
 | 5th, 1974 | `as2` follows them, from `/etc`. The tapes of the 5th and 6th have an empty `/mnt`, and the 7th's has none |
@@ -36,7 +36,7 @@ So `/usr` was not made because the system had no room. It was there first, and i
 
 What the questions don't make plain, or what is easily taken for something else.
 
-- **/usr/bin, /usr/lib, /usr/tmp**: second halves, "to keep /bin/ small". The code shows it: `ld -lx` opens `/lib/libx.a`, or else the same name with `/usr` in front, and `PATH` is `:/bin:/usr/bin`.
+- **/usr/bin, /usr/lib, /usr/tmp**: second halves, "to keep /bin/ small". The code shows it: `ld -lx` opens `/lib/libx.a`, or else the same name with `/usr` in front, and `PATH` is `:/bin:/usr/bin`. `/usr/lib` is the older half of its pair: `/lib` came a year after it, for `cc`.
 - **/usr/bin/env**: not v7's, and nor is `#!`: both came about 1980, one with System III, to run a program in another environment, the other between the 7th Edition and the 8th. The kernel takes the path after `#!` as it is, so scripts borrowed `env` for its search in `PATH`, and had to write down one place for `env` itself.
 - **/lib**: not what a library is today, code that programs need to run. v7's programs had theirs in them. It is what `cc` needs to make them.
 - **/tmp**: "usually on a fast device". `sort` and `plot`, whose files are large, used `/usr/tmp`. `rc` emptied both.

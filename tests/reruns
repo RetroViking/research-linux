@@ -19,11 +19,6 @@ def notes(*commands):
 	return subprocess.run(["awk", "-f", "../local/etc/claude/recall"], input=hook,
 		capture_output=True, text=True).stdout
 
-def where(name, command):
-	"the line of a command that runs name"
-	return next((l.strip() for l in command.split("\n")
-		if re.search(r"(?<![\w/.-])%s(\s|$)" % re.escape(name), l)), "")
-
 with tempfile.TemporaryDirectory() as d:
 	open(d + "/f", "w").write("a\nb\n")
 	for line in open("slips"):
@@ -61,7 +56,8 @@ for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursiv
 new = collections.defaultdict(list)
 for command, result in ran:
 	for m in odd.finditer(result):
-		l = where(m[m.lastindex], command)
+		name = re.compile(r"(?<![\w/.-])%s(\s|$)" % re.escape(m[m.lastindex]))
+		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")
 		if l and not notes(command):
 			new[m[0].strip()[:70]].append(l)
 			break

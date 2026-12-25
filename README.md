@@ -298,7 +298,9 @@ wrong, asks you about what changes the design, and writes a line in `tests/log`.
 Claude Code reads this file and `STYLE.md` without help: `CLAUDE.md` loads them here, and
 `local/etc/claude/CLAUDE.md`, its instructions for all projects, loads them everywhere. A
 hook, `local/etc/claude/tidy`, runs each time Claude stops. If Claude changed files, the hook
-gives it the rules for scripts and the lines that break them.
+gives it the rules for scripts and the lines that break them. Another, `local/etc/claude/recall`,
+runs before each command of Claude's. It names what in the command does not work on this
+system, from the list in `tests/slips`.
 
 ## How we build it: makeall
 
