@@ -1,4 +1,4 @@
-# byacc, Berkeley's yacc: its makers keep it, and v7's grammars run as they are
+# byacc, Berkeley's, not GNU's bison: it reads v7's grammars as they are
 # btyacc: the grammars of mesa and libxkbcommon ask for what it adds
 url='https://invisible-island.net/archives/byacc/byacc-$v.tgz'
 ver='listed https://invisible-island.net/archives/byacc/ \
