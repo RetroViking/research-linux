@@ -35,8 +35,7 @@ ln -s /proc/self/fd /dev/fd
 : the swap device of v7
 ln -s /mnt/swapfile /dev/swap
 /etc/swapon /dev/swap
-: linkdown leaves a cable that is out, metric puts Wi-Fi after one that is in
-: tempaddr hides from sites the number of the card, which IPv6 shows
+: linkdown leaves a cable that is out
 while read k v
 do	echo $v >/proc/sys/$k
 done <<!
@@ -44,9 +43,6 @@ net/ipv4/tcp_congestion_control bbr
 net/ipv4/ping_group_range 0 2147483647
 net/ipv4/conf/all/ignore_routes_with_linkdown 1
 net/ipv6/conf/all/ignore_routes_with_linkdown 1
-net/ipv6/conf/wlan0/ra_defrtr_metric 2048
-net/ipv6/conf/eth0/use_tempaddr 2
-net/ipv6/conf/wlan0/use_tempaddr 2
 !
 : no one is logged in yet
 cat /dev/null >/etc/utmp
@@ -56,16 +52,10 @@ export TZ
 
 hostname machine
 ip link set lo up
-ip link set eth0 up
+: it brings up the network cards too, now and when one is plugged in
 /etc/hotplugd &
 keyd &
 /etc/btd &
-/etc/wpa_supplicant -B -i wlan0 -c /etc/wpa_supplicant.conf
-: the clock, at each lease, in the background, as sdhcp waits for it
-: -m is the metric above, for IPv4
-for i in eth0 '-m 1 wlan0'
-do	/etc/sdhcp -d -e '/etc/rdate -n pool.ntp.org &' $i &
-done
 : -n, or it writes to syslog, which is not here
 /etc/cron -n &
 { date; echo; } >/dev/console

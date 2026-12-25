@@ -80,7 +80,7 @@ cd uml; ./ask -n ../../root 'echo hi >note' off 'cat note' console
 With `-n`, the files of a directory go over the system's: here, those of `root` that are not
 installed yet. On its console `swapon`, `keyd` and `bluetoothd` complain, as it has no swap file,
 keys or Bluetooth, and nothing else should. `wlan0` is there, and `eth0`, whose cable goes in with
-`doas ip link set cable up`. `/dev/sda` is a disk to pull out
+`doas ip link set cable up`. `doas ip link add eth1 type veth` plugs in a second card. `/dev/sda` is a disk to pull out
 (`echo 1 >/sys/block/sda/device/delete`).
 `uml/mklinux` makes the kernel, once, in some ten minutes.
 
@@ -98,8 +98,9 @@ Test 06 starts from these two. Each says nothing of what is well.
 ## After a boot
 
 `boot` names what did not come up: a daemon, a disk, the sound, the volume keys, an error in
-the kernel's log or X's. Silence is health. It does not run by itself: Claude runs it first when you ask for a
-check after a reboot, half a minute after you log in, when all has started.
+the kernel's log or X's. Silence is health. The first session of Claude's after each boot runs it by
+itself, as `boot once`, a hook in `local/etc/claude/settings.json`, so nobody has to ask.
+Run it by hand half a minute after a login, when all has started.
 
 ## The messages
 

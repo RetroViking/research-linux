@@ -33,6 +33,13 @@ saved, or to a twentieth if that was darker.
 It gives each disk the bfq scheduler,
 keeps a spinning one from parking its heads while in use,
 and has the kernel stop it before the power goes off.
+For each network card it starts sdhcp, which asks for an address,
+and sets the clock with
+.IR rdate (8)
+when it gets one;
+for a Wi-Fi card, also
+.IR wpa_supplicant (8).
+When the card is unplugged, it stops them.
 It stops the
 .I simple-mtpfs
 of a phone unplugged while mounted,

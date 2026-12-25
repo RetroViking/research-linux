@@ -40,11 +40,7 @@ empties /etc/utmp,
 and starts the daemons:
 .IR hotplugd (8),
 .IR keyd (1),
-.IR btd (8),
-.IR wpa_supplicant (8),
-sdhcp, which sets the clock with
-.IR rdate (8)
-as the network comes up,
+.IR btd (8)
 and
 .IR cron (8).
 Then it prints the date on the console.
@@ -80,7 +76,8 @@ and powers the machine off, or reboots it.
 A cable is used as soon as it is in, and Wi-Fi as soon as it is out:
 both keep an address, and the kernel sends by the cable first.
 What was being sent when you change from one to the other may have to start again.
-Only the first port, eth0, asks for an address.
+.IR Hotplug (8)
+starts what each network card needs, also one that you plug in later.
 .PP
 /etc/wpa_supplicant.conf keeps every network that you joined.
 .IR Wpa_supplicant (8)

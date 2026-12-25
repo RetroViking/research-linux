@@ -82,7 +82,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 |---|---|
 | plug in a screen or a projector | nothing turns it on: LATER |
 | plug in a cable | the computer uses it, before Wi-Fi* |
-| plug in a USB network card, or a phone as a modem | nothing happens: DECIDE |
+| plug in a USB network card, or a phone as a modem | the computer uses it*, once the kernel that `sys/config` now describes is built |
 | plug in a mouse or a keyboard | works* |
 | join them by Bluetooth | not possible, and the menu and `man btd` say so |
 | plug in headphones | the speakers go quiet* |
@@ -93,7 +93,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 | watch Netflix | not possible, and the README says why |
 | accept the terms of a hotel's Wi-Fi | Firefox asks by itself* |
 | travel to another time zone | `TZ` in root/etc/profile, `makeall root`, and a login |
-| restart, or log out | no key does it: DECIDE |
+| restart, or log out | Super+Shift+Q, which only turned off until that day |
 | close the lid, lock the screen, print, use the camera | nothing happens, and the user wants it so |
 
 ## Other computers
@@ -108,7 +108,7 @@ What archinstall asks, gone through on 2026-12-23:
 | disk | asks, but takes all of it: no room beside Windows, no `/home` of its own |
 | firmware | finds what the ISO loaded; not Intel's sound firmware (SOF), which linux-firmware lacks |
 | graphics driver | assumes Haswell's (crocus) |
-| network | takes the ISO's Wi-Fi networks; `rc` asks for an address on `wlan0` and `eth0`, the first port alone. Where one of the two is missing, it works, but `rc` complains of it on the console at each boot |
+| network | takes the ISO's Wi-Fi networks; each network card that is there asks for an address, by `hotplug` |
 | time zone | assumes Bucharest's |
 | keyboard | assumes the US layout |
 | host's name | assumes `machine` |
@@ -126,7 +126,7 @@ Until 2026-12-25 a desktop with a cable installed, and then had no network. The 
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
-- Nobody runs `makeall` by habit, so updates, those of security too, come only when a session of Claude's names a package. DECIDE has a cure: an entry in the menu for leaving, for bedtime.
+- Nobody ran `makeall` by habit, so updates, those of security too, came only when a session of Claude's named a package. Super+Shift+Q has an entry for bedtime since 2026-12-25, which updates and then shuts down: see whether it's used, and what it leaves for the morning.
 - bugreports.md: 24 reports wait to be sent, when the user says so. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
 - What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
 - Two of ours stand on what moves. `films` is built on Python's `http.server`, and Python takes parts out of its library: `cgi` is gone, and so is a class of `http.server` itself, though not the one we use. `install` learns which firmware a computer needs from the kernel's log.
@@ -136,7 +136,7 @@ Weighed, and left as they are:
 
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each. Of the commits of two years, 5 of dwm's 24, 1 of st's 11 and none of dmenu's 11 would have met them, each in a line or three. Splitting 5,500 lines would save little of that.
 - `makeall -n` says that a release is out, not whether our patches survive it. A conflict stops its own package alone, and the installed one stays.
-- `boot` does not run at each login, at the user's word: nothing needless should. Claude runs it when asked to check after a reboot.
+- `boot` does not run at each login, at the user's word: nothing needless should. The first session of Claude's after a boot runs it, by a hook, since 2026-12-25.
 
 ## When you're done
 

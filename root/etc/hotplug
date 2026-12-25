@@ -3,8 +3,12 @@
 # your groups get the devices that X, sound, adb, ch and menu open
 
 # a controller, or a connection, hci0:<handle>, which the bar shows
-case $SUBSYSTEM in
-bluetooth)	exec pkill -35 status
+# a network card that left takes with it what served it
+case $ACTION,$SUBSYSTEM in
+*,bluetooth)
+	exec pkill -35 status;;
+remove,net)
+	exec pkill -f "/(sdhcp|wpa_supplicant) .*$INTERFACE"
 esac
 case $ACTION,$DEVNAME in
 add,*)	;;
@@ -25,6 +29,24 @@ esac
 f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
 case $SUBSYSTEM in
+net)
+	# a network card: a cable goes before Wi-Fi, by -m and the metric
+	# tempaddr hides from sites the number of the card, which IPv6 shows
+	pgrep -f "/sdhcp .*$INTERFACE" >/dev/null && exit
+	c=/proc/sys/net/ipv6/conf/$INTERFACE
+	case $INTERFACE in
+	wl*)	echo 2048 >$c/ra_defrtr_metric
+		echo 2 >$c/use_tempaddr
+		/etc/wpa_supplicant -B -i $INTERFACE \
+			-c /etc/wpa_supplicant.conf
+		set -- -m 1;;
+	e*|usb*)
+		echo 2 >$c/use_tempaddr
+		ip link set $INTERFACE up;;
+	*)	exit
+	esac
+	# the clock, at each lease, in the background, as sdhcp waits for it
+	/etc/sdhcp -d -e '/etc/rdate -n pool.ntp.org &' "$@" $INTERFACE &;;
 backlight)
 	f=/sys$DEVPATH/brightness
 	own video 664
