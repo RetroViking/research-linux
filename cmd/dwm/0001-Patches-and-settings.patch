@@ -34,18 +34,18 @@ And of our own:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- config.def.h | 221 ++++++++++++-----
+ config.def.h | 220 ++++++++++++-----
  config.mk    |   2 +-
  drw.c        |   7 +-
  dwm.1        | 164 ++++++++-----
  dwm.c        | 662 +++++++++++++++++++++++++++++++++++++++++++--------
- 5 files changed, 831 insertions(+), 225 deletions(-)
+ 5 files changed, 830 insertions(+), 225 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..ed40aef 100644
+index d759236..1a27b61 100644
 --- a/config.def.h
 +++ b/config.def.h
-@@ -1,117 +1,208 @@
+@@ -1,117 +1,207 @@
  /* See LICENSE file for copyright and license details. */
  
 +#define TERMINAL "st"
@@ -286,7 +286,6 @@ index d759236..ed40aef 100644
 +	{ 0,                            XF86XK_AudioRewind,       spawn,          RUN("cmus-remote", "-k", "-10") },
 +	{ 0,                            XF86XK_AudioForward,      spawn,          RUN("cmus-remote", "-k", "+10") },
 +	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pidof cmus >/dev/null || exec $TERMINAL -e cmus") },
-+	{ 0,                            XF86XK_AudioMicMute,      spawn,          RUN("pactl", "set-source-mute", "@DEFAULT_SOURCE@", "toggle") },
 +	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd `xclip -o`") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 +	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
