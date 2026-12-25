@@ -121,6 +121,12 @@ Run it by hand half a minute after a login, when all has started.
 end of a message, many at once, odd text. It prints what is wrong, and a count. Run it after a
 change to that program, and look at a message too: it does not see letters that are missing.
 
+## Mail
+
+`mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders
+at once, a full disk, an interrupt at a bad moment. It prints what is wrong, and a count. Run it after a
+change to that program: it is setuid root, and your letters are in its hands.
+
 ## Comparing the disk with hier(7)
 
 `hier` prints each file that hier(7) leaves out, and each name in it that is not on the disk.

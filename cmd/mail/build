@@ -1,4 +1,4 @@
-# letters between the users of this computer, and from calendar; from v7's mail.c
+# letters between the users here, and from calendar; after v7's mail.c
 # setuid, to write in the mailbox of another
 static=musl
 build() {

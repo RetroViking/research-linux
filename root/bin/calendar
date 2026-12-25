@@ -4,7 +4,7 @@
 : on Friday and Saturday, tomorrow goes on to Monday
 a=$1
 : from noon, or a change of the clock could skip a day
-set -- `date '+%s %H %w'`
+set `date '+%s %H %w'`
 t=`expr $1 + \( 12 - $2 \) \* 3600`
 p=
 for i in 0 1 2 3
@@ -20,10 +20,12 @@ p="(^|[^0-9a-z/-])($p)([^0-9]|$)"
 case $a in
 -)	: cron asks often, as a laptop is off at night
 	d=/usr/spool/calendar
-	test "`cat $d 2>/dev/null`" != `date +%j` || exit 0
+	case `date +%j` in
+	`cat $d 2>/dev/null`)	exit
+	esac
 	sed 's/\([^:]*\):.*:\([^:]*\):[^:]*$/\1 \2/' /etc/passwd |
 	while read u h
-	do	if [ -r $h/calendar ]
+	do	if test -r $h/calendar
 		then	grep -iE "$p" $h/calendar | mail $u
 		fi
 	done

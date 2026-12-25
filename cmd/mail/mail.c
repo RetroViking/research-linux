@@ -234,7 +234,8 @@ receive(const char *path, int first, int print, int quit)
 			break;
 		case '-':
 		case '^':
-			i -= i > 0;
+			if (i > 0)
+				i--;
 			break;
 		case 'd':
 			x->gone = changed = 1;
@@ -369,7 +370,7 @@ main(int argc, char *argv[])
 	if (argc > 1 && argv[1][0] != '-')
 		return compose(argv + 1);
 	drop();
-	while ((c = getopt(argc, argv, "f:pqr")) != -1)
+	while ((c = getopt(argc, argv, "f:pqr")) != -1) {
 		switch (c) {
 		case 'f':
 			file = optarg;
@@ -388,6 +389,7 @@ main(int argc, char *argv[])
 				"       mail [-pqr] [-f file]\n", stderr);
 			return 1;
 		}
+	}
 	snprintf(path, sizeof(path), SPOOL, me);
 	receive(file ? file : path, first, print, quit);
 	return 0;

@@ -1,0 +1,178 @@
+#!/bin/python3 -I
+# mail builds cmd/mail, and tries it on a mailbox of its own, in some 5 s
+# it prints what is wrong, and a count
+import fcntl, os, pty, re, select, shutil, subprocess, sys, tempfile, time
+
+src = os.path.dirname(os.path.abspath(__file__)) + "/../cmd/mail/mail.c"
+T = tempfile.mkdtemp()
+os.chdir(T)
+os.mkdir("spool")
+os.mkdir("bin")
+os.environ["PATH"] = T + "/bin:/bin"
+subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-o", "bin/mail", "-x", "c", "-"],
+	input=open(src).read().replace("/usr/spool/mail", T + "/spool"),
+	text=True, check=True)
+me = os.environ["USER"]
+box = T + "/spool/" + me
+tried = wrong = 0
+
+def ok(what, right):
+	global tried, wrong
+	tried += 1
+	if not right:
+		wrong += 1
+		print(what)
+
+def mail(text, *args):
+	p = subprocess.run(["mail", *args], input=text, capture_output=True, text=True, timeout=9)
+	return p.stdout + p.stderr
+
+def letters():
+	return open(box).read()
+
+# an empty mailbox, with a letter for each text
+def new(*texts):
+	open(box, "w").close()
+	for t in texts:
+		mail(t, me)
+
+# on a terminal: say types, until reads up to a text
+class Tty:
+	def __init__(self):
+		self.pid, self.fd = pty.fork()
+		if self.pid == 0:
+			os.execvp("mail", ["mail"])
+	def say(self, s):
+		os.write(self.fd, s.encode())
+	def until(self, w):
+		out, end = b"", time.time() + 9
+		while not out.endswith(w) and time.time() < end:
+			if select.select([self.fd], [], [], .1)[0]:
+				out += os.read(self.fd, 4096)
+		return out
+	def end(self):
+		try:
+			while os.read(self.fd, 65536):
+				pass
+		except OSError:
+			os.waitpid(self.pid, 0)
+
+ok("no mailbox", mail("") == "No mail.\n")
+new("one\n", "two\nFrom here\n", "three")
+m = letters()
+ok("the postmark", re.match(r"From %s \w{3} \w{3} [ \d]\d \d\d:\d\d:\d\d \d{4}\none\n\nFrom "
+	% me, m))
+ok("From in a text", "\n>From here\n" in m and m.count("\nFrom ") == 2)
+ok("a last line without its end", m.endswith("three\n\n"))
+ok("the last first", mail("\n\n\n").index("three") < mail("\n\n\n").index("one"))
+ok("-r", mail("\n\n\n", "-r").index("one") < mail("\n\n\n", "-r").index("three"))
+ok("-p", "? " not in mail("", "-p") and "one" in mail("", "-p"))
+mail("", me); mail("d\nx\n"); mail("d\nd", "-p")
+ok("an empty letter, x and -p change nothing", letters() == m)
+mail("d\nq\n")
+ok("d", "three" not in letters() and "two" in letters())
+mail("+\ndq\n")
+ok("dq", "one" not in letters() and "two" in letters())
+
+new("four\n", "five\n")
+mail("s\nw a b\n")
+ok("s", re.match("From .*\nfive\n\n$", open("mbox").read()))
+ok("w", open("a").read() == open("b").read() == "four\n" and letters() == "")
+ok("a letter that was the last", mail("") == "No mail.\n")
+new("six\n")
+mail("m\n")
+ok("m", re.search(" forwarded\nsix\n", letters()) and letters().count("six") == 1)
+ok("m to nobody", "can't send" in mail("m nobody_here\nq\n") and "six" in letters())
+r = mail("?\n!echo hi\nzz\nsx\n-\n-\nx\n")
+ok("?, !, a wrong command", all(w in r for w in ("print previous", "hi\n!", "usage", "illegal")))
+ok("a wrong option", "usage" in mail("", "-z"))
+
+new()
+r = mail("text\n", me, "nobody_here")
+ok("one of two", "can't send to nobody_here" in r and "text" in letters() and
+	open("dead.letter").read() == "text\n")
+new("a\n.\nb\n", "a\0b\n", "x" * 100000 + "From \n")
+ok("a dot, a NUL and a long line", "\na\n\n" in letters() and "a\0b\n" in letters() and
+	letters().count("\nFrom ") == 2 and letters().count("x") == 100000)
+with open(box, "w") as f:
+	for i in range(400):
+		f.write("From x Fri Dec 25 00:00:00 2026\nletter %d\n\n" % i)
+ok("400 letters", mail("d\n" * 400).count("letter ") == 400 and letters() == "")
+open("f", "w").write("no postmark\nFrom x\nb\n\n")
+ok("-f, and a text before the first postmark", "no postmark" in mail("+\nd\n", "-f", "f") and
+	open("f").read() == "From x\nb\n\n")
+new("big\n" + "z" * 3000 + "\n")
+ok("a save on a full disk", "No space" in mail("s /dev/full\nq\n") and "big" in letters())
+
+# others write meanwhile
+def reader():
+	p = subprocess.Popen(["mail"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+		stderr=subprocess.STDOUT, text=True)
+	time.sleep(.3)
+	return p
+
+new("old1\n", "old2\n")
+p = reader()
+mail("fresh\n", me)
+r = p.communicate("d\n")[0]
+ok("a letter that comes as you read", "new mail" in r and "fresh" in letters() and
+	"old1" in letters() and "old2" not in letters())
+p = reader()
+mail("d\nq\n")
+mail("another, and longer\n", me)
+m = letters()
+ok("two who delete", "changed by another" in p.communicate("\nd\n")[0] and letters() == m)
+new()
+senders = [subprocess.Popen(["mail", me], stdin=subprocess.PIPE, text=True) for i in range(60)]
+for i, p in enumerate(senders):
+	p.communicate(("n%d\n" % i) * 50)
+l = letters().split("From ")[1:]
+ok("60 at once", len(l) == 60 and max(len(set(x.split("\n")[1:-2])) for x in l) == 1)
+with open(box, "r+") as f:
+	fcntl.flock(f, fcntl.LOCK_EX)
+	m = letters()
+	p = subprocess.Popen(["mail", me], stdin=subprocess.PIPE, text=True)
+	p.stdin.write("late\n")
+	p.stdin.close()
+	q = subprocess.Popen(["mail", "-p"], stdout=subprocess.DEVNULL)
+	time.sleep(.3)
+	ok("the lock", p.poll() is q.poll() is None and letters() == m)
+p.wait(9)
+q.wait(9)
+ok("after the lock", "late" in letters())
+
+# interrupts
+new("big\n" + "line\n" * 200000, "small\n")
+t = Tty()
+t.until(b"? ")
+t.say("\n")
+t.until(b"line")
+t.say("\3")
+ok("an interrupt stops a letter", t.until(b"? ").count(b"line") < 100000)
+t.say("\3")
+ok("and asks again", t.until(b"? ").endswith(b"? "))
+t.say("d\nq\n")
+t.end()
+ok("and the rest works", "small" in letters() and "big" not in letters())
+# into a pipe that nobody empties for a while
+new("keep\n" + "line\n" * 60000)
+os.mkfifo("slow")
+r = os.open("slow", os.O_RDONLY | os.O_NONBLOCK)
+t = Tty()
+t.until(b"? ")
+t.say("s slow\n")
+time.sleep(.3)
+t.say("\3")
+got, end = b"", time.time() + 3
+while time.time() < end and got.count(b"line") < 60000:
+	try:
+		got += os.read(r, 1 << 20)
+	except BlockingIOError:
+		time.sleep(.01)
+t.until(b"? " if "keep" in letters() else b"")
+t.say("q\n")
+t.end()
+ok("an interrupt does not cut a save", "keep" in letters() or got.count(b"line") == 60000)
+
+shutil.rmtree(T)
+print(tried, "tried,", wrong, "wrong")
