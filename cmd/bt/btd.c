@@ -1406,7 +1406,7 @@ called(int fd)
 		/* some look only for a telephone, and go: so we call them,
 		 * unless they speak of sound first */
 		memcpy(peer, a.addr, 6);
-		calls = in(2000);
+		calls = in(500);
 	} else if (fd != LSDP && memcmp(peer, a.addr, 6)) {
 		if (wants == 'c' || (fd == LAVC && fds[SIG].fd >= 0)) {
 			close(s);
