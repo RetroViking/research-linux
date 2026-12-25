@@ -26,6 +26,21 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 
   Two examples, of 2026-12-23. mesa's took a file out of a list where upstream then added another: it names its own files now, and leaves upstream's list alone. musl's said `< 0x60` where upstream then wrote `<= 0x5f`: it's upstream's own commit now, which goes by itself.
 
+## Our own programs
+
+We use other people's programs above all because they keep them working for us. One that we write, as nothing that exists fits, gives this up. So it has to be evergreen: designed to last for decades with close to no updates. suckless says of sinit that it "is considered complete and no further development is expected to happen", and its last release is of 2018. If ours needs us each time that something moves, it has lost its reason, and is one more thing to come back to.
+
+What decides this is what it stands on, more than how well it is written:
+
+- Made not to move: the kernel's system calls, sockets and ioctls, `/proc`, and the files of `/sys` that its source describes in `Documentation/ABI/stable`; C and POSIX; X's protocol; a published standard that many devices or programs speak already, such as an RFC or Bluetooth's profiles.
+- Moves: the kernel's log and debugfs; what a program prints for the eye; a library that breaks its interface from one version to the next; a web page; a name that one driver gives.
+
+Some jobs can't be finished, as what they follow never stands still: `yt-dlp` follows YouTube, and Firefox the web. Those stay other people's, however large.
+
+So before one is written, and for each that we have (`btd`, `notify-send`, `clipkeep`, `unmute`, `films`, and the scripts): what does it stand on, and which of it can change without asking us? Then read its `git log`. A mistake of ours mended, or a wish of the user's, is no fault. A change because something moved under it is: put it on firmer ground, or give the job back to a program that others maintain.
+
+The first find, of 2026-12-25: `menu` and `status` asked the `state` of rfkill whether Bluetooth and Wi-Fi are on. The kernel calls that file stable, but its page there adds that there will likely be another attempt to remove it. The bar would then have said `BT off` for ever. They read `soft` now, which the same page prefers. So read the page, not only the name of its directory.
+
 ## Updating
 
 - What stops a run, and needs us? Read the release notes of what `makeall -n` lists before building it, those of the big ones above all (gcc, musl, Python, mesa, git, the kernel), for what they'll remove or require. Arch's news (https://archlinux.org/news/) says for free what broke for others: for each post since the last time, would we have been hit, and would we have known?
@@ -88,6 +103,7 @@ Check that each still holds, and delete it once it's mended or decided against. 
 
 - bugreports.md: twelve reports wait to be sent, twelve more entries name patches that upstream still lacks, and four are already with theirs. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
 - What makes a computer itself is written into files that all of them share: `sys/config`, mesa's recipe, and the `fstab`, `passwd`, `group` and `rc` of `root/etc`, which `install` edits with sed. So two computers can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
+- Two of ours stand on what moves. `films` is built on Python's `http.server`, and Python takes parts out of its library: `cgi` is gone, and so is a class of `http.server` itself, though not the one we use. `install` learns which firmware a computer needs from the kernel's log.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
 - A file deleted by a recipe's new `rm` goes from the disk only at the next build, or by hand, as test 03 did with thousands.
 
