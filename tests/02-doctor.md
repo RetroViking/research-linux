@@ -36,7 +36,7 @@ How it was done the second time, and what to use again:
 
 TODO.txt looks harmless, as nothing runs it. But whoever reads it does what it says, so read each item as you would a script: followed to the letter, what does it break, and what does it cost? The usual harm is wasted time, of three kinds. The examples are from the list of 2026-12-25:
 
-- It waits, though nothing makes it wait. "When", "the next time", (night): for what, and can't that be had today? A job of cron can be run by hand, one package built without the rest, and `uml/ask` boots the system at any hour. One item waited for the battery to run down by itself, to see the laptop turn itself off below 5%. With the charger out and a higher number in the crontab, that takes a minute.
+- It waits, though nothing makes it wait. "When", "the next time", (night): for what, and can't that be had today? A job of cron can be run by hand, one package built without the rest, and `uml/ask` boots the system at any hour. One item waited for the battery to run down by itself, to see the laptop turn itself off below 5%. With the charger out and a higher number in the crontab, that takes two minutes.
 - Its check takes hours, where a small one would say the same. What exactly is still in doubt, and what is the least that shows it? To prove a new `yacc`, the kernel was to be built again, 40 minutes. But our kernel makes one parser (`find ../sys/obj -name '*.tab.c'`), and that one had been compared already.
 - It is no longer true. What it names has gone, the release that it waits for is out, or it was decided otherwise since. Look up each path, version, number and date. One item still watched for a fault that `aria2c` caused in `yt-dlp`, eight days after `aria2` had gone.
 

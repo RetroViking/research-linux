@@ -127,8 +127,8 @@ The long-term target is portability: the system on another kind of computer, wit
 
 Two systems show how:
 
-- v7 says what a machine is in one place. Each kind of machine is a file of six to nine lines in `usr/sys/conf`, such as `hptmconf`: its disk, its swap, its tape. `mkconf` makes the kernel's tables from it, and `make allsystems` makes six kernels from one source.
-- Arch hardly says it at all. archinstall finds the maker of the CPU and the firmware of the sound card, and asks for the graphics driver (`archinstall/lib/hardware.py`). The kernel finds the rest at each boot: it has nearly all drivers, as modules, and udev loads those that the devices ask for. Ours has the drivers of one computer, so `sys/fit` looks for them once, as `install` runs.
+- v7 names the devices of a machine in one place. Each kind of machine is a file of six to nine lines in `usr/sys/conf`, such as `hptmconf`: its disk, its swap, its tape. `mkconf` makes the kernel's tables from it, and `make allsystems` makes six kernels from one source.
+- Arch hardly names them at all. archinstall finds the maker of the CPU and the firmware of the sound card, and asks for the graphics driver (`archinstall/lib/hardware.py`). The kernel finds the rest at each boot: it has nearly all drivers, as modules, and udev loads those that the devices ask for. Ours has the drivers of one computer, so `sys/fit` looks for them once, as `install` runs.
 
 So of each thing that another computer would have otherwise, ask where it is written. What the system finds is written nowhere: `hotplug` finds the network cards, and mesa's recipe could find its driver, as mesa's source lists the cards of each (`include/pci_ids`). What `install` has to ask belongs in a small file of that computer's own, as in v7. What it assumes sits in files that all computers share, six of them today (see "Known"). A visit that moves one such thing up has done its part.
 
