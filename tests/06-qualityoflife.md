@@ -123,6 +123,15 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 
 ## Other computers
 
+The long-term target is portability: the system on another kind of computer, without a headache. Thompson wrote Unix in the assembly language of the PDP-7, and then again in that of the PDP-11. C ended this, though it was not made for it: in 1977 the whole system moved to a computer of another make in some six months, and of the 7,000 lines of the kernel proper about 350 had to differ ([Johnson and Ritchie](https://web.archive.org/web/2015/https://www.bell-labs.com/usr/dmr/www/portpap.html)). That work went into v7, "the first portable edition" ([McIlroy](https://www.cs.dartmouth.edu/~doug/reader.pdf)). Each v7 was still made for its machine, as ours is, but all of them from one source, and that is what we lack.
+
+Two systems show how:
+
+- v7 says what a machine is in one place. Each kind of machine is a file of six to nine lines in `usr/sys/conf`, such as `hptmconf`: its disk, its swap, its tape. `mkconf` makes the kernel's tables from it, and `make allsystems` makes six kernels from one source.
+- Arch hardly says it at all. archinstall finds the maker of the CPU and the firmware of the sound card, and asks for the graphics driver (`archinstall/lib/hardware.py`). The kernel finds the rest at each boot: it has nearly all drivers, as modules, and udev loads those that the devices ask for. Ours has the drivers of one computer, so `sys/fit` looks for them once, as `install` runs.
+
+So of each thing that another computer would have otherwise, ask where it is written. What the system finds is written nowhere: `hotplug` finds the network cards, and mesa's recipe could find its driver, as mesa's source lists the cards of each (`include/pci_ids`). What `install` has to ask belongs in a small file of that computer's own, as in v7. What it assumes sits in files that all computers share, six of them today (see "Known"). A visit that moves one such thing up has done its part.
+
 Today the system fits one laptop, and `install` fits it to others only in part. archinstall is the measure: go through what it asks, one menu at a time, as test 01 goes through hier(7) (https://github.com/archlinux/archinstall, archinstall/lib/global_menu.py). For each, does `install` ask it, find it by itself, take this laptop's answer without saying so, or leave the user to discover it? To find is better than to ask, and to ask better than to assume. Not every menu is worth having (LVM, a choice of bootloaders), so say which aren't, and why. Think of real cases: a desktop with an AMD card and a cable instead of Wi-Fi, a new Intel laptop, a disk shared with Windows, a virtual machine for someone who only wants a look. And of what comes after the install: a device bought next year, or a second computer that follows the same repo.
 
 What archinstall asks, gone through on 2026-12-23:
@@ -141,7 +150,7 @@ What archinstall asks, gone through on 2026-12-23:
 | language | English, as musl has no other |
 | mirrors, bootloader, kernels, desktop, applications, clock | not worth asking: there is one of each, and that is the system |
 
-Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest waits for a second computer, the first of them first.
+Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest, from the top, need not wait for a second computer: `sys/fit` can be run on the notes of any, such as an `lsmod` that somebody has posted, and two clones of the repo do for two computers. Five rows say "assumes", and that number should fall.
 
 ## Time
 

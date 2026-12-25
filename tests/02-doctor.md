@@ -32,6 +32,16 @@ How it was done the second time, and what to use again:
 - For a program that reads what it cannot trust (st, dwm, dmenu), a copy built with -fsanitize=undefined -fsanitize-trap=all, which needs no library, and with a malloc whose blocks end at an unmapped page. One of dwm must not start programs: the keys pressed at random would reach poweroff.
 - Break the test first. Half of the second visit's tests said nothing was wrong because they did nothing: an empty variable, an option sbase lacks, a check that could not fail.
 
+## Read TODO.txt for harm
+
+TODO.txt looks harmless, as nothing runs it. But whoever reads it does what it says, so read each item as you would a script: followed to the letter, what does it break, and what does it cost? The usual harm is wasted time, of three kinds. The examples are from the list of 2026-12-25:
+
+- It waits, though nothing makes it wait. "When", "the next time", (night): for what, and can't that be had today? A job of cron can be run by hand, one package built without the rest, and `uml/ask` boots the system at any hour. One item waited for the battery to run down by itself, to see the laptop turn itself off below 5%. With the charger out and a higher number in the crontab, that takes a minute.
+- Its check takes hours, where a small one would say the same. What exactly is still in doubt, and what is the least that shows it? To prove a new `yacc`, the kernel was to be built again, 40 minutes. But our kernel makes one parser (`find ../sys/obj -name '*.tab.c'`), and that one had been compared already.
+- It is no longer true. What it names has gone, the release that it waits for is out, or it was decided otherwise since. Look up each path, version, number and date. One item still watched for a fault that `aria2c` caused in `yt-dlp`, eight days after `aria2` had gone.
+
+Do at once what can be done at once, mend what is wrong, and delete what serves nothing. An item that stays says what it waits for, and why nothing sooner will do. Look for harm of other kinds too: a command that would delete something else today, or a key that lies on the disk for as long as its item waits.
+
 ## What found the most, the first time (2026-12-22)
 
 - Arch's packages count on each other: its kernel config turns off what systemd turns on at boot (SysRq). For each setting taken from Arch, who finished the job there?
