@@ -9,7 +9,6 @@ bar() { xprop -root -f WM_NAME 8s -set WM_NAME "$1"; }
 trap 'rm -f $T; bar ""; exit' 0 1 2 3 15
 
 B=`echo /sys/class/power_supply/BAT?*`
-E=`echo /sys/class/net/e*/operstate`
 W=`echo /sys/class/net/w*`
 H=/sys/class/bluetooth/hci0
 
@@ -76,11 +75,14 @@ do	otd=$td
 	*)	bt=off
 	esac
 	test -e $2 && bt=connected
-	read eth <$E
-	case $eth in
-	up)	eth='::  ETH on  ';;
-	down)	eth=
-	esac
+	# a cable's network: eth0, or a phone's usb0, which says unknown
+	eth=
+	for e in /sys/class/net/[eu]*/operstate
+	do	read c <$e
+		case $c in
+		up|unknown)	eth='::  ETH on  '
+		esac
+	done
 	while read k v _
 	do	case $k in
 		MemTotal:)	a=$v;;
