@@ -4,8 +4,7 @@
 git=https://gitlab.gnome.org/GNOME/gtk.git
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11
-	libXext libXi libXrandr libXcursor libXdamage libXfixes libXinerama
-	hicolor-icon-theme'
+	libXext libXi libXrandr libXcursor libXdamage libXfixes libXinerama'
 conf='-Dwayland_backend=false -Dintrospection=false -Ddemos=false \
 	-Dexamples=false -Dtests=false -Dprint_backends=file'
 rm='bin etc lib/libgailutil-3.* lib/pkgconfig usr/include usr/lib/themes/Emacs
