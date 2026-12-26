@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:32:54 +0200
+Subject: [PATCH] ed: a letter is one character, whatever its bytes
+
+musl's regular expressions know UTF-8 once the program asks for the locale. Without it, s/./X/ left half of an accented letter.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ bin/ed/main.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/bin/ed/main.c b/bin/ed/main.c
+index 43abc36..bbed076 100644
+--- a/bin/ed/main.c
++++ b/bin/ed/main.c
+@@ -48,6 +48,7 @@
+ #include <err.h>
+ #include <errno.h>
+ #include <limits.h>
++#include <locale.h>
+ #include <regex.h>
+ #include <setjmp.h>
+ #include <signal.h>
+@@ -127,6 +128,8 @@ main(volatile int argc, char ** volatile argv)
+ 	int c, n;
+ 	int status = 0;
+ 
++	setlocale(LC_CTYPE, "");
++
+ 	if (pledge("stdio rpath wpath cpath proc exec tty", NULL) == -1)
+ 		err(1, "pledge");
+ 

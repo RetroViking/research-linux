@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] cp: a directory is not copied into itself without end
+
+cp -R d d/new copied new into new, until it crashed. What it made at the top is passed over inside the source, with an error.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ libutil/cp.c | 9 +++++++++
+ 1 file changed, 9 insertions(+)
+
+diff --git a/libutil/cp.c b/libutil/cp.c
+index 623ba56..e2dbe39 100644
+--- a/libutil/cp.c
++++ b/libutil/cp.c
+@@ -27,6 +27,7 @@ int cp_follow;
+ int
+ cp(const char *s1, const char *s2, int depth)
+ {
++	static struct stat top;
+ 	DIR *dp;
+ 	int f1, f2, flags = 0;
+ 	struct dirent *d;
+@@ -71,6 +72,12 @@ cp(const char *s1, const char *s2, int depth)
+ 			cp_status = 1;
+ 			return 0;
+ 		}
++		/* top, the first directory made, may be inside its own source */
++		if (depth && st.st_dev == top.st_dev && st.st_ino == top.st_ino) {
++			weprintf("%s: can't be copied into itself\n", s1);
++			cp_status = 1;
++			return 0;
++		}
+ 		if (!(dp = opendir(s1))) {
+ 			weprintf("opendir %s:", s1);
+ 			cp_status = 1;
+@@ -82,6 +89,8 @@ cp(const char *s1, const char *s2, int depth)
+ 			closedir(dp);
+ 			return 0;
+ 		}
++		if (!depth)
++			stat(s2, &top);
+ 
+ 		while ((d = readdir(dp))) {
+ 			if (!strcmp(d->d_name, ".") || !strcmp(d->d_name, ".."))

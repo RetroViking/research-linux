@@ -1,0 +1,228 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] grep: -c names each file, -n undoes nothing, -w and -x see
+ the match
+
+With several files, -c printed counts without names. -n took the place of -c or -l. -w and -x wrapped the pattern as it was read: they did nothing after an -e, moved the numbers of its groups, and -w could not match what begins or ends in no letter.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ grep.c | 113 ++++++++++++++++++++++++++++++++-------------------------
+ 1 file changed, 63 insertions(+), 50 deletions(-)
+
+diff --git a/grep.c b/grep.c
+index 2fc16f9..72c3241 100644
+--- a/grep.c
++++ b/grep.c
+@@ -1,5 +1,5 @@
+ /* See LICENSE file for copyright and license details. */
+-#include <ctype.h>
++#include <locale.h>
+ #include <regex.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+@@ -7,16 +7,14 @@
+ #include <strings.h>
+ 
+ #include "queue.h"
++#include "utf.h"
+ #include "util.h"
+ 
+ enum { Match = 0, NoMatch = 1, Error = 2 };
+ 
+-#define ISWORD(c) (isalnum((unsigned char)(c)) || (c) == '_')
+-
+ static void addpattern(const char *);
+ static void addpatternfile(FILE *);
+ static int grep(FILE *, const char *);
+-static int fmatch(const char *, const char *);
+ 
+ static int Eflag;
+ static int Fflag;
+@@ -26,6 +24,7 @@ static int eflag;
+ static int fflag;
+ static int hflag;
+ static int iflag;
++static int nflag;
+ static int sflag;
+ static int vflag;
+ static int wflag;
+@@ -49,19 +48,10 @@ addpattern(const char *pattern)
+ 
+ 	patlen = strlen(pattern);
+ 
+-	pnode = enmalloc(Error, sizeof(*pnode) + patlen + 9);
++	pnode = enmalloc(Error, sizeof(*pnode) + patlen + 1);
+ 	SLIST_INSERT_HEAD(&phead, pnode, entry);
+ 
+-	if (Fflag || (!xflag && !wflag)) {
+-		memcpy(pnode->pattern, pattern, patlen + 1);
+-	} else {
+-		sprintf(pnode->pattern, "%s%s%s%s%s",
+-			xflag ? "^" : "\\<",
+-			Eflag ? "(" : "\\(",
+-			pattern,
+-			Eflag ? ")" : "\\)",
+-			xflag ? "$" : "\\>");
+-	}
++	memcpy(pnode->pattern, pattern, patlen + 1);
+ }
+ 
+ static void
+@@ -80,21 +70,53 @@ addpatternfile(FILE *fp)
+ 		enprintf(Error, "read error:");
+ }
+ 
+-/* the fixed string pat in buf, with -w as a whole word: what's on either side is no letter, digit or _.
+- * An empty pat is tried at the line's end too, and no further */
++/* whether a letter, digit or _ is at s, or ends before it in buf */
+ static int
+-fmatch(const char *buf, const char *pat)
++wordat(const char *s)
+ {
+-	const char *s = buf;
+-	size_t n = strlen(pat);
++	Rune r;
+ 
+-	do {
+-		if (!(s = (iflag ? strcasestr : strstr)(s, pat)))
+-			return 0;
+-		if (!wflag || ((s == buf || !ISWORD(s[-1])) && !ISWORD(s[n])))
++	chartorune(&r, s);
++	return r == '_' || isalnumrune(r);
++}
++
++static int
++wordbefore(const char *s, const char *buf)
++{
++	if (s == buf)
++		return 0;
++	while (--s > buf && (*s & 0xc0) == 0x80)
++		;
++	return wordat(s);
++}
++
++/* s to e: the pattern's leftmost match, and the longest there, so it is
++ * the whole line for -x, if it can be; for -w no letter, digit or _ is on
++ * either side, or the next match is tried */
++static int
++matches(struct pattern *p, const char *buf)
++{
++	const char *s, *e, *from = buf;
++	regmatch_t m = {0};
++
++	for (;; from = s + 1) {
++		if (Fflag) {
++			if (!(s = (iflag ? strcasestr : strstr)(from, p->pattern)))
++				return 0;
++			e = s + strlen(p->pattern);
++		} else {
++			if (regexec(&p->preg, from, 1, &m, from == buf ? 0 : REG_NOTBOL))
++				return 0;
++			s = from + m.rm_so;
++			e = from + m.rm_eo;
++		}
++		if (xflag)
++			return s == buf && !*e;
++		if (!wflag || (!wordbefore(s, buf) && !wordat(e)))
+ 			return 1;
+-	} while (*s++);
+-	return 0;
++		if (!*s)
++			return 0;
++	}
+ }
+ 
+ static int
+@@ -114,26 +136,9 @@ grep(FILE *fp, const char *str)
+ 		if (buf[len - 1] == '\n')
+ 			buf[len - 1] = '\0';
+ 		match = 0;
+-		SLIST_FOREACH(pnode, &phead, entry) {
+-			if (Fflag) {
+-				if (xflag) {
+-					if (!(iflag ? strcasecmp : strcmp)(buf, pnode->pattern)) {
+-						match = 1;
+-						break;
+-					}
+-				} else {
+-					if (fmatch(buf, pnode->pattern)) {
+-						match = 1;
+-						break;
+-					}
+-				}
+-			} else {
+-				if (regexec(&pnode->preg, buf, 0, NULL, 0) == 0) {
+-					match = 1;
+-					break;
+-				}
+-			}
+-		}
++		SLIST_FOREACH(pnode, &phead, entry)
++			if ((match = matches(pnode, buf)))
++				break;
+ 		if (match != vflag) {
+ 			result = Match;
+ 			switch (mode) {
+@@ -151,15 +156,18 @@ grep(FILE *fp, const char *str)
+ 				/* v7's: the block that has the line's end */
+ 				if (bflag)
+ 					printf("%lld:", (long long)(off - 1) / 512);
+-				if (mode == 'n')
++				if (nflag)
+ 					printf("%ld:", n);
+ 				puts(buf);
+ 				break;
+ 			}
+ 		}
+ 	}
+-	if (mode == 'c')
++	if (mode == 'c') {
++		if (!hflag && (many || Hflag))
++			printf("%s:", str);
+ 		printf("%ld\n", c);
++	}
+ end:
+ 	if (ferror(fp)) {
+ 		weprintf("%s: read error:", str);
+@@ -179,10 +187,11 @@ int
+ main(int argc, char *argv[])
+ {
+ 	struct pattern *pnode;
+-	int m, flags = REG_NOSUB, match = NoMatch;
++	int m, flags = 0, match = NoMatch;
+ 	FILE *fp;
+ 	char *arg;
+ 
++	setlocale(LC_CTYPE, "");
+ 	SLIST_INIT(&phead);
+ 
+ 	ARGBEGIN {
+@@ -226,7 +235,6 @@ main(int argc, char *argv[])
+ 		break;
+ 	case 'c':
+ 	case 'l':
+-	case 'n':
+ 	case 'q':
+ 		mode = ARGC();
+ 		break;
+@@ -235,6 +243,9 @@ main(int argc, char *argv[])
+ 		flags |= REG_ICASE;
+ 		iflag = 1;
+ 		break;
++	case 'n':
++		nflag = 1;
++		break;
+ 	case 's':
+ 		sflag = 1;
+ 		break;
+@@ -264,6 +275,8 @@ main(int argc, char *argv[])
+ 		argv++;
+ 	}
+ 
++	if (!xflag && !wflag)
++		flags |= REG_NOSUB;
+ 	if (!Fflag)
+ 		/* Compile regex for all search patterns */
+ 		SLIST_FOREACH(pnode, &phead, entry)

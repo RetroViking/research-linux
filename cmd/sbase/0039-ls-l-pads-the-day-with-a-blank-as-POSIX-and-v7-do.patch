@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] ls: -l pads the day with a blank, as POSIX and v7 do
+
+Dec  1, not Dec 01.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ls.c | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/ls.c b/ls.c
+index 025ceec..b59892b 100644
+--- a/ls.c
++++ b/ls.c
+@@ -212,9 +212,9 @@ output(const struct entry *ent)
+ 		snprintf(grname, sizeof(grname), "%d", ent->gid);
+ 
+ 	if (time(NULL) > ent->t.tv_sec + (180 * 24 * 60 * 60)) /* 6 months ago? */
+-		fmt = "%b %d  %Y";
++		fmt = "%b %e  %Y";
+ 	else
+-		fmt = "%b %d %H:%M";
++		fmt = "%b %e %H:%M";
+ 
+ 	if ((tm = localtime(&ent->t.tv_sec)))
+ 		strftime(buf, sizeof(buf), fmt, tm);

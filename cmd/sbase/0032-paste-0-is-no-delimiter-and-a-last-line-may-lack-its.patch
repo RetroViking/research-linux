@@ -1,0 +1,145 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] paste: \0 is no delimiter, and a last line may lack its
+ newline
+
+It was written as a NUL, and a file that ended without a newline lost the delimiter after it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ paste.c | 98 ++++++++++++++++++++++++++-------------------------------
+ 1 file changed, 45 insertions(+), 53 deletions(-)
+
+diff --git a/paste.c b/paste.c
+index 4fa9fc5..1e95328 100644
+--- a/paste.c
++++ b/paste.c
+@@ -8,74 +8,66 @@
+ struct fdescr {
+ 	FILE *fp;
+ 	const char *name;
++	char *line;
++	size_t size;
++	ssize_t len;
+ };
+ 
++/* the next line of d, without its newline: 0 at the end of the file */
++static int
++nextline(struct fdescr *d)
++{
++	if ((d->len = getline(&d->line, &d->size, d->fp)) < 0) {
++		if (ferror(d->fp))
++			eprintf("getline %s:", d->name);
++		d->len = 0;
++		return 0;
++	}
++	if (d->line[d->len - 1] == '\n')
++		d->len--;
++	return 1;
++}
++
++/* a \0 in the list is no delimiter */
++static void
++prdelim(Rune *r)
++{
++	if (*r)
++		efputrune(r, stdout, "<stdout>");
++}
++
+ static void
+ sequential(struct fdescr *dsc, int fdescrlen, Rune *delim, size_t delimlen)
+ {
+-	Rune c, last;
+-	size_t i, d;
++	size_t i, n;
+ 
+ 	for (i = 0; i < fdescrlen; i++) {
+-		d = 0;
+-		last = 0;
+-
+-		while (efgetrune(&c, dsc[i].fp, dsc[i].name)) {
+-			if (last == '\n') {
+-				if (delim[d] != '\0')
+-					efputrune(&delim[d], stdout, "<stdout>");
+-				d = (d + 1) % delimlen;
+-			}
+-
+-			if (c != '\n')
+-				efputrune(&c, stdout, "<stdout>");
+-			last = c;
++		for (n = 0; nextline(&dsc[i]); n++) {
++			if (n)
++				prdelim(&delim[(n - 1) % delimlen]);
++			fwrite(dsc[i].line, 1, dsc[i].len, stdout);
+ 		}
+-
+-		if (last == '\n')
+-			efputrune(&last, stdout, "<stdout>");
++		putchar('\n');
+ 	}
+ }
+ 
+ static void
+ parallel(struct fdescr *dsc, int fdescrlen, Rune *delim, size_t delimlen)
+ {
+-	Rune c, d;
+-	size_t i, m;
+-	ssize_t last;
+-
+-nextline:
+-	last = -1;
+-
+-	for (i = 0; i < fdescrlen; i++) {
+-		d = delim[i % delimlen];
+-		c = 0;
+-
+-		while (efgetrune(&c, dsc[i].fp, dsc[i].name)) {
+-			for (m = last + 1; m < i; m++) {
+-				if (delim[m % delimlen] != '\0')
+-					efputrune(&delim[m % delimlen], stdout, "<stdout>");
+-			}
+-			last = i;
+-			if (c == '\n') {
+-				if (i != fdescrlen - 1)
+-					c = d;
+-				efputrune(&c, stdout, "<stdout>");
+-				break;
+-			}
+-			efputrune(&c, stdout, "<stdout>");
+-		}
+-
+-		if (c == 0 && last != -1) {
+-			if (i == fdescrlen - 1)
+-				putchar('\n');
+-			else if (d != '\0')
+-				efputrune(&d, stdout, "<stdout>");
+-			last++;
++	size_t i, n;
++
++	for (;;) {
++		for (n = i = 0; i < fdescrlen; i++)
++			n += nextline(&dsc[i]);
++		if (!n)
++			return;
++		for (i = 0; i < fdescrlen; i++) {
++			if (i)
++				prdelim(&delim[(i - 1) % delimlen]);
++			fwrite(dsc[i].line, 1, dsc[i].len, stdout);
+ 		}
++		putchar('\n');
+ 	}
+-	if (last != -1)
+-		goto nextline;
+ }
+ 
+ static void
+@@ -116,7 +108,7 @@ main(int argc, char *argv[])
+ 	}
+ 
+ 	/* populate file list */
+-	dsc = ereallocarray(NULL, argc, sizeof(*dsc));
++	dsc = ecalloc(argc, sizeof(*dsc));
+ 
+ 	for (i = 0; i < argc; i++) {
+ 		if (!strcmp(argv[i], "-")) {

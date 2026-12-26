@@ -1,0 +1,137 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] printf: no crash without an argument, and \\c is a \ and a c
+
+It wrote into a constant for %b, %c and numbers that had no argument. In C:\\code it saw the \c that ends the output. %b has its octal numbers as \0101, %c takes its argument as it is, and a number that cannot be read is an error, but not the end.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ printf.c | 72 +++++++++++++++++++++++++++++++++++++++++---------------
+ 1 file changed, 53 insertions(+), 19 deletions(-)
+
+diff --git a/printf.c b/printf.c
+index ee4a9ba..0c36027 100644
+--- a/printf.c
++++ b/printf.c
+@@ -15,10 +15,45 @@ usage(void)
+ 	eprintf("usage: %s format [arg ...]\n", argv0);
+ }
+ 
++/* the \c that ends the output, but not the c of \\c */
++static char *
++endmark(char *s)
++{
++	for (; (s = strchr(s, '\\')) && s[1] != 'c'; s += 1 + !!s[1])
++		;
++	return s;
++}
++
++/* %b's octal numbers are \0101, where a format's are \101 */
++static size_t
++unescapeb(char *s)
++{
++	char *r, *w;
++
++	for (r = w = s; *r; *w++ = *r++) {
++		if (*r == '\\' && r[1]) {
++			*w++ = *r++;
++			if (*r == '0' && strchr("01234567", r[1]) && r[1])
++				r++;
++		}
++	}
++	*w = '\0';
++
++	return unescape(s);
++}
++
++/* 'a, or "a, stands for the number of its character */
++static int
++quoted(char *arg, Rune *r)
++{
++	return (*arg == '\'' || *arg == '"') && chartorune(r, arg + 1);
++}
++
+ int
+ main(int argc, char *argv[])
+ {
+-	Rune *rarg;
++	static char none[] = "";
++	Rune *rarg, r;
+ 	size_t i, j, f, argi, lastargi, formatlen, blen, nflags;
+ 	long long num;
+ 	double dou;
+@@ -30,7 +65,7 @@ main(int argc, char *argv[])
+ 		usage();
+ 
+ 	format = argv[1];
+-	if ((tmp = strstr(format, "\\c"))) {
++	if ((tmp = endmark(format))) {
+ 		*tmp = 0;
+ 		cooldown = 1;
+ 	}
+@@ -104,7 +139,7 @@ main(int argc, char *argv[])
+ 			if (argi < argc)
+ 				arg = argv[argi++];
+ 			else {
+-				arg = "";
++				arg = none;
+ 				cooldown = 1;
+ 			}
+ 		} else {
+@@ -114,17 +149,14 @@ main(int argc, char *argv[])
+ 
+ 		switch (format[i]) {
+ 		case 'b':
+-			if ((tmp = strstr(arg, "\\c"))) {
++			if ((tmp = endmark(arg)))
+ 				*tmp = 0;
+-				blen = unescape(arg);
+-				fwrite(arg, sizeof(*arg), blen, stdout);
+-				return 0;
+-			}
+-			blen = unescape(arg);
++			blen = unescapeb(arg);
+ 			fwrite(arg, sizeof(*arg), blen, stdout);
++			if (tmp)
++				return fshut(stdout, "<stdout>") | ret;
+ 			break;
+ 		case 'c':
+-			unescape(arg);
+ 			rarg = ereallocarray(NULL, utflen(arg) + 1, sizeof(*rarg));
+ 			utftorunestr(arg, rarg);
+ 			efputrune(rarg, stdout, "<stdout>");
+@@ -137,14 +169,9 @@ main(int argc, char *argv[])
+ 			free(fmt);
+ 			break;
+ 		case 'd': case 'i': case 'o': case 'u': case 'x': case 'X':
+-			for (j = 0; isspace(arg[j]); j++);
+-			if (arg[j] == '\'' || arg[j] == '\"') {
+-				arg += j + 1;
+-				unescape(arg);
+-				rarg = ereallocarray(NULL, utflen(arg) + 1, sizeof(*rarg));
+-				utftorunestr(arg, rarg);
+-				num = rarg[0];
+-			} else if (arg[0]) {
++			if (quoted(arg, &r)) {
++				num = r;
++			} else if (arg != none) {
+ 				errno = 0;
+ 				if (format[i] == 'd' || format[i] == 'i')
+ 					num = strtol(arg, &tmp, 0);
+@@ -172,7 +199,14 @@ main(int argc, char *argv[])
+ 		case 'a': case 'A': case 'e': case 'E': case 'f': case 'F': case 'g': case 'G':
+ 			fmt = emalloc(sizeof("%*.*#") + nflags);
+ 			sprintf(fmt, "%%%.*s*.*%c", (int)nflags, &format[f], format[i]);
+-			dou = (strlen(arg) > 0) ? estrtod(arg) : 0;
++			/* where the number ends */
++			tmp = none;
++			dou = quoted(arg, &r) ? r : strtod(arg, &tmp);
++			if (*tmp || (tmp == arg && arg != none)) {
++				ret = 1;
++				weprintf("%%%c %s: conversion error\n",
++				    format[i], arg);
++			}
+ 			printf(fmt, width, precision, dou);
+ 			free(fmt);
+ 			break;

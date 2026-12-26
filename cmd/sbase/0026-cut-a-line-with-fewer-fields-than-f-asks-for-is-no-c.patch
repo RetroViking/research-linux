@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] cut: a line with fewer fields than -f asks for is no crash
+
+printf "a\tb\n" | cut -f 2,4 stepped past the end of the line, and wrote from there.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cut.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/cut.c b/cut.c
+index a50bdcb..e768009 100644
+--- a/cut.c
++++ b/cut.c
+@@ -102,7 +102,8 @@ seek(struct line *s, size_t pos, size_t *prev, size_t count)
+ 	}
+ 	*prev = pos;
+ 
+-	return i;
++	/* a line with fewer fields may end before the delimiter */
++	return MIN(i, s->len);
+ }
+ 
+ static void

@@ -167,7 +167,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
 | **Shell.** It reads what you type, and starts the programs you name. It can also read its commands from a file, and that file is then a new program. | OpenBSD's `ksh` for you, `dash` for scripts | Stephen Bourne's `sh` | `bash` for you. For scripts, `dash` (Ubuntu) or `bash` (Fedora) |
-| **Core utilities.** The skills of the computer: to join files (`cat`), sort lines (`sort`), find words (`grep`). The shell joins them into larger skills. | sbase and ubase of suckless, and four of OpenBSD's (`diff`, `patch`, `pr`, `col`) | The 153 programs of `/bin` | GNU's coreutils, findutils, grep, sed and more. In Ubuntu, the coreutils are now those rewritten in Rust |
+| **Core utilities.** The skills of the computer: to join files (`cat`), sort lines (`sort`), find words (`grep`). The shell joins them into larger skills. | sbase and ubase of suckless, and five of OpenBSD's (`ed`, `diff`, `patch`, `pr`, `col`) | The 153 programs of `/bin` | GNU's coreutils, findutils, grep, sed and more. In Ubuntu, the coreutils are now those rewritten in Rust |
 | **awk.** A small language for text in columns. | `awk` of its authors | `awk` | `gawk` or `mawk` |
 | **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano` or `vim`, and a graphical one |
 | **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |

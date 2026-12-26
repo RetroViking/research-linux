@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] find: ? is one letter, not one byte
+
+As sed, grep and expr have it now: they never asked for the locale, and musl's own is of bytes.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ find.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/find.c b/find.c
+index 240d49e..36b7db4 100644
+--- a/find.c
++++ b/find.c
+@@ -4,6 +4,7 @@
+ #include <fnmatch.h>
+ #include <grp.h>
+ #include <libgen.h>
++#include <locale.h>
+ #include <pwd.h>
+ #include <stdint.h>
+ #include <stdio.h>
+@@ -1063,6 +1064,8 @@ main(int argc, char **argv)
+ 	int npaths;
+ 	struct tok *t;
+ 
++	setlocale(LC_CTYPE, "");
++
+ 	ARGBEGIN {
+ 	case 'H':
+ 		gflags.h = 1;

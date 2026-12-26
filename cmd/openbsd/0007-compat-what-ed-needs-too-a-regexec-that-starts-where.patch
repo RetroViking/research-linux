@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:21:42 +0200
+Subject: [PATCH] compat: what ed needs too, a regexec that starts where it is
+ told
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ compat/compat.h | 22 ++++++++++++++++++++++
+ 1 file changed, 22 insertions(+)
+
+diff --git a/compat/compat.h b/compat/compat.h
+index 308d546..2533a77 100644
+--- a/compat/compat.h
++++ b/compat/compat.h
+@@ -33,3 +33,25 @@ arc4random_buf(void *buf, size_t n)
+ {
+ 	getrandom(buf, n, 0);
+ }
++
++/*
++ * And what ed asks of regexec: a match from rm_so on, by REG_STARTEND, which musl's lacks.
++ */
++#include <regex.h>
++
++#define REG_STARTEND	(1 << 14)
++
++static inline int
++regexec_from(const regex_t *re, const char *s, size_t n, regmatch_t *m, int flags)
++{
++	regoff_t from = flags & REG_STARTEND ? m[0].rm_so : 0;
++	int r = regexec(re, s + from, n, m, flags & ~REG_STARTEND);
++
++	for (; !r && n--; m++)
++		if (m->rm_so >= 0) {
++			m->rm_so += from;
++			m->rm_eo += from;
++		}
++	return r;
++}
++#define regexec	regexec_from

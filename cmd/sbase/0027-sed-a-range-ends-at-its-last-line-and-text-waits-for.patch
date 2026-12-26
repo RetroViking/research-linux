@@ -1,0 +1,150 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] sed: a range ends at its last line, and text waits for no
+ print
+
+A line that matched both addresses began the range again, so that /^#/,/^#end/d ate the rest of the file. The ranges of commands that were jumped over were looked at too, with the pattern space of that moment. Now, as in v7: in a range, only its end is looked at, and a command that does not run has no say.
+And what a, r and i queue is written at the end of the cycle after d and D too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sed.c | 60 ++++++++++++++++++++++-------------------------------------
+ 1 file changed, 22 insertions(+), 38 deletions(-)
+
+diff --git a/sed.c b/sed.c
+index 0847194..c93029a 100644
+--- a/sed.c
++++ b/sed.c
+@@ -9,6 +9,7 @@
+ 
+ #include <ctype.h>
+ #include <errno.h>
++#include <locale.h>
+ #include <regex.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -165,7 +166,6 @@ static int is_eof(FILE *f);
+ static void do_writes(void);
+ static void write_file(char *path, FILE *out);
+ static void check_puts(char *s, FILE *f);
+-static void update_ranges(Cmd *beg, Cmd *end);
+ 
+ /* Sed functions */
+ static void cmd_y(Cmd *c);
+@@ -1067,20 +1067,23 @@ run(void)
+ static int
+ in_range(Cmd *c)
+ {
+-	if (match_addr(&c->range.beg)) {
+-		if (c->range.naddr == 2) {
+-			if (c->range.end.type == LINE && c->range.end.u.lineno <= lineno)
+-				c->in_match = 0;
+-			else
+-				c->in_match = 1;
++	Addr *end = &c->range.end;
++	int in;
++
++	if (c->in_match) {
++		/* the first address is not looked at until the range is over */
++		if (end->type == LINE) {
++			in = lineno <= end->u.lineno;
++			c->in_match = lineno < end->u.lineno;
++		} else {
++			in = 1;
++			c->in_match = !match_addr(end);
+ 		}
+-		return !c->negate;
++	} else if ((in = match_addr(&c->range.beg)) && c->range.naddr == 2) {
++		c->in_match = c->range.beg.type != LAST &&
++			(end->type != LINE || end->u.lineno > lineno);
+ 	}
+-	if (c->in_match && match_addr(&c->range.end)) {
+-		c->in_match = 0;
+-		return !c->negate;
+-	}
+-	return c->in_match ^ c->negate;
++	return in ^ c->negate;
+ }
+ 
+ /* return true if addr matches current line */
+@@ -1197,16 +1200,6 @@ check_puts(char *s, FILE *f)
+ 		eprintf("fputs:");
+ }
+ 
+-/* iterate from beg to end updating ranges so we don't miss any commands
+- * e.g. sed -n '1d;1,3p' should still print lines 2 and 3
+- */
+-static void
+-update_ranges(Cmd *beg, Cmd *end)
+-{
+-	while (beg < end)
+-		in_range(beg++);
+-}
+-
+ /*
+  * Sed functions
+  */
+@@ -1223,8 +1216,6 @@ cmd_b(Cmd *c)
+ 	if (!in_range(c))
+ 		return;
+ 
+-	/* if we jump backwards update to end, otherwise update to destination */
+-	update_ranges(c + 1, c->u.jump > c ? c->u.jump : prog + pcap);
+ 	pc = c->u.jump;
+ }
+ 
+@@ -1530,8 +1521,6 @@ cmd_t(Cmd *c)
+ 	if (!in_range(c) || !gflags.s)
+ 		return;
+ 
+-	/* if we jump backwards update to end, otherwise update to destination */
+-	update_ranges(c + 1, c->u.jump > c ? c->u.jump : prog + pcap);
+ 	pc = c->u.jump;
+ 	gflags.s = 0;
+ }
+@@ -1606,15 +1595,8 @@ cmd_equal(Cmd *c)
+ static void
+ cmd_lbrace(Cmd *c)
+ {
+-	Cmd *jump;
+-
+-	if (in_range(c))
+-		return;
+-
+-	/* update ranges on all commands we skip */
+-	jump = prog + c->u.offset;
+-	update_ranges(c + 1, jump);
+-	pc = jump;
++	if (!in_range(c))
++		pc = prog + c->u.offset;
+ }
+ 
+ static void
+@@ -1676,7 +1658,7 @@ static void
+ new_next(void)
+ {
+ 	*patt.str = '\0';
+-	update_ranges(pc + 1, prog + pcap);
++	do_writes();
+ 	new_line();
+ 	pc = prog - 1;
+ }
+@@ -1685,7 +1667,7 @@ new_next(void)
+ static void
+ old_next(void)
+ {
+-	update_ranges(pc + 1, prog + pcap);
++	do_writes();
+ 	pc = prog - 1;
+ }
+ 
+@@ -1695,6 +1677,8 @@ main(int argc, char *argv[])
+ 	char *arg;
+ 	int script = 0;
+ 
++	setlocale(LC_CTYPE, "");
++
+ 	ARGBEGIN {
+ 	case 'n':
+ 		gflags.n = 1;

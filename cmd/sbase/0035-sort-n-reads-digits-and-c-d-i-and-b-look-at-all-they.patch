@@ -1,0 +1,167 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] sort: -n reads digits, and -c, -d, -i and -b look at all they
+ should
+
+-n took 1e3, inf, nan and 0x10 for numbers, where POSIX and v7 take blanks, a minus, digits and a point. -c failed on an empty file, and passed over the last comparison, of whole lines. -d and -i compared a last character that they should not see. -b without a key did nothing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sort.c | 101 +++++++++++++++++++++++++--------------------------------
+ 1 file changed, 45 insertions(+), 56 deletions(-)
+
+diff --git a/sort.c b/sort.c
+index ecb591c..acd51ec 100644
+--- a/sort.c
++++ b/sort.c
+@@ -132,52 +132,55 @@ columns(struct line *line, const struct keydef *kd, struct column *col)
+ 	col->line.data[col->line.len] = '\0';
+ }
+ 
++/* the next character that counts: 0 at the end */
++static Rune
++nextrune(const char **s, int flags)
++{
++	Rune r;
++
++	do
++		*s += chartorune(&r, *s);
++	while (r && ((flags & MOD_D && !isblankrune(r) && !isalnumrune(r)) ||
++	             (flags & MOD_I && !isprintrune(r))));
++
++	return flags & MOD_F ? toupperrune(r) : r;
++}
++
+ static int
+ skipmodcmp(struct line *a, struct line *b, int flags)
+ {
++	const char *s = a->data, *t = b->data;
+ 	Rune r1, r2;
+-	size_t offa = 0, offb = 0;
+ 
+ 	do {
+-		offa += chartorune(&r1, a->data + offa);
+-		offb += chartorune(&r2, b->data + offb);
+-
+-		if (flags & MOD_D && flags & MOD_I) {
+-			while (offa < a->len && ((!isblankrune(r1) &&
+-			       !isalnumrune(r1)) || (!isprintrune(r1))))
+-				offa += chartorune(&r1, a->data + offa);
+-			while (offb < b->len && ((!isblankrune(r2) &&
+-			       !isalnumrune(r2)) || (!isprintrune(r2))))
+-				offb += chartorune(&r2, b->data + offb);
+-		}
+-		else if (flags & MOD_D) {
+-			while (offa < a->len && !isblankrune(r1) &&
+-			       !isalnumrune(r1))
+-				offa += chartorune(&r1, a->data + offa);
+-			while (offb < b->len && !isblankrune(r2) &&
+-			       !isalnumrune(r2))
+-				offb += chartorune(&r2, b->data + offb);
+-		}
+-		else if (flags & MOD_I) {
+-			while (offa < a->len && !isprintrune(r1))
+-				offa += chartorune(&r1, a->data + offa);
+-			while (offb < b->len && !isprintrune(r2))
+-				offb += chartorune(&r2, b->data + offb);
+-		}
+-		if (flags & MOD_F) {
+-			r1 = toupperrune(r1);
+-			r2 = toupperrune(r2);
+-		}
++		r1 = nextrune(&s, flags);
++		r2 = nextrune(&t, flags);
+ 	} while (r1 && r1 == r2);
+ 
+ 	return r1 - r2;
+ }
+ 
++/* blanks, a minus, digits and a point: no 1e3, inf or 0x10 */
++static long double
++number(char *s)
++{
++	char *p = s;
++
++	p += strspn(p, " \t");
++	p += *p == '-';
++	p += strspn(p, "0123456789");
++	if (*p == '.')
++		p += 1 + strspn(p + 1, "0123456789");
++	*p = '\0';
++
++	return strtold(s, NULL);
++}
++
+ static int
+ slinecmp(struct line *a, struct line *b)
+ {
+ 	int res = 0;
+-	double x, y;
++	long double x, y;
+ 	struct keydef *kd;
+ 
+ 	TAILQ_FOREACH(kd, &kdhead, entry) {
+@@ -190,8 +193,8 @@ slinecmp(struct line *a, struct line *b)
+ 		    TAILQ_LAST(&kdhead, kdhead) != TAILQ_FIRST(&kdhead)) {
+ 			res = 0;
+ 		} else if (kd->flags & MOD_N) {
+-			x = strtod(col1.line.data, NULL);
+-			y = strtod(col2.line.data, NULL);
++			x = number(col1.line.data);
++			y = number(col2.line.data);
+ 			res = (x < y) ? -1 : (x > y);
+ 		} else if (kd->flags & (MOD_D | MOD_F | MOD_I)) {
+ 			res = skipmodcmp(&col1.line, &col2.line, kd->flags);
+@@ -211,30 +214,18 @@ slinecmp(struct line *a, struct line *b)
+ static int
+ check(FILE *fp, const char *fname)
+ {
+-	static struct line prev, cur, tmp;
+-	static size_t prevsize, cursize, tmpsize;
+-	ssize_t len;
+-
+-	if (!prev.data) {
+-		if ((len = getline(&prev.data, &prevsize, fp)) < 0)
+-			eprintf("getline:");
+-		prev.len = len;
+-	}
+-	while ((len = getline(&cur.data, &cursize, fp)) > 0) {
+-		cur.len = len;
+-		if (uflag > slinecmp(&cur, &prev)) {
++	struct linebuf b = EMPTY_LINEBUF;
++	size_t i;
++
++	getlines(fp, &b);
++	for (i = 1; i < b.nlines; i++) {
++		if (uflag > slinecmp(&b.lines[i], &b.lines[i - 1])) {
+ 			if (!Cflag) {
+ 				weprintf("disorder %s: ", fname);
+-				fwrite(cur.data, 1, cur.len, stderr);
++				fwrite(b.lines[i].data, 1, b.lines[i].len, stderr);
+ 			}
+ 			return 1;
+ 		}
+-		tmp = cur;
+-		tmpsize = cursize;
+-		cur = prev;
+-		cursize = prevsize;
+-		prev = tmp;
+-		prevsize = tmpsize;
+ 	}
+ 
+ 	return 0;
+@@ -431,11 +422,9 @@ opts:
+ 	TAILQ_FOREACH(kd, &kdhead, entry)
+ 		if (!kd->flags)
+ 			kd->flags = global_flags;
+-	/* -b shall only apply to custom key definitions */
+ 	if (TAILQ_EMPTY(&kdhead) && global_flags)
+-		addkeydef("1", global_flags & ~(MOD_STARTB | MOD_ENDB));
+-	if (TAILQ_EMPTY(&kdhead) || (!Cflag && !cflag))
+-		addkeydef("1", global_flags & MOD_R);
++		addkeydef("1", global_flags);
++	addkeydef("1", global_flags & MOD_R);
+ 
+ 	if (!argc) {
+ 		if (Cflag || cflag) {

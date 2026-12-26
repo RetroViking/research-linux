@@ -1,0 +1,155 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] od: -c writes \001 as 001, and signed numbers have their sign
+
+1 was the character too. The columns are as wide as POSIX and v7 have them, and wider only where several types have to align. -A n writes no last, empty line, and an offset past the end is an error.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ od.c | 60 ++++++++++++++++++++++++++++++++++++++++++++----------------
+ 1 file changed, 44 insertions(+), 16 deletions(-)
+
+diff --git a/od.c b/od.c
+index 90c1d2b..cc731fa 100644
+--- a/od.c
++++ b/od.c
+@@ -23,25 +23,44 @@ static off_t max = -1;
+ static size_t linelen = 1;
+ static int big_endian;
+ static int vflag = 0;
++/* the columns of a byte, where several types have to align */
++static int cols = 0;
+ 
+ static void
+ printaddress(off_t addr)
+ {
+ 	char fmt[] = "%07j#";
+ 
+-	if (addr_format == 'n') {
+-		fputc(' ', stdout);
+-	} else {
++	if (addr_format != 'n') {
+ 		fmt[4] = addr_format;
+ 		printf(fmt, (intmax_t)addr);
+ 	}
+ }
+ 
++/* the columns that a type's largest value takes */
++static int
++width(const struct type *t)
++{
++	switch (t->format) {
++	case 'o':
++		return (8 * t->len + 2) / 3;
++	case 'x':
++		return 2 * t->len;
++	case 'u':
++		return 8 * t->len * 301 / 1000 + 1;
++	case 'd':
++		return (8 * t->len - 1) * 301 / 1000 + 2;
++	default:
++		return 3;
++	}
++}
++
+ static void
+-printchunk(const unsigned char *s, unsigned char format, size_t len)
++printchunk(const unsigned char *s, const struct type *t)
+ {
+ 	long long res, basefac;
+-	size_t i;
++	size_t i, len = t->len;
++	int w = width(t);
+ 	char fmt[] = " %#*.*ll#";
+ 	unsigned char c;
+ 
+@@ -59,7 +78,7 @@ printchunk(const unsigned char *s, unsigned char format, size_t len)
+ 		['\f'] = "\\f", ['\r'] = "\\r",
+ 	};
+ 
+-	switch (format) {
++	switch (t->format) {
+ 	case 'a':
+ 		c = *s & ~128; /* clear high bit as required by standard */
+ 		if (c < LEN(namedict) || c == 127) {
+@@ -72,7 +91,7 @@ printchunk(const unsigned char *s, unsigned char format, size_t len)
+ 		if (strchr("\a\b\t\n\v\f\r\0", *s)) {
+ 			printf(" %3s", escdict[*s]);
+ 		} else if (!isprint(*s)) {
+-			printf(" %3o", *s);
++			printf(" %03o", *s);
+ 		} else {
+ 			printf(" %3c", *s);
+ 		}
+@@ -89,11 +108,13 @@ printchunk(const unsigned char *s, unsigned char format, size_t len)
+ 				basefac <<= 8;
+ 			}
+ 		}
++		/* a negative number has its sign in its first bit */
++		if (t->format == 'd' && len < sizeof(res) && res >> (8 * len - 1))
++			res -= 1LL << (8 * len);
+ 		fmt[2] = big_endian ? '-' : ' ';
+-		fmt[8] = format;
+-		printf(fmt, (int)(3 * len + len - 1), format == 'o' ?
+-		       (int)(8 * len + 2) / 3 : format == 'x' ?
+-		       (int)(2 * len) : 1, res);
++		fmt[8] = t->format;
++		printf(fmt, cols ? (int)(cols * len - 1) : w,
++		       t->format == 'o' || t->format == 'x' ? w : 1, res);
+ 	}
+ }
+ 
+@@ -110,16 +131,16 @@ printline(const unsigned char *line, size_t len, off_t addr)
+ 			printaddress(addr);
+ 			first = 0;
+ 		} else {
+-			printf("%*c", (addr_format == 'n') ? 1 : 7, ' ');
++			printf("%*s", addr_format == 'n' ? 0 : 7, "");
+ 		}
+ 		for (i = 0; i < len; i += MIN(len - i, t->len)) {
+ 			if (len - i < t->len) {
+ 				tmp = ecalloc(t->len, 1);
+ 				memcpy(tmp, line + i, len - i);
+-				printchunk(tmp, t->format, t->len);
++				printchunk(tmp, t);
+ 				free(tmp);
+ 			} else {
+-				printchunk(line + i, t->format, t->len);
++				printchunk(line + i, t);
+ 			}
+ 		}
+ 		fputc('\n', stdout);
+@@ -162,6 +183,10 @@ od(int fd, char *fname, int last)
+ 		n = read(fd, buf, MIN(skip - addr, sizeof(buf)));
+ 		if (n < 0)
+ 			weprintf("read %s:", fname);
++		if (n == 0 && last) {
++			weprintf("the input ends before the offset\n");
++			return -1;
++		}
+ 		if (n <= 0)
+ 			return n;
+ 		addr += n;
+@@ -188,7 +213,7 @@ od(int fd, char *fname, int last)
+ 	}
+ 	if (lineoff && last)
+ 		printline(line, lineoff, addr - lineoff);
+-	if (last)
++	if (last && addr_format != 'n')
+ 		printline((unsigned char *)"", 0, addr);
+ 	return 0;
+ }
+@@ -355,8 +380,11 @@ main(int argc, char *argv[])
+ 	if (TAILQ_EMPTY(&head))
+ 		addtype('o', 2);
+ 	/* line length is lcm of type lengths and >= 16 by doubling */
+-	TAILQ_FOREACH(t, &head, entry)
++	TAILQ_FOREACH(t, &head, entry) {
+ 		linelen = lcm(linelen, t->len);
++		if (TAILQ_FIRST(&head) != TAILQ_LAST(&head, head))
++			cols = MAX(cols, (width(t) + t->len) / t->len);
++	}
+ 	while (linelen < 16)
+ 		linelen *= 2;
+ 

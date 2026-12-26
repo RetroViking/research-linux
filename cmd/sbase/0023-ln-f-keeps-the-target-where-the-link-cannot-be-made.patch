@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] ln: -f keeps the target where the link cannot be made
+
+ln -sf b b, or ln -sf d/b d, left a link to itself in the place of b, and ln -f dir file deleted file before link() refused a directory.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ln.c | 33 +++++++++++++++++++--------------
+ 1 file changed, 19 insertions(+), 14 deletions(-)
+
+diff --git a/ln.c b/ln.c
+index f62068a..2ebee8d 100644
+--- a/ln.c
++++ b/ln.c
+@@ -65,25 +65,30 @@ main(int argc, char *argv[])
+ 		if (!hastarget)
+ 			target = basename(*argv);
+ 
+-		if (!sflag) {
+-			if (stat(*argv, &st) < 0) {
++		/* before -f unlinks the target, or it is lost for nothing */
++		if (fstatat(AT_FDCWD, *argv, &st, sflag ? AT_SYMLINK_NOFOLLOW : 0) < 0) {
++			if (!sflag) {
+ 				weprintf("stat %s:", *argv);
+ 				ret = 1;
+ 				continue;
+-			} else if (fstatat(dirfd, target, &tst, AT_SYMLINK_NOFOLLOW) < 0) {
+-				if (errno != ENOENT) {
+-					weprintf("fstatat %s %s:", targetdir, target);
+-					ret = 1;
+-					continue;
+-				}
+-			} else if (st.st_dev == tst.st_dev && st.st_ino == tst.st_ino) {
+-				if (!fflag) {
+-					weprintf("%s and %s/%s are the same file\n",
+-							*argv, targetdir, target);
+-					ret = 1;
+-				}
++			}
++		} else if (!sflag && S_ISDIR(st.st_mode)) {
++			weprintf("%s: is a directory\n", *argv);
++			ret = 1;
++			continue;
++		} else if (fstatat(dirfd, target, &tst, AT_SYMLINK_NOFOLLOW) < 0) {
++			if (errno != ENOENT) {
++				weprintf("fstatat %s %s:", targetdir, target);
++				ret = 1;
+ 				continue;
+ 			}
++		} else if (st.st_dev == tst.st_dev && st.st_ino == tst.st_ino) {
++			if (sflag || !fflag) {
++				weprintf("%s and %s/%s are the same file\n",
++						*argv, targetdir, target);
++				ret = 1;
++			}
++			continue;
+ 		}
+ 
+ 		if (fflag && unlinkat(dirfd, target, 0) < 0 && errno != ENOENT) {

@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] tr: -d and -s together, as POSIX and v7 have them
+
+set1 is deleted, and set2 squeezed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tr.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/tr.c b/tr.c
+index 306be67..6a50194 100644
+--- a/tr.c
++++ b/tr.c
+@@ -211,16 +211,16 @@ main(int argc, char *argv[])
+ 	} ARGEND
+ 
+ 	if (!argc || argc > 2 || (dflag == sflag && argc != 2) ||
+-	    (dflag && argc != 1))
++	    (dflag && !sflag && argc != 1))
+ 		usage();
+ 
+ 	set1ranges = makeset(argv[0], &set1, &set1checks);
+ 	if (argc == 2) {
+ 		set2ranges = makeset(argv[1], &set2, &set2checks);
+-		/* sanity checks as we are translating */
+-		if (!set2ranges && !set2checks)
++		/* sanity checks if we are translating; with -ds, set2 is squeezed */
++		if (!dflag && !set2ranges && !set2checks)
+ 			eprintf("cannot map to an empty set.\n");
+-		if (set2checks && set2checks != ISLOWERBIT &&
++		if (!dflag && set2checks && set2checks != ISLOWERBIT &&
+ 		    set2checks != ISUPPERBIT) {
+ 			eprintf("can only map to 'lower' and 'upper' class.\n");
+ 		}

@@ -1,0 +1,70 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] dd: seek counts in blocks of the output
+
+It took ibs for obs, and so wrote at the wrong place where they differ. And conv=block and unblock end their last record.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ dd.c | 19 ++++++++++++++++---
+ 1 file changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/dd.c b/dd.c
+index 0c6153c..565e2d0 100644
+--- a/dd.c
++++ b/dd.c
+@@ -92,13 +92,17 @@ translate(unsigned char *buf, size_t len, const unsigned char *map)
+ 		buf[0] = map[buf[0]];
+ }
+ 
+-/* lines to records of cbs bytes, filled with blanks */
++/* lines to records of cbs bytes, filled with blanks; at the end, len is 0 */
+ static size_t
+ block(unsigned char *d, const unsigned char *s, size_t len, size_t cbs)
+ {
+ 	static size_t col;
+ 	unsigned char *p = d;
+ 
++	if (len == 0 && col > 0) {
++		s = (unsigned char *)"\n";
++		len = 1;
++	}
+ 	for (; len > 0; s++, len--) {
+ 		if (*s == '\n') {
+ 			for (; col < cbs; col++)
+@@ -120,6 +124,8 @@ unblock(unsigned char *d, const unsigned char *s, size_t len, size_t cbs)
+ 	static size_t col, blanks;
+ 	unsigned char *p = d;
+ 
++	if (len == 0 && col > 0)
++		*p++ = '\n';
+ 	for (; len > 0; s++, len--) {
+ 		if (*s == ' ') {
+ 			blanks++;
+@@ -270,9 +276,9 @@ main(int argc, char *argv[])
+ 		}
+ 	}
+ 	if (seek) {
+-		if (!(conv & NOTRUNC) && ftruncate(ofd, seek * ibs) != 0)
++		if (!(conv & NOTRUNC) && ftruncate(ofd, seek * obs) != 0)
+ 			eprintf("ftruncate:");
+-		if (lseek(ofd, seek * ibs, SEEK_SET) < 0)
++		if (lseek(ofd, seek * obs, SEEK_SET) < 0)
+ 			eprintf("lseek:");
+ 		/* XXX: handle non-seekable files */
+ 	}
+@@ -326,6 +332,13 @@ main(int argc, char *argv[])
+ 			if (bs && !(conv & ~(NOERROR | NOTRUNC | SYNC)))
+ 				break;
+ 		}
++		if (eof && cbs) {
++			ret = (conv & UNBLOCK ? unblock : block)
++			      (buf + ipos, NULL, 0, cbs);
++			if (conv & EBCDIC)
++				translate(buf + ipos, ret, ebcdic);
++			ipos += ret;
++		}
+ 		if (ipos == opos)
+ 			break;
+ 		do {

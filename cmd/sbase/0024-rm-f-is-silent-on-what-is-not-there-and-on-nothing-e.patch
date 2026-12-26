@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] rm: -f is silent on what is not there, and on nothing else
+
+POSIX wants the error, and the exit status, for a directory without -r, as v7 had them.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ libutil/recurse.c | 2 +-
+ libutil/rm.c      | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/libutil/recurse.c b/libutil/recurse.c
+index e66efaf..8561056 100644
+--- a/libutil/recurse.c
++++ b/libutil/recurse.c
+@@ -32,7 +32,7 @@ recurse(int dirfd, const char *name, void *data, struct recursor *r)
+ 		flags |= AT_SYMLINK_NOFOLLOW;
+ 
+ 	if (fstatat(dirfd, name, &st, flags) < 0) {
+-		if (!(r->flags & SILENT)) {
++		if (!(r->flags & SILENT) || (errno != ENOENT && errno != ENOTDIR)) {
+ 			weprintf("stat %s:", r->path);
+ 			recurse_status = 1;
+ 		}
+diff --git a/libutil/rm.c b/libutil/rm.c
+index ff4afeb..daee3f3 100644
+--- a/libutil/rm.c
++++ b/libutil/rm.c
+@@ -42,7 +42,8 @@ rm(int dirfd, const char *name, struct stat *st, void *data, struct recursor *r)
+ 	return;
+ 
+ err:
+-	if (!ignore) {
++	/* -f is for what is not there, and for nothing else */
++	if (!ignore || errno != ENOENT) {
+ 		weprintf("cannot remove '%s':", r->path);
+ 		rm_status = 1;
+ 	}

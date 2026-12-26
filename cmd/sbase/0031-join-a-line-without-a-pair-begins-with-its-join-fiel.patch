@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:54 +0200
+Subject: [PATCH] join: a line without a pair begins with its join field too
+
+And no separator ends the lines of a file that has only that field.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ join.c | 32 ++++++++------------------------
+ 1 file changed, 8 insertions(+), 24 deletions(-)
+
+diff --git a/join.c b/join.c
+index a9026a3..1f7ff73 100644
+--- a/join.c
++++ b/join.c
+@@ -133,42 +133,24 @@ prjoin(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ 				prsep();
+ 		}
+ 	} else {
+-		prfield(joinfield);
+-		prsep();
+-
++		if (joinfield)
++			prfield(joinfield);
+ 		for (i = 0; i < la->nf; i++) {
+ 			if (i != jfa) {
+-				prfield(&la->fields[i]);
+ 				prsep();
++				prfield(&la->fields[i]);
+ 			}
+ 		}
+ 		for (i = 0; i < lb->nf; i++) {
+ 			if (i != jfb) {
++				prsep();
+ 				prfield(&lb->fields[i]);
+-				if (i < lb->nf - 1)
+-					prsep();
+ 			}
+ 		}
+ 	}
+ 	putchar('\n');
+ }
+ 
+-/* a line without a pair, from la or lb: the other is NULL */
+-static void
+-prline(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+-{
+-	static struct jline none;
+-	struct jline *lp = la ? la : lb;
+-
+-	if (oflag) {
+-		prjoin(la ? la : &none, lb ? lb : &none, jfa, jfb);
+-		return;
+-	}
+-	if (fwrite(lp->text.data, 1, lp->text.len, stdout) != lp->text.len)
+-		eprintf("fwrite:");
+-	putchar('\n');
+-}
+-
+ static int
+ jlinecmp(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ {
+@@ -377,6 +359,8 @@ freespecs(struct outlist *olp)
+ static void
+ join(FILE *fa, FILE *fb, size_t jfa, size_t jfb)
+ {
++	/* the pair of a line that has none */
++	static struct jline none;
+ 	struct span spa, spb;
+ 	int cmp, eofa, eofb;
+ 
+@@ -391,13 +375,13 @@ join(FILE *fa, FILE *fb, size_t jfa, size_t jfb)
+ 		      jlinecmp(spa.lines[0], spb.lines[0], jfa, jfb);
+ 		if (cmp < 0) {
+ 			if (unpairsa)
+-				prline(spa.lines[0], NULL, jfa, jfb);
++				prjoin(spa.lines[0], &none, jfa, jfb);
+ 			if (!addtospan(&spa, fa, RESET))
+ 				spa.nl = 0;
+ 		}
+ 		if (cmp > 0 || cmp == FIELD_ERROR) {
+ 			if (unpairsb)
+-				prline(NULL, spb.lines[0], jfa, jfb);
++				prjoin(&none, spb.lines[0], jfa, jfb);
+ 			if (!addtospan(&spb, fb, RESET))
+ 				spb.nl = 0;
+ 		}

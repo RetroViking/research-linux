@@ -1,0 +1,301 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:20:53 +0200
+Subject: [PATCH] expr: every value is a string
+
+As in v7's. A sum had no string, and = < > read it: expr 1 + 1 = 2 crashed. The string 0 was true, for |, & and the exit status. And a pattern is matched from the first character, not with a ^ put before it, which held only for the first branch of a\|b and broke one that has its own.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ expr.c | 198 +++++++++++++++++++++++++--------------------------------
+ 1 file changed, 85 insertions(+), 113 deletions(-)
+
+diff --git a/expr.c b/expr.c
+index 044c6c1..1cc5d53 100644
+--- a/expr.c
++++ b/expr.c
+@@ -1,5 +1,6 @@
+ /* See LICENSE file for copyright and license details. */
+ #include <limits.h>
++#include <locale.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -12,96 +13,86 @@ enum {
+ 	VAL = CHAR_MAX + 1, GE, LE, NE
+ };
+ 
+-struct val {
+-	char *str;
+-	long long num;
+-};
++/* every value is a string, as in v7's: a sum is the same as what was typed */
++static char *
++str(long long n)
++{
++	char *s = enmalloc(3, 3 * sizeof(n));
+ 
+-static void
+-tonum(struct val *v)
++	snprintf(s, 3 * sizeof(n), "%lld", n);
++	return s;
++}
++
++static long long
++num(const char *s)
+ {
+ 	const char *errstr;
+-	long long d;
+-
+-	/* check if val is the result of an earlier calculation */
+-	if (!v->str)
+-		return;
++	long long n;
+ 
+-	d = strtonum(v->str, LLONG_MIN, LLONG_MAX, &errstr);
++	n = strtonum(s, LLONG_MIN, LLONG_MAX, &errstr);
+ 	if (errstr)
+-		enprintf(2, "error: expected integer, got %s\n", v->str);
+-	v->num = d;
++		enprintf(2, "error: expected integer, got %s\n", s);
++	return n;
+ }
+ 
+-static void
+-ezero(struct val *v)
++static long long
++divisor(const char *s)
+ {
+-	if (v->num != 0)
+-		return;
+-	enprintf(2, "division by zero\n");
++	long long n;
++
++	if (!(n = num(s)))
++		enprintf(2, "division by zero\n");
++	return n;
+ }
+ 
++/* empty, or 0 */
+ static int
+-valcmp(struct val *a, struct val *b)
++null(const char *s)
++{
++	const char *errstr;
++
++	return !*s || (!strtonum(s, LLONG_MIN, LLONG_MAX, &errstr) && !errstr);
++}
++
++static int
++valcmp(const char *a, const char *b)
+ {
+-	int ret;
+ 	const char *err1, *err2;
+ 	long long d1, d2;
+ 
+-	d1 = strtonum(a->str, LLONG_MIN, LLONG_MAX, &err1);
+-	d2 = strtonum(b->str, LLONG_MIN, LLONG_MAX, &err2);
+-
+-	if (!err1 && !err2) {
+-		ret = (d1 > d2) - (d1 < d2);
+-	} else {
+-		ret = strcmp(a->str, b->str);
+-	}
++	d1 = strtonum(a, LLONG_MIN, LLONG_MAX, &err1);
++	d2 = strtonum(b, LLONG_MIN, LLONG_MAX, &err2);
+ 
+-	return ret;
++	return err1 || err2 ? strcmp(a, b) : (d1 > d2) - (d1 < d2);
+ }
+ 
+-static void
+-match(struct val *vstr, struct val *vregx, struct val *ret)
++/* from the first character on: a match there is the leftmost one */
++static char *
++match(char *s, char *regx)
+ {
+ 	regex_t re;
+-	regmatch_t matches[2];
+-	size_t anchlen;
+-	char *s, *p, *anchreg;
+-	char *str = vstr->str, *regx = vregx->str;
+-
+-	/* anchored regex */
+-	anchlen = strlen(regx) + 1 + 1;
+-	anchreg = emalloc(anchlen);
+-	estrlcpy(anchreg, "^", anchlen);
+-	estrlcat(anchreg, regx, anchlen);
+-	enregcomp(3, &re, anchreg, 0);
+-	free(anchreg);
+-
+-	if (regexec(&re, str, 2, matches, 0)) {
+-		regfree(&re);
+-		ret->str = re.re_nsub ? "" : NULL;
+-		return;
+-	} else if (re.re_nsub) {
+-		regfree(&re);
+-
+-		s = str + matches[1].rm_so;
+-		p = str + matches[1].rm_eo;
+-		*p = '\0';
+-		ret->str = enstrdup(3, s);
+-		return;
+-	} else {
+-		regfree(&re);
+-		str += matches[0].rm_so;
+-		ret->num = utfnlen(str, matches[0].rm_eo - matches[0].rm_so);
+-		return;
+-	}
++	regmatch_t m[2];
++	size_t nsub;
++	int r;
++
++	enregcomp(3, &re, regx, 0);
++	r = regexec(&re, s, 2, m, 0) || m[0].rm_so;
++	nsub = re.re_nsub;
++	regfree(&re);
++
++	if (!nsub)
++		return str(r ? 0 : utfnlen(s, m[0].rm_eo));
++	if (r || m[1].rm_so < 0)
++		return "";
++	s = enstrdup(3, s + m[1].rm_so);
++	s[m[1].rm_eo - m[1].rm_so] = '\0';
++	return s;
+ }
+ 
+ static void
+-doop(int *ophead, int *opp, struct val *valhead, struct val *valp)
++doop(int *ophead, int *opp, char **valhead, char **valp)
+ {
+-	struct val ret = { .str = NULL, .num = 0 }, *a, *b;
+-	int op;
++	char *a, *b, *ret = NULL;
+ 
+ 	/* an operation "a op b" needs an operator and two values */
+ 	if (opp[-1] == '(')
+@@ -109,46 +100,34 @@ doop(int *ophead, int *opp, struct val *valhead, struct val *valp)
+ 	if (valp - valhead < 2)
+ 		enprintf(2, "syntax error: missing expression or extra operator\n");
+ 
+-	a = valp - 2;
+-	b = valp - 1;
+-	op = opp[-1];
+-
+-	switch (op) {
+-	case '|':
+-		if      ( a->str && *a->str) ret.str = a->str;
+-		else if (!a->str &&  a->num) ret.num = a->num;
+-		else if ( b->str && *b->str) ret.str = b->str;
+-		else                         ret.num = b->num;
+-		break;
+-	case '&':
+-		if (((a->str && *a->str) || a->num) &&
+-		    ((b->str && *b->str) || b->num)) {
+-			ret.str = a->str;
+-			ret.num = a->num;
+-		}
+-		break;
+-
+-	case '=': ret.num = (valcmp(a, b) == 0); break;
+-	case '>': ret.num = (valcmp(a, b) >  0); break;
+-	case GE : ret.num = (valcmp(a, b) >= 0); break;
+-	case '<': ret.num = (valcmp(a, b) <  0); break;
+-	case LE : ret.num = (valcmp(a, b) <= 0); break;
+-	case NE : ret.num = (valcmp(a, b) != 0); break;
+-
+-	case '+': tonum(a); tonum(b);           ret.num = a->num + b->num; break;
+-	case '-': tonum(a); tonum(b);           ret.num = a->num - b->num; break;
+-	case '*': tonum(a); tonum(b);           ret.num = a->num * b->num; break;
+-	case '/': tonum(a); tonum(b); ezero(b); ret.num = a->num / b->num; break;
+-	case '%': tonum(a); tonum(b); ezero(b); ret.num = a->num % b->num; break;
+-
+-	case ':': match(a, b, &ret); break;
++	a = valp[-2];
++	b = valp[-1];
++
++	switch (opp[-1]) {
++	case '|': ret = !null(a) ? a : !null(b) ? b : "0"; break;
++	case '&': ret = null(a) || null(b) ? "0" : a;      break;
++
++	case '=': ret = str(valcmp(a, b) == 0); break;
++	case '>': ret = str(valcmp(a, b) >  0); break;
++	case GE : ret = str(valcmp(a, b) >= 0); break;
++	case '<': ret = str(valcmp(a, b) <  0); break;
++	case LE : ret = str(valcmp(a, b) <= 0); break;
++	case NE : ret = str(valcmp(a, b) != 0); break;
++
++	case '+': ret = str(num(a) + num(b));     break;
++	case '-': ret = str(num(a) - num(b));     break;
++	case '*': ret = str(num(a) * num(b));     break;
++	case '/': ret = str(num(a) / divisor(b)); break;
++	case '%': ret = str(num(a) % divisor(b)); break;
++
++	case ':': ret = match(a, b); break;
+ 	}
+ 
+ 	valp[-2] = ret;
+ }
+ 
+ static int
+-lex(char *s, struct val *v)
++lex(char *s)
+ {
+ 	int type = VAL;
+ 	char *ops = "|&=><+-*/%():";
+@@ -167,7 +146,7 @@ lex(char *s, struct val *v)
+ static int
+ parse(char *expr[], int numexpr)
+ {
+-	struct val *valhead, *valp, v = { .str = NULL, .num = 0 };
++	char **valhead, **valp;
+ 	int *ophead, *opp, type, lasttype = 0;
+ 	char prec[] = {
+ 		[ 0 ] = 0, [VAL] = 0, ['('] = 0, [')'] = 0,
+@@ -182,12 +161,9 @@ parse(char *expr[], int numexpr)
+ 	valp = valhead = enreallocarray(3, NULL, numexpr, sizeof(*valp));
+ 	opp = ophead = enreallocarray(3, NULL, numexpr, sizeof(*opp));
+ 	for (; *expr; expr++) {
+-		switch ((type = lex(*expr, &v))) {
++		switch ((type = lex(*expr))) {
+ 		case VAL:
+-			/* treatment of *expr is not known until
+-			 * doop(); treat as a string for now */
+-			valp->str = *expr;
+-			valp++;
++			*valp++ = *expr;
+ 			break;
+ 		case '(':
+ 			*opp++ = type;
+@@ -210,8 +186,6 @@ parse(char *expr[], int numexpr)
+ 			break;
+ 		}
+ 		lasttype = type;
+-		v.str = NULL;
+-		v.num = 0;
+ 	}
+ 	while (opp > ophead)
+ 		doop(ophead, opp--, valhead, valp--);
+@@ -220,12 +194,9 @@ parse(char *expr[], int numexpr)
+ 	if (--valp > valhead)
+ 		enprintf(2, "syntax error: extra expression\n");
+ 
+-	if (valp->str)
+-		puts(valp->str);
+-	else
+-		printf("%lld\n", valp->num);
++	puts(*valp);
+ 
+-	return (valp->str && *valp->str) || valp->num;
++	return !null(*valp);
+ }
+ 
+ int
+@@ -234,6 +205,7 @@ main(int argc, char *argv[])
+ 	int ret;
+ 
+ 	argv0 = *argv, argv0 ? (argc--, argv++) : (void *)0;
++	setlocale(LC_CTYPE, "");
+ 
+ 	ret = !parse(argv, argc);
+ 
