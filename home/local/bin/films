@@ -46,7 +46,11 @@ class Films(SimpleHTTPRequestHandler):
 		self.reply(200, DAV='1', Allow='OPTIONS, GET, HEAD, PROPFIND')
 
 	def do_PROPFIND(self):
-		self.rfile.read(int(self.headers.get('Content-Length', 0)))
+		# a longer one, from anyone on the network, would fill the memory
+		n = int(self.headers.get('Content-Length', 0))
+		if not 0 <= n < 1 << 16:
+			return self.send_error(413)
+		self.rfile.read(n)
 		p = self.translate_path(self.path)
 		if not os.path.exists(p):
 			return self.send_error(404)
