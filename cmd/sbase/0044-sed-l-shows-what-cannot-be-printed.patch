@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:17:21 +0200
+Subject: [PATCH] sed: l shows what cannot be printed
+
+An escape, a control character, a newline that N joined: l wrote them as
+they are, though to show them is all that it is for.  POSIX has them in
+octal, as the bytes that are no character were already, and GNU's has
+the newline as \n.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sed.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/sed.c b/sed.c
+index ddb43ea..9962de0 100644
+--- a/sed.c
++++ b/sed.c
+@@ -1316,7 +1316,8 @@ cmd_l(Cmd *c)
+ 	char *escapes[] = { /* FIXME: 7 entries and search instead of 127 */
+ 		['\\'] = "\\\\", ['\a'] = "\\a", ['\b'] = "\\b",
+ 		['\f'] = "\\f" , ['\r'] = "\\r", ['\t'] = "\\t",
+-		['\v'] = "\\v" , [0x7f] = NULL, /* fill out the table */
++		['\v'] = "\\v" , ['\n'] = "\\n",
++		[0x7f] = NULL, /* fill out the table */
+ 	};
+ 
+ 	if (!in_range(c))
+@@ -1335,7 +1336,7 @@ cmd_l(Cmd *c)
+ 			for (; p < end; p++)
+ 				printf("\\%03hho", (unsigned char)*p);
+ 			break;
+-		} else if (r == Runeerror) {
++		} else if (r == Runeerror || !isprintrune(r)) {
+ 			for (; rlen; rlen--, p++)
+ 				printf("\\%03hho", (unsigned char)*p);
+ 		} else {

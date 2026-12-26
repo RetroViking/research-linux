@@ -80,7 +80,12 @@ def sed():
 			one + C('ai') + '\\\nnew', one + 'c\\\nnew'] + ([] if deep else
 			[a + '{\n' + '\n'.join(do(1) for _ in range(2)) + '\n}']))
 	p = '\n'.join(do() for _ in range(R.randint(1, 4))) + '\n'
-	return {'f': lines() or 'a\n', 's': C(['', '', '', ':a\ns/o/X/\nta\n']) + p}, \
+	f = lines() or 'a\n'
+	# l shows what hides, so there must be some; first, or a line may be long
+	if R.random() < .2:
+		p = C(['l\n', '$!N\nl\n']) + p
+		f = ''.join(C('\t\a\b\f\v\r\33\1\177\\') if c in 'bo' else c for c in f)
+	return {'f': f, 's': C(['', '', '', ':a\ns/o/X/\nta\n']) + p}, \
 		'sed %s-f s f' % C(['', '-n '])
 
 # not asked: -w of what has a shorter match too, which GNU's tries, and two of
@@ -317,7 +322,9 @@ try:
 			f, c = g()
 			lc = 'C'
 			# letters of several bytes, in the text and the patterns alone
-			if g in (sed, grep) and R.random() < .3:
+			# not for sed's l, as GNU's hides them too
+			if g in (sed, grep) and R.random() < .3 and \
+					'l\n' not in f.get('s', ''):
 				lc = 'en_US.UTF-8'
 				f = {k: t.translate(LETTERS) for k, t in f.items()}
 				c = "'".join(x.translate(LETTERS) if i % 2 else x
