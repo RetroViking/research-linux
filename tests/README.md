@@ -129,7 +129,8 @@ change to that program: it is setuid root, and your letters are in its hands.
 
 ## Comparing the disk with hier(7)
 
-`hier` prints each file that hier(7) leaves out, and each name in it that is not on the disk.
+`hier` prints each file that hier(7) leaves out, each name in it that is not on the disk, and each
+program that has no page: write one, or add its name to adb(1), the page of those that explain themselves.
 `makeall` runs it each time it builds or removes something, so silence is the normal answer.
 It reads the page in `../root`, not the installed one, or the page you name: `./hier <page>`.
 

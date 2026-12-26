@@ -1,0 +1,83 @@
+.TH ADB 1
+.SH NAME
+adb, curl, fc-cache, fc-list, fc-match, ffmpeg, ffprobe, firefox, ldd, mpv,
+npm, pdp11, ping, scantailor-advanced, xdotool \- programs that explain
+themselves
+.SH DESCRIPTION
+The makers of these programs have no page for them,
+or one that only Perl or Python can make.
+This one says what each does, and how it shows its help.
+.TP
+.B adb
+speaks to an Android phone that is on USB.
+The phone asks first if it may.
+.B adb devices
+lists the phones,
+.B adb shell
+opens the shell of one, and
+.B adb help
+is its help.
+.TP
+.B curl
+gets a file from an address, and with
+.B \-O
+keeps its name.
+.B curl \-\-help all
+lists the options, and
+.B curl \-\-manual
+is the whole manual.
+.TP
+.BR fc-list ", " "fc-match \fIname\fP" ", " "fc-cache \-r"
+list the fonts, say which one a name gives, and index them again.
+Each has
+.BR \-\-help .
+.TP
+.B ffmpeg
+converts sound and films, by the ends of their names:
+.BR "ffmpeg \-i a.wav a.mp3" .
+.B ffmpeg \-h long
+is its help, and
+.B \-h full
+shows thousands of options more.
+.TP
+.B ffprobe \fIfile\fP
+says what is in a film or a song.
+.TP
+.B firefox
+is the web browser:
+.BR "firefox \-\-help" .
+.TP
+.B ldd \fIprogram\fP
+says which libraries a program takes, and where they are.
+A static program takes none.
+.TP
+.B mpv
+plays films, with the keys of ~/local/etc/mpv/input.conf.
+.B mpv \-\-list\-options
+lists its options.
+.TP
+.B npm
+gets programs in JavaScript:
+.BR "npm help" .
+.TP
+.B pdp11
+is a PDP-11.
+It explains itself when you type
+.B help
+at its prompt.
+/usr/src/tests/v7/ask starts v7 on it.
+.TP
+.B ping
+asks a computer if it is there, until you press Ctrl+C:
+.BR "ping \-h" .
+.TP
+.B scantailor-advanced
+cleans scanned pages.
+It has its window, and no other help.
+.TP
+.B xdotool
+types and clicks for you:
+.B xdotool help
+lists its commands.
+.SH "SEE ALSO"
+hier(7), which has a line for each program
