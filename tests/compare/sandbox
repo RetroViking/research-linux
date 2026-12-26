@@ -137,15 +137,6 @@ install: ga
 		\$CC -o \$D/bin/uses u.c -L$R/lib -llb
 	}
 	!
-	recipe cmd/mod <<-!
-	deps=lb ver='echo 5'
-	build() {
-		mkdir -p \$D/bin \$D/usr/lib/lb-1.0
-		unpack file://$U/lb-1.0.tar.gz -C \$D/bin \\
-			--strip-components 1 '*/lb.c'
-		echo >\$D/usr/lib/lb-1.0/mod
-	}
-	!
 	recipe cmd/mu <<-!
 	static=musl url=file://$U/lb-1.0.tar.gz ver='echo 3'
 	build() {

@@ -1,7 +1,0 @@
-# for mako
-git=https://github.com/pallets/markupsafe
-ref='tags/[0-9]*'
-deps=python
-build() {
-	pymod src/markupsafe
-}

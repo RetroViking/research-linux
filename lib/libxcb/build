@@ -4,7 +4,7 @@
 # DRI2 stays, though nothing uses it: mesa's gl.pc names it, for builds
 url='https://www.x.org/releases/individual/lib/libxcb-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libxcb'
-deps='xcb-proto libXau libXdmcp'
+deps='python libXau libXdmcp'
 conf='--disable-composite --disable-damage --disable-dbe --disable-dpms \
 	--disable-record --disable-screensaver --disable-xfree86-dri \
 	--disable-xtest --disable-xv --disable-xvmc --disable-xinput \
@@ -14,6 +14,13 @@ x='composite damage dbe dpms ge record screensaver xevie xf86dri xinput xprint
 	xselinux xtest xv xvmc'
 rm=`for h in $x; do echo usr/include/xcb/$h.h; done`
 build() {
+	# X's protocol, from which it is generated
+	p=https://www.x.org/releases/individual/proto
+	mkdir proto
+	unpack $p/xcb-proto-`latest $p/ xcb-proto`.tar.xz -C proto \
+		--strip-components 1
+	(cd proto; ./configure --prefix=$PWD/i; make install)
+	export PKG_CONFIG_PATH=$PWD/proto/i/share/pkgconfig
 	std
 	cd $D/lib
 	$CC -shared -Wl,-soname,libxcb.so.1 -o libxcb.so.1 \

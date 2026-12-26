@@ -80,9 +80,6 @@ life() {
 	step 'the bad release is passed over'
 	step 'and forth' -b lb
 	step 'what is static holds musl' musl
-	step 'a version forgotten' mod
-	step 'back from it' -b mod
-	step 'its bad one is passed over' -n
 	step 'nothing to go back to' -b own
 	step 'go back on nothing' -b
 	>$T/offline

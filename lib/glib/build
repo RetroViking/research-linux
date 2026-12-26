@@ -4,7 +4,7 @@
 # libgthread is empty, and nothing here uses introspection
 git=https://gitlab.gnome.org/GNOME/glib.git
 ref='tags/2.[0-9][02468].*'
-deps='pcre2 libffi zlib packaging'
+deps='pcre2 libffi zlib python'
 conf='-Dlibmount=disabled -Dselinux=disabled -Dintrospection=disabled \
 	-Dman-pages=disabled -Dtests=false -Dsysprof=disabled -Dnls=disabled \
 	--bindir=/usr/lib/build'

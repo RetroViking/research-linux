@@ -1,7 +1,0 @@
-# for mesa's build
-git=https://github.com/yaml/pyyaml
-ref='tags/[0-9]*'
-deps=python
-build() {
-	pymod lib/yaml
-}

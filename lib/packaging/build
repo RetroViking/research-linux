@@ -1,7 +1,0 @@
-# for mesa's and GLib's builds
-git=https://github.com/pypa/packaging
-ref='tags/[0-9]*'
-deps=python
-build() {
-	pymod src/packaging
-}

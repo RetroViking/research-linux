@@ -201,11 +201,17 @@ get() {
 	fi
 }
 
-# for recipes: copies the directory of a Python module
+# for recipes: gets Python modules, for this build alone
+# a source has its module at the top, in src or in lib
 pymod() {
-	l=`python3 -c 'import sysconfig; print(sysconfig.get_path("purelib"))'`
-	mkdir -p $D$l
-	cp -R $1 $D$l
+	for m
+	do	w=`latest https://pypi.org/simple/$m/ $m`
+		mkdir $m
+		unpack https://files.pythonhosted.org/packages/source/`expr $m : '\(.\)'`/$m/$m-$w.tar.gz \
+			-C $m --strip-components 1
+		PYTHONPATH=$PWD/$m:$PWD/$m/src:$PWD/$m/lib${PYTHONPATH:+:$PYTHONPATH}
+	done
+	export PYTHONPATH
 }
 
 # for recipes: unpacks these packages of Void Linux into $D/x
@@ -454,7 +460,7 @@ place() {
 	# the version before stays in old, for -b
 	# links take no time, but FAT, in /boot, has none
 	# 700, as an old setuid program may have a hole
-	# no version, if a release that $p needs had it forgotten
+	# no version, where the last run was cut before it wrote one
 	# -e, so that a full disk stops it
 	# but one of -b's that was cut short has it in old already
 	test -f files && doas sh -ec 'case $1 in
@@ -512,21 +518,6 @@ place() {
 		esac
 		news -23 gone
 	fi
-	# a directory it left, with others' files in it (python3.15, at 3.16)
-	# those that need $p forget their version, to be built in the new one
-	# but not if one that doesn't need it is there too (/usr/lib)
-	comm -23 files files.new 2>/dev/null | (cd $S; while read d
-	do	test -d "$d" || continue
-		q=`grep -lxF "$d" */files */*/files |
-			sed "\|^$P/files$|d; s|/files$||"`
-		for f in $q
-		do	case " `needs $f` " in
-			*" $p "*)	;;
-			*)	continue 2
-			esac
-		done
-		for f in $q; do rm -f $f/version; done
-	done)
 	mv files.new files
 }
 

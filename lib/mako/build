@@ -1,7 +1,0 @@
-# for mesa's build
-git=https://github.com/sqlalchemy/mako
-ref='tags/rel_*'
-deps='python markupsafe'
-build() {
-	pymod mako
-}
