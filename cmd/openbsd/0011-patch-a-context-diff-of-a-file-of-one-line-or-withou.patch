@@ -1,0 +1,108 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:01:42 +0200
+Subject: [PATCH] patch: a context diff of a file of one line, or without a
+ last newline
+
+Three faults in how the old and the new half are read, which showed on
+random files, by diff -c a b | patch a:
+
+A hunk that only adds lines leaves its old half out.  If that is one
+line long, it passed for a hunk without context, though the new half has
+that line, so what goes before it was put after it, without a word.
+
+\ No newline at end of file was looked for behind the last old line only
+if that line changes, and the patch was malformed if it does not.
+
+And where the old half is left out, its last line lacks the newline too,
+if it is the last line of the new.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ usr.bin/patch/pch.c | 24 ++++++++++++++----------
+ 1 file changed, 14 insertions(+), 10 deletions(-)
+
+diff --git a/usr.bin/patch/pch.c b/usr.bin/patch/pch.c
+index 73f4bb1..1215e49 100644
+--- a/usr.bin/patch/pch.c
++++ b/usr.bin/patch/pch.c
+@@ -508,6 +508,7 @@ another_hunk(void)
+ 	off_t	repl_backtrack_position;	/* file pos of first repl line */
+ 	LINENUM	repl_patch_line;		/* input line number for same */
+ 	LINENUM	ptrn_copiable;			/* # of copiable lines in ptrn */
++	LINENUM	repl_copiable;			/* and in repl */
+ 	char	*s;
+ 	int	context = 0;
+ 	int	ret;
+@@ -533,6 +534,7 @@ another_hunk(void)
+ 		repl_backtrack_position = 0;
+ 		repl_patch_line = 0;
+ 		ptrn_copiable = 0;
++		repl_copiable = 0;
+ 
+ 		ret = pgetline(&buf, &bufsz, pfp);
+ 		p_input_line++;
+@@ -720,14 +722,6 @@ another_hunk(void)
+ 					p_end--;
+ 					return false;
+ 				}
+-				if (p_end == p_ptrn_lines) {
+-					if (remove_special_line()) {
+-						int	len;
+-
+-						len = strlen(p_line[p_end]) - 1;
+-						(p_line[p_end])[len] = 0;
+-					}
+-				}
+ 				break;
+ 			case '\t':
+ 			case '\n':	/* assume the 2 spaces got eaten */
+@@ -759,6 +753,8 @@ another_hunk(void)
+ 				context++;
+ 				if (!repl_beginning)
+ 					ptrn_copiable++;
++				else
++					repl_copiable++;
+ 				p_line[p_end] = savestr(buf + 2);
+ 				if (out_of_mem) {
+ 					p_end--;
+@@ -772,6 +768,10 @@ another_hunk(void)
+ 				}
+ 				malformed();
+ 			}
++			/* the last old line, changed or not, may lack its newline */
++			if (p_end == p_ptrn_lines && p_line[p_end] &&
++			    remove_special_line())
++				p_line[p_end][strlen(p_line[p_end]) - 1] = 0;
+ 			/* set up p_len for strncmp() so we don't have to */
+ 			/* assume null termination */
+ 			if (p_line[p_end])
+@@ -794,7 +794,7 @@ hunk_done:
+ 
+ 			/* redundant 'new' context lines were omitted - set */
+ 			/* up to fill them in from the old file context */
+-			if (!p_context && p_repl_lines == 1) {
++			if (!p_context && !ptrn_copiable && p_repl_lines == 1) {
+ 				p_repl_lines = 0;
+ 				p_max--;
+ 			}
+@@ -802,7 +802,7 @@ hunk_done:
+ 			filldst = repl_beginning + 1;
+ 			fillcnt = p_repl_lines;
+ 			p_end = p_max;
+-		} else if (!p_context && fillcnt == 1) {
++		} else if (!p_context && !repl_copiable && fillcnt == 1) {
+ 			/* the first hunk was a null hunk with no context */
+ 			/* and we were expecting one line -- fix it up. */
+ 			while (filldst < p_end) {
+@@ -861,6 +861,10 @@ hunk_done:
+ 			if (remove_special_line()) {
+ 				p_len[p_end] -= 1;
+ 				(p_line[p_end])[p_len[p_end]] = 0;
++				/* the old half, filled in from the new, ends in it too */
++				if (p_ptrn_lines < p_end &&
++				    p_line[p_ptrn_lines] == p_line[p_end])
++					p_len[p_ptrn_lines] -= 1;
+ 			}
+ 		}
+ 	} else if (diff_type == UNI_DIFF) {

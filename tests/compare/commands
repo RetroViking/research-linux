@@ -241,6 +241,23 @@ def files():
 			fi
 		done'''
 
+# from a to b by a difference: the judge needs none, and copies b
+# not asked: one without context, which patch may take for one the other way
+#	around, and -c backwards, whose end patch misses in a file of a line or two
+def rounds():
+	a = text(most=12)
+	l = a.split('\n')
+	for _ in range(R.randint(1, 3)):
+		i = R.randint(0, len(l))
+		l[i:i + R.randint(0, 2)] = R.sample(WORDS, R.randint(0, 2))
+	b = '\n'.join(l)
+	ways = ['diff %s a b | patch -s -V none a' % C(['-u', '-c', '-U1']),
+		'diff -u b a | patch -s -R -V none a']
+	if a[-1:] == b[-1:] == '\n':
+		ways.append('(diff -e a b; echo w) | ed -s a')
+	return {'a': a, 'b': b}, 'cmp -s a b || case $PATH in *gnu:*) cp b a;; ' + \
+		'*) %s;; esac' % C(ways)
+
 # GNU's own names for these, and the ones that a judge needs beside them
 GNU = '''basename cat chmod cksum comm cp cut dd dirname env expand expr fold
 head join ln ls mkdir mv od paste printf readlink rm rmdir sort split tail
@@ -305,7 +322,7 @@ def upto(s):
 	return l[:next((i for i, x in enumerate(l) if x[:1] == '?'), len(l))]
 
 ALL = [ed, sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
-	od, printf, test, chmod, dd, names, files]
+	od, printf, test, chmod, dd, names, files, rounds]
 LETTERS = str.maketrans({'o': '€', 'f': 'ф'})
 d = tempfile.mkdtemp()
 # stopped, it still removes d, which is in memory
