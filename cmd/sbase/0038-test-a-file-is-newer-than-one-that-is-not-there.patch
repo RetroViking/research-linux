@@ -7,9 +7,22 @@ As POSIX has it since 2024. And -s of a file of 4 GB is true, where an int took 
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ test.1 |  1 +
  test.c | 17 ++++++-----------
- 1 file changed, 6 insertions(+), 11 deletions(-)
+ 2 files changed, 7 insertions(+), 11 deletions(-)
 
+diff --git a/test.1 b/test.1
+index b185e02..c722352 100644
+--- a/test.1
++++ b/test.1
+@@ -126,6 +126,7 @@ True if file
+ .Op Fl nt )
+ file
+ .Ar f2 .
++A file is newer than one that does not exist.
+ .El
+ .Pp
+ As in Version 7, ! binds tighter than
 diff --git a/test.c b/test.c
 index 7bc7037..9aa858f 100644
 --- a/test.c

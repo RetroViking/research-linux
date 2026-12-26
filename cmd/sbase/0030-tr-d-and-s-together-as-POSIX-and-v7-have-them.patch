@@ -11,7 +11,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/tr.c b/tr.c
-index 306be67..6a50194 100644
+index 306be67..3863466 100644
 --- a/tr.c
 +++ b/tr.c
 @@ -211,16 +211,16 @@ main(int argc, char *argv[])
@@ -27,7 +27,7 @@ index 306be67..6a50194 100644
  		set2ranges = makeset(argv[1], &set2, &set2checks);
 -		/* sanity checks as we are translating */
 -		if (!set2ranges && !set2checks)
-+		/* sanity checks if we are translating; with -ds, set2 is squeezed */
++		/* sanity checks if we are translating, not squeezing set2 */
 +		if (!dflag && !set2ranges && !set2checks)
  			eprintf("cannot map to an empty set.\n");
 -		if (set2checks && set2checks != ISLOWERBIT &&

@@ -7,9 +7,34 @@ It wrote into a constant for %b, %c and numbers that had no argument. In C:\\cod
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ printf.1 |  9 +++----
  printf.c | 72 +++++++++++++++++++++++++++++++++++++++++---------------
- 1 file changed, 53 insertions(+), 19 deletions(-)
+ 2 files changed, 56 insertions(+), 25 deletions(-)
 
+diff --git a/printf.1 b/printf.1
+index 67456e4..af1620b 100644
+--- a/printf.1
++++ b/printf.1
+@@ -18,16 +18,13 @@ until drained.
+ .Pp
+ .Nm
+ interprets the standard escape sequences \e\e, \e', \e", \ea, \eb, \ee,
+-\ef, \en, \er, \et, \ev, \exH[H], \eO[OOO], the sequence \ec, which
++\ef, \en, \er, \et, \ev, \exH[H], \eO[OO], the sequence \ec, which
+ terminates further output if it's found inside
+ .Ar format
+-or a %b format string, the format specification %b for an unescaped string and
+-all C
++or a %b format string, the format specification %b for an unescaped string, in
++which an octal number is \e0[OOO], and all C
+ .Xr printf 3
+ format specifications ending with csdiouxXaAeEfFgG, including variable width
+ and precision.
+ .Sh STANDARDS
+ POSIX.1-2013.
+-.Pp
+-The possibility of specifying 4-digit octals is an extension to that
+-specification.
 diff --git a/printf.c b/printf.c
 index ee4a9ba..0c36027 100644
 --- a/printf.c

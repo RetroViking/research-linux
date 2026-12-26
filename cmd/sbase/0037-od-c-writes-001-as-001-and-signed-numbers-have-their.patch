@@ -7,11 +7,35 @@ Subject: [PATCH] od: -c writes \001 as 001, and signed numbers have their sign
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- od.c | 60 ++++++++++++++++++++++++++++++++++++++++++++----------------
- 1 file changed, 44 insertions(+), 16 deletions(-)
+ od.1 |  5 +----
+ od.c | 61 ++++++++++++++++++++++++++++++++++++++++++++----------------
+ 2 files changed, 46 insertions(+), 20 deletions(-)
 
+diff --git a/od.1 b/od.1
+index 953c9a5..e9c0f9c 100644
+--- a/od.1
++++ b/od.1
+@@ -69,7 +69,7 @@ Equivalent to
+ .It Fl j Ar skip
+ Ignore the first
+ .Ar skip
+-bytes of input.
++bytes of input, which has to be as long.
+ .It Fl o
+ Equivalent to
+ .Fl t Ar o2 .
+@@ -94,9 +94,6 @@ Equivalent to
+ .El
+ .Sh STANDARDS
+ POSIX.1-2013.
+-Except that the 'd' parameter for the
+-.Op Fl t
+-flag is interpreted as 'u'.
+ .Pp
+ The
+ .Op Ee
 diff --git a/od.c b/od.c
-index 90c1d2b..cc731fa 100644
+index 90c1d2b..d83ce43 100644
 --- a/od.c
 +++ b/od.c
 @@ -23,25 +23,44 @@ static off_t max = -1;
@@ -19,7 +43,7 @@ index 90c1d2b..cc731fa 100644
  static int big_endian;
  static int vflag = 0;
 +/* the columns of a byte, where several types have to align */
-+static int cols = 0;
++static unsigned int cols = 0;
  
  static void
  printaddress(off_t addr)
@@ -82,12 +106,13 @@ index 90c1d2b..cc731fa 100644
  		} else {
  			printf(" %3c", *s);
  		}
-@@ -89,11 +108,13 @@ printchunk(const unsigned char *s, unsigned char format, size_t len)
+@@ -89,11 +108,14 @@ printchunk(const unsigned char *s, unsigned char format, size_t len)
  				basefac <<= 8;
  			}
  		}
 +		/* a negative number has its sign in its first bit */
-+		if (t->format == 'd' && len < sizeof(res) && res >> (8 * len - 1))
++		if (t->format == 'd' && len < sizeof(res) &&
++		    res >> (8 * len - 1))
 +			res -= 1LL << (8 * len);
  		fmt[2] = big_endian ? '-' : ' ';
 -		fmt[8] = format;
@@ -100,7 +125,7 @@ index 90c1d2b..cc731fa 100644
  	}
  }
  
-@@ -110,16 +131,16 @@ printline(const unsigned char *line, size_t len, off_t addr)
+@@ -110,16 +132,16 @@ printline(const unsigned char *line, size_t len, off_t addr)
  			printaddress(addr);
  			first = 0;
  		} else {
@@ -120,7 +145,7 @@ index 90c1d2b..cc731fa 100644
  			}
  		}
  		fputc('\n', stdout);
-@@ -162,6 +183,10 @@ od(int fd, char *fname, int last)
+@@ -162,6 +184,10 @@ od(int fd, char *fname, int last)
  		n = read(fd, buf, MIN(skip - addr, sizeof(buf)));
  		if (n < 0)
  			weprintf("read %s:", fname);
@@ -131,7 +156,7 @@ index 90c1d2b..cc731fa 100644
  		if (n <= 0)
  			return n;
  		addr += n;
-@@ -188,7 +213,7 @@ od(int fd, char *fname, int last)
+@@ -188,7 +214,7 @@ od(int fd, char *fname, int last)
  	}
  	if (lineoff && last)
  		printline(line, lineoff, addr - lineoff);
@@ -140,7 +165,7 @@ index 90c1d2b..cc731fa 100644
  		printline((unsigned char *)"", 0, addr);
  	return 0;
  }
-@@ -355,8 +380,11 @@ main(int argc, char *argv[])
+@@ -355,8 +381,11 @@ main(int argc, char *argv[])
  	if (TAILQ_EMPTY(&head))
  		addtype('o', 2);
  	/* line length is lcm of type lengths and >= 16 by doubling */

@@ -7,9 +7,24 @@ As in v7: chmod g=u gave a set-uid program set-gid too.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ chmod.1        | 3 +++
  libutil/mode.c | 4 ----
- 1 file changed, 4 deletions(-)
+ 2 files changed, 3 insertions(+), 4 deletions(-)
 
+diff --git a/chmod.1 b/chmod.1
+index f579b3f..e4e85c1 100644
+--- a/chmod.1
++++ b/chmod.1
+@@ -54,6 +54,9 @@ add | remove | set
+ read | write | execute | setuid and setgid | sticky
+ .It X
+ execute, if directory or at least one execute bit is already set
++.It u|g|o
++in the place of these: read, write and execute, as the owner | group | other
++has them
+ .El
+ .Pp
+ Symbolic links are followed if they are passed as operands, and ignored
 diff --git a/libutil/mode.c b/libutil/mode.c
 index 2754be7..b3959b1 100644
 --- a/libutil/mode.c

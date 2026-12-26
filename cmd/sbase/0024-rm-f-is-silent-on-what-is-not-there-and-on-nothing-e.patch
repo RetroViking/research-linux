@@ -7,20 +7,22 @@ POSIX wants the error, and the exit status, for a directory without -r, as v7 ha
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- libutil/recurse.c | 2 +-
+ libutil/recurse.c | 3 ++-
  libutil/rm.c      | 3 ++-
- 2 files changed, 3 insertions(+), 2 deletions(-)
+ rm.1              | 9 +++------
+ 3 files changed, 7 insertions(+), 8 deletions(-)
 
 diff --git a/libutil/recurse.c b/libutil/recurse.c
-index e66efaf..8561056 100644
+index e66efaf..bfce431 100644
 --- a/libutil/recurse.c
 +++ b/libutil/recurse.c
-@@ -32,7 +32,7 @@ recurse(int dirfd, const char *name, void *data, struct recursor *r)
+@@ -32,7 +32,8 @@ recurse(int dirfd, const char *name, void *data, struct recursor *r)
  		flags |= AT_SYMLINK_NOFOLLOW;
  
  	if (fstatat(dirfd, name, &st, flags) < 0) {
 -		if (!(r->flags & SILENT)) {
-+		if (!(r->flags & SILENT) || (errno != ENOENT && errno != ENOTDIR)) {
++		if (!(r->flags & SILENT) ||
++		    (errno != ENOENT && errno != ENOTDIR)) {
  			weprintf("stat %s:", r->path);
  			recurse_status = 1;
  		}
@@ -38,3 +40,32 @@ index ff4afeb..daee3f3 100644
  		weprintf("cannot remove '%s':", r->path);
  		rm_status = 1;
  	}
+diff --git a/rm.1 b/rm.1
+index 604407d..d5281ff 100644
+--- a/rm.1
++++ b/rm.1
+@@ -13,13 +13,10 @@
+ .Nm
+ removes each
+ .Ar file .
+-If
+-.Ar file
+-is a directory, it has to be empty unless
++A directory is removed only with
+ .Fl R
+ or
+-.Fl r
+-is specified.
++.Fl r .
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl f
+@@ -27,7 +24,7 @@ Do not prompt before removing
+ .Ar file .
+ Do not report when
+ .Ar file
+-doesn't exist or couldn't be removed.
++doesn't exist.
+ .It Fl Rr
+ Remove directories recursively.
+ .El

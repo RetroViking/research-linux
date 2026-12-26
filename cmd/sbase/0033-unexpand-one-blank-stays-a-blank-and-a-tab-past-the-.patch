@@ -8,14 +8,36 @@ POSIX says two blanks or more. Past the last stop of a list, an unset number was
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- unexpand.c | 119 ++++++++++++++++++++---------------------------------
- 1 file changed, 45 insertions(+), 74 deletions(-)
+ unexpand.1 |   4 +-
+ unexpand.c | 121 +++++++++++++++++++++--------------------------------
+ 2 files changed, 50 insertions(+), 75 deletions(-)
 
+diff --git a/unexpand.1 b/unexpand.1
+index 1637c09..6a30ca6 100644
+--- a/unexpand.1
++++ b/unexpand.1
+@@ -24,13 +24,15 @@ for tab calculations.
+ .Sh OPTIONS
+ .Bl -tag -width Ds
+ .It Fl a
+-Convert spaces to tabs everywhere, not just at the start of lines.
++Convert spaces to tabs everywhere, not just at the start of lines, where there
++are two or more together.
+ .It Fl t Ar tablist
+ Specify tab size or tabstops.
+ .Ar tablist
+ is a list of one (in the former case) or multiple (in the latter case)
+ strictly positive integers separated by ' ' or ','.
+ .Pp
++After the last of several, nothing is converted.
+ The default
+ .Ar tablist
+ is "8".
 diff --git a/unexpand.c b/unexpand.c
-index 1818691..111f47e 100644
+index 1818691..ce11a7b 100644
 --- a/unexpand.c
 +++ b/unexpand.c
-@@ -30,96 +30,67 @@ parselist(const char *s)
+@@ -30,96 +30,69 @@ parselist(const char *s)
  	return i;
  }
  
@@ -42,7 +64,7 @@ index 1818691..111f47e 100644
  
 -		if ((col - last) + off >= tablist[i] && last < col)
 -			last -= off;
-+/* the blanks from last to col; one blank that is no tab stays, as POSIX says */
++/* the blanks from last to col; with keep, as spaces */
 +static void
 +unexpandspan(size_t last, size_t col, int keep)
 +{
@@ -135,7 +157,9 @@ index 1818691..111f47e 100644
 +				tab = 1;
 +				continue;
 +			}
-+			unexpandspan(last, col, !bol && !tab && col - last == 1);
++			/* one blank inside a line stays, as POSIX says */
++			unexpandspan(last, col,
++			             !bol && !tab && col - last == 1);
  		}
 -		if ((r != ' ' && r != '\t') || (!aflag && !bol))
 -			efputrune(&r, stdout, "<stdout>");

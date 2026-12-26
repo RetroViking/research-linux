@@ -7,9 +7,37 @@ As in v7's. A sum had no string, and = < > read it: expr 1 + 1 = 2 crashed. The 
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ expr.1 |   9 ++-
  expr.c | 198 +++++++++++++++++++++++++--------------------------------
- 1 file changed, 85 insertions(+), 113 deletions(-)
+ 2 files changed, 91 insertions(+), 116 deletions(-)
 
+diff --git a/expr.1 b/expr.1
+index 4710fc4..adedf77 100644
+--- a/expr.1
++++ b/expr.1
+@@ -36,7 +36,8 @@ being in order of increasing precedence:
+ Evaluate to
+ .Sy expr1
+ if it is neither an empty string nor 0; otherwise evaluate to
+-.Sy expr2 .
++.Sy expr2 ,
++or to 0 if that is empty.
+ .It &
+ Evaluate to
+ .Sy expr1
+@@ -73,8 +74,10 @@ are integers, evaluate to their multiplication, division or remainder.
+ Evaluate to the number of characters matched in
+ .Sy expr1
+ against
+-.Sy expr2 . expr2
+-is anchored with an implicit '^'.
++.Sy expr2 ,
++or to those that its first \e( and \e) enclose, if it has them.
++The match has to begin at the first character of
++.Sy expr1 .
+ .Pp
+ You can't directly match the empty string, since zero matched characters
+ resolve equally to a failed match.
 diff --git a/expr.c b/expr.c
 index 044c6c1..1cc5d53 100644
 --- a/expr.c

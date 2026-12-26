@@ -7,11 +7,11 @@ cp -R d d/new copied new into new, until it crashed. What it made at the top is 
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- libutil/cp.c | 14 ++++++++++++--
- 1 file changed, 12 insertions(+), 2 deletions(-)
+ libutil/cp.c | 15 +++++++++++++--
+ 1 file changed, 13 insertions(+), 2 deletions(-)
 
 diff --git a/libutil/cp.c b/libutil/cp.c
-index 623ba56..80791ad 100644
+index 623ba56..08134c1 100644
 --- a/libutil/cp.c
 +++ b/libutil/cp.c
 @@ -27,10 +27,11 @@ int cp_follow;
@@ -27,12 +27,13 @@ index 623ba56..80791ad 100644
  	struct timespec times[2];
  	ssize_t r;
  	char target[PATH_MAX], ns1[PATH_MAX], ns2[PATH_MAX];
-@@ -71,17 +72,26 @@ cp(const char *s1, const char *s2, int depth)
+@@ -71,17 +72,27 @@ cp(const char *s1, const char *s2, int depth)
  			cp_status = 1;
  			return 0;
  		}
-+		/* top, the first directory made, may be inside its own source */
-+		if (depth && st.st_dev == top.st_dev && st.st_ino == top.st_ino) {
++		/* top, the first directory made, may be inside its source */
++		if (depth && st.st_dev == top.st_dev &&
++		    st.st_ino == top.st_ino) {
 +			weprintf("%s: can't be copied into itself\n", s1);
 +			cp_status = 1;
 +			return 0;

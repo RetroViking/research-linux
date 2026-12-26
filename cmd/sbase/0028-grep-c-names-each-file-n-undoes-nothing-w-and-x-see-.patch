@@ -8,11 +8,36 @@ With several files, -c printed counts without names. -n took the place of -c or 
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- grep.c | 113 ++++++++++++++++++++++++++++++++-------------------------
- 1 file changed, 63 insertions(+), 50 deletions(-)
+ grep.1 |   6 ++-
+ grep.c | 115 ++++++++++++++++++++++++++++++++-------------------------
+ 2 files changed, 69 insertions(+), 52 deletions(-)
 
+diff --git a/grep.1 b/grep.1
+index 5238a44..c1a43fe 100644
+--- a/grep.1
++++ b/grep.1
+@@ -39,7 +39,8 @@ This is the default when there is more than one file specified.
+ Prefix each matching line with the number, from 0, of the block of 512 bytes
+ that it ends in.
+ .It Fl c
+-Print only a count of matching lines.
++Print only a count of matching lines, for each file, after its name if there is
++more than one.
+ .It Fl e Ar pattern
+ Specify a pattern used during the search of the input: an input
+ line is selected if it matches any of the specified patterns.
+@@ -70,7 +71,8 @@ Select lines which do
+ .Sy not
+ match the pattern.
+ .It Fl w
+-The expression is searched for as a word (as if surrounded by '\\<' and '\\>').
++Match only whole words: no letter, digit or underscore is on either side of the
++match.
+ .It Fl x
+ Consider only input lines that use all characters in the line excluding the
+ terminating <newline> to match an entire fixed string or regular expression to
 diff --git a/grep.c b/grep.c
-index 2fc16f9..72c3241 100644
+index 2fc16f9..e28d26b 100644
 --- a/grep.c
 +++ b/grep.c
 @@ -1,5 +1,5 @@
@@ -70,7 +95,7 @@ index 2fc16f9..72c3241 100644
  }
  
  static void
-@@ -80,21 +70,53 @@ addpatternfile(FILE *fp)
+@@ -80,21 +70,55 @@ addpatternfile(FILE *fp)
  		enprintf(Error, "read error:");
  }
  
@@ -114,11 +139,13 @@ index 2fc16f9..72c3241 100644
 +
 +	for (;; from = s + 1) {
 +		if (Fflag) {
-+			if (!(s = (iflag ? strcasestr : strstr)(from, p->pattern)))
++			s = (iflag ? strcasestr : strstr)(from, p->pattern);
++			if (!s)
 +				return 0;
 +			e = s + strlen(p->pattern);
 +		} else {
-+			if (regexec(&p->preg, from, 1, &m, from == buf ? 0 : REG_NOTBOL))
++			if (regexec(&p->preg, from, 1, &m,
++			            from == buf ? 0 : REG_NOTBOL))
 +				return 0;
 +			s = from + m.rm_so;
 +			e = from + m.rm_eo;
@@ -135,7 +162,7 @@ index 2fc16f9..72c3241 100644
  }
  
  static int
-@@ -114,26 +136,9 @@ grep(FILE *fp, const char *str)
+@@ -114,26 +138,9 @@ grep(FILE *fp, const char *str)
  		if (buf[len - 1] == '\n')
  			buf[len - 1] = '\0';
  		match = 0;
@@ -165,7 +192,7 @@ index 2fc16f9..72c3241 100644
  		if (match != vflag) {
  			result = Match;
  			switch (mode) {
-@@ -151,15 +156,18 @@ grep(FILE *fp, const char *str)
+@@ -151,15 +158,18 @@ grep(FILE *fp, const char *str)
  				/* v7's: the block that has the line's end */
  				if (bflag)
  					printf("%lld:", (long long)(off - 1) / 512);
@@ -186,7 +213,7 @@ index 2fc16f9..72c3241 100644
  end:
  	if (ferror(fp)) {
  		weprintf("%s: read error:", str);
-@@ -179,10 +187,11 @@ int
+@@ -179,10 +189,11 @@ int
  main(int argc, char *argv[])
  {
  	struct pattern *pnode;
@@ -199,7 +226,7 @@ index 2fc16f9..72c3241 100644
  	SLIST_INIT(&phead);
  
  	ARGBEGIN {
-@@ -226,7 +235,6 @@ main(int argc, char *argv[])
+@@ -226,7 +237,6 @@ main(int argc, char *argv[])
  		break;
  	case 'c':
  	case 'l':
@@ -207,7 +234,7 @@ index 2fc16f9..72c3241 100644
  	case 'q':
  		mode = ARGC();
  		break;
-@@ -235,6 +243,9 @@ main(int argc, char *argv[])
+@@ -235,6 +245,9 @@ main(int argc, char *argv[])
  		flags |= REG_ICASE;
  		iflag = 1;
  		break;
@@ -217,7 +244,7 @@ index 2fc16f9..72c3241 100644
  	case 's':
  		sflag = 1;
  		break;
-@@ -264,6 +275,8 @@ main(int argc, char *argv[])
+@@ -264,6 +277,8 @@ main(int argc, char *argv[])
  		argv++;
  	}
  

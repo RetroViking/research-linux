@@ -9,11 +9,26 @@ And what a, r and i queue is written at the end of the cycle after d and D too.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ sed.1 |  3 ++-
  sed.c | 67 ++++++++++++++++++++++++-----------------------------------
- 1 file changed, 27 insertions(+), 40 deletions(-)
+ 2 files changed, 29 insertions(+), 41 deletions(-)
 
+diff --git a/sed.1 b/sed.1
+index 18981aa..9ce4975 100644
+--- a/sed.1
++++ b/sed.1
+@@ -83,7 +83,8 @@ Branch to label.
+ If no label is provided branch to end of script.
+ .It Ar c Op Ar text
+ Change.
+-Delete addressed range and output text after end of current cycle.
++Delete addressed range and output text after end of current cycle: that of the
++last line in the range, or of the input, if it ends first.
+ .It Ar d
+ Delete pattern space and begin next cycle.
+ .It Ar D
 diff --git a/sed.c b/sed.c
-index 0847194..fdacd23 100644
+index 0847194..ddb43ea 100644
 --- a/sed.c
 +++ b/sed.c
 @@ -9,6 +9,7 @@
@@ -46,7 +61,7 @@ index 0847194..fdacd23 100644
 +	int in;
 +
 +	if (c->in_match) {
-+		/* the first address is not looked at until the range is over */
++		/* the first address is not looked at until the range ends */
 +		if (end->type == LINE) {
 +			in = lineno <= end->u.lineno;
 +			c->in_match = lineno < end->u.lineno;

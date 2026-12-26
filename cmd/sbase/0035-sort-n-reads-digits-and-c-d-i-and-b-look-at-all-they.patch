@@ -8,11 +8,35 @@ Subject: [PATCH] sort: -n reads digits, and -c, -d, -i and -b look at all they
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- sort.c | 104 ++++++++++++++++++++++++++-------------------------------
- 1 file changed, 47 insertions(+), 57 deletions(-)
+ sort.1 |   5 +--
+ sort.c | 105 ++++++++++++++++++++++++++-------------------------------
+ 2 files changed, 51 insertions(+), 59 deletions(-)
 
+diff --git a/sort.1 b/sort.1
+index 765492b..01b8b00 100644
+--- a/sort.1
++++ b/sort.1
+@@ -32,7 +32,7 @@ is sorted rather than sorting them.
+ In this mode, no output is printed to stdout, and the exit status
+ indicates the result of the check.
+ .It Fl b
+-Skip leading whitespace of columns when sorting.
++Skip leading whitespace of lines, or of columns, when sorting.
+ .It Fl c
+ The same as
+ .Fl C
+@@ -82,7 +82,8 @@ is special in that it only applies to the column that it was specified after.
+ .It Fl m
+ Assume sorted input, merge only.
+ .It Fl n
+-Perform a numeric sort.
++Sort by the number that each line, or key, begins with: blanks, a minus, digits
++and a point.
+ .It Fl o Ar outfile
+ Write output to
+ .Ar outfile
 diff --git a/sort.c b/sort.c
-index ecb591c..0d84413 100644
+index ecb591c..f69fe1b 100644
 --- a/sort.c
 +++ b/sort.c
 @@ -106,7 +106,8 @@ columns(struct line *line, const struct keydef *kd, struct column *col)
@@ -20,7 +44,7 @@ index ecb591c..0d84413 100644
  		for (i = 1; i < kd->end_column; i++)
  			skipcolumn(&end, 1);
 -		if (kd->flags & MOD_ENDB)
-+		/* only to count its characters, or the end leaves an empty column */
++		/* only to count from, or the end leaves an empty column */
 +		if (kd->flags & MOD_ENDB && kd->end_char)
  			skipblank(&end);
  		if (kd->end_char) {
@@ -123,7 +147,7 @@ index ecb591c..0d84413 100644
  			res = (x < y) ? -1 : (x > y);
  		} else if (kd->flags & (MOD_D | MOD_F | MOD_I)) {
  			res = skipmodcmp(&col1.line, &col2.line, kd->flags);
-@@ -211,30 +215,18 @@ slinecmp(struct line *a, struct line *b)
+@@ -211,30 +215,19 @@ slinecmp(struct line *a, struct line *b)
  static int
  check(FILE *fp, const char *fname)
  {
@@ -148,7 +172,8 @@ index ecb591c..0d84413 100644
  			if (!Cflag) {
  				weprintf("disorder %s: ", fname);
 -				fwrite(cur.data, 1, cur.len, stderr);
-+				fwrite(b.lines[i].data, 1, b.lines[i].len, stderr);
++				fwrite(b.lines[i].data, 1, b.lines[i].len,
++				       stderr);
  			}
  			return 1;
  		}
@@ -161,7 +186,7 @@ index ecb591c..0d84413 100644
  	}
  
  	return 0;
-@@ -431,11 +423,9 @@ opts:
+@@ -431,11 +424,9 @@ opts:
  	TAILQ_FOREACH(kd, &kdhead, entry)
  		if (!kd->flags)
  			kd->flags = global_flags;

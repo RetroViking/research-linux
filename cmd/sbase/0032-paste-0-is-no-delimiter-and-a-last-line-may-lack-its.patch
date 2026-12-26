@@ -8,9 +8,23 @@ It was written as a NUL, and a file that ended without a newline lost the delimi
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ paste.1 |  2 +-
  paste.c | 98 ++++++++++++++++++++++++++-------------------------------
- 1 file changed, 45 insertions(+), 53 deletions(-)
+ 2 files changed, 46 insertions(+), 54 deletions(-)
 
+diff --git a/paste.1 b/paste.1
+index 7b26130..ae146eb 100644
+--- a/paste.1
++++ b/paste.1
+@@ -35,7 +35,7 @@ Replace
+ .Sy \en
+ with escaped characters from
+ .Ar list
+-by cycling through it.
++by cycling through it, or with nothing, where it has a \e0.
+ .It Fl s
+ Read each
+ .Ar file
 diff --git a/paste.c b/paste.c
 index 4fa9fc5..1e95328 100644
 --- a/paste.c
