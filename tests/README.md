@@ -142,7 +142,9 @@ change to `learn`, to its lessons, or to what they teach: `ed`, sbase, `dash`. A
 answer. `learn/try 'editor 9.1a'` tries one.
 
 `git diff 'HEAD^{/^learn.s lessons, to the byte}' -- ../cmd/learn/lib` shows what in the lessons is not
-v7's. On its first day, 2026-12-26, v7's own `learn` got the same answers, and passed the same lessons.
+v7's. On its first day, 2026-12-26, v7's own `learn` got the same answers, and refused eleven: three
+that nobody could pass there, two that we had changed, and six where its commands answer otherwise, or
+the lesson before had left files.
 
 ## Comparing the disk with hier(7)
 

@@ -1,4 +1,4 @@
-# v7's teacher: its lessons, made true here, and a script for its 1,100 lines of C
+# v7's teacher, a script for its 1,100 lines of C, and its lessons, true here
 build() {
 	mkdir -p $D/bin $D/usr/lib/learn $D/usr/man/man1
 	cp learn $D/bin
