@@ -39,14 +39,17 @@ torr() {
 	test $t -ne 0 && t="  TORR $t  ::" || t=
 }
 
-netchk() { ping -c 1 -W 3 1.1.1.1 >/dev/null 2>&1; echo $? >$T; }
+# by name, as lookups can fail alone, and -4, or IPv6 hides a dead IPv4
+netchk() { ping -4n -c 1 -W 3 one.one.one.one >/dev/null 2>&1; echo $? >$T; }
 
 trap tsk 10
 trap torr 12
 trap : 35
 
 td=`date '+%d %b (%a), %R'`
-netchk
+# without a network the name takes 5 s to fail
+echo 0 >$T
+netchk &
 torr
 
 while :

@@ -507,8 +507,9 @@ place of Wi-Fi.
 
 ### When something is wrong
 
-- *The internet stops*, usually after large downloads. Run `netdiag` before you restart. It
-  writes the state of the network to `~/local/var/state`, then tries some repairs.
+- *The internet stops*, usually after large downloads, and the bar shows `[ ! ]` after WIFI. Run
+  `netdiag` before you restart. It writes the state of the network to `~/local/var/state`, then
+  tries some repairs.
 - *The computer does not answer*, for example when the memory is full. Hold Alt, and tap
   SysRq (PrtSc, on some keyboards with Fn). Keep Alt down and press `f`: this stops the
   program that uses the most memory. If this does not help, press `s`, `u` and `o` in the
