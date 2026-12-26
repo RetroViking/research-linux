@@ -72,7 +72,6 @@ Lesk M E          ext 6377
 Schryer N L       ext 2912
 Warner D D        ext 2833
 #user
-#cmp phone Ref
-#log
+cmp -s phone Ref
 #next
 61.1a 10

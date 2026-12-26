@@ -8,7 +8,6 @@ and then type "ready".
 #create Ref
 franklin delano roosevelt
 #user
-#cmp pres Ref
-#log
+cmp -s pres Ref
 #next
 15.3e 5

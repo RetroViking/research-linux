@@ -16,7 +16,7 @@ several files onto one output.  Remember that
 
 copies all three files onto the terminal?
 In this directory is a file named "john".
-Make a file called "mary" that contains ___two copies of "john".
+Make a file called "mary" that contains TWO copies of "john".
 Type "ready" when you're done.
 #create john
 Now is the time for all good
@@ -30,7 +30,6 @@ Now is the time for all good
 men to come to the aid of their
 party
 #user
-#cmp X1 mary
-#log
+cmp -s X1 mary
 #next
-3.1b 10
+3.1c 10

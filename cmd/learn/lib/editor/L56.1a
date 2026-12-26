@@ -26,12 +26,11 @@ Franklin Pierce
 Millard Fillmore
 James Buchanan
 Abraham Lincoln
-#copyin
 #user
-#uncopyin
 #match .-1p
 The "p" isn't needed.
 #match .-1
-#log
+#match .-p
+#match .-
 #next
 57.1a 10

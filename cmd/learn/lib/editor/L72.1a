@@ -42,7 +42,6 @@ pork
   loin     1.59/lb
   bacon    1.19/lb
 #user
-#cmp price Ref
-#log
+cmp -s price Ref
 #next
 73.1a 10

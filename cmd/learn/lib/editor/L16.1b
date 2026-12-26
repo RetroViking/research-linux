@@ -10,12 +10,7 @@ For example,
   .
 places 'input' after line 3.  What will be the line
 number of the input line?  Type 'answer N', as usual.
-#pipe
-#copyin
 #user
-#uncopyin
-#unpipe
 #match 4
-#log
 #next
 16.1c 10

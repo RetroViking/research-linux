@@ -34,8 +34,7 @@ or
 to find it.
 Make a copy of this file on file "george".
 #user
-#cmp george part3
-#log
+cmp -s george part3
 #next
 12.1a 10
 12.2a 5

@@ -29,7 +29,6 @@ Then type "ready".
 #create Ref
 franklin delano roosevelt
 #user
-#cmp pres Ref
-#log
+cmp -s pres Ref
 #next
 15.1b 10

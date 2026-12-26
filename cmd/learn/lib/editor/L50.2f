@@ -334,10 +334,7 @@ start
 new
 plants
 nearby.
-#copyin
 #user
-#uncopyin
 #match 286
-#log
 #next
 50.2g 10

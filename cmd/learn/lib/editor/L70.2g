@@ -30,7 +30,6 @@ soda: .42/liter
 eggs: .89/doz
 cream: 1.25/liter
 #user
-#cmp values Ref
-#log
+cmp -s values Ref
 #next
 71.1a 5

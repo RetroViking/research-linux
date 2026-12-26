@@ -21,10 +21,7 @@ Type "answer N" where N is the number.
 #create xye
 #create xyf
 #create xy1
-#copyin
 #user
-#uncopyin
 #match 2
-#log
 #next
 7.2b 10

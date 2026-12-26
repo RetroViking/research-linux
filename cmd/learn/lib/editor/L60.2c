@@ -2,7 +2,7 @@
 You can use an address on the 'r' command to read input at a particular
 location in the file.  Thus
   5r name
-reads file "name" and appends its contents after line 5 o f the file.
+reads file "name" and appends its contents after line 5 of the file.
 You can use any kind of address, including a search.  Here is a file "chem".
 Find the line in file "chem" which contains the word "eight";
 read the file "more" and append it after that line.  Then rewrite
@@ -51,7 +51,6 @@ Decay is a burning process.
    Oxidation is a word that covers all the different ways things
 burn.  When something oxidizes, it is burning.
 #user
-#cmp chem Ref
-#log
+cmp -s chem Ref
 #next
 60.2d 5

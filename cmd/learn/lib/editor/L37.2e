@@ -2,7 +2,7 @@
 Here is something a bit trickier.  We want to add
 an extra space after each word "lengthen".  However,
 some of the instances of "lengthen" are followed
-by commas or right parentheses and we want the sapace
+by commas or right parentheses and we want the space
 after the comma or right parenthesis in that case.  That
 is, the desired transformations are:
    now              new
@@ -33,7 +33,6 @@ infinitive.  I said to him, (please lengthen), and
 he did so.
 Why not lengthen this word?  Notice it is on line 7.
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 37.2f 5

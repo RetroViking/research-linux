@@ -9,15 +9,12 @@ directory?
   p1end, p2end, p3end, p4end, p5end
 Check with a ordinary "ls".  Type "answer N" when you
 know.
-#once #create p1end
-#once #create p3endx
-#once #create p4end
-#once #create p6end
-#copyin
+#create p1end
+#create p3endx
+#create p4end
+#create p6end
 #user
-#uncopyin
 #match 2
-#log
 #next
 8.1a 10
 8.2a 5

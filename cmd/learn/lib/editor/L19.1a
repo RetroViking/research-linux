@@ -33,10 +33,7 @@ andrew jackson
 martin van buren
 william henry harrison
 john tyler
-#pipe
 #user
-#unpipe
-#cmp pres Ref
-#log
+cmp -s pres Ref
 #next
 19.1b 10

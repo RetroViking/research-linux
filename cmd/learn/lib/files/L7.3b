@@ -8,10 +8,7 @@ many files are named "ax" or "bx"?
 Type that command, then "ready".
 #create ax
 #create bx
-#copyin
 #user
-#uncopyin
 #match ls [ab]x
-#log
 #next
 7.3c 2

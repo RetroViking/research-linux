@@ -37,7 +37,6 @@ in the European balance of power, and the growth of American economic
 and industrial strength create a situation that made impossible a
 continued aloofness from international affairs.
 #user
-#cmp passage Ref
-#log
+cmp -s passage Ref
 #next
 55.1a 10

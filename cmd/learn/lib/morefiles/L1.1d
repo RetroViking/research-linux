@@ -72,9 +72,7 @@ their right of negative upon his nominations?  If it
 #create x
 #copyout
 #user
-#uncopyout
 tail -3 .ocopy >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 2.1a 10

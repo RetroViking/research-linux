@@ -4,7 +4,7 @@ by exactly one blank.  Note that you can't just write
 
 s/ */ /
 
-because the " *" willl match any number of blanks
+because the " *" will match any number of blanks
 including zero.  Thus it will always match at the beginning
 of the line, even if there is no blank there.
 The normal sequence is
@@ -19,7 +19,6 @@ here is a long space.
 #create line
 here      is a long space.
 #user
-#cmp line Ref
-#log
+cmp -s line Ref
 #next
 35.2e 5

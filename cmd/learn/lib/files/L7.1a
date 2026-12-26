@@ -3,7 +3,7 @@ Sometimes ? is too flexible, and you
 only want to allow a few characters.  For example,
 you might want to abbreviate
   ls memo.ab memo.ac
-without picking up "memo.ad", memo.ae", etc.
+without picking up "memo.ad", "memo.ae", etc.
 You can match one of a set of particular characters by 
 putting them in brackets "[]" in the list you use with "ls".
 For example,
@@ -24,15 +24,12 @@ and no other files.  Then type "ready".
 #create a3cat
 #create a4cat
 #create acat
-#copyin
 #user
-#uncopyin
 #match ls a[123]cat
 #match ls a[1-3]cat
 #match ls a1cat a2cat a3cat
 You were supposed to use a[123]cat.
 Imagine doing it your way with 10 files.
-#log
 #next
 8.1a 10
 8.2a 5

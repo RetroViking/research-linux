@@ -11,7 +11,6 @@ third line
 second line
 #user
 ls -t memo* >X1
-#cmp X1 gorp
-#log
+cmp -s X1 gorp
 #next
 2.1d 10

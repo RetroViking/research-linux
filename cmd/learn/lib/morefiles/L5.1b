@@ -12,11 +12,11 @@ the second without any intervening file.
 Try this pair of commands in a pipeline.
 Try an ordinary "ls" command too, to verify that you
 got the right answer.  Then type "ready".
+#create this
+#create stuff
+#create foo
 #create X1
-#copyin
 #user
-#uncopyin
 grep 'ls *| *wc' .copy >/dev/null
-#log
 #next
 5.1c

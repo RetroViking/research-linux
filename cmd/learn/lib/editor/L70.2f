@@ -84,7 +84,6 @@ Utica NY 13503
 Washington DC 20013
 Yonkers NY 10598
 #user
-#cmp table Ref
-#log
+cmp -s table Ref
 #next
 70.2g 5

@@ -53,8 +53,7 @@ Kernighan B W     ext 6021
 Ritchie D M       ext 3770
 Vollaro J R       ext 6321
 #user
-#cmp phone Ref
-#log
+cmp -s phone Ref
 #next
 53.1a 10
 52.2c 5

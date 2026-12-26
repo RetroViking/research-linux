@@ -13,10 +13,7 @@ and this has one more.
 This file has three
 lines of text in
 it to read.
-#copyin
 #user
-#uncopyin
 #match no
-#log
 #next
 12.2c 5

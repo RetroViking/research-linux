@@ -1,0 +1,1785 @@
+files 0.1a
+	answer the
+files 0.1b
+	date
+	ready
+files 0.1c
+	ls
+	ready
+files 0.1d
+	yes
+files 1.1a
+	ls
+	no
+files 1.2a
+	ls
+	yes
+files 1.2b
+	ls
+	answer 3
+files 2.1a
+	ls
+	mv george john
+	ready
+files 2.2a
+	mv thomas james
+	ready
+files 2.2b
+	ls
+	mv andrew martin
+	ready
+files 3.1a
+	ls
+	cat ben bernie bruce
+	answer 6
+files 3.2a
+	cat sam
+	cat steve
+	answer steve
+files 3.2b
+	cat chester charley
+	answer surprisingly
+files 3.3a
+	cat food
+	ready
+files 3.3b
+	ls
+	cat roosevelt
+	ready
+files 4.1a
+	ls doug dave dennis
+	answer 2
+files 4.2a
+	ls alexander
+	no
+files 4.2b
+	ls grover gerald george
+	mv gerald grant
+	ready
+files 4.3a
+	ls
+	ls arthur
+	ls alan
+	ready
+files 4.3b
+	ls bruce ben
+	answer bruce
+files 4.3c
+	ls richard robert ralph roger
+	cat robert
+	ready
+files 5.1a
+	ls
+	ls a?
+	ready
+files 5.1b
+	ls x?
+	no
+files 5.1c
+	ls x?xx
+	answer 1
+files 5.1d
+	ls ?xx
+	yes
+files 5.1e
+	ls a?b?c
+	answer 3
+files 6.1a
+	ls *memo
+	cat mymemo
+	ready
+files 6.1b
+	ls a*d
+	yes
+files 6.1c
+	ls g*
+	mv g23 h23
+	ready
+files 6.1d
+	ls *se*
+	answer 3
+files 6.1e
+	ls ab*
+	ls a?d
+	answer abd
+files 6.2a
+	ls *x
+	answer 4
+files 6.2b
+	cat *memo
+	ready
+files 7.1a
+	ls a[123]cat
+	ready
+files 7.2a
+	ls xy[abcd]
+	answer 2
+files 7.2b
+	ls *[123]
+	ready
+files 7.3a
+	ls
+	ls memo.a[bc]
+	answer 1
+files 7.3b
+	ls [ab]x
+	ready
+files 7.3c
+	ls
+	answer 2
+files 8.1a
+	ls a[0-9]
+	answer 3
+files 8.2a
+	ls georg[a-f]
+	yes
+files 8.2b
+	ls [aeiou]*.c
+	answer edward
+files 8.2c
+	ls ?[a-c]*
+	yes
+files 9.1a
+	cat sec*
+	answer elephant
+files 9.2a
+	cat part?
+	ready
+files 9.2b
+	cat p*
+	ready
+files 9.2c
+	cat [ac]*
+	yes
+files 10.1a
+	ls
+	rm yastrzemski
+	ready
+files 10.2a
+	rm harry
+	ready
+files 10.2b
+	rm part1 part2
+	ready
+files 10.3a
+	ls
+	rm junk
+	ls
+	ready
+files 10.3b
+	ls g*
+	rm george
+	ready
+files 10.3c
+	ls
+	rm eagle bluejay
+	ready
+files 10.3d
+	rm chunk?
+	ready
+files 11.1a
+	cat part?
+	cp part3 george
+	ready
+files 11.2a
+	cp george steve
+	ready
+files 11.2b
+	ls *x
+	cp pix new
+	ready
+files 11.3a
+	cp old new
+	cat new
+	ready
+files 11.3b
+	cp good better
+	ready
+files 11.3c
+	cat p*
+	cp delaware hudson
+	ready
+files 12.1a
+	cat old new
+	diff old new
+	answer to
+files 12.2a
+	diff tom dick
+	yes
+files 12.2b
+	diff dick harry
+	no
+files 12.2c
+	diff old new
+	answer to
+files 12.3a
+	cp george harry
+	diff george harry
+	ready
+files 12.3b
+	diff memo1 memo2
+	yes
+files 12.3c
+	diff old new
+	no
+files 13.1a
+	ls
+	answer 2
+files 13.1b
+	cat z*
+	mv mary joe
+	ready
+files 13.1c
+	diff r*
+	answer 3
+files 13.1d
+	rm easy*
+	ready
+files 13.1e
+	ls
+	rm hard*
+	ready
+files 13.1f
+	no
+files 13.1g
+	mv dick temp
+	mv jane dick
+	mv temp jane
+	ready
+morefiles 0.1a
+	ls -l
+	ready
+morefiles 0.1b
+	ls -l
+	answer m
+morefiles 0.1c
+	ls -l
+	answer 12
+morefiles 0.1d
+	ls -l
+	no
+morefiles 0.1e
+	ls -t
+	answer X2
+morefiles 0.1f
+	ls -lt
+	ready
+morefiles 0.1g
+	ls -lt
+	ls -tl
+	yes
+morefiles 1.1b
+	grep 'survy' memo*
+	answer memo4
+morefiles 1.1c
+	cat George3
+	grep ^H George3
+	answer 2
+morefiles 1.1d
+	grep '?' memo
+	ready
+morefiles 2.1a
+	ls >foo
+	ready
+morefiles 2.1b
+	ls t* >foo
+	ready
+morefiles 2.1c
+	ls -t memo* >gorp
+	ready
+morefiles 2.1d
+	ls >list
+	cat list
+	yes
+morefiles 2.1e
+	xxxxx >precious
+	cat precious
+	answer disaster
+morefiles 2.1f
+	ls -l [A-Z]* >names
+	ready
+morefiles 3.1a
+	cat john john >mary
+	ready
+morefiles 3.1c
+	pr fed*
+	answer 1
+morefiles 3.1d
+	pr -2 wordlist
+	answer abdominally
+morefiles 3.1e
+	pr word* >neat
+	ready
+morefiles 3.1f
+	cat r* >combine
+	ready
+morefiles 3.1g
+	grep ly words >lywords
+	pr lywords >neatly
+	ready
+morefiles 4.1a
+	pr <junk
+	pr junk
+	no
+morefiles 4.1b
+	grep the memo[12]
+	cat memo[12] >temp
+	grep the <temp
+	yes
+morefiles 4.1c
+	grep the story[12] >the1
+	cat story[12] >temp
+	grep the <temp >the2
+	diff the1 the2 >difference
+	ready
+morefiles 4.1d
+	wc memo*
+	answer 949
+morefiles 4.1e
+	wc chem*
+	answer 21
+morefiles 4.1f
+	tail Ref
+	answer of
+morefiles 4.1g
+	tail -1 Ref >last
+	ready
+morefiles 4.2a
+	yes
+morefiles 5.1a
+	ls >temp
+	wc temp
+	answer 6
+morefiles 5.1b
+	ls | wc
+	ls
+	ready
+morefiles 5.1c
+	cat word* | pr
+	ready
+morefiles 5.1d
+	cat word* | pr | wc
+	answer 66
+morefiles 5.1e
+	ls -t | pr
+	ready
+morefiles 6.1a
+	cat bio* | tail -15 >last
+	ready
+morefiles 6.1b
+	cat *.x | grep ion
+	ready
+morefiles 6.1c
+	cat [A-Z]* | wc
+	answer 3
+morefiles 6.1d
+	cat bio* chem* | grep the | wc
+	answer 30
+morefiles 6.1e
+	cat bio* | grep -v the | wc
+	answer 6
+morefiles 6.2e
+	grep -v / o | wc
+	answer 19
+morefiles 7.1a
+	yes
+editor 1.1a
+	cat do*
+	mv ohio iowa
+	ready
+editor 2.1a
+	: pack my box with five dozen liquor jugs :
+	ready
+editor 2.2a
+	management
+	ready
+editor 3.1a
+	q
+	ready
+editor 3.1b
+	w
+	q
+	ready
+editor 4.1a
+	no
+editor 4.1b
+	no
+editor 4.2a
+	answer shell
+editor 4.2b
+	answer editor
+editor 5.1a
+	p
+	w
+	q
+	ready
+editor 6.1a
+	4p
+	w
+	q
+	ready
+editor 6.2a
+	1p
+	w
+	q
+	ready
+editor 6.2b
+	5p
+	w
+	q
+	ready
+editor 7.1a
+	.p
+	w
+	q
+	ready
+editor 7.1b
+	3p
+	.p
+	w
+	q
+	ready
+editor 7.2c
+	4p
+	.p
+	w
+	q
+	ready
+editor 8.1a
+	3p
+	.+1p
+	w
+	q
+	ready
+editor 8.1b
+	answer .-2p
+editor 8.2a
+	3p
+	.+1p
+	w
+	q
+	ready
+editor 8.2b
+	2p
+	.+1p
+	w
+	q
+	ready
+editor 8.2c
+	5p
+	.-1p
+	w
+	q
+	ready
+editor 9.1a
+	2,5p
+	w
+	q
+	ready
+editor 9.2a
+	1,3p
+	w
+	q
+	ready
+editor 9.2b
+	2,5p
+	w
+	q
+	ready
+editor 9.2d
+	2p
+	.,5p
+	w
+	q
+	ready
+editor 9.2e
+	answer 2,.-1p
+editor 9.3c
+	1,.p
+	w
+	q
+	ready
+editor 10.1a
+	1,$p
+	w
+	q
+	ready
+editor 10.1b
+	$-2,$p
+	w
+	q
+	ready
+editor 10.2a
+	1,$p
+	w
+	q
+	ready
+editor 10.2b
+	3,$p
+	w
+	q
+	ready
+editor 10.2c
+	answer .,$p
+editor 10.3a
+	$p
+	w
+	q
+	ready
+editor 10.3b
+	1,$p
+	w
+	q
+	ready
+editor 10.3c
+	answer .,.+1p
+editor 10.3d
+	answer .,$p
+editor 10.3e
+	answer $-1
+editor 10.3f
+	1,$-1p
+	w
+	q
+	ready
+editor 11.1a
+	ls
+	cat trenton
+	ed trenton
+	1,$p
+	w
+	q
+	ready
+editor 11.2a
+	ed file45
+	$p
+	w
+	q
+	ready
+editor 11.2b
+	ed stuff
+	1,$p
+	w
+	q
+	ready
+editor 11.2c
+	ls
+	cat trenton
+	ed trenton
+	1,$p
+	w
+	q
+	ready
+editor 12.1a
+	ls h*
+	ed harry
+	w norman
+	q
+	cat harry norman
+	ready
+editor 12.1b
+	diff harry norman
+	ready
+editor 12.2a
+	ed old
+	w new
+	q
+	cat old new
+	ready
+editor 12.2b
+	ed first
+	w second
+	q
+	ready
+editor 12.2c
+	ls h*
+	ed harry
+	w norman
+	q
+	cat harry norman
+	ready
+editor 13.1a
+	ed henry
+	$=
+	w
+	q
+	answer 7
+editor 13.2a
+	ed data
+	$=
+	w
+	q
+	cat data
+	ready
+editor 13.2b
+	ed henry
+	$=
+	w
+	q
+	answer 7
+editor 14.1a
+	ed roger
+	$-1p
+	.=
+	w
+	q
+	answer 4
+editor 14.2a
+	ed doubt
+	3p
+	.=
+	w
+	q
+	ready
+editor 14.2b
+	ed monteverdi
+	$-1=
+	w
+	q
+	answer 5
+editor 15.1a
+	ed pres
+	a
+	franklin delano roosevelt
+	.
+	w
+	q
+	cat pres
+	ready
+editor 15.1b
+	ed fruit
+	a
+	apple
+	peach
+	pear
+	plum
+	nectarine
+	orange
+	.
+	w
+	q
+	ready
+editor 15.2a
+	ed file
+	a
+	A man, a plan, a canal - Panama.
+	.
+	w
+	q
+	cat file
+	ready
+editor 15.2b
+	ed gov
+	a
+	The Hon. Brendan Byrne
+	.
+	w
+	q
+	ready
+editor 15.2c
+	answer .
+editor 15.2d
+	ed
+	a
+	apple
+	peach
+	pear
+	plum
+	nectarine
+	orange
+	.
+	w fruit
+	q
+	ready
+editor 15.3b
+	ed opera
+	a
+	abduction from the seraglio - mozart
+	aida - verdi
+	alcina - handel
+	anna bolena - donizetti
+	.
+	w
+	q
+	ready
+editor 15.3d
+	ed pres
+	a
+	franklin delano roosevelt
+	.
+	w
+	q
+	ready
+editor 15.3e
+	ed
+	a
+	washington, d.c.
+	.
+	p
+	w city
+	q
+	ready
+editor 15.3f
+	ed towns
+	a
+	summit
+	chatham
+	westfield
+	cranford
+	madison
+	.
+	1,$p
+	w
+	q
+	ready
+editor 16.1a
+	ed junk
+	a
+	input line
+	$=
+	.
+	w
+	q
+	no
+editor 16.1b
+	answer 4
+editor 16.1c
+	ed hand
+	1,$p
+	2a
+	middle finger
+	.
+	1,$p
+	w
+	q
+	ready
+editor 16.2a
+	ed rivers
+	1,$p
+	3a
+	merrimack
+	connecticut
+	hudson
+	.
+	1,$p
+	w
+	q
+	ready
+editor 16.2c
+	answer 3
+editor 17.2a
+	answer .
+editor 17.2b
+	answer a
+editor 17.2c
+	answer ed
+editor 17.2d
+	answer q
+editor 18.1a
+	ed airlines
+	$i
+	twa
+	.
+	w
+	q
+	ready
+editor 18.2a
+	ed cars
+	1,$p
+	3i
+	lincoln
+	chevrolet
+	.
+	1,$p
+	w
+	q
+	ready
+editor 18.2c
+	answer i
+editor 18.2d
+	answer $-1i
+editor 18.2e
+	ed airlines
+	$i
+	twa
+	.
+	w
+	q
+	ready
+editor 18.3a
+	answer .
+editor 18.3b
+	answer 6i
+editor 19.1a
+	ed pres
+	5,6p
+	6d
+	w
+	q
+	ready
+editor 19.1b
+	ed counties
+	1,5d
+	w
+	q
+	ready
+editor 19.2a
+	cat bmt
+	ed bmt
+	5d
+	w
+	q
+	cat bmt
+	ready
+editor 19.2c
+	ed pres
+	5p
+	6p
+	6d
+	w
+	q
+	ready
+editor 19.2d
+	ed howto
+	2,5d
+	w new
+	q
+	cat howto
+	cat new
+	ready
+editor 19.2e
+	diff howto new
+	ready
+editor 19.2f
+	ed counties
+	1,5d
+	w
+	q
+	ready
+editor 19.3b
+	ed flower
+	$d
+	w
+	q
+	ready
+editor 20.1a
+	ed short
+	$c
+	new version of last line
+	.
+	w
+	q
+	ready
+editor 20.2a
+	ed words
+	4d
+	3a
+	believe
+	.
+	w
+	q
+	ready
+editor 20.2b
+	ed lineup
+	1,$p
+	3c
+	neal walk
+	.
+	1,$p
+	w
+	q
+	ready
+editor 20.2c
+	ed oldrr
+	$-1,$c
+	penn central
+	.
+	w newrr
+	q
+	diff oldrr newrr
+	ready
+editor 21.1a
+	ed test
+	a
+	maine
+	new hampshire
+	vermont
+	massachusetts
+	rhode island
+	connecticut
+	.
+	w
+	q
+	ready
+editor 21.1b
+	ed fix
+	1,$p
+	5c
+	Bell Laboratories
+	.
+	w
+	q
+	ready
+editor 21.1c
+	ed list
+	$p
+	q
+	answer zebra
+editor 21.1d
+	ed text
+	$=
+	q
+	answer 428
+editor 21.1e
+	ed abot
+	1,$p
+	5d
+	w
+	q
+	ready
+editor 30.1a
+	ed pres
+	p
+	s/harry/george/
+	p
+	w
+	q
+	ready
+editor 30.1b
+	ed town
+	$s/q/p/
+	w
+	q
+	ready
+editor 30.2a
+	ed test
+	1p
+	s/months/years/
+	1p
+	w
+	q
+	ready
+editor 30.2b
+	ed pres
+	1p
+	s/harry/george/
+	p
+	w
+	q
+	ready
+editor 30.2c
+	ed street
+	5s/r/a/
+	5p
+	w
+	q
+	ready
+editor 30.2d
+	ed airport
+	2s/xx/ne/
+	w
+	q
+	ready
+editor 30.2e
+	ed town
+	$s/q/p/
+	w
+	q
+	ready
+editor 30.2f
+	ed equipment
+	$-1s/nn/mm/
+	w
+	q
+	ready
+editor 30.2g
+	ed markets
+	$s/q/p/
+	w nmark
+	q
+	ready
+editor 30.2h
+	diff markets nmark
+	ready
+editor 31.1a
+	ed tree
+	4s/xx/ce/p
+	w
+	q
+	ready
+editor 31.2b
+	ed animal
+	1,$p
+	3s/kk/cc/p
+	w
+	q
+	ready
+editor 31.2c
+	ed checks
+	4s/smalp/small/
+	5s/businees/business/
+	8s/txe/the/
+	w
+	q
+	ready
+editor 32.1a
+	answer flooring
+editor 32.1b
+	answer time
+editor 32.1c
+	answer the
+editor 32.2a
+	ed line
+	p
+	s/a./bc/p
+	w
+	q
+	ready
+editor 32.2b
+	answer wart
+editor 32.2c
+	answer flooring
+editor 32.2d
+	yes
+editor 32.2e
+	no
+editor 32.2f
+	yes
+editor 32.2g
+	ed goof
+	3s/sp.xll/spell/p
+	w
+	q
+	ready
+editor 33.1a
+	answer time
+editor 33.1b
+	answer s/tha[nt]/this/p
+editor 33.2a
+	ed lines
+	1,$p
+	1s/[123]/9/
+	2s/[123]/9/
+	1,$p
+	w
+	q
+	ready
+editor 33.2b
+	answer s/bea[rt]/best/p
+editor 33.2c
+	answer time
+editor 34.1a
+	yes
+editor 34.1b
+	yes
+editor 34.2a
+	no
+editor 34.2b
+	yes
+editor 34.2c
+	yes
+editor 34.2d
+	yes
+editor 34.2e
+	ed cut
+	1p
+	1s/p[^ ]/xxx/p
+	w
+	q
+	ready
+editor 34.2f
+	yes
+editor 35.1a
+	ed text
+	3s/the */the/
+	w
+	q
+	ready
+editor 35.2a
+	ed file
+	1,2p
+	1s/xa*/xy/
+	2s/xa*/xy/
+	1,2p
+	w
+	q
+	ready
+editor 35.2b
+	ed blank
+	1p
+	s/t */t/p
+	w
+	q
+	ready
+editor 35.2c
+	ed table
+	s/[0-9]*,/too big,/p
+	w
+	q
+	ready
+editor 35.2d
+	ed line
+	s/  */ /p
+	w
+	q
+	ready
+editor 35.2e
+	ed sentence
+	2s/last.*/last/
+	w
+	q
+	ready
+editor 36.1a
+	ed text
+	3s/dog/&s/
+	w
+	q
+	ready
+editor 36.2a
+	ed text
+	s/the/&m/p
+	w
+	q
+	ready
+editor 36.2b
+	ed pets
+	3s/dog/&s/
+	w
+	q
+	ready
+editor 36.2c
+	ed data
+	$s/,/./p
+	w
+	q
+	ready
+editor 36.2d
+	ed attribute
+	4s/[Cc]olor/&s/p
+	w
+	q
+	ready
+editor 37.1a
+	ed text
+	1,$s/cat/mouse/
+	w
+	q
+	ready
+editor 37.2a
+	ed cliche
+	1,5s/dog/&s/
+	w
+	q
+	ready
+editor 37.2b
+	ed text
+	1,$s/cat/mouse/
+	w
+	q
+	ready
+editor 37.2c
+	ed table
+	1,$s/[1234567890][1234567890]*/&%/
+	w
+	q
+	ready
+editor 37.2d
+	ed table
+	1,$s/[0-9][0-9]*/*&*/
+	w
+	q
+	ready
+editor 37.2e
+	ed text
+	1,6s/lengthen)*,* /& /
+	w
+	q
+	ready
+editor 37.2f
+	ed paragraph
+	1,$s/, */, /g
+	w
+	q
+	ready
+editor 38.1a
+	ed text
+	1,$s/^cat/mouse/
+	w
+	q
+	ready
+editor 38.2a
+	ed file
+	1,2p
+	1,2s/^ab/xy/
+	w
+	q
+	ready
+editor 38.2b
+	ed text
+	1,$s/^cat/mouse/
+	w
+	q
+	ready
+editor 39.1a
+	ed text
+	3,5s/^/=/
+	w
+	q
+	ready
+editor 40.1a
+	ed text
+	1,$s/cup$/saucer/
+	w
+	q
+	ready
+editor 40.1b
+	ed decl
+	3s/$/,/
+	w
+	q
+	ready
+editor 40.2b
+	ed section
+	1,$s/",$/,"/
+	w
+	q
+	ready
+editor 40.2c
+	ed mess
+	1,$s/  *$//
+	w
+	q
+	ready
+editor 40.2d
+	ed poem
+	3,$s/$/./
+	w
+	q
+	ready
+editor 41.1a
+	ed text
+	3s/never$/or hardly ever/p
+	w
+	q
+	ready
+editor 41.1b
+	ed problem
+	3s/thb/the/
+	w
+	q
+	ready
+editor 42.1a
+	ed stuff
+	1,$s/green/red/g
+	w
+	q
+	ready
+editor 42.2a
+	ed test
+	1,2p
+	1s/cat/cats/p
+	2s/cat/cats/gp
+	w
+	q
+	ready
+editor 42.2b
+	ed stuff
+	1,$s/green/red/g
+	w
+	q
+	ready
+editor 42.2c
+	ed sloppy
+	1,$s/  */ /g
+	w
+	q
+	ready
+editor 43.1a
+	answer s/\*/c/p
+editor 43.2a
+	ed test
+	1,3p
+	1,3s/"\./."/p
+	w
+	q
+	ready
+editor 43.2b
+	ed line
+	s/\./,/p
+	w
+	q
+	ready
+editor 43.2c
+	ed stars
+	1,$s/\*\**/*/g
+	w
+	q
+	ready
+editor 43.2d
+	ed name
+	s/and/\&/p
+	w
+	q
+	ready
+editor 44.1a
+	ed song
+	1,$p
+	/yuo/s//you/
+	/glie/s//gle/
+	/stxr/s//str/
+	s/stxa/sta/
+	/mmm/s//m/
+	/thre/s//the/
+	w
+	q
+	ready
+editor 44.1b
+	ed paragraph
+	1,$p
+	/dta/s//data/
+	/ggg/s//gg/
+	/^as to indicate/d
+	/genreal/s//general/
+	$a
+	has been carefully coded and is now well under control.
+	.
+	w
+	q
+	ready
+editor 44.1c
+	ed list
+	1a
+	1600 Pennsylvania Ave.
+	Washington, DC 20515
+	.
+	/Fenwick/a
+	1 Morris St.
+	Morristown, NJ 07960
+	.
+	/Rinaldo/a
+	308 Main St.
+	Orange, NJ 07050
+	.
+	/Rodino/a
+	907 Broad St.
+	Newark, NJ 07102
+	.
+	w
+	q
+	ready
+editor 44.1d
+	ed locs
+	/Raritan River/s//Piscataway/
+	/Denville/d
+	/Allentown/a
+	Atlanta
+	.
+	/Merimack/s//Merrimack/
+	w
+	q
+	ready
+editor 44.1e
+	ed junk
+	a
+	Two backslashes \\ do not equal one forward slash.
+	.
+	w
+	q
+	ready
+editor 44.1f
+	ed junk
+	1,$s/\\//g
+	w
+	q
+	ready
+editor 44.1g
+	ed prog.c
+	/\\n\\n/
+	//
+	.=
+	q
+	answer 73
+editor 44.1h
+	ed prog.c
+	1,$s/'n'/"\\n"/g
+	w
+	q
+	ready
+editor 44.1i
+	ed temp
+	1s/$/ \/* \&"\\n" isn't \&'\\n' *\//
+	w
+	q
+	ready
+editor 45.1a
+	ed btl
+	s/, /\
+	/
+	w
+	q
+	ready
+editor 45.1b
+	ed split
+	1s/$/ /
+	3s/$/ /
+	5s/$/ /
+	5,6j
+	3,4j
+	1,2j
+	w
+	q
+	ready
+editor 50.1a
+	ed text
+	/cat/p
+	q
+	ready
+editor 50.1b
+	ed text
+	/dog$/p
+	q
+	ready
+editor 50.1c
+	ed county
+	/pacific/s/pacific/ocean/p
+	w
+	q
+	ready
+editor 50.2c
+	ed junk
+	/[Cc]olor/p
+	q
+	ready
+editor 50.2d
+	ed text
+	/the[^ ]/p
+	d
+	w
+	q
+	ready
+editor 50.2e
+	ed news
+	/ufa/s/manufacture/&s/
+	w
+	q
+	ready
+editor 50.2f
+	ed story
+	/season/p
+	.=
+	q
+	answer 286
+editor 50.2g
+	ed amend
+	/suspicion/c
+	but upon probable cause, supported by oath or affirmation,
+	.
+	w
+	q
+	ready
+editor 51.1a
+	answer /^help/-1p
+editor 51.2a
+	ed text
+	/florin/-1p
+	q
+	ready
+editor 51.2b
+	answer /TL/+1p
+editor 51.2c
+	ed text
+	/^$/d
+	w
+	q
+	ready
+editor 52.1a
+	ed outline
+	/B.3.i/p
+	.,/B.3.v/s/B/A/
+	w
+	q
+	ready
+editor 52.1b
+	ed phone
+	1,$p
+	/Pinson/,/Johnson/s/tel/ext/
+	w
+	q
+	ready
+editor 52.2a
+	ed list
+	1,/023/p
+	q
+	ready
+editor 52.2b
+	ed outline
+	/B.3.i/p
+	.,/B.3.v/s/B/A/
+	w
+	q
+	ready
+editor 52.2c
+	ed memo
+	/^I\./,/^II\./s/  */ /g
+	w
+	q
+	ready
+editor 53.1a
+	answer ?cat$?p
+editor 53.2b
+	ed federal
+	1,$s/cotnend/contend/
+	1,$s/aalarm/alarm/
+	1,$s/exedient/expedient/
+	1,$s/drabel/durable/
+	1,$s/ugdes/judges/
+	1,$s/trame/trample/
+	1,$s/viws/views/
+	w
+	q
+	ready
+editor 54.1a
+	ed error
+	/servixe/s//service/
+	w
+	q
+	ready
+editor 54.1b
+	ed passage
+	/twentieth.*impending/s//impending/
+	w
+	q
+	ready
+editor 55.1a
+	ed pres
+	1p
+	
+	q
+	no
+editor 56.1a
+	ed pres
+	-
+	q
+	answer .-1p
+editor 57.1a
+	ed pres
+	10p
+	--
+	.=
+	q
+	answer 8
+editor 60.1a
+	ed
+	r africa
+	r america
+	r asia
+	r europe
+	w world
+	q
+	ready
+editor 60.1b
+	ed phone
+	/1273/r filler
+	w
+	q
+	ready
+editor 60.2a
+	ed para1
+	r para2
+	w both
+	q
+	ready
+editor 60.2b
+	ed
+	r first
+	r second
+	r third
+	r fourth
+	w total
+	q
+	ready
+editor 60.2c
+	ed chem
+	/eight/r more
+	w
+	q
+	ready
+editor 60.2d
+	ed text
+	/insert file/
+	.r inside
+	/insert file/d
+	w
+	q
+	ready
+editor 61.1a
+	ed first
+	f second
+	w
+	q
+	ready
+editor 62.1a
+	ed word
+	/dissolve/,/human/m/course/
+	w
+	q
+	ready
+editor 62.2a
+	ed list
+	5,10m20
+	w
+	q
+	ready
+editor 62.2b
+	ed story
+	/back/,/prevail/m$
+	w
+	q
+	ready
+editor 62.2c
+	ed word
+	/dissolve/,/human/m/course/
+	w
+	q
+	ready
+editor 63.1a
+	ed tax
+	$-2,$m0
+	w
+	q
+	ready
+editor 63.1b
+	answer m0
+editor 63.1c
+	answer m$
+editor 63.1d
+	yes
+editor 63.1e
+	no
+editor 64.1a
+	ed double
+	/-------/t$
+	w
+	q
+	ready
+editor 64.1b
+	answer t.
+editor 65.1a
+	ed weird
+	1,$p
+	1,$l
+	q
+	answer this
+editor 66.1a
+	ed memo
+	1,$s/^  */.PP\
+	/
+	w
+	q
+	ready
+editor 70.1a
+	ed towns
+	g/^-/s/$/ (county seat)/
+	w
+	q
+	ready
+editor 70.2a
+	ed story
+	g/of/p
+	q
+	ready
+editor 70.2b
+	ed cities
+	g/NJ/d
+	w
+	q
+	ready
+editor 70.2c
+	diff cities ocities
+	answer 6
+editor 70.2d
+	ed cities
+	g/ 07/s/NY/NJ/
+	w
+	q
+	ready
+editor 70.2e
+	ed cities
+	g/ 0[78]/s/NY/NJ/
+	w
+	q
+	ready
+editor 70.2f
+	ed table
+	g/^$/d
+	w
+	q
+	ready
+editor 70.2g
+	ed values
+	g/liter/s/$/ (1 liter = 1.06 quart)/
+	w
+	q
+	ready
+editor 71.1a
+	ed memo
+	g/^\.PP$/.+1s/^/  /
+	g/^\.PP$/d
+	w
+	q
+	ready
+editor 72.1a
+	ed price
+	v/^ /s/^/***/
+	w
+	q
+	ready
+editor 72.2a
+	ed story
+	v/i/p
+	q
+	yes
+editor 72.2b
+	ed cities
+	v/NJ/d
+	w
+	q
+	ready
+editor 72.2c
+	ed price
+	v/^ /s/^/***/
+	w
+	q
+	ready
+editor 72.2d
+	ed song
+	v/\.$/s/$/,/
+	w
+	q
+	ready
+editor 73.1a
+	ed bridge
+	1,$p
+	!date
+	q
+	ready
+editor 74.1a
+	ed cities
+	1,$s/^  *//
+	1,$s/  *$//
+	/Seattle/a
+	St. Louis 622,236 MO 63166
+	.
+	/Cleveland/a
+	Columbus 539,677 OH 43216
+	.
+	1,$s/  */	/g
+	g/^Los	/s//Los /
+	g/^New	/s//New /
+	g/^San	/s//San /
+	g/^St\.	/s//St. /
+	/Washing/s/gg/g/
+	/Indianp/s//Indianap/
+	w
+	q
+	ready

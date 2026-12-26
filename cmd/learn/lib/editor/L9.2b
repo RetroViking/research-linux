@@ -21,14 +21,9 @@ string beans
 peas
 lima beans
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -5 .ocopy >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 9.3c 3
 9.2d 7

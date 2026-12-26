@@ -18,8 +18,7 @@ groundhog
 mouse
 mole
 #user
-#cmp animal Ref
-#log
+cmp -s animal Ref
 #next
 32.1a 10
 31.2c 5

@@ -53,9 +53,7 @@ bio022
 bio023
 #copyout
 #user
-#uncopyout
 grep bio .ocopy >x1
-#cmp x1 x2
-#log
+cmp -s x1 x2
 #next
 52.2b 5

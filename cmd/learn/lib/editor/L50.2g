@@ -45,8 +45,7 @@ but upon suspicion,
 and particularly describing the place to be searched, and the
 persons or things to be seized.
 #user
-#cmp amend Ref
-#log
+cmp -s amend Ref
 #next
 51.1a 10
 51.2a 5

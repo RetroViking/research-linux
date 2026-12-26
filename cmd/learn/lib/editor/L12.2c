@@ -16,7 +16,6 @@ Gorky
 Pasternak
 Solzhenitsyn
 #user
-#cmp harry norman
-#log
+cmp -s harry norman
 #next
 12.1b 10

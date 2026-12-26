@@ -8,7 +8,6 @@ Then type "ready".
 #create Ref
 The Hon. Brendan Byrne
 #user
-#cmp gov Ref
-#log
+cmp -s gov Ref
 #next
 15.1b 10

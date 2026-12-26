@@ -110,12 +110,9 @@ grand()
   b = a[1]+10*garbage++;
   return(b&077777);
 }
-#copyin
 #user
-#uncopyin
 #match 73
 #bad 43
-The second______ one.
-#log
+The SECOND one.
 #next
 44.1h 10

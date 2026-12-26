@@ -16,6 +16,5 @@ garbage it is.
 file
 #
 cmp -s X1 grant && test ! -r gerald
-#log
 #next
 5.1a  10

@@ -7,11 +7,8 @@ editor understands such commands as 'w' or 'q'.
 
 Who knows about "diff"?
 Type "answer shell" or "answer editor".
-#copyin
 #user
-#uncopyin
 #match shell
-#log
 #next
 4.2b 5
 4.1b 10

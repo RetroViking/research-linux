@@ -9,8 +9,6 @@ or
   wc <file
 wc will print three numbers: the number of
 lines, words and characters in the file.
-(Some systems have an obsolete version of "wc" that
-doesn't count the characters.)
 If there is more than one file, as in
   wc file1 file2 file3 file4
 then wc will list the counts for each file separately,
@@ -121,10 +119,7 @@ most that the public can know is that the governor
 claims the right of nomination; that two out of the inconsiderable
 number of four men can too often be managed
 without much difficulty; that if some of the members of a
-#copyin
 #user
-#uncopyin
 #match 949
-#log
 #next
 4.1e 10

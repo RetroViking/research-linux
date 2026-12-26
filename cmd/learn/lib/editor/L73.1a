@@ -22,13 +22,8 @@ george washington
 triborough
 bronx whitestone
 throgs neck
-#create X2
-!date
-#copyin
+#copyout
 #user
-#uncopyin
-grep date .copy | tail -1 >X1
-#cmp X1 X2
-#log
+grep '^!$' .ocopy >/dev/null
 #next
 74.1a 10

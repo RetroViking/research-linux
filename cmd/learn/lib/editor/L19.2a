@@ -35,8 +35,7 @@ times square
 49th st
 57th st
 #user
-#cmp bmt Ref
-#log
+cmp -s bmt Ref
 #next
 19.3b 3
 19.2c 8

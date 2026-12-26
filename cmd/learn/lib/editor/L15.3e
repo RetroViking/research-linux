@@ -10,7 +10,6 @@ on a file named "city" and leave the editor and type "ready".
 #create Ref
 washington, d.c.
 #user
-#cmp city Ref
-#log
+cmp -s city Ref
 #next
 15.3f 5

@@ -10,13 +10,12 @@ In this directory is a file named "table".
 It has only one line.  On that line, replace all the digits
 followed by a comma with the letters "too big".  For example,
 "123,000" should become "too big,000".
-Then rewrite the file and type "readY".
+Then rewrite the file and type "ready".
 #create Ref
 Heathrow  too big,159
 #create table
 Heathrow  17073,159
 #user
-#cmp table Ref
-#log
+cmp -s table Ref
 #next
 35.2d 5

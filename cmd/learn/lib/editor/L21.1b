@@ -20,8 +20,7 @@ Bell Lxxxxtories
 Teletype Corporation
 Associated Companies
 #user
-#cmp Ref fix
-#log
+cmp -s Ref fix
 #next
 21.1c 5
 21.1e 10

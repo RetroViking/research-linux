@@ -20,7 +20,6 @@ xycd
 abcd
   abcd
 #user
-#cmp file Ref
-#log
+cmp -s file Ref
 #next
 38.2b  5

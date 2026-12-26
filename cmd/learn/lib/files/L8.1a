@@ -15,11 +15,8 @@ number in the form "answer N".
 #create a1
 #create a5
 #create ax
-#copyin
 #user
-#uncopyin
 #match 3
-#log
 #next
 9.1a 10
 9.2a 4

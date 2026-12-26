@@ -20,8 +20,7 @@ This is the
 file to be copied
 using the 'f' command.
 #user
-#cmp first second
-#log
+cmp -s first second
 #next
 62.1a 10
 62.2a 5

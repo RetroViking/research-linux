@@ -32,8 +32,7 @@ for experimentation
 with the                  (substitute)
 command.
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 36.1a 10
 36.2a 5

@@ -10,6 +10,5 @@ Then type "ready".
 #create bluejay
 #user
 test ! -r eagle && test ! -r bluejay
-#log
 #next
 10.3d 2

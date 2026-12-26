@@ -39,7 +39,7 @@ ab-ba-cy
 #create word2
 Ab-bas-id
 ab-ba-tial
-ab-be'
+ab-be
 ab-bess
 Abbe-vil-li-an
 ab-bey
@@ -110,7 +110,6 @@ abio-ge-net-i-cal-ly
 abi-og-e-nist
 #user
 pr word* >X1
-#cmp X1 neat
-#log
+cmp -s X1 neat
 #next
 3.1f 10

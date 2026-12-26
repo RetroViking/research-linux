@@ -1,5 +1,5 @@
 #print
-You can put several lines betwen the 'a' and the '.', as
+You can put several lines between the 'a' and the '.', as
 in this example which creates a file named 'opera'.
   ed opera
   a
@@ -19,7 +19,6 @@ aida - verdi
 alcina - handel
 anna bolena - donizetti
 #user
-#cmp opera Ref
-#log
+cmp -s opera Ref
 #next
 15.2c 5

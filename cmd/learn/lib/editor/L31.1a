@@ -31,8 +31,7 @@ beech
 hickory
 maple
 #user
-#cmp Ref tree
-#log
+cmp -s Ref tree
 #next
 32.1a 10
 31.2b 5

@@ -28,11 +28,8 @@ thumb
 index finger
 ring finger
 little finger
-#pipe
 #user
-#unpipe
-#cmp hand Ref
-#log
+cmp -s hand Ref
 #next
 17.2a 5
 18.1a 10

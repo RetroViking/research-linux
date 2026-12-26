@@ -22,7 +22,6 @@ turkey
 lamb
 fish
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 40.1a 10

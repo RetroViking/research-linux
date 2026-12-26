@@ -14,14 +14,9 @@ This is the end of the file and the line you should print.
  or this one
 This is the end of the file and the line you should print.
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -2 .ocopy >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 10.3b 5
 10.3c 10

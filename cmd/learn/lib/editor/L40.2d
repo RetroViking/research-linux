@@ -17,7 +17,6 @@ I washed the windows and I swept the floor
 I polished up those handles so carefully
  That now I am the ruler of the Queen's Navy
 #user
-#cmp poem Ref
-#log
+cmp -s poem Ref
 #next
 41.1a 10

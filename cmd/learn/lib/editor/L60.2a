@@ -54,7 +54,6 @@ you show that this rise is not due to atmospheric pressure?
 forces between glass and water molecules are greater than the cohesive
 forces between water molecules.
 #user
-#cmp both Ref
-#log
+cmp -s both Ref
 #next
 60.2b 5

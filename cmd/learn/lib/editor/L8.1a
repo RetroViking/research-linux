@@ -25,14 +25,9 @@ james madison
 james monroe
 john quincy adams
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -3 .ocopy >X1
-#cmp Ref X1
-#log
+cmp -s Ref X1
 #next
 9.1a 10
 8.1b 7

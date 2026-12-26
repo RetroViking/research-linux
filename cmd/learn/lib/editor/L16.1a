@@ -24,13 +24,8 @@ the '.'.  Do you understand?  Will the sequence
   q
 print the number of the last line typed in?  If you don't
 know, try it.  Then type 'yes' or 'no'.
-#copyin
-#pipe
 #user
-#unpipe
-#uncopyin
 #match no
-#log
 #next
 16.1b 10
 16.2a 5

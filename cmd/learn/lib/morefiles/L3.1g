@@ -160,8 +160,6 @@ analgesic
 analgetic
 #user
 grep ly words >X1
-pr lywords >X2
-cmp -s X1 lywords && cmp -s X2 neatly
-#log
+cmp -s X1 lywords && pr lywords >X2 && cmp -s X2 neatly
 #next
 4.1a 10

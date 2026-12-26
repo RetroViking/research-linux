@@ -28,7 +28,6 @@ they must be attached to your return.
 Sign your return:
 your spouse must sign too.
 #user
-#cmp Ref split
-#log
+cmp -s Ref split
 #next
 50.1a

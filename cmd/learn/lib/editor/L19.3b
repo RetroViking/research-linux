@@ -26,7 +26,6 @@ tulip
 zinnia
 hummingbird
 #user
-#cmp flower Ref
-#log
+cmp -s flower Ref
 #next
 19.2c 10

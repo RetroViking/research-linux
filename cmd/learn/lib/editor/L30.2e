@@ -17,8 +17,7 @@ short hills
 summit
 new qrovidence
 #user
-#cmp town Ref
-#log
+cmp -s town Ref
 #next
 30.2f 5
 31.1a 10

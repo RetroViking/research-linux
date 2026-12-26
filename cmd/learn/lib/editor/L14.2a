@@ -19,8 +19,6 @@ you didn't have to print this line
 you didn't have to print this line
 #copyout
 #user
-#uncopyout
 grep 3 .ocopy >/dev/null
-#log
 #next
 14.2b 5

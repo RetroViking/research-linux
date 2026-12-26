@@ -28,7 +28,6 @@ lexington avenue
 prrk avenue
 madison avenue
 #user
-#cmp street Ref
-#log
+cmp -s street Ref
 #next
 30.2d 5

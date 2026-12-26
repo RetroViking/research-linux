@@ -27,7 +27,6 @@ we eat.  many kinds of plants store food in their fruits.  we eat
 the fruits of these plants to get the stored food in them.
    some kinds of plants have ways of protecting their stored food.
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 50.1c 10

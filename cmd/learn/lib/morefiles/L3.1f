@@ -3,14 +3,13 @@ In this directory there are two files whose names
 begin with "r".  Copy them onto a new file called 
 "combine".   Type "ready" when you're done.
 #create ref
-Now is the tuime
+Now is the time
 #create ref1
 for all good men
 #create X1
-Now is the tuime
+Now is the time
 for all good men
 #user
-#cmp X1 combine
-#log
+cmp -s X1 combine
 #next
 3.1g 10

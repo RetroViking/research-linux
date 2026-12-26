@@ -14,10 +14,8 @@ and color by Technicolor
 bright Colors
 #copyout
 #user
-#uncopyout
 grep olor .ocopy >x1
-#cmp x1 x2
-#log
+cmp -s x1 x2
 #next
 50.2d 5
 50.1c 10

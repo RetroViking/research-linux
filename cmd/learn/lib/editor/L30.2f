@@ -16,7 +16,6 @@ saw
 hanner
 pliers
 #user
-#cmp equipment Ref
-#log
+cmp -s equipment Ref
 #next
 30.2g 5

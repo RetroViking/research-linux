@@ -119,10 +119,8 @@ obliquity
 obliterate
 #copyout
 #user
-#uncopyout
 grep ion <.ocopy >X1
 cat *.x | grep ion >X2
-#cmp X1 X2
-#log
+cmp -s X1 X2
 #next
 6.1c

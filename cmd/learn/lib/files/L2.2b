@@ -17,7 +17,6 @@ directory? Thus you can use "ls" to tell you
 what your file names are; and then you can use
 "mv" to change the name of the file
 beginning with "a" to "martin".
-#log
 #next
 3.1a 10
 3.2a 5

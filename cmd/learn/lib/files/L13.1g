@@ -17,4 +17,3 @@ another file for jane
 another file for jane
 #user
 cmp -s jane Ref && cmp -s dick Ref1
-#log

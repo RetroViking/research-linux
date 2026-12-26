@@ -1,6 +1,7 @@
 #print
-Now that you know what word is wrong, you still have to find
-it in one of the memo files so you can correct it.  One way
+There are some files whose names begin with "memo" in this
+directory; in one of them "survey" is spelled "survy", and
+you have to find it so you can correct it.  One way
 is to use the text editor "ed", but that is rather slow.  Better
 is to use the pattern-finding program "grep", which looks through
 a set of files to find a particular word.  To find all occurrences
@@ -233,10 +234,7 @@ feared, the chief Magistrate of the United States, would,
 by that plan, be subjected to the control of a branch of
 the legislative body.  What more can an enlightened and
 reasonable people desire?
-#copyin
 #user
-#uncopyin
 #match memo4
-#log
 #next
 1.1c 10

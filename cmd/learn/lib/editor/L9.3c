@@ -33,12 +33,7 @@ string beans
 peas
 lima beans
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
-#cmp .ocopy Ref
-#log
+#user ed file
+cmp -s .ocopy Ref
 #next
 9.2d 5

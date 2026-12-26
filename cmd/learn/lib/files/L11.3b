@@ -7,7 +7,6 @@ This file has
 three lines
 in it.
 #user
-#cmp good better
-#log
+cmp -s good better
 #next
 11.3c 2

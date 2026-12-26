@@ -21,10 +21,7 @@ the enormous total of
 three lines.
 #create partxxx
 You shouldn't have printed this one.
-#copyin
 #user
-#uncopyin
 grep 'cat part?' .copy >/dev/null
-#log
 #next
 9.2b 5

@@ -28,7 +28,6 @@ martin van buren
 william henry harrison
 john tyler
 #user
-#cmp pres Ref
-#log
+cmp -s pres Ref
 #next
 19.2d 5

@@ -26,8 +26,7 @@ things last; of what he has not heard he says "I
 have not heard"; and he acknowledges what is true.
   and the opposites apply to the clod.
 #user
-#cmp abot Ref
-#log
+cmp -s abot Ref
 #next
 30.1a 10
 30.2a 5

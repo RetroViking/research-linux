@@ -13,9 +13,13 @@ should look like
   q
   ready
 #create Ref
-1,$p
-w
-q
+New York Mets Managers
+ Casey Stengel
+ Wes Westrum
+ Gil Hodges
+ Yogi Berra
+ Roy McMillan
+89
 #create file
 New York Mets Managers
  Casey Stengel
@@ -23,14 +27,9 @@ New York Mets Managers
  Gil Hodges
  Yogi Berra
  Roy McMillan
-#copyin
-#pipe
-ed file
-#user
-#unpipe
-#uncopyin
-tail -3 .copy >X1
-#cmp X1 Ref
-#log
+#copyout
+#user ed file
+tail -7 .ocopy >X1
+cmp -s X1 Ref
 #next
 10.2b 10

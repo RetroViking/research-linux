@@ -18,8 +18,7 @@ new new
 #create xip
 nothing
 #user
-#cmp pix new
-#log
+cmp -s pix new
 #next
 12.1a 10
 12.2a 5

@@ -36,7 +36,6 @@ cat story[12] >X1
 grep the <X1 >X2
 grep the story[12] >X1
 diff X1 X2 >X3
-#cmp X3 difference
-#log
+cmp -s X3 difference
 #next
 4.1d 10

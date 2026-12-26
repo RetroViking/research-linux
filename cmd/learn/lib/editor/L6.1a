@@ -27,15 +27,11 @@ thomas jefferson
 james madison
 james monroe
 john quincy adams
-#print file
+#
+cat file
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -2 .ocopy >X2
-#cmp Ref X2
-#log
+cmp -s Ref X2
 #next
 7.1a 10

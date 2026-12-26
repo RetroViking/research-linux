@@ -10,10 +10,7 @@ adfasdfasdfaf
 qerqer
 #create foo
 fofofofofo
-#copyin
 #user
-#uncopyin
 grep 'ls -[l]*t.*| *pr' <.copy >/dev/null
-#log
 #next
 6.1a 10

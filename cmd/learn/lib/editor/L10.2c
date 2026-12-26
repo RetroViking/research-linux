@@ -8,11 +8,8 @@ line to the end of the file - what
 would the "p" command look like?
 Type "answer COMMAND" where "COMMAND"
 is that command.
-#copyin
 #user
-#uncopyin
 #match .,$p
-#log
 #next
 10.1b 3
-10.3a 0
+10.3c 0

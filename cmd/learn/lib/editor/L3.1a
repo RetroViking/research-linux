@@ -8,14 +8,9 @@ command interpreting program.  I'm going to put
 you in the editor.  Type 'q' to leave,
 and then type "ready" when you get the '$' from
 the normal command handler.
-#create junk
-You're in the editor.
-#pipe
-ed - junk
-1p
-#user
-#unpipe
-#cmp junk junk
-#log
+#
+echo "You're in the editor."
+#user ed
+true
 #next
 3.1b 5

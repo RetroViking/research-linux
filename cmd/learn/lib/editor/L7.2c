@@ -4,10 +4,9 @@ using the same pattern.  The file is the same,
 and you should put the usual finish (w, q, ready)
 after printing the line.
 #create Ref
-4p
-.p
-w
-q
+james madison
+james madison
+91
 #create file
 george washington
 john adams
@@ -15,15 +14,10 @@ thomas jefferson
 james madison
 james monroe
 john quincy adams
-#pipe
-#copyin
-ed file
-#user
-#uncopyin
-#unpipe
-tail -4  .copy >X1
-#cmp X1 Ref
-#log
+#copyout
+#user ed file
+tail -3 .ocopy >X1
+cmp -s X1 Ref
 #next
 8.1a 10
 8.2a 5

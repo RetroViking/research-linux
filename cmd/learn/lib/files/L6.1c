@@ -7,7 +7,6 @@ Then type ready.
 g23, of course
 #user
 test -r h23 && test ! -r g23
-#log
 #next
 6.1d 0
 6.1e 5

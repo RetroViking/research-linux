@@ -1,10 +1,16 @@
 #print
 Is "ls -tl" identical to "ls -lt"?  Try it,
 then type yes or no.
-#copyin
+#create X1
+stuff
+#create X2
+stuff
+#create X3
+stuff
+#
+touch -t 7901101200 X2
+touch -t 7901131200 X3
 #user
-#uncopyin
 #match yes
-#log
 #next
-1.1a 10
+1.1b 10

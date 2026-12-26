@@ -20,11 +20,8 @@ file containing five lines
 of which 
 this line is next to last
 indeed
-#copyin
 #user
-#uncopyin
 #match 4
-#log
 #next
 15.1a 10
 15.2a 5

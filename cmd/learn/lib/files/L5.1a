@@ -23,11 +23,8 @@ Then type "ready".
 #create abcdef
 #create ax
 #create aa
-#copyin
 #user
-#uncopyin
 grep '^ls a?$' .copy >/dev/null
-#log
 #next
 5.1b 0
 5.1c 5

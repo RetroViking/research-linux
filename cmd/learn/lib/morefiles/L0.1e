@@ -13,12 +13,9 @@ stuff
 #create X3
 stuff
 #
-#copyin
+touch -t 7901101200 X2
+touch -t 7901131200 X3
 #user
-#uncopyin
-ls -t | tail -1 >X1
-tail -1 .copy >test
-#cmp X1 test
-#log
+#match X2
 #next
 0.1f 10

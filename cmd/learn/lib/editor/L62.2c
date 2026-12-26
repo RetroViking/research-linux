@@ -43,7 +43,6 @@ to
 when
 which
 #user
-#cmp word Ref
-#log
+cmp -s word Ref
 #next
 63.1a 10

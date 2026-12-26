@@ -9,10 +9,7 @@ using 'i' is the same as the command
   5a
 to the editor?  Type "answer XX" where XX is that
 command.
-#copyin
 #user
-#uncopyin
 #match 6i
-#log
 #next
 18.2c 5

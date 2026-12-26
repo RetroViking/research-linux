@@ -34,7 +34,6 @@ john gianelli
 bill bradley
 spencer haywood
 #user
-#cmp lineup Ref
-#log
+cmp -s lineup Ref
 #next
 20.2c 5

@@ -11,10 +11,7 @@ Which one of the files "bruce" and "ben" exists?
 Type "answer NAME", where NAME is the one you find.
 #create bruce
 bruce
-#copyin
 #user
-#uncopyin
 #match bruce
-#log
 #next
 4.3c 2

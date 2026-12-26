@@ -8,13 +8,10 @@ the line before the current line is:
 right?
 Type "answer COMMAND" where COMMAND is the specified
 "p" command.
-#copyin
 #user
-#uncopyin
 #match 2,.-1p
 #match 2,-p
 #match 2,.-p
-#log
 #next
 10.1a 10
 10.2a 5

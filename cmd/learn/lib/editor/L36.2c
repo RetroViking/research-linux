@@ -2,7 +2,7 @@
 On the right side of a substitute, none of the other
 special characters mean anything unusual.  Thus, if you wanted to
 replace the letter 'a' by an asterisk, for example, the obvious
-com and would work:
+command would work:
 
 s/a/*/p
 
@@ -41,7 +41,6 @@ Use that instead of printing everything.
 7.00 2.65
 8.00 2,83
 #user
-#cmp data Ref
-#log
+cmp -s data Ref
 #next
 36.2d 5

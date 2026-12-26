@@ -12,12 +12,7 @@ just to make sure.
 this has some more.
 #create Junk
 asdfadfasdfasdfasdfasf
-#copyin
 #user
-#uncopyin
-cat [A-Z]* | %s/../lcount >x1
-tail -1 .copy >x2
-#cmp x1 x2
-#log
+test "$a" = `cat [A-Z]* | wc -l`
 #next
 6.1d

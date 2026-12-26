@@ -29,8 +29,6 @@ catalog.
  garden equipment.
 #copyout
 #user
-#uncopyout
 grep catalog\. .ocopy >/dev/null
-#log
 #next
 50.1b 10

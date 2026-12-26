@@ -11,11 +11,8 @@ to verify that the files are the same.
 #create george
 london bridge
 is falling down.
-#copyin
 #user
-#uncopyin
 #match diff george harry
 #match diff harry george
-#log
 #next
 12.3b 2

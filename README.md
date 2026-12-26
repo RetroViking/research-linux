@@ -171,7 +171,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **awk.** A small language for text in columns. | `awk` of its authors | `awk` | `gawk` or `mawk` |
 | **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano` or `vim`, and a graphical one |
 | **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |
-| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc`; and v7's papers, in `/usr/doc` | `man`, a short script, with `nroff`; and papers, in `/usr/doc` | man-db, with groff. It can also search all the pages |
+| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc`; v7's papers, in `/usr/doc`; and `learn`, which gives lessons | `man`, a short script, with `nroff`; papers, in `/usr/doc`; and `learn` | man-db, with groff. It can also search all the pages |
 | **Character table.** The computer keeps numbers, not letters. The table gives each letter its number. | `/usr/pub/ascii`, and UTF-8 for the letters of all languages | `/usr/pub/ascii` | `man ascii`, and UTF-8 |
 | **Archives.** Many files in one, made smaller. | `tar` (of libarchive), `gzip`, `bzip2`, `xz`, `zstd` | `tar`, for tapes, which made nothing smaller | GNU `tar`, `gzip`, `bzip2`, `xz`, `zstd` |
 
@@ -278,7 +278,7 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (63 of the 204 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (63 of the 207 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **D-Bus** | Only its library is here, and no program speaks on it: Firefox and GTK do not start without the library. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |
@@ -450,6 +450,8 @@ hardware.
 
 After the installation:
 
+- **Type `learn`**, if these commands are new to you. It teaches files, the editor `ed` and pipes,
+  a small step at a time: it explains, you do it, and it checks.
 - **Read what `install` said.** It names on the screen each package that failed: run
   `makeall <name>`. It also names each firmware file and driver that it could not add.
   linux-firmware does not have the sound firmware of Intel laptops since about 2019, for

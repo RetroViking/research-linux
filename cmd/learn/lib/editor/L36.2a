@@ -15,7 +15,6 @@ we went to see them yesterday.
 #create text
 we went to see the yesterday.
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 36.2b 5

@@ -46,7 +46,6 @@ is that until recently the means of communication were too slow and
 uncertain to create the necessary solidarity of interest and similarity
 of information over large areas.
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 61.1a 10

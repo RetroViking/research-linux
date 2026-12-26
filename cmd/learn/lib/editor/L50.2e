@@ -22,7 +22,6 @@ slightly but manufacture increased
 substantially.  The overall gain
 was impressive and confirms economic recovery.
 #user
-#cmp news Ref
-#log
+cmp -s news Ref
 #next
 50.2f 10

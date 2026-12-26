@@ -8,12 +8,10 @@ Rename the file named "mary" to "joe".
 #create joe
 I am a file
 #
-rm -f mary
 ls >X1
 mv joe mary
 #user
 ls >X2
-#cmp X1 X2
-#log
+cmp -s X1 X2
 #next
 13.1c 5

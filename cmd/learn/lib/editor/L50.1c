@@ -47,8 +47,7 @@ mercer
 cumberland
 cape may
 #user
-#cmp county Ref
-#log
+cmp -s county Ref
 #next
 51.1a 10
 50.2e 5

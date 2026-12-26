@@ -9,10 +9,7 @@ We were away a year ago.
 #create memo2
 A quick brown fox jumps over the lazy dog.
 We were away a year ago.
-#copyin
 #user
-#uncopyin
 #match yes
-#log
 #next
 12.3c 2

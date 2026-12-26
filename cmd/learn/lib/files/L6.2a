@@ -24,11 +24,8 @@ N is the number of files whose names end in "x".
 #create memoz
 #create x
 #create x53x
-#copyin
 #user
-#uncopyin
 #match 4
-#log
 #next
 6.2b 8
 6.1a 1

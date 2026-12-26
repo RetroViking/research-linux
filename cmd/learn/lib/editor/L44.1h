@@ -23,7 +23,6 @@ Re-write the file, and type "ready".
   r = 'n'+1;
   s = 'n' - 'n';
 #user
-#cmp Ref prog.c
-#log
+cmp -s Ref prog.c
 #next
 44.1i 10

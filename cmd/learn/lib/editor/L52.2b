@@ -53,13 +53,12 @@ A.5.ii   Corresponding secretary
 A.5.iii  Recording secretary
 A.5.iv   Financial records
 #user
-#cmp outline Ref
+cmp -s outline Ref
 #succeed
 You got it right: I hope you found that the easiest
 way to change the file would be with the commands
  /B.3.i/p
  .,/B.3.v/s/B/A/
 or some such series.
-#log
 #next
 52.1b 10

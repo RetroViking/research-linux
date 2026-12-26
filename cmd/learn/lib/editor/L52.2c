@@ -50,7 +50,6 @@ II. Details
 The project   began on   June 1, 1974.   It was completed
 on Sept. 1, 1975   and has worked successfully   since then.
 #user
-#cmp memo Ref
-#log
+cmp -s memo Ref
 #next
 53.1a 10

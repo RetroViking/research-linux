@@ -10,9 +10,7 @@ by saying "cat food"; then type "ready".
   named food.
 #copyout
 #user
-#uncopyout
 tail -2 .ocopy >X1
-#cmp X1 food
-#log
+cmp -s X1 food
 #next
 3.3b  2

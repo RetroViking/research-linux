@@ -14,8 +14,7 @@ density shade hue
 quality age price
 lifetime Color durability
 #user
-#cmp attribute Ref
-#log
+cmp -s attribute Ref
 #next
 37.1a 10
 37.2a 6

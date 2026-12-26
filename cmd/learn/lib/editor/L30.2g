@@ -18,7 +18,6 @@ a&p
 finast
 qathmark
 #user
-#cmp nmark Ref
-#log
+cmp -s nmark Ref
 #next
 30.2h 5

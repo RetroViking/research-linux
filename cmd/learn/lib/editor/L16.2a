@@ -35,7 +35,6 @@ kennebec
 delaware
 susquehanna
 #user
-#cmp rivers Ref
-#log
+cmp -s rivers Ref
 #next
 16.2c 5

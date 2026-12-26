@@ -25,8 +25,7 @@ circulating in txe United States.  But that is only one tenth of
 what is needed to do business every year.  The other 90 per cent is
 in the form of check-book dollars.
 #user
-#cmp checks Ref
-#log
+cmp -s checks Ref
 #next
 32.1a 10
 32.2a 5

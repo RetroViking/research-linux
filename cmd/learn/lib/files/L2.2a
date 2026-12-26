@@ -12,6 +12,5 @@ UNIX commands in that it is silent unless there is an error.)
 xx
 #user
 test -r james
-#log
 #next
 2.2b 5

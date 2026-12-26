@@ -1,0 +1,143 @@
+#!/bin/sh
+: 'learn [subject [lesson [speed]]]'
+: d subject, l lesson, v speed, w a second try
+: a last line typed, i interrupt, o keep the output, p playpen
+p=/tmp/pl$$
+trap 'cd /; rm -rf $p; echo Bye.' 0
+: a hangup comes twice, and would stop rm
+: without a terminal, read fails
+trap '' 1
+trap i=1 2
+
+: the lesson as a script, its texts here-documents up to the next '#'
+trans() {
+	sed '
+	/^#[a-z]/i\
+#
+	/^#next/q
+	s/^#print/cat <<\\#/
+	s/^#create /cat <<\\# >/
+	s/^#copyout/o=1/
+	s/^#user/user/
+	s/^#match /test $? = 0 || is <<\\#\
+/
+	s/^#bad /test $? = 0 || (is; exit 1) <<\\#\
+/
+	s/^#succeed/test $? = 0 \&\& cat <<\\#/
+	s/^#fail/test $? = 0 || (cat; exit 1) <<\\#/' $d/L$l
+}
+
+: the first line of the text is what was typed, so print the rest
+is() {
+	read -r x
+	test "$a" = "$x" && cat
+}
+
+run() {
+	case $o in
+	1)	sh -c "$1" | tee -ai .ocopy;;
+	*)	sh -c "$1"
+	esac
+}
+
+: 'user [command]', which it types for the student
+: it fails, as nothing is right yet
+user() {
+	run "$*"
+	while	:
+	do	echo -n '$ '
+		i=
+		read -r c r || {
+			echo
+			test $i || exit
+		}
+		case $c in
+		ready|answer)	a=${r:-$a}
+				break;;
+		yes|no)		a=$c
+				break;;
+		bye)		exit;;
+		cd|chdir)	echo cd not allowed;;
+		learn)		echo You are already in learn.;;
+		?*)		a="$c${r:+ $r}"
+				printf '%s\n' "$a" >>.copy
+				run "$a"
+		esac
+	done
+	return 1
+}
+
+lesson() {
+	cd /
+	rm -rf $p
+	mkdir $p && cd $p || exit
+	>.copy
+	a= o=
+	eval "`trans`"
+}
+
+: of the lessons that can come next, the one with the nearest speed
+next() {
+	sed '/^#next/,$!d; /^#/d' $d/L$l | while read n x
+	do	x=`expr ${x:-0} - $v`
+		echo ${x#-} $n
+	done | sort -n | sed 's/.* //; q'
+}
+
+faster() {
+	v=`expr $v + $1`
+	case $v in
+	-*)	v=0;;
+	11)	v=10
+	esac
+}
+
+cd /usr/lib/learn
+d=$1 l=$2 v=${3:-0}
+until	[ -r "$d/L0" ]
+do	cat Xinfo
+	echo
+	echo -n 'Which subject?  '
+	read -r d x || exit
+done
+until	[ -r "$d/L$l" ]
+do	echo If you were in the middle of this subject
+	echo and want to start where you left off, type
+	echo the last lesson number the computer printed.
+	echo To start at the beginning, just hit Enter.
+	read -r l x || exit
+	l=${l:-0}
+done
+d=/usr/lib/learn/$d
+
+while	l=`next`
+	[ $l ]
+do	w=
+	until	lesson
+	do	echo
+		echo -n "Sorry, that's ${w}not right.  "
+		echo -n 'Do you want to try again?  '
+		w='still '
+		while	read -r c r || exit
+		do	case $c in
+			y*)	echo Try the problem again.
+				echo
+				break;;
+			n*)	echo
+				echo "OK.  Lesson $l ($v)"
+				echo Skipping to next lesson.
+				echo
+				faster -4
+				continue 3;;
+			bye)	exit;;
+			*)	echo -n 'Please type yes, no or bye:  '
+			esac
+		done
+	done
+	faster 1
+	test $w && faster -2
+	echo
+	echo "Good.  Lesson $l ($v)"
+	echo
+done
+echo 'Congratulations; you have finished this sequence.'

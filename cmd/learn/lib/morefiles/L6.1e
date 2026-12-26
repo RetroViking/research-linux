@@ -1,5 +1,5 @@
 #print
-By the way, you can also use "grep" to print out ___all ___but
+By the way, you can also use "grep" to print out ALL BUT
 those lines that contain occurrences of a pattern:
   grep -v pat files...
 prints all the lines in files... that don't contain
@@ -28,11 +28,8 @@ as fossils.
 was in the sea.  Moreover, there were no vertebrates, or backboned
 animals, living -- at least none of sufficient complexity that they
 left hard structures to be preserved in the form of fossils.
-#copyin
 #user
-#uncopyin
 #match 6
-#log
 #next
 7.1a 10
 6.2e 5

@@ -95,8 +95,7 @@ tossed feverishly all night long, and was glad enough when
 I heard the clock strike half past eleven and knew it was
 time to get up for dinner.
 #user
-#cmp memo Ref
-#log
+cmp -s memo Ref
 #next
 70.1a 10
 70.2a 5

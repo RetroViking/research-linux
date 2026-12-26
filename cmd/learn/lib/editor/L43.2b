@@ -9,7 +9,6 @@ Then rewrite the file and type "ready".
 #create line
  x, y. and z
 #user
-#cmp line Ref
-#log
+cmp -s line Ref
 #next
 43.2c 5

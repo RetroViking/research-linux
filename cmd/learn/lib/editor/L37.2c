@@ -21,7 +21,6 @@ Rent      13  (incl. utilities)
 Interest   9
 Misc.      6
 #user
-#cmp table Ref
-#log
+cmp -s table Ref
 #next
 37.2d 5

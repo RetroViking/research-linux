@@ -14,7 +14,6 @@ persian cat
 angora cat
 wildcat
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 37.2c 5

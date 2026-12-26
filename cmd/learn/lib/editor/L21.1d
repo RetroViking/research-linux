@@ -435,12 +435,7 @@ injured
 innocent
 inquiries?
 inquiring
-#copyin
 #user
-#uncopyin
-tail -1 .copy >X1
-%s/../lcount <text >X2
-#cmp X1 X2
-#log
+test "$a" = `wc -l <text`
 #next
 21.1e 6

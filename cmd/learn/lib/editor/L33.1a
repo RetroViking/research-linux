@@ -11,10 +11,7 @@ and the command is
    s/t[ijk]/xx/
 what word is changed?  Type "answer WORD" where WORD is the
 word changed by that command.
-#copyin
 #user
-#uncopyin
 #match time
-#log
 #next
 33.1b 10

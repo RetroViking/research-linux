@@ -12,7 +12,6 @@ this
 #create that
 #create theother
 #user
-#cmp foo Ref
-#log
+cmp -s foo Ref
 #next
 2.1c 10

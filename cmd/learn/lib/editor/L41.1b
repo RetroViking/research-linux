@@ -12,8 +12,7 @@ No one knows how to use it.
 The switchboard in thb main office is broken.
 It takes too long to get anything done.
 #user
-#cmp problem Ref
-#log
+cmp -s problem Ref
 #next
 42.1a 10
 42.2a 5

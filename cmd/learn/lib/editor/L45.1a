@@ -30,7 +30,6 @@ Murray Hill, NJ 07974
 #create btl
 Bell Laboratories, Murray Hill, NJ 07974
 #user
-#cmp btl Ref
-#log
+cmp -s btl Ref
 #next
 45.1b

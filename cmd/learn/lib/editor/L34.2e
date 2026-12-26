@@ -16,7 +16,6 @@ stop this comxxxter
 #create cut
 stop this computer
 #user
-#cmp cut Ref
-#log
+cmp -s cut Ref
 #next
 34.2f 5

@@ -24,7 +24,6 @@ fathers brought forth ...
 Four score and seven months ago our
 fathers brought forth ...
 #user
-#cmp test Ref
-#log
+cmp -s test Ref
 #next
 30.2b 5

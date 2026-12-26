@@ -21,7 +21,6 @@ of which some are "in the middle", and some
 "are at the beginning", and some "are at the end",
 but all end with commas.
 #user
-#cmp section Ref
-#log
+cmp -s section Ref
 #next
 40.2c 5

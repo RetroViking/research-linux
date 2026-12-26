@@ -13,13 +13,8 @@ file a1
 file a2
 #create X1
 file a1
-#copyin
 #user
-#uncopyin
-ls | %s/../lcount >X1
-tail -1 .copy >X2
-#cmp X1 X2
-#log
+test "$a" = `ls | wc -l`
 #next
 2.1a 10
 2.2a 5

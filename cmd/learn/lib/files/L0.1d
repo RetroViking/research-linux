@@ -20,11 +20,8 @@ which in this case is "memo".
 Is there a difference between the name of a file
 and the contents of a file?
 Type "yes" or "no".
-#copyin
 #user
-#uncopyin
 #match yes
-#log
 #next
 1.1a    10
 1.2a    5

@@ -11,7 +11,6 @@ Bell Telephone Laboratories
  600 Mountain Avenue
   Murray Hill, New Jersey 07974
 #user
-#cmp Ref second
-#log
+cmp -s Ref second
 #next
 12.2c 5

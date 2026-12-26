@@ -31,14 +31,9 @@ helvetica
 news gothic
 times roman
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -3 .ocopy >X1
-#cmp Ref X1
-#log
+cmp -s Ref X1
 #next
 8.2b 5
 9.1a 10

@@ -20,10 +20,7 @@ after that command.
 What will the word "floating" become after
  s/a./or/
 is executed?  Type "answer WORD" where WORD is the new version.
-#copyin
 #user
-#uncopyin
 #match flooring
-#log
 #next
 32.1b  10

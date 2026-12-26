@@ -7,10 +7,7 @@ Type "answer N" when you figure it out.
 #create arise
 #create reset
 #create set
-#copyin
 #user
-#uncopyin
 #match 3
-#log
 #next
 6.1e

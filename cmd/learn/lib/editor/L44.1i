@@ -13,7 +13,6 @@ p = &"\n"; /* &"\n" isn't &'\n' */
 #create temp
 p = &"\n";
 #user
-#cmp temp Ref
-#log
+cmp -s temp Ref
 #next
 45.1a 10

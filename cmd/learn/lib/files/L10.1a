@@ -14,7 +14,6 @@ Then type "ready".
 #create yastrzemski
 #user
 test ! -r yastrzemski && test -r kernighan
-#log
 #next
 11.1a 10
 11.2a 5

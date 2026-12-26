@@ -10,8 +10,7 @@ george washington
 #create pres
 harry washington
 #user
-#cmp pres Ref
-#log
+cmp -s pres Ref
 #next
 30.1b 10
 30.2c 5

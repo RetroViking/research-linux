@@ -9,11 +9,8 @@ common error even among experienced users.  Suppose you type
 in, appending to a file, five lines; what must you type on
 the sixth line before typing 'w'?  Type "answer X" where X
 is that character.
-#copyin
 #user
-#uncopyin
 #match .
-#log
 #next
 15.2d 5
 15.3d 2

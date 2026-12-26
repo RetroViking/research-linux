@@ -1,0 +1,141 @@
+.TH LEARN 1
+.SH NAME
+learn \- computer aided instruction about UNIX
+.SH SYNOPSIS
+.B learn
+[
+.I subject
+[
+.I lesson
+[
+.I speed
+] ] ]
+.SH DESCRIPTION
+.I Learn
+gives courses and practice in the use of UNIX.
+To get started simply type `learn'.
+The program will ask questions to find out what you want to do.
+The questions may be bypassed by naming a
+.IR subject ,
+and the last
+.I lesson
+number that
+.I learn
+told you in the previous session.
+You may also include the
+.I speed
+number that was given with the lesson number,
+without its parentheses.
+.PP
+The subjects are
+.IR files ;
+.IR editor ,
+which is
+.IR ed (1);
+and
+.IR morefiles ,
+which goes on to grep, pr, wc, tail and pipes.
+.PP
+A lesson explains something and gives you a task.
+Type commands until it is done, and then `ready',
+or `yes', `no' or `answer
+.IR something '
+if it asked a question.
+.I Learn
+looks at what you did, and goes on, or lets you try again.
+The special command `bye' ends the session.
+.PP
+Your speed, from 0 to 10, chooses the way through a course.
+It grows by one with each lesson that you pass,
+and falls by four with one that you skip.
+A fast student gets fewer and longer lessons.
+.SH "TO WRITE A LESSON"
+A subject is a directory of /usr/lib/learn,
+and lesson 3.1a is the file L3.1a in it.
+.I Learn
+makes an empty directory, and does there what the lesson says, line by line.
+A line that begins with # is one of these words.
+The text of a word is the lines after it, up to the next #.
+.TP
+.B #print
+prints the text.
+.TP
+.BI "#create " file
+writes the text in
+.IR file .
+.TP
+.B #copyout
+keeps in .ocopy what the student's commands print.
+.TP
+.BI "#user \fR[\fP " command " \fR]\fP"
+gives control to the student, after
+.IR command ,
+if there is one:
+.B #user ed file
+starts in the editor.
+What the student types is kept in .copy, and the last line is $a,
+or what followed `answer' in it.
+.TP
+.BI "#match " answer
+is right if $a is
+.IR answer ,
+and then prints the text.
+There may be several, each with a right answer.
+.TP
+.BI "#bad " answer
+prints the text, a hint, if $a is this wrong answer.
+.TP
+.B "#succeed, #fail"
+print the text if all is right so far, or if it is not.
+.TP
+.B #
+only ends the text before it.
+.TP
+.B #next
+ends the lesson.
+Each line after it has a lesson that can come next,
+and the speed that it is for.
+It must not lead back to a lesson before it.
+L0 has only this, and the last lesson of a course has none.
+.PP
+Any other line is a command of the shell.
+The lesson is passed if the last one succeeds:
+.PP
+.nf
+	#print
+	There is a file named "food" in this directory.
+	Make a copy of it named "lunch", then type "ready".
+	#create food
+	bread and cheese
+	#user
+	cmp \-s food lunch
+	#next
+	3.2a 5
+	3.3a 2
+.fi
+.SH FILES
+.ta 2.5i
+/usr/lib/learn/Xinfo	the subjects
+.br
+/usr/lib/learn/*/L*	the lessons
+.br
+/tmp/pl*	where the student works
+.SH "SEE ALSO"
+ed(1), sh(1);
+/usr/doc/beginners and /usr/doc/edtut, to read
+.br
+B. W. Kernighan and M. E. Lesk,
+.I LEARN \- Computer-Aided Instruction on UNIX,
+in the second volume of v7's manual
+.SH BUGS
+The main strength of
+.IR learn ,
+that it asks the student to use the real UNIX,
+also makes possible baffling mistakes.
+.br
+Each command has a shell of its own, so cd is not allowed,
+and a command must fit on one line.
+.br
+The lessons are v7's, corrected where this system answers otherwise.
+Those on troff's macros, on eqn and on C are not here:
+there is no troff, and the last was never finished.

@@ -24,11 +24,7 @@ that it has exactly
 nine lines in it
 when printed.
 #copyout
-#pipe
 #user
-#unpipe
-#uncopyout
 grep 9 .ocopy >/dev/null
-#log
 #next
 13.2b 5

@@ -12,7 +12,6 @@ green book, green paper, green pencil
 green car, green sign, greenhorn
 green with envy
 #user
-#cmp stuff Ref
-#log
+cmp -s stuff Ref
 #next
 42.2c 5

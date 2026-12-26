@@ -124,6 +124,6 @@ done
 | `iostat` `pstat` | the tables of v7's kernel: `/proc` has ours |
 | `sp` | it put short lines beside each other, to save paper: `pr -4 -t` makes columns |
 | `egrep` `fgrep` `sum` `tabs` | `grep -E` and `-F`, `cksum`; a terminal has its tabs |
-| `learn` `osh` | to come: `TODO.txt` |
+| `osh` | to come: `TODO.txt` |
 | `at` `diff3` `factor` `primes` `look` `spell` `units` | nobody has asked for them |
 | `arithmetic` `backgammon` `banner` `bcd` `bj` `checkers` `chess` `ching` `cubic` `hangman` `maze` `moo` `ppt` `quiz` `reversi` `ttt` `ttt.k` `words` `words1` `wump` | games, half of them without their source; `fortune` is here, as `setbg` runs it |

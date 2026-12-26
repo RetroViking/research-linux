@@ -9,7 +9,7 @@ will print in 3-column format, and
 prints in five columns.  You can use any number in place of 3 and 5,
 although as you get more columns they become narrower
 so things will fit.
-Notice that the optional argument comes ______before the files names.
+Notice that the optional argument comes BEFORE the file names.
 
 In this directory there is a list of words.  Find the list, print
 it in two columns, and find out what word appears at the top
@@ -48,7 +48,7 @@ abaxial
 abbacy
 Abbasid
 abbatial
-abbe'
+abbe
 abbess
 Abbevillian
 abbey
@@ -116,19 +116,7 @@ abiogenetic
 abiogenetical
 abiogenetically
 abiogenist
-#copyin
 #user
-#uncopyin
-#create script
-/^a/s/.* //
-.w X1
-w
-q
-#
-pr -2 wordlist >foo
-ed - foo <script
-tail -1 .copy >X2
-#cmp X1 X2
-#log
+test "$a" = `pr -2 wordlist | sed -n '/^a/{s/.*[	 ]//p;q;}'`
 #next
 3.1e 10

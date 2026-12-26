@@ -20,8 +20,7 @@ Union
 Somerset
 Hunterdon
 #user
-#cmp counties Ref
-#log
+cmp -s counties Ref
 #next
 20.1a 10
 20.2a 5

@@ -18,7 +18,6 @@ the cats in the catsalog is a persian cats
 the cat in the catalog is a persian cat
 the cat in the catalog is a persian cat
 #user
-#cmp test Ref
-#log
+cmp -s test Ref
 #next
 42.2b 5

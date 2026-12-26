@@ -133,6 +133,17 @@ change to that program, and look at a message too: it does not see letters that 
 at once, a full disk, an interrupt at a bad moment. It prints what is wrong, and a count. Run it after a
 change to that program: it is setuid root, and your letters are in its hands.
 
+## The lessons
+
+`learn/try` types to each lesson of `cmd/learn` a wrong answer, and then the right one, which is in
+`learn/answers`, as a student would. It also goes through the courses, and tries interrupts and a
+window that closes. It takes some five seconds, and prints what is wrong, and a count. Run it after a
+change to `learn`, to its lessons, or to what they teach: `ed`, sbase, `dash`. A new lesson needs its
+answer. `learn/try 'editor 9.1a'` tries one.
+
+`git diff 'HEAD^{/^learn.s lessons, to the byte}' -- ../cmd/learn/lib` shows what in the lessons is not
+v7's. On its first day, 2026-12-26, v7's own `learn` got the same answers, and passed the same lessons.
+
 ## Comparing the disk with hier(7)
 
 `hier` prints each file that hier(7) leaves out, each name in it that is not on the disk, and each
@@ -160,6 +171,8 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
   of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
   With `-t in out` it takes a directory of files to v7 on a tape, and brings one back: for what is
   too long to type.
+  v7's own `learn` first wants `cd /usr/lib/learn; mkdir play log files; cd files; ar x ../files.a`.
+  Then `learn files -` asks which lesson, some fifteen times: it closes no file, and v7 gives it 20.
   To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
   and compare each backslash, `>>` and `"` with the source: `nroff` lost some.
 - v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.

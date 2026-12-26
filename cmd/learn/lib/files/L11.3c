@@ -14,8 +14,7 @@ philadelphia
 Make a copy of the file "delaware" which is
 named "hudson".
 #user
-#cmp delaware hudson
-#log
+cmp -s delaware hudson
 #next
 12.1a 10
 12.2a 5

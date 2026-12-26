@@ -48,7 +48,6 @@ Reading
 Warren
 Whippany
 #user
-#cmp locs Ref
-#log
+cmp -s locs Ref
 #next
 44.1e

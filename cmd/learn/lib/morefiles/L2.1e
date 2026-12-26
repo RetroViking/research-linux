@@ -3,7 +3,7 @@ If you make a mistake and type something like
 
    xxxxx >precious
 
-where "xxxxx" is not___ the name of a legal UNIX
+where "xxxxx" is NOT the name of a legal UNIX
 command, what happens to the file "precious"?
 
 In this directory, there are several precious files.
@@ -16,10 +16,7 @@ I am precious.
 So am I.
 #create precious2
 Me too.
-#copyin
 #user
-#uncopyin
 #match disaster
-#log
 #next
 2.1f 10

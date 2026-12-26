@@ -17,7 +17,6 @@ here are a lotof blanks
 #create blank
 here are a lot         of blanks
 #user
-#cmp blank Ref
-#log
+cmp -s blank Ref
 #next
 35.2c 5

@@ -21,8 +21,7 @@ green light, village green
 green book, green paper, green pencil
 green car, green sign, greenhorn
 #user
-#cmp stuff Ref
-#log
+cmp -s stuff Ref
 #next
 43.1a 10
 43.2a 5

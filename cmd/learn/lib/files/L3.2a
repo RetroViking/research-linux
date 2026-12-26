@@ -14,10 +14,7 @@ file which contains five lines of text.
 this is of course a very short file
 by any ordinary standards, although
 on UNIX most files are rather short.
-#copyin
 #user
-#uncopyin
 #match steve
-#log
 #next
 3.2b 5

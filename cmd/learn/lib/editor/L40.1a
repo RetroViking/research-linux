@@ -16,14 +16,13 @@ Then rewrite the file and type 'ready'.
 1/2 pt = 1 saucer
 #create text
 3 teaspoons = 1 tablespoon
-16 tablespoons = 1 saucer
-48 teaspoons = 1 saucer
+16 tablespoons = 1 cup
+48 teaspoons = 1 cup
 2 cups = 1 pint
 2 pints = 1 quart
-1/2 pt = 1 saucer
+1/2 pt = 1 cup
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 40.1b 5
 40.2b 10

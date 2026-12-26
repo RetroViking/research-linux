@@ -6,8 +6,6 @@ amount as an optional argument.  For example,
 prints the last 5 lines of "file". 
 Collect the last line of the file "Ref" in a new file
 called "last".  Type "ready" when you have finished.
-(By the way, there is a limit to how big the number can be,
-but it's usually at least 60 or 70 lines of normal text.)
 #create Ref
    About a hundred and fifty years after the pilgrims settled in
    Columbus discovered America in 1492.  Later, other explorers
@@ -43,7 +41,6 @@ wind on the other side of the Potomac River in Virginia.  He pondered
 #create X1
 wind on the other side of the Potomac River in Virginia.  He pondered
 #user
-#cmp X1 last
-#log
+cmp -s X1 last
 #next
 5.1a 10

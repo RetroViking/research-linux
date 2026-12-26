@@ -22,8 +22,7 @@ and to assume among the powers of the earth the separate
 and equal station to which the laws
 of Nature and of Nature's God entitle them ...
 #user
-#cmp decl Ref
-#log
+cmp -s decl Ref
 #next
 41.1a 10
 40.2b 9

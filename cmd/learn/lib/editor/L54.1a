@@ -33,8 +33,7 @@ servixe that is spelled
 wrong unlike the other
 services.
 #user
-#cmp error Ref
-#log
+cmp -s error Ref
 #next
 55.1a 10
 54.1b 8

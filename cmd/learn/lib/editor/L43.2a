@@ -4,7 +4,7 @@ are special to the editor:
  . [ * ^ $ & /
 What do you do when you want to use one of these
 characters as itself, rather than for its special meaning?
-You must precede it by a backlash.  For example, how
+You must precede it by a backslash.  For example, how
 would you turn
  ".
 into
@@ -26,7 +26,6 @@ This is a "quoted word".
 Here is "another".
 Be "careful".  Especially with dots.
 #user
-#cmp test Ref
-#log
+cmp -s test Ref
 #next
 43.2b 5

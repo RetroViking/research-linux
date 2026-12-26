@@ -18,13 +18,9 @@ Then type "ready".
 1/4 cup butter
 3/4 cup milk
 #copyout
-#pipe
 #user
-#unpipe
-#uncopyout
 grep '....' .ocopy | tail -5 >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 12.1a 10
 12.2a 5

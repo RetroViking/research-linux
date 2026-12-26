@@ -27,7 +27,7 @@ this is the last
 This file has a sentence in which
 this is the last word which should be left.
 #user
-#cmp sentence Ref
+cmp -s sentence Ref
 #next
 36.1a 10
 36.2a 5

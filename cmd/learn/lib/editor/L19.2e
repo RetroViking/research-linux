@@ -20,11 +20,8 @@ To use UNIX:
 5. dial  ext. 4321
 6. type userid in response to login
 7. type commands
-#copyin
 #user
-#uncopyin
 #match diff howto new
 #match diff new howto
-#log
 #next
 19.2f

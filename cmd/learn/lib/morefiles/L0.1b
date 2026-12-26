@@ -9,8 +9,9 @@ who can do what to it.
 The second field is the number of "links" to the file.
 We won't worry about these two right now.
 
-The name in the third field is the owner of the file.
-The fourth field is the size of the file in characters,
+The names in the third and fourth fields are the owner of
+the file, and the group of users that it belongs to.
+The fifth field is the size of the file in characters,
 which is often interesting.  The rest of the listing is
 the date and time the file was last changed, and its name.
 
@@ -30,14 +31,11 @@ moremore moremore moremore moremore moremore moremore moremore moremore moremore
 moremore moremore moremore moremore moremore moremore moremore moremore moremore
 moremore moremore moremore moremore moremore moremore moremore moremore moremore
 moremore moremore moremore moremore moremore moremore moremore moremore moremore
-#copyin
 #user
-#uncopyin
 #match m
 #bad biggest
 You didn't look at the sizes, did you?
 #bad big
 You didn't look at the sizes, did you?
-#log
 #next
 0.1c 10

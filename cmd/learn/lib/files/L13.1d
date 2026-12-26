@@ -11,7 +11,6 @@ ls >X2
 #create easyenough
 #user
 ls >X1
-#cmp X1 X2
-#log
+cmp -s X1 X2
 #next
 13.1e

@@ -12,10 +12,8 @@ But whatever you did, you got it right
 and now you can type "ready".
 #copyout
 #user
-#uncopyout
 tail -7 .ocopy >X2
-#cmp mymemo X2
-#log
+cmp -s mymemo X2
 #next
 6.1b 0
 6.1c 5

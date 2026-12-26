@@ -21,19 +21,13 @@ New York Mets Managers
  Yogi Berra
  Roy McMillan
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -4 .ocopy >X1
-#cmp X1 Ref
+cmp -s X1 Ref
 #fail
 I hope you realized the addresses had to be
   $-2,$p
 to get the last three lines.
-#cmp X1 Ref
-#log
 #next
 11.1a 10
 11.2a 5

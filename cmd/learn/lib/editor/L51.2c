@@ -7,7 +7,7 @@ understand
 Note this command: it looks for the beginning of the
 line, followed immediately by the end of the line.  If
 there are any characters in between, it will keep
-looking for a line with no__ characters at all.  All right.
+looking for a line with NO characters at all.  All right.
 The file "text" contains an extraneous blank line.
 Delete it and rewrite the file.
 #create Ref
@@ -86,8 +86,7 @@ wise in the people at large to adopt these new political
 tenets without being fully convinced that they are founded
 in truth and sound policy.
 #user
-#cmp Ref text
-#log
+cmp -s Ref text
 #next
 52.1a 10
 52.2a 5

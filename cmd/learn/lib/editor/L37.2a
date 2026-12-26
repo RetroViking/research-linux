@@ -24,7 +24,6 @@ wouldn't send a dog out on a night like this
 every dog has his day
 dog gone
 #user
-#cmp cliche Ref
-#log
+cmp -s cliche Ref
 #next
 37.2b 5

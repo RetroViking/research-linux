@@ -4,8 +4,7 @@ get into the editor if someone else doesn't put
 you there.  The main command interpreter (the shell)
 recognizes
   ed
-as the name of the editor.  (On some systems, it's
-also called "e", which is a useful abbreviation.)
+as the name of the editor.
 You can give a file name,
 which becomes the current file.  Thus
   ed NAME
@@ -35,10 +34,8 @@ Then type "ready".
 3/4 cup milk
 #copyout
 #user
-#uncopyout
 tail -6 .ocopy >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 12.1a 10
 12.2a 5

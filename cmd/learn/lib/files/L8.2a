@@ -6,11 +6,8 @@ match the name
 Type yes or no.
 Experiment first if you want.
 #create george
-#copyin
 #user
-#uncopyin
 #match yes
-#log
 #next
 8.2b 5
 9.1a 10

@@ -8,11 +8,8 @@ Type "answer NAME" where NAME is its name.
 #create abc
 #create abd
 #create add
-#copyin
 #user
-#uncopyin
 #match abd
-#log
 #next
 7.1a 10
 7.2a 5

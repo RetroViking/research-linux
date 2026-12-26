@@ -10,7 +10,6 @@ cp X1 "hard 1"
 cp X1 "hard er"
 #user
 ls >X1
-#cmp X1 X2
-#log
+cmp -s X1 X2
 #next
 13.1f

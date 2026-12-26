@@ -25,7 +25,6 @@ abxycd
 abxaaa
 abxcd
 #user
-#cmp file Ref
-#log
+cmp -s file Ref
 #next
 35.2b 5

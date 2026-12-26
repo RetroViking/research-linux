@@ -1,6 +1,6 @@
 #print
 Just as you can use abbreviations to specify a class of
-filenames, you can use abbreviationss in the editor to recognize
+filenames, you can use abbreviations in the editor to recognize
 strings in the substitute command.  Unfortunately, the
 characters used in the editor are quite different from the
 ones used in the file-name handler to specify patterns.
@@ -25,8 +25,7 @@ me bcd you
 #create line
 me and you
 #user
-#cmp line Ref
-#log
+cmp -s line Ref
 #next
 32.2b 5
 32.2c 10

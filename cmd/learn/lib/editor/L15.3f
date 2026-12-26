@@ -14,7 +14,6 @@ westfield
 cranford
 madison
 #user
-#cmp towns Ref
-#log
+cmp -s towns Ref
 #next
 16.1a 10

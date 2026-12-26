@@ -17,7 +17,6 @@ and then rewrite it.  Then type "ready".
   **** 4582 ****
   * 3968 ***
 #user
-#cmp stars Ref
-#log
+cmp -s stars Ref
 #next
 43.2d 5

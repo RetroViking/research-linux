@@ -26,7 +26,6 @@ options are out and standard time must prevail through the state.
    Last week the House voted 292 to 93 to require all states to move
 their clocks ahead an hour on the last Sunday in April, and set them
 #user
-#cmp story Ref
-#log
+cmp -s story Ref
 #next
 62.2c 5

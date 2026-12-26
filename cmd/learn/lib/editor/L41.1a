@@ -36,8 +36,7 @@ and thou no breath at all? thou'lt come no more,
 never, never, never, never, never
 pray you, undo this button.  thank you, sir.
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 42.1a 10
 41.1b 5

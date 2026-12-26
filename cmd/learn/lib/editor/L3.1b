@@ -19,11 +19,8 @@ type those two commands to leave.  Then type
 Washington Adams Jefferson
 #create pres
 Washington Adams Jefferson
-#pipe
-ed pres
-#user
-#unpipe
-#cmp pres bpres
+#user ed pres
+cmp -s pres bpres
 #succeed
 Note that the editor typed 27.  This is the number
 of characters it wrote into the file.  This
@@ -31,7 +28,6 @@ is reassuring - it tells you the write was
 successful.  The count of characters read
 is also typed, which is why you got a '27'
 before your responses.
-#log
 #next
 4.1a 10
 4.2a 5

@@ -52,7 +52,6 @@ long island railroad
 new york central
 pennsylvania
 #user
-#cmp newrr Ref
-#log
+cmp -s newrr Ref
 #next
 21.1a 10

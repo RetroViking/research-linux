@@ -13,11 +13,8 @@ first, as usual.
 #create e.c
 #create edward
 #create u23.c
-#copyin
 #user
-#uncopyin
 #match edward
-#log
 #next
 8.2c 5
 9.1a 10

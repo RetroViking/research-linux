@@ -23,11 +23,8 @@ this file has
 two lines.
 #create bruce
 only one line here.
-#copyin
 #user
-#uncopyin
 #match 6
-#log
 #next
 4.1a  10
 4.2a    5

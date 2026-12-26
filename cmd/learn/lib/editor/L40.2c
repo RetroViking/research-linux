@@ -16,7 +16,6 @@ approximate counts
 of large numbers.  The resulting      
 expected error can be controlled.
 #user
-#cmp mess Ref
-#log
+cmp -s mess Ref
 #next
 40.2d 5

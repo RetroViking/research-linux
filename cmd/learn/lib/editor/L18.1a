@@ -34,7 +34,6 @@ national
 pan am
 united
 #user
-#cmp airlines Ref
-#log
+cmp -s airlines Ref
 #next
 19.1a 10

@@ -20,12 +20,10 @@ the right dog
 to print out.
 #copyout
 #user
-#uncopyout
 grep 'dog$' text >X1
 grep 'dog' .ocopy >X3
 tail -1 X3 >X2
-#cmp X1 X2
-#log
+cmp -s X1 X2
 #next
 50.1c 10
 50.2c 5

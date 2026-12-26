@@ -41,8 +41,7 @@ Rewrite the file and type "ready".
   chatham
   dover
 #user
-#cmp towns Ref
-#log
+cmp -s towns Ref
 #next
 71.1a 10
 70.2e 9

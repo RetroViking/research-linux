@@ -20,13 +20,8 @@ Boroughs
   Staten Island
 Don't print this line!
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -7 .ocopy >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 10.1b 5

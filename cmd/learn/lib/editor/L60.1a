@@ -55,7 +55,6 @@ continents
 #create europe
 Europe's file is only one line long.
 #user
-#cmp Ref world
-#log
+cmp -s Ref world
 #next
 60.1b 10

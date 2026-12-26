@@ -5,10 +5,7 @@ match "axx"?  Again, you may
 experiment before typing your
 answer.
 #create axx
-#copyin
 #user
-#uncopyin
 #match yes
-#log
 #next
 5.1e 0

@@ -16,14 +16,9 @@ Sperry Rand Univac
 Control Data
 Honeywell
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -5 .ocopy >X1
-#cmp X1 Ref
-#log
+cmp -s X1 Ref
 #next
 10.3c 2
 10.2c 5

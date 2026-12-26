@@ -21,7 +21,6 @@ george washington
 #create pres
 harry washington
 #user
-#cmp Ref pres
-#log
+cmp -s Ref pres
 #next
 30.1b 10

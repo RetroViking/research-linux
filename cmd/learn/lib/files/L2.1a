@@ -14,7 +14,6 @@ Then type "ready".
 this should become john
 #user
 test -r john
-#log
 #next
 3.1a 10
 3.2a 5

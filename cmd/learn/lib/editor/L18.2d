@@ -1,11 +1,9 @@
 #print
-What command will insert lines before the second line from the
-end of the file?  Type "answer XXX" where XXX is that command.
-#copyin
+What command will insert lines before the next to last line
+of the file?  Type "answer XXX" where XXX is that command.
 #user
-#uncopyin
-#match $-2i
-#match $-3a
-#log
+#match $-1i
+#match $-i
+#match $-2a
 #next
 18.2e 5

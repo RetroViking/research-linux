@@ -18,12 +18,9 @@ into
   c
 Type "answer COMMAND" where COMMAND is of the form
   s/.././p
-#copyin
 #user
-#uncopyin
 #match s/\*/c/p
 #match s/\*/c/
 You forgot the "p" on the end.
-#log
 #next
 44.1a 10

@@ -22,9 +22,7 @@ of the United States in the future, it will be because that system
 did too good a job of filling many of the needs of the people.
 #copyout
 #user
-#uncopyout
 grep of .ocopy >x1
-#cmp x1 Ref
-#log
+cmp -s x1 Ref
 #next
 70.2b 5

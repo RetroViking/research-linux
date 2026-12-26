@@ -12,7 +12,6 @@ hamsters
 dog
 gerbils
 #user
-#cmp pets Ref
-#log
+cmp -s pets Ref
 #next
 36.2c 5

@@ -21,7 +21,6 @@ ready
 519
 348
 #user
-#cmp lines Ref
-#log
+cmp -s lines Ref
 #next
 33.2b 5

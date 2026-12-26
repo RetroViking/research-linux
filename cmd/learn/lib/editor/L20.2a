@@ -24,7 +24,6 @@ beleive
 belt
 bend
 #user
-#cmp words Ref
-#log
+cmp -s words Ref
 #next
 20.2b 5

@@ -4,7 +4,7 @@ of addresses with the 'd' command.  For example, the sequence
 
 ed howto
 2,5d
-w
+w new
 q
 
 will delete lines 2 through 5 of the file "howto" and write
@@ -29,8 +29,7 @@ To use UNIX:
 6. type userid in response to login
 7. type commands
 #user
-#cmp new Ref
-#log
+cmp -s new Ref
 #next
 19.2e 5
 20.1a 10

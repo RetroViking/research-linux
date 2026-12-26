@@ -37,10 +37,7 @@ six lines of text
 of which you are
 to change the last line
 this is the last line.
-#pipe
 #user
-#unpipe
-#cmp Ref short
-#log
+cmp -s Ref short
 #next
 21.1a 10

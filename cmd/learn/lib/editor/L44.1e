@@ -20,7 +20,6 @@ Two backslashes \\ do not equal one forward slash.
 #create junk
 This is a file with a silly line in it.
 #user
-#cmp Ref junk
-#log
+cmp -s Ref junk
 #next
 44.1f 10

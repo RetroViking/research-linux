@@ -4,7 +4,7 @@ For symmetry, you can use
 +
 
 instead of either ".+1p" or an empty
-line (just a newline).  The only advantage
+line (just Enter).  The only advantage
 that + has is that you can repeat it:
 
 ++
@@ -38,11 +38,8 @@ Franklin Pierce
 Millard Fillmore
 James Buchanan
 Abraham Lincoln
-#copyin
 #user
-#uncopyin
 #match 8
-#log
 #next
 60.1a 10
 60.2a 5

@@ -16,14 +16,9 @@ This is the line to be printed. Don't forget w, then q.
 #create file
 This is the line to be printed. Don't forget w, then q.
 #copyout
-#pipe
-ed file
-#user
-#unpipe
-#uncopyout
+#user ed file
 tail -2 .ocopy >X2
-#cmp Ref X2
-#log
+cmp -s Ref X2
 #next
 6.1a 5
 6.2a 2

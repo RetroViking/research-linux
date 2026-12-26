@@ -14,7 +14,6 @@ alley cat
 cat has nine lives
 let the cat out of the bag
 #user
-#cmp text Ref
-#log
+cmp -s text Ref
 #next
 39.1a 10

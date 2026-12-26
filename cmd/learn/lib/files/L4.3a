@@ -11,10 +11,7 @@ to see what happens, and follow that by "ls alan".
 Then type "ready".
 #create arthur
 xxx
-#copyin
 #user
-#uncopyin
 grep 'ls arthur' .copy >/dev/null && grep 'ls alan' .copy >/dev/null
-#log
 #next
 4.3b 0

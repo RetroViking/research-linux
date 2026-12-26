@@ -10,7 +10,6 @@ Then type "ready".
 #create george
 this is file george
 #user
-#cmp steve george
-#log
+cmp -s steve george
 #next
 11.2b 5

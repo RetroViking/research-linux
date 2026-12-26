@@ -75,9 +75,7 @@ consists of about 40,000 men.
    His revenue, exclusive of his private income, amounts
 #copyout
 #user
-#uncopyout
 grep exclusive .ocopy >x1
-#cmp x1 x2
-#log
+cmp -s x1 x2
 #next
 51.2b 5

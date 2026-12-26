@@ -7,6 +7,5 @@ Then type "ready".
 #create george
 #user
 test ! -r george
-#log
 #next
 10.3c 2

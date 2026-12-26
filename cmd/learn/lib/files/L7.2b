@@ -23,10 +23,7 @@ type the "ls" command you decide on followed by "ready".
 #create a23
 #create aa1
 #create abc1
-#copyin
 #user
-#uncopyin
 #match ls *[123]
-#log
 #next
 8.1a 10

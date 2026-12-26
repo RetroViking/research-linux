@@ -1,5 +1,5 @@
 #print
-Remember all the basic commands: 'e', 'a', 'w' and 'q'.
+Remember all the basic commands: 'ed', 'a', 'w' and 'q'.
 Make a file named 'test' that contains the following lines, exactly
 as presented below.  Then type "ready".
 #create Ref
@@ -9,9 +9,9 @@ vermont
 massachusetts
 rhode island
 connecticut
-#print Ref
+#
+cat Ref
 #user
-#cmp Ref test
-#log
+cmp -s Ref test
 #next
 21.1b 5

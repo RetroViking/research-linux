@@ -15,7 +15,6 @@ Change the name of that file
 to 'iowa'.
 #user
 test ! -r ohio && test -r iowa
-#log
 #next
 2.1a 1
 2.2a 10

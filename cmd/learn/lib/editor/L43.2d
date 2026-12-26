@@ -9,11 +9,10 @@ Then rewrite it and type "ready".
 #create name
  A T and T Co.
 #user
-#cmp name Ref
+cmp -s name Ref
 #succeed
 I hope you used
  s/and/\&/p
 and did not retype the line.
-#log
 #next
 44.1a 5

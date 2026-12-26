@@ -11,7 +11,6 @@ When done, type "ready".
 The Brooklyn Museum is at 188 Eastern Parkway,
 Brooklyn, NY 11238.
 #user
-#cmp old new
-#log
+cmp -s old new
 #next
 11.3b 2

@@ -29,7 +29,6 @@ animals, living -- at least none of sufficient complexity that they
 left hard structures to be preserved in the form of fossils.
 #user
 cat bio* | tail -15 >X1
-#cmp X1 last
-#log
+cmp -s X1 last
 #next
 6.1b 10

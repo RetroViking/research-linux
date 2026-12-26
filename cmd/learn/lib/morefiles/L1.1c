@@ -6,13 +6,11 @@ Read it and do what it tells you.
 2. She was generally successful
 #create George3
 Does the file George3 contain a backspace character
-any where in it?  Figure it out with grep, then type
+any where in it?  Figure it out with grep
+(Ctrl+H types a backspace), then type
 "answer N", where N is the line number where you found it.
 Type "answer 0" if there is no backspace.
-#copyin
 #user
-#uncopyin
 #match 2
-#log
 #next
 1.1d 10

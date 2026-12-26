@@ -17,11 +17,8 @@ Will it match
  %a25
 Try some experiments, then type yes or no.
 #create %a25
-#copyin
 #user
-#uncopyin
 #match yes
-#log
 #next
 9.1a 10
 9.2a 4

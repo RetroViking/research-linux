@@ -37,7 +37,6 @@ Oh, say does that star spangled banner yet wave
  o'er the land of the free
 And the home of the brave?
 #user
-#cmp song Ref
-#log
+cmp -s song Ref
 #next
 44.1b 10

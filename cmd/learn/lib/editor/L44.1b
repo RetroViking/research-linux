@@ -29,7 +29,6 @@ and mnemonic identifiers to give hints about how the results
 are obtained.  The genreal impression conveyed is that
 this is a moderately complicated problem that
 #user
-#cmp Ref paragraph
-#log
+cmp -s Ref paragraph
 #next
 44.1c 10

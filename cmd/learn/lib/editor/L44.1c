@@ -5,7 +5,7 @@ lines after the name (i.e. the file should look like:
 
     Joe Blow
     45 Western Ave.
-    Elmira, NY 10445
+    Elmira, NY 10445
 
     Sam Jones
     97 Fifth St.
@@ -17,7 +17,7 @@ when you are done).
 Ford     1600 Pennsylvania Ave., Washington, DC 20515
 Fenwick  1 Morris St., Morristown, NJ 07960
 Rinaldo  308 Main St., Orange, NJ 07050
-Rodino   907 Broad St., Newark NJ 07102
+Rodino   907 Broad St., Newark, NJ 07102
 #create Ref
 The Hon. Gerald Ford
 1600 Pennsylvania Ave.
@@ -43,7 +43,6 @@ The Hon. Matthew Rinaldo
 
 The Hon. Peter Rodino
 #user
-#cmp Ref list
-#log
+cmp -s Ref list
 #next
 44.1d 10

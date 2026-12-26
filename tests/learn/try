@@ -1,0 +1,194 @@
+#!/bin/python3 -I
+# try [lesson ...] types to each lesson of cmd/learn a wrong answer, and then
+# the right one, which is in answers; a lesson is 'files 3.1a'
+# without one, it also goes through the courses as good and poor students would,
+# and tries what a terminal can do to learn
+# it prints what is wrong, and a count, in some five seconds
+import graphlib, os, pty, re, select, shutil, signal, sys, \
+	tempfile, threading, time
+
+here = os.path.dirname(os.path.abspath(__file__))
+src = here + '/../../cmd/learn/'
+T = tempfile.mkdtemp()
+shutil.copytree(src + 'lib', T, dirs_exist_ok=True)
+with open(T + '/learn', 'w') as f:
+	f.write(open(src + 'learn').read().replace('/usr/lib/learn', T))
+answers = {}
+for l in open(here + '/answers'):
+	if l[0] == '\t':
+		answers[k] += l[1:].replace('^H', '\b')
+	else:
+		k = l.strip()
+		answers[k] = ''
+# leaving ed is all that these ask
+idle = {'editor 3.1a', 'editor 3.1b'}
+# what runs with & ignores ^C, and so would all it starts
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+tried = wrong = 0
+
+def ok(what, right):
+	global tried, wrong
+	tried += 1
+	if not right:
+		wrong += 1
+		print(what)
+
+# lesson 3.1a of course c, and the lessons after it, each with its speed
+def lesson(c, l):
+	text = open('%s/%s/L%s' % (T, c, l)).read()
+	after = text.partition('\n#next\n' if l != '0' else '#next\n')[2]
+	return text, [(x + ' 0').split()[:2] for x in after.splitlines()]
+
+# learn on a terminal: say types, until reads up to one of the patterns
+class Learn:
+	def __init__(self, *args):
+		self.out = ''
+		self.pid, self.fd = pty.fork()
+		if self.pid == 0:
+			os.execvp('sh', ['sh', T + '/learn', *args])
+	def say(self, s):
+		os.write(self.fd, s.encode())
+	def until(self, *want):
+		end = time.time() + 5
+		while time.time() < end:
+			for w in want:
+				m = re.search(w, self.out)
+				if m:
+					self.was, self.out = self.out[:m.end()], self.out[m.end():]
+					return want.index(w)
+			if select.select([self.fd], [], [], .1)[0]:
+				try:
+					new = os.read(self.fd, 65536).decode(errors='replace')
+					self.out += new.replace('\r', '')
+				except OSError:
+					end = 0
+		self.was = self.out
+		os.kill(self.pid, 9)
+		return -1
+	# it said Bye., and left nothing behind
+	def ended(self):
+		r = self.until(r'Bye\.\n$') == 0
+		os.close(self.fd)
+		os.waitpid(self.pid, 0)
+		return r and not os.path.exists('/tmp/pl%d' % self.pid)
+
+again = r'try again\?  $'
+
+# from L0 to the end of a course, by v7's rule for the next lesson and the speed
+# bad: each how many lessons a wrong answer comes first, or, with skip, alone
+def walk(c, speed, bad=0, skip=False):
+	t, l, n = Learn(c, '0', str(speed)), '0', 0
+	while after := [(abs(int(v) - speed), x) for x, v in lesson(c, l)[1]]:
+		l = min(after)[1]
+		n += 1
+		typed = answers[c + ' ' + l]
+		up = min(speed + 1, 10)
+		if bad and n % bad == 0:
+			ed = '\n#user ed' in lesson(c, l)[0]
+			t.say('q\nready\n' if ed else 'ready\n')
+			r = t.until(again, r'Good\.  Lesson \S+ \(\d+\)\n')
+			if r:
+				ok('%s %s: nothing done, and no Sorry:\n%s' % (c, l, t.was[-900:]),
+					r > 0 and c + ' ' + l in idle)
+				if r < 0:
+					return
+				speed = up
+				continue
+			if skip:
+				t.say('no\n')
+				ok('%s %s is not skipped' % (c, l), t.until(
+					r'\nOK\.  Lesson %s \(%d\)\nSkipping' % (re.escape(l), speed)) == 0)
+				speed = max(speed - 4, 0)
+				continue
+			typed, up = 'yes\n' + typed, max(up - 2, 0)
+		t.say(typed)
+		r = t.until(r'\nGood\.  Lesson %s \(%d\)\n\n' % (re.escape(l), up), again)
+		ok('%s %s: the right answer is wrong, or the speed is not %d:\n%s' %
+			(c, l, up, t.was[-900:]), r == 0)
+		if r < 0:
+			return
+		speed = up
+		if r:
+			t.say('no\n')
+			speed = max(speed - 4, 0)
+	ok('%s: no end after %s' % (c, l),
+		t.until('Congratulations; you have finished') == 0 and t.ended())
+
+# a course of its own, T/n, of these lessons, one after the other
+def chain(n, ks):
+	os.mkdir('%s/%d' % (T, n))
+	names = [k.replace(' ', '') for k in ks]
+	open('%s/%d/L0' % (T, n), 'w').write('#next\n' + names[0] + '\n')
+	for k, name, then in zip(ks, names, names[1:] + ['']):
+		text = lesson(*k.split())[0].partition('\n#next\n')[0]
+		with open('%s/%d/L%s' % (T, n, name), 'w') as f:
+			f.write(text.rstrip('\n') + '\n' + ('#next\n' + then + '\n' if then else ''))
+		answers['%d %s' % (n, name)] = answers[k]
+		if k in idle:
+			idle.add('%d %s' % (n, name))
+	walk(str(n), 0, 1)
+
+# what is typed, and what must come
+def play(args, *steps):
+	t = Learn(*args)
+	for typed, want in steps:
+		t.say(typed)
+		ok('%r typed to learn %s:\n%s' % (typed, ' '.join(args), t.out), t.until(want) == 0)
+	ok('learn %s, ended by %r' % (' '.join(args), typed), t.ended())
+
+# the window closes: ksh and learn both get the hangup
+def hangup():
+	os.environ['ENV'] = '/dev/null'
+	pid, fd = pty.fork()
+	if pid == 0:
+		os.execvp('ksh', ['ksh', '-c', 'sh %s/learn files 3.1a; :' % T])
+	time.sleep(.5)
+	d = '/tmp/pl' + open('/proc/%d/task/%d/children' % (pid, pid)).read().strip()
+	there = os.path.exists(d)
+	os.close(fd)
+	os.waitpid(pid, 0)
+	time.sleep(.3)
+	ok('a hangup leaves ' + d, there and not os.path.exists(d))
+
+names = sys.argv[1:] or list(answers)
+n = min(4, len(names))
+work = [(chain, i, names[i*len(names)//n:(i+1)*len(names)//n]) for i in range(n)]
+if not sys.argv[1:]:
+	for c in 'files', 'editor', 'morefiles':
+		after = {f[1:]: [x[0] for x in lesson(c, f[1:])[1]] for f in os.listdir(T + '/' + c)}
+		ls, led = {*after}, {'0'}.union(*after.values())
+		ok('%s: no list leads to these, or they are not there: %s' % (c, ls ^ led), ls == led)
+		try:
+			graphlib.TopologicalSorter(after).prepare()
+		except graphlib.CycleError as e:
+			ok('%s: in a circle: %s' % (c, e.args[1]), False)
+		odd = {c + ' ' + l for l in ls if l != '0'} ^ {k for k in answers if k.split()[0] == c}
+		ok('a lesson without an answer, or an answer without a lesson: %s' % odd, not odd)
+		work += [(walk, c, 10), (walk, c, 0), (walk, c, 5, 3), (walk, c, 3, 3, True)]
+	work += [
+		(play, (),
+			('', r'morefiles - (.|\n)*Which subject\?  $'),
+			('nosuch\n', r'Which subject\?  $'),
+			('files\n', r'just hit Enter\.\n$'),
+			('3.1a (4)\n', r'"alan"(.|\n)*\n\$ $'),
+			('\3', r'\^C\n\$ $'),
+			('echo on; sleep 9\n', r'\non\n$'),
+			('\3', r'\^C\$ $'),
+			('\ncd /\nlearn\nprintf "%s\\n" \'a  b\\c\'\n',
+				r'cd not allowed\n(.|\n)*already in learn\.\n(.|\n)*a  b\\c\n\$ $'),
+			('ready\nperhaps\n', 'Please type yes, no or bye:  $'),
+			('bye\n', '')),
+		(play, ('files', '3.1a'), ('', r'\n\$ $'), ('\4', '')),
+		(play, ('editor', '4.1b'),
+			('', r'\n56\n$'),
+			('\3', r'\n\?\n$'),
+			('p\n', r'This is the line to be printed.*\n$'),
+			('q\nbye\n', '')),
+		(hangup,)]
+ts = [threading.Thread(target=w[0], args=w[1:]) for w in work]
+for t in ts:
+	t.start()
+for t in ts:
+	t.join()
+shutil.rmtree(T)
+print('%d tried, %d wrong' % (tried, wrong))

@@ -6,12 +6,9 @@ you found.
 hello world
 #create Ref
 hello
-#copyin
 #user
-#uncopyin
 #match 12
 #bad 6
-"R" is not___ the same as "r".  Look again.
-#log
+"R" is NOT the same as "r".  Look again.
 #next
 0.1d 10

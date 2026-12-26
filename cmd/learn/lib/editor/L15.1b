@@ -10,9 +10,9 @@ pear
 plum
 nectarine
 orange
-#print Ref
+#
+cat Ref
 #user
-#cmp Ref fruit
-#log
+cmp -s Ref fruit
 #next
 16.1a 10

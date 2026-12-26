@@ -14,10 +14,7 @@ a President.  Print the file, then type "ready".
   text.
 #copyout
 #user
-#uncopyout
-cp .ocopy X2
 tail -3 .ocopy >X1
-#cmp X1 roosevelt
-#log
+cmp -s X1 roosevelt
 #next
 3.2b 2

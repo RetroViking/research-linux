@@ -9,7 +9,6 @@ Then type "ready".
 #create harry
 #user
 test ! -r harry
-#log
 #next
 10.2b 5
 10.3a 2

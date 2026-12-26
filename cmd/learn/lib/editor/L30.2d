@@ -12,7 +12,6 @@ idlewild
 xxwark
 laguardia
 #user
-#cmp airport Ref
-#log
+cmp -s airport Ref
 #next
 30.2e 5

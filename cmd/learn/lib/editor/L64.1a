@@ -28,7 +28,6 @@ is given to you
 there are only dashes
 at the top.
 #user
-#cmp double Ref
-#log
+cmp -s double Ref
 #next
 64.1b 10

@@ -1,6 +1,6 @@
 #print
 Most of the programs we have studied so far produce their
-output on the terminal -- examples are "ls", "spell", "grep",
+output on the terminal -- examples are "ls", "grep",
 "date", "who", and so on.  (Of course, some do not, like
 "mv", "cp", and "rm".)  In any case, it is sometimes useful
 to be able to capture the output of a program in a file,
@@ -26,7 +26,6 @@ asdfadfaf
 qerqerqrq
 #user
 ls >X1
-#cmp X1 foo
-#log
+cmp -s X1 foo
 #next
 2.1b 10

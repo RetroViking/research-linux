@@ -16,8 +16,7 @@ unintelligible.  We have,   you see
 to get enough commas,like this
 into it to give you some real practice.
 #user
-#cmp paragraph Ref
-#log
+cmp -s paragraph Ref
 #next
 38.1a 10
 38.2a 6

@@ -35,8 +35,7 @@ buick
 pontiac
 oldsmobile
 #user
-#cmp cars Ref
-#log
+cmp -s cars Ref
 #next
 18.2c 7
 18.3a 3

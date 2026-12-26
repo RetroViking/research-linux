@@ -21,7 +21,6 @@ We're not quite sure that all we do
 But as far as we can tell
  It's something lIke this sort of thing.
 #user
-#cmp song Ref
-#log
+cmp -s song Ref
 #next
 73.1a 10

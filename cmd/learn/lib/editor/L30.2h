@@ -17,11 +17,8 @@ kings
 a&p
 finast
 pathmark
-#copyin
 #user
-#uncopyin
 #match diff markets nmark
 #match diff nmark markets
-#log
 #next
 31.1a 10
