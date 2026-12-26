@@ -19,7 +19,7 @@ To run one, tell Claude "do the next test", or name it: "do test 03".
    user's word in `TODO.txt`, under DECIDE. Before proposing a change, see that it wasn't
    decided against: `git log -i --grep=<name>` says so, as does your memory.
    What changes in `home/local` goes to the user's own `~/local` too, as a patch, before the commit:
-   `git diff HEAD -- home/local | patch -d ~/local -p3`. Never as a copy, which twice has erased lines
+   `git diff HEAD -- home/local | patch -V none -d ~/local -p3`. Never as a copy, which twice has erased lines
    that only the live file had.
 6. Correct what the test's file says that is no longer true. Then put a short note in the
    place of `begun`, what was done and what was found, and commit and push. The repo is
@@ -49,7 +49,7 @@ delete. It takes some seconds. [06-qualityoflife](06-qualityoflife.md) says what
 
 ## Comparing old and new
 
-What is rewritten must do what it did. Four tools show whether it does; each prints what
+What is rewritten must do what it did. Five tools show whether it does; each prints what
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
 
@@ -72,6 +72,12 @@ to see the difference show.
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short. It takes a minute, and nothing it does leaves `/tmp`.
+
+- `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r` and of `-b`, as
+  a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
+  cut. It takes half a minute, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
+  after each change to `makeall`. On its first day, 2026-12-26, `-b` lost the good version at 21 of
+  76 moments, and `-r` a link, as `/bin/sh` is one.
 
 - `compare/screen old new steps` runs two builds of an X program, each on a server of its own,
   through the same steps, a line of commands each, and says after which of them the screens

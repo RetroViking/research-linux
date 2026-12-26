@@ -1,0 +1,96 @@
+#!/bin/python3 -I
+# cuts [makeall]: stops it at each moment of an update, of -r and of -b, as a
+#	power cut would, runs it again, and says where the end is not that of a run
+#	that nobody cut; the makeall of this repository, unless you name one
+# STEP: the ms between one cut and the next, else some 40 for each of the three
+import hashlib, os, shutil, signal, subprocess, sys, tempfile, time
+
+here = os.path.dirname(os.path.realpath(__file__)) + '/'
+new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else here + '../../makeall'
+T = tempfile.mkdtemp(prefix='cuts', dir='/tmp') + '/'
+G = T + 'src/cmd/ga/'
+PARTS = ['root', 'src', 'has', 'up']
+
+def sh(c, **k):
+	return subprocess.Popen(['/bin/sh', '-c', 'T=%s; . %ssandbox; %s' %
+		(T[:-1], here, c)], stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT,
+		stdout=subprocess.PIPE, text=True, start_new_session=True, **k)
+def run(args):
+	return sh('cd $S && sh ./makeall ' + args)
+def ok(p):
+	said = p.communicate()[0]
+	if p.returncode or 'failed' in said:
+		sys.exit('cuts: ' + said)
+
+def copy(a, b):
+	for x in PARTS:
+		shutil.rmtree(b + x, ignore_errors=True)
+		subprocess.check_call(['cp', '-R', '-p', a + x, b + x])
+def tree(d):
+	for r, ds, fs in os.walk(d):
+		for f in ds + fs:
+			f = os.path.join(r, f)
+			yield f[len(d):], os.readlink(f) if os.path.islink(f) else \
+				hashlib.md5(open(f, 'rb').read()).digest() \
+				if os.path.isfile(f) else ''
+# what is in /, noted of ga, and lies about; and in old, for -b, as an update
+#	that begins again after its files are there has them for the ones before
+def state(op):
+	return dict(tree(T + 'root')), \
+		[open(G + f).read() if os.path.exists(G + f) else ''
+			for f in ('files', 'version', 'bad')], \
+		sorted(f for f in os.listdir(T + 'src') + os.listdir(G)
+			if f.startswith('tmp.') or f in ('back', 'files.new')), \
+		op == '-b ga' and dict(tree(G + 'old'))
+
+# two releases of ga, whose files grow, one after the other
+def release(n, change):
+	ok(sh('''cd $U/ga && echo 'int main(void) { return %d; }' >ga.c && %s &&
+		commit %d && git tag v1.%d''' % (n, change, n, n)))
+
+wrong = 0
+try:
+	ok(sh('setup; box ' + new))
+	ok(run(''))
+	release(2, r"for i in 1 2 3 4 5 6 7 8 9; do printf '\techo %s >$B/f%s\n' "
+		'$i $i; done >>Makefile')
+	ok(run('ga'))
+	copy(T, T + '0/' if not os.mkdir(T + '0') else '')
+	for op in 'ga', '-r ga', '-b ga':
+		copy(T + '0/', T)
+		if op == 'ga':
+			release(3, "sed '/f7$/d' Makefile >m && mv m Makefile")
+		elif op == '-r ga':
+			ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
+				'>$T/b && mv $T/b $S/cmd/ga/build'))
+		shutil.rmtree(T + '1', ignore_errors=True)
+		os.mkdir(T + '1')
+		copy(T, T + '1/')
+		t = time.time()
+		ok(run(op))
+		t, want = (time.time() - t) * 1000, state(op)
+		step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
+		n, bad = 0, []
+		for ms in range(0, int(t + step), int(step)):
+			copy(T + '1/', T)
+			p = run(op)
+			time.sleep(ms / 1000)
+			try:
+				os.killpg(p.pid, signal.SIGKILL)
+			except ProcessLookupError:
+				pass
+			p.communicate()
+			n += 1
+			# -b, once through, would go forth again
+			if op == '-b ga' and state(op)[:2] == want[:2] and \
+					not os.path.exists(G + 'back'):
+				continue
+			run(op).communicate()
+			if state(op) != want:
+				bad.append(ms)
+		wrong += len(bad)
+		print('makeall %s, %d ms: cut %d times, %d not mended%s' % (op, t, n,
+			len(bad), ': at ms ' + ' '.join(map(str, bad)) if bad else ''))
+finally:
+	shutil.rmtree(T)
+sys.exit(wrong > 0)

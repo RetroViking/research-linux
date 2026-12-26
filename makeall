@@ -477,14 +477,21 @@ place() {
 	test -f files && news -13 new
 	# by rename, so that a running program keeps its old copy
 	# a new directory moves whole, with its files
-	# a link goes first, or mv moves into the directory it points to
+	# what is the same stays: no cut may find /bin/sh, a link, not there
+	# a link that mv would follow goes first: to a directory, or the same file
 	# in /boot, a FAT: the old kernel first, each synced before the next
 	{	grep ^/boot/o files.new || :
 		cat files.new
 	} | doas sh -ec 'while read f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -e "$1$f" -o -h "$1$f" || continue
-			test -h "$f" -o "$1$f" -ef "$f" && rm "$f"
+			if test ! -h "$f" -o ! -h "$1$f"
+			then	test "$1$f" -ef "$f" && continue
+			else	case `readlink "$f"` in
+				`readlink "$1$f"`)	continue
+				esac
+			fi
+			test -h "$f" -a -d "$f" -o "$1$f" -ef "$f" && rm "$f"
 			mv -f "$1$f" "$f"
 			case $f in
 			/boot/*)	sync
@@ -590,7 +597,10 @@ pkg() {
 retrim() {
 	test -f $P/files || die "$p: not installed"
 	room
-	sed s/.// files | bsdtar --uid `id -u` --gid `id -g` -cnf $D/a \
+	# what is there, as one cut short has deleted some already
+	while read f
+	do	test -e "$f" -o -h "$f" && echo "${f#/}"
+	done <files | bsdtar --uid `id -u` --gid `id -g` -cnf $D/a \
 		-C / -T -
 	bsdtar -xpf $D/a -C $D
 	rm $D/a
@@ -612,7 +622,7 @@ back() {
 	D=$S/$P/back
 	others
 	place
-	echo "$b" >bad
+	doas cat old/.version >bad
 	installed
 	doas rm -rf back
 }
