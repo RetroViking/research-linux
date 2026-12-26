@@ -24,6 +24,8 @@ root
 .IP /bin/
 every program (1); most are static, and v7 had some 150
 .RS
+.IP 1
+says that it works
 .IP X
 .IP Xorg
 the display server, which lets programs draw on the screen
@@ -283,6 +285,8 @@ what is running
 where you are
 .IP python3
 a language, cf /usr/lib/python3.15
+.IP random
+some lines, at random, or a random exit status
 .IP ranlib
 the index of an archive
 .IP readelf
@@ -870,6 +874,17 @@ UNIX Programming: what a C program asks of the system
 .IP cacm
 the UNIX Time-Sharing System: what it is, by Ritchie and Thompson
 .RE
+.IP games/
+out of PATH, as in v7: type /usr/games/fortune
+.RS
+.IP fortune
+a line of a file, at random, or a saying
+.IP lib/
+.RS
+.IP fortunes
+the sayings
+.RE
+.RE
 .IP include/
 standard #include files, and each library's
 .IP lib/
@@ -952,6 +967,8 @@ commands
 X's drivers
 .IP man5/
 file formats
+.IP man6/
+games
 .IP man7/
 miscellany
 .IP man8/
@@ -998,6 +1015,8 @@ builds and installs a package,
 commands, a directory for each package
 .IP lib/
 libraries, the same
+.IP games/
+a package too: what /usr/games has
 .IP home/
 what a new home gets: local/, your settings, scripts and data
 .IP root/
@@ -1057,7 +1076,7 @@ what you serve
 .SH "WHERE A FILE GOES"
 Ask who opens it.
 .PP
-What you type is in /bin.
+What you type is in /bin, but for the games, in /usr/games.
 What only the system or root should run is in /etc, with what it reads:
 it is out of PATH, so scripts name it in full.
 What the compiler, the linker and the loader take is in /lib.

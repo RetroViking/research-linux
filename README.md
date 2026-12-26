@@ -324,10 +324,11 @@ they were before: log in again, or restart the computer, and they are the new on
 Super+Shift+Q does both, and more: at bedtime, choose `Update, then shut down`.
 [`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
-A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `sys` for
-the kernel, `root` for the files that this repository itself supplies. You write two things
-there: `build`, the recipe, and your changes to the source, which `makeall` saves as patches.
-It makes all the rest. This is the full recipe of libass, with which `mpv` draws subtitles:
+A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `games` for
+the games, `sys` for the kernel, `root` for the files that this repository itself supplies.
+You write two things there: `build`, the recipe, and your changes to the source, which
+`makeall` saves as patches. It makes all the rest. This is the full recipe of libass, with
+which `mpv` draws subtitles:
 
 ```
 git=https://github.com/libass/libass

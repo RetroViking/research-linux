@@ -18,7 +18,8 @@ makeall \- build and install the system
 ]
 .SH DESCRIPTION
 .I Makeall
-goes through every package: each directory of /usr/src/cmd and /usr/src/lib, and /usr/src/sys and /usr/src/root,
+goes through every package: each directory of /usr/src/cmd and /usr/src/lib,
+and /usr/src/games, /usr/src/sys and /usr/src/root,
 in the order their recipes' deps put them.
 It asks each upstream for its newest release, sixteen at a time,
 and where that differs from the one built,

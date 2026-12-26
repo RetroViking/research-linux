@@ -30,7 +30,7 @@ do	f=
 done
 sort -u $t/page >$t/p
 sort -u $t/disk | comm -23 - $t/p | sed 's/^/not in hier(7): /'
-for f in /bin/* /etc/*
+for f in /bin/* /etc/* /usr/games/*
 do	set -- /usr/man/man?/${f##*/}.*
 	test ! -f $f -o ! -x $f -o -e $1 || echo "no page: $f"
 done

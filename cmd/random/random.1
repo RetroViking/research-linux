@@ -1,0 +1,28 @@
+.TH RANDOM 1
+.SH NAME
+random \- some lines, at random, or a random exit status
+.SH SYNOPSIS
+.B random
+[
+.B \-e
+] [
+.I n
+]
+.SH DESCRIPTION
+.I Random
+copies lines from its standard input to its standard output:
+each has one chance in
+.IR n ,
+which is 2 if you do not say it.
+.PP
+With
+.B \-e
+it reads nothing.
+Its exit status is a number from 0 up, at random, less than
+.IR n ,
+which need not be whole:
+random \-e 1.1 fails one time in 11.
+.SH "SEE ALSO"
+fortune(6), for one line
+.SH BUGS
+A line of more than 8190 bytes passes for two.

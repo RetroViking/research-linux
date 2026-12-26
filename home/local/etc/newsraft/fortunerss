@@ -1,16 +1,15 @@
 #!/bin/sh
-: fortunerss '[file]': a line of it at random, else of the fortunes, as a feed
-f=${1-$XDG_DATA_HOME/fortunes}
-test -s "$f" || exit
-l=`awk 'BEGIN { srand() } rand() * NR < 1 { l = $0 } END { print l }' "$f" |
+: fortunerss '[file]': a line of it at random, else a fortune, as a feed
+l=`/usr/games/fortune "$@" |
 	sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`
+test "$l" || exit
 cat <<!
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0">
 <channel>
   <title>Fortune</title>
   <link>https://example.invalid/fortune</link>
-  <description>A random line from $f</description>
+  <description>A random line from ${1-/usr/games/lib/fortunes}</description>
   <item>
     <title>$l</title>
     <description>$l</description>

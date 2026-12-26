@@ -1,0 +1,8 @@
+# v7's; in /usr/games, which is out of PATH, as it was
+static=musl
+build() {
+	mkdir -p $D/usr/games/lib $D/usr/man/man6
+	$CC $CFLAGS $LDFLAGS -o $D/usr/games/fortune fortune.c
+	cp fortunes $D/usr/games/lib
+	cp fortune.6 $D/usr/man/man6
+}

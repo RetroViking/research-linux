@@ -528,7 +528,7 @@ installed() {
 put() {
 	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
 	grep -Ev -e '^/(bin|boot|etc|lib)(/|$)' \
-		-e '^/usr/(doc|include|lib|man|pub|spool)(/|$)' \
+		-e '^/usr/(doc|games|include|lib|man|pub|spool)(/|$)' \
 		-e '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new &&
 	die "$p: these files break the layout"
 	# one program for each job

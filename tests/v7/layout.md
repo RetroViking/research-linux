@@ -73,5 +73,6 @@ So the second of the three questions, who opens it, went on placing files when t
 - `/lib` and `/usr/lib` stay two by the second question alone: what the compiler, the linker and the loader take, and what one program keeps for itself.
 - `/tmp` in memory is v7's, to the letter: small, fast, and empty after each start.
 - `/usr/doc` and `/usr/spool` came on 2026-12-25, for the reasons that v7 had: a paper teaches where a page answers, and mail waits.
+- `/usr/games` came back on 2026-12-26, with `fortune` alone, and `games` beside `cmd` in the source, as v7 had it. `setbg` runs it by its full name, as v7's `1` did.
 - v7's tape had two file systems: one of binaries, "so UNIX will run", and one with "all of the source and documentation". Ours are the release named `packages`, and this repository.
 - `/usr/src/root` has a second copy of what v7 kept once: `/etc/rc`, `man`, the pages. v7's `dump` saved a whole disk, and git saves a directory.

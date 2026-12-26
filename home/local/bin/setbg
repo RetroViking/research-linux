@@ -16,10 +16,8 @@ then	t=`file "$f"`
 	case ${t##*:?} in
 	image/*)	;;
 	inode/dir*)
-		f=`find "$f" -type f | grep -iE '\.(jpe?g|png)$' | awk '
-			BEGIN { srand() }
-			rand() * NR < 1 { f = $0 }
-			END { print f }'`;;
+		f=`find "$f" -type f | grep -iE '\.(jpe?g|png)$' |
+			/usr/games/fortune /dev/fd/0`;;
 	*)	f=
 	esac
 	if [ ! "$f" ]

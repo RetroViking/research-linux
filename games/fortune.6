@@ -1,0 +1,28 @@
+.TH FORTUNE 6
+.SH NAME
+fortune \- a line of a file, at random
+.SH SYNOPSIS
+.B /usr/games/fortune
+[
+.I file
+]
+.SH DESCRIPTION
+.I Fortune
+prints one line of
+.IR file ,
+and each has the same chance.
+Without a
+.IR file ,
+the line is one of its own sayings, which came with v7.
+.PP
+From a pipe, the file is /dev/fd/0:
+.PP
+.nf
+	find . \-name '*.jpg' | /usr/games/fortune /dev/fd/0
+.fi
+.SH FILES
+/usr/games/lib/fortunes
+.SH "SEE ALSO"
+random(1), for more than one line
+.SH BUGS
+A line of more than 8190 bytes passes for two.
