@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:02:01 +0200
+Subject: [PATCH] input: A pipe that another process has emptied does not hang
+ the shell
+
+A read from a pipe takes a copy of what is in it, by tee(2), and
+flush_tee takes the original out later, as many bytes as were used.
+If another process has read them by then, read(2) returns 0 for ever,
+and so does the loop:
+
+	printf "a\nb\n" | dash -c 'exec 3<&0
+		cat <&3 >/dev/null &
+		read x; sleep 1; :; read y; read z'
+
+with a loop of builtins in the place of sleep, as a fork flushes too.
+dash then takes all of the processor, where bash and ksh see the end.
+
+Stop at the end of the file, and at an error.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/input.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/input.c b/src/input.c
+index 7efbd5d..a299852 100644
+--- a/src/input.c
++++ b/src/input.c
+@@ -163,6 +163,9 @@ static void flush_tee(void *buf, int nr, int pending)
+ 		err = read(0, buf, nr > pending ? pending : nr);
+ 		if (err > 0)
+ 			pending -= err;
++		/* another reader of the pipe has had them */
++		else if (!err || errno != EINTR)
++			break;
+ 	}
+ }
+ 
