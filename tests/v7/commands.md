@@ -16,6 +16,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 - patterns: `*`, `?`, `[a-z]`. In `[!a]`, System III's, `!` is only a character.
 - not among `set`'s: `-f`, and `--`, which is System III's.
 - redirection: `<`, `>`, `>>`, `<<word` (no `<<-`), `<&n`, `>&n`, `<&-`, `>&-`, with a digit before (`2>&1`).
+- a script has no `#!`, which came later: the shell runs what the kernel refuses, and `execvp` gives it to `sh`, for `nice`, `time`, `nohup` and `find -exec`. Ours do both.
 - comments: none. Its source has no comment character, and v7's scripts have none; `:` lines do it, which is why `: text` comments work everywhere.
 
 **test**: `-r -w -f -d -s -t [fd] -z -n`, `s1 = s2`, `s1 != s2`, `s1`, `n1 -eq -ne -gt -ge -lt -le n2`, `! -a -o ( )`. Not: `-e`, `-x`, `-h`/`-L`, `-b -c -p -u -g -k`, `-nt -ot`. Undocumented: `-l string` gives its length, for the number tests (`test -l "$x" -gt 5`). `!` binds tighter than `-a`, and `-a` than `-o`: `[ ! x -o y ]` is true if y is. So it is in `/bin/[` and in ksh, but dash, with a `test` of its own, takes those four words as POSIX does, for not (x or y): write `[ y -o ! x ]`, which is the same in all. v7's own refused a string alone before `-a` or `-o`: `-n "$x"` there.

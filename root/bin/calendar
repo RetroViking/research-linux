@@ -1,4 +1,3 @@
-#!/bin/sh
 : calendar, the lines of ./calendar with a date of today or tomorrow in them
 : calendar -, by mail to each user who has that file, once a day
 : on Friday and Saturday, tomorrow goes on to Monday

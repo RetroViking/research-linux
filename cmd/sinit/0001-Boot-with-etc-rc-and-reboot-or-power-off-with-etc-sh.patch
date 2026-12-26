@@ -8,7 +8,7 @@ Subject: [PATCH] Boot with /etc/rc, and reboot or power off with /etc/shutdown
  1 file changed, 3 insertions(+), 3 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index 6ab3920..a68b895 100644
+index 6ab3920..78fd8a2 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,5 +1,5 @@
@@ -17,6 +17,6 @@ index 6ab3920..a68b895 100644
 -static char *const rcinitcmd[]     = { "/bin/rc.init", NULL };
 -static char *const rcrebootcmd[]   = { "/bin/rc.shutdown", "reboot", NULL };
 -static char *const rcpoweroffcmd[] = { "/bin/rc.shutdown", "poweroff", NULL };
-+static char *const rcinitcmd[]     = { "/etc/rc", NULL };
++static char *const rcinitcmd[]     = { "/bin/sh", "/etc/rc", NULL };
 +static char *const rcrebootcmd[]   = { "/etc/shutdown", "reboot", NULL };
 +static char *const rcpoweroffcmd[] = { "/etc/shutdown", "poweroff", NULL };

@@ -23,11 +23,11 @@ So no respawn process need wait beside each getty.
  2 files changed, 102 insertions(+), 5 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index a68b895..e830d0d 100644
+index 78fd8a2..12a12b2 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -3,3 +3,6 @@
- static char *const rcinitcmd[]     = { "/etc/rc", NULL };
+ static char *const rcinitcmd[]     = { "/bin/sh", "/etc/rc", NULL };
  static char *const rcrebootcmd[]   = { "/etc/shutdown", "reboot", NULL };
  static char *const rcpoweroffcmd[] = { "/etc/shutdown", "poweroff", NULL };
 +/* each line of ttys marked 1 gets gettycmd, with /dev/<line> in place of the NULL */

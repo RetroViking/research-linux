@@ -1,4 +1,3 @@
-#!/bin/sh
 : init runs this at boot, as in v7
 : what only the system runs is in /etc, out of PATH, so named in full
 : exported for the doas of the volume keys

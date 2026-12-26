@@ -1,4 +1,3 @@
-#!/bin/sh
 : man '[section]' name ..., from every section unless one is given
 sec= all=
 cd /usr/man

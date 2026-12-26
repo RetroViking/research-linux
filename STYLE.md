@@ -137,10 +137,12 @@ will do:
 1. **v7's, to the letter.** The goal, for a simple job that needn't be fast (`/etc/rc`,
    `/bin/man`, `watchlater`). No functions. `:` comments. `case` before `test`, and `if test`,
    as there's no `[`. `expr`, `basename`. `A=b` and then `export A`. v7's commands, with the
-   options v7 gave them (`tests/v7/commands.md`), until the job needs a later one. Easily
-   taken for v7's, and not: `${x:-y}` (it's `${x-y}`), `[!a]`, `~`, `set -f`, `read -r`,
-   `read x <file`, and a blank in `${x+a b}` without quotes. v7's shell itself says so, as it
-   runs here: see "What to read".
+   options v7 gave them (`tests/v7/commands.md`), until the job needs a later one. What v7 had
+   itself (`true`, `man`, `/etc/rc`) has no `#!`, as there: our `execvp` too gives such a file
+   to `sh`. The rest keep it, as Go and Python start no file without one, and `pkill` knows a
+   script by its name only with one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
+   `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, and a blank in `${x+a b}` without quotes.
+   v7's shell itself says so, as it runs here: see "What to read".
 2. **v7's, in spirit.** Where the letter brings more trouble, or code that is harder to
    understand (`sendto`, `transadd`, `xdg-open`). What v7 lacks by design stays out. What it
    lacks by accident comes in: what its makers meant to have, as their own source shows. One
