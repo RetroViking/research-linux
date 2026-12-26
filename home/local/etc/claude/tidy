@@ -59,8 +59,8 @@ sed -n '
 	# x.c changed, here or in a patch, and x.1 did not
 	for i in $list
 	do	case $i in
-		*/cmd/*.patch)	sed -n 's/^+++ b//p' "$i";;
-		*)	echo "$i"
+		*/cmd/*.patch)	sed -n 's/^+++ b//p' $i;;
+		*)	echo $i
 		esac
 	done 2>/dev/null | awk -F/ '
 		{ n = $NF }
