@@ -1,11 +1,16 @@
-# runs from its source
+# one file: its source, and the same compiled, as it starts for each step of a
+# build: 1.6 seconds, not 4.4
+# another Python cannot read what is compiled, and takes the source
 git=https://github.com/mesonbuild/meson
 ref='tags/[0-9]*'
 deps=python
 skip='test?cases docs'
 build() {
-	mkdir -p $D/usr/lib/meson $D/usr/lib/build $D/usr/man/man1
-	cp -R meson.py mesonbuild $D/usr/lib/meson
-	ln -s ../meson/meson.py $D/usr/lib/build/meson
+	mkdir -p z $D/usr/lib/build $D/usr/man/man1
+	cp -R mesonbuild z
+	cp meson.py z/__main__.py
+	python3 -m compileall -q -b --invalidation-mode unchecked-hash z
+	python3 -m zipapp -c -p /bin/python3 -o $D/usr/lib/build/meson z
+	chmod 755 $D/usr/lib/build/meson
 	cp man/meson.1 $D/usr/man/man1
 }
