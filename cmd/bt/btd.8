@@ -52,11 +52,18 @@ For those without one,
 .I sndiod
 makes the sound itself fainter.
 .PP
-Only what you have paired can connect: the kernel refuses all others.
-Some look for a telephone when you turn them on, and leave when they find none.
-If nothing else is connected,
+Headphones tell their battery only to a telephone.
+So once they are connected,
 .I btd
-calls these back.
+calls them as one, that has no service and never rings.
+They say how much is left at once, and each time it changes.
+.PP
+Only what you have paired can connect: the kernel refuses all others.
+Some look for a telephone when you turn them on, and leave,
+because
+.I btd
+does not show itself as one.
+If nothing else is connected, it calls these back.
 .SH FILES
 .TP
 /etc/btkeys

@@ -2,7 +2,8 @@
  *
  * plays on Bluetooth headphones: to sndiod it is a sound device, snd,1/0
  * the kernel does the radio, the pairing and the ciphers; this keeps the keys
- * and speaks A2DP (AVDTP and SBC), AVRCP for their buttons, and SDP
+ * and speaks A2DP (AVDTP and SBC), AVRCP for their buttons, HFP for their
+ * battery, and SDP
  */
 #define _GNU_SOURCE /* memmem, accept4 */
 #include <sys/ioctl.h>
@@ -54,7 +55,7 @@
  * bt and sndiod: the old one leaves before the new one comes
  * the headphones: their call comes before we see how our own went */
 enum { MGMT, RFKILL, CMD, LCMD, SOUND, LEVEL, LSOUND, LSDP, LAVC, LAVD, SDP,
-	AVC, SIG, MEDIA, NFD };
+	AVC, WHERE, PHONE, SIG, MEDIA, NFD };
 
 /* the kernel's Bluetooth, for which there is no header; it is little-endian */
 #define SOL_L2CAP 6
@@ -67,6 +68,10 @@ struct sockl2 {
 	unsigned char addr[6];
 	unsigned short cid;
 	unsigned char type;
+};
+struct sockrc {
+	unsigned short family;
+	unsigned char addr[6], channel;
 };
 struct sockhci {
 	unsigned short family, dev, channel;
@@ -148,6 +153,7 @@ static int nseps, sep;
 static unsigned char conf[4];   /* of SBC, as A2DP writes it */
 static int reports, delay;      /* whether they tell their delay; ms */
 static int level = -1;          /* their volume, to 127, if they have one */
+static int battery = -1;        /* what is left of theirs, in %, if they say */
 
 static sbc_t sbc;
 static int mtu;
@@ -827,6 +833,86 @@ avrcp(int fd)
 	write(fds[fd].fd, b, n);
 }
 
+/* HFP: they tell their battery to a telephone, so to them we are one, that has
+ * no service, and can neither call nor listen; our records do not say so, or
+ * who looks for one as it comes would begin with that, not with the sound */
+
+/* SDP: on which channel of RFCOMM does your end of it, 0x111e, listen? */
+static const unsigned char query[] = { 6, 0, 1, 0, 13,
+	0x35, 3, 0x19, 0x11, 0x1e, 1, 0, 0x35, 3, 0x09, 0, 4, 0 };
+
+/* what we answer: a line with a +, then OK, or ERROR; to all others, OK */
+static const struct {
+	const char *ask, *reply;
+} phrases[] = {
+	{ "AT+BRSF=", "+BRSF: 1024" },  /* of all we could do, BIND */
+	{ "AT+CIND=?", "+CIND: (\"service\",(0-1)),(\"call\",(0-1)),"
+	  "(\"callsetup\",(0-3)),(\"callheld\",(0-2)),(\"signal\",(0-5)),"
+	  "(\"roam\",(0-1)),(\"battchg\",(0-5))" },
+	{ "AT+CIND?", "+CIND: 0,0,0,0,0,0,5" },
+	{ "AT+BIND=?", "+BIND: (2)" },  /* 2 is their battery */
+	{ "AT+BIND?", "+BIND: 2,1" },
+	{ "AT+XAPL=", "+XAPL=iPhone,2" },       /* and Apple's way to it */
+	{ "ATD", "ERROR" }, { "AT+BLDN", "ERROR" }, { "AT+BVRA", "ERROR" },
+};
+
+/* the answer to our query: RFCOMM is 3, and its channel comes behind it */
+static void
+where(int fd)
+{
+	struct sockrc a = { AF_BLUETOOTH };
+	unsigned char b[1024], *p;
+	int n = read(fds[fd].fd, b, sizeof(b));
+
+	shut(fd);
+	if (n < 2 || !(p = memmem(b, n - 1, "\x19\0\3\x08", 4)))
+		return;
+	memcpy(a.addr, peer, 6);
+	a.channel = p[4];
+	use(PHONE, socket(AF_BLUETOOTH, SOCK_STREAM | SOCK_NONBLOCK |
+	    SOCK_CLOEXEC, 3));
+	fds[PHONE].events = POLLOUT;
+	connect(fds[PHONE].fd, (struct sockaddr *)&a, sizeof(a));
+}
+
+static void
+say(const char *s)
+{
+	char b[160];
+
+	write(fds[PHONE].fd, b, snprintf(b, sizeof(b), "\r\n%s\r\n", s));
+}
+
+static void
+phone(int fd)
+{
+	char b[512], *l;
+	const char *r;
+	int n, i;
+
+	if ((n = read(fds[fd].fd, b, sizeof(b) - 1)) <= 0) {
+		shut(fd);
+		battery = -1;
+		return;
+	}
+	trace("hfp", (unsigned char *)b, n);
+	b[n] = '\0';
+	for (l = strtok(b, "\r\n"); l; l = strtok(NULL, "\r\n")) {
+		sscanf(l, "AT+BIEV=2,%d", &battery);
+		/* Apple's: 1 is the battery, 0 to 9, and 2 if it charges */
+		if (sscanf(l, "AT+IPHONEACCEV=%*d,1,%1d", &n) == 1 ||
+		    sscanf(l, "AT+IPHONEACCEV=%*d,2,%*d,1,%1d", &n) == 1)
+			battery = 10 * (n + 1);
+		r = "OK";
+		for (i = 0; i < LEN(phrases); i++)
+			if (!strncmp(l, phrases[i].ask, strlen(phrases[i].ask)))
+				r = phrases[i].reply;
+		if (*r == '+')
+			say(r);
+		say(*r == 'E' ? r : "OK");
+	}
+}
+
 /* sndio: we are a device of sndiod's, whose clock says what you have heard */
 
 static void
@@ -1278,11 +1364,14 @@ static void
 list(int s)
 {
 	struct dev *d;
+	char here[16] = "+";
 
+	if (battery >= 0)
+		snprintf(here, sizeof(here), "+%d%%", battery);
 	dprintf(s, "0");
 	for (d = devs; d < devs + ndevs; d++)
-		dprintf(s, "%c %s %s\n", fds[MEDIA].fd >= 0 &&
-		        !memcmp(d->addr, peer, 6) ? '+' : '-',
+		dprintf(s, "%s %s %s\n", fds[MEDIA].fd >= 0 &&
+		        !memcmp(d->addr, peer, 6) ? here : "-",
 		        text(d->addr), d->name);
 }
 
@@ -1373,10 +1462,12 @@ hangup(void)
 	shut(SIG);
 	shut(MEDIA);
 	shut(AVC);
+	shut(WHERE);
+	shut(PHONE);
 	shut(LEVEL);
 	hush();
 	stage = asked = 0;
-	level = -1;
+	level = battery = -1;
 	delay = DELAY;
 	acts = rests = calls = faster = 0;
 }
@@ -1444,8 +1535,8 @@ through(int i)
 	if (!e && fds[i].revents & POLLHUP)
 		e = EHOSTUNREACH;
 	fds[i].events = POLLIN;
-	if (e && i == AVC)
-		shut(AVC);
+	if (e && i < SIG)
+		shut(i);        /* their buttons or battery: not the sound */
 	else if (e && i == SIG && acts > in(1000)) {
 		/* it may be calling another, or us: again, until acts */
 		shut(SIG);
@@ -1456,8 +1547,10 @@ through(int i)
 		ask(DISCOVER);
 	else if (i == MEDIA)
 		opened();
-	else
+	else if (i == AVC)
 		notice();
+	else if (i == WHERE)
+		write(fds[i].fd, query, sizeof(query));
 }
 
 /* nothing is said on it, so it was closed */
@@ -1500,8 +1593,12 @@ timers(void)
 	if (due(&calls)) {
 		if (fds[SIG].fd < 0)
 			call(SIG, PSMAVD);
-		else if (fds[AVC].fd < 0)
-			call(AVC, PSMAVC);
+		else {
+			if (fds[AVC].fd < 0)
+				call(AVC, PSMAVC);
+			if (fds[PHONE].fd < 0)
+				call(WHERE, PSMSDP);
+		}
 	}
 	if (due(&faster) && ++sbc.bitpool < conf[3])
 		faster = in(1000);
@@ -1552,7 +1649,8 @@ main(void)
 		[LSOUND] = sounded, [LSDP] = called, [LAVC] = called,
 		[LAVD] = called, [CMD] = quits, [SOUND] = sound,
 		[LEVEL] = volume,
-		[SDP] = sdp, [AVC] = avrcp, [SIG] = signals, [MEDIA] = media,
+		[SDP] = sdp, [AVC] = avrcp, [WHERE] = where, [PHONE] = phone,
+		[SIG] = signals, [MEDIA] = media,
 	};
 	struct sockhci a = { AF_BLUETOOTH, 0xffff, 3 };
 	struct sched_param rt = { .sched_priority = 50 };

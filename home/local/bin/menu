@@ -11,11 +11,13 @@ say() {
 : 3 is for all of that kind
 radio() { printf "\0\0\0\0\\$1\3\\$2\0" >/dev/rfkill; }
 
-: l what bt lists: s + connected or -, a address, d name
+: l what bt lists: s state, a address, d name
+: a state is -, or + for connected, or +80% if it tells its battery
 btmenu() {
 	printf '%s\n' "$l" | while read -r s a d
 	do	case $s in
 		+)	printf 'Disconnect %s\n' "$d";;
+		+*)	printf 'Disconnect %s (%s)\n' "$d" ${s#+};;
 		-)	printf 'Connect %s\n' "$d"
 		esac
 	done
@@ -154,7 +156,8 @@ bt)
 		Connect\ *)
 			btdo connect "${x#* }";;
 		Disconnect\ *)
-			btdo disconnect "${x#* }";;
+			x=${x#* }
+			btdo disconnect "${x% (*%)}";;
 		Pair*)	say bluetooth-on 'Looking for headphones and speakers' \
 				'For 10 seconds: put yours in pairing mode'
 			l=`bt scan | sed 's/^/- /'`
