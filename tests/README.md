@@ -30,7 +30,8 @@ A new test is a new file, with the next number.
 `home/local/etc/claude/tidy` looks for them in each script that Claude changes, so that they do not come
 back. [04-beautification](04-beautification.md) says how to find more, and what goes in.
 The hook also names each script in your `~/local` that lost its execute bit, which the copy in
-`home/local` has: with `xinitrc`, X does not start.
+`home/local` has: with `xinitrc`, X does not start. And where the C of a command changed, in a patch or
+here, and its page did not, it asks if the page is still true: many a fix changes nothing that it says.
 
 ## Commands that fail here
 

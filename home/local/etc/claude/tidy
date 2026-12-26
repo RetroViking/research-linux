@@ -50,12 +50,28 @@ sed -n '
 	for i in $list
 	do	read l <$i || continue
 		case $l,$i in
-		'#!'*sh,*|*/build|*/profile|*/kshrc|*/aliasrc)
+		'#!'*sh,*|*/root/bin/*|*/etc/rc|*/build|*/profile|*/kshrc|*/aliasrc)
 			set -- "$@" "$i";;
 		*.[ch]|*.patch)	c=1
 		esac
 	done 2>/dev/null
 	test ! "$c" || echo 'C follows the guides STYLE.md names.'
+	# x.c changed, here or in a patch, and x.1 did not
+	for i in $list
+	do	case $i in
+		*/cmd/*.patch)	sed -n 's/^+++ b//p' "$i";;
+		*)	echo "$i"
+		esac
+	done 2>/dev/null | awk -F/ '
+		{ n = $NF }
+		sub(/\.c$/, "", n) { c[n] }
+		sub(/\.[1-9]$/, "", n) { page[n] }
+		END {
+			for (n in c) for (m = 1; m < 9 && !(n in page); m++)
+				if ((getline <("/usr/man/man" m "/" n "." m)) > 0)
+					s = s " " n "(" m ")"
+			if (s) print "Is the page still true? Its C changed alone:" s
+		}'
 	case $# in
 	0)	exit 2
 	esac
