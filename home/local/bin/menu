@@ -81,7 +81,7 @@ netid() {
 
 : k number, f flags, s name, p password
 wifi() {
-	k=`netid "$1"`
+	k=`netid "$1"` p=
 	if [ ! "$k" ]
 	then	k=`wpa_cli -i $w add_network`
 		ok set_network $k ssid "\"$1\""
@@ -105,9 +105,26 @@ wifi() {
 		*)	ok set_network $k key_mgmt NONE
 		esac
 	fi
-	: select_network disables the others, hence enable_network all
-	ok select_network $k && ok enable_network all && ok save_config &&
-	say wifi-on "Joining $1"
+	ok select_network $k && say wifi-on "Joining $1"
+	: a new password that is wrong goes, or it would never be asked for again
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12
+	do	sleep 1
+		case `wpa_cli -i $w status
+			wpa_cli -i $w list_networks | sed -n "/^$k	/p"` in
+		*TEMP-DISABLED*)
+			if [ "$p" ]
+			then	ok remove_network $k
+				say wifi-off "$1 refused the password"
+			else	say wifi-off "$1 refused its password" \
+					'If it has a new one, forget it first'
+			fi
+			break;;
+		*wpa_state=COMPLETED*)
+			break
+		esac
+	done
+	: select_network disabled the others
+	ok enable_network all && ok save_config
 }
 
 case $1 in
