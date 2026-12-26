@@ -4,7 +4,7 @@
 #include <string.h>
 #include <unistd.h>
 
-char line[8192], bline[8192];
+static char line[8192], bline[8192];
 
 int
 main(int argc, char *argv[])

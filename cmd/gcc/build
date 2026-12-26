@@ -4,8 +4,7 @@
 # and to take the name of any locale, as musl does: std::locale("") threw
 # git needs Perl for the pages
 # no LTO, which no recipe asks for
-# no libatomic, which nothing here uses: gcc would ask for it in each link,
-# and cc -static fail, as its archive is not here
+# no libatomic, or gcc asks for it in each link, and cc -static fails
 # rm: fixincludes' copies of X11's and Python's headers would hide theirs
 # musl has its own ssp; the rest no source here includes
 url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'

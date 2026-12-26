@@ -27,6 +27,7 @@ then	t=`file "$f"`
 	ln -sf "$f" "$b"
 fi
 
-hsetroot -cover "$b" &&
-test "$f" -a ! "$s" &&
-notify-send -i "$b" 'Wallpaper changed'
+hsetroot -cover "$b" || exit
+if [ "$f" -a ! "$s" ]
+then	notify-send -i "$b" 'Wallpaper changed'
+fi

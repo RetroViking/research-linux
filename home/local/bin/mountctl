@@ -44,7 +44,8 @@ phones() {
 }
 
 : partitions, and disks without any, that are not mounted, with their maker
-: a card reader has a name in place of a model, and size 0 while it is empty
+: a card reader has a name in place of a model
+: an empty one has size 0
 parts() {
 	for p in /sys/class/block/*
 	do	d=`readlink -f $p`

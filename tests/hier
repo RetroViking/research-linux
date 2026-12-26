@@ -1,6 +1,6 @@
 #!/bin/sh
 # hier [page]: what hier(7) leaves out, and what it names that isn't there
-# and each program that has no page of its own, as each one in v7 had
+# and each program that has no page of its own
 # a library goes without its version, libc for libc.so.6
 # a directory whose list has ... in it isn't compared
 # in /mnt too, where rc may find the swap file

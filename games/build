@@ -1,4 +1,4 @@
-# v7's; in /usr/games, which is out of PATH, as it was
+# v7's, out of PATH as there
 static=musl
 build() {
 	mkdir -p $D/usr/games/lib $D/usr/man/man6

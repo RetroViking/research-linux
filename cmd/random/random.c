@@ -1,9 +1,9 @@
-/* v7's, but for the seed, which was the second it ran in */
+/* v7's, but not seeded by the time: two calls in a second would agree */
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
 
-char line[8192];
+static char line[8192];
 
 int
 main(int argc, char *argv[])
