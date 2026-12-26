@@ -24,9 +24,12 @@ esac
 
 # $@ makes the thumbnail t, which takes f's mtime
 # not only a newer f is stale: mv and cp -p can bring an older one
+# those not seen for 90 days go, or the cache only grows
 thumb() {
-	test "$f" -nt "$t" -o "$f" -ot "$t" &&
-		mkdir -p "$XDG_CACHE_HOME/lf" && "$@" && touch -r "$f" "$t"
+	if	test "$f" -nt "$t" -o "$f" -ot "$t"
+	then	mkdir -p "${t%/*}" && "$@" && touch -r "$f" "$t"
+		find "${t%/*}" -type f -atime +90 -exec rm {} + >/dev/null &
+	fi
 	draw "$t"
 }
 # a tenth in, or the first: a download still going has no duration
