@@ -88,6 +88,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 
 - the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
+- `ed`, OpenBSD's since 2026-12-26, does what POSIX changed: `4j`, of one line, does nothing; `0i` works; `u` undoes the last command, and not only a substitution; `l` ends a line with `$`; `P` turns a prompt on; and a line that `s` changes loses its mark. As v7's, it ends a script at its first error;
 - only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
 - a command is not here: `sum`, `egrep`, `fgrep`, `newgrp`, and those that went on the first walk (`../01-v7ification.md`).
 

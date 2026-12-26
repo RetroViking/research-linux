@@ -37,6 +37,7 @@ Raise one again only if its reason no longer holds:
 - pidof beside pgrep, and ldd beside ld.so --list, look like pairs, but the second of each falls short of the first. lsusb, xprop and keyd's place in /bin stay at my word.
 - The repo is `/usr/src`, not `/usr` (2026-12-25). `/usr` has your home in it, and the repo is public: one `git add` too many would publish it, and one `git clean` would delete it. Nearly half of what `root/` has goes to `/etc` and `/bin`, which aren't in `/usr`. And `/usr/lib` and `/usr/include` are made from `/usr/src`.
 - `/usr/bin` stays a link, and not a second directory, for programs that everybody may use (2026-12-25): the reason for two is gone, and each script would have to know in which one a program is.
+- cal keeps the layout of sbase's, with the names of the months in full: a thousand months of it, September 1752 too, have each day in the place where v7's has it (2026-12-26).
 - /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin until X is next built, as X has its path in it.
 
 ## How the second walk went (2026-12-23)
@@ -50,3 +51,17 @@ The first walk had matched the names and the places, so there was little left to
 - Asking v7 itself, in SIMH (`v7/ask`). It corrected `v7/commands.md` where v7's pages are silent: `expr length`, `tail -r`.
 
 A check that found nothing had read nothing, three times in this walk: a list with paths from another directory, sbase's tr, which wrote no NUL until 2026-12-25, and an empty X server that forgets all once its last client leaves. Print how much was read beside what was found.
+
+## How the third walk went (2026-12-26)
+
+The first walk compared names, and the second the forms that v7's pages give, one of each. This one asked for answers: thousands of random calls to each command, and the same ones to a judge, v7 in SIMH where its command and ours take the same, GNU's elsewhere. `compare/commands` does it again in half a minute. What found the most:
+
+- Not to read, but to ask. suckless's `ed` lost a line when it moved three, and had passed for sound in every visit, with four patches of ours in it. `cut -f 2,4` crashed on a line of two fields, `expr 1 + 1 = 2` always.
+- v7's source beside ours, once the question had shown where. It had the cure more than once: in its `expr` every value is a string, so a sum is no other kind of thing than what was typed, and ours had forgotten the difference in four places. In a range, its `sed` looks at the end alone.
+- To follow a fault down. `s/./X/` left half of an `è`: no command had asked for the locale. Once they did, a line with one broken byte matched nothing, in `less` and `vis` too, for years: that was musl's.
+- To build what nothing had built since something left: `dash` wanted `nl`, which had gone the day before.
+- A judge can be wrong as well. GNU's `sed` loses the text of `c` where the file ends before the range, and v7's does not. v7's `ed` passes over a letter in `s/a*b/x/g`.
+
+And the check was blind again, five times: grep's `-w` hid the very line that it looked for; the old commands had not been built, so the new ones answered for them; a pattern for `ed -` took `sed -` too; a test compared each file with itself; and a dozen commands that never ended slowed the machine down until its slowness passed for a finding. Ask it first something that must be wrong.
+
+All of v7's 41 makefiles and every script on its disk are read here by our `make` and `sh`.
