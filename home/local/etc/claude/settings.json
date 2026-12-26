@@ -9,6 +9,7 @@
     }
   },
   "theme": "dark",
+  "statusLine": { "type": "command", "command": "sed -n 's/.*\"used_percentage\":\\([0-9]*\\),\"remaining.*/context \\1%/p'" },
   "hooks": {
     "UserPromptSubmit": [
       { "hooks": [
