@@ -9,9 +9,14 @@ skip='tools/testing tools/perf Documentation !Documentation/Kconfig
 	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
 	!arch/um/scripts/Makefile.rules'
 # headers for InfiniBand (smc_diag.h includes one), Xen, raw flash, CXL
-rm='usr/include/rdma usr/include/linux/smc_diag.h usr/include/xen
-	usr/include/mtd usr/include/cxl usr/include/fwctl usr/include/regulator
-	usr/include/misc'
+# x: firewalls, traffic control, TV cards, cameras, virtual machines and the
+# like, which this kernel has not; no source here includes them
+x='smc_diag.h netfilter* tc_act tc_ematch dvb media rkisp1-config.h virtio_*
+	vhost* vfio* vsockmon.h vbox* kvm* nfs* cifs psp* raid spi hsi counter
+	genwqe surface_aggregator isst_if.h'
+rm="usr/include/rdma usr/include/xen usr/include/mtd usr/include/cxl
+	usr/include/fwctl usr/include/regulator usr/include/misc usr/include/scsi
+	`for i in $x; do echo usr/include/linux/$i; done`"
 build() {
 	# microcode is Intel's, the rest linux-firmware's: git.kernel.org stalls
 	# WHENCE lists its links, which a driver may ask for

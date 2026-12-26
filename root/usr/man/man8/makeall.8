@@ -188,11 +188,15 @@ An option that is off in config is a decision, and fit does not turn it on,
 but for a menu that only holds drivers.
 The log calls that an override, and names what fit could not add.
 .PP
-CONFIG_CMDLINE sets ath9k.btcoex_enable=1, an option of the Wi-Fi driver,
+CONFIG_CMDLINE has two options.
+ath9k.btcoex_enable=1 is of the Wi-Fi driver,
 for a card that has both Wi-Fi and Bluetooth, which use the same radio band.
 With it, they take turns.
 Without it, downloads were four times slower while Bluetooth headphones played.
 Other drivers ignore it.
+swiotlb=2048 sets 4 MB of memory aside, and not 64,
+for devices that reach only the first 4 GB, as this Wi-Fi card.
+It never used more than 1.1, and the kernel adds some if they do not suffice.
 .PP
 sys/obj keeps the results of the last build, 330 MB,
 so that a small release builds in minutes, and not in 45.
