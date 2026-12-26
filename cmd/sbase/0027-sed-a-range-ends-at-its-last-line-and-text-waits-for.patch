@@ -9,11 +9,11 @@ And what a, r and i queue is written at the end of the cycle after d and D too.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- sed.c | 60 ++++++++++++++++++++++-------------------------------------
- 1 file changed, 22 insertions(+), 38 deletions(-)
+ sed.c | 67 ++++++++++++++++++++++++-----------------------------------
+ 1 file changed, 27 insertions(+), 40 deletions(-)
 
 diff --git a/sed.c b/sed.c
-index 0847194..c93029a 100644
+index 0847194..fdacd23 100644
 --- a/sed.c
 +++ b/sed.c
 @@ -9,6 +9,7 @@
@@ -85,7 +85,7 @@ index 0847194..c93029a 100644
  /*
   * Sed functions
   */
-@@ -1223,8 +1216,6 @@ cmd_b(Cmd *c)
+@@ -1223,19 +1216,20 @@ cmd_b(Cmd *c)
  	if (!in_range(c))
  		return;
  
@@ -94,7 +94,23 @@ index 0847194..c93029a 100644
  	pc = c->u.jump;
  }
  
-@@ -1530,8 +1521,6 @@ cmd_t(Cmd *c)
+ static void
+ cmd_c(Cmd *c)
+ {
++	static Addr last = { .type = LAST };
++
+ 	if (!in_range(c))
+ 		return;
+ 
+-	/* write the text on the last line of the match */
+-	if (!c->in_match)
++	/* write the text on the last line of the match, or of the input, which
++	 * may end first, as v7 did */
++	if (!c->in_match || match_addr(&last))
+ 		check_puts(c->u.acir.str.str, stdout);
+ 	/* otherwise start the next cycle without printing pattern space
+ 	 * effectively deleting the text */
+@@ -1530,8 +1524,6 @@ cmd_t(Cmd *c)
  	if (!in_range(c) || !gflags.s)
  		return;
  
@@ -103,7 +119,7 @@ index 0847194..c93029a 100644
  	pc = c->u.jump;
  	gflags.s = 0;
  }
-@@ -1606,15 +1595,8 @@ cmd_equal(Cmd *c)
+@@ -1606,15 +1598,8 @@ cmd_equal(Cmd *c)
  static void
  cmd_lbrace(Cmd *c)
  {
@@ -121,7 +137,7 @@ index 0847194..c93029a 100644
  }
  
  static void
-@@ -1676,7 +1658,7 @@ static void
+@@ -1676,7 +1661,7 @@ static void
  new_next(void)
  {
  	*patt.str = '\0';
@@ -130,7 +146,7 @@ index 0847194..c93029a 100644
  	new_line();
  	pc = prog - 1;
  }
-@@ -1685,7 +1667,7 @@ new_next(void)
+@@ -1685,7 +1670,7 @@ new_next(void)
  static void
  old_next(void)
  {
@@ -139,7 +155,7 @@ index 0847194..c93029a 100644
  	pc = prog - 1;
  }
  
-@@ -1695,6 +1677,8 @@ main(int argc, char *argv[])
+@@ -1695,6 +1680,8 @@ main(int argc, char *argv[])
  	char *arg;
  	int script = 0;
  

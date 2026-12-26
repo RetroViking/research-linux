@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:44:26 +0200
+Subject: [PATCH] chmod: u, g and o stand for permissions alone
+
+As in v7: chmod g=u gave a set-uid program set-gid too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ libutil/mode.c | 4 ----
+ 1 file changed, 4 deletions(-)
+
+diff --git a/libutil/mode.c b/libutil/mode.c
+index 2754be7..b3959b1 100644
+--- a/libutil/mode.c
++++ b/libutil/mode.c
+@@ -76,8 +76,6 @@ next:
+ 				perm |= S_IWUSR|S_IWGRP|S_IWOTH;
+ 			if (mode & S_IXUSR)
+ 				perm |= S_IXUSR|S_IXGRP|S_IXOTH;
+-			if (mode & S_ISUID)
+-				perm |= S_ISUID|S_ISGID;
+ 			p++;
+ 			break;
+ 		case 'g':
+@@ -87,8 +85,6 @@ next:
+ 				perm |= S_IWUSR|S_IWGRP|S_IWOTH;
+ 			if (mode & S_IXGRP)
+ 				perm |= S_IXUSR|S_IXGRP|S_IXOTH;
+-			if (mode & S_ISGID)
+-				perm |= S_ISUID|S_ISGID;
+ 			p++;
+ 			break;
+ 		case 'o':
