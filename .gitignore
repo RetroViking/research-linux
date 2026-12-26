@@ -20,4 +20,5 @@
 /tests/v7/v7.tar.gz
 /tests/uml/linux
 /tests/uml/mke2fs
+/tests/compare/gnu/
 /.uml/

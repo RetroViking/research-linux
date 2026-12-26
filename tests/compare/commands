@@ -1,0 +1,340 @@
+#!/bin/python3 -I
+# commands [name ...]: asks our commands, and a judge, the same random
+#	questions, and prints those that they answer differently, and a count
+# the judge of ed is v7 itself (../v7/ask), and of the others GNU's, which
+#	it makes once, from cmd/coreutils/src, in gnu: three minutes
+# SEED: for other questions; N: how many of each, 300; OURS: where ours are
+# what POSIX leaves open is not asked: each generator says what it avoids
+import os, random, shutil, signal, subprocess, sys, tempfile
+
+here = os.path.dirname(os.path.realpath(__file__))
+G, OURS = here + '/gnu', os.environ.get('OURS', '/bin')
+R = random.Random(int(os.environ.get('SEED', 1)))
+N = int(os.environ.get('N', 300))
+C = R.choice
+
+def some(l, most):
+	return ' '.join(R.sample(l, R.randint(0, min(most, len(l)))))
+def q(s):
+	return "'" + s.replace("'", "'\\''") + "'"
+
+WORDS = '''ab abc aab bab cab x.y a*b foo fooo bar barfoo [a] a/b two sp end.
+$x x$ ^a \\d 10 9 -3 1.5 007 B Ab - _'''.split() + ['']
+def lines(sep=' ', most=8, words=4):
+	return ''.join(sep.join(C(WORDS) for _ in range(R.randint(0, words)))
+		+ '\n' for _ in range(R.randint(0, most)))
+# or the last one without its newline
+def text(sep=' ', most=8, words=4):
+	t = lines(sep, most, words)
+	return t[:-1] if R.random() < .15 else t
+
+# a regular expression that is never empty: how often that is replaced varies
+ATOMS = ['a', 'b', 'o', 'f', '.', '[ab]', '[^a]', '\\.', '\\*', '[a-c]', ' ']
+def rx(group=False):
+	s = ''.join(C(ATOMS) + C(['', '', '', '*']) for _ in range(R.randint(0, 2)))
+	s += C(ATOMS + ['fo', 'ab'])
+	if group:
+		s = '\\(' + s + '\\)' + C(['', C(ATOMS), '\\1'])
+	return C(['', '', '', '', '^']) + s + C(['', '', '', '', '', '$'])
+def subst(flags, star=True):
+	g = R.random() < .4
+	r = rx(g)
+	return 's/%s/%s/%s' % (r, C(['X', '&', '', 'yy', '[&]', '\\&', '\\/'] +
+		['\\1', '<\\1>', '\\1\\1'] * g * 2),
+		C(['', '', 'p'] + (['g'] + flags) * (star or '*' not in r)))
+
+# not asked: m to a line of its own range, i in no text, j of one line, which
+#	line is the current one after g//d, a mark on a line that s changed, and
+#	s/a*b/x/g, where v7 passes over a letter after each match
+def ed():
+	def one():
+		return C([str(R.randint(1, 5)), '$', '.', '/%s/' % rx(),
+			'?%s?' % rx(), '.+1', '$-1', '/%s/+' % rx()])
+	def some(two=True):
+		return C(['', one()] + [one() + C(',;') + one(), '1,$'] * two)
+	def do():
+		t = lines(most=2)
+		return C([lambda: some() + subst(['gp'], False), lambda: some() + 'p',
+			lambda: C(['', one()]) + 'd', lambda: some() + 't' + one(),
+			lambda: C(['4,5m1', '1,2m4', '4m0', '1,3m4', '2m3']),
+			lambda: C(['j', '1,3j', '2,3j']), lambda: "ka\n3m0\n'ap",
+			lambda: some(False) + '=', one,
+			lambda: C(['', '1', '$', '1,2']) + 'c\nnew\n' + t + '.',
+			lambda: C(['', '1', '$', '2']) + C('ai') + '\n' + t + '.',
+			lambda: some() + C('gv') + '/%s/' % rx() + C(['d\n1', 'p',
+				't.', 'm0', 't0', subst([], False), '.,+1p', 'ka\\\np'])])()
+	return {'f': ''.join('%d %s\n' % (i, C(WORDS)) for i in range(1, 7)),
+		's': '2\n' + ''.join(do() + '\n' for _ in range(R.randint(1, 5)))
+			+ '.=\n1,$p\nQ\n'}, 'cat s | ed - f'
+
+# not asked: a range from a number or $ that may be passed over, a flag 2g, and
+#	c of a range that the file ends, of which GNU's writes nothing
+def sed():
+	def addr():
+		return C(['', '', str(R.randint(1, 6)), '$', '/%s/' % rx(),
+			'/%s/,%s' % (rx(), C(['3', '$', '/%s/' % rx()]))]) + C(['', '', '', '!'])
+	def do(deep=0):
+		a, one = addr(), C(['', '2', '$', '/%s/' % rx()])
+		return C([a + subst(['gp', '2', '2p'])] * 6 + [a + C('dpnNDPgGhHxbt'),
+			a + C('dpnNDPgGhHxbt'), one + '=', a + 'y/abo/xYo/', one + 'q',
+			one + C('ai') + '\\\nnew', one + 'c\\\nnew'] + ([] if deep else
+			[a + '{\n' + '\n'.join(do(1) for _ in range(2)) + '\n}']))
+	p = '\n'.join(do() for _ in range(R.randint(1, 4))) + '\n'
+	return {'f': lines() or 'a\n', 's': C(['', '', '', ':a\ns/o/X/\nta\n']) + p}, \
+		'sed %s-f s f' % C(['', '-n '])
+
+# not asked: -w of what has a shorter match too, which GNU's tries, and two of
+#	-c -l -q
+def grep():
+	k = C(['', '', '-E', '-F', '-F -w'])
+	def pat():
+		return q(C(['ab', 'a*b', 'foo', '[a]', '$x', 'a/b', '\\d', 'BAR'])
+			if '-F' in k else rx(R.random() < .3) if k == '' else
+			C(['^', '', '']) + ''.join(C(['a', 'o', '[ab]', '(ab|fo)', '(a|b)'])
+			+ C(['', '+', '{1,2}', '{2}']) for _ in range(R.randint(1, 3))))
+	f = {'f': text(), 'p': ''.join(pat()[1:-1] + '\n' for _ in range(2))}
+	if R.random() < .4:
+		f['g'] = text()
+	return f, 'grep %s %s %s %s f %s' % (k, C(['', '', '', '-c', '-l', '-q']),
+		some(['-v', '-n', '-i', '-x', '-h', '-s'], 2),
+		C(['-e %s -e %s' % (pat(), pat()), '-f p', '-e ' + pat()]),
+		'g' if 'g' in f else '')
+
+# not asked: numbers that begin with +, v7's words, as length, and what fails
+def expr():
+	def num(l=['0', '1', '2', '-3', '10', '007', '12']):
+		return q(C(l))
+	def val(deep=0):
+		r = R.random()
+		if r < .5 or deep > 2:
+			return q(C(['0', '1', '2', '-3', '10', '007', '-0', '', 'abc', 'foo',
+				'a b', '12', 'x']))
+		if r < .65:
+			return '%s : %s' % (q(C(['abc', 'foo', 'a/b', 'x.y', ''])),
+				q(rx(R.random() < .5)))
+		if r < .8:
+			return '\\( %s %s %s \\)' % C([(num(), C(['+', '-', '"*"']), num()),
+				(num(), C(['/', '%']), num(['1', '2', '-3', '12']))])
+		return '\\( %s %s %s \\)' % (val(deep + 1), C(['"|"', '"&"', '=', '">"',
+			'">="', '"<"', '"<="', '!=']), val(deep + 1))
+	return {}, 'expr ' + val()
+
+# not asked: which of two equal lines -u keeps, and two of -d -i -n
+def sort():
+	sep = C([' ', '\t', ':'])
+	o = C(['-n', '-d', '-i', '-f', '-df', '']) + ' ' + some(['-b', '-r'], 1)
+	k = ''.join(' -k %d%s%s' % (R.randint(1, 3), C(['', '', '.2']),
+		C(['', ',%d%s' % (R.randint(1, 4), C(['', '', '.3']))]))
+		for _ in range(C([0, 0, 1, 2])))
+	return {'f': text(sep, 9)}, 'sort %s%s%s %s f' % (o,
+		'' if sep == ' ' else " -t '%s'" % sep, k, C(['', '', '', '-c']))
+def uniq():
+	return {'f': ''.join(C(['a b', 'a  b', 'a c', 'xa b', 'A b', '', 'a']) + '\n'
+		for _ in range(R.randint(0, 9)))[:C([None, None, -1])]}, \
+		'uniq %s %s f' % (C(['', '-c', '-d', '-u']), some(['-f 1', '-s 1'], 2))
+def comm():
+	return {n: ''.join(sorted(lines(words=1).splitlines(True))) for n in 'fg'}, \
+		'comm %s f g' % some(['-1', '-2', '-3'], 2)
+def join():
+	k = C([1, 2])
+	def side():
+		l = [[C('abcde'), C('12xy'), C('12xy')] for _ in range(R.randint(0, 6))]
+		for x in l:
+			x[0], x[k-1] = x[k-1], x[0]
+		return ''.join(' '.join(x) + '\n' for x in sorted(l, key=lambda x: x[k-1]))
+	return {'f': side(), 'g': side()}, 'join -1 %d -2 %d %s %s f g' % (k, k,
+		some(['-a 1', '-a 2', '-v 1'], 2), C(['', '', "-o '0 1.2 2.3' -e E"]))
+def cut():
+	l = ','.join(C(['%d', '%d-', '-%d']) % R.randint(1, 6) for _ in range(2))
+	return {'f': text('\t', words=5)}, C(['cut -c %s f', 'cut -b %s f',
+		'cut -f %s f', 'cut -s -f %s f', "cut -d ' ' -f %s f"]) % l
+def paste():
+	return {'f': text(), 'g': text()}, 'paste %s %s %s' % (some(['-s'], 1),
+		C(['', "-d ',;'", "-d '\\0'", "-d '\\n'"]), C(['f g', 'g f f', 'f']))
+def tr():
+	s = ['a-c', 'abc', 'A-Z', '[:upper:]', '[:digit:]', '\\n', ' ', '\\012', 'a-']
+	return {'f': lines()}, 'tr %s <f' % C(['-d ' + q(C(s)), '-s ' + q(C(s)),
+		'-cd ' + q(C(s)), "-cs a-z '[\\n*]'", "-ds a-b 'o '", 'a-c x', 'abc x-z',
+		"'[:lower:]' '[:upper:]'", '-s a-z A-Z', "a-c '[x*2]y'", "-c a-z '[_*]'"])
+# not asked: a backspace, and what unexpand does at the last stop of a list
+def widths():
+	t = ''.join(''.join(C([' ', '  ', '\t', 'a', 'bc', '    ', '        '])
+		for _ in range(R.randint(0, 9))) + '\n' for _ in range(3))
+	return {'f': t}, C(['expand -t %d f', 'unexpand -t %d f', 'fold -w %d f',
+		'unexpand -a -t %d,12,99 f', 'fold -s -w %d f', 'expand -t %d,13 f']) \
+		% R.randint(2, 11)
+def parts():
+	n = R.randint(1, 12)
+	return {'f': text()}, C(['head -n %d f', 'tail -n %d f', 'tail -n +%d f',
+		'tail -c %d f', 'tail -c +%d f', 'head -c %d f', 'cat f | tail -n %d',
+		'split -l %d f; cat x*; ls x*', 'split -b %d f; cat x*; ls x*',
+		'cksum f # %d', 'echo `wc f` # %d']) % n
+# not asked: -A x, whose width is free
+def od():
+	t = ''.join(chr(C([0, 1, 8, 9, 10, 32, 65, 97, 127, 128, 255]))
+		for _ in range(R.randint(1, 50))) * C([1, 1, 3])
+	return {'f': t}, 'od %s %s %s %s f' % (some(['-A d', '-A n'], 1),
+		some(['-v'], 1), C(['-b', '-c', '-o', '-x', '-s', '-t x1', '-t u1',
+		'-t d2', '-t u4', '-t x1 -t c', '-t o2 -t c', '-t a', '']),
+		C(['', '-j %d' % R.randint(0, len(t)), '-N %d' % R.randint(1, 40)]))
+def printf():
+	f = ''.join(C(['%d', '%s', '%5s', '%-5s|', '%.2s', '%x', '%05d', '%+d', '%c',
+		'%b', '%%', '\\n', '\\101', '%#o', '%.2f', '%g', '\\\\'])
+		for _ in range(R.randint(1, 5)))
+	return {}, 'env printf %s %s 2>/dev/null; echo "|$?"' % (q(f), ' '.join(
+		q(C(['1', '-5', 'abc', '', '0x1f', '017', "'a", 'a\\tb', '3.14',
+		'\\0101', 'a\\cb'])) for _ in range(R.randint(0, 4))))
+def test():
+	def f():
+		return q(C(['f', '', 'd', 'none', 'e']))
+	return {'f': 'x\n', 'e': ''}, 'mkdir d; touch -t 202001010000 f; ' \
+		'touch -t 202101010000 e; env test ' \
+		+ C(['! ', '', '']) + C(['%s %s' % (C(['-n', '-z', '-f', '-d', '-r', '-s',
+		'-x']), f()), '%s %s %s' % (f(), C(['=', '!=', '-nt', '-ot', '-ef']), f()),
+		'%s %s %s' % (C(['1', '02', '-1']), C(['-eq', '-ne', '-gt', '-le']),
+		C(['1', '2', '-1']))])
+# not asked: s and t of a directory, which = may keep
+def chmod():
+	m = ','.join(C(['', 'u', 'g', 'a', 'go', 'uo']) + C('+-=') + C(['r', 'w', 'x',
+		'rw', 'rwx', 'X', 's', 't', '', 'u', 'g']) for _ in range(C([1, 1, 2, 3])))
+	return {'f': ''}, 'umask %s; chmod %s f; chmod -- %s f; ls -l f | cut -c1-10;' \
+		' chmod 600 f' % (C(['22', '77', '0']), C(['644', '755', '600', '4755']), m)
+# not asked: swab of an odd record
+def dd():
+	o = some(['bs=%d' % R.randint(1, 9), 'ibs=%d' % R.randint(1, 20),
+		'obs=%d' % R.randint(1, 20)], 2)
+	return {'f': text(), 'o': C(['', 'old text that is there already\n'])}, \
+		'dd if=f of=o %s %s %s 2>/dev/null' % (o, some(['count=%d' %
+		R.randint(1, 5), 'skip=%d' % R.randint(1, 3), 'seek=%d' % R.randint(1, 3)],
+		2), C(['', '', 'conv=notrunc', 'conv=ucase', 'conv=block cbs=8',
+		'conv=unblock cbs=8']))
+def names():
+	p = q(''.join(C(['a', 'b.c', '/', '//', '.', '..', 'x.c', '-', ' '])
+		for _ in range(R.randint(0, 6))))
+	return {}, C(['basename -- ', 'dirname -- ']) + p + C(['', ''])
+# not asked: a hard link to a symbolic one, cp -R of one on a file, two files
+#	of one name into e, and ln -sf d/a d, which GNU's lets destroy d/a
+def files():
+	F = ['a', 'b', 'd', 'd/a', 'd/b', 'e', 'e/f', 'none/x']
+	do = ['cp %s %s', 'cp -R %s %s', 'mv %s %s', 'ln %s %s', 'ln -s %s %s',
+		'ln -sf %s %s', 'mv %s %s e', 'cp %s %s d', 'rm %s; rmdir %s',
+		'rm -r %s; mkdir %s', 'rm -f %s; mkdir -p %s/z/y']
+	def one():
+		x, y = R.sample(F, 2)
+		c = C(do)
+		if c[:3] == 'ln ':
+			y = C(['d/c', 'e/f', 'none/x']) if 'f' not in c else 'd/c'
+		elif c[-2] == ' ':
+			x, y = 'b', C(['a', 'd/a'])
+		return c % (x, y) + ' </dev/null 2>/dev/null; echo $?; '
+	return {}, 'mkdir d e; for i in a b d/a e/f; do echo $i >$i; done; ' + \
+		''.join(one() for _ in range(R.randint(1, 4))) + '''find . | sort |
+		while read i
+		do	if test -h $i; then echo $i '->' `readlink $i`
+			elif test -d $i; then echo $i/
+			else echo $i `cat $i`
+			fi
+		done'''
+
+# GNU's own names for these, and the ones that a judge needs beside them
+GNU = '''basename cat chmod cksum comm cp cut dd dirname env expand expr fold
+head join ln ls mkdir mv od paste printf readlink rm rmdir sort split tail
+test touch tr unexpand uniq wc'''.split()
+def make():
+	r = subprocess.run(['/bin/sh', '-ec', '''
+		cp -R /usr/src/cmd/coreutils/src $1/src
+		cd $1/src
+		find . -exec touch -r . {} +
+		PATH=/usr/lib/build:/bin
+		./configure --disable-nls
+		make -j2
+		cd src
+		strip $2
+		mkdir $3
+		cp $2 $3
+		ln -s /usr/lib/build/sed /usr/lib/build/grep $3''', 'sh', d,
+		' '.join(GNU), G], stdout=open(d + '/log', 'w'), stderr=subprocess.STDOUT)
+	if r.returncode:
+		sys.exit(open(d + '/log').read()[-2000:])
+	shutil.rmtree(d + '/src')
+
+# what case c prints, if it succeeds, and what it leaves in its files
+def run(c, path):
+	w = tempfile.mkdtemp(dir=d)
+	code = 'utf-8' if c[2] != 'C' else 'latin-1'
+	for f, t in c[0].items():
+		open(w + '/' + f, 'w', encoding=code).write(t)
+	p = subprocess.Popen(['/bin/sh', '-c', c[1]], cwd=w, start_new_session=True,
+		env={'PATH': path + ':/bin', 'LC_ALL': c[2], 'POSIXLY_CORRECT': '1'},
+		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+		stderr=subprocess.STDOUT if '| ed' in c[1] else subprocess.DEVNULL)
+	try:
+		a = p.communicate(timeout=5)[0].decode(code, 'replace'), p.returncode == 0
+	except subprocess.TimeoutExpired:
+		# all of it, or what loops goes on for ever, behind the shell
+		os.killpg(p.pid, signal.SIGKILL)
+		p.communicate()
+		a = 'it does not end', False
+	a += tuple(open(w + '/' + f, 'rb').read() for f in c[0]
+		if os.path.isfile(w + '/' + f))
+	shutil.rmtree(w)
+	return a
+
+# v7's answers to all the cases, by one script on a tape
+def v7(cases):
+	i, o = d + '/in', d + '/out'
+	os.mkdir(i)
+	os.mkdir(o)
+	with open(i + '/run', 'w') as f:
+		for c in cases:
+			for n, t in c[0].items():
+				f.write('cat >%s <<\\!!\n%s!!\n' % (n, t))
+			f.write('(%s) >>out/o 2>&1\necho "!!" >>out/o\n' % c[1])
+	subprocess.run([here + '/../v7/ask', '-t', i, o, 'sh run'], check=True,
+		stdout=subprocess.DEVNULL, env=dict(os.environ, WAIT='120'))
+	return open(o + '/o', encoding='latin-1').read().split('!!\n')
+
+# up to the first error, as v7 goes on after one, on a pipe, and ours does not
+def upto(s):
+	l = s.split('\n')
+	return l[:next((i for i, x in enumerate(l) if x[:1] == '?'), len(l))]
+
+ALL = [ed, sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
+	od, printf, test, chmod, dd, names, files]
+LETTERS = str.maketrans({'o': '€', 'f': 'ф'})
+d = tempfile.mkdtemp()
+# stopped, it still removes d, which is in memory
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+asked = wrong = 0
+try:
+	if not os.path.isdir(G):
+		make()
+	for g in ALL:
+		if sys.argv[1:] and g.__name__ not in sys.argv[1:]:
+			continue
+		cases = []
+		for _ in range(N):
+			f, c = g()
+			lc = 'C'
+			# letters of several bytes, in the text and the patterns alone
+			if g in (sed, grep) and R.random() < .3:
+				lc = 'en_US.UTF-8'
+				f = {k: t.translate(LETTERS) for k, t in f.items()}
+				c = "'".join(x.translate(LETTERS) if i % 2 else x
+					for i, x in enumerate(c.split("'")))
+			cases.append((f, c, lc))
+		old = v7(cases) if g is ed else None
+		for i, c in enumerate(cases):
+			y = run(c, OURS)
+			if old:
+				x, y = upto(old[i]), upto(y[0])
+			else:
+				x = run(c, G)
+			asked += 1
+			if x != y:
+				wrong += 1
+				print('%s\n\t%r\njudge\t%r\nours\t%r\n' % (c[1], c[0], x, y))
+finally:
+	shutil.rmtree(d)
+print('%d asked, %d answered otherwise' % (asked, wrong))
+sys.exit(wrong > 0)

@@ -22,6 +22,8 @@ Don't only read the programs: try to break them, on purpose. Put each one in a s
 
 Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), on a small disk image that is easy to fill, in a namespace for rc and shutdown. Never do it on the real disk or home, and never fill this laptop's RAM, which freezes it for hours.
 
+Begin with `compare/commands`, which takes a minute: it asks our core commands, and v7's or GNU's, the same 6,000 random questions. It found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. It does not ask ubase, `bc`, `dc`, `diff`, `patch`, `tar`, `make` and the shells yet.
+
 What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing.
 
 How it was done the second time, and what to use again:

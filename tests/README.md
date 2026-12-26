@@ -45,7 +45,7 @@ delete. It takes some seconds. [06-qualityoflife](06-qualityoflife.md) says what
 
 ## Comparing old and new
 
-A script rewritten must do what it did. Three tools show whether it does; each prints what
+What is rewritten must do what it did. Four tools show whether it does; each prints what
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
 
@@ -77,6 +77,12 @@ to see the difference show.
   ```
   cd compare; ./screen /bin/dwm ../../cmd/dwm/src/dwm steps/dwm
   ```
+
+- `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
+  some 6,000 in half a minute: v7 itself judges `ed`, and GNU's commands the others, which it makes
+  once, in four minutes, from what `cmd/coreutils` has here. Run it after each change to sbase, to
+  OpenBSD's `ed` or to musl, and after a release of theirs. `SEED=2` asks others. On its first day,
+  2026-12-26, twenty of our commands answered 880 of them wrongly, and some lost data.
 
 ## Our system, booted without a reboot
 
@@ -152,6 +158,8 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
 - `v7/ask 'command' ...` boots v7 in SIMH, on a copy of its disk, and prints what it answers, in
   some six seconds: for what neither its pages nor its source make plain. It also printed the papers
   of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
+  With `-t in out` it takes a directory of files to v7 on a tape, and brings one back: for what is
+  too long to type.
   To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
   and compare each backslash, `>>` and `"` with the source: `nroff` lost some.
 - v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.

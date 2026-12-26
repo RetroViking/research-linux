@@ -1,19 +1,37 @@
 #!/bin/python3
-# ask command ...: what v7 itself answers, in SIMH, on a copy of its disk
+# ask [-t in out] command ...: what v7 itself answers, in SIMH, on a copy
+#	of its disk; -t: with the files of directory in, which go there on a
+#	tape, and what the commands leave in out comes back, in directory out
 # DISK: the disk, an RP06 with v7 on it, where it is not the user's own
 # WAIT: the seconds that an answer may take, 10; a paper of /usr/doc takes 60
 # each command is a line of v7's shell; there # erases a character, @ a line
-import atexit, os, pty, select, shutil, signal, sys, tempfile, time
+import atexit, os, pty, select, shutil, signal, struct, subprocess, sys, \
+	tempfile, time
 
+ask, tape = sys.argv[1:], ''
+if ask[:1] == ['-t']:
+	src, dst, ask = ask[1], ask[2], ask[3:]
+	tape = 'set tm enable\natt tm0 in\natt tm1 out\n'
 disk = os.environ.get('DISK') or \
 	os.path.expanduser('~/local/src/SIMH/unix_v7/rp06-0.disk')
 if not os.path.exists(disk):
 	sys.exit('ask: no disk at ' + disk)
+wait = int(os.environ.get('WAIT', 10))
 d = tempfile.mkdtemp()
 shutil.copy(disk, d + '/disk')
 with open(d + '/ini', 'w') as f:
 	f.write('set cpu 11/70\nset cpu 2M\nset rp0 rp06\n'
-		'set rp0 noautosize\natt rp0 disk\nboot rp0\n')
+		'set rp0 noautosize\natt rp0 disk\n' + tape + 'boot rp0\n')
+if tape:
+	# each record between its lengths, and a mark, a length of 0, at the end
+	t = subprocess.run(['bsdtar', '--format=v7', '--uid', '0', '--gid', '0',
+		'-cf', '-', '-C', src, '.'], stdout=subprocess.PIPE, check=True).stdout
+	with open(d + '/in', 'wb') as f:
+		for i in range(0, len(t), 10240):
+			n = struct.pack('<I', 10240)
+			f.write(n + t[i:i+10240].ljust(10240, b'\0') + n)
+		f.write(bytes(8))
+	open(d + '/out', 'w').close()
 pid, tty = pty.fork()
 if pid == 0:
 	os.chdir(d)
@@ -28,9 +46,9 @@ def end():
 	shutil.rmtree(d)
 
 # what came before w, looked for after the last one found
-def until(w):
+def until(w, wait=wait):
 	global out, pos
-	t = time.time() + int(os.environ.get('WAIT', 10))
+	t = time.time() + wait
 	while (i := out.find(w, pos)) < 0:
 		if time.time() > t:
 			sys.exit('ask: no %r after: %s' %
@@ -44,17 +62,31 @@ def say(s):
 	time.sleep(.2)
 	os.write(tty, s.encode() + b'\r')
 
+# what ends an answer, and is in none
+mark = 'end%d' % os.getpid()
+def answer(c, wait=wait):
+	say(c)
+	say('echo %s $?' % mark)
+	a = until(mark.encode() + b' ', wait)
+	return a, until(b'\n').strip()
+
 for w, s in ((b'Disabling XQ', 'boot'), (b': ', 'hp(0,0)unix'),
 		(b'# ', '\4'), (b'login: ', 'root'), (b'Password:', 'root'),
 		(b'# ', 'PS1=; stty -echo; cd /tmp; echo re""ady')):
-	until(w)
+	until(w, 10)
 	say(s)
-until(b'ready\r\n')
-# what ends an answer, and is in none
-end = 'end%d' % os.getpid()
-for c in sys.argv[1:]:
-	say(c)
-	say('echo %s $?' % end)
-	a = until(end.encode() + b' ')
-	r = until(b'\n').strip()
+until(b'ready\r\n', 10)
+if tape:
+	answer('/etc/mknod /dev/rmt1 c 12 1; mkdir /usr/x; cd /usr/x')
+	answer('tar xf /dev/rmt0; mkdir out', 60)
+for c in ask:
+	a, r = answer(c)
 	print('$ %s\n%s' % (c, a), end='' if r == '0' else '(exit %s)\n' % r)
+if tape:
+	answer('tar cf /dev/rmt1 out; sync; sync; sleep 1', 60)
+	b, i, t = open(d + '/out', 'rb').read(), 0, b''
+	while n := int.from_bytes(b[i:i+4], 'little'):
+		t += b[i+4:i+4+n]
+		i += n + 8
+	subprocess.run(['bsdtar', '-xf', '-', '--strip-components', '1',
+		'-C', dst], input=t, check=True)
