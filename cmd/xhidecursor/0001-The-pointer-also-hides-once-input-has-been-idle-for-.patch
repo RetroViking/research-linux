@@ -1,5 +1,5 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: PlaySomeJazz <otakusempai@gmail.com>
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Sun, 20 Dec 2026 08:51:43 +0200
 Subject: [PATCH] The pointer also hides once input has been idle for 5 s, as
  unclutter's did: an alarm on the X server's IDLETIME counter, which a
