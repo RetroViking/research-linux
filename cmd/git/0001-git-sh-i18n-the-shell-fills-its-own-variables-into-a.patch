@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:01:58 +0200
+Subject: [PATCH] git-sh-i18n: the shell fills its own variables into a message
+
+There are no translations here, and git-sh-i18n--envsubst, which did this,
+holds 2.6 MB of git.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ git-sh-i18n.sh | 5 +----
+ 1 file changed, 1 insertion(+), 4 deletions(-)
+
+diff --git a/git-sh-i18n.sh b/git-sh-i18n.sh
+index ae4b2d6..3518717 100644
+--- a/git-sh-i18n.sh
++++ b/git-sh-i18n.sh
+@@ -58,10 +58,7 @@ gettext_without_eval_gettext)
+ 	}
+ 
+ 	eval_gettext () {
+-		printf "%s" "$1" | (
+-			export PATH $(git sh-i18n--envsubst --variables "$1");
+-			git sh-i18n--envsubst "$1"
+-		)
++		eval "printf %s \"$1\""
+ 	}
+ 
+ 	;;

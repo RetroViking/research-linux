@@ -2,6 +2,7 @@
 # the pages for those who write git tools
 # http-fetch, for servers with packfile URIs
 # mergetool, as none of its 23 programs is here
+# envsubst, as the shell does its work, patched
 # its pages come built, as they need asciidoc
 git=https://github.com/git/git
 # 3.0 needs Rust: 2.98 is the last but two before it, and 2.* gets fixes after
@@ -17,6 +18,7 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man7/gitcvs-migration.7 usr/lib/git-core/mergetools
 	usr/lib/git-core/git-mergetool* usr/lib/git-core/git-difftool--helper
 	usr/man/man1/git-difftool.1 usr/lib/git-core/git-http-fetch
+	usr/lib/git-core/git-sh-i18n--envsubst
 	`for c in $x; do echo usr/lib/git-core/git-$c; done`"
 build() {
 	# musl's regular expressions don't have REG_STARTEND
