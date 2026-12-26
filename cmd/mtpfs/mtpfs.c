@@ -12,6 +12,7 @@
 #include <sys/uio.h>
 #include <sys/wait.h>
 
+#include <err.h>
 #include <errno.h>
 #include <fcntl.h>
 #include <grp.h>
@@ -30,7 +31,6 @@
 #include <wchar.h>
 #include <wctype.h>
 
-#define MIN(a, b)       ((a) < (b) ? (a) : (b))
 #define LEN(a)          (int)(sizeof(a) / sizeof((a)[0]))
 #define LOW(x)          (uint32_t)(x)
 #define HIGH(x)         (uint32_t)((uint64_t)(x) >> 32)
@@ -122,18 +122,17 @@ static int lost;
 
 static int edit(uint64_t, int64_t);
 
-static void
-die(const char *s)
+static int64_t
+min(int64_t a, int64_t b)
 {
-	fprintf(stderr, "mtpfs: %s: %s\n", s, strerror(errno));
-	exit(1);
+	return a < b ? a : b;
 }
 
 static void *
 grow(void *p, size_t n)
 {
 	if (!(p = realloc(p, n)))
-		die("realloc");
+		err(1, "realloc");
 	return p;
 }
 
@@ -158,7 +157,7 @@ push(void *p, int n)
 	int k;
 
 	do {
-		k = MIN(n, PIECE);
+		k = min(n, PIECE);
 		if (bulk(to, p, k) != k)
 			return -1;
 		p = (char *)p + k;
@@ -218,7 +217,7 @@ ask(int code, int len, int n, ...)
 		memcpy(in, &ans, k);
 		for (; k < ans.b.len; k += i)
 			if ((i = bulk(from, in + k,
-			              MIN(ans.b.len - k, PIECE))) <= 0)
+			              min(ans.b.len - k, PIECE))) <= 0)
 				return EIO;
 		pos = in + HEAD;
 		end = in + ans.b.len;
@@ -259,8 +258,10 @@ text(void)
 			c = 0x10000 + ((c & 0x3ff) << 10) + (num(2) & 0x3ff);
 			n--;
 		}
-		if ((k = wctomb(p, c)) < 0)
-			*p = '?', k = 1;
+		if ((k = wctomb(p, c)) < 0) {
+			*p = '?';
+			k = 1;
+		}
 		p += k;
 	}
 	*p = '\0';
@@ -316,20 +317,27 @@ spell(int n, const char *s)
 	return k <= UCHAR_MAX ? q - out.c - HEAD : 0;
 }
 
+/* the next letter of s, or its byte, if it is none; and how long it is */
+static int
+letter(wchar_t *c, const char *s)
+{
+	int n;
+
+	if ((n = mbtowc(c, s, MB_LEN_MAX)) >= 0)
+		return n;
+	*c = *s;
+	return 1;
+}
+
 /* strcmp, as the phone's disk sees it: capitals make no difference */
 static int
 twin(const char *a, const char *b)
 {
 	wchar_t c, d;
-	int j, k;
 
 	do {
-		if ((j = mbtowc(&c, a, MB_LEN_MAX)) < 0)
-			c = *a, j = 1;
-		if ((k = mbtowc(&d, b, MB_LEN_MAX)) < 0)
-			d = *b, k = 1;
-		a += j;
-		b += k;
+		a += letter(&c, a);
+		b += letter(&d, b);
 	} while (c && towlower(c) == towlower(d));
 	return c || d;
 }
@@ -379,6 +387,57 @@ pick(struct list *l, uint32_t id)
 	return bsearch(&id, l->o, l->n, sizeof(*l->o), byid);
 }
 
+/* asks for one property of each thing in a directory; the first one makes the
+ * list, and what is not in it came meanwhile */
+static int
+column(struct list *l, uint64_t dir, int prop, int first)
+{
+	struct obj *o;
+	const char *s;
+	uint64_t v;
+	uint32_t id;
+	int n, type, e;
+
+	if ((e = ask(LIST, -1, 5, HANDLE(dir), 0, prop, 0, 1)))
+		return e;
+	n = min(num(4), (end - pos) / 8);
+	if (first)
+		l->o = grow(l->o, (n + 1) * sizeof(*l->o));
+	while (n-- > 0) {
+		id = num(4);
+		num(2);
+		type = num(2);
+		v = type && type <= 8 ? num(1 << (type - 1) / 2) : 0;
+		s = type == 0xffff ? text() : "";
+		if (!first)
+			o = pick(l, id);
+		else if (id == HANDLE(dir) ||
+		         (prop == PSTORE && v != STORE(dir)))
+			o = NULL;       /* itself, or of another storage */
+		else
+			*(o = &l->o[l->n++]) = (struct obj){ .id = id };
+		if (!o)
+			continue;
+		switch (prop) {
+		case PKIND:
+			o->dir = v == FOLDER;
+			break;
+		case PSIZE:
+			o->size = v;
+			break;
+		case PNAME:
+			free(o->name);
+			o->name = legal(s);
+			break;
+		case PDATE:
+			o->date = date(s);
+		}
+	}
+	if (first)
+		qsort(l->o, l->n, sizeof(*l->o), byid);
+	return 0;
+}
+
 /* lists a directory, a property at a time, as this is what phones do well */
 static int
 load(uint64_t dir, struct list **ret)
@@ -386,58 +445,18 @@ load(uint64_t dir, struct list **ret)
 	static const int props[] = { PSTORE, PKIND, PSIZE, PNAME, PDATE };
 	static int turn;
 	struct list *l;
-	struct obj *o;
-	uint64_t v;
-	uint32_t id;
-	const char *s;
-	int i, j, n, type, first = 1, e;
+	int i, j, first, e;
 
 	if (!(l = cached(dir)))
 		l = &lists[turn++ % LEN(lists)];
 	drop(l);
-	/* it gives the tops of all its storages at once: which are of ours? */
-	for (i = HANDLE(dir) ? 1 : 0; i < LEN(props); i++, first = 0) {
-		if ((e = ask(LIST, -1, 5, HANDLE(dir), 0, props[i], 0, 1))) {
+	/* the tops of all its storages come at once: so whose is each? */
+	first = HANDLE(dir) ? 1 : 0;
+	for (i = first; i < LEN(props); i++)
+		if ((e = column(l, dir, props[i], i == first))) {
 			drop(l);
 			return e;
 		}
-		v = num(4);
-		n = MIN(v, (uint64_t)(end - pos) / 8);
-		if (first)
-			l->o = grow(l->o, (n + 1) * sizeof(*l->o));
-		while (n-- > 0) {
-			id = num(4);
-			num(2);
-			type = num(2);
-			v = type && type <= 8 ? num(1 << (type - 1) / 2) : 0;
-			s = type == 0xffff ? text() : "";
-			if (!first)
-				o = pick(l, id);
-			else if (id == HANDLE(dir) ||
-			         (props[i] == PSTORE && v != STORE(dir)))
-				o = NULL;
-			else
-				*(o = &l->o[l->n++]) = (struct obj){ id };
-			if (!o)
-				continue;       /* itself, or a new one */
-			switch (props[i]) {
-			case PKIND:
-				o->dir = v == FOLDER;
-				break;
-			case PSIZE:
-				o->size = v;
-				break;
-			case PNAME:
-				free(o->name);
-				o->name = legal(s);
-				break;
-			case PDATE:
-				o->date = date(s);
-			}
-		}
-		if (first)
-			qsort(l->o, l->n, sizeof(*l->o), byid);
-	}
 	/* some may have gone meanwhile */
 	for (i = j = 0; i < l->n; i++)
 		if (l->o[i].name)
@@ -482,7 +501,7 @@ put(uint64_t dir, const struct obj *o, const char *name)
 	l->o[i] = *o;
 	l->o[i].raw = 1;
 	if (!(l->o[i].name = strdup(name)))
-		die("strdup");
+		err(1, "strdup");
 }
 
 static void
@@ -517,7 +536,7 @@ info(uint64_t node, struct obj *o)
 	o->dir = num(2) == FOLDER;
 	num(2);
 	o->size = num(4);
-	pos += MIN(end - pos, 40);      /* of pictures */
+	pos += min(end - pos, 40);      /* of pictures */
 	text();
 	text();
 	o->date = date(text());
@@ -567,7 +586,7 @@ send_held(void)
 	if (more > spare) {
 		if ((e = space(STORE(edited), &all, &left)))
 			return e;
-		spare = MIN((int64_t)left - KEEP, 8 * KEEP);
+		spare = min((int64_t)left - KEEP, 8 * KEEP);
 		if (more > spare)
 			return ENOSPC;
 	}
@@ -732,7 +751,7 @@ shift(uint64_t a, const char *old, uint64_t b, const char *new)
 {
 	struct obj o, t;
 	char s[32];
-	int e, named = strcmp(old, new);
+	int e, named;
 
 	if (!a || !b)
 		return EPERM;
@@ -741,6 +760,7 @@ shift(uint64_t a, const char *old, uint64_t b, const char *new)
 	if ((e = find(a, old, strcmp, &o)))
 		return e;
 	done();
+	named = strcmp(old, new);
 	if (!find(b, new, strcmp, &t) && (e = rid(b, &t)))
 		return e;
 	if (!find(b, new, twin, &t) && t.id != o.id)
@@ -792,12 +812,13 @@ static int
 entries(uint64_t dir, uint64_t last, char *s, size_t *len)
 {
 	struct fuse_direntplus *d;
-	struct list *l = cached(dir);
+	struct list *l;
 	struct obj *o;
 	uint64_t kid;
 	size_t n = 0, k;
 	int e;
 
+	l = cached(dir);
 	if ((!l || (dir && !last)) && (e = load(dir, &l)))
 		return e;
 	for (o = l->o; o < l->o + l->n; o++) {
@@ -857,12 +878,13 @@ serve(struct fuse_in_header *h)
 	} r;
 	struct fuse_out_header reply = { sizeof(reply), 0, h->unique };
 	struct iovec v[] = { { &reply, sizeof(reply) }, { &r, 0 } };
-	uint64_t node = home(h->nodeid), all, left;
+	uint64_t node, all, left;
 	size_t *len = &v[1].iov_len;
 	struct obj o;
 	char *s;
 	int i, e = 0;
 
+	node = home(h->nodeid);
 	memset(&r, 0, sizeof(r.new));
 	if (h->opcode != FUSE_WRITE)
 		flush();
@@ -933,14 +955,14 @@ serve(struct fuse_in_header *h)
 		*len = OPENED;
 		break;
 	case FUSE_READDIRPLUS:
-		*len = MIN(a->read.size, sizeof(r));
+		*len = min(a->read.size, sizeof(r));
 		e = entries(node, a->read.offset, (char *)&r, len);
 		break;
 	case FUSE_READ:
 		e = ask(READ, -1, 4, HANDLE(node), LOW(a->read.offset),
 		        HIGH(a->read.offset), a->read.size);
 		v[1].iov_base = pos;
-		*len = MIN(end - pos, a->read.size);
+		*len = min(end - pos, a->read.size);
 		break;
 	case FUSE_WRITE:
 		e = hold(node, a->write.offset, &a->write + 1, a->write.size);
@@ -991,8 +1013,7 @@ count(void)
 	drop(&top);
 	if (ask(STORES, -1, 0))
 		return 0;
-	n = num(4);
-	n = MIN(n, (end - pos) / 4);
+	n = min(num(4), (end - pos) / 4);
 	top.o = grow(top.o, (n + 1) * sizeof(*top.o));
 	for (i = 0; i < n; i++) {
 		o = &top.o[i];
@@ -1002,7 +1023,7 @@ count(void)
 	}
 	for (i = 0; i < n; i++) {
 		ask(STOREINFO, -1, 1, top.o[i].id);
-		pos += MIN(end - pos, 26);
+		pos += min(end - pos, 26);
 		if (!(top.o[i].name = legal(text())))
 			return 0;
 		top.n++;
@@ -1125,7 +1146,7 @@ main(int argc, char *argv[])
 	char opts[128], dir[PATH_MAX];
 	const char *why;
 	struct stat st;
-	time_t start = time(NULL);
+	time_t start;
 	int c, fd, waited = 0;
 
 	while ((c = getopt(argc, argv, "o:")) != -1)
@@ -1138,13 +1159,14 @@ main(int argc, char *argv[])
 	}
 	argv += optind;
 	if (!realpath(argv[1], dir))
-		die(argv[1]);
+		err(1, "%s", argv[1]);
 	if ((fuse = open("/dev/fuse", O_RDWR)) < 0)
-		die("/dev/fuse");
+		err(1, "/dev/fuse");
 	setlocale(LC_CTYPE, "C.UTF-8");
+	start = time(NULL);
 	for (; (why = attach(argv[0])); waited = 1) {
 		if (!waited)
-			fprintf(stderr, "mtpfs: %s: %s\n", argv[0], why);
+			warnx("%s: %s", argv[0], why);
 		if (time(NULL) > start + 60)
 			return 1;
 		sleep(1);
@@ -1158,7 +1180,7 @@ main(int argc, char *argv[])
 	snprintf(opts, sizeof(opts), "fd=%d,rootmode=40000,user_id=%u,"
 	         "group_id=%u,allow_other,default_permissions", fuse, uid, gid);
 	if (mount(argv[0], dir, "fuse.mtpfs", MS_NOSUID | MS_NODEV, opts) < 0)
-		die(dir);
+		err(1, "%s", dir);
 	if (fork()) {
 		/* the server has it now: if it dies, so does the wait for it */
 		close(fuse);

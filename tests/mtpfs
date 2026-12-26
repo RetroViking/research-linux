@@ -755,6 +755,10 @@ def two():
 	ok('two files by turns', [get(PA + '/t%d' % i) == blob[:900000]
 		for i in (0, 1)], [True, True])
 	f = os.open(A + '/t0', os.O_RDWR)
+	os.pwrite(f, b'one', 100)
+	os.pwrite(f, b'two', 50)
+	ok('two places', (os.pread(f, 3, 100), os.pread(f, 3, 50)),
+		(b'one', b'two'))
 	os.pwrite(f, b'end', 2000000)
 	ok('a hole', (os.pread(f, 9, 1999997), os.pread(f, 3, 900000),
 		os.fstat(f).st_size), (b'\0\0\0end', b'\0\0\0', 2000003))
@@ -769,6 +773,21 @@ def two():
 		blob[3999:4000] + b'mmap' + blob[4004:4005], 3))
 	os.unlink(A + '/t0')
 	os.unlink(A + '/t1')
+
+# flags of a new file that nobody set: the handles listed before it have
+# been taken for them, and one of the bits makes each write begin at 0
+def flags():
+	for i in range(20):
+		d = A + '/flags%d' % i
+		os.mkdir(d)
+		put(d + '/a', b'')
+		os.listdir(d)
+		with open(d + '/b', 'w+b', 0) as f:
+			f.write(b'one ')
+			f.write(b'two')
+			ok('written in two steps', (f.seek(0), f.read()),
+				(0, b'one two'))
+		shutil.rmtree(d)
 
 # the same random calls to the phone and to a directory in memory
 def same():
@@ -934,7 +953,7 @@ def wild():
 	shutil.rmtree(A + '/w')
 
 tests = [plug, sizes, dates, big, many, capitals, names, dirs, theirs, full,
-	late, breaks, two, same, killed, pulled, unmount, one, wild]
+	late, breaks, two, flags, same, killed, pulled, unmount, one, wild]
 
 # process 1 of the pretend computer, on the real root, which it cannot write
 def inside():
