@@ -49,7 +49,7 @@ delete. It takes some seconds. [06-qualityoflife](06-qualityoflife.md) says what
 
 ## Comparing old and new
 
-What is rewritten must do what it did. Five tools show whether it does; each prints what
+What is rewritten must do what it did. Six tools show whether it does; each prints what
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
 
@@ -89,10 +89,16 @@ to see the difference show.
   ```
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
-  some 6,000 in half a minute: v7 itself judges `ed`, and GNU's commands the others, which it makes
-  once, in four minutes, from what `cmd/coreutils` has here. Run it after each change to sbase, to
-  OpenBSD's `ed` or to musl, and after a release of theirs. `SEED=2` asks others. On its first day,
-  2026-12-26, twenty of our commands answered 880 of them wrongly, and some lost data.
+  some 6,000 in half a minute. v7 itself judges `ed`, and the file that should come out judges `diff`
+  and `patch`; for the others it is GNU's commands, which it makes once, in four minutes, from what
+  `cmd/coreutils` has here. Run it after each change to sbase, to OpenBSD's programs or to musl, and
+  after a release of theirs. `SEED=2` asks others. On its first day, 2026-12-26, twenty of our commands
+  answered 880 of them wrongly, and some lost data.
+
+- `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15 seconds,
+  and prints those in which `dash` stands alone, made as small as they can be. Run it after each release
+  of `dash`, which is `/bin/sh`: `DASH=` names another one, not yet installed. On its first day,
+  2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a row.
 
 ## Our system, booted without a reboot
 

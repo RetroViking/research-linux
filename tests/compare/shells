@@ -1,0 +1,136 @@
+#!/bin/python3 -I
+# shells [shell]: gives dash, ksh and bash the same random scripts, prints those
+#	in which dash, or the shell named, stands alone, made smaller, and a count
+# SEED: for other scripts; N: how many, 1500; DASH: where dash is
+# not asked, as POSIX leaves it open: n += (n = 1), echo of a backslash, and which
+#	status an error has
+# ksh is often alone: it counts bytes, not letters, and "$e"$e gives it no word
+import os, random, shutil, subprocess, sys, tempfile
+
+SH = {'dash': [os.environ.get('DASH', '/bin/dash')], 'ksh': ['/bin/ksh'],
+	'bash': ['/bin/bash', '--posix']}
+R = random.Random(int(os.environ.get('SEED', 1)))
+N = int(os.environ.get('N', 1500))
+C, some = R.choice, lambda f, *n: [f() for _ in range(C(n))]
+alone = (sys.argv + ['dash'])[1]
+
+FILES = 'a|b|ab|a b|.h|x1|-n|c.d|é|[q]|d/e|d/f|d/.g'.split('|')
+VALUES = ['', 'x', 'a b', ' a  b ', '*', 'a:b::c', '\\', 'a\\nb', "it's", '"q"',
+	'$x', '~', '-n', 'l1\nl2', 'é', 'a\tb', '[a]', '?', '0', '010', '-3', ':',
+	'a:', ':a', 'abcabc', 'a/b/c.d', '\\*', '\n', ' ', 'a\\', '&', '}', 'x#y', '%']
+PATTERNS = ['*', '?', 'a*', '*b', '[a-c]', '[!a]', '*:', ':*', '"*"', '\\*', '*/*',
+	'x', '*[0-9]*', '"$a"', '$b', '[[:alpha:]]*', '[]a]', '*\\\\*', '?é*', '*.*']
+BARE = ['a', 'b', '-', ':', '/', '*', '?', '\\*', '\\\\', '\\"', "\\'", '\\ ', '\\$',
+	'~', '=', 'é', '[ab]', '[!a]*', '\\\n', ',']
+QUOTED = ['a', ' ', "'", '\\"', '\\\\', '\\$', '*', '~', ':', 'é', '\\n', '\\`', '#',
+	'\n', '\\\n', 'x', '&']
+
+def q(s):
+	return "'" + s.replace("'", "'\\''") + "'"
+def name():
+	return C('abce')
+def sum(d=2):
+	k = R.randrange(7) if d else 0
+	if k < 2:
+		return C(['0', '1', '7', '010', '0x1f', 'n', '$n', '-1', '32767'])
+	if k < 5:
+		return '(%s %s %s)' % (sum(d - 1), C('+ - * < > == != && || & | ^ << >>'
+			.split()), C(['1', '2', '3', sum(d - 1)]))
+	if k == 5:
+		return '(%s %s %s)' % (sum(d - 1), C('/%'), C(['1', '3', '-2']))
+	return '(%s ? %s : %s)' % (sum(d - 1), sum(d - 1), sum(d - 1))
+def value(d, quoted):
+	n, k = name(), R.randrange(13) if d else 0
+	if k < 3:
+		return '$' + n
+	if k < 7:
+		return '${%s%s%s}' % (n, C(['-', ':-', '+', ':+']), word(d - 1, quoted))
+	if k < 10:
+		return '${%s%s%s}' % (n, C(['#', '##', '%', '%%']), C(PATTERNS))
+	return ['$((%s))' % sum(), '$(%s)' % simple(),
+		C(['$@', '$*', '$#', '$2', '${#1}', '${#%s}' % n])][k - 10]
+def word(d=2, quoted=False):
+	def one():
+		k = R.randrange(10)
+		if k > 6 or quoted and k > 3:
+			return value(d, quoted)
+		return C(QUOTED) if quoted else C(BARE) if k < 3 else \
+			q(C(['', 'x', 'a b', '*'])) if k < 4 else '"%s"' % word(d, True)
+	return ''.join(some(one, 1, 1, 2, 3))
+def words(d=2):
+	return ' '.join(some(lambda: word(d), 1, 2, 3))
+def simple():
+	return C(["printf '<%s>' " + words(1)] * 3 + ['echo ' + q(C(['a b', 'x', '*'])),
+		"printf '%s\\n\\n' ' x  y '", 'false', ':'])
+def true():
+	return C(['test "%s" = "%s"' % (word(1, True), word(1, True)),
+		'test -n "%s"' % word(1, True), 'test "$#" -gt 1', 'false', '! false'])
+def command(d=2):
+	body = lambda: '\n'.join(some(lambda: command(d - 1), 1, 2))
+	return C([simple, lambda: "printf '[%s]' " + words(),
+		lambda: '%s=%s' % (name(), word()), lambda: 'set -- ' + words(),
+		lambda: '%s=%s' % (name(), q(C(VALUES))), lambda: "printf '(%s)' $?",
+		lambda: 'IFS=' + q(C([' \t\n', ':', '', ' :', 'a', '\n', 'x:', '\\'])),
+		lambda: C(['unset ' + name(), 'unset IFS', 'set -f', 'set +f', 'n=5']),
+		lambda: 'echo $((%s))' % sum()] + ([
+		lambda: 'if %s\nthen %s\nelse %s\nfi' % (true(), body(), body()),
+		lambda: 'case %s in\n%s|%s) %s;;\n*) %s\nesac' % (word(1), C(PATTERNS),
+			C(PATTERNS), body(), body()),
+		lambda: 'for i in %s\ndo %s\nprintf "i=%%s," "$i"\ndone' % (words(), body()),
+		lambda: 'while read %s\ndo printf "<%%s|%%s>" "$a" "$b"\ndone <<%s\n%s\n!' %
+			(C(['a b', '-r a b', '-r a']), C(['!', '\\!']),
+			'\n'.join(C(VALUES[:-9] + [' : a : b', 'a\\ b c', 'a:b:']) for _ in 'xy')),
+		lambda: 'cat <<!\n%s\n!' % word(1, True), lambda: '(\n%s\n)' % body(),
+		lambda: '{ %s\n} | cat' % body(), lambda: 'eval ' + q(simple()),
+		lambda: 'f() {\n%s\n%s\n}\nf %s' % (body(), C(['', 'return 3']), words(1)),
+		lambda: '%s && %s || %s' % (true(), simple(), simple()),
+		lambda: 'printf "a b\\nc d\\ne" | { read x\nprintf "$x"\ncat\n}'
+		] * 2 if d else []))()
+
+def run(sh, lines):
+	d = tempfile.mkdtemp(dir=top)
+	os.mkdir(d + '/d')
+	for f in FILES:
+		open(d + '/' + f, 'w').close()
+	with open(top + '/s', 'w') as f:
+		f.write('\n'.join(lines) + '\necho " $?"\n')
+	try:
+		p = subprocess.run(SH[sh] + [top + '/s'], cwd=d, timeout=5,
+			env={'PATH': '/bin', 'HOME': '/home', 'LC_ALL': lc},
+			stdin=subprocess.DEVNULL, capture_output=True)
+		a = p.stdout.decode(errors='replace'), p.returncode == 0
+	except subprocess.TimeoutExpired:
+		a = 'it does not end', False
+	shutil.rmtree(d)
+	return a
+def differs(lines):
+	a = {s: run(s, lines) for s in SH}
+	x, y = [a[s] for s in SH if s != alone]
+	return a if x == y != a[alone] else None
+
+top, asked, wrong = tempfile.mkdtemp(), 0, 0
+try:
+	for asked in range(1, N + 1):
+		lc = C(['C', 'en_US.UTF-8'])
+		l = ['a=%s b=%s c=%s; unset e; n=3' % tuple(some(lambda: q(C(VALUES)), 3)),
+			'set -- ' + words(0)] + some(command, 1, 2, 3, 4)
+		a = differs(l)
+		if not a:
+			continue
+		wrong += 1
+		# but the first line, as n unset is an error for dash alone
+		i = 1
+		while i < len(l):
+			less = differs(l[:i] + l[i + 1:])
+			if less:
+				a, l = less, l[:i] + l[i + 1:]
+			else:
+				i += 1
+		print('\n'.join(l))
+		for s in SH:
+			print('%s\t%r' % (s, a[s]))
+		print()
+finally:
+	shutil.rmtree(top)
+print('%d asked, %s alone in %d' % (asked, alone, wrong))
+sys.exit(wrong > 0)

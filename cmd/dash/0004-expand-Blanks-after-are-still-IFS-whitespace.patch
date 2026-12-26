@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 23:07:46 +0200
+Subject: [PATCH] expand: Blanks after "$@" are still IFS whitespace
+
+What follows a "$@" was split as if each blank were a separator of its
+own, so two of them gave an empty field:
+
+	set -- x; a="a  b"
+	printf "<%s>" "$@"$a
+
+printed <xa><><b>, where bash, ksh and v7 sh print <xa><b>.  Only the
+first character after "$@" is special: if its last parameter is empty, a
+blank there ends that field, and is not passed over as at the start of a
+word.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/expand.c | 20 +++++++++-----------
+ 1 file changed, 9 insertions(+), 11 deletions(-)
+
+diff --git a/src/expand.c b/src/expand.c
+index 7ebb841..60fbf5e 100644
+--- a/src/expand.c
++++ b/src/expand.c
+@@ -1206,7 +1206,7 @@ out:
+ }
+ 
+ static char *ifsbreakup_slow(struct ifs_state *ifst, struct arglist *arglist,
+-			     int nulonly, char *p)
++			     int nulonly, int afternul, char *p)
+ {
+ 	struct strlist *sp;
+ 	unsigned ifschar;
+@@ -1266,15 +1266,12 @@ static char *ifsbreakup_slow(struct ifs_state *ifst, struct arglist *arglist,
+ 		if (isdefifs)
+ 			return p;
+ 	} else if (isifs) {
+-		int ifsspc = ifst->ifsspc;
++		if (!nulonly)
++			ifst->ifsspc = isdefifs;
+ 
+-		if (!nulonly) {
+-			ifsspc = isdefifs;
+-			ifst->ifsspc = ifsspc;
+-		}
+-
+-		/* Ignore IFS whitespace at start */
+-		if (q == ifst->start && ifsspc) {
++		/* Ignore IFS whitespace at start, unless "$@" ended there:
++		 * then its last field is empty, and this ends it */
++		if (q == ifst->start && ifst->ifsspc && !afternul) {
+ 			ifst->start = p;
+ 			goto out_zero_ifsspc;
+ 		}
+@@ -1365,8 +1362,9 @@ ifsbreakup(char *string, int maxargs, struct arglist *arglist)
+ 				if (p >= string + ifsp->endoff)
+ 					break;
+ 
+-				p = ifsbreakup_slow(&ifst, arglist,
+-						    afternul | nulonly, p);
++				p = ifsbreakup_slow(&ifst, arglist, nulonly,
++						    afternul, p);
++				afternul = 0;
+ 			}
+ 		} while ((ifsp = ifsp->next) != NULL);
+ 		if (nulonly)
