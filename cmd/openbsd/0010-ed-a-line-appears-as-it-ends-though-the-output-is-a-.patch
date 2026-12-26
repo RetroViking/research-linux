@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 16:55:40 +0200
+Subject: [PATCH] ed: a line appears as it ends, though the output is a pipe
+
+With ed on a terminal and its output in a pipe, as in ed file | tee log, nothing appeared until ed left. v7's wrote each line at its end.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ bin/ed/main.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/bin/ed/main.c b/bin/ed/main.c
+index bbed076..3462a53 100644
+--- a/bin/ed/main.c
++++ b/bin/ed/main.c
+@@ -177,6 +177,7 @@ top:
+ 
+ 	/* assert: reliable signals! */
+ 	if (isatty(STDIN_FILENO)) {
++		setvbuf(stdout, NULL, _IOLBF, 0);	/* it may be a pipe */
+ 		handle_winch(SIGWINCH);
+ 		signal(SIGWINCH, handle_winch);
+ 	}
