@@ -697,6 +697,7 @@ one() (
 		exit 2
 	esac
 	how=pkg m=
+	# a -b that was cut short goes on first
 	test -z "$opt" -a -d $P/back && opt=-b why=$p
 	case $opt,$why in
 	-b,$p)	how=back v="the version before";;

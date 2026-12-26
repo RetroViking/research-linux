@@ -19,27 +19,39 @@ repo = re.search('^r=(.*)', text, re.M).group(1)
 
 def sh(c):
 	subprocess.run(['/bin/sh', '-ec', c], check=True, cwd=dir)
+# each of the two whole, by a mv at its end, or a run cut short would mix them
 def fetch():
-	os.makedirs(dir + 'assets', exist_ok=True)
-	sh('curl -fsSLo list https://api.github.com/repos/%s/releases/tags/packages'
-		% repo)
-	for u in re.findall('"browser_download_url": "(.*)"', open(dir + 'list').read()):
-		f = 'assets/' + u.split('/')[-1]
-		if not os.path.exists(dir + f):
-			sh('curl -fsSLo x %s; mv x %s' % (u, f))
+	os.makedirs(dir, exist_ok=True)
+	if not os.path.isdir(dir + 'assets'):
+		sh('''rm -rf new
+			mkdir new
+			curl -fsSLo list \\
+				https://api.github.com/repos/%s/releases/tags/packages''' % repo)
+		with open(dir + 'urls', 'w') as f:
+			for u in re.findall('"browser_download_url": "(.*/(.*))"',
+					open(dir + 'list').read()):
+				f.write('url = "%s"\noutput = "new/%s"\n' % u)
+		sh('curl -fsSLZ --parallel-max 4 -K urls; mv new assets')
 	if os.path.isdir(arch):
 		return
 	sh('''curl -fsSLo x %siso/latest/archlinux-bootstrap-x86_64.tar.zst
-		bsdtar -xf x --exclude '*/usr/share/*/man*' --exclude '*/usr/share/locale'
-		find root.x86_64 -type d -exec chmod u+rwx {} +
+		rm -rf new
+		mkdir new
+		bsdtar -xf x -C new --exclude '*/usr/share/*/man*' \\
+			--exclude '*/usr/share/locale'
+		# some cannot be read, or written, and so not deleted after
+		# each before find goes into it, hence no +
+		find new -type d -exec chmod u+rwx {} \\;
+		cd new
 		mkdir root.x86_64/fake root.x86_64/host
 		for p in dosfstools efivar efibootmgr popt
 		do	f=`curl -fsSL %score/os/x86_64/ | sed -n \\
 				's/.*href="\\('$p'-[0-9][^"]*zst\\)".*/\\1/p'`
-			curl -fsSLo x %score/os/x86_64/$f
-			bsdtar -xf x -C root.x86_64 usr
+			curl -fsSLo ../x %score/os/x86_64/$f
+			bsdtar -xf ../x -C root.x86_64 usr
 		done
-		rm x''' % (mirror, mirror, mirror))
+		mv root.x86_64 ..
+		rm ../x''' % (mirror, mirror, mirror))
 
 # the script, but for what a virtual machine lacks; clone is where git finds it
 def script(clone):
