@@ -47,6 +47,13 @@ Mount a disk or an Android phone, and unmount it.
 Unmount a disk before you pull it out, or you can lose what you copied.
 This also stops a USB hard disk safely.
 To mount it again, pull it out and put it in.
+.IP
+To empty a USB stick that had an installer on it, so that it is for files again,
+see in /proc/partitions which disk it is, as sda can be the disk of the computer.
+Then
+doas /etc/mkfs.fat \-I /dev/sdb
+deletes all that is on it.
+Pull it out, and put it in.
 .SH SHELL
 Your shell is OpenBSD's
 .IR ksh (1),
