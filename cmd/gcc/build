@@ -4,6 +4,8 @@
 # and to take the name of any locale, as musl does: std::locale("") threw
 # git needs Perl for the pages
 # no LTO, which no recipe asks for
+# no libatomic, which nothing here uses: gcc would ask for it in each link,
+# and cc -static fail, as its archive is not here
 # rm: fixincludes' copies of X11's and Python's headers would hide theirs
 # musl has its own ssp; the rest no source here includes
 url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'
@@ -34,7 +36,7 @@ build() {
 		--enable-languages=c,c++ --disable-lto --disable-multilib \
 		--disable-bootstrap --enable-default-pie \
 		--enable-default-ssp --with-system-zlib --disable-nls \
-		--disable-libgomp
+		--disable-libgomp --disable-libatomic
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D
