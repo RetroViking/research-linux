@@ -2,12 +2,14 @@
 # git, archives and compiles are real, doas, GitHub and the root aren't
 # T: where, a directory of /tmp
 R=$T/root S=$T/src U=$T/up
+# what a compiler or make leaves when it is killed goes with the rest
+TMPDIR=$T
 GIT_AUTHOR_NAME=a GIT_AUTHOR_EMAIL=a GIT_AUTHOR_DATE='2026-01-01T00:00:00Z'
 GIT_COMMITTER_NAME=a GIT_COMMITTER_EMAIL=a GIT_COMMITTER_DATE=$GIT_AUTHOR_DATE
 PATH=$T/bin:/bin
 GIT_CONFIG_GLOBAL=$T/gitconfig
 export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_NAME \
-	GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE GIT_CONFIG_GLOBAL PATH R T
+	GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE GIT_CONFIG_GLOBAL PATH R T TMPDIR
 
 commit() { git add -A && git commit -qm "$1"; }
 

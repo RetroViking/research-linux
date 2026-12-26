@@ -1,0 +1,147 @@
+#!/bin/python3
+# install [dir]: runs ../../install in User Mode Linux, with Arch's own tools: on a
+#	blank disk, and on one where the network drops in the clone and it is run
+#	again; then boots both, logs in as the new user, and says what is wrong
+# dir, ~/local/var/cache/install unless you say, gets the packages of the release
+#	and Arch's bootstrap image, 500 MB, once, and takes 4 GB: delete it after
+# stand-ins for what is not there: the firmware, the modules, the network
+# the kernel is not built, as it would take hours here
+import os, pty, re, select, shutil, signal, subprocess, sys, tempfile, time, tty
+
+here = os.path.dirname(os.path.abspath(__file__)) + '/'
+dir = os.path.abspath(sys.argv[1] if sys.argv[1:] else
+	os.path.expanduser('~/local/var/cache/install')) + '/'
+arch = dir + 'root.x86_64/'
+mirror = 'https://geo.mirror.pkgbuild.com/'
+user, pw = 'anna', 'it\'s "x" $y'
+text = open(here + '../../install').read()
+repo = re.search('^r=(.*)', text, re.M).group(1)
+
+def sh(c):
+	subprocess.run(['/bin/sh', '-ec', c], check=True, cwd=dir)
+def fetch():
+	os.makedirs(dir + 'assets', exist_ok=True)
+	sh('curl -fsSLo list https://api.github.com/repos/%s/releases/tags/packages'
+		% repo)
+	for u in re.findall('"browser_download_url": "(.*)"', open(dir + 'list').read()):
+		f = 'assets/' + u.split('/')[-1]
+		if not os.path.exists(dir + f):
+			sh('curl -fsSLo x %s; mv x %s' % (u, f))
+	if os.path.isdir(arch):
+		return
+	sh('''curl -fsSLo x %siso/latest/archlinux-bootstrap-x86_64.tar.zst
+		bsdtar -xf x --exclude '*/usr/share/*/man*' --exclude '*/usr/share/locale'
+		find root.x86_64 -type d -exec chmod u+rwx {} +
+		mkdir root.x86_64/fake root.x86_64/host
+		for p in dosfstools efivar efibootmgr popt
+		do	f=`curl -fsSL %score/os/x86_64/ | sed -n \\
+				's/.*href="\\('$p'-[0-9][^"]*zst\\)".*/\\1/p'`
+			curl -fsSLo x %score/os/x86_64/$f
+			bsdtar -xf x -C root.x86_64 usr
+		done
+		rm x''' % (mirror, mirror, mirror))
+
+# the script, but for what a virtual machine lacks; clone is where git finds it
+def script(clone):
+	s = text
+	for a, b in [('/sys/firmware/efi', '/etc'),
+			('/proc/config.gz', '/dev/null'), ('./makeall root sys', './makeall root'),
+			('mount -t tmpfs tmpfs /mnt/tmp\n', '''mount -t tmpfs tmpfs /mnt/tmp
+				mkdir /mnt/tmp/repo
+				mount -t hostfs -o hostfs=/usr/src none /mnt/tmp/repo\n'''),
+			('	git fetch -q', '''	export GIT_CONFIG_COUNT=2
+				export GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
+				export GIT_CONFIG_KEY_1=url.file:///tmp/%s/.insteadOf
+				export GIT_CONFIG_VALUE_1=https://github.com/$r
+				git fetch -q''' % clone)]:
+		if s.count(a) != 1:
+			sys.exit('install: %r is not once in it' % a)
+		s = s.replace(a, b)
+	open(arch + 'install', 'w').write(s)
+	for n, t in ('curl', '''while [ $# -gt 0 ]
+		do case $1 in -*o) o=$2; shift;; -*) ;; *) u=$1; esac; shift; done
+		case $u in */download/*) f=assets/${u##*/};; *) f=list; esac
+		cat /host/$f >${o:-/dev/stdout}'''), \
+		('lsmod', 'echo ath9k 1 0'), ('zcat', 'echo CONFIG_X=y'), \
+		('journalctl', "echo 'x: Loaded FW: a/b.fw, sha256: 0'"), \
+		('efibootmgr', 'echo "$@" >>/tmp/efi'), ('start', '''cd /
+		mount -t proc proc /proc; mount -t sysfs sys /sys
+		mkdir -p /dev/pts /dev/shm; mount -t devpts pts /dev/pts
+		mount -t tmpfs tmpfs /tmp; mount -t tmpfs tmpfs /var/lib/iwd
+		mount -t hostfs -o hostfs=%s none /host
+		printf '[Security]\\nPassphrase=a "b" c d\\n' >'/var/lib/iwd/a net.psk'
+		export PATH=/fake:/usr/bin HOME=/root TERM=linux
+		setsid -c bash /install </dev/tty0 >/dev/tty0 2>&1
+		echo ENDED; sync; umount -R /mnt; sync; kill -9 1''' % dir):
+		open(arch + 'fake/' + n, 'w').write('#!/bin/bash\n' + t + '\n')
+		os.chmod(arch + 'fake/' + n, 0o755)
+
+# boots with args, and talks on console n: each answer once its question comes
+def boot(n, args, talk, end, most):
+	d = tempfile.mkdtemp()
+	pairs = [pty.openpty() for _ in range(n + 1)]
+	for i, (m, s) in enumerate(pairs):
+		tty.setraw(s)
+		args = args + ['con%d=fd:%d,fd:%d' % (i, s, s)]
+	p = subprocess.Popen([here + 'linux', 'quiet', 'con=null', 'ssl=null',
+		'uml_dir=' + d] + args, start_new_session=True, stdin=subprocess.DEVNULL,
+		stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+		pass_fds=[s for m, s in pairs])
+	for m, s in pairs:
+		os.close(s)
+	out, pos, talk, t = b'', 0, list(talk), time.time()
+	while p.poll() is None and end not in out[pos:] and time.time() - t < most:
+		for f in select.select([m for m, s in pairs], [], [], .1)[0]:
+			try:
+				b = os.read(f, 65536)
+			except OSError:
+				continue
+			out += b if f == pairs[n][0] else b''
+		if talk and talk[0][0] in out[pos:]:
+			pos = out.index(talk[0][0], pos) + len(talk[0][0])
+			time.sleep(.3)
+			os.write(pairs[n][0], talk.pop(0)[1].encode() + b'\r')
+	time.sleep(1)
+	if p.poll() is None:
+		os.killpg(p.pid, signal.SIGKILL)
+	p.wait()
+	shutil.rmtree(d)
+	# without the colours of ksh and git
+	return re.sub('\33\\[[0-9;?]*[ -/]*[@-~]|\r', '', out.decode(errors='replace'))
+
+wrong = 0
+def check(what, ok, said):
+	global wrong
+	wrong += not ok
+	print('%s: %s' % (what, 'well' if ok else 'WRONG\n' + said[-1500:]))
+def install(disk, again=False):
+	return boot(0, ['mem=700M', 'root=/dev/root', 'rootfstype=hostfs',
+		'rootflags=' + arch, 'rw', 'init=/fake/start', 'ubd1=' + disk,
+		'firmware_class.dyndbg=+p'], [(b'install on: ', '/dev/ubdb')] +
+		[(b'go on: ', 'yes')] * (not again) + [(b'user name: ', user),
+		(b'for root: ', 'r'), (b'Again: ', 'r'), (b'for anna: ', pw),
+		(b'Again: ', pw)], b'ENDED', 400)
+
+fetch()
+for disk in 'whole', 'cut':
+	disk = dir + disk
+	with open(disk, 'wb') as f:
+		f.truncate(40 << 30)
+	if disk == dir + 'cut':
+		script('none')
+		s = install(disk)
+		check('stopped, as the network drops', 'install: done' not in s, s)
+	script('repo')
+	s = install(disk, disk == dir + 'cut')
+	check('installed', 'install: done' in s, s)
+	s = boot(2, ['mem=400M', 'root=/dev/ubdb2', 'ro', 'ubd1=' + disk],
+		[(b'login: ', user), (b'assword: ', pw), (b'% ', 'PS1=; stty -echo'),
+		(b'', 'id -un; doas id -un; df /boot | tail -1; cut -c1-9 /proc/swaps; ' +
+			'cd /usr/src; git status --short; git branch; echo OVER')],
+		b'OVER\n', 60)
+	check('it boots, and lets %s in' % user, all(re.search(x, s, re.M) for x in
+		('^anna$', '^root$', '^/dev/ubdb1 .*/boot$', '^/swapfile$',
+		'M root/etc/passwd', r'^\* master$')), s)
+	os.remove(disk)
+print('%d wrong' % wrong)
+sys.exit(wrong > 0)

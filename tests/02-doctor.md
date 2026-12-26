@@ -22,7 +22,7 @@ Don't only read the programs: try to break them, on purpose. Put each one in a s
 
 Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), on a small disk image that is easy to fill, in a namespace for rc and shutdown. Never do it on the real disk or home, and never fill this laptop's RAM, which freezes it for hours.
 
-Begin with `compare/commands`, which takes a minute: it asks our core commands, and v7's or GNU's, the same 6,000 random questions. It found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `diff`, `patch`, `pr`, `col`, `bc` and `dc` were asked by hand that day, and `pr` was mended. Nobody has asked ubase, `tar` and the shells yet.
+Begin with what asks by itself, two at a time, some three minutes in all: `compare/commands` (our core commands, and v7's or GNU's, the same 6,000 random questions), `compare/shells` (random scripts), `compare/cuts` (`makeall`, stopped at each moment), and `uml/install`, if `install`, `init` or `rc` changed. The first found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `pr`, `col`, `bc`, `dc` and `tar` were asked by hand. `awk`, `make`, `less`, `vis` and `find` have been asked by nobody yet.
 
 What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing.
 
@@ -64,7 +64,18 @@ Do at once what can be done at once, mend what is wrong, and delete what serves 
   find /bin /etc /lib /usr/lib -type f | xargs readelf -d 2>/dev/null | grep 'R.*PATH.*/usr/src'
   ```
 
-It is sound, as tried, so look elsewhere first: rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu.
+## What found the most, the third time (2026-12-26)
+
+- What was made to work on Arch, and asks a program for what its build here has not: `mpv`'s ENCODE gave `ffmpeg` the options of x264, which was never here, and said Done each time. For each script of the user's, does the program know each option, today?
+- A message that says success, whatever the answer was (Done, Joining): put a failure in its way, and read what it says.
+- A program in a `while read` loop that reads the same stdin (`ffmpeg`): try it with large files, as small ones are done before it looks.
+- What goes on after a mistake of the user's: a Wi-Fi password mistyped once was kept, and never asked for again. Two answers in a row, the first wrong.
+- The way back, cut short: `-b`, `-r`, and a second run of `install` had each been tried whole. The last resort deserves the hardest test.
+- What takes away before it gives: `rm` and then `mv` left a moment without `/bin/sh`.
+- A judge that is not a program: the kernel's own `/proc` for `ps`, Python for `tar`, the file that should come out for `diff` and `patch`.
+- A field that a parser could not read keeps what was there before (`ps`): give each program two records, the first good, the second odd.
+
+It is sound, as tried, so look elsewhere first: `btd` (18 million turns of headphones that lie), `sdhcp`, `mail`, `mtpfs`, `file` (240,000 files), `notify-send`, `tar`, `mountctl` with odd names and a disk pulled out; and, of the visits before, rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu.
 
 ## Weighed then, and left as they are
 

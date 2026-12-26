@@ -106,7 +106,7 @@ wifi() {
 		esac
 	fi
 	ok select_network $k && say wifi-on "Joining $1"
-	: a new password that is wrong goes, or it would never be asked for again
+	: a wrong new password goes, or it would never be asked for again
 	for i in 1 2 3 4 5 6 7 8 9 10 11 12
 	do	sleep 1
 		case `wpa_cli -i $w status

@@ -119,6 +119,12 @@ and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable 
 (`echo 1 >/sys/block/sda/device/delete`).
 `uml/mklinux` makes the kernel, once, in some ten minutes.
 
+`uml/install [dir]` runs `../install` whole in the same kernel, on a blank disk, with Arch's own `sfdisk`,
+`mkswap`, `bsdtar` and `chroot`; then on another, where the network drops in the clone, and again after
+that. It boots both, logs in as the new user, and says what is wrong. Run it after a change to `install`,
+`init`, `rc` or the way packages are sent. It takes some five minutes, and once more for the 500 MB of
+Arch's image and the release, which it keeps in `dir`: delete that after. Only the kernel is not built.
+
 ## What the updates will bring
 
 Test 06 starts from these two. Each says nothing of what is well.

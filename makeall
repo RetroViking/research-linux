@@ -478,7 +478,7 @@ place() {
 	# by rename, so that a running program keeps its old copy
 	# a new directory moves whole, with its files
 	# what is the same stays: no cut may find /bin/sh, a link, not there
-	# a link that mv would follow goes first: to a directory, or the same file
+	# a link that mv follows goes first: to a directory, or the same file
 	# in /boot, a FAT: the old kernel first, each synced before the next
 	{	grep ^/boot/o files.new || :
 		cat files.new
@@ -624,7 +624,9 @@ back() {
 	place
 	doas cat old/.version >bad
 	installed
-	doas rm -rf back
+	# at once, or what is left of it would pass for one to go on from
+	doas mv back old/.back
+	doas rm -rf old/.back
 }
 
 # -d: package $p, its file in the release and its directory
