@@ -6,7 +6,9 @@ local utils = require 'mp.utils'
 local actions, action = {'COPY', 'ENCODE', 'LIST'}, 1
 local options = {
 	COPY = {'-c', 'copy', '-map', '0', '-dn', '-avoid_negative_ts', 'make_zero'},
-	ENCODE = {'-pix_fmt', 'yuv420p', '-crf', '16', '-preset', 'superfast'},
+	-- by the GPU, as ffmpeg has no x264 here
+	ENCODE = {'-vaapi_device', '/dev/dri/renderD128', '-c:v', 'h264_vaapi',
+		'-vf', 'format=nv12,hwupload', '-qp', '18'},
 }
 local channel, start = 1
 local osd = mp.create_osd_overlay('ass-events')
@@ -46,7 +48,9 @@ local function cut(from, to)
 			mp.get_property('filename/no-ext'), hms(from), hms(to),
 			mp.get_property('filename'):match('^.+(%..+)$') or '.mp4'))
 	mp.command_native_async({name = 'subprocess', args = args,
-		playback_only = false}, function() mp.osd_message('Done') end)
+		playback_only = false}, function(ok, r)
+			mp.osd_message(ok and r.status == 0 and 'Done' or 'FAILED')
+		end)
 end
 
 mp.add_key_binding('c', 'cut', function()
