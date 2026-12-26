@@ -50,6 +50,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | wc | `-l -w -c` | `-m` |
 | du | `-s -a` | `-h`, `-k` |
 | ps | `a k l x` | `-e`, `-o`, `-p` |
+| random | `-e`, and the 1 in 1/n; not in its page, as it has none: `-r` | |
 | tee | `-i -a` | |
 | touch | `-c` | `-t`, `-r` |
 | cmp | `-l -s` | |
@@ -90,8 +91,39 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
 - `ed`, OpenBSD's since 2026-12-26, does what POSIX changed: `4j`, of one line, does nothing; `0i` works; `u` undoes the last command, and not only a substitution; `l` ends a line with `$`; `P` turns a prompt on; and a line that `s` changes loses its mark. As v7's, it ends a script at its first error;
 - only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
-- a command is not here: `sum`, `egrep`, `fgrep`, `newgrp`, and those that went on the first walk (`../01-v7ification.md`).
+- a command is not here: see the end.
 
 **Not in v7, which RL's scripts run** (each conversion has to keep, or find v7's way around): `head` (it's `sed 10q`), `cut` (awk, or `expr :`), `paste`, `xargs`, `printf`, `dirname` (`expr "$f" : '\(.*\)/'`), `readlink`, `mktemp`, `env`, `id`, `install`, `seq`, `setsid`, `tput`, `flock`, `pgrep`/`pkill` (v7: `ps` and `kill`), `which` (`command -v`, itself not v7's), `hostname`, `uptime`, `free`, `zcat`, `chroot`, `locale`, and the modern daemons' own clients (`wpa_cli`, `bluetoothctl`, `ip`, …), which have no v7 counterpart.
 
 **In the 8th Edition**, of 1985, the next system of the same laboratory: `/bin/[`, `cut`, `paste`, `dirname`, `seq`, `id`, `expand`, `fold`, `uptime`, `printenv` and `compress`, with `zcat`, among its commands. Its shell has functions, `return`, `unset`, `#` comments, `${x:-y}` and the like, and two builtins of its own, `builtin` and `whatis`. It has no `$(...)`, no `$((...))` and no `${x#y}`: these are Korn's.
+
+## Not here
+
+Each program that v7 had on its disk and that is not here, with the reason. More than ten of v7's
+programs have no page, and the first three walks went by the pages, so they never met `1` and
+`random`, until the user asked (2026-12-26). This prints each name that is neither here nor below,
+which means that nobody has looked at it:
+
+```
+bsdtar -tf v7.tar.gz bin etc usr/games | sed -n 's,.*/\([^/][^/]*\)$,\1 &,p' | while read n f
+do	case $f in */*/*/*) continue; esac
+	test -e /bin/$n -o -e /etc/$n -o -e /usr/games/$n || grep -q "\`$n\`" commands.md || echo $f
+done
+```
+
+| Programs | Why not |
+|---|---|
+| `nroff` `troff` `roff` `tbl` `eqn` `neqn` `checkeq` `deroff` `refer` `lookbib` `ptx` `prep` `tc` `tk` | they made pages for a typesetter: here `mandoc` prints the manual |
+| `plot` `graph` `spline` `t300` `t300s` `t450` `tek` `vplot` `vpr` | for plotters and terminals of the time |
+| `bas` `f77` `ratfor` `struct` `pcc` `lint` `cb` `lorder` `prof` | other languages, and what `cc -Wall`, `ar` and `ld` do. `lex`, `yacc` and `m4` are in `/usr/lib/build`, for builds alone, and `adb`, v7's debugger, is Android's name here |
+| `mkfs` `icheck` `dcheck` `ncheck` `clri` `quot` `update` | v7's file system: `e2fsck` mends ours, and the kernel writes it by itself |
+| `dump` `dumpdir` `ddate` `restor` `tp` `arcv` | its tapes, and the archives of the 6th Edition |
+| `cu` `uucp` `uulog` `uux` | other computers, by telephone |
+| `ac` `accton` `sa` `mesg` `wall` `write` `newgrp` | other users: there is one |
+| `crypt` `enroll` `xsend` `xget` | ciphers that hide nothing any more |
+| `iostat` `pstat` | the tables of v7's kernel: `/proc` has ours |
+| `sp` | it put short lines beside each other, to save paper: `pr -4 -t` makes columns |
+| `egrep` `fgrep` `sum` `tabs` | `grep -E` and `-F`, `cksum`; a terminal has its tabs |
+| `learn` `osh` | to come: `TODO.txt` |
+| `at` `diff3` `factor` `primes` `look` `spell` `units` | nobody has asked for them |
+| `arithmetic` `backgammon` `banner` `bcd` `bj` `checkers` `chess` `ching` `cubic` `hangman` `maze` `moo` `ppt` `quiz` `reversi` `ttt` `ttt.k` `words` `words1` `wump` | games, half of them without their source; `fortune` is here, as `setbg` runs it |
