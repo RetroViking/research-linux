@@ -13,9 +13,6 @@ killed, as v7's merge did.  v7's init took INT for that, which the
 kernel sends here for Ctrl-Alt-Del, a reboot.  Once poweroff or
 reboot has begun, no getty runs again, as /etc/shutdown kills them.
 
-The logins inherited from rc the realtime priority PipeWire takes;
-now that init starts them, init sets it, for all it starts.
-
 So no respawn process need wait beside each getty.
 ---
  config.def.h |   3 ++
