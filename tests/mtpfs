@@ -1,0 +1,988 @@
+#!/bin/python3
+# mtpfs [test ...] builds cmd/mtpfs, and tries it on a phone that it plays,
+# in User Mode Linux, on a USB port that is its own device: 90 s, no root
+# it prints what is wrong, and a count
+# the phone answers as Android's MtpServer.cpp and MtpStorageManager.java, and
+# says when it was asked for what would hang a real one, or lose its files
+# SRC is another source to try, SEED chooses the moments and the random calls
+import ctypes, errno, os, queue, random, re, shutil, signal, struct
+import subprocess, sys, tempfile, threading, time, traceback
+
+here = os.path.dirname(os.path.abspath(__file__))
+pack, unpack = struct.pack, struct.unpack
+libc = ctypes.CDLL(None, use_errno=True)
+
+def outside():
+	if not os.path.exists(here + '/uml/linux'):
+		sys.exit('mtpfs: run ' + here + '/uml/mklinux first')
+	d, env = tempfile.mkdtemp(), os.environ.get
+	try:
+		subprocess.check_call(['cc', '-static', '-fno-link-libatomic',
+			'-O1', '-fsanitize=undefined',
+			'-fsanitize-undefined-trap-on-error', '-o',
+			d + '/mtpfs', env('SRC', here + '/../cmd/mtpfs/mtpfs.c')])
+		u = subprocess.Popen([here + '/uml/linux', 'mem=700M', 'rw',
+			'rootfstype=hostfs', 'rootflags=/', 'quiet', 'con=null',
+			'con0=null,fd:1', 'ssl=null', 'uml_dir=' + d,
+			'init=' + os.path.abspath(__file__),
+			'prog=' + d + '/mtpfs',
+			'tests=' + ','.join(sys.argv[1:]),
+			'SEED=' + env('SEED', str(int(time.time())))],
+			stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+			stderr=subprocess.DEVNULL, start_new_session=True)
+		end = threading.Timer(300, os.killpg, (u.pid, signal.SIGKILL))
+		end.start()
+		for l in u.stdout:
+			l = l.decode('utf8', 'replace').replace('\r', '')
+			if l.startswith('| '):
+				print(l[2:], end='', flush=True)
+		end.cancel()
+	finally:
+		shutil.rmtree(d, ignore_errors=True)
+
+def say(*a):
+	for l in ' '.join(map(str, a)).split('\n'):
+		os.write(1, b'| ' + l.encode() + b'\n')
+
+# a string of MTP: how many letters, and they
+def string(s):
+	u = (s + '\0').encode('utf-16-le') if s else b''
+	return bytes([len(u) // 2]) + u
+
+def unstring(b):
+	return b[1:1 + 2 * b[0]].decode('utf-16-le').rstrip('\0')
+
+def date(t):
+	return string(time.strftime('%Y%m%dT%H%M%S', time.localtime(t)))
+
+class No(Exception):    # an answer that is not OK
+	pass
+
+class Gone(Exception):  # the phone broke off: no answer at all
+	pass
+
+class Obj:
+	def __init__(o, id, name, up, dir):
+		o.id, o.name, o.up, o.dir = id, name, up, dir
+		o.kids = o.seen = None
+
+class Phone:
+	G = '/sys/kernel/config/usb_gadget/g/'
+	size = 200 << 20        # of each of its disks
+
+	def __init__(p):
+		p.on = p.locked = p.session = False
+		p.next, p.objs, p.edits, p.pending = 1, {}, {}, None
+		# how often it lies, how often it breaks off, how full it is
+		p.wild = p.break_off = p.fill = 0
+		p.asked = p.sends = p.takes = 0
+		p.events, p.lock = queue.Queue(), threading.RLock()
+		p.names = {0x10001: 'Internal storage', 0x20001: 'SD card'}
+		p.roots = {}
+		for s, n in p.names.items():
+			os.makedirs('/tmp/phone/' + n)
+			p.roots[s] = Obj(0, '/tmp/phone/' + n, None, True)
+		p.device()
+		for f in p.serve, p.tell:
+			threading.Thread(target=f, daemon=True).start()
+
+	def rude(p, *a):
+		count.wrong += 1
+		say('the phone was asked wrongly:', *a)
+
+	# as Android is one: an interface, an endpoint each for what it sends,
+	# what it takes and its events, for the slow and the fast USB
+	def device(p):
+		for d in 'strings/0x409', 'configs/c.1', 'functions/ffs.mtp':
+			os.makedirs(p.G + d)
+		for f, s in ('idVendor', '0x04e8'), ('idProduct', '0x6860'), \
+				('strings/0x409/manufacturer', 'SAMSUNG'), \
+				('strings/0x409/product', 'SAMSUNG_Android'):
+			put(p.G + f, s.encode())
+		os.symlink(p.G + 'functions/ffs.mtp', p.G + 'configs/c.1/mtp')
+		os.mkdir('/tmp/ffs')
+		mount('mtp', '/tmp/ffs', 'functionfs')
+		d = pack('<II', 4, 4)
+		for n in 64, 512:
+			d += pack('<9B', 9, 4, 0, 0, 3, 6, 1, 1, 1)
+			for a, t, m, i in (0x81, 2, n, 0), (2, 2, n, 0), \
+					(0x83, 3, 28, 6):
+				d += pack('<4BHB', 7, 5, a, t, m, i)
+		p.ep = [os.open('/tmp/ffs/ep0', os.O_RDWR)]
+		os.write(p.ep[0], pack('<III', 3, len(d) + 12, 3) + d)
+		os.write(p.ep[0], pack('<4IH', 2, 22, 1, 1, 0x409) + b'MTP\0')
+		p.ep += [os.open('/tmp/ffs/ep%d' % i, os.O_RDWR)
+			for i in (1, 2, 3)]
+
+	def plug(p, on=True):
+		p.on = on
+		put(p.G + 'UDC', b'dummy_udc.0' if on else b'\n')
+		if not on:
+			p.session, p.next, p.objs, p.edits = False, 1, {}, {}
+			for o in p.roots.values():
+				o.kids = None
+
+	# its disk makes no difference of capitals
+	def path(p, o):
+		if not o.up:
+			return o.name
+		d = p.path(o.up)
+		if not os.path.lexists(d + '/' + o.name):
+			for x in os.listdir(d):
+				if x.lower() == o.name.lower():
+					return d + '/' + x
+		return d + '/' + o.name
+
+	def add(p, up, name, dir):
+		o = p.objs[p.next] = up.kids[name] = Obj(p.next, name, up, dir)
+		p.next += 1
+		return o
+
+	def drop(p, o):
+		for k in list((o.kids or {}).values()):
+			p.drop(k)
+		del p.objs[o.id]
+		p.events.put((0x4003, o.id))
+
+	def get(p, id):
+		if id not in p.objs:
+			raise No(0x2009)
+		return p.objs[id]
+
+	def dir(p, store, id):
+		return p.roots[store] if id in (0, 0xffffffff) else p.get(id)
+
+	def kids(p, o):
+		if o.kids is None:
+			o.kids, d = {}, p.path(o)
+			for n in os.listdir(d):
+				p.add(o, n, os.path.isdir(d + '/' + n))
+		return o.kids.values()
+
+	def store(p, o):
+		while o.up:
+			o = o.up
+		return next(s for s, r in p.roots.items() if r is o)
+
+	def left(p):
+		return p.size - p.fill - sum(
+			512 * os.lstat(d + '/' + f).st_blocks
+			for d, _, fs in os.walk('/tmp/phone') for f in fs)
+
+	# it watches the directories that it was asked for, as with inotify
+	def look(p):
+		with p.lock:
+			for o in list(p.roots.values()) + list(p.objs.values()):
+				if o.kids is None or \
+						o.up and o.id not in p.objs:
+					continue
+				d = p.path(o)
+				t = os.stat(d).st_mtime_ns
+				if t == o.seen:
+					continue
+				o.seen, now = t, set(os.listdir(d))
+				for n in set(o.kids) - now:
+					p.drop(o.kids.pop(n))
+				for n in now - set(o.kids):
+					f = os.path.isdir(d + '/' + n)
+					p.events.put((0x4002, p.add(o, n, f).id))
+
+	# its own programs write a file, or delete it; then the computer knows
+	def own(p, f, data=None):
+		if os.path.lexists(f):
+			os.unlink(f)
+			p.look()
+		if data is not None:
+			put(f, data)
+		p.look()
+		p.events.join()
+		time.sleep(.05)
+
+	def tell(p):
+		while 1:
+			c, id = p.events.get()
+			b = pack('<IHHII', 16, 4, c, 0, id)
+			while p.on and p.session:
+				try:
+					os.write(p.ep[3], b)
+					break
+				except OSError:
+					time.sleep(.01)
+			p.events.task_done()
+
+	# data end with a packet that is not full, if need be with an empty one
+	def send(p, b):
+		p.sends = len(b)
+		os.write(p.ep[1], b)
+		p.sends = 0
+		if len(b) % 512 == 0:
+			os.write(p.ep[1], b'')
+
+	# n bytes of data; if None, as many as there are, but some KB
+	def take(p, n=None):
+		b = os.read(p.ep[2], 16384)
+		if len(b) < 12 or b[4:6] != b'\2\0':
+			p.rude('no data came, but', b[:32])
+			raise No(0x2002)
+		l = 12 + n if n is not None else len(b)
+		if unpack('<I', b[:4])[0] != l:
+			p.rude('for', l, 'bytes, with a header of', b[:4])
+		p.takes = l
+		while len(b) < l:
+			x = os.read(p.ep[2], min(16384, l - len(b)))
+			b += x
+			if len(x) % 512 and len(b) < l:
+				raise No(0x2002)        # an end too early
+		if l >= 16384 and l % 512 == 0 and os.read(p.ep[2], 512):
+			p.rude('no empty packet after', l, 'bytes')
+		p.takes = 0
+		return b[12:]
+
+	def stall(p):
+		for f in lambda: os.read(p.ep[1], 0), \
+				lambda: os.write(p.ep[2], b''):
+			try:
+				f()
+			except OSError:
+				pass
+		raise Gone
+
+	def serve(p):
+		while 1:
+			try:
+				b = os.read(p.ep[2], 512)
+				l, t, c, id = unpack('<IHHI', b[:12])
+				if t != 1 or l != len(b):
+					p.rude('no command, but', b[:32])
+					continue
+				a = unpack('<%dI' % (l // 4 - 3), b[12:])
+				p.asked += 1
+				with p.lock:
+					p.answer(c, id, a)
+			except Gone:
+				pass
+			except (OSError, struct.error) as e:
+				if p.on and getattr(e, 'errno', 0) not in (
+						errno.ESHUTDOWN, errno.EINTR):
+					say('the phone:', e)
+				time.sleep(.02)
+
+	def answer(p, c, id, a):
+		r, params, d = 0x2001, (), None
+		if c != 0x100d:
+			p.pending = None
+		try:
+			p.look()
+			if c not in p.does:
+				p.rude('for %04x' % c)
+				raise No(0x2005)
+			if c != 0x1002 and not p.session:
+				raise No(0x2003)
+			d = p.does[c](p, *a)
+			if isinstance(d, tuple):
+				d, params = None, d
+		except No as e:
+			r = e.args[0]
+		except (FileNotFoundError, FileExistsError) as e:
+			say('the phone, asked for %04x' % c, a, e)
+			r = 0x2002
+		if d is not None:
+			b = bytearray(pack('<IHHI', 12 + len(d), 2, c, id) + d)
+			if random.random() < p.wild and d:
+				for i in range(random.randrange(1, 9)):
+					b[random.randrange(12, len(b))] = \
+						random.randrange(256)
+				if random.random() < p.wild / 4:
+					n = random.randrange(len(b[:40]))
+					b[:4] = pack('<I', n)
+			if p.break_off and c == 0x95c1:
+				p.break_off -= 1
+				os.write(p.ep[1], b[:len(b) // 1024 * 512])
+				p.stall()
+			p.send(b)
+		p.send(pack('<IHHI%dI' % len(params), 12 + 4 * len(params), 3,
+			r, id, *params))
+
+	def opened(p, n):
+		if p.session:
+			raise No(0x201e)
+		p.session = True
+
+	def closed(p):
+		p.session = False
+
+	def ids(p, l):
+		return pack('<I%dI' % len(l), len(l), *l)
+
+	def stores(p):
+		return p.ids([] if p.locked else [*p.roots])
+
+	def storeinfo(p, s):
+		return pack('<HHHQQI', 3, 2, 0, p.size, max(p.left(), 0),
+			1 << 30) + string(p.names[s]) + string('')
+
+	def handles(p, s, fmt, up):
+		if not up:
+			p.rude('for all that it has, which takes it minutes')
+		return p.ids([k.id for k in p.kids(p.dir(s, up))])
+
+	def info(p, id):
+		o = p.get(id)
+		s = os.stat(p.path(o))
+		n = 0 if o.dir else min(s.st_size, 0xffffffff)
+		return pack('<IHHIHIIIIIIIHII', p.store(o), 0x3000 + o.dir, 0,
+			n, *[0] * 7, o.up.id, 0, 0, 0) + string(o.name) + \
+			2 * date(s.st_mtime) + string('')
+
+	# one property of each thing in a directory, and of itself
+	def props(p, id, fmt, prop, group, depth):
+		up = [p.get(id)] if id else p.roots.values()
+		l = [k for o in up for k in p.kids(o)] if depth else []
+		at, d = {o: p.path(o) + '/' for o in up}, b''
+		if id:
+			l.append(p.get(id))
+		for o in l:
+			if prop in (0xdc04, 0xdc09):
+				s = os.stat(at[o.up] + o.name if o.up in at else
+					p.path(o))
+			t, v = {
+				0xdc01: lambda: (6, pack('<I', p.store(o))),
+				0xdc02: lambda: (4, pack('<H', 0x3000 + o.dir)),
+				0xdc04: lambda: (8, pack('<Q',
+					0 if o.dir else s.st_size)),
+				0xdc07: lambda: (0xffff, string(o.name)),
+				0xdc09: lambda: (0xffff, date(s.st_mtime)),
+			}[prop]()
+			d += pack('<IHH', o.id, prop, t) + v
+		return pack('<I', len(l)) + d
+
+	def named(p, d, name, but=None):
+		if not 0 < len(name) < 255 or set(name) & set('/"*:<>?\\|\n'):
+			p.rude('to use the name', ascii(name))
+			raise No(0x2002)
+		for o in p.kids(d):
+			if o.name.lower() == name.lower() and o is not but:
+				p.rude('for', ascii(name), 'where', ascii(o.name))
+				raise No(0x2002)
+
+	def sendinfo(p, s, up):
+		b, d = p.take(), p.dir(s, up)
+		n = unstring(b[52:])
+		p.named(d, n)
+		if b[8:12] != bytes(4) or not up:
+			p.rude('to take a file whole, or into no directory')
+		o = p.add(d, n, b[4:6] == b'\1\x30')
+		if o.dir:
+			os.mkdir(p.path(o))
+		else:
+			p.pending = o
+		return s, up, o.id
+
+	def sendobject(p):
+		if not p.pending:
+			p.rude('to take a file that it was not told of')
+			raise No(0x2015)
+		p.take(0)
+		put(p.path(p.pending), b'')
+
+	def delete(p, id, fmt):
+		o = p.get(id)
+		f = p.path(o)
+		if o.dir and os.listdir(f):
+			p.rude('to delete a directory with', os.listdir(f))
+			shutil.rmtree(f)
+		elif o.dir:
+			os.rmdir(f)
+		else:
+			os.unlink(f)
+		del o.up.kids[o.name], p.objs[id]
+
+	def rename(p, o, d, n):
+		f = p.path(o)
+		del o.up.kids[o.name]
+		o.up, o.name = d, n
+		d.kids[n] = o
+		os.rename(f, p.path(d) + '/' + n)
+
+	def move(p, id, s, up):
+		o, d = p.get(id), p.dir(s, up)
+		p.named(d, o.name)
+		p.rename(o, d, o.name)
+
+	def setprop(p, id, prop):
+		n, o = unstring(p.take()), p.get(id)
+		if prop != 0xdc07:
+			raise No(0xa80a)
+		p.named(o.up, n, o)
+		if n.lower() == o.name.lower():
+			p.rude('to change but the capitals of', ascii(n))
+		p.rename(o, o.up, n)
+
+	def read(p, id, lo, hi, n):
+		f, at = p.path(p.get(id)), lo | hi << 32
+		if at > os.path.getsize(f):
+			raise No(0x2002)
+		with open(f, 'rb') as f:
+			f.seek(at)
+			return f.read(n)
+
+	def edit(p, id):
+		if id not in p.edits:
+			raise No(0x2002)
+		return p.path(p.get(id))
+
+	def begin(p, id):
+		if id in p.edits:
+			raise No(0x2002)
+		p.edits[id] = os.path.getsize(p.path(p.get(id)))
+
+	def end(p, id):
+		if id not in p.edits:
+			raise No(0x2002)
+		del p.edits[id]
+		p.events.put((0x4007, id))
+
+	def cut(p, id, lo, hi):
+		os.truncate(p.edit(id), lo | hi << 32)
+		p.edits[id] = lo | hi << 32
+
+	# a real one refuses before it reads the data: these are commands then
+	def write(p, id, lo, hi, n):
+		at = lo | hi << 32
+		if at > p.edits.get(id, -1):
+			p.rude('to write at', at, 'of', p.edits.get(id))
+		b = p.take(n)
+		if p.left() < n:
+			p.stall()
+		with open(p.edit(id), 'r+b') as f:
+			f.seek(at)
+			f.write(b)
+		p.edits[id] = max(p.edits[id], at + n)
+
+	does = {0x1002: opened, 0x1003: closed, 0x1004: stores,
+		0x1005: storeinfo, 0x1007: handles, 0x1008: info,
+		0x100b: delete, 0x100c: sendinfo, 0x100d: sendobject, 0x1019: move,
+		0x9804: setprop, 0x9805: props, 0x95c1: read, 0x95c2: write,
+		0x95c3: cut, 0x95c4: begin, 0x95c5: end}
+
+# the computer's side: A and B on the mount are PA and PB on the phone
+M = '/tmp/mnt'
+A, B = M + '/Internal storage', M + '/SD card'
+PA, PB = '/tmp/phone/Internal storage', '/tmp/phone/SD card'
+PROG = '/tmp/mtpfs'
+
+class count:
+	wrong = tried = 0
+
+def mount(what, where, kind, opts=''):
+	if libc.mount(*(s.encode() for s in (what, where, kind)), 0,
+			opts.encode()):
+		raise OSError(ctypes.get_errno(), 'mount ' + where)
+
+def ok(what, got, want=True):
+	count.tried += 1
+	if got != want:
+		count.wrong += 1
+		say(what + ':', str(got)[:300], 'and not', str(want)[:300])
+
+# what f gives, or the name of its error
+def err(f, *a):
+	try:
+		return f(*a)
+	except OSError as e:
+		return errno.errorcode[e.errno]
+
+def until(f, secs):
+	end = time.time() + secs
+	while not f():
+		if time.time() > end:
+			return False
+		time.sleep(.002)
+	return True
+
+def put(f, b, how='wb'):
+	with open(f, how, 0) as w:
+		w.write(b)
+
+def get(f):
+	with open(f, 'rb', 0) as r:
+		return b''.join(iter(lambda: r.read(1 << 20), b''))
+
+def mounted():
+	return any(l.split()[1] == M for l in open('/proc/mounts'))
+
+# its processes, but the dead ones, whose command line is empty
+def servers():
+	l = []
+	for d in filter(str.isdigit, os.listdir('/proc')):
+		s = err(get, '/proc/%s/cmdline' % d)
+		if str(s).startswith("b'" + PROG):
+			l.append(int(d))
+	return sorted(l)
+
+def crashes():
+	return subprocess.run(['/etc/dmesg'], stdout=subprocess.PIPE).stdout \
+		.count(b'mtpfs[')
+
+def up():
+	return subprocess.Popen([PROG, '-o', 'uid=1000,gid=998', '1-1', M],
+		stderr=subprocess.DEVNULL)
+
+def on():
+	if not phone.on:
+		phone.plug()
+	if not mounted():
+		ok('it mounts', up().wait(), 0)
+
+def off():
+	if mounted():
+		ok('it unmounts', subprocess.call(['/etc/umount', M]), 0)
+	ok('nothing of it is left', until(lambda: not servers(), 5))
+
+def replug():
+	off()
+	phone.plug(False)
+	on()
+
+# f on and on, in another thread, while then does something to it
+def during(f, then):
+	t = threading.Thread(target=f)
+	t.start()
+	then()
+	t.join(9)
+	ok('who used it goes on', t.is_alive(), False)
+	ok('unmounted by itself', until(lambda: not mounted(), 3))
+	ok('and nothing is left', until(lambda: not servers(), 3))
+
+# each test begins with the phone mounted
+
+def plug():
+	off()
+	phone.plug(False)
+	phone.locked = True
+	u = up()
+	time.sleep(1.5)
+	phone.plug()                    # it only charges
+	time.sleep(1.5)
+	ok('it waits for the files', u.poll(), None)
+	phone.plug(False)               # file transfer, by another number
+	phone.locked = False
+	phone.plug()
+	ok('and mounts as they come', until(lambda: u.poll() == 0, 5))
+	ok('both storages', sorted(os.listdir(M)), ['Internal storage',
+		'SD card'])
+	s = os.stat(A)
+	ok('whose they are', (s.st_uid, s.st_gid, s.st_mode), (1000, 998,
+		0o40755))
+	ok('its server is not root', [re.search(rb'Uid:\t(\d+)', get(
+		'/proc/%d/status' % x))[1] for x in servers()], [b'0', b'1000'])
+	ok('nothing else is taken for it', subprocess.call([PROG, 'x'],
+		stderr=subprocess.DEVNULL), 1)
+
+def sizes():
+	for n in 0, 1, 499, 500, 501, 512, 1012, 16371, 16372, 16373, 16384, \
+			65524, 131060, 1048564, 1048576, 1048577, 3000000:
+		put(A + '/s', blob[:n])
+		ok('%d bytes, on the phone' % n, get(PA + '/s') == blob[:n])
+		ok('%d bytes, back' % n, get(A + '/s') == blob[:n])
+	put(A + '/s', b'more', 'ab')
+	ok('appended', get(PA + '/s') == blob[:3000000] + b'more')
+	os.unlink(A + '/s')
+
+def dates():
+	phone.own(PA + '/d', b'x')
+	for t in 1000000000, 1751000000, int(time.time()):
+		os.utime(PA + '/d', (t, t))
+		time.sleep(1.1)
+		ok('a date', os.stat(A + '/d').st_mtime, t)
+	phone.own(PA + '/d')
+
+def big():
+	n = (4 << 30) + 12345
+	phone.own(PB + '/big', b'')
+	with open(PB + '/big', 'r+b') as f:
+		f.seek(n - 5)
+		f.write(b'its e')
+	ok('more than 4 GB', os.stat(B + '/big').st_size, n)
+	with open(B + '/big', 'rb') as f:
+		f.seek(n - 6)
+		ok('its end', f.read(), b'\0its e')
+	os.unlink(B + '/big')
+
+def many():
+	os.mkdir(PA + '/many')
+	for i in range(1000):
+		put(PA + '/many/%03d ț😕' % i, b'%d' % i)
+	phone.asked = 0
+	l = [(e.name, e.stat().st_size) for e in os.scandir(A + '/many')]
+	ok('1000 names and sizes', sorted(l), [('%03d ț😕' % i, len(str(i)))
+		for i in range(1000)])
+	ok('in few requests', phone.asked < 20)
+	phone.asked = 0
+	for i in range(50):
+		put(A + '/many/new%d' % i, b'y')
+	ok('50 more, and it is not listed again', phone.asked < 500)
+	# rm reads on as it deletes
+	ok('rm -r', subprocess.call(['/bin/rm', '-r', A + '/many']), 0)
+	ok('leaves nothing', os.path.exists(PA + '/many'), False)
+
+def capitals():
+	put(A + '/a.txt', b'first')
+	put(A + '/é.txt', b'other')
+	for n in 'A.TXT', 'É.txt':
+		ok('a file by its twin', err(put, A + '/' + n, b'2'), 'EEXIST')
+		ok('a directory', err(os.mkdir, A + '/' + n), 'EEXIST')
+	ok('renamed to one', err(os.rename, A + '/é.txt', A + '/A.TXT'),
+		'EEXIST')
+	ok('nothing was lost', (get(A + '/a.txt'), get(A + '/é.txt')),
+		(b'first', b'other'))
+	os.rename(A + '/a.txt', A + '/A.Txt')
+	ok('capitals changed', sorted(os.listdir(A)), ['A.Txt', 'é.txt'])
+	ok('there too', sorted(os.listdir(PA)), ['A.Txt', 'é.txt'])
+	os.unlink(A + '/A.Txt')
+	os.unlink(A + '/é.txt')
+
+def names():
+	for n in 'a:b', 'what?', 'x|y', '"', 'back\\slash', 'x' * 255, 'a\nb':
+		for f in lambda n: put(n, b''), os.mkdir:
+			ok('no ' + ascii(n)[:12], err(f, A + '/' + n), 'EINVAL')
+	for n in ' a ', 'ελ', '😕' * 60, 'x' * 254, '.h', '-n', "it's", '$x`':
+		put(B + '/' + n, n.encode())
+		ok('the name ' + ascii(n)[:12], (n in os.listdir(B),
+			get(B + '/' + n)), (True, n.encode()))
+		os.unlink(B + '/' + n)
+	ok('beside the storages', [err(*x) for x in (
+		(put, M + '/x', b''), (os.mkdir, M + '/x'), (os.rmdir, B),
+		(os.rename, B, M + '/x'))], ['EPERM'] * 4)
+
+def dirs():
+	os.makedirs(A + '/d/e')
+	put(A + '/d/e/f', b'kept')
+	os.mkdir(A + '/g')
+	ok('a full directory', err(os.rmdir, A + '/d'), 'ENOTEMPTY')
+	ok('nor does one replace it', err(os.rename, A + '/g', A + '/d'),
+		'ENOTEMPTY')
+	os.rename(A + '/d/e', A + '/g/new')
+	ok('moved, and renamed', get(PA + '/g/new/f'), b'kept')
+	ok('to the other storage', err(os.rename, A + '/g', B + '/g'),
+		'EXDEV')
+	ok('which mv copies', (subprocess.call(['/bin/mv', A + '/g',
+		B + '/g']), get(PB + '/g/new/f'), os.listdir(PA + '/d')),
+		(0, b'kept', []))
+	ok('rm -r', subprocess.call(['/bin/rm', '-r', A + '/d', B + '/g']), 0)
+	ok('leaves nothing', os.listdir(PA) + os.listdir(PB), [])
+
+# the phone changes things by itself: the kernel trusts what it knows for 1 s
+def theirs():
+	d, p = A + '/theirs', PA + '/theirs'
+	os.mkdir(d)
+	ok('nothing yet', (os.listdir(d), err(get, d + '/n')), ([], 'ENOENT'))
+	m, top = os.stat(d).st_mtime, os.stat(A).st_mtime
+	time.sleep(1.1)
+	phone.own(p + '/n', b'new')
+	ok('a new one, by its name', err(get, d + '/n'), b'new')
+	ok('and the date of its directory', until(
+		lambda: os.stat(d).st_mtime > m, 2))
+	ok('a storage has one too', until(
+		lambda: os.stat(A).st_mtime > top, 2))
+	phone.own(p + '/n', b'another')
+	time.sleep(1.1)
+	ok('another by the same name', err(get, d + '/n'), b'another')
+	phone.own(p + '/n')
+	time.sleep(1.1)
+	ok('and none', (err(get, d + '/n'), os.listdir(d)), ('ENOENT', []))
+	phone.own(p + '/log', b'')
+	with open(p + '/log', 'r+b', 0) as w:
+		w.write(b'one ')
+		ok('what they write', err(get, d + '/log'), b'one ')
+		w.write(b'two')
+		time.sleep(1.1)
+		ok('and go on writing', err(get, d + '/log'), b'one two')
+	os.unlink(d + '/log')
+	os.rmdir(d)
+
+def full():
+	s = os.statvfs(A)
+	ok('the size of a storage', s.f_blocks * s.f_frsize, phone.size)
+	ok('and what is free', phone.left() - s.f_bavail * s.f_frsize < 4096)
+	phone.fill = phone.left() - (40 << 20)
+	def fill():
+		with open(A + '/f', 'wb', 0) as f:
+			for i in range(60):
+				f.write(blob[:1 << 20])
+	ok('a full disk', err(fill), 'ENOSPC')
+	ok('and it goes on', get(A + '/f')[:9], blob[:9])
+	# as another program there fills it
+	phone.fill -= 30 << 20
+	with open(A + '/g', 'wb', 0) as f:
+		f.write(blob[:2 << 20])
+		os.stat(A + '/g')
+		phone.fill = phone.size
+		ok('filled by another', {err(f.write, blob[:1 << 20])
+			for i in range(3)} & {'EIO', 'ENOSPC'} != set())
+	phone.fill = 0
+	put(A + '/g', b'fine')
+	ok('and it goes on again', get(A + '/g'), b'fine')
+	os.unlink(A + '/f')
+	os.unlink(A + '/g')
+
+# what is kept back fails only later: who wrote it must hear of it
+def late():
+	phone.fill = phone.size
+	f = os.open(A + '/l', os.O_WRONLY | os.O_CREAT)
+	ok('an error as it is closed', [err(os.write, f, b'x' * 100),
+		err(os.close, f)], [100, 'ENOSPC'])
+	phone.fill = 0
+	put(A + '/l', b'again')
+	ok('and no more', get(A + '/l'), b'again')
+	os.unlink(A + '/l')
+
+def breaks():
+	phone.own(PA + '/b', blob)
+	phone.break_off = 1
+	ok('the phone breaks off', err(get, A + '/b') in ('EIO', blob))
+	ok('it did', phone.break_off, 0)
+	ok('and goes on', get(A + '/b') == blob)
+	os.unlink(A + '/b')
+
+def two():
+	f = [open(A + '/t%d' % i, 'wb', 0) for i in (0, 1)]
+	for i in range(0, 900000, 30000):
+		for x in f:
+			x.write(blob[i:i + 30000])
+	for x in f:
+		x.close()
+	ok('two files by turns', [get(PA + '/t%d' % i) == blob[:900000]
+		for i in (0, 1)], [True, True])
+	f = os.open(A + '/t0', os.O_RDWR)
+	os.pwrite(f, b'end', 2000000)
+	ok('a hole', (os.pread(f, 9, 1999997), os.pread(f, 3, 900000),
+		os.fstat(f).st_size), (b'\0\0\0end', b'\0\0\0', 2000003))
+	os.ftruncate(f, 5)
+	ok('cut', os.pread(f, 99, 0), blob[:5])
+	os.close(f)
+	# in a process of its own, as a page fault would hold the phone up
+	subprocess.call(['/bin/python3', '-Ic', 'import mmap, sys\n'
+		'f = open(sys.argv[1], "r+b")\n'
+		'mmap.mmap(f.fileno(), 0)[4000:4004] = b"mmap"', A + '/t1'])
+	ok('through mmap', until(lambda: get(PA + '/t1')[3999:4005] ==
+		blob[3999:4000] + b'mmap' + blob[4004:4005], 3))
+	os.unlink(A + '/t0')
+	os.unlink(A + '/t1')
+
+# the same random calls to the phone and to a directory in memory
+def same():
+	T = A + '/same', '/tmp/model'
+	fds, log, n, end = {}, [], 0, time.time() + 12
+	for d in T:
+		os.mkdir(d)
+	def path():
+		return '/' + R.choice(['', 'd1/', 'd2/', 'd1/sub/', 'd 3/']) + \
+			R.choice(['a', 'b', 'c.txt', 'é ț.jpg', '😕', 'o' * 160,
+			'd1', 'd2'])
+	def both(what, f):
+		n = [err(f, i) for i in (0, 1)]
+		log.append(what + (str(n[0])[:50],))
+		if n[0] != n[1]:
+			ok('\n  '.join(map(str, log[-9:])), n[0], n[1])
+			raise StopIteration
+		return n[0]
+	def tree(i):
+		return {p[len(T[i]):]: os.path.isdir(p) or get(p)
+			for d, ds, fs in os.walk(T[i]) for x in ds + fs
+			for p in [d + '/' + x]}
+	def used(*l):
+		return any(k[0].startswith(p) for k in fds for p in l)
+	try:
+		while time.time() < end:
+			op, p, q, n = R.randrange(20), path(), path(), n + 1
+			s = R.choice([1, 500, 512, 4096, 5000, 65536, 1 << 20,
+				1500000])
+			at = R.choice([0, 0, 1, 4096, 5000, 100001, 1 << 20,
+				3000000])
+			k = R.choice(list(fds)) if fds else None
+			h, j = fds.get(k), R.randrange(999)
+			if op < 4 and len(fds) < 4:
+				fl = R.choice([0, os.O_CREAT, os.O_CREAT | os.O_TRUNC,
+					os.O_CREAT | os.O_EXCL]) | R.choice([0, 2, 2])
+				h = [0, 0]
+				def f(i):
+					h[i] = os.open(T[i] + p, fl, 0o644)
+				if both(('open', p, fl), f) is None:
+					fds[p, n] = h
+			elif op < 8 and k:
+				both(('write', k, s, at),
+					lambda i: os.pwrite(h[i], blob[j:j + s], at))
+			elif op < 10 and k:
+				both(('read', k, s, at), lambda i: os.pread(h[i], s, at))
+			elif op == 10 and k:
+				both(('cut', k, at), lambda i: os.ftruncate(h[i], at))
+			elif op == 11 and k:
+				both(('close', k), lambda i: os.close(h[i]))
+				del fds[k]
+			elif op == 12:
+				both(('cut', p, j), lambda i: os.truncate(T[i] + p, j))
+			elif op == 13 and not used(p):
+				both(('unlink', p), lambda i: os.unlink(T[i] + p))
+			elif op == 14:
+				both(('mkdir', p), lambda i: os.mkdir(T[i] + p))
+			elif op == 15:
+				both(('rmdir', p), lambda i: os.rmdir(T[i] + p))
+			elif op < 18 and not used(p, q):
+				both(('rename', p, q),
+					lambda i: os.rename(T[i] + p, T[i] + q))
+			elif op == 18:
+				both(('list', p), lambda i: sorted(os.listdir(
+					os.path.dirname(T[i] + p))))
+			elif n % 9 == 0:
+				both(('tree',), tree)
+		for k, h in fds.items():
+			both(('close', k), lambda i: os.close(h[i]))
+		both(('tree',), tree)
+		ok('many calls', n > 50)
+	except StopIteration:
+		pass
+	shutil.rmtree(T[0], ignore_errors=True)
+	shutil.rmtree(T[1])
+
+def reads():
+	while err(get, A + '/k') == blob:
+		pass
+
+def writes():
+	while err(put, A + '/w', blob) is None:
+		pass
+
+# killed while the phone sends a large piece, or takes one
+def killed():
+	phone.own(PA + '/k', blob)
+	for f in (reads, writes) * 3:
+		on()
+		def kill():
+			phone.sends = phone.takes = 0
+			ok('it is at it', until(lambda: 100000 < (phone.sends
+				if f is reads else phone.takes), 5))
+			os.kill(servers()[-1], signal.SIGKILL)
+		during(f, kill)
+		t = time.time()
+		ok('it mounts again', up().wait(), 0)
+		ok('soon', time.time() - t < 9)
+		ok('and reads', err(get, A + '/k') == blob)
+		ok('and writes', err(put, A + '/w', b'new') or err(get, A + '/w'),
+			b'new')
+	os.unlink(A + '/k')
+	os.unlink(A + '/w')
+
+def pulled():
+	for f in (reads, writes) * 2:
+		on()
+		phone.own(PA + '/k', blob)
+		def pull():
+			time.sleep(.05 + R.random() * .4)
+			phone.plug(False)
+		during(f, pull)
+		for x in os.listdir(PA):
+			os.unlink(PA + '/' + x)
+
+def unmount():
+	f = os.open(A + '/u', os.O_WRONLY | os.O_CREAT)
+	os.write(f, blob[:70000])
+	ok('busy', subprocess.call(['/etc/umount', M],
+		stderr=subprocess.DEVNULL), 1)
+	os.close(f)
+	off()
+	ok('all is there', get(PA + '/u') == blob[:70000])
+	ok('and closed there', (phone.edits, phone.session), ({}, False))
+	os.unlink(PA + '/u')
+
+def one():
+	sd = phone.roots.pop(0x20001)
+	replug()
+	put(M + '/o', b'top')
+	os.mkdir(M + '/od')
+	os.rename(M + '/o', M + '/od/p')
+	os.rename(M + '/od/p', M + '/q')
+	ok('one storage is the top', (get(PA + '/q'), sorted(os.listdir(M))),
+		(b'top', ['od', 'q']))
+	ok('and its size', os.statvfs(M).f_blocks, phone.size // 4096)
+	os.unlink(M + '/q')
+	os.rmdir(M + '/od')
+	phone.roots[0x20001] = sd
+	replug()
+
+# a phone whose every answer may be nonsense
+def wild():
+	os.makedirs(PA + '/w/x')
+	for i in range(30):
+		put(PA + '/w/%d ț.jpg' % i, b'w' * i)
+	for i in range(40):
+		if not mounted():
+			phone.wild = 0
+			replug()
+		phone.wild = .5 if i % 2 else .05
+		for d in M, A, A + '/w', B:
+			err(lambda: [err(os.stat, d + '/' + x)
+				for x in os.listdir(d)])
+		err(get, A + '/w/%d ț.jpg' % (i % 30))
+		err(os.statvfs, B)
+		phone.wild = 0
+		phone.own(PA + '/w/x/e', b'')   # or it would not ask again
+		phone.own(PA + '/w/x/e')
+	ok('crashes', crashes(), 0)
+	replug()
+	ok('and all is well again', len(os.listdir(A + '/w')), 31)
+	shutil.rmtree(A + '/w')
+
+tests = [plug, sizes, dates, big, many, capitals, names, dirs, theirs, full,
+	late, breaks, two, same, killed, pulled, unmount, one, wild]
+
+# process 1 of the pretend computer, on the real root, which it cannot write
+def inside():
+	global phone, blob, R
+	os.environ.update(PATH='/bin:/etc', TZ='EET-2EEST,M3.5.0/3,M10.5.0/4')
+	time.tzset()
+	mount('proc', '/proc', 'proc')
+	mount('sysfs', '/sys', 'sysfs')
+	line = open('/proc/cmdline').read()
+	prog = get(re.search(r'prog=(\S+)', line)[1])
+	which = re.search(r'tests=(\S*)', line)[1].split(',')
+	mount('tmpfs', '/tmp', 'tmpfs', 'size=600M')
+	mount('configfs', '/sys/kernel/config', 'configfs')
+	put(PROG, prog)
+	os.chmod(PROG, 0o755)
+	os.mkdir(M)
+	seed = int(os.environ['SEED'])
+	random.seed(seed)
+	R = random.Random(seed)
+	blob = R.randbytes(6 << 20)
+	phone = Phone()
+	for t in tests:
+		if which != [''] and t.__name__ not in which:
+			continue
+		on()
+		w, t0 = count.wrong, time.time()
+		# a hang ends as the cable is pulled
+		late = threading.Timer(60, phone.plug, (False,))
+		late.start()
+		try:
+			t()
+		except Exception:
+			ok(t.__name__, traceback.format_exc()[-900:], 'its end')
+		ok(t.__name__ + ' ends in time', late.is_alive())
+		late.cancel()
+		if count.wrong != w:
+			say('in', t.__name__ + ', seed', seed)
+		if which != ['']:
+			say('%s: %.1f s' % (t.__name__, time.time() - t0))
+	off()
+	ok('crashes', crashes(), 0)
+	say('%d tried, %d wrong' % (count.tried, count.wrong))
+
+if os.getpid() == 1:
+	try:
+		inside()
+	except Exception:
+		say(traceback.format_exc())
+	libc.reboot(0x4321fedc)
+else:
+	outside()

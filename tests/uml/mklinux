@@ -18,9 +18,9 @@ ln -s $s/[!a]* $t/linux
 ln -s $s/arch/[!u]* $t/linux/arch
 git -C $s archive HEAD arch/um | bsdtar -xf - -C $t/linux
 cd $t/linux
-make ARCH=um O=$t/obj KCONFIG_ALLCONFIG=$h/config allnoconfig
+make YACC=yacc ARCH=um O=$t/obj KCONFIG_ALLCONFIG=$h/config allnoconfig
 grep '^CONFIG.*=[y"]' $h/config | grep -vxFf $t/obj/.config && exit 1
-make ARCH=um O=$t/obj linux
+make YACC=yacc ARCH=um O=$t/obj linux
 cp $t/obj/linux $h
 cd $t/e2
 $e/configure --disable-nls --disable-fuse2fs --disable-uuidd

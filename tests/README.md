@@ -134,6 +134,16 @@ change to that program, and look at a message too: it does not see letters that 
 at once, a full disk, an interrupt at a bad moment. It prints what is wrong, and a count. Run it after a
 change to that program: it is setuid root, and your letters are in its hands.
 
+## The phone
+
+`mtpfs` builds `cmd/mtpfs`, and tries it on a phone that it plays itself, inside `uml/linux`, whose USB
+port is its own device: the kernel's real usbfs and FUSE, and no root. It takes some 90 seconds, and
+prints what is wrong, and a count. The phone answers as Android's own source does, and says when it
+is asked for what would hang a real one, or lose its files: to write past an end, to delete a full
+directory, to make `A.TXT` where `a.txt` is. It also lies, breaks off, fills up, and is unplugged; and
+`mtpfs` is killed in the middle. Run it after a change to that program, and try a real phone too:
+`mtpfs same` makes the same random calls to a phone and to a directory in memory.
+
 ## The lessons
 
 `learn/try` types to each lesson of `cmd/learn` a wrong answer, and then the right one, which is in

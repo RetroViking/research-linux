@@ -89,3 +89,13 @@ CONFIG_SOUND=y
 CONFIG_SND=y
 CONFIG_SND_DRIVERS=y
 CONFIG_SND_ALOOP=y
+# a phone on a cable, which ../mtpfs plays: a port that is its own device,
+# and Android's way to be one; NO_IOMEM would hide all of USB
+CONFIG_NO_IOMEM=n
+CONFIG_USB_SUPPORT=y
+CONFIG_USB=y
+CONFIG_USB_GADGET=y
+CONFIG_USB_DUMMY_HCD=y
+CONFIG_USB_CONFIGFS=y
+CONFIG_USB_CONFIGFS_F_FS=y
+CONFIG_FUSE_FS=y
