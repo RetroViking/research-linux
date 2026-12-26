@@ -1,7 +1,7 @@
 #!/bin/sh
 : mountctl mounts a partition, disc or Android phone, mountctl -u unmounts one
 set -e
-: for mount and umount
+: for mount, umount and mtpfs
 PATH=$PATH:/etc
 
 fail() {
@@ -29,17 +29,20 @@ mounts() {
 	while read -r dev to _
 	do	case $dev,$to in
 		*,/boot*|*,/)	;;
-		simple-mtpfs-*)	printf '📱%b (%s)\n' "$to" $dev;;
+		[0-9]*)	printf '📱%b (%s)\n' "$to" $dev;;
 		/dev/*)	printf '💾%b (%s, %s)\n' "$to" $dev \
 				`size /sys/class/block/${dev##*/}`
 		esac
 	done </proc/mounts
 }
 
+: a phone calls its files MTP, and is mounted by the port of its cable
 phones() {
-	simple-mtpfs -l 2>/dev/null | while read l
-	do	grep -q "^simple-mtpfs-${l%%:*} " /proc/mounts ||
-		printf '📱%s\n' "$l"
+	for p in `grep -l MTP /sys/bus/usb/devices/*/interface`
+	do	p=${p%:*}
+		m=`cat $p/manufacturer $p/product 2>/dev/null` || :
+		grep -q "^${p##*/} " /proc/mounts ||
+		printf '📱%s (%s)\n' ${p##*/} "`echo $m`"
 	done
 }
 
@@ -77,7 +80,7 @@ case $1 in
 	: a USB disk unplugged spinning retracts its heads hard
 	: deleted, it is gone until replugged, so not a stick or a card reader
 	part=${pick##*/}
-	disk=`readlink -f "/sys/class/block/${part%%,*}"` || :
+	disk=`readlink -f "/sys/class/block/${part%%,*}" 2>/dev/null` || :
 	test -f "$disk/partition" && disk=${disk%/*}
 	case $disk,`cat "$disk/removable" 2>/dev/null` in
 	*/usb*,0)
@@ -117,6 +120,7 @@ ask() {
 	fi
 }
 
+own="-o uid=`id -u`,gid=`id -g`"
 case $pick in
 💾*)	dev=${pick#💾}
 	dev=${dev%% (*}
@@ -126,25 +130,17 @@ case $pick in
 	: ubase mount guesses no type, and wants options before the device
 	: the first three record no owner
 	: vfat first, as a stick formatted anew can keep the mark of an ext4
-	own="-o uid=`id -u`,gid=`id -g`"
 	for t in "vfat $own" "exfat $own" "ntfs3 $own" ext4 iso9660 udf
 	do	doas mount -t $t "$dev" "$to" 2>/dev/null &&
 		exec notify-send '💾 Device Mounted' "$dev mounted to $to"
 	done
 	fail "💾 $dev not mounted";;
-📱*)	n=${pick#📱}
-	n=${n%%:*}
-	phone() {
-		doas simple-mtpfs -o allow_other -o fsname=simple-mtpfs-$n \
-			--device $n "$to"
-	}
+📱*)	port=${pick#📱}
 	notify-send '❗ Note' \
 		'Remember to allow file access on your Android now.'
 	ask
-	phone || {
-		sleep 5
-		phone
-	} || fail '🤖 Android not mounted' \
+	: it waits a minute for that
+	doas mtpfs $own ${port%% *} "$to" || fail '🤖 Android not mounted' \
 		'Unlock it, allow file access, and try again.'
 	notify-send '🤖 Android Mounted' "Android device mounted to $to"
 esac

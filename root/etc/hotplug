@@ -1,6 +1,6 @@
 #!/bin/sh
 # hotplugd runs this as root for each device event, hundreds at boot
-# your groups get the devices that X, sound, ch, menu and mountctl open
+# your groups get the devices that X, sound, ch and menu open
 
 # a controller, or a connection, hci0:<handle>, which the bar shows
 # a network card that left takes with it what served it
@@ -10,20 +10,8 @@ case $ACTION,$SUBSYSTEM in
 remove,net)
 	exec pkill -f "/(sdhcp|wpa_supplicant) .*$INTERFACE"
 esac
-case $ACTION,$DEVNAME in
-add,*)	;;
-remove,bus/usb/*)
-	# a phone unplugged while mounted, or mountctl would never list it again
-	for p in `pidof simple-mtpfs`
-	do	for i in /proc/$p/fd/*
-		do	case `readlink $i` in
-			/dev/$DEVNAME*)
-				kill $p
-				break
-			esac
-		done
-	done
-	exit;;
+case $ACTION in
+add)	;;
 *)	exit
 esac
 f=/dev/$DEVNAME
@@ -62,7 +50,6 @@ snd/controlC*)
 	own audio 660
 	/etc/unmute $f;;
 snd/*)	own audio 660;;
-bus/usb/*)	own wheel 664;;
 rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler

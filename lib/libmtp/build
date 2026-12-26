@@ -1,6 +1,0 @@
-# for simple-mtpfs; MTPZ is for old Zunes, and needs libgcrypt
-url='https://github.com/libmtp/libmtp/releases/download/v$v/libmtp-$v.tar.gz'
-ver='tag https://github.com/libmtp/libmtp v'
-deps=libusb
-conf='--disable-mtpz --disable-shared'
-rm='bin/*'

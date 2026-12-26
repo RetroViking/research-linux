@@ -307,8 +307,6 @@ counts
 runs a program apart from the terminal
 .IP xkbcomp
 the keyboard's layout, for X and ch
-.IP simple-mtpfs
-mounts an Android phone, for mountctl
 .IP size
 how large a program's parts are
 .IP sleep
@@ -421,7 +419,7 @@ devices (4), which the kernel makes;
 gives them to groups
 .RS
 .IP bus/
-what is on USB, for simple-mtpfs
+what is on USB, for mtpfs
 .IP console
 main console
 .IP dri/
@@ -435,7 +433,7 @@ makes for bash
 .IP zero
 always full; always empty; endless zeros
 .IP fuse
-lets a program be a file system: simple-mtpfs
+lets a program be a file system: mtpfs
 .IP input/
 keyboard, touchpad and mouse, for X and
 .IR keyd (1)
@@ -546,6 +544,9 @@ makes a device file
 attach a file system, and detach it
 .IP mtab
 mounted file table: a link to /proc/self/mounts
+.IP mtpfs
+mounts an Android phone, for mountctl,
+.IR mtpfs (8)
 .IP passwd
 password file,
 .IR passwd (5)
@@ -704,10 +705,6 @@ shape letters; and write from right to left
 .IP libfreetype
 .IP libfontconfig
 draw letters; and find a font by name
-.IP libusb
-.IP libmtp
-.IP libfuse
-USB; Android phones; and file systems that are programs, for simple-mtpfs
 .IP libudev
 libudev-zero: tells X and libinput of the devices, as udev is not here
 .IP libinput

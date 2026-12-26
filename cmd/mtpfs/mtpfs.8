@@ -1,0 +1,67 @@
+.TH MTPFS 8
+.SH NAME
+mtpfs \- mount an Android phone
+.SH SYNOPSIS
+.B /etc/mtpfs
+[
+.BI "-o uid=" n ,gid= n
+]
+.I port directory
+.SH DESCRIPTION
+.I Mtpfs
+shows the files of a phone, which is on a USB cable, in a
+.IR directory .
+Programs then read, write, rename and delete them there as they do elsewhere,
+and what changes on the phone changes in the
+.IR directory ,
+within a second.
+The menu for disks runs it for you: see
+.IR intro (1).
+.PP
+The
+.I port
+is where the cable is plugged in, as
+.I /sys/bus/usb/devices
+names it: 1-2, for example.
+The files belong to the user and the group of
+.BR -o ,
+or to root.
+.PP
+A phone shows its files when it is unlocked, and in the mode for file
+transfer, which its USB notification offers.
+.I Mtpfs
+waits up to a minute for this.
+If the phone has two storages, its own and a card, they are two directories;
+one alone is the
+.I directory
+itself.
+.PP
+.IR Umount (8)
+ends it.
+If you pull out the cable, it unmounts itself, and what was being copied fails.
+.SH FILES
+.TP
+/dev/bus/usb/
+the cable
+.TP
+/dev/fuse
+the kernel, which asks for the files
+.SH SEE ALSO
+intro(1)
+.SH BUGS
+A phone does one thing at a time, and is slow to list a directory for the
+first time: some 30 seconds for a thousand files.
+.br
+It dates a file when it gets it, and takes no other date.
+.br
+Its disk makes no difference between a and A: a second file by such a name is
+refused, as the phone would write it over the first.
+It has no files with any of \(dq * : < > ? \e | in their names.
+.br
+An open file that is deleted is gone at once.
+.br
+32 MB of its disk stay free.
+.br
+The phone tells the time of its files by its own clock, without the zone, so
+.B TZ
+must be the zone where it is.

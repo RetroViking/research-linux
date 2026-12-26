@@ -1,4 +1,0 @@
-# for libmtp; without udev, it hears of devices over netlink
-url='https://github.com/libusb/libusb/releases/download/v$v/libusb-$v.tar.bz2'
-ver='tag https://github.com/libusb/libusb v'
-conf='--disable-udev'

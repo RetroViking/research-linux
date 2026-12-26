@@ -1,0 +1,7 @@
+# an Android phone as a directory; written here, on /dev/fuse and usbfs alone
+static=musl
+build() {
+	mkdir -p $D/etc $D/usr/man/man8
+	$CC $CFLAGS $LDFLAGS -o $D/etc/mtpfs mtpfs.c
+	cp mtpfs.8 $D/usr/man/man8
+}
