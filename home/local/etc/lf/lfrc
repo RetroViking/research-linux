@@ -16,7 +16,8 @@ cmd open &{{
 		cd "${f%/*}"
 		{	printf '%s\n' * | grep -iE "\.($1)\$"
 			printf '%s\n' "${f##*/}"
-		} | sort -n | uniq | tee $l | grep -nxF "${f##*/}" | cut -d: -f1
+		} | sort -n | uniq | tee $l | grep -nxF -e "${f##*/}" |
+			cut -d: -f1
 	}
 	t=`file "$f"`
 	case ${t##*:?} in
@@ -49,8 +50,10 @@ cmd extract %{{
 
 cmd zip ${{
 	set -f
-	bsdtar -a -cf "${1:-archive_`date +%Y%m%d_%H%M%S`}".zip \
-		`printf '%s\n' $fx | sed 's|.*/||'`
+	test "$fx"
+	: -T, as an argument @name is an archive to copy, and -name an option
+	printf '%s\n' $fx | sed 's|.*/||' |
+		bsdtar -a -cf "${1:-archive_`date +%Y%m%d_%H%M%S`}".zip -T -
 	lf -remote "send $id unselect"
 }}
 
@@ -68,6 +71,12 @@ cmd bulk-rename ${{
 	do	test "$src" = "$dst" -o -e "$dst" || mv -- "$src" "$dst"
 	done
 	lf -remote "send $id unselect"
+}}
+
+cmd copy-quoted ${{
+	: for the shell, an apostrophe too
+	printf '%s\n' $fx | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
+		xclip -sel c
 }}
 
 cmd mkdir %mkdir -p "$@"
@@ -92,7 +101,7 @@ map b %setbg $f
 map f
 map F
 map W $setsid -f $TERMINAL >/dev/null 2>&1
-map Y $printf "'%s' " $fx | xclip -sel c
+map Y copy-quoted
 map t $nsxiv -t "`pwd`" # opens thumbnail mode
 nmap <esc> cd ~/srv/media/tv
 source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script

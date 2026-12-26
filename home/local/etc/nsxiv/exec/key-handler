@@ -3,13 +3,14 @@
 IFS='
 '
 
+: ffmpeg is given no stdin, or it reads the names of the next ones as keys
 rotate() {
 	while read f; do readlink -f "$f"; done | sort -u | while read f
 	do	t=$f.${f##*.}
 		case `file "$f"` in
 		*:?image/jpeg)
 			jpegtran -rotate $1 -copy all -outfile "$t" "$f";;
-		*)	ffmpeg -v error -i "$f" -vf $2 -y "$t"
+		*)	ffmpeg -nostdin -v error -i "$f" -vf $2 -y "$t"
 		esac && mv "$t" "$f" || rm -f "$t"
 	done
 }
@@ -17,7 +18,11 @@ rotate() {
 case $1 in
 w)	read f
 	setbg "$f" &;;
-s)	while read f; do xclip -sel c -target image/png "$f"; done &&
+s)	: as PNG, which is what others ask for
+	while read f
+	do	ffmpeg -nostdin -v error -i "$f" -frames:v 1 \
+			-c:v png -f image2pipe - | xclip -sel c -t image/png
+	done &&
 	notify-send Done 'Image(s) copied to clipboard';;
 d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes &&
 	while read f; do rm -f "$f"; done &&
