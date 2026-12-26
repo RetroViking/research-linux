@@ -1,12 +1,12 @@
 # Void's, as Mozilla builds for glibc alone
 # with those of its libraries that aren't here beside it, where it looks first
 # mimeapps.list names the desktop file
-# rm: what reports to Mozilla, a list for its updater, and the AI that your
-# settings turn off; not its emoji font, or symbols as ✉ come from another
+# rm: what reports to Mozilla, a list for its updater, the AI that your
+# settings turn off, and a second emoji font, after ours in its list
 ver='packaged firefox'
 deps='gtk3 dbus libXcomposite ffmpeg'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
-	usr/lib/firefox/libmozinference.so'
+	usr/lib/firefox/libmozinference.so usr/lib/firefox/fonts'
 build() {
 	l=$D/usr/lib/firefox
 	mkdir -p $D/bin $D/usr/lib/applications
