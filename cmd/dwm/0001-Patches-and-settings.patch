@@ -36,18 +36,18 @@ And of our own:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- config.def.h | 220 ++++++++++++-----
+ config.def.h | 219 ++++++++++++-----
  config.mk    |   2 +-
  drw.c        |   7 +-
  dwm.1        | 168 ++++++++-----
  dwm.c        | 653 ++++++++++++++++++++++++++++++++++++++++++++-------
- 5 files changed, 826 insertions(+), 224 deletions(-)
+ 5 files changed, 825 insertions(+), 224 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..1a27b61 100644
+index d759236..ac8301e 100644
 --- a/config.def.h
 +++ b/config.def.h
-@@ -1,117 +1,207 @@
+@@ -1,117 +1,206 @@
  /* See LICENSE file for copyright and license details. */
  
 +#define TERMINAL "st"
@@ -294,7 +294,6 @@ index d759236..1a27b61 100644
 +	{ 0,                            XF86XK_DOS,               spawn,          RUN(TERMINAL) },
 +	{ 0,                            XF86XK_TaskPane,          spawn,          RUN(TERMINAL, "-e", "htop") },
 +	{ 0,                            XF86XK_MyComputer,        spawn,          RUN(TERMINAL, "-e", "lf", "/") },
-+	{ 0,                            XF86XK_Launch1,           spawn,          RUN("xset", "dpms", "force", "off") },
 +	{ 0,                            XF86XK_MonBrightnessUp,   spawn,          RUN("ch", "br", "5", "+") },
 +	{ 0,                            XF86XK_MonBrightnessDown, spawn,          RUN("ch", "br", "5", "-") },
  };

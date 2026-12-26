@@ -1,6 +1,6 @@
 #!/bin/sh
 # hotplugd runs this as root for each device event, hundreds at boot
-# your groups get the devices that X, sound, adb, ch and menu open
+# your groups get the devices that X, sound, ch, menu and mountctl open
 
 # a controller, or a connection, hci0:<handle>, which the bar shows
 # a network card that left takes with it what served it
@@ -63,7 +63,6 @@ snd/controlC*)
 	/etc/unmute $f;;
 snd/*)	own audio 660;;
 bus/usb/*)	own wheel 664;;
-fuse)	own root 666;;
 rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler

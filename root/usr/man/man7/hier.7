@@ -33,8 +33,6 @@ the display server, which lets programs draw on the screen
 a display server without a screen, to test a program
 .IP [
 test, by the name that scripts write in an if
-.IP adb
-speaks to an Android phone, cf /usr/lib/android-tools
 .IP addr2line
 the line of source that an address in a program comes from
 .IP ar
@@ -396,8 +394,6 @@ starts X
 a window's properties, and the text of the bar, for status
 .IP xrandr
 the screens
-.IP xset
-the keyboard's speed, and when the screen goes dark
 .IP xz
 makes files smaller: most sources come so
 .IP yes
@@ -425,7 +421,7 @@ devices (4), which the kernel makes;
 gives them to groups
 .RS
 .IP bus/
-what is on USB, for adb and simple-mtpfs
+what is on USB, for simple-mtpfs
 .IP console
 main console
 .IP dri/
@@ -814,8 +810,6 @@ letters, for dwm, st and dmenu
 .IP libXfont2
 .IP libfontenc
 X's own old fonts, which the display server needs to start
-.IP libXmuu
-the text of X's errors, for xset
 .RE
 .IP /lost+found/
 files that
@@ -904,7 +898,6 @@ the tools only builds run: yacc, m4 and flex, GNU's grep and sed, meson, the *-c
 its plugins and colours
 .IP drirc.d/
 mesa's exceptions, for single programs
-.IP android-tools/
 .IP firefox/
 .IP node/
 a program that comes already built, in a directory of its own
@@ -1127,7 +1120,7 @@ XDG_DATA_DIRS, in /etc/profile, tells GLib and GTK that their data is in /usr/li
 There are no translations, and no documentation but these pages.
 Each program has one.
 Where its makers have none, or leave it to Perl or Python to make,
-.IR adb (1)
+.IR curl (1)
 says how it shows its help.
 .SH "A LIBRARY HAS ONE NAME"
 It is the name that programs ask for, libX11.so.6.

@@ -116,7 +116,7 @@ done
 |---|---|
 | `nroff` `troff` `roff` `tbl` `eqn` `neqn` `checkeq` `deroff` `refer` `lookbib` `ptx` `prep` `tc` `tk` | they made pages for a typesetter: here `mandoc` prints the manual |
 | `plot` `graph` `spline` `t300` `t300s` `t450` `tek` `vplot` `vpr` | for plotters and terminals of the time |
-| `bas` `f77` `ratfor` `struct` `pcc` `lint` `cb` `lorder` `prof` | other languages, and what `cc -Wall`, `ar` and `ld` do. `lex`, `yacc` and `m4` are in `/usr/lib/build`, for builds alone, and `adb`, v7's debugger, is Android's name here |
+| `bas` `f77` `ratfor` `struct` `pcc` `lint` `cb` `lorder` `prof` | other languages, and what `cc -Wall`, `ar` and `ld` do. `lex`, `yacc` and `m4` are in `/usr/lib/build`, for builds alone. For `adb`, its debugger: `/etc/dmesg` says at which address a program crashed, and `objdump -d` what is there |
 | `mkfs` `icheck` `dcheck` `ncheck` `clri` `quot` `update` | v7's file system: `e2fsck` mends ours, and the kernel writes it by itself |
 | `dump` `dumpdir` `ddate` `restor` `tp` `arcv` | its tapes, and the archives of the 6th Edition |
 | `cu` `uucp` `uulog` `uux` | other computers, by telephone |

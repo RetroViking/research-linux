@@ -1,3 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/app/xset.git
-ref='tags/xset-1.*'
-deps=libXmu

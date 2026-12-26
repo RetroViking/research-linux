@@ -1,7 +1,5 @@
 # vim: filetype=sh
 
-alias adb='HOME=$XDG_DATA_HOME/android adb'
-
 # /etc is out of PATH
 # not /etc/shutdown, which is init's: it would kill its own terminal, halfway
 alias \

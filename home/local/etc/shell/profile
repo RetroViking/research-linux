@@ -38,5 +38,8 @@ then	exec >/dev/null 2>&1
 	{	printf '\377\377\0\0\0\0\0\022MIT-MAGIC-COOKIE-1\0\020'
 		dd if=/dev/urandom bs=16 count=1
 	} >$XAUTHORITY
-	exec xinit -- vt1 -keeptty -auth $XAUTHORITY
+	: the screen goes dark after 30 minutes
+	: a key held for 300 ms comes again each 20
+	exec xinit -- vt1 -keeptty -auth $XAUTHORITY \
+		-s 30 -ardelay 300 -arinterval 20
 fi
