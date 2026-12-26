@@ -2,7 +2,7 @@
 # commands [name ...]: asks our commands, and a judge, the same random
 #	questions, and prints those that they answer differently, and a count
 # the judge of ed is v7 itself (../v7/ask), and of the others GNU's, which
-#	it makes once, from cmd/coreutils/src, in gnu: three minutes
+#	it makes once, from cmd/coreutils/src, in gnu: some four minutes
 # SEED: for other questions; N: how many of each, 300; OURS: where ours are
 # what POSIX leaves open is not asked: each generator says what it avoids
 import os, random, shutil, signal, subprocess, sys, tempfile
@@ -50,18 +50,18 @@ def ed():
 	def one():
 		return C([str(R.randint(1, 5)), '$', '.', '/%s/' % rx(),
 			'?%s?' % rx(), '.+1', '$-1', '/%s/+' % rx()])
-	def some(two=True):
+	def at(two=True):
 		return C(['', one()] + [one() + C(',;') + one(), '1,$'] * two)
 	def do():
 		t = lines(most=2)
-		return C([lambda: some() + subst(['gp'], False), lambda: some() + 'p',
-			lambda: C(['', one()]) + 'd', lambda: some() + 't' + one(),
+		return C([lambda: at() + subst(['gp'], False), lambda: at() + 'p',
+			lambda: C(['', one()]) + 'd', lambda: at() + 't' + one(),
 			lambda: C(['4,5m1', '1,2m4', '4m0', '1,3m4', '2m3']),
 			lambda: C(['j', '1,3j', '2,3j']), lambda: "ka\n3m0\n'ap",
-			lambda: some(False) + '=', one,
+			lambda: at(False) + '=', one,
 			lambda: C(['', '1', '$', '1,2']) + 'c\nnew\n' + t + '.',
 			lambda: C(['', '1', '$', '2']) + C('ai') + '\n' + t + '.',
-			lambda: some() + C('gv') + '/%s/' % rx() + C(['d\n1', 'p',
+			lambda: at() + C('gv') + '/%s/' % rx() + C(['d\n1', 'p',
 				't.', 'm0', 't0', subst([], False), '.,+1p', 'ka\\\np'])])()
 	return {'f': ''.join('%d %s\n' % (i, C(WORDS)) for i in range(1, 7)),
 		's': '2\n' + ''.join(do() + '\n' for _ in range(R.randint(1, 5)))
@@ -211,7 +211,7 @@ def dd():
 def names():
 	p = q(''.join(C(['a', 'b.c', '/', '//', '.', '..', 'x.c', '-', ' '])
 		for _ in range(R.randint(0, 6))))
-	return {}, C(['basename -- ', 'dirname -- ']) + p + C(['', ''])
+	return {}, C(['basename -- ', 'dirname -- ']) + p
 # not asked: a hard link to a symbolic one, cp -R of one on a file, two files
 #	of one name into e, and ln -sf d/a d, which GNU's lets destroy d/a
 def files():
