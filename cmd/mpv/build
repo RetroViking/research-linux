@@ -8,4 +8,4 @@ deps='ffmpeg libass libplacebo libva libjpeg lua sndio
 conf='-Dprefer_static=true -Dx11=enabled -Dvaapi=enabled -Dlua=lua \
 	-Dsndio=enabled -Dalsa=disabled -Dlibcurl=disabled \
 	-Dlibarchive=disabled -Dlibmpv=false -Dmanpage-build=disabled'
-rm=usr/lib/icons
+rm='usr/lib/icons usr/lib/applications'

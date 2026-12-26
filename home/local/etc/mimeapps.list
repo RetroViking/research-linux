@@ -15,7 +15,6 @@ image/gif=img.desktop;
 image/webp=img.desktop;
 image/bmp=img.desktop;
 image/x-portable-anymap=img.desktop;
-image/x-tga=img.desktop;
 video/x-matroska=video.desktop;
 video/mp4=video.desktop;
 video/webm=video.desktop;

@@ -4,5 +4,8 @@ ver='tag https://git.enlightenment.org/old/legacy-imlib2.git v'
 deps='freetype libpng libjpeg giflib libwebp libX11 libXext'
 conf='--without-heif --without-jxl --without-j2k --without-svg --without-tiff \
 	--without-bz2 --without-lzma --without-id3 --without-ps --without-raw \
-	--without-y4m'
-rm='bin/* lib/imlib2/filters usr/lib/imlib2/data'
+	--without-y4m --without-zlib'
+# x: Amiga's, Windows' cursors and the like, which have no option
+x='ani argb ff ico lbm qoi tga xbm xpm'
+rm="bin/* lib/imlib2/filters usr/lib/imlib2/data
+	`for f in $x; do echo lib/imlib2/loaders/$f.so; done`"
