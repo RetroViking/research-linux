@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:02:11 +0200
+Subject: [PATCH] intel/perf: the counters of Haswell alone
+
+Those of 28 other GPUs held 5 MB of the driver, and took two minutes and 740 MB of
+memory of each build. The others keep their function, which is empty, so a new GPU
+in the list changes nothing here.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/intel/perf/gen_perf.py | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/intel/perf/gen_perf.py b/src/intel/perf/gen_perf.py
+index febdda21..fdacb766 100644
+--- a/src/intel/perf/gen_perf.py
++++ b/src/intel/perf/gen_perf.py
+@@ -797,6 +797,8 @@ def main():
+     gens = []
+     for xml_file in args.xml_files:
+         gens.append(Gen(xml_file))
++        if gens[-1].chipset != 'hsw':
++            gens[-1].sets = []
+ 
+ 
+     copyright = textwrap.dedent("""\
