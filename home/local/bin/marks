@@ -1,0 +1,22 @@
+#!/bin/sh
+: marks book.pdf list: gives a PDF the bookmarks of list, and drops those it has
+: list has a line for each, its page and its title
+t=`mktemp`
+trap 'rm $t' 0
+cat >$t <<\!
+var pdf = Document.openDocument(scriptArgs[0])
+var it = pdf.outlineIterator()
+while (it.item())
+	it.delete()
+read(scriptArgs[1]).split("\n").forEach(function (l) {
+	var m = l.match(/^(\d+)\s+(.*)/)
+	if (m)
+		it.insert({
+			title: m[2],
+			open: false,
+			uri: pdf.formatLinkURI({ type: "Fit", page: m[1] - 1 })
+		})
+})
+pdf.save(scriptArgs[0], "incremental")
+!
+mutool run $t "$1" "$2"
