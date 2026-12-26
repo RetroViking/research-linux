@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 01:04:52 +0200
+Subject: [PATCH] meson does not ask for libxml2, which only the tests use
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ meson.build | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/meson.build b/meson.build
+index e2826a4..de4be46 100644
+--- a/meson.build
++++ b/meson.build
+@@ -151,7 +151,6 @@ if not get_option('atk_only')
+   endif
+ endif
+ gmodule_dep = dependency('gmodule-2.0', version: gmodule_req_version)
+-libxml_dep = dependency('libxml-2.0', version: libxml_req_version)
+ 
+ x11_deps = []
+ x11_dep = dependency('x11', required: get_option('x11'))

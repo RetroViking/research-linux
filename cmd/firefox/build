@@ -4,7 +4,7 @@
 # rm: what reports to Mozilla, a list for its updater, and the AI that your
 # settings turn off; not its emoji font, or symbols as ✉ come from another
 ver='packaged firefox'
-deps='gtk3 libXcomposite ffmpeg'
+deps='gtk3 dbus libXcomposite ffmpeg'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
 	usr/lib/firefox/libmozinference.so'
 build() {

@@ -279,7 +279,7 @@ the reason goes.
 | What | Why it stays for now |
 |---|---|
 | **Dynamic programs** (61 of the 204 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **D-Bus** | Only its library is here, and no program speaks on it: Firefox and GTK do not start without the library. |
+| **D-Bus** | Only its library is here, and no program speaks on it: Firefox does not start without the library. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
