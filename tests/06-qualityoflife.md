@@ -107,7 +107,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 |---|---|
 | plug in a screen or a projector | nothing turns it on: LATER |
 | plug in a cable | the computer uses it, before Wi-Fi* |
-| plug in a USB network card, or a phone as a modem | the computer uses it*, once the kernel that `sys/config` now describes is built |
+| plug in a USB network card, or a phone as a modem | the computer uses it* |
 | plug in a mouse or a keyboard | works* |
 | join them by Bluetooth | not possible, and the menu and `man btd` say so |
 | plug in headphones | the speakers go quiet* |

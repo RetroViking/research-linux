@@ -31,6 +31,9 @@ because
 is built without a TLS library.
 .IR Rc (8)
 says how to join one without X.
+Where there is no Wi-Fi, a phone can share its own internet:
+join its hotspot with this menu,
+or connect it by its USB cable, and turn on USB tethering in its settings.
 .TP
 Super+Shift+Q
 Shut down, restart, or log out, which starts a new login.
@@ -109,6 +112,23 @@ and each new terminal says that you have mail.
 Papers of 1979 that teach the shell, ed, awk, sed and more.
 Begin with less /usr/doc/beginners.
 .TP
+.IR git (1)
+asks for your name and password when you first push to GitHub,
+which wants a token, not your password.
+This page makes one that does not end:
+.br
+https://github.com/settings/personal\-access\-tokens/new?name=laptop&expires_in=none&contents=write
+.br
+Choose All repositories there, and paste the token as the password.
+Git asks only once, and keeps it in ~/local/etc/git/credentials.
+GitHub deletes a token that nobody uses for a year.
+If you have a second account,
+put its name in the addresses of its repositories, https://\fIname\fP@github.com/...,
+or git gives them the token that it saved last.
+.TP
+/usr/games
+is out of PATH, as in v7: type /usr/games/fortune.
+.TP
 .IR notify-send (1)
 shows the messages of our scripts.
 Their icons, in ~/local/share/icons, must be PNG,
@@ -121,6 +141,31 @@ has no pip.
 python3 \-m ensurepip \-\-user puts it in your home.
 Then use
 pip3 install \-\-user \-\-only\-binary=:all: \fIname\fP
+.SH "SCANS AND BOOKS"
+.IR Scantailor-advanced (1)
+leaves the clean pages of your scans in a directory, out.
+This makes a PDF of them, in the order of their numbers:
+.PP
+.nf
+	mutool convert \-O compress\-images \-o book.pdf out
+.fi
+.PP
+The pages lose nothing, and the PDF is as small as they are.
+It takes photos and other pictures too.
+.PP
+.IR Tesseract (1)
+reads the text in a picture.
+For a book that has only pictures, make a picture of each page, then a list of them:
+.PP
+.nf
+	mkdir p
+	mutool draw \-r 300 \-c gray \-o p/%04d.png book.pdf
+	printf '%s\en' p/* >list
+	tesseract list text \-l eng+ita txt pdf
+.fi
+.PP
+The words are then in text.txt,
+and text.pdf is the book, in which you can search.
 .SH "FILMS ON YOUR TELEVISION"
 While you are logged in, all devices on your network can see
 ~/srv/media/movies and ~/srv/media/tv, and can change nothing.

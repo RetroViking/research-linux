@@ -206,10 +206,9 @@ sends each package that it builds to the release named packages of the repositor
 Only its owner can write there, so make a copy of the repository on GitHub, then:
 .TP
 1.
-On GitHub, make a token that may write your repositories' contents
-(Settings, Developer settings, Personal access tokens).
-Type git config \-\-global credential.helper store,
-and at the first push give your name there, and the token as the password.
+Make a token for git, as
+.IR intro (1)
+says.
 .TP
 2.
 Make /usr/src follow your copy: git remote set-url origin \fIaddress\fP

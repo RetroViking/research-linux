@@ -1,0 +1,3 @@
+# asks for a password once, and keeps it: intro(1) says which GitHub wants
+[credential]
+	helper = store --file $XDG_CONFIG_HOME/git/credentials
