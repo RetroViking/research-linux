@@ -84,7 +84,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | at | `time [day] [file]` | |
 | cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here | `*/5`, names, `#` |
 
-**What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. But:
+**What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. And since 2026-12-26 thousands of random calls were too, which found what the forms had not: `../compare/commands` asks them again. But:
 
 - the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
@@ -92,3 +92,5 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 - a command is not here: `sum`, `egrep`, `fgrep`, `newgrp`, and those that went on the first walk (`../01-v7ification.md`).
 
 **Not in v7, which RL's scripts run** (each conversion has to keep, or find v7's way around): `head` (it's `sed 10q`), `cut` (awk, or `expr :`), `paste`, `xargs`, `printf`, `dirname` (`expr "$f" : '\(.*\)/'`), `readlink`, `mktemp`, `env`, `id`, `install`, `seq`, `setsid`, `tput`, `flock`, `pgrep`/`pkill` (v7: `ps` and `kill`), `which` (`command -v`, itself not v7's), `hostname`, `uptime`, `free`, `zcat`, `chroot`, `locale`, and the modern daemons' own clients (`wpa_cli`, `bluetoothctl`, `ip`, …), which have no v7 counterpart.
+
+**In the 8th Edition**, of 1985, the next system of the same laboratory: `/bin/[`, `cut`, `paste`, `dirname`, `seq`, `id`, `expand`, `fold`, `uptime`, `printenv` and `compress`, with `zcat`, among its commands. Its shell has functions, `return`, `unset`, `#` comments, `${x:-y}` and the like, and two builtins of its own, `builtin` and `whatis`. It has no `$(...)`, no `$((...))` and no `${x#y}`: these are Korn's.

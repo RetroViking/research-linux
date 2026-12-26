@@ -146,8 +146,9 @@ will do:
    lacks by accident comes in: what its makers meant to have, as their own source shows. One
    such thing is known, `[`. v7's shell has the code for it, commented out (`SYSTST`, in
    `msg.c` and `xec.c`), and its `test.c` answers to that name already: Bourne didn't finish in
-   time. So `if [ ... ]` belongs, and functions, `#` and `$((...))` don't, as nothing shows
-   that they were on their way. Before you add another, find it in the source.
+   time, and the 8th Edition has it. So `if [ ... ]` belongs, and functions, `#` and `$((...))`
+   don't, as nothing shows that they were on their way. Before you add another, find it in the
+   source.
 3. **Heirloom's**, Bourne's shell as System V left it, for a job that needs functions, or is
    mostly modern programs (`menu`, `dl`, `makeall`). One form later than v7's is enough to be
    here: the purity is gone, and there's nothing left to be true to. The rest of the script may

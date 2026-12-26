@@ -50,6 +50,23 @@ What the questions don't make plain, or what is easily taken for something else.
 - **/usr/spool**: work that waits, for the printer (`lpd`), the hour (`at`), the telephone (`uucp`) or the reader (`mail`). Mail had moved each time: `mailbox` in the home (1st Edition), `.mail` (6th), and `/usr/spool/mail` in v7's `mail.c`, while v7's own hier(7) and login(1) say `/usr/mail`.
 - **/usr/mdec**: programs for the bare machine, which run with no system: the boot blocks, one for each kind of disk, that `dd` copies to block 0. They are needed once in the life of a disk. What the letters stand for, nobody could say when it was [asked in 2022](https://www.tuhs.org/pipermail/tuhs/2022-November/026724.html).
 
+## After v7: what the same people did next
+
+v7 had no network, no windows and no disk that comes and goes, so "in v7's spirit" can be made to mean anything there. The next editions of the same laboratory are evidence: the 8th (1985) and the 10th (1989), `Dan_Cross_v8` and `Dan_Cross_v10` in the same archive.
+
+| What v7 did not have | Their answer | Ours |
+|---|---|---|
+| Processes as files | `/proc`, in the 8th: `rc` mounts it | the same |
+| A table of disks, a table of jobs | `/etc/fstab` and `/etc/crontab`, in the 8th | the same |
+| Disks that mend themselves | In the 8th, `rc` runs `fsck -p`, and restarts when it answers 4. `/lost+found` | the same, with `e2fsck` |
+| A network | Programs that set up each card and wait on it, in the background. `rc` starts them by their full names, as nobody types them: `/usr/ipc/mgrs/ipconfig`, in the 10th | `/etc/sdhcp` and `/etc/wpa_supplicant`, started by `/etc/hotplug` |
+| Windows | They ran in the terminal, another computer. So their programs were loaded into it, and had a section of the manual, 9, with sections of its own | X is a program of this computer, so it is in `/bin`, and its pages in section 1 |
+| The system's source with the rest | `/usr/sys` in the 8th, `/usr/src/sys` in the 10th | `/usr/src/sys` |
+| What only the super-user should run | `chown`, `chgrp`, `su`, `login`, `renice` and `reboot` left `/bin` for `/etc`, and section 1 for 8 | `/bin`, as in v7: makefiles and people call them by their short names |
+| `[` | `/bin/[`, in the 8th: Bourne's, at last | the same |
+
+So the second of the three questions, who opens it, went on placing files when the first, the two disks, had begun to lose its reason. [commands.md](commands.md) has what their shell and commands got.
+
 ## What follows here
 
 - There is one disk, so the first question is gone, and the second halves with it: one `/bin`, and no `/usr/tmp`. To bring them back would be the letter without its reason. Nor is there a place for programs that people share, as `/usr/public` was in 4.2BSD ("binaries of user programs - write permission to everyone"): there is one person.
