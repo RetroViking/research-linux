@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 17:48:55 +0200
+Subject: [PATCH] execvp: what is no program is a script for sh, as in v7
+
+A script without a first line for the kernel ran from a shell, and not from nice, time, env, xargs or find. POSIX asks this of execvp and execlp, and v7's did it. execvpe does it too, and posix_spawnp, which share the code: the child of posix_spawn has a small stack of its own, which must now hold a copy of argv. No malloc, as a child of vfork may be here, and it would leak in its parent.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/process/execvp.c      | 20 ++++++++++++++++++--
+ src/process/posix_spawn.c |  5 ++++-
+ 2 files changed, 22 insertions(+), 3 deletions(-)
+
+diff --git a/src/process/execvp.c b/src/process/execvp.c
+index ef3b9dd..a95a747 100644
+--- a/src/process/execvp.c
++++ b/src/process/execvp.c
+@@ -6,6 +6,22 @@
+ 
+ extern char **__environ;
+ 
++/* what is no program is a script of sh, as in v7
++ * no malloc, as a child of vfork may be here */
++static int run(const char *path, char *const argv[], char *const envp[])
++{
++	size_t n = 0;
++
++	execve(path, argv, envp);
++	if (errno != ENOEXEC) return -1;
++	while (argv[n]) n++;
++	char *sh[n+2];
++	sh[0] = "sh";
++	sh[1] = (char *)path;
++	memcpy(sh+2, argv+1, n*sizeof *sh);
++	return execve("/bin/sh", sh, envp);
++}
++
+ int __execvpe(const char *file, char *const argv[], char *const envp[])
+ {
+ 	const char *p, *z, *path = getenv("PATH");
+@@ -16,7 +32,7 @@ int __execvpe(const char *file, char *const argv[], char *const envp[])
+ 	if (!*file) return -1;
+ 
+ 	if (strchr(file, '/'))
+-		return execve(file, argv, envp);
++		return run(file, argv, envp);
+ 
+ 	if (!path) path = "/usr/local/bin:/bin:/usr/bin";
+ 	k = strnlen(file, NAME_MAX+1);
+@@ -36,7 +52,7 @@ int __execvpe(const char *file, char *const argv[], char *const envp[])
+ 		memcpy(b, p, z-p);
+ 		b[z-p] = '/';
+ 		memcpy(b+(z-p)+(z>p), file, k+1);
+-		execve(b, argv, envp);
++		run(b, argv, envp);
+ 		switch (errno) {
+ 		case EACCES:
+ 			seen_eacces = 1;
+diff --git a/src/process/posix_spawn.c b/src/process/posix_spawn.c
+index 8294598..5bffb5d 100644
+--- a/src/process/posix_spawn.c
++++ b/src/process/posix_spawn.c
+@@ -172,7 +172,10 @@ int posix_spawn(pid_t *restrict res, const char *restrict path,
+ 	char *const argv[restrict], char *const envp[restrict])
+ {
+ 	pid_t pid;
+-	char stack[1024+PATH_MAX];
++	size_t n = 0;
++	/* execvpe copies argv to it, to run a script */
++	while (argv[n]) n++;
++	char stack[1024+PATH_MAX+(n+2)*sizeof *argv];
+ 	int ec=0, cs;
+ 	struct args args;
+ 
