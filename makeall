@@ -456,7 +456,12 @@ place() {
 	# 700, as an old setuid program may have a hole
 	# no version, if a release that $p needs had it forgotten
 	# -e, so that a full disk stops it
-	test -f files && doas sh -ec 'rm -rf old
+	# but one of -b's that was cut short has it in old already
+	test -f files && doas sh -ec 'case $1 in
+		-b)	test ! -f old/.files || exit 0;;
+		*)	rm -rf back
+		esac
+		rm -rf old
 		mkdir -m 700 old
 		while read f
 		do	if [ -d "$f" -a ! -h "$f" ]
@@ -467,7 +472,7 @@ place() {
 			fi
 		done
 		cat version 2>/dev/null >old/.version || :
-		cp files old/.files' <files
+		cp files old/.files' sh "$opt" <files
 	# before they are there; a first build would name them all
 	test -f files && news -13 new
 	# by rename, so that a running program keeps its old copy
@@ -596,19 +601,20 @@ retrim() {
 
 # -b: puts back the version that place kept of $p, and keeps this one
 # with static programs alone, as musl's libc.so may be what is bad
+# back: what is still to go there; one cut short goes on from it
 back() {
 	PATH=/bin
 	cd $P
-	test -d old || die "$p: no version before it is kept"
-	v=`doas cat old/.version`
-	doas cat old/.files >files.new
-	doas mv old back
+	test -d back -o -d old || die "$p: no version before it is kept"
+	test -d back || doas mv old back
+	v=`doas cat back/.version`
+	doas cat back/.files >files.new
 	D=$S/$P/back
 	others
 	place
 	echo "$b" >bad
-	doas rm -rf back
 	installed
+	doas rm -rf back
 }
 
 # -d: package $p, its file in the release and its directory
@@ -679,6 +685,7 @@ one() (
 		exit 2
 	esac
 	how=pkg m=
+	test -z "$opt" -a -d $P/back && opt=-b why=$p
 	case $opt,$why in
 	-b,$p)	how=back v="the version before";;
 	-r,$p)	how=retrim v="by its recipe as it is now";;
