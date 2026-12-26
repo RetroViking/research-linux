@@ -8,8 +8,6 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 	do	p=${f%/*} p=${p#*/}
 		read v _ <$f
 		v=${v##*/} v=${v#$p-}
-		# Alpine's mako is another program
-		grep -q '^	pymod ' ${f%/*}/build && p=py3-$p
 		echo "= $p $v"
 	done
 	# _p20261212 is a snapshot, -r3 Alpine's third build
@@ -22,7 +20,7 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 BEGIN {
 	n = split("node nodejs python python3 gtk3 gtk+3.0 " \
 		"tesseract tesseract-ocr procps procps-ng opendoas doas " \
-		"libnl libnl3 lpeg lua-lpeg tsp ts py3-pyyaml py3-yaml " \
+		"libnl libnl3 lpeg lua-lpeg tsp ts " \
 		"intel-vaapi-driver libva-intel-driver", w)
 	for (i = 1; i < n; i += 2)
 		name[w[i]] = w[i + 1]
