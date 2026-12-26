@@ -6,7 +6,8 @@ LC_ALL=C export LC_ALL
 T=/tmp/p$$
 # the name of the root window, which dwm shows
 bar() { xprop -root -f WM_NAME 8s -set WM_NAME "$1"; }
-trap 'rm -f $T; bar ""; exit' 0 1 2 3 15
+trap 'rm -f $T; bar ""' 0
+trap exit 1 2 3 15
 
 B=`echo /sys/class/power_supply/BAT?*`
 W=`echo /sys/class/net/w*`
@@ -39,17 +40,15 @@ torr() {
 	test $t -ne 0 && t="  TORR $t  ::" || t=
 }
 
-# by name, as lookups can fail alone, and -4, or IPv6 hides a dead IPv4
+# by name, as lookups can fail alone
+# -4, or IPv6 would hide a dead IPv4
 netchk() { ping -4n -c 1 -W 3 one.one.one.one >/dev/null 2>&1; echo $? >$T; }
 
 trap tsk 10
 trap torr 12
 trap : 35
 
-td=`date '+%d %b (%a), %R'`
-# without a network the name takes 5 s to fail
 echo 0 >$T
-netchk &
 torr
 
 while :
