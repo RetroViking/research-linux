@@ -63,16 +63,17 @@ try() {
 	git diff --quiet FETCH_HEAD $c && echo "$1: upstream has it all"
 }
 
-n=0
+n=0 l=
 for f in `printf '%s\n' sys/*.patch */*/*.patch |
 	sed 's|/[^/]*$||' | sort -u`
 do	p=${f##*/}
 	case " ${*:-$p} " in
 	*" $p "*)	try $p $f &
+		l="$l $f/*.patch"
 		n=`expr $n + 1`
 		test `expr $n % 12` != 0 || wait
 	esac
 done
 wait
-set -- sys/*.patch */*/*.patch
+set -- $l
 echo "$# patches"
