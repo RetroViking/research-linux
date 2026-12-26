@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 16:55:40 +0200
+Subject: [PATCH] input: A terminal goes on after the end of a file, and after
+ a signal
+
+The end of the file that read(1) meets stays in basepf.eof since 69786bc
+("input: Fix pungetc on PEOF"), and then each later read fails at once,
+without a look at the terminal.  A signal counts as the end too, so a
+script that traps SIGINT at its prompt can never ask again:
+
+	trap : 2
+	until read x; do echo again; done
+
+prints again for ever after one ^C, and ^D at a read ends an interactive
+shell.  dash 0.5.12, ksh and bash read on.
+
+Forget the end once read(1) has returned.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/input.c | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/input.c b/src/input.c
+index e9b9d33..7efbd5d 100644
+--- a/src/input.c
++++ b/src/input.c
+@@ -644,8 +644,11 @@ popfile(void)
+ 	INTOFF;
+ 	parsefile = pf->prev;
+ 	pf->prev = NULL;
+-	if (pf == &basepf)
++	if (pf == &basepf) {
++		/* a terminal goes on after ^D, and after a signal */
++		pf->eof = 0;
+ 		goto out;
++	}
+ 
+ 	if (pf->fd >= 0)
+ 		close(pf->fd);
