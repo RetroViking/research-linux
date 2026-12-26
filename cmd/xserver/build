@@ -1,25 +1,24 @@
 # main, for TearFree
+# no XDMCP, by which another computer's screen logs in here
 # Xvfb is Claude's test server
 # no setuid wrapper: it drops root anyway where the GPU has a kernel driver
 # built-ins, as there are no X font directories
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
 deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
-	libXau libXdmcp xtrans libpciaccess libudev-zero mesa xkbcomp
+	libXau xtrans libpciaccess libudev-zero mesa xkbcomp
 	xkeyboard-config libX11 libXext libressl'
 conf='-Dxorg=true -Dxephyr=false -Dxnest=false -Dglamor=true \
 	-Dsystemd_logind=false -Dxwayland=false -Dxkb_dir=/usr/lib/X11/xkb \
 	-Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
-	-Dlinux_apm=false -Dlinux_acpi=false'
-# rm: modules for drivers other than modesetting, and for X's own tests
+	-Dlinux_apm=false -Dlinux_acpi=false -Dxdmcp=false \
+	-Dxdm-auth-1=false -Ddga=false -Ddri1=false -Dxvmc=false \
+	-Dint10=false -Dvgahw=false -Dxf86-input-inputtest=false'
+# rm: what has no option: modules for drivers other than modesetting
 # protocol.txt is read only with SELinux, XSecurity or dtrace, all off
 rm='bin/gtf lib/xorg/protocol.txt
 	lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
-	lib/xorg/modules/libint10.so lib/xorg/modules/libshadowfb.so
-	lib/xorg/modules/libvgahw.so lib/xorg/modules/libwfb.so
-	lib/xorg/modules/input/inputtest_drv.so usr/include/xorg/exa.h
-	usr/include/xorg/fbdevhw.h usr/include/xorg/shadowfb.h
-	usr/include/xorg/vbe*.h usr/include/xorg/vgaHW.h
-	usr/include/xorg/wfbrename.h usr/include/xorg/xf86int10.h
-	usr/include/xorg/xf86-input-inputtest-protocol.h usr/man/man4/exa.4
-	usr/man/man4/fbdevhw.4 usr/man/man4/inputtestdrv.4'
+	lib/xorg/modules/libshadowfb.so lib/xorg/modules/libwfb.so
+	usr/include/xorg/exa.h usr/include/xorg/fbdevhw.h
+	usr/include/xorg/shadowfb.h usr/include/xorg/wfbrename.h
+	usr/man/man4/exa.4 usr/man/man4/fbdevhw.4'
