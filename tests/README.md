@@ -18,6 +18,9 @@ To run one, tell Claude "do the next test", or name it: "do test 03".
 5. Do the test, by the global `CLAUDE.md`'s rules: fix the bugs, and put what waits for the
    user's word in `TODO.txt`, under DECIDE. Before proposing a change, see that it wasn't
    decided against: `git log -i --grep=<name>` says so, as does your memory.
+   What changes in `home/local` goes to the user's own `~/local` too, as a patch, before the commit:
+   `git diff HEAD -- home/local | patch -d ~/local -p3`. Never as a copy, which twice has erased lines
+   that only the live file had.
 6. Correct what the test's file says that is no longer true. Then put a short note in the
    place of `begun`, what was done and what was found, and commit and push. The repo is
    public, so nothing private goes in the note.
