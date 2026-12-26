@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:09:38 +0200
+Subject: [PATCH] ps, pidof: a name with blanks or parentheses in it
+
+fscanf's %s ends at a blank, so of a process named Web Content, as
+Firefox's are, only the pid and Web were read, and each later field kept
+what the process before it had left there: its parent, its terminal and
+its time on the processor.  ps -A printed no name for one named x y.
+
+Read the line, and take the last ) for the end of the name, as proc(5)
+says.  One that ended between the open and the read is left out.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ libutil/proc.c | 26 ++++++++++++++------------
+ 1 file changed, 14 insertions(+), 12 deletions(-)
+
+diff --git a/libutil/proc.c b/libutil/proc.c
+index 9c4b503..36cc8c4 100644
+--- a/libutil/proc.c
++++ b/libutil/proc.c
+@@ -44,29 +44,31 @@ parsecmdline(pid_t pid, char *buf, size_t siz)
+ int
+ parsestat(pid_t pid, struct procstat *ps)
+ {
+-	char path[PATH_MAX];
++	char path[PATH_MAX], buf[BUFSIZ], *l, *r;
+ 	FILE *fp;
+-	size_t len;
++	size_t n;
+ 
+ 	snprintf(path, sizeof(path), "/proc/%d/stat", pid);
+ 	if (!(fp = fopen(path, "r")))
+ 		return -1;
+-	fscanf(fp, "%d %s %c %d %d %d %d %d %u %lu %lu %lu %lu %lu %lu",
+-	       &ps->pid, ps->comm,
++	n = fread(buf, 1, sizeof(buf) - 1, fp);
++	buf[n] = '\0';
++	fclose(fp);
++	/* the name may have blanks and ')' in it: it ends at the last one */
++	if (!(l = strchr(buf, '(')) || !(r = strrchr(buf, ')')))
++		return -1;
++	*r = '\0';
++	ps->pid = pid;
++	strlcpy(ps->comm, l + 1, sizeof(ps->comm));
++	sscanf(r + 1, " %c %d %d %d %d %d %u %lu %lu %lu %lu %lu %lu"
++	       " %ld %ld %ld %ld %ld %ld %llu %lu %ld %ld",
+ 	       &ps->state, &ps->ppid, &ps->pgrp,
+ 	       &ps->sid, &ps->tty_nr, &ps->tpgid, &ps->flags,
+ 	       &ps->minflt, &ps->cminflt, &ps->majflt, &ps->cmajflt,
+-	       &ps->utime, &ps->stime);
+-	fscanf(fp, "%ld %ld %ld %ld %ld %ld %llu %lu %ld %ld",
++	       &ps->utime, &ps->stime,
+ 	       &ps->cutime, &ps->cstime, &ps->priority, &ps->nice,
+ 	       &ps->num_threads, &ps->itrealvalue, &ps->starttime,
+ 	       &ps->vsize, &ps->rss, &ps->rsslim);
+-	/* Filter out '(' and ')' from comm */
+-	if ((len = strlen(ps->comm)) > 0)
+-		len--;
+-	ps->comm[len] = '\0';
+-	memmove(ps->comm, ps->comm + 1, len);
+-	fclose(fp);
+ 	return 0;
+ }
+ 

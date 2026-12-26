@@ -1,0 +1,97 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:09:38 +0200
+Subject: [PATCH] id: without a user, the groups are those of this process
+
+It gave those that /etc/group names now, though a group added since the
+login is not in force until the next one, and doas or a namespace may
+have taken some away.  id(1) says of the calling process, and POSIX too.
+
+A group without a name is its number alone, as POSIX says.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ id.c | 36 ++++++++++++++++++++++++++----------
+ 1 file changed, 26 insertions(+), 10 deletions(-)
+
+diff --git a/id.c b/id.c
+index 38a1525..8bb01d2 100644
+--- a/id.c
++++ b/id.c
+@@ -21,6 +21,23 @@ static int gflag = 0;
+ static int uflag = 0;
+ static int Gflag = 0;
+ static int nflag = 0;
++static int self = 0;
++
++/* the groups of pw, its own first; of this process, those it really has */
++static int
++grouplist(struct passwd *pw, gid_t *groups)
++{
++	int n = NGROUPS_MAX;
++
++	if (!self) {
++		getgrouplist(pw->pw_name, pw->pw_gid, groups, &n);
++		return n;
++	}
++	groups[0] = pw->pw_gid;
++	if ((n = getgroups(NGROUPS_MAX - 1, groups + 1)) < 0)
++		eprintf("getgroups:");
++	return n + 1;
++}
+ 
+ static void
+ groupid(struct passwd *pw)
+@@ -30,8 +47,7 @@ groupid(struct passwd *pw)
+ 	int ngroups;
+ 	int i;
+ 
+-	ngroups = NGROUPS_MAX;
+-	getgrouplist(pw->pw_name, pw->pw_gid, groups, &ngroups);
++	ngroups = grouplist(pw, groups);
+ 	for (i = 0; i < ngroups; i++) {
+ 		gid = groups[i];
+ 		/* the first is the user's own, which /etc/group may name too */
+@@ -75,20 +91,17 @@ user(struct passwd *pw)
+ 
+ 	printf("uid=%u(%s)", pw->pw_uid, pw->pw_name);
+ 	printf(" gid=%u", pw->pw_gid);
+-	if (!(gr = getgrgid(pw->pw_gid)))
+-		eprintf("getgrgid:");
+-	printf("(%s)", gr->gr_name);
++	if ((gr = getgrgid(pw->pw_gid)))
++		printf("(%s)", gr->gr_name);
+ 
+-	ngroups = NGROUPS_MAX;
+-	getgrouplist(pw->pw_name, pw->pw_gid, groups, &ngroups);
++	ngroups = grouplist(pw, groups);
+ 	for (i = 0; i < ngroups; i++) {
+ 		gid = groups[i];
+ 		if (i && gid == pw->pw_gid)
+ 			continue;
+ 		printf("%s%u", !i ? " groups=" : ",", gid);
+-		if (!(gr = getgrgid(gid)))
+-			eprintf("getgrgid:");
+-		printf("(%s)", gr->gr_name);
++		if ((gr = getgrgid(gid)))
++			printf("(%s)", gr->gr_name);
+ 	}
+ 	putchar('\n');
+ }
+@@ -125,6 +138,8 @@ userid(uid_t id)
+ 		else
+ 			eprintf("getpwuid %d: no such user\n", id);
+ 	}
++	if (self)
++		pw->pw_gid = getgid();
+ 	if (Gflag)
+ 		groupid(pw);
+ 	else
+@@ -163,6 +178,7 @@ main(int argc, char *argv[])
+ 
+ 	switch (argc) {
+ 	case 0:
++		self = 1;
+ 		userid(getuid());
+ 		break;
+ 	case 1:

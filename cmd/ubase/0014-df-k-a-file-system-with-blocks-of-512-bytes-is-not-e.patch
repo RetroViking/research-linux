@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 22:09:38 +0200
+Subject: [PATCH] df -k: a file system with blocks of 512 bytes is not empty
+
+512 / 1024 is 0 in integers, so a FAT with clusters of 512 bytes had 0
+blocks in all.  Multiply first.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ df.c | 8 +++-----
+ 1 file changed, 3 insertions(+), 5 deletions(-)
+
+diff --git a/df.c b/df.c
+index 47f3c3a..fe1b887 100644
+--- a/df.c
++++ b/df.c
+@@ -59,15 +59,13 @@ mnt_show(const char *fsname, const char *dir)
+ 	struct statvfs s;
+ 	unsigned long long total, used, avail;
+ 	int capacity = 0;
+-	int bs;
+ 
+ 	if (statvfs(dir, &s) < 0)
+ 		return -1;
+ 
+-	bs = s.f_frsize / blksize;
+-	total = s.f_blocks * bs;
+-	avail = s.f_bavail * bs;
+-	used = total - s.f_bfree * bs;
++	total = s.f_blocks * s.f_frsize / blksize;
++	avail = s.f_bavail * s.f_frsize / blksize;
++	used = total - s.f_bfree * s.f_frsize / blksize;
+ 
+ 	if (used + avail) {
+ 		capacity = (used * 100) / (used + avail);
