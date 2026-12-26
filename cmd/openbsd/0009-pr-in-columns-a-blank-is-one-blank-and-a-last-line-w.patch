@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:54:40 +0200
+Subject: [PATCH] pr: in columns, a blank is one blank, and a last line without
+ its newline is not lost
+
+Where one blank had to be printed, it was not counted, and printed again: pr -2 doubled each blank of the text. And the last page took the end of the file for a line, or the last line for the end: it wrote what was left in memory, or lost that line.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ usr.bin/pr/pr.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/usr.bin/pr/pr.c b/usr.bin/pr/pr.c
+index 33226ec..9d70ce7 100644
+--- a/usr.bin/pr/pr.c
++++ b/usr.bin/pr/pr.c
+@@ -547,7 +547,8 @@ vertcol(int argc, char *argv[])
+ 		    /*
+ 		     * check to see if "last" page needs to be reordered
+ 		     */
+-		    --cvc;
++		    if (vc[cvc-1].cnt < 0)
++			--cvc;	/* the end of the file, not a line */
+ 		    if ((rc != NORMAL) && cvc && ((mvc-cvc) >= clcnt)){
+ 			pln = cvc/clcnt;
+ 			if (cvc % clcnt)
+@@ -584,7 +585,7 @@ vertcol(int argc, char *argv[])
+ 				if (otln(vc[tvc].pt, cnt, &ips, &ops, 1))
+ 				    goto out;
+ 				tvc += pln;
+-				if (tvc > cvc)
++				if (tvc >= cvc)
+ 				    break;
+ 			    }
+ 			    /*
+@@ -1301,6 +1302,7 @@ otln(char *buf, int cnt, int *svips, int *svops, int mor)
+ 		 */
+ 		if (ips - ops == 1) {
+ 			putchar(' ');
++			++ops;
+ 			break;
+ 		}
+ 		/*
+@@ -1353,6 +1355,7 @@ otln(char *buf, int cnt, int *svips, int *svops, int mor)
+ 		 */
+ 		if (ips - ops == 1) {
+ 			putchar(' ');
++			++ops;
+ 			break;
+ 		}
+ 		/*

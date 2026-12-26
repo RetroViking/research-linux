@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 13:55:24 +0200
+Subject: [PATCH] cmp: char, not byte, as POSIX and v7 have it
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cmp.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/cmp.c b/cmp.c
+index 83ab149..8cca801 100644
+--- a/cmp.c
++++ b/cmp.c
+@@ -62,7 +62,7 @@ main(int argc, char *argv[])
+ 			break;
+ 		} else if (!lflag) {
+ 			if (!sflag)
+-				printf("%s %s differ: byte %zu, line %zu\n",
++				printf("%s %s differ: char %zu, line %zu\n",
+ 				       argv[0], argv[1], n, line);
+ 			same = 0;
+ 			break;
