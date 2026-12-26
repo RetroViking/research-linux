@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:21:19 +0200
+Subject: [PATCH] regex: a byte that is no character is one of its own
+
+One of them, as in a text in Latin-1, and regexec found nothing in the whole line, in a locale of UTF-8. In that of C each byte is a character already, by the same number.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/regex/regexec.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/regex/regexec.c b/src/regex/regexec.c
+index fd7a156..222d750 100644
+--- a/src/regex/regexec.c
++++ b/src/regex/regexec.c
+@@ -39,6 +39,7 @@
+ #include <regex.h>
+ 
+ #include "tre.h"
++#include "../multibyte/internal.h"
+ 
+ #include <assert.h>
+ 
+@@ -54,8 +55,9 @@ tre_fill_pmatch(size_t nmatch, regmatch_t pmatch[], int cflags,
+     /* from str_byte: a step back leaves pos_add_next of another character */ \
+     prev_c = next_c; pos = str_byte - (const char *)string;                   \
+     if ((pos_add_next = mbtowc(&next_c, str_byte, MB_LEN_MAX)) <= 0) {        \
+-        if (pos_add_next < 0) { ret = REG_NOMATCH; goto error_exit; }         \
+-        else pos_add_next++;                                                  \
++        /* a byte that is no character is one of its own, as in C's locale */ \
++        if (pos_add_next < 0) next_c = CODEUNIT(*str_byte);                   \
++        pos_add_next = 1;                                                     \
+     }                                                                         \
+     str_byte += pos_add_next;                                                 \
+   } while (0)
+@@ -456,7 +458,6 @@ tre_tnfa_run_parallel(const tre_tnfa_t *tnfa, const void *string,
+ 
+   *match_end_ofs = match_eo;
+   ret = match_eo >= 0 ? REG_OK : REG_NOMATCH;
+-error_exit:
+   xfree(buf);
+   return ret;
+ }

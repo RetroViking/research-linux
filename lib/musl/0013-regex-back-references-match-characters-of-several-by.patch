@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 12:21:19 +0200
+Subject: [PATCH] regex: back-references match characters of several bytes, and
+ at the end
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+The text to compare was looked for one byte before the next character, and after a step back the position moved by the width of another one, so that \(€\)\1 never matched. And a try that ended at the end of the string was the last, though later starts were left: \(b*\)\1$ did not match aab.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/regex/regexec.c | 12 ++++++------
+ 1 file changed, 6 insertions(+), 6 deletions(-)
+
+diff --git a/src/regex/regexec.c b/src/regex/regexec.c
+index 253b0e1..fd7a156 100644
+--- a/src/regex/regexec.c
++++ b/src/regex/regexec.c
+@@ -51,7 +51,8 @@ tre_fill_pmatch(size_t nmatch, regmatch_t pmatch[], int cflags,
+ ***********************************************************************/
+ 
+ #define GET_NEXT_WCHAR() do {                                                 \
+-    prev_c = next_c; pos += pos_add_next;                                     \
++    /* from str_byte: a step back leaves pos_add_next of another character */ \
++    prev_c = next_c; pos = str_byte - (const char *)string;                   \
+     if ((pos_add_next = mbtowc(&next_c, str_byte, MB_LEN_MAX)) <= 0) {        \
+         if (pos_add_next < 0) { ret = REG_NOMATCH; goto error_exit; }         \
+         else pos_add_next++;                                                  \
+@@ -782,8 +783,8 @@ tre_tnfa_run_backtrack(const tre_tnfa_t *tnfa, const void *string,
+ 	  eo = pmatch[bt].rm_eo;
+ 	  bt_len = eo - so;
+ 
+-	  result = strncmp((const char*)string + so, str_byte - 1,
+-				 (size_t)bt_len);
++	  result = strncmp((const char*)string + so,
++			   (const char*)string + pos, (size_t)bt_len);
+ 
+ 	  if (result == 0)
+ 	    {
+@@ -799,8 +800,7 @@ tre_tnfa_run_backtrack(const tre_tnfa_t *tnfa, const void *string,
+ 
+ 	      /* Advance in input string and resync `prev_c', `next_c'
+ 		 and pos. */
+-	      str_byte += bt_len - 1;
+-	      pos += bt_len - 1;
++	      str_byte = (const char*)string + pos + bt_len;
+ 	      GET_NEXT_WCHAR();
+ 	    }
+ 	  else
+@@ -885,7 +885,7 @@ tre_tnfa_run_backtrack(const tre_tnfa_t *tnfa, const void *string,
+ 	    {
+ 	      /* Try starting from a later position in the input string. */
+ 	      /* Check for end of string. */
+-	      if (next_c == L'\0')
++	      if (next_c_start == L'\0')
+ 		    {
+ 		      break;
+ 		    }
