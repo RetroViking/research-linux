@@ -15,7 +15,8 @@ x='smc_diag.h netfilter* tc_act tc_ematch dvb media rkisp1-config.h virtio_*
 	vhost* vfio* vsockmon.h vbox* kvm* nfs* cifs psp* raid spi hsi counter
 	genwqe surface_aggregator isst_if.h'
 rm="usr/include/rdma usr/include/xen usr/include/mtd usr/include/cxl
-	usr/include/fwctl usr/include/regulator usr/include/misc usr/include/scsi
+	usr/include/fwctl usr/include/regulator usr/include/misc
+	usr/include/scsi
 	`for i in $x; do echo usr/include/linux/$i; done`"
 build() {
 	# microcode is Intel's, the rest linux-firmware's: git.kernel.org stalls

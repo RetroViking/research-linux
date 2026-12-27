@@ -206,10 +206,11 @@ get() {
 pymod() {
 	for m
 	do	w=`latest https://pypi.org/simple/$m/ $m`
-		mkdir $m
+		d=$PWD/$m
+		mkdir $d
 		unpack https://files.pythonhosted.org/packages/source/`expr $m : '\(.\)'`/$m/$m-$w.tar.gz \
-			-C $m --strip-components 1
-		PYTHONPATH=$PWD/$m:$PWD/$m/src:$PWD/$m/lib${PYTHONPATH:+:$PYTHONPATH}
+			-C $d --strip-components 1
+		PYTHONPATH=$d:$d/src:$d/lib${PYTHONPATH:+:$PYTHONPATH}
 	done
 	export PYTHONPATH
 }
