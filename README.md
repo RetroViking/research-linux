@@ -201,14 +201,20 @@ goes.
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 905 lines, where v7's had 42, and it joins 157 packages. Until many runs have ended well with no help, run it while you can see what it says. |
 
 ## Where we go
 
 A goal of years. Each visit of test 03 brings it nearer by a step, and `tests/libs` says how far it
 is.
 
+**Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
+not to scroll. So one library of 5 MB is better than 28 that make 5 MB together. Beside its sources
+and its papers, v7 had 736 files. Here there are 6,697 (December 2026): 3,017 of them are headers,
+which only a build reads, and 1,296 are Python's.
+
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
-it used, once, when it was made. Here `/lib` holds 80 shared libraries, 119 MB, beside 33 archives and
+it used, once, when it was made. Here `/lib` holds 80 shared libraries, beside 33 archives and
 5 objects (December 2026). `mpv` loads 36 of them each time it starts, and Firefox 37. Each one is a
 file to find on the disk, some 15 milliseconds at the first start, and one more that must be there in
 the right version. With 7 in the place of 14, `dwm` first starts in 0.21 seconds, and not in 0.31.
@@ -258,7 +264,8 @@ a small computer, and stop it for hours. If a package fails, the installed one s
 If the power fails, run `makeall` again: it goes on from there. At its end, it tells you what
 only you can decide, such as the purpose of a new file. It also names the programs that run as
 they were before: log in again, or restart the computer, and they are the new ones.
-Super+Shift+Q does both, and more: at bedtime, choose `Update, then shut down`.
+Super+Shift+Q does both. Its `Update, then shut down` is for bedtime, once `makeall` can be left
+alone: see "Work in progress".
 [`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `games` for

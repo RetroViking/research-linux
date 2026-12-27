@@ -33,8 +33,7 @@ for f in files("/bin") + files("/etc") + files("/usr/lib") + files("/usr/games")
 			if not ".so" in f or "libxul" in f: start[os.path.basename(f)] = len(l)
 inner = {y for n in lib.values() for y in n}
 
-size = sum(os.path.getsize("/lib/" + x) for x in lib)
-print(f"{len(lib)} shared libraries, {size / 1e6:.0f} MB; {len(glob.glob('/lib/*.a'))} archives, {len(glob.glob('/lib/*.o'))} objects")
+print(f"{len(os.listdir('/lib'))} names in /lib: {len(lib)} shared libraries, {len(glob.glob('/lib/*.a'))} archives, {len(glob.glob('/lib/*.o'))} objects")
 print("loaded at a start:", ", ".join(f"{p} {n}" for p, n in sorted(start.items(), key=lambda x: -x[1])[:12]))
 cut = lambda x: re.sub(r"\.so.*", "", x)
 short = lambda l: " ".join(sorted(map(cut, l)))
