@@ -2,10 +2,12 @@
 # no release since the fork
 git=https://github.com/open-simh/simh
 ref=heads/master
-deps='pcre2 libpng zlib'
+static=musl
 build() {
 	# musl gives fseeko64 and its like only when asked
-	make pdp11 GCC='cc -D_LARGEFILE64_SOURCE' NOVIDEO=1 NONETWORK=1
+	# LIBEXT: archives alone, or it takes libpng, which is for its screen
+	make pdp11 GCC="$CC $LDFLAGS -D_LARGEFILE64_SOURCE" LIBEXT=a \
+		NOVIDEO=1 NONETWORK=1
 	mkdir $D/bin
 	cp BIN/pdp11 $D/bin
 }
