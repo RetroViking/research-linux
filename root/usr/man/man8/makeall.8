@@ -107,6 +107,10 @@ Builds it
 as you, into an empty directory, $D,
 with the layout's directories, and /tmp for what programs keep while they run.
 It sets CFLAGS and \-j, and strips the programs and libraries.
+Its cc, /usr/lib/build/cc, compiles nothing twice:
+it copies an object from /usr/src/obj,
+if the same compiler made it before, with the same options and of the same text.
+What no build has asked for in two months goes from there.
 .TP
 Deletes from $D what nothing here uses
 translations; documentation but for man pages, and those of section 3;
@@ -164,6 +168,7 @@ tries it again, and its program keeps the old library until then.
 Packages that have nothing new, at the end of each run that names none:
 those that were built longest ago, as many as fit into 10 minutes.
 They are built again at the release that they have.
+As their objects are in obj, each is reckoned to take a third of its time.
 So each package has its turn, once in some weeks,
 and where a change in the system has broken a build,
 this shows while no new release waits for it.
@@ -173,7 +178,7 @@ made everything each time.
 What holds a copy of such a package is not built for its sake.
 .B \-b
 still goes back to the release before.
-One that takes longer than 10 minutes has no turn,
+One that takes longer than those 10 minutes has no turn,
 nor has one while you are back at its old release,
 or have work in its src that is not committed.
 Where what it needs has failed in the same run, it waits for the next one.
@@ -306,6 +311,9 @@ the release that you went back from
 .TP
 gone
 the libraries that packages dropped, and programs still need
+.TP
+obj
+the objects that cc made, each with the sum of what it was made from for its name
 .SH "SEE ALSO"
 hier(7);
 recipe(5), which says how to write one;

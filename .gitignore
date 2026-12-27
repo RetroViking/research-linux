@@ -1,6 +1,7 @@
 /*/*/src/
 /sys/src/
 /sys/obj/
+/obj/
 /*/files
 /*/*/files
 /*/files.new

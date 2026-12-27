@@ -1,0 +1,66 @@
+#!/bin/sh
+# cc, gcc, c++ and g++ as the builds of makeall find them, first in PATH:
+# an object is copied from $OBJ, if the same compiler made it before
+# with the same options, of the same text after the preprocessor
+r=/bin/${0##*/} c= o= s= x=
+for a
+do	case $x in
+	?*)	case $x in -o) o=$a; esac
+		x=
+		continue
+	esac
+	case $a in
+	-c)	c=1;;
+	-o|-M[FTQ]|-[DIU]|-include|-imacros|-isystem|-iquote|-idirafter|--param)
+		x=$a;;
+	-MD|-MMD|-MP)	;;
+	# more goes in or comes out than this knows
+	-|-[EMSgx]*|-o*|@*|-W[ap],*|-save*|-f*profile*|-f*dump*|-fstack-usage|\
+	-flto*|*coverage)
+		exec $r "$@";;
+	-*)	;;
+	*.c)	s=$s$a e=i;;
+	*.cc|*.cpp|*.cxx|*.C)	s=$s$a e=ii;;
+	*)	exec $r "$@"
+	esac
+done
+# one source into one object, or the compiler does it alone
+test "$OBJ" -a "$c" -a -f "$s" || exec $r "$@"
+case $o in '') o=${s##*/} o=${o%.*}.o; esac
+
+# m: the list for make, which the preprocessor writes
+m= n=$#
+while [ $n -gt 0 ]
+do	a=$1 n=$((n - 1))
+	shift
+	case $a in
+	-c|"$s")	;;
+	-o)	shift
+		n=$((n - 1));;
+	-M[FTQ])	m="$m $a $1"
+		shift
+		n=$((n - 1));;
+	-M*)	m="$m $a";;
+	*)	set -- "$@" "$a"
+	esac
+done
+case $m in *-MD*|*-MMD*)
+	case $m in *-M[TQ]*) ;; *) m="$m -MQ $o"; esac
+	case $m in *-MF*) ;; *) m="$m -MF ${o%.o}.d"; esac
+esac
+
+i=/tmp/cc$$.$e
+trap 'rm -f $i $i.err' 0
+alone='eval $r "$@" $m -c -o "$o" "$s"; exit'
+$r "$@" $m -E -o $i "$s" 2>$i.err || $alone
+# another file inside, which the text does not show
+/usr/lib/build/grep -q '\.incbin' $i && $alone
+k=`{ printf '%s\n' "$r" "$CCID" "$@"; cat $i; } | sha256sum`
+k=$OBJ/${k%% *}
+if [ ! -f $k.o ]
+then	$r "$@" -c -o $k.$$ $i 2>>$i.err || $alone
+	test -s $i.err && cp $i.err $k.err
+	mv $k.$$ $k.o
+fi
+test -f $k.err && cat $k.err 1>&2
+cp $k.o "$o"

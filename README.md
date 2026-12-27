@@ -208,8 +208,8 @@ A goal of years. Each visit of test 03 brings it nearer by a step, and `tests/li
 is.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
-it used, once, when it was made. Here `/lib` holds 96 shared libraries, 122 MB, beside 30 archives and
-5 objects (December 2026). `mpv` loads 48 of them each time it starts, and Firefox 47. Each one
+it used, once, when it was made. Here `/lib` holds 95 shared libraries, 119 MB, beside 30 archives and
+5 objects (December 2026). `mpv` loads 45 of them each time it starts, and Firefox 47. Each one
 takes a quarter of a millisecond, and more from a cold disk, and is one more file that must be there
 in the right version. Their number must fall, until most names in `/lib` end in `.a` and `.o`.
 There are three ways, the best first:
@@ -248,7 +248,8 @@ does the same for the full system, and gets the new releases too.
 
 At the end of a full update, `makeall` also builds again the packages that were built longest ago, as
 many as fit into 10 minutes. A build can break when something else in the system changes, and so you
-learn it before a new release needs that build.
+learn it before a new release needs that build. What was compiled once is kept, so it takes a third
+of the time to build a package again.
 
 Only one `makeall` works at a time, and a second one waits: two together can fill the memory of
 a small computer, and stop it for hours. If a package fails, the installed one stays as it was.

@@ -46,7 +46,10 @@ MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 SAMUFLAGS=$MAKEFLAGS
 # or a silent server, or a repository that is gone, stops a night's run
 GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
-export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH SAMUFLAGS \
+# where /usr/lib/build/cc keeps what it compiled
+OBJ=$S/obj
+mkdir -p obj
+export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS OBJ PATH SAMUFLAGS \
 	GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME GIT_TERMINAL_PROMPT
 
 # file is for tests/compare/makeall
@@ -316,8 +319,13 @@ case $opt$# in
 		for b in */build */*/build
 		do	b=${b%/build}
 			case "$turn " in *"+${b##*/} "*) continue; esac
-			test -f $b/time -a ! -f $b/bad && read t <$b/time &&
-			test $t -le $left -a $b/time -ot $o &&
+			test -f $b/time -a ! -f $b/bad -a \
+				$b/time -ot $o || continue
+			read t <$b/time || continue
+			# with its objects in obj, it takes a third
+			test $b/time -nt root/usr/lib/build/cc &&
+			t=`expr $t / 3`
+			test $t -le $left &&
 			o=$b/time q=${b##*/} s=$t
 		done
 		test $o != $N
@@ -545,6 +553,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	then	case $static in
 		musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
 		esac
+		# a new compiler, perhaps of this run, is a new file
+		CCID=`ls -i /bin/gcc /lib/gcc/*/*/cc1* /bin/as`
+		export CCID
 		# apart, as a recipe may use these names (transmission's w)
 		(build)
 		cd $S/$P
@@ -730,7 +741,11 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	back)	x=`doas cat old/.version`
 		test "$x" = "$v" || echo "$x" >bad;;
 	build)	test "$v" = "$b" || rm -f bad
-		expr `date +%s` - $w >time || :
+		# a turn does not say how long a release takes
+		case $again in
+		again)	touch time;;
+		*)	expr `date +%s` - $w >time || :
+		esac
 		if test "$git$url"
 		then	rm -f *.patch
 			git -C src format-patch -N -q --zero-commit \
@@ -786,6 +801,8 @@ test -s gone || rm -f gone
 s=/usr/lib/glib-2.0/schemas
 case $built in
 ?*)	test -d $s && doas /usr/lib/build/glib-compile-schemas $s
+	# objects that no build has asked for in two months
+	find obj -type f -atime +60 -exec rm -f {} +
 	tests/hier
 	# musl looks for every name as a program starts, and so does its ldd
 	for f in /bin/* /etc/*

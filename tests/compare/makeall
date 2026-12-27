@@ -32,7 +32,7 @@ step() {
 	do	test -f $f || continue
 		grep -v '^[0-9]*$' $f && echo "$f: no time"
 		# too long, or the next step would give one its turn
-		echo 999 >$f
+		echo 9999 >$f
 	done
 	echo tmp.*
 	find . -path './*/old/*' ! -type d | sort
@@ -216,6 +216,9 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	aged cmd/mine 03 200
 	aged lib/musl 04 90
 	step 'the turns that fit into 10 minutes'
+	aged cmd/ga 04 1500
+	aged cmd/mine 02 1500
+	step 'a third of the time, but only with its objects'
 	step 'the copies of musl stay as they were'
 	aged cmd/mu 02
 	aged cmd/mine 03

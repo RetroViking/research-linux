@@ -881,7 +881,7 @@ how libasound opens a sound card
 .IP applications/
 which files a program opens, for GTK's menus
 .IP build/
-the tools only builds run: yacc, m4 and flex, GNU's grep and sed, meson, the *-config scripts, ...
+the tools only builds run: cc, which copies what it compiled before; yacc, m4 and flex, GNU's grep and sed, meson, the *-config scripts, ...
 .IP cmus/
 its plugins and colours
 .IP firefox/
@@ -999,6 +999,8 @@ a package too: what /usr/games has
 what a new home gets: local/, your settings, scripts and data
 .IP root/
 a package too: the repo's own files, /etc, v7's scripts and these pages
+.IP obj/
+what the compiler made, so that nothing is compiled twice
 .IP tests/
 what Claude Code checks in the system; its README.md says how
 .IP sys/

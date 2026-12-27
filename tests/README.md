@@ -136,6 +136,14 @@ to see the difference show.
   first day, 2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a
   row.
 
+## The compiler that remembers
+
+`cc` holds `/usr/lib/build/cc`, by which `makeall` compiles nothing twice, against the compiler itself: the object,
+the list for `make`, what it says and how it ends, in 19 cases, the first time and the second, when it copies. It
+takes seven seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
+of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
+If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
+
 ## Our system, booted without a reboot
 
 `uml/ask command ...` boots this system in User Mode Linux, a kernel that runs as a program,

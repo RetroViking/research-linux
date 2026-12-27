@@ -121,6 +121,11 @@ install: ga
 	>$U/index.html
 	lib 1.0 1
 
+	# what was built since then has its objects kept
+	mkdir -p $S/root/usr/lib/build
+	>$S/root/usr/lib/build/cc
+	touch -t 202603150000 $S/root/usr/lib/build/cc
+
 	recipe cmd/ga <<-!
 	git=file://$U/ga ref='tags/v*' skip=tests rm=bin/gone
 	!
