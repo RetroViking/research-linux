@@ -65,8 +65,9 @@ for f in files:
 				# calls sent together wait for each other
 				start, last = max(seconds(start), last), seconds(d["timestamp"])
 				took = last - start
-				if took >= 20 and not back and walk.search(command) and \
-						not re.search(r"make|sleep|install", command) and not notes(command):
+				if took >= 20 and not back and walk.search(command) and not re.search(
+						r"make|sleep|install|curl|git (clone|fetch|ls-remote)", command) and \
+						not notes(command):
 					slow.append((took, command))
 
 # a result can be a file that says usage: so the command must have the name
