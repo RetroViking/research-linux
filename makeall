@@ -147,11 +147,13 @@ pymod() {
 }
 
 # pages that only Perl or Python could make here, as Arch has them
+# or the last one, as no release should wait for its page
 page() {
 	for m
-	do	mkdir -p $D/usr/man/man${m##*.}
-		curl -fLo $D/usr/man/man${m##*.}/$m \
-			https://man.archlinux.org/man/$m.raw
+	do	s=usr/man/man${m##*.}
+		mkdir -p $D/$s
+		curl -fLo $D/$s/$m https://man.archlinux.org/man/$m.raw ||
+		cp /$s/$m $D/$s
 	done
 }
 
