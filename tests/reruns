@@ -70,12 +70,14 @@ for f in files:
 					slow.append((took, command))
 
 # a result can be a file that says usage: so the command must have the name
+# and whoever asks a program for its usage gets it
 new = collections.defaultdict(list)
 for command, result in ran:
 	for m in odd.finditer(result):
 		name = re.compile(r"(?<![\w/.-])%s(\s|$)" % re.escape(m[m.lastindex]))
 		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")
-		if l and not notes(command):
+		if l and not notes(command) and \
+				not re.search(re.escape(m[m.lastindex]) + r" (--help|-h|-\?)(\s|$)", l):
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:

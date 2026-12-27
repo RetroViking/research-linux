@@ -44,8 +44,8 @@ sed -n '
 
 	exec 1>&2
 	if [ "$new" ]
-	then	echo Failed by habit, or searched too much, and tests/slips has
-		echo it not. Add each there, with its proof:
+	then	echo Failed by habit, or searched too much, and not in
+		echo tests/slips yet. Add each there, with its proof:
 		echo "$new"
 	fi
 	if [ "$home" ]

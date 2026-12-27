@@ -143,8 +143,7 @@ will do:
    to `sh`. The rest keep it, as Go and Python start no file without one, and `pkill` knows a
    script by its name only with one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
    `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, `test -e`, and a blank in `${x+a b}` without
-   quotes.
-   v7's shell itself says so, as it runs here: see "What to read".
+   quotes. v7's shell itself says so, as it runs here: see "What to read".
 2. **v7's, in spirit.** Where the letter brings more trouble, or code that is harder to
    understand (`sendto`, `transadd`, `xdg-open`). What v7 lacks by design stays out. What it
    lacks by accident comes in: what its makers meant to have, as their own source shows. One

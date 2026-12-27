@@ -1,20 +1,20 @@
 #!/bin/awk -f
-# before each command of Claude's: refuses what tests/slips says fails here
-# and a search of a tree that takes minutes, unless it runs in the background
-# of scripts, for style, it names the same
-# settings.json has || : after it, as awk fails with 2, which stops every command
+# settings.json has || : after it, as awk fails with 2, which stops a command
 
 # each command gets a line of its own, so ^ is a newline, and $ one too
-# all patterns look at the whole text at once: piece by piece took 30 times longer
+# each pattern reads the whole text at once: in pieces it took 30 times longer
 BEGIN {
 	hook = ARGC == 1
 	FS = "\t"
-	later = "; or run it in the background, and work meanwhile"
+	# what walks a tree, and by which option
+	walks["find"] = walks["du"] = ""
+	walks["ls"] = " -[a-zA-Z]*R"
+	walks["grep"] = walks["egrep"] = walks["fgrep"] = " -[a-zA-Z]*[rR]"
 	while ((getline <"/usr/src/tests/slips") > 0) {
 		if (/^#/) continue
 		if (sub(/^tree /, "", $1)) {
 			gsub(/~/, ENVIRON["HOME"], $1)
-			tree["^(" $1 ")$"] = $3
+			tree["(^| )(" $1 ")( |$)"] = $3
 			continue
 		}
 		# in a script, every grep is the system's
@@ -74,61 +74,70 @@ hook {
 	}
 	$0 = $0 text
 	gnu = /PATH=[^\n ]*\/usr\/lib\/build/
-	if (json !~ /"run_in_background":true/) {
-		match(json, /"cwd":"[^"]*"/)
-		out = walk($0, substr(json, RSTART + 7, RLENGTH - 8))
-	}
 }
 
 {
 	gsub(/ -exec /, "\n/bin/")
 	gsub(/[ \t]*[|;&(`{\n]+[ \t]*/, "\n")
 	$0 = "\n" $0
-	while (gsub(/\n(do|then|else|if|while|until|!|time|[A-Za-z_]+=[^ \t\n]*)[ \t]+/, "\n"))
+	b = "do|then|else|if|while|until|!|time|[A-Za-z_]+=[^ \t\n]*"
+	while (gsub("\n(" b ")[ \t]+", "\n"))
 		;
 	# the grep that these run is the system's
-	while (gsub(/\n(\/bin\/)?(doas|exec|command|nohup|setsid|env|xargs)[ \t]+(-[^ \t\n]*[ \t]+)*/, "\n/bin/"))
+	b = "doas|exec|command|nohup|setsid|env|xargs"
+	while (gsub("\n(/bin/)?(" b ")[ \t]+(-[^ \t\n]*[ \t]+)*", "\n/bin/"))
 		;
+	out = hook && json !~ /"run_in_background":true/ ? walk() : ""
 	# with GNU's tools first in PATH, nothing of this fails
 	for (i = 1; i <= n && !gnu; i++)
 		if ($0 ~ pat[i])
 			if (hook) out = out "\\n" say[i]
 			else print FILENAME ":" FNR ": " say[i]
 	if (out)
-		print "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\"," \
-			"\"permissionDecision\":\"deny\",\"permissionDecisionReason\":" \
+		print "{\"hookSpecificOutput\":{" \
+			"\"hookEventName\":\"PreToolUse\"," \
+			"\"permissionDecision\":\"deny\"," \
+			"\"permissionDecisionReason\":" \
 			"\"Not run, by /usr/src/tests/slips:" out "\"}}"
-	out = ""
 }
 
-# what to do in the place of a search of a large tree, if t has one
-function walk(t, dir,	c, i, j, k, m, p, r, s, w) {
-	gsub(/[ \t]*[|;&(`{\n]+[ \t]*/, "\n", t)
-	m = split(t, c, "\n")
+# what to do in the place of a search of a large tree
+function walk(	c, dir, i, j, k, m, p, roots, s, w) {
+	match(json, /"cwd":"[^"]*"/)
+	dir = substr(json, RSTART + 7, RLENGTH - 8)
+	m = split($0, c, "\n")
 	for (i = 1; i <= m; i++) {
-		sub(/^((do|then|else|if|while|until|!|time|doas|nohup|exec|[A-Za-z_]+=[^ ]*) +)+/, "", c[i])
 		k = split(c[i], w, " ")
 		sub(/.*\//, "", w[1])
-		if (w[1] == "cd" && k > 1) dir = place(w[2], dir)
-		if (w[1] !~ /^([ef]?grep|find|du|ls)$/ || w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[rR]/ ||
-			w[1] == "ls" && c[i] !~ / -[a-zA-Z]*R/ || c[i] ~ / -maxdepth [0-3]( |$)/)
+		if (w[1] == "cd" && k > 1)
+			dir = place(w[2], dir)
+		if (!(w[1] in walks) || c[i] !~ walks[w[1]] ||
+			c[i] ~ / -maxdepth [0-3]( |$)/)
 			continue
 		# the first word of grep is its pattern, but after -e or -f
 		s = w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[ef] /
-		r = 0
+		roots = ""
 		for (j = 2; j <= k; j++) {
-			if (w[1] == "find" && w[j] ~ /^[-!\\]/) break
-			if (w[j] ~ /^-|[<>]/) continue
-			if (s) { s = 0; continue }
-			r++
-			for (p in tree) if (place(w[j], dir) ~ p) return "\\n" tree[p] later
+			if (w[1] == "find" && w[j] ~ /^[-!\\]/)
+				break
+			if (w[j] ~ /^-|[<>]/)
+				continue
+			if (!s)
+				roots = roots " " place(w[j], dir)
+			s = 0
 		}
-		if (!r) for (p in tree) if (dir ~ p) return "\\n" tree[p] later
+		if (!roots)
+			roots = dir
+		for (p in tree)
+			if (roots ~ p)
+				return "\\n" tree[p] "; or run it in the " \
+					"background, and work meanwhile"
 	}
 }
 function place(p, dir) {
 	sub(/^(~|[$]HOME|[$][{]HOME})/, ENVIRON["HOME"], p)
-	if (p !~ /^\//) p = dir "/" p
+	if (p !~ /^\//)
+		p = dir "/" p
 	while (gsub(/\/[.]?\//, "/", p))
 		;
 	sub(/\/[.*]?$/, "", p)
