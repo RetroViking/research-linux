@@ -76,8 +76,8 @@ for command, result in ran:
 	for m in odd.finditer(result):
 		name = re.compile(r"(?<![\w/.-])%s(\s|$)" % re.escape(m[m.lastindex]))
 		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")
-		if l and not notes(command) and \
-				not re.search(re.escape(m[m.lastindex]) + r" (--help|-h|-\?)(\s|$)", l):
+		if l and not notes(command) and not re.search(
+				re.escape(m[m.lastindex]) + r"( [\w-]+)* (--help|-h|-\?)(\s|$)", l):
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:
