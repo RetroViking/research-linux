@@ -10,7 +10,7 @@ Test 02 looks for what is broken. This one looks for what works, but only becaus
 
 ## How to look
 
-1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt (WATCH above all, as each item there is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first. Most of all, read what the user typed: their messages to Claude since then (`~/.claude/projects/*/*.jsonl`), and the history of their shell. What they ask each time is a cost, and so is what they never do.
+1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt (WATCH above all, as each item there is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first. Most of all, read what the user typed: their messages to Claude since then (`~/.claude/projects/*/*.jsonl`), and the history of their shell. What they ask each time is a cost, and so is what they never do. The third visit found there that nearly each session began with `/effort` and its slider, as `max` holds for one alone. Then count what the system itself says again and again: `makeall` said 79 times in three days that a program must start again, mostly of files that had not changed.
 2. Then do each job below as a stranger would, with only the README. Count the commands, the decisions, and the waits.
 3. Then leave the list. It holds what we know already, and the best find is a cost so familiar that nobody sees it as one. What do we do every week? What do we wait for? What must we remember? What do we explain to each other again and again? What needs no thought at all on Arch, Alpine, KISS, oasis or OpenBSD, but does here?
 
@@ -53,6 +53,8 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 - Will it still apply? Don't wait for the release to say so: `./patches` tries them all now, on each upstream's development branch, in a minute. That a patch applies doesn't mean that it's right: read what upstream changed around it. A conflict there may be with the next major version alone (transmission's): the branch of the next release says more.
 - Can it be made to last? In this order: send it upstream (bugreports.md), as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
 
+  What a patch waits for goes into its own message, as libxkbcommon's says "it goes with 1.14: git rebase --skip". `makeall` shows it where the patch stops a release, and nobody has to remember it.
+
   Three examples. mesa's took a file out of a list where upstream then added another: it names its own files now, and leaves upstream's list alone. musl's said `< 0x60` where upstream then wrote `<= 0x5f`: it's upstream's own commit now, which goes by itself. mupdf's changed the end of a function, where upstream then added lines: it's one block of its own now, which does the same as the library loads.
 
 ## Our own programs
@@ -79,7 +81,8 @@ All were gone through that day. `btd`, `unmute`, `clipkeep` and `notify-send` st
   `./alpine` compares our versions with Alpine's. In its first run it found readline without the six fixes that GNU publishes beside its tarball. In its second visit the test found the script itself blind to thirteen packages, Node and Python among them, which Alpine has under other names.
   The other blind spot was `makeall`'s: it took a letter at the end of a version for a test release, so tmux's 3.8a would never have come.
   On 2026-12-25 each of the 138 upstreams that have a git was asked for its last commit: only xclip has gone on for years without a release, and every system has the same old one.
-- What waits for ever? That day a server that fell silent held up `makeall -n` for minutes, and would have held a run at night until the morning. It is given up after 30 seconds now.
+- What waits for ever? That day a server that fell silent held up `makeall -n` for minutes, and would have held a run at night until the morning. It is given up after 30 seconds now. On 2026-12-27 two were silent. That counted as a failure, so the laptop would have stayed on all night, and none of your own changes to those programs could be built. Now the release that is here stays, and is built.
+- What did the last visit break? On 2026-12-27 eleven packages, `dwm`, `st` and sbase among them, could not be built since `cc` had learnt to copy, some hours before: it was told where its store is by a variable, `OBJ`, that their makefiles have too, and its test had tried it without `make`. So after a change to `cc` or `makeall`, build one package of each kind: suckless's, one with `configure`, one of Meson's.
 - What does a recipe spell out that upstream adds to? Tesseract's gave each kind of SIMD file its flags, and 5.5.6 brought a new kind, which stopped the build. It leaves AVX-512 out now, where the new ones come.
 - What builds, but doesn't run? How would we know before the user does? Since 2026-12-25 `makeall` ends by asking musl's `ldd` about each program of `/bin` and `/etc`, so a library that lost a function shows at once. Not covered: what a program loads while it runs, as GTK's modules and the graphics drivers.
 
@@ -87,13 +90,15 @@ All were gone through that day. `btd`, `unmute`, `clipkeep` and `notify-send` st
 
 Add a small program we don't have, then remove it. Was anything needed that the README doesn't say? Does anything stay behind? Which lines do many recipes repeat, that makeall could know by itself?
 
-On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which recipe(5) says now. On 2026-12-25, `tmux`: three lines, one command, and nothing left behind.
+On 2026-12-23, `entr`: nine lines of recipe, two seconds to build, and nothing left behind. It took two runs, as its `configure` ignores our options, which recipe(5) says now. On 2026-12-25, `tmux`: three lines, one command, and nothing left behind. On 2026-12-27 it was done in the small system of `compare/makeall` alone, as auto mode refuses to install a program that Claude chose and that comes already built.
 
 ## Going back
 
 Suppose that today's update of a program, of a library that half the system links, of the kernel, or of makeall itself is bad. How long until we work again, and with what, if that computer is the only one?
 
-Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad `libc.so`, on the small system of `compare/makeall`; and for the kernel, in `uml/ask`, on a `/boot` of its kind, back and forth. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe or in makeall, which is `git revert`'s.
+Since 2026-12-23, `makeall -b <name>` puts the version before back in a second, with static programs alone, and passes over the bad release until the next. Tried with `/lib` hidden, as after a bad `libc.so`, on the small system of `compare/makeall`; and for the kernel, in `uml/ask`, on a `/boot` of its kind, back and forth. Not covered: a bad musl, which is in the shell, `doas` and `mv` themselves, so that the ISO is the way back; and what `-b` can't see, a bad change of our own in a recipe, a patch or makeall, which is `git revert`'s. For a patch, this was only said until 2026-12-27, when it was tried: the next build wrote the old patch back, and built it. So try what a page says, this one too.
+
+A bad login is worse than all of these, as it takes the place from which one would mend it. It happened twice in ten days, and the user, back at the prompt without a word, logged in as root. Since 2026-12-27 a login whose X ends at once says why, and leaves a shell; and `uml/vm` tries a login, a kernel or X in a minute, before the user meets it.
 
 ## What anyone would expect
 
@@ -134,7 +139,7 @@ Two systems show how:
 - v7 names the devices of a machine in one place. Each kind of machine is a file of six to nine lines in `usr/sys/conf`, such as `hptmconf`: its disk, its swap, its tape. `mkconf` makes the kernel's tables from it, and `make allsystems` makes six kernels from one source.
 - Arch hardly names them at all. archinstall finds the maker of the CPU and the firmware of the sound card, and asks for the graphics driver (`archinstall/lib/hardware.py`). The kernel finds the rest at each boot: it has nearly all drivers, as modules, and udev loads those that the devices ask for. Ours has the drivers of one computer, so `sys/fit` looks for them once, as `install` runs.
 
-So of each thing that another computer would have otherwise, ask where it is written. What the system finds is written nowhere: `hotplug` finds the network cards, and mesa's recipe could find its driver, as mesa's source lists the cards of each (`include/pci_ids`). What `install` has to ask belongs in a small file of that computer's own, as in v7. What it assumes sits in files that all computers share, two of them since 2026-12-27, from six (see "Known"). A visit that moves one such thing up has done its part.
+So of each thing that another computer would have otherwise, ask where it is written. What the system finds is written nowhere: `hotplug` finds the network cards, and mesa's recipe could find its driver, as mesa's source lists the cards of each (`include/pci_ids`). What `install` has to ask belongs in a small file of that computer's own, as in v7. What it assumes sits in files that all computers share, one of them since 2026-12-27, from six (see "Known"). A visit that moves one such thing up has done its part.
 
 Today the system fits one laptop, and `install` fits it to others only in part. archinstall is the measure: go through what it asks, one menu at a time, as test 01 goes through hier(7) (https://github.com/archlinux/archinstall, archinstall/lib/global_menu.py). For each, does `install` ask it, find it by itself, take this laptop's answer without saying so, or leave the user to discover it? To find is better than to ask, and to ask better than to assume. Not every menu is worth having (LVM, a choice of bootloaders), so say which aren't, and why. Think of real cases: a desktop with an AMD card and a cable instead of Wi-Fi, a new Intel laptop, a disk shared with Windows, a virtual machine for someone who only wants a look. And of what comes after the install: a device bought next year, or a second computer that follows the same repo.
 
@@ -145,7 +150,7 @@ What archinstall asks, gone through on 2026-12-23:
 | root's password, a user | asks |
 | disk | asks, but takes all of it: no room beside Windows, no `/home` of its own |
 | firmware | finds what the ISO loaded; not Intel's sound firmware (SOF), which linux-firmware lacks |
-| graphics driver | assumes Haswell's (crocus) |
+| graphics driver | takes that of the computer which built the packages; `makeall mesa` then finds yours |
 | network | takes the ISO's Wi-Fi networks; each network card that is there asks for an address, by `hotplug` |
 | time zone | assumes Bucharest's |
 | keyboard | assumes the US layout |
@@ -154,19 +159,19 @@ What archinstall asks, gone through on 2026-12-23:
 | language | English, as musl has no other |
 | mirrors, bootloader, kernels, desktop, applications, clock | not worth asking: there is one of each, and that is the system |
 
-Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest, from the top, need not wait for a second computer: `sys/fit` can be run on the notes of any, such as an `lsmod` that somebody has posted, and two clones of the repo do for two computers. Five rows say "assumes", and that number should fall.
+Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest, from the top, need not wait for a second computer: `sys/fit` can be run on the notes of any, such as an `lsmod` that somebody has posted, and two clones of the repo do for two computers. Four rows say "assumes", from five, and that number should fall.
 
 ## Time
 
-`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? ffmpeg takes 54 minutes, gcc 50, the kernel 40 and mesa 17, and `makeall` says before each build how long the last one took. ffmpeg was weighed on 2026-12-25: without its encoders it would take less, but one that is missing shows only on the day that it's wanted. `makeall -n` takes 28 seconds, where it took 149 while it asked one upstream at a time.
+`time`, in each package's directory, holds the seconds its last build took. What's slow, and slow more often than it has to be? ffmpeg takes 54 minutes, gcc 50, the kernel 40 and mesa 17, and `makeall` says before each build how long the last one took. ffmpeg was weighed on 2026-12-25: without its encoders it would take less, but one that is missing shows only on the day that it's wanted. `makeall -n` takes 9 seconds, where it took 149 while it asked one upstream at a time, and 28 in groups of sixteen, each as slow as its slowest. `compare/makeall` takes 15, where it took a minute until the old and the new ran side by side.
 
 ## Known
 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
-- Nobody ran `makeall` by habit, so updates, those of security too, came only when a session of Claude's named a package. Super+Shift+Q has an entry for bedtime since 2026-12-25, which updates and then shuts down: see whether it's used, and what it leaves for the morning.
-- bugreports.md: 27 reports wait to be sent, when the user says so. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
-- Of what makes a computer itself, two files are left that all of them share: `sys/config`, and mesa's recipe. The people and the disks are in the `/etc` of each since 2026-12-27, where `root/build` keeps them, and `/swapfile` is a link where another disk has it. So the clone that `install` makes differs in `sys/config` alone. Two computers still can't follow one repo, and the README doesn't say how an installed one gets the repo's later changes. `git pull --rebase` would do, but for the patches: makeall takes a package's commits from its `src`, and writes them over the patches that came with the pull.
+- Nobody ran `makeall` by habit, so updates, those of security too, came only when a session of Claude's named a package. Super+Shift+Q has an entry for bedtime since 2026-12-25, which updates and then shuts down. Two nights later it had not been used: see whether it is, and what it leaves for the morning.
+- bugreports.md: 38 reports wait to be sent, when the user says so. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
+- Of what makes a computer itself, one file is left that all of them share: `sys/config`. The people and the disks are in the `/etc` of each, where `root/build` keeps them, and mesa's recipe finds the card, since 2026-12-27. `git pull --rebase` brings an installed computer the repo's later changes, patches too, but `makeall` then builds a package whose recipe or patch changed only when it is named, and the README doesn't say how to follow.
 - Two of ours stand on what moves. `films` is built on Python's `http.server`, and Python takes parts out of its library: `cgi` is gone, and so is a class of `http.server` itself, though not the one we use. `install` learns which firmware a computer needs from the kernel's log.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
 
@@ -178,4 +183,4 @@ Weighed, and left as they are:
 
 ## When you're done
 
-Put in `log`'s note, beside what was done, some numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). And a fourth since 2026-12-25, which `./reruns` says: how many of Claude's commands had a slip. The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version. On 2026-12-25: eight more such sessions in the two days since; 109 patches, 14 of them upstream's own, which its next release drops; and two conflicts, mupdf's, mended, and transmission's; and 6.6 slips in 100 commands.
+Put in `log`'s note, beside what was done, some numbers to compare with the last time's: how often we had to step in by hand since then, how many patches we carry, and how many of them conflict with upstream's development branch (`./patches` says the last two). And a fourth since 2026-12-25, which `./reruns` says: how many of Claude's commands had a slip. The test works if they fall. On 2026-12-23: nine sessions in two days that began with a reboot to check, 76 patches, and three conflicts, of which transmission's stays, as it's with the next major version. On 2026-12-25: eight more such sessions in the two days since; 109 patches, 14 of them upstream's own, which its next release drops; and two conflicts, mupdf's, mended, and transmission's; and 6.6 slips in 100 commands. On 2026-12-27: four such sessions in two days; 157 patches, 44 of them sbase's; two conflicts, transmission's and libxkbcommon's, which goes with the release that is about to come; and 4.6 slips in 100 commands, 3.6 since the hook refuses them.

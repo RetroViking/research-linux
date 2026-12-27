@@ -207,7 +207,7 @@ Run it by hand half a minute after a login, when all has started.
 
 What a change can prove only at a real start goes into `~/local/var/state/boot`, as commands that say what is wrong, and
 nothing when all is well: `boot` runs them too, and deletes the file once they are silent. So ask nobody to restart, and to
-come back and say so. Until 2026-12-27 that began a session of its own, 21 times in five days.
+come back and say so. Until 2026-12-27 that began a session of its own, 21 times in six days.
 
 ## Wi-Fi
 

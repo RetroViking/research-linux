@@ -311,9 +311,7 @@ case $opt$# in
 *)	# sixteen at a time: each takes a line, and puts it back
 	mkfifo $N/.lines
 	exec 8<>$N/.lines
-	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
-	do	echo 1>&8
-	done
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do echo; done 1>&8
 	for p in ${*:-$all}
 	do	read i <&8
 		(	trap 'echo 1>&8' 0
