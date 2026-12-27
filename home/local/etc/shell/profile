@@ -8,7 +8,6 @@ BROWSER=firefox
 
 . "$XDG_CONFIG_HOME/user-dirs.dirs"
 
-XINITRC=$XDG_CONFIG_HOME/x11/xinitrc
 XAUTHORITY=$XDG_RUNTIME_DIR/Xauthority
 CLAUDE_CONFIG_DIR=$XDG_CONFIG_HOME/claude
 PIPX_BIN_DIR=$DOTS/bin
@@ -29,10 +28,15 @@ set +a
 
 : the cookie: FFFF for any host, no address, no display, a name, 16 bytes
 if [ -z "$DISPLAY" -a "`tty`" = /dev/tty1 ]
-then	exec >/dev/null 2>&1
-	{	printf '\377\377\0\0\0\0\0\022MIT-MAGIC-COOKIE-1\0\020'
+then	{	printf '\377\377\0\0\0\0\0\022MIT-MAGIC-COOKIE-1\0\020'
 		dd if=/dev/urandom bs=16 count=1
-	} >$XAUTHORITY
-	exec xinit -- vt1 -keeptty -auth $XAUTHORITY \
-		-s 30 -ardelay 300 -arinterval 20
+	} >$XAUTHORITY 2>/dev/null
+	: by sh, as init runs rc, so xinitrc needs no x
+	x="xinit /bin/sh $XDG_CONFIG_HOME/x11/xinitrc --
+		vt1 -keeptty -auth $XAUTHORITY
+		-s 30 -ardelay 300 -arinterval 20"
+	$x >/dev/null 2>&1
+	test $SECONDS -gt 9 && exit
+	: it ended at once: once more, to say why, and here is a shell
+	$x
 fi
