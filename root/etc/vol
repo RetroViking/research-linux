@@ -12,4 +12,5 @@ test $u || exit
 h=/usr/$u/local
 exec doas -u $u env DISPLAY=:0 XAUTHORITY=/tmp/$u/Xauthority \
 	XDG_RUNTIME_DIR=/tmp/$u XDG_CONFIG_HOME=$h/etc \
-	XDG_STATE_HOME=$h/var/state PIX=$h/share/icons $h/bin/ch vol "$@"
+	XDG_CACHE_HOME=$h/var/cache XDG_STATE_HOME=$h/var/state \
+	PIX=$h/share/icons $h/bin/ch vol "$@"

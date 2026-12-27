@@ -56,8 +56,9 @@ delete. It takes some seconds. `tidy` runs it on each turn of Claude's as it end
 before it can come again. [06-qualityoflife](06-qualityoflife.md) says what to do with the answer.
 
 `tidy` also names what is new in the home and begins with a dot. Such a directory comes from a program that ran
-without the variables of a login (`env -i`, `doas -u`, a chroot), as Claude's tests did: the program is
-started otherwise, and the directory deleted.
+without the variables of a login (`env -i`, `doas -u`, a chroot). Two did on 2026-12-27: Claude's tests, and
+`/etc/vol`, by which each press of a volume key made `~/.cache`. Deleting it is no cure: find who ran the program,
+and give it the variables. The date of the directory says when.
 
 ## Comparing old and new
 
