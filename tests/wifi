@@ -1,0 +1,121 @@
+#!/bin/sh
+cd ${0%/*}/uml || exit
+T=`mktemp -d`
+trap 'rm -rf $T' 0
+trap 'exit 1' 1 2 15
+
+: the system has none that plays an access point
+if [ ! -x ap ]
+then	r=../../cmd/wpa_supplicant
+	git -C $r/src archive HEAD | bsdtar -xf - -C $T
+	{	sed -n 's/^	CONFIG_/CONFIG_/p' $r/build
+		echo CONFIG_AP=y
+	} >$T/wpa_supplicant/.config
+	PATH=/usr/lib/build:$PATH make -C $T/wpa_supplicant \
+		CC=/usr/lib/build/musl-gcc LDFLAGS=-static wpa_supplicant \
+		>$T/log 2>&1 && mv $T/wpa_supplicant/wpa_supplicant ap || {
+		tail $T/log
+		exit 1
+	}
+fi
+mkdir -p $T/n/etc/stub
+cp ap $T/n/etc
+cat ${MENU-../../home/local/bin/menu} >$T/n/etc/menu
+cat >$T/n/etc/ap.conf <<\!
+network={
+	ssid="home"
+	mode=2
+	frequency=2412
+	key_mgmt=WPA-PSK
+	proto=RSN
+	pairwise=CCMP
+	psk="secret123"
+}
+!
+
+: the next answer: a line offered that has it, or itself, and none is Esc
+cat >$T/n/etc/stub/dmenu <<\!
+#!/bin/sh
+cat >/tmp/offered
+a=`sed -n 1p /tmp/answers`
+sed 1d /tmp/answers >/tmp/x
+mv /tmp/x /tmp/answers
+test "$a" && { grep "$a" /tmp/offered || echo "$a"; } | sed -n 1p | grep .
+!
+cat >$T/n/etc/stub/notify-send <<\!
+#!/bin/sh
+for i
+do	case $i in
+	/x/*)	shift 2;;
+	-t)	exit
+	esac
+done
+echo "$1" >/tmp/said
+!
+chmod 755 $T/n/etc/stub/*
+
+cat >$T/n/etc/try <<\!
+w='wpa_cli -i wlan0' PIX=/x PATH=/etc/stub:/bin
+export PIX PATH
+: hotplug gave wlan1 to the system, and here it is the access point
+doas pkill -f wlan1
+sleep 1
+doas /etc/ap -B -i wlan1 -c /etc/ap.conf >/dev/null
+doas sh -c 'echo update_config=1 >>/etc/wpa_supplicant.conf'
+$w reconfigure >/dev/null
+until	$w scan_results | grep -q home
+do	$w scan >/dev/null
+	sleep 2
+done
+
+: what, what should come of it, in 30 seconds at most, and the answers
+try() {
+	what=$1 want=$2 n=0
+	shift 2
+	printf '%s\n' "$@" >/tmp/answers
+	sh /etc/menu wifi
+	while	case `$w status` in
+		*COMPLETED*)	s=joined;;
+		*)	s='not joined'
+		esac
+		k=`doas grep -c ssid /etc/wpa_supplicant.conf`
+		got="`cat /tmp/said`, $s, $k saved"
+		test "$got" != "$want" -a $n -lt 30
+	do	n=`expr $n + 1`
+		sleep 1
+	done
+	case $got in
+	"$want")	echo ok;;
+	*)	echo "$what: $got, not $want"
+	esac
+}
+case $1 in
+1)	try 'a new network' 'Joining home, joined, 1 saved' home secret123
+	try 'turned off' 'Wi-Fi disabled, not joined, 1 saved' Turn
+	try 'turned on' 'Wi-Fi enabled, joined, 1 saved' Yes
+	try forgotten 'home forgotten, not joined, 0 saved' Forget home;;
+2)	try 'a wrong password' \
+		'home refused the password, not joined, 0 saved' home wrongpass
+	try 'a short one' 'Not joining home, not joined, 0 saved' home short
+	try Esc 'Not joining home, not joined, 0 saved' home
+	try 'the right one' 'Joining home, joined, 1 saved' home secret123;;
+3)	try 'a new network' 'Joining home, joined, 1 saved' home secret123
+	try left 'home disconnected, not joined, 1 saved' Disconnect
+	try 'joined again' 'Joining home, joined, 1 saved' 'Connect home'
+	doas pkill -x ap
+	sed 's/secret123/changed99/' /etc/ap.conf >/tmp/ap.conf
+	doas /etc/ap -B -i wlan1 -c /tmp/ap.conf >/dev/null
+	sleep 5
+	try 'its password changed' \
+		'home refused its password, not joined, 1 saved' 'Connect home'
+esac
+!
+
+for i in 1 2 3
+do	./ask -n $T/n "sh /etc/try $i" >$T/$i 2>&1 &
+done
+wait
+cat $T/[123] | sed '/^\$ /d' >$T/out
+grep -v '^ok$' $T/out
+echo "`grep -c . $T/out` answers, `grep -vc '^ok$' $T/out` wrong"
+test `grep -c '^ok$' $T/out` = 12

@@ -204,6 +204,15 @@ the kernel's log or X's. Silence is health. Claude runs it by itself, at your fi
 computer has been on for 90 seconds, as `boot once`, a hook in `home/local/etc/claude/settings.json`.
 Run it by hand half a minute after a login, when all has started.
 
+## Wi-Fi
+
+`wifi` has the Wi-Fi menu join a pretend network, by the real `wpa_supplicant`, in the system that boots
+without a reboot: a new network, a wrong password, one that is too short, Esc, a password that changed,
+off and on, leave and forget. It says what is wrong, and a count, in 40 seconds, and needs `uml/mklinux`
+first. The first time it takes a minute and a half more, to make the network: `uml/ap`, our `wpa_supplicant` with
+one option more. Run it after each release of `wpa_supplicant`, before you turn the computer off, and
+after a change to `menu`: `MENU` names another one to try.
+
 ## The messages
 
 `notify` builds `cmd/notify-send` and tries it on hidden screens, in five seconds: clicks, the
