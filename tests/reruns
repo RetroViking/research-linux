@@ -46,6 +46,7 @@ asked, ran, slow, sessions = {}, [], [], set()
 for f in files:
 	if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) < day[:10]:
 		continue
+	last = 0
 	for line in open(f, errors="replace"):
 		if '"type":"tool_' not in line:
 			continue
@@ -61,7 +62,9 @@ for f in files:
 				# a list, printed, has \n for its new lines
 				ran.append((command, str(b.get("content")).replace("\\n", "\n")))
 				sessions.add(f)
-				took = seconds(d["timestamp"]) - seconds(start)
+				# calls sent together wait for each other
+				start, last = max(seconds(start), last), seconds(d["timestamp"])
+				took = last - start
 				if took >= 20 and not back and walk.search(command) and \
 						not re.search(r"make|sleep|install", command) and not notes(command):
 					slow.append((took, command))

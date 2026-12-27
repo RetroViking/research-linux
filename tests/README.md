@@ -47,7 +47,7 @@ minutes to search, such as your settings, where Firefox keeps 17,000 files. A ho
 in its place. A search of such a tree may run in the background. `style` asks it about scripts.
 
 Until 2026-12-27 it only put a note beside the result, and half of its notes were false alarms: Claude passed them
-over, and searched the whole disk again in each session, 169 minutes in eleven days. So a new line has to be right
+over, and searched the whole disk again in each session, 150 minutes in eleven days. So a new line has to be right
 wherever it matches. To try a change of `recall`, give it the commands of old transcripts, and read what it refuses.
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or

@@ -32,7 +32,7 @@ The first find, of 2026-12-25. Four notes, in Claude's memory and in test 01, sa
 
 Claude knows GNU's tools best, and types their options here from habit. From 2026-12-17 to 12-25 one command in fifteen had such a form, in 93 sessions of 96, and four in ten of those failed without a word, as `2>/dev/null` took the error. Claude wrote it down each time, in a memory that it reads after the mistake.
 
-It also searched whole trees, `~/local/etc` above all, where Firefox keeps 17,000 files. From 2026-12-17 to 12-27 that took 169 minutes, in 146 commands. Claude gave up 36 of them at two minutes, resolved to search less, and began again in the next session.
+It also searched whole trees, `~/local/etc` above all, where Firefox keeps 17,000 files. From 2026-12-17 to 12-27 that took 150 minutes, in 151 commands. Claude gave up 36 of them at two minutes, resolved to search less, and began again in the next session.
 
 `slips` has each form as a pattern, and each such tree, with what to do in its place. A hook, `../home/local/etc/claude/recall`, looks there before each command, and refuses it. Until 2026-12-27 it only put a note beside the result, on the argument that a wrong stop costs more than a wrong note. Counted, the argument fell: half of its 128 notes were wrong, set off by Python and prose in here-documents, so Claude passed over them all, and beside the result was too late in any case. The new hook has read all 14,149 commands of those days. It refuses two or three in a hundred for a slip, and nearly all of them had failed. It refuses as many for a tree, and saves 161 of the 169 minutes.
 

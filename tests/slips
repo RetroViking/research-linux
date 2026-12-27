@@ -31,6 +31,7 @@
 ^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
+^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound
 tree /|/usr|/usr/lib	test `find /usr/lib | head -2000 | grep -c .` -lt 2000	half a gigabyte: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
 tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package
 tree /usr/src/sys(/src(/[a-z]+)?|/obj)?	test `find /usr/src/sys | head -9000 | grep -c .` -lt 9000	the kernel, 90,000 files: name one small directory of it, as kernel/sched
