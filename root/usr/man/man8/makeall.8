@@ -160,18 +160,20 @@ If one of these fails, each
 .I makeall
 tries it again, and its program keeps the old library until then.
 .PP
-One package that has nothing new, at the end of each run that names none:
-the one that was built longest ago, if that took less than 10 minutes.
-It is built again at the release that it has.
-So each package has its turn, and where a change in the system has broken a build,
+Packages that have nothing new, at the end of each run that names none:
+those that were built longest ago, as many as fit into 10 minutes.
+They are built again at the release that they have.
+So each package has its turn, once in some weeks,
+and where a change in the system has broken a build,
 this shows while no new release waits for it.
 In v7,
 .I makeall
 made everything each time.
-What holds a copy of the package is not built for its sake.
-A package has no turn where another one failed in the same run,
-or while you are back at its old release.
-If its build fails, it has its turn again in the next run.
+What holds a copy of such a package is not built for its sake.
+One that takes longer than 10 minutes has no turn,
+nor has one while you are back at its old release.
+Where what it needs has failed in the same run, it waits for the next one.
+If its build fails, the others go on, and it has its turn again in the next run.
 .PP
 Last, if it built anything, GLib's index of settings,
 /usr/lib/glib-2.0/schemas/gschemas.compiled.

@@ -60,11 +60,12 @@ try:
 			ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
 				'>$T/b && mv $T/b $S/cmd/ga/build'))
 		elif not op:
-			# its turn: the others took too long to have one
+			# two turns: the others took too long to have one
 			for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
-				open(f, 'w').write('600\n')
-			open(G + 'time', 'w').write('9\n')
-			os.utime(G + 'time', (0, 0))
+				open(f, 'w').write('999\n')
+			for f in G, T + 'src/lib/musl/':
+				open(f + 'time', 'w').write('9\n')
+				os.utime(f + 'time', (0, 0))
 		shutil.rmtree(T + '1', ignore_errors=True)
 		os.mkdir(T + '1')
 		copy(T, T + '1/')
@@ -91,7 +92,7 @@ try:
 			if state(op) != want:
 				bad.append(ms)
 		wrong += len(bad)
-		print('makeall %s, %d ms: cut %d times, %d not mended%s' % (op or 'with a turn', t, n,
+		print('makeall %s, %d ms: cut %d times, %d not mended%s' % (op or 'with two turns', t, n,
 			len(bad), ': at ms ' + ' '.join(map(str, bad)) if bad else ''))
 finally:
 	shutil.rmtree(T)

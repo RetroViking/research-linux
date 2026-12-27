@@ -293,30 +293,42 @@ case $opt$# in
 	wait
 esac
 
-# whose turn it is: the one built longest ago, if that took under 10 minutes
+# whose turn it is: those built longest ago, as many as fit into 10 minutes
 # not one that you went back from, whose release may be gone
-turn= o=$N
+turn= left=600
 case $opt$# in
-0)	for b in */build */*/build
-	do	b=${b%/build} t=`cat $b/time 2>/dev/null`
-		test ${t:-600} -lt 600 -a ! -f $b/bad -a $b/time -ot $o &&
-		o=$b/time turn=$b
+0)	while	o=$N
+		for b in */build */*/build
+		do	b=${b%/build}
+			case "$turn " in *"+${b##*/} "*) continue; esac
+			test -f $b/time -a ! -f $b/bad && read t <$b/time &&
+			test $t -le $left -a $b/time -ot $o &&
+			o=$b/time q=${b##*/} s=$t
+		done
+		test $o != $N
+	do	turn="$turn +$q"
+		# a second more, as some take none
+		left=`expr $left - $s - 1`
 	done
 esac
 
 built= failed=
-# last, where its failure stops nobody else
-for p in `echo "$all" | grep -vxF "${turn##*/}"` ${turn##*/}
-do	(
+# +p is its turn: last, where its failure stops nobody else
+for p in $all $turn
+do	# why it is built: its turn, its name, or what it needs that is new
+	why=
+	case $p in
+	+*)	p=${p#+} why=turn
+		case " $built $failed " in *" $p "*) continue; esac
+	esac
+	(
 	git= ref= url= ver= deps= conf= static= rm= skip= tar=
 	build() { std; }
 	P=`dir $p`
 	. ./$P/build
 	b=`cat $P/version 2>/dev/null` bad=`cat $P/bad 2>/dev/null`
 
-	# why it is built: p, if you name it, or what it needs that is new
-	why= broke=
-	test $P = "$turn" -a ! "$failed" && why=turn
+	broke=
 	for q in `needs $p`
 	do	case " $failed " in *" $q "*) broke=$q; esac
 		f=`dir $q`
@@ -358,7 +370,10 @@ do	(
 	case $v in
 	'')	die "$p: no release found";;
 	"$b")	test "$why" -a "$opt" != -n || exit 2
-		test $why = turn && m="$m, its turn"
+		case $why,$broke in
+		turn,)	m="$m, its turn";;
+		turn,*)	exit 2
+		esac
 	esac
 	case $opt in
 	-n)	echo "$p: $b -> $v$m"

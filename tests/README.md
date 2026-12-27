@@ -101,11 +101,11 @@ to see the difference show.
 - `compare/makeall old new` takes both versions of `makeall` through some fifty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
-  to, a run cut short, an old package's turn. It takes a minute, and nothing it does leaves `/tmp`.
+  to, a run cut short, the turns of old packages. It takes a minute, and nothing it does leaves `/tmp`.
 
 - `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r`, of `-b` and of
-  a package's turn, as a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
-  cut. It takes half a minute, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
+  two turns, as a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
+  cut. It takes some 40 seconds, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
   after each change to `makeall`. `STEP` is the milliseconds between two cuts, where you want others.
   On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
   `/bin/sh` is one.
