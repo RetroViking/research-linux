@@ -8,9 +8,9 @@ deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
 	libXau xtrans libpciaccess libudev-zero mesa xkbcomp
 	xkeyboard-config libX11 libXext libressl'
 conf='
-	-Dxorg=true -Dxephyr=false
-	-Dxnest=false -Dglamor=true
-	-Dsystemd_logind=false -Dxwayland=false
+	-Dxorg=true -Dxnest=false
+	-Dglamor=true -Dsystemd_logind=false
+	-Dxwayland=false
 	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp
 	-Dlog_dir=/tmp -Ddefault_font_path=built-ins
 	-Dlinux_apm=false -Dlinux_acpi=false

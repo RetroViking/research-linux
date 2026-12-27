@@ -9,29 +9,31 @@ set hiddenfiles ".ssh:lost+found"
 set previewer ~/local/etc/lf/previewer
 
 cmd open &{{
-	l=/tmp/lfopen$$
-	trap 'rm -f $l' 0
-	: l the files here that end in $1, and f, whose line it prints
-	list() {
-		cd "${f%/*}"
-		{	printf '%s\n' * | grep -iE "\.($1)\$"
-			printf '%s\n' "${f##*/}"
-		} | sort -n | uniq | tee $l | grep -nxF -e "${f##*/}" |
-			cut -d: -f1
-	}
 	t=`file "$f"`
 	case ${t##*:?} in
 	text/*|application/json|inode/x-empty)
-		lf -remote "send $id \$$EDITOR \$fx";;
+		lf -remote "send $id \$$EDITOR \$fx"
+		exit;;
 	image/gif|video/*|audio/*)
-		i=`list 'mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif'`
-		setsid -f mpv --terminal=no --playlist=- \
-			--playlist-start=`expr $i - 1` >/dev/null 2>&1 <$l;;
+		e='mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif';;
 	image/jpeg|image/png|image/webp|image/bmp|image/x-*)
 		: xdg-open gives SVG and AVIF to Firefox
-		i=`list 'jpe?g|bmp|png|webp'`
-		setsid -f nsxiv -afiq -n $i <$l;;
+		e='jpe?g|bmp|png|webp';;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
+		exit
+	esac
+
+	: l those of its kind beside it, i its place among them
+	l=/tmp/lfopen$$
+	trap 'rm -f $l' 0
+	cd "${f%/*}"
+	i=`{	printf '%s\n' * | grep -iE "\.($e)\$"
+		printf '%s\n' "${f##*/}"
+	} | sort -n | uniq | tee $l | grep -nxF -e "${f##*/}" | cut -d: -f1`
+	case $e in
+	jpe*)	setsid -f nsxiv -afiq -n $i <$l;;
+	*)	setsid -f mpv --terminal=no --playlist=- \
+			--playlist-start=`expr $i - 1` >/dev/null 2>&1 <$l
 	esac
 }}
 
