@@ -143,6 +143,14 @@ pymod() {
 	export PYTHONPATH
 }
 
+# pages that only Perl or Python could make here, as Arch has them
+page() {
+	for m
+	do	mkdir -p $D/usr/man/man${m##*.}
+		curl -fLo $D/usr/man/man${m##*.}/$m \
+			https://man.archlinux.org/man/$m.raw
+	done
+}
 void() {
 	mkdir $D/x
 	curl -fsL $void/x86_64-musl-repodata |

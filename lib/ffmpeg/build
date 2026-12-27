@@ -1,5 +1,4 @@
 # LGPL, as the GPL refuses libtls, so without hqdn3d, pullup and the like
-# no page: Perl makes it, and curl(1) says what to type
 git=https://git.ffmpeg.org/ffmpeg.git
 ref='tags/n*'
 deps='nasm libva libdrm dav1d zlib libressl alsa-lib curl'
@@ -16,4 +15,7 @@ build() {
 		--enable-vaapi --disable-doc
 	make
 	make install DESTDIR=$D
+	# with the pages on its filters, codecs and formats inside
+	page ffmpeg-all.1 ffprobe.1
+	ln -s ffmpeg-all.1 $D/usr/man/man1/ffmpeg.1
 }

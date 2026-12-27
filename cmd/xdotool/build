@@ -1,4 +1,3 @@
-# no page: Perl makes it, and curl(1) says what to type
 git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
 deps='libXtst libXinerama libxkbcommon'
@@ -8,4 +7,5 @@ build() {
 	make xdotool.static LDFLAGS="$LDFLAGS -Wl,--as-needed" LIBXDO_LIBS="$l"
 	mkdir $D/bin
 	cp xdotool.static $D/bin/xdotool
+	page xdotool.1
 }

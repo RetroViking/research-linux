@@ -1,5 +1,4 @@
 # alsa would come before sndio, and sndiod holds the card
-# no page: docutils makes it, and curl(1) says what to type
 git=https://github.com/mpv-player/mpv
 ref='tags/v*'
 deps='ffmpeg libass libplacebo libva libjpeg lua sndio
@@ -12,3 +11,8 @@ conf='
 	-Dlibmpv=false -Dmanpage-build=disabled
 '
 rm='usr/lib/icons usr/lib/applications'
+
+build() {
+	std
+	page mpv.1
+}

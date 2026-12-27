@@ -1,5 +1,4 @@
 # not setuid: ping_group_range, in /etc/rc, opens ICMP sockets to everyone
-# no page: xsltproc makes it, and curl(1) says what to type
 git=https://github.com/iputils/iputils
 ref='tags/[0-9]*'
 static=musl
@@ -14,4 +13,5 @@ build() {
 	# not autoconf's: it runs meson, without the options
 	rm configure
 	std
+	page ping.8
 }

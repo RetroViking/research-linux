@@ -21,4 +21,5 @@ build() {
 	cp -RL font/conf.d c
 	rm -r c/README font/conf.d fontconfig
 	mv c font/conf.d
+	page fc-cache.1 fc-list.1 fc-match.1
 }

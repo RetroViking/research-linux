@@ -1,4 +1,3 @@
-# no page: Perl makes it, and curl(1) here says what to type
 url='https://curl.se/download/curl-$v.tar.xz'
 ver='latest https://curl.se/download/ curl'
 deps='libressl zlib zstd'
@@ -10,3 +9,8 @@ conf='
 	--without-libidn2 --disable-ldap
 	--with-ca-bundle=/usr/lib/ssl/cert.pem
 '
+
+build() {
+	std
+	page curl.1
+}
