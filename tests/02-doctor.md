@@ -28,7 +28,7 @@ What breaks is mended at its cause, not with a guard for each case. A situation 
 
 How it was done the second time, and what to use again:
 
-- `uml/ask` boots the system on copies of its disks, cuts its power and turns it off: for init, rc, shutdown, getty, login, cron, and for what a power cut leaves on a real ext4 and FAT.
+- `uml/ask` boots the system on copies of its disks, cuts its power and turns it off: for init, rc, shutdown, getty, login, cron, and for what a power cut leaves on a real ext4 and FAT. For the kernel itself, and X, there is QEMU: [README.md](README.md#our-system-booted-without-a-reboot).
 - For a program that changes files in steps (makeall), cut it at every moment of a run, not at one, and ask of each: does the next run end as an uncut one does? Then the same with 40, 60, 80 KB of disk left. Each found what the other did not.
 - For what may run twice, run it twice, 200 times.
 - For a program that reads what it cannot trust (st, dwm, dmenu), a copy built with -fsanitize=undefined -fsanitize-trap=all, which needs no library, and with a malloc whose blocks end at an unmapped page. One of dwm must not start programs: the keys pressed at random would reach poweroff.

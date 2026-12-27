@@ -4,7 +4,7 @@ Please walk the directory tree (bin, dev, etc... till everything is covered) and
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
-Before any search, ask the disk what nobody has read in a month. It keeps when each file was last read, to within a day, and v7's find asked for it in the same way. A search through the files reads them all, and empties the answer. Everything was installed anew on 2026-12-24, so it says nothing before 2027-01-24.
+Before any search, ask the disk what nobody has read in a month. It keeps when each file was last read, to within a day, and v7's find asked for it in the same way. A search through the files reads them all, and empties the answer. The visit of 2026-12-27 read nearly all of them, so it says nothing before 2027-01-27.
 
 ```
 find /bin /etc /lib /usr/include /usr/lib /usr/man -type f -atime +30
@@ -135,20 +135,39 @@ $
 - What has not been built since something left may not build any more: xkeyboard-config wanted Perl, days after Perl had gone. A package without a `time` file has never been built by this makeall.
 - An old program can differ from itself: GIMP's pixels change in the last bit when the computer is busy, as babl picks its conversions by timing them. Run the old one twice first, or the new one gets the blame.
 
+## What found the most, the third time (2026-12-27)
+
+- What something that left had left behind. `git log --diff-filter=D --name-only --format= -- '*/build'` names the packages that went: what did each want that nobody else does? 76 of ALSA's 78 files named the outputs of 58 cards for PipeWire, and sndio opens a card by its number; a variable was for the fontconfig that ScanTailor brought.
+- What something that left had taken with it. The last visit deleted a program of GLib's as nothing ran it, and for three days GTK could not have been built. So before a tool goes, look for its name in every `meson.build` and `configure`, and in the variables of the `.pc` files, which name tools by their path.
+- The kernel, which is a program like the others, and the largest that is built here. Each line of `sys/config` needs a reason, and 180 of 389 had none. Try it in a directory of its own (`make KBUILD_OUTPUT=... olddefconfig`), and compare the two whole `.config`: options go along with those you name, as debugfs, which `netdiag` reads, hung on one for statistics. And look for each interface by its name in the programs first: Firefox and Claude Code read `/proc/pressure`. What Arch has built in (`=y` in the `config.x86_64` of its package `linux`) is no module, so `fit` never sees it, and cannot give it back to another computer. Then start the new kernel in QEMU: [README.md](README.md#our-system-booted-without-a-reboot) says how.
+- What the kernel keeps for itself. `dmesg` said it at each boot: 64 MB for cards that reach only 4 GB, where 1.1 were in use at the most (`swiotlb`, in debugfs).
+- The inside of the largest files, by `nm --size-sort` on a build that is not stripped yet: mesa held the counters of 29 GPUs, for one.
+- What only a build reads. Five packages, and 15 lines of `makeall` for their sake, served two recipes, which fetch those things themselves now.
+- The packages with the most files, and what each does here: npm's 1,650 did one thing, for which its archive can be fetched each time. Meson's 254 are one file now, compiled, which starts in a third of the time.
+- Headers that no source here reaches, 946 of 3,338: a script followed each `#include` of 92,000 files, in the order of their inodes, in six minutes. The kernel's 262 went, by subject (firewalls, TV cards) and not one by one, and each of its headers that stays was compiled alone.
+- What a program loads and never calls. GNU's `ld` wrote down each library that a makefile named, used or not: 30 programs had one for nothing, `ar` flex's, and a PDP-11 without a screen libpng. `readelf -dW --dyn-syms` gives what each program needs, and the names that it lacks; a needed library that defines none of those is loaded in vain. Ours writes down only what is used, since that day, as v7's did with an archive, so a new one can come only with what is built elsewhere.
+- What is awake and serves nobody: `active_duration` beside `connected_duration`, in /sys/bus/usb/devices/*/power. The webcam and the fingerprint reader, without a driver, kept the USB bus awake. The processor uses 1.28 W with them awake or asleep, by its own meter, so what is saved is in themselves, and only the battery's `power_now` could show it.
+- Three traps. A rule for an event passes by hand, on a device that has been there for hours, and fails at the event itself, when the kernel has not yet given the device its driver. Make the event: `echo 1 >/sys/bus/usb/devices/usb1/1-0:1.0/usb1-port6/disable`, and then 0. Firefox draws a few symbols in a font that it picks by chance, so one run with and one without prove nothing: eight of each do. And a program can go around a copy: X took the installed keyboard files, whatever `-xkbdir` said, and passed without the letters. Mount the copy over the real place, where nobody can: `doas unshare -m sh -c '/etc/mount -o bind copy place && exec doas -u you ...'`.
+
 ## Weighed, and left as they are
 
 Raise one again only if its reason no longer holds:
 
 - Six of fontconfig's settings in use name fonts that aren't here (Vera, Unifont, Delicious), but without them its answers change.
-- WirePlumber's scripts for cameras, Flatpak and Snap (40 KB): its settings require the cameras'.
-- PipeWire's modules that no setting names: pactl loads some by name, and Bluetooth others.
-- libinput's quirks and ALSA's and PipeWire's settings for other sound cards: small, and another laptop, or a headset, may need them.
+- libinput's quirks: small, and another laptop may need them.
 - NotoSansCJK-Bold (20 MB): Firefox takes it for bold Chinese, Japanese and Korean.
 - The pointers wait and progress (9 MB of the 12 in /usr/lib/icons): 60 pictures each, in six sizes, of which X takes one. A program to cut them would be more code than it is worth.
 - libdril_dri.so (120 KB) in /lib/dri: X's second way to OpenGL, if glamor fails.
 - PROC_CHILDREN stays in the kernel, though only checkpoint/restore had turned it on: Claude Code reads those files.
 - mountctl still mounts a disc, though this kernel has no driver for a disc drive (3774a82e): a future laptop may have one. ISO 9660 and UDF stay too, as a USB stick can hold an ISO. eject went.
 - Libertinus Math: it alone has the letters of formulas (1,168 characters), and without it Firefox draws boxes for them.
+- vis's colours for 170 languages (1 MB): one day a file in one of them is opened. Python's library too: a language has its modules.
+- curl's 25 protocols, and ffmpeg's encoders and filters: the options that leave them out are longer than what they save.
+- The other GPUs of intel-vaapi-driver (5 MB): laptops of 2010 to 2019 have them.
+- In the kernel: low-energy Bluetooth, as nobody else runs it without; the IOMMU, as Intel's interrupt remapping comes with it; and what `fit` cannot add for another computer, as Arch has it built in and not as a module: I2C touchpads, PCIe hotplug, Bluetooth on a serial line, and USB 1 on AMD (OHCI; UHCI ended before UEFI came).
+- X's headers for drivers (139), for one driver: its makers have no list of those that it needs.
+- The drawings of keyboards in xkeyboard-config (30 files): X compiles one as it starts, and has no keys without it.
+- /usr/src holds 6.3 GB, and a build reads a quarter of mesa's 400 MB. But each name in `skip` is one more that an update can stop on, and the disk is four fifths empty.
 
 ## Once something may go
 

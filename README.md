@@ -145,7 +145,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
 | **Firmware.** A small program that is always in the computer. It runs when you turn on the power, and loads the first program from the disk. | UEFI, which loads the kernel directly | A program in read-only memory, or one that you put in by hand with the switches. It loaded the first block of the disk; that loaded `/boot`, and that loaded `/unix`. You typed both names | UEFI (before, the BIOS), then a boot loader: GRUB or systemd-boot. It can start other systems too, and an older kernel |
-| **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 12 MB | `/unix`, one file of 51 KB, also made for one computer | Linux, with thousands of drivers in separate files. It loads only those that the computer needs, so one kernel runs on all computers |
+| **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 10 MB | `/unix`, one file of 51 KB, also made for one computer | Linux, with thousands of drivers in separate files. It loads only those that the computer needs, so one kernel runs on all computers |
 | **init.** The first program that the kernel starts. It starts all the others. | sinit, `/etc/init` | `/etc/init` | systemd, which also watches them, and can start again those that fail |
 | **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 60 lines, one after the other | `/etc/rc`, 14 lines | No script, but systemd's units: small files, one for each service or task, which start side by side. Ubuntu has 470 |
 | **Login.** It asks for your name and password, and gives you a shell. | `getty` and `login` | `getty` and `login` | A graphical login, with PAM and logind. `getty` and `login` are on the other consoles |
@@ -278,7 +278,7 @@ the reason goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (61 of the 204 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (61 of the 203 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **D-Bus** | Only its library is here, and no program speaks on it: Firefox does not start without the library. |
 | **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox, which has no other way to draw on Linux. |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |

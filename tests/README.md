@@ -145,6 +145,10 @@ The disks are those that `make()` in `uml/ask` makes, with `/dev/sd` for `/dev/u
 in the home write its answers to one more disk (`>/dev/sdd`). Ask the old kernel the same, and compare. On its first day,
 2026-12-27, the two differed in what had been taken out, and in nothing else; `-m 5000` showed `swiotlb` at work.
 
+For X, the whole of `/bin`, `/lib` and `/usr/lib` goes on the disk, 1.5 GB in one minute and a half, and `home/local` into the
+home; `tar` drops the setuid bits, so `chmod` puts them back. With `-m 900`, your login starts X, and dwm, the bar and
+`st` are there a minute later (`sendkey meta_l-ret`). It has no GPU: what mesa draws is seen on the real one alone.
+
 ## What the updates will bring
 
 Test 06 starts from these two. Each says nothing of what is well.
