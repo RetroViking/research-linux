@@ -3,6 +3,7 @@
 # Awesome and Nerd: the icons of the bar and lf; Adwaita: GTK's
 # each release of the emoji, once a year, brings all of them anew
 ver='tag https://github.com/googlefonts/noto-emoji v'
+deps=python
 
 build() {
 	d=$D/usr/lib/font
@@ -21,6 +22,16 @@ build() {
 		GNOME/adwaita-fonts/raw/main/sans/AdwaitaSans-Italic.ttf
 	do	curl -fsSLo $d/${f##*/} $g/$f
 	done
+	# mpv sizes letters by these two heights, and here they were 5.6 ems
+	# for all scripts together: the CJK font's
+	python3 - $d/NotoSansLiving-Regular.ttf <<-\!
+		import struct, sys
+		f = open(sys.argv[1], "r+b")
+		b = f.read()
+		i = b.index(b"OS/2")
+		f.seek(struct.unpack(">I", b[i + 8:i + 12])[0] + 74)
+		f.write(struct.pack(">HH", 1160, 288))
+	!
 	for f in Free-Solid-900 Free-Regular-400 Brands-Regular-400
 	do	curl -fsSLo "$d/Font Awesome 7 $f.otf" \
 			"$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
