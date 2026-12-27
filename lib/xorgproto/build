@@ -1,4 +1,3 @@
 git=https://gitlab.freedesktop.org/xorg/proto/xorgproto.git
 ref='tags/xorgproto-*'
-# rm: DMX, which X lost in version 21
 rm='usr/lib/pkgconfig/dmxproto.pc usr/include/X11/extensions/dmx*'

@@ -1,6 +1,4 @@
-# your shell, /bin/ksh; curses would only clear the screen
-# patches 0001-0003 are OpenBSD's own: the next release's rebase drops them
-# git rebase --skip one that oksh ported differently
+# curses would only clear the screen
 git=https://github.com/ibara/oksh
 ref='tags/oksh-*'
 static=musl

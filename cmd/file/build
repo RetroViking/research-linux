@@ -1,6 +1,6 @@
-# v7's, for the files of today; written here
-# others' has a table of 10 MB, most of it for kinds that nothing here opens
+# the usual one has a table of 10 MB, most of it for what nothing here opens
 static=musl
+
 build() {
 	mkdir -p $D/bin $D/usr/man/man1
 	$CC $CFLAGS $LDFLAGS -o $D/bin/file file.c

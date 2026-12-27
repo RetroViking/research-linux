@@ -1,17 +1,20 @@
 # 2.16.92 is a snapshot
-# settings beside the fonts, as v7 kept troff's
-# the first cache is in /tmp, where each boot would read every font again
 git=https://gitlab.freedesktop.org/fontconfig/fontconfig.git
 ref='tags/2.[0-9]*.[0-9]'
 deps='freetype expat gperf'
-conf='-Dbaseconfig-dir=/usr/lib/font -Ddefault-fonts-dirs=/usr/lib/font \
-	-Dadditional-fonts-dirs= -Ddoc=disabled -Dtests=disabled \
-	-Dnls=disabled -Dcache-build=disabled'
-# usr/lib/xml is for tools that check XML
+conf='
+	-Dbaseconfig-dir=/usr/lib/font
+	-Ddefault-fonts-dirs=/usr/lib/font
+	-Dadditional-fonts-dirs= -Ddoc=disabled
+	-Dtests=disabled -Dnls=disabled
+	-Dcache-build=disabled
+'
 rm='bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern bin/fc-query
 	bin/fc-scan bin/fc-validate usr/lib/xml'
+
 build() {
 	std
+	# in /tmp, each boot would read every font again
 	sed -i '/<cachedir>\/tmp/d' $D/usr/lib/font/fonts.conf
 	# conf.d holds the settings in use, not links to them
 	cd $D/usr/lib

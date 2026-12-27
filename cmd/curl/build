@@ -1,8 +1,12 @@
-# its pages need Perl: curl --manual shows curl's
+# no page: Perl makes it, and curl(1) here says what to type
 url='https://curl.se/download/curl-$v.tar.xz'
 ver='latest https://curl.se/download/ curl'
 deps='libressl zlib zstd'
 rm=bin/wcurl
-conf='--with-openssl --with-zlib --without-libpsl --without-brotli \
-	--without-nghttp2 --without-libssh2 --without-libidn2 --disable-ldap \
-	--with-ca-bundle=/usr/lib/ssl/cert.pem'
+conf='
+	--with-openssl --with-zlib
+	--without-libpsl --without-brotli
+	--without-nghttp2 --without-libssh2
+	--without-libidn2 --disable-ldap
+	--with-ca-bundle=/usr/lib/ssl/cert.pem
+'

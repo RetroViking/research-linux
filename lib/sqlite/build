@@ -1,10 +1,12 @@
-# for Python and newsraft
 # git needs Tcl
-# its configure isn't autoconf's: no soname unless asked, legacy is .so.0
 url='https://sqlite.org/$v.tar.gz'
 ver='listed https://sqlite.org/download.html \
 	"PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,"'
+
 build() {
-	./configure --prefix=/usr --libdir=/lib --soname=legacy
+	# not autoconf's: no soname unless asked, and legacy is .so.0
+	./configure \
+		--prefix=/usr --libdir=/lib \
+		--soname=legacy
 	make install-dll install-headers install-pc DESTDIR=$D
 }

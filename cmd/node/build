@@ -1,7 +1,7 @@
-# for SIByL's harness, and yt-dlp's JavaScript challenges
-# not npm, 1,650 files: the harness, which alone wants it, fetches it
-# its unofficial builds, as the official ones are for glibc
+# for SIByL's harness too, which fetches npm by itself
+# the official builds are for glibc
 ver='tag https://github.com/nodejs/node v'
+
 build() {
 	unpack https://unofficial-builds.nodejs.org/download/release/v$v/node-v$v-linux-x64-musl.tar.xz -C $D \
 		--strip-components 1 '*/bin/node' '*/node.1'

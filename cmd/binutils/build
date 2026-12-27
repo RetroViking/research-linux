@@ -1,11 +1,5 @@
-# patched: ld finds a library by its one name, and writes down only what is used
-# its old configure refuses --runstatedir, hence not std
-# shared libraries, or each tool holds a copy, 20 MB in all
-# but libopcodes, which only objdump uses
-# gas and binutils are in the list, or their programs load libraries from src
-# rm: the tooldir's copies; ld.bfd, which is ld; strings, as sbase has it
-# git needs Perl for the pages
-# no werror, which a release can have on (development.sh)
+# git needs Perl
+# rm: the tooldir's copies; ld.bfd is ld, and strings sbase's
 url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
 deps='flex zlib zstd'
@@ -13,17 +7,26 @@ skip='gas/testsuite ld/testsuite gprofng'
 rm='usr/x86_64-pc-linux-musl bin/strings bin/ld.bfd bin/gprof bin/elfedit
 	usr/man/man1/dlltool.1 usr/man/man1/windmc.1 usr/man/man1/windres.1
 	lib/lib*.a lib/libbfd.so lib/bfd-plugins usr/include'
+
 build() {
-	# older than the .dirstamps, the pages would be made again
-	# that takes Perl, and without it leaves them empty
+	# or Perl would make the pages again, and without it they are empty
 	touch -r binutils/doc/binutils.texi binutils/doc/.dirstamp \
 		gas/doc/.dirstamp
-	./configure --prefix=/usr --bindir=/bin --libdir=/lib \
-		--datarootdir=/usr/lib --mandir=/usr/man \
+	# not std, whose --runstatedir its configure refuses
+	# shared, or each tool holds a copy, 20 MB in all
+	# without gas and binutils there, programs load libraries from src
+	# libopcodes is objdump's alone
+	# werror: a release can have it on, as development.sh says
+	./configure \
+		--prefix=/usr --bindir=/bin \
+		--libdir=/lib --datarootdir=/usr/lib \
+		--mandir=/usr/man \
 		--enable-shared=bfd,binutils,gas,ld,libsframe \
-		--disable-plugins --enable-default-hash-style=gnu \
-		--with-system-zlib --disable-gprofng --disable-nls \
-		--disable-libctf --disable-werror
+		--disable-plugins \
+		--enable-default-hash-style=gnu \
+		--with-system-zlib --disable-gprofng \
+		--disable-nls --disable-libctf \
+		--disable-werror
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D

@@ -1,8 +1,5 @@
-# v7 had ed, diff, pr, col and m4; patch is Larry Wall's; rdate sets the clock
-# no git: one tarball of the whole tree, 216 MB, with no top directory
-# compat, our patches, stands in for its libc
-# lib/libc's four functions are those musl lacks; ohash is m4's
-# m4 is for flex, which cannot be in deps, as each needs the other
+# upstream has CVS, and this file of the whole tree, 216 MB
+# flex makes this m4, and runs it: so it is not in deps
 url='https://cdn.openbsd.org/pub/OpenBSD/$v/src.tar.gz'
 ver='listed https://cdn.openbsd.org/pub/OpenBSD/ \
 	"href=\"\([0-9]*\.[0-9]\)/\""'
@@ -12,9 +9,11 @@ tar='--exclude CVS bin/ed usr.bin/diff usr.bin/patch usr.bin/pr \
 	lib/libc/gen/warnc.c lib/libc/gen/vwarnc.c'
 deps=yacc
 static=musl
+
 build() {
 	mkdir -p $D/bin $D/etc $D/usr/lib/build $D/usr/man/man1 \
 		$D/usr/man/man8
+	# compat, our patches, has what its libc has and musl has not
 	for p in bin/ed usr.bin/diff usr.bin/patch usr.bin/pr usr.bin/col
 	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h \
 			-o $D/bin/${p##*/} $p/*.c lib/libc/*/*.c
@@ -27,7 +26,7 @@ build() {
 		-I$m -Ilib/libutil -Icompat -include compat.h \
 		-o $D/usr/lib/build/m4 $m/*.c lib/libutil/*.c lib/libc/*/*.c
 	cp $m/m4.1 $D/usr/man/man1
-	# NO_UTIL, or it logs to wtmp, which isn't kept here
+	# NO_UTIL, or it logs to wtmp, which is not here
 	$CC $CFLAGS $LDFLAGS -DNO_UTIL -Icompat -include compat.h \
 		-o $D/etc/rdate usr.sbin/rdate/*.c lib/libc/*/*.c -lm
 	cp usr.sbin/rdate/rdate.8 $D/usr/man/man8

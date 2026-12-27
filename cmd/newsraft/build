@@ -1,7 +1,7 @@
-# not its icon, desktop file and examples
 git=https://codeberg.org/newsraft/newsraft
 ref='tags/newsraft-*'
 deps='curl expat gumbo-parser sqlite'
+
 build() {
 	make
 	make install-newsraft install-man DESTDIR=$D BINDIR=/bin MANDIR=/usr/man

@@ -1,18 +1,17 @@
-# one libmupdf for both, as it holds 11 MB of fonts
-# patched to take Chinese, Japanese and Korean from /usr/lib/font
 # its own freetype, as /lib's has no brotli, for the WOFF2 of EPUBs
 # its own harfbuzz, as /lib's links /lib's freetype
-# git has the libraries as submodules
+# in git, the libraries are submodules
 url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
 ver='tag https://github.com/ArtifexSoftware/mupdf'
 deps='libX11 libXext libressl zlib libjpeg gumbo-parser'
+
 build() {
-	# a shared build's directory must have shared in its name
+	# its makefile wants shared in the name
+	# one library for both, as it holds 11 MB of fonts
 	o=shared
-	# hidden, the fonts that no setting here names are dropped by the
-	# linker: Droid CJK, Tangut, SignWriting, 14 MB
+	# hidden, the linker drops the fonts that nothing names, 14 MB
 	echo '{ local: _binary_*; };' >fonts.map
-	# its own copy of what the patch finds, 24 MB
+	# 24 MB: the patch finds the system's
 	: >resources/fonts/han/SourceHanSerif-Regular.ttc
 	make build=release shared=yes OUT=$o HAVE_GLUT=no USE_SYSTEM_ZLIB=yes \
 		USE_SYSTEM_LIBJPEG=yes USE_SYSTEM_GUMBO=yes \

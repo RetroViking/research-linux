@@ -1,13 +1,15 @@
-# the C library: shared, and libc.a for what is static
-# GitHub: musl's own tags, as git.musl-libc.org is slow
+# git.musl-libc.org is slow
 git=https://github.com/kraj/musl
 ref='tags/v1.*'
+
 build() {
-	# how many columns a character takes, as glibc 2.44 has it
-	# musl's own tables are of 2019, and st draws newer emoji two wide
+	# columns as glibc 2.44 has them: musl's are of 2019
+	# and st draws newer emoji two wide
 	cp ../nonspacing.h ../wide.h src/ctype
-	./configure --prefix=/usr --libdir=/lib --syslibdir=/lib \
-		--disable-wrapper --enable-optimize=internal,malloc,string
+	./configure \
+		--prefix=/usr --libdir=/lib \
+		--syslibdir=/lib --disable-wrapper \
+		--enable-optimize=internal,malloc,string
 	# it's most of a static program: printf is 8 KB, not 15
 	make lib/libc.a CFLAGS=-Os
 	make
@@ -15,9 +17,8 @@ build() {
 	mkdir -p $D/bin $D/usr/lib/build
 	# its loader is ldd too, by that name
 	ln -s ../lib/libc.so $D/bin/ldd
-	# static even for a build's own helpers
-	# small, whatever a makefile asks: no unwinding tables, no unused
-	# functions, no padding, no RELRO, which needs a dynamic linker
+	# last, so that no makefile undoes them: static, small
+	# norelro: RELRO needs a dynamic linker
 	# gcc links libatomic by default
 	cat >$D/usr/lib/build/musl-gcc <<-\!
 	#!/bin/sh

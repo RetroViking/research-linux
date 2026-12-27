@@ -1,4 +1,4 @@
-# not startx, whose 352 lines come to one command, in your profile
+# startx's 352 lines come to one command, in your profile
 url='https://www.x.org/releases/individual/app/xinit-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/app/ xinit'
 deps=libX11

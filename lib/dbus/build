@@ -1,9 +1,9 @@
-# the library alone, as nothing here speaks on a bus
-# Firefox links it, and does not start without it
-# even minor versions are releases
+# the library alone, without which Firefox does not start
+# an odd minor version is no release
 git=https://gitlab.freedesktop.org/dbus/dbus.git
 ref='tags/dbus-1.*[02468].*'
-conf='-Dmessage_bus=false -Dtools=false -Dmodular_tests=disabled \
-	-Dx11_autolaunch=disabled'
-# rm: usr/lib/xml is for tools that check XML
+conf='
+	-Dmessage_bus=false -Dtools=false
+	-Dmodular_tests=disabled -Dx11_autolaunch=disabled
+'
 rm=usr/lib/xml

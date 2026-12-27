@@ -1,4 +1,4 @@
-# without its full-screen prompt and its cache, so that it's static
+# no full-screen prompt, no cache: so it is static
 url='https://github.com/adrianlopezroche/fdupes/releases/download/v$v/fdupes-$v.tar.gz'
 ver='tag https://github.com/adrianlopezroche/fdupes v'
 static=musl

@@ -1,5 +1,6 @@
-# written here: clipmenu brings a history and scripts, autocutsel the X toolkit
+# clipmenu brings a history and scripts, autocutsel the X toolkit
 deps='libX11 libXfixes'
+
 build() {
 	mkdir -p $D/bin $D/usr/man/man1
 	$CC $CFLAGS $LDFLAGS -o $D/bin/clipkeep clipkeep.c -lXfixes -lX11

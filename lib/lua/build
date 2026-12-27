@@ -3,6 +3,7 @@
 url='https://www.lua.org/ftp/lua-$v.tar.gz'
 ver='listed https://www.lua.org/ftp/ "lua-\(5\.2\.[0-9]*\)\.tar\.gz"'
 static=musl
+
 build() {
 	make -C src liblua.a CC=$CC SYSCFLAGS=-DLUA_USE_POSIX MYCFLAGS=-fPIC
 	mkdir -p $D/lib/pkgconfig $D/usr/include

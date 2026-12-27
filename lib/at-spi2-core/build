@@ -1,5 +1,4 @@
 # ATK alone, without which GTK 3 and Firefox do not start
-# the rest is a bus for screen readers, and a bridge to it: GTK is patched
 git=https://gitlab.gnome.org/GNOME/at-spi2-core.git
 ref='tags/2.[0-9][02468].*'
 deps=glib

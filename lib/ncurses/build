@@ -1,13 +1,16 @@
 # the console's terminfo entry alone, as st installs its own
-# configure has no option against form and menu, which nothing links
 git=https://github.com/ThomasDickey/ncurses-snapshots
 ref='tags/v[0-9]_[0-9]'
-conf='--with-shared --without-debug --without-tests --without-cxx-binding \
-	--enable-pc-files'
+conf='
+	--with-shared --without-debug
+	--without-tests --without-cxx-binding
+	--enable-pc-files
+'
 rm='bin/clear bin/tabs bin/toe bin/infocmp bin/captoinfo bin/infotocap
 	usr/lib/tabset lib/libformw.* lib/libmenuw.* lib/pkgconfig/formw.pc
 	lib/pkgconfig/menuw.pc usr/include/form.h usr/include/menu.h
 	usr/include/eti.h usr/man/man5/scr_dump.5 usr/man/man5/user_caps.5'
+
 build() {
 	std
 	cd $D/usr/lib/terminfo

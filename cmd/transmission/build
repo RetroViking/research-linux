@@ -1,12 +1,11 @@
-# its only build is CMake's: built directly, with what CMake would define
-# the sources for other systems and crypto libraries stay out
-# the web page comes built; its source maps are for debugging
+# its only build is CMake's, so make alone, with what CMake would define
 url='https://github.com/transmission/transmission/releases/download/$v/transmission-$v.tar.xz'
 ver='tag https://github.com/transmission/transmission'
 deps='curl libressl libevent python'
+
 build() {
 	t=third-party p=third-party/libpsl u=third-party/miniupnp/miniupnpc
-	# version.h: the peer ID has the version in base 62
+	# the peer ID has the version in base 62
 	b62() {
 		z=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz
 		echo 0123456789$z | cut -c`expr $1 + 1`
@@ -20,7 +19,7 @@ build() {
 		s/#cmakedefine TR_STABLE_RELEASE/#define TR_STABLE_RELEASE/
 		/#cmakedefine/d" \
 		libtransmission/version.h.in >libtransmission/version.h
-	# libpsl.h, and the table of public suffixes
+
 	s=`sed -n 's/^ *VERSION \([0-9]*\.[0-9]*\.[0-9]*\).*/\1/p' \
 		$p/CMakeLists.txt`
 	n=`sed -n 's/^set(LIBPSL_VERSION_NUMBER \(.*\))/\1/p' $p/CMakeLists.txt`
@@ -31,11 +30,12 @@ build() {
 		$p/include/libpsl.h.in >$p/include/libpsl.h
 	python3 $p/src/psl-make-dafsa --output-format=cxx+ \
 		$p/list/public_suffix_list.dat $p/src/suffixes_dafsa.h
-	# miniupnpc's strings, and its headers as miniupnpc/
+
 	sed "s/\${CMAKE_SYSTEM_NAME}/Linux/
 		s/\${PROJECT_VERSION}/`cat $u/VERSION`/" \
 		$u/miniupnpcstrings.h.cmake >$u/src/miniupnpcstrings.h
 	ln -s include $u/miniupnpc
+
 	o=`{	printf '%s\n' libtransmission/*.cc | grep -Ev -- \
 			'-(ccrypto|mbedtls|wolfssl|kqueue|win32)\.cc$'
 		printf '%s\n' $t/dht/dht.c $t/libb64/src/c*.c \
@@ -84,6 +84,7 @@ build() {
 	c++ $LDFLAGS -o transmission-daemon daemon/daemon.o \
 		daemon/daemon-posix.o $l
 	c++ $LDFLAGS -o transmission-remote utils/remote.o $l
+
 	w=$D/usr/lib/transmission/public_html
 	mkdir -p $D/bin $D/usr/man/man1 $w
 	cp transmission-daemon transmission-remote $D/bin

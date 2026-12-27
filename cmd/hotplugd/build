@@ -1,4 +1,3 @@
-# runs /etc/hotplug for each device event, then tells libudev-zero
 git=https://github.com/oasislinux/hotplugd
 ref=heads/master
 static=musl

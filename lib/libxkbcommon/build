@@ -1,9 +1,10 @@
-# for xdotool, and for ScanTailor, which wants its X11 part
 # shared, or each release would build ScanTailor again
 git=https://github.com/xkbcommon/libxkbcommon.git
 ref='tags/xkbcommon-*'
 deps='xkeyboard-config libxcb yacc'
-conf='-Denable-wayland=false -Denable-tools=false \
-	-Denable-xkbregistry=false \
-	-Dxkb-config-root=/usr/lib/X11/xkb \
-	-Dx-locale-root=/usr/lib/X11/locale'
+conf='
+	-Denable-wayland=false -Denable-tools=false
+	-Denable-xkbregistry=false
+	-Dxkb-config-root=/usr/lib/X11/xkb
+	-Dx-locale-root=/usr/lib/X11/locale
+'

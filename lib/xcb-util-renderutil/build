@@ -1,4 +1,3 @@
-# for ScanTailor
 url='https://xcb.freedesktop.org/dist/xcb-util-renderutil-$v.tar.xz'
 ver='latest https://xcb.freedesktop.org/dist/ xcb-util-renderutil'
 deps=xcb-util

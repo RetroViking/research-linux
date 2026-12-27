@@ -186,9 +186,8 @@ box() {
 	sed "s|^S=/usr/src|S=$S|
 		/doas sh -e*c '/,/'/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|-C / -T -|-C \$R -T -|
-		s|do	test -d \"\\\$d\"|do	test -d \"\$R\$d\"|
 		/-h \"\\\$f\" && [ce]/s|\"\\\$f\"|\"\$R\$f\"|g
-		s|^	PATH=/bin$|	PATH=\$T/bin:/bin|
+		s|^\(	*\)PATH=/bin$|\1PATH=\$T/bin:/bin|
 		/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
 		s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 		s|/bin/\\* /etc/\\*|\$R/bin/*|
@@ -197,7 +196,7 @@ box() {
 		s|/usr/lib/glib-2.0/schemas|\$R/none|g" $1 >$S/makeall
 	# or it would be the real doas, on the real root
 	if sed -n "/doas sh -e*c '/,/'/p" $S/makeall | grep '"\$f"' ||
-		grep '^	PATH=/bin$' $S/makeall
+		grep '^	*PATH=/bin$' $S/makeall
 	then	exit 1
 	fi
 }

@@ -1,4 +1,7 @@
 url='https://github.com/libexpat/libexpat/releases/download/R_$v/expat-`echo $v | tr _ .`.tar.xz'
 ver='tag https://github.com/libexpat/libexpat R_'
-conf='--without-docbook --without-examples --without-tests'
+conf='
+	--without-docbook --without-examples
+	--without-tests
+'
 rm='bin/*'

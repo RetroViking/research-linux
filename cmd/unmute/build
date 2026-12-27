@@ -1,5 +1,5 @@
-# opens the sound card, which the kernel starts muted; written here
 static=musl
+
 build() {
 	mkdir -p $D/etc $D/usr/man/man8
 	$CC $CFLAGS $LDFLAGS -o $D/etc/unmute unmute.c

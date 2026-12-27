@@ -1,13 +1,15 @@
-# even minor versions are releases
-# commands in /usr/lib/build, as they only serve builds, but x, which none runs
-# gio-querymodules stays, as GTK's build runs it
-# libgthread is empty, and nothing here uses introspection
+# an odd minor version is no release
+# x: commands that no build runs, but gio-querymodules, which GTK's does
+# libgthread is empty
 git=https://gitlab.gnome.org/GNOME/glib.git
 ref='tags/2.[0-9][02468].*'
 deps='pcre2 libffi zlib python'
-conf='-Dlibmount=disabled -Dselinux=disabled -Dintrospection=disabled \
-	-Dman-pages=disabled -Dtests=false -Dsysprof=disabled -Dnls=disabled \
-	--bindir=/usr/lib/build'
+conf='
+	-Dlibmount=disabled -Dselinux=disabled
+	-Dintrospection=disabled -Dman-pages=disabled
+	-Dtests=false -Dsysprof=disabled
+	-Dnls=disabled --bindir=/usr/lib/build
+'
 x='gapplication gdbus gi-compile-repository gi-decompile-typelib
 	gi-inspect-typelib gio glib-gettextize gobject-query gresource gsettings
 	gtester gtester-report'
@@ -16,6 +18,7 @@ rm="`for c in $x; do echo usr/lib/build/$c; done` lib/libgthread-2.0.* \
 	lib/pkgconfig/girepository-2.0.pc usr/include/glib-2.0/girepository \
 	usr/lib/glib-2.0/gdb usr/lib/glib-2.0/valgrind usr/lib/glib-2.0/dtds \
 	usr/lib/glib-2.0/schemas/gschema.dtd"
+
 build() {
 	# gvdb
 	git submodule update -q --init --depth 1

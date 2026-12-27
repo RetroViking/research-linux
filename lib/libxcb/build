@@ -1,20 +1,23 @@
-# one library, as libXext holds the extensions of Xlib, not in pieces
-# Firefox asks for a piece by its name
 # Xinerama and XKB are for ScanTailor's Qt
-# DRI2 stays, though nothing uses it: mesa's gl.pc names it, for builds
+# DRI2 stays, though nothing uses it, as mesa's gl.pc names it
 url='https://www.x.org/releases/individual/lib/libxcb-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libxcb'
 deps='python libXau'
-conf='--disable-composite --disable-damage --disable-dbe --disable-dpms \
-	--disable-record --disable-screensaver --disable-xfree86-dri \
-	--disable-xtest --disable-xv --disable-xvmc --disable-xinput \
-	--disable-shared --with-pic'
+conf='
+	--disable-composite --disable-damage
+	--disable-dbe --disable-dpms
+	--disable-record --disable-screensaver
+	--disable-xfree86-dri --disable-xtest
+	--disable-xv --disable-xvmc
+	--disable-xinput --disable-shared
+	--with-pic
+'
 # x: the headers come all the same
 x='composite damage dbe dpms ge record screensaver xevie xf86dri xinput xprint
 	xselinux xtest xv xvmc'
 rm=`for h in $x; do echo usr/include/xcb/$h.h; done`
+
 build() {
-	# X's protocol, from which it is generated
 	p=https://www.x.org/releases/individual/proto
 	mkdir proto
 	unpack $p/xcb-proto-`latest $p/ xcb-proto`.tar.xz -C proto \
@@ -23,11 +26,12 @@ build() {
 	export PKG_CONFIG_PATH=$PWD/proto/i/share/pkgconfig
 	std
 	cd $D/lib
-	# defs: or a function that no library here has would pass unnoticed
+	# defs: or a missing function passes unnoticed, and X does not start
 	$CC -shared -Wl,-z,defs -Wl,-soname,libxcb.so.1 -o libxcb.so.1 \
 		-Wl,--whole-archive libxcb*.a -Wl,--no-whole-archive \
 		-lXau
 	rm libxcb*.a
+	# Firefox asks for a piece by its name
 	ln -s libxcb.so.1 libxcb-shm.so.0
 	for f in pkgconfig/xcb-*.pc
 	do	ed - $f <<-\!

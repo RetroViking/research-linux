@@ -1,3 +1,2 @@
-# no udev: tells libinput and X of devices, as hotplugd tells it
 git=https://github.com/illiliti/libudev-zero
 ref='tags/[0-9]*'

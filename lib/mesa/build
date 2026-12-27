@@ -1,19 +1,20 @@
-# crocus is Haswell's; no LLVM
-# patched: blorp's bounds check is in C, as in 25.3, as OpenCL needs LLVM
-# and only the counters of Haswell, as 28 other GPUs' held 5 MB
-# GLES 1 stays on: without it Firefox finds no EGL, so no VA-API
-# without xmlconfig, its exceptions for games are in it, and no program reads
-# them as XML each time it starts
+# crocus is Haswell's driver
+# GLES 1 is built, or Firefox finds no EGL, and so no VA-API
+# with xmlconfig, each program reads exceptions for games, as XML, at its start
 git=https://gitlab.freedesktop.org/mesa/mesa.git
 ref='tags/mesa-*'
 deps='flex yacc libdrm zlib zstd libX11 libxcb libXext libXfixes
 	libXxf86vm libxshmfence libXrandr python'
-conf='-Dplatforms=x11 -Dgallium-drivers=crocus -Dvulkan-drivers= \
-	-Dllvm=disabled -Dvalgrind=disabled -Dlibunwind=disabled \
-	-Dlmsensors=disabled -Dglx=dri -Dxmlconfig=disabled -Dexpat=disabled'
+conf='
+	-Dplatforms=x11 -Dgallium-drivers=crocus
+	-Dvulkan-drivers= -Dllvm=disabled
+	-Dvalgrind=disabled -Dlibunwind=disabled
+	-Dlmsensors=disabled -Dglx=dri
+	-Dxmlconfig=disabled -Dexpat=disabled
+'
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'
+
 build() {
-	# for its scripts; nothing else here wants them
 	pymod mako markupsafe pyyaml packaging
 	std
 }

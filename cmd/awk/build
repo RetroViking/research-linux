@@ -1,9 +1,9 @@
-# the one true awk, v7's
-# make takes no LDFLAGS; HOSTCC, as cc has no static C library
 git=https://github.com/onetrueawk/awk
 ref='tags/2*'
 static=musl
+
 build() {
+	# its make has no LDFLAGS; in CFLAGS, HOSTCC's program is static too
 	make CC=$CC HOSTCC=$CC CFLAGS="$CFLAGS $LDFLAGS" \
 		YACC='yacc -d -b awkgram'
 	mkdir -p $D/bin $D/usr/man/man1

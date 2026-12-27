@@ -1,14 +1,18 @@
 # LGPL, as the GPL refuses libtls, so without hqdn3d, pullup and the like
-# its pages need Perl: ffmpeg -h full prints the options
+# no page: Perl makes it, and curl(1) says what to type
 git=https://git.ffmpeg.org/ffmpeg.git
 ref='tags/n*'
 deps='nasm libva libdrm dav1d zlib libressl alsa-lib curl'
 skip=tests/ref
 rm=usr/lib/ffmpeg
+
 build() {
-	./configure --prefix=/usr --bindir=/bin --libdir=/lib --shlibdir=/lib \
-		--incdir=/usr/include --datadir=/usr/lib/ffmpeg \
-		--enable-shared --enable-libtls --enable-libdav1d \
+	./configure \
+		--prefix=/usr --bindir=/bin \
+		--libdir=/lib --shlibdir=/lib \
+		--incdir=/usr/include \
+		--datadir=/usr/lib/ffmpeg --enable-shared \
+		--enable-libtls --enable-libdav1d \
 		--enable-vaapi --disable-doc
 	make
 	make install DESTDIR=$D

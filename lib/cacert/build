@@ -1,5 +1,6 @@
-# Mozilla's, dated: apart from LibreSSL, so that makeall sees each new one
+# not LibreSSL's, which makeall would not see change
 ver='listed https://curl.se/docs/caextract.html "cacert-\([0-9-]*\)\.pem\""'
+
 build() {
 	mkdir -p $D/usr/lib/ssl
 	curl -fLo $D/usr/lib/ssl/cert.pem https://curl.se/ca/cacert-$v.pem

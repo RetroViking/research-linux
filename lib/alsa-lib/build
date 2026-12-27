@@ -1,7 +1,9 @@
-# topology is for sound cards' firmware, aserver for a protocol nothing speaks
 url='https://www.alsa-project.org/files/pub/lib/alsa-lib-$v.tar.bz2'
 ver='latest https://www.alsa-project.org/files/pub/lib/ alsa-lib'
-conf='--without-debug --disable-python --disable-topology'
-# rm: names for the outputs of 58 cards: sndio opens each by its number
+conf='
+	--without-debug --disable-python
+	--disable-topology
+'
+# rm: names for the outputs of 58 cards, as sndio opens each by its number
 rm='bin/* lib/pkgconfig/alsa-topology.pc usr/lib/alsa/cards/[!a]*
 	usr/lib/alsa/ctl usr/lib/alsa/pcm'

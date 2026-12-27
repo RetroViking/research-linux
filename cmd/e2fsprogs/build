@@ -1,11 +1,12 @@
-# e2fsck alone, for /etc/rc
-# GitHub: its maintainer's mirror, as git.kernel.org is slow
+# the maintainer's mirror, as git.kernel.org is slow
 git=https://github.com/tytso/e2fsprogs
 ref='tags/v1.*'
 static=musl
+
 build() {
-	./configure --disable-nls --disable-uuidd --disable-fsck \
-		--disable-fuse2fs
+	./configure \
+		--disable-nls --disable-uuidd \
+		--disable-fsck --disable-fuse2fs
 	make libs
 	make -C e2fsck e2fsck e2fsck.8
 	mkdir -p $D/etc $D/usr/man/man8

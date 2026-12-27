@@ -1,4 +1,3 @@
-# patched to hide the pointer once still for 5 s, too
 git=https://github.com/astier/xhidecursor
 ref='tags/[0-9]*'
 deps='libXext libXfixes libXi'

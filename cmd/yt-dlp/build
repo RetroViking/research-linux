@@ -1,7 +1,8 @@
-# for mpv and dl; node solves YouTube's JavaScript challenges
+# node solves YouTube's JavaScript challenges
 # the page is only in the source
 ver='tag https://github.com/yt-dlp/yt-dlp'
 deps='python node'
+
 build() {
 	l=https://github.com/yt-dlp/yt-dlp/releases/download/$v
 	mkdir -p $D/bin $D/usr/man/man1

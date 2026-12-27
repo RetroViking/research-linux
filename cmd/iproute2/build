@@ -1,15 +1,15 @@
-# ip alone, for /etc/rc and netdiag
-# GitHub: kernel.org's tags, as git.kernel.org is slow
-# man/man8 is built too, as five of the pages come from templates
+# git.kernel.org is slow
 # x: pages on what the kernel is built without
 git=https://github.com/iproute2/iproute2
 ref='tags/v*'
 static=musl
 x='fou gue ioam l2tp macsec mptcp mroute rule sr tunnel vrf xfrm'
 rm=`for c in $x; do echo usr/man/man8/ip-$c.8; done`
+
 build() {
 	# or it takes libelf, which is only shared
 	PKG_CONFIG=false ./configure --libbpf_force off
+	# man8: templates make five of the pages
 	make SUBDIRS='lib ip man/man8'
 	mkdir -p $D/bin $D/usr/man/man8
 	cp ip/ip $D/bin

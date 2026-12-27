@@ -1,5 +1,5 @@
-# v7's, out of PATH as there
 static=musl
+
 build() {
 	mkdir -p $D/usr/games/lib $D/usr/man/man6
 	$CC $CFLAGS $LDFLAGS -o $D/usr/games/fortune fortune.c

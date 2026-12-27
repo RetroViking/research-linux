@@ -1,4 +1,5 @@
 ver='tag https://github.com/gokcehan/lf r'
+
 build() {
 	mkdir -p $D/bin $D/usr/man/man1
 	unpack https://github.com/gokcehan/lf/releases/download/r$v/lf-linux-amd64.tar.gz -C $D/bin

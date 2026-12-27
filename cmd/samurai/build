@@ -1,7 +1,7 @@
-# ninja, for meson
 git=https://github.com/michaelforney/samurai
 ref='tags/[0-9]*'
 conf='BINDIR=/usr/lib/build MANDIR=/usr/man'
+
 build() {
 	std
 	ln -s samu $D/usr/lib/build/ninja

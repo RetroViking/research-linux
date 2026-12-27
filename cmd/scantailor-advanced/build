@@ -1,14 +1,11 @@
-# Qt 5's last release is built inside it, as gcc builds its own libraries
-# nothing else here uses Qt, and Qt 6 needs CMake
-# ScanTailor's .cpp files, but the tests, are all the program: no CMake either
-# patched: this Qt has no OpenGL, which ScanTailor leaves off by itself
-# the headers of Boost are Void's
+# Qt 5's last release goes inside: Qt 6 needs CMake, and nothing else uses Qt
 git=https://github.com/ScanTailor-Advanced/scantailor-advanced
 ref='tags/v*'
 deps='fontconfig freetype harfbuzz libjpeg libpng libwebp libX11 libxkbcommon
 	xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm xz
 	zlib zstd'
 skip='src/*/tests src/qt_tests'
+
 build() {
 	q=5.15.19 t=`tag https://gitlab.com/libtiff/libtiff.git v`
 	u=https://download.qt.io/archive/qt/5.15/$q/submodules
@@ -22,16 +19,23 @@ build() {
 	void boost-headers
 	mv $D/x/usr/include/boost .
 	rm -r $D/x
+
 	# no ICU, 40 MB, so the file browser sorts as ls does, 10 before 2
 	# no iconv, as musl's begins UTF-16 with a mark that Qt does not expect
 	# no list of MIME types, as Perl packs it: it goes by the suffix
 	(	cd qt
-		../qtbase/configure -prefix $PWD -opensource -confirm-license \
-			-static -nomake examples -xcb -no-opengl -no-dbus \
-			-no-glib -no-gtk -no-zstd -no-linuxfb -no-iconv \
-			-no-mimetype-database -no-feature-network \
-			-no-feature-sql -no-feature-testlib \
-			-no-feature-concurrent -no-feature-printer
+		../qtbase/configure \
+			-prefix $PWD -opensource \
+			-confirm-license -static \
+			-nomake examples -xcb \
+			-no-opengl -no-dbus \
+			-no-glib -no-gtk \
+			-no-zstd -no-linuxfb \
+			-no-iconv -no-mimetype-database \
+			-no-feature-network -no-feature-sql \
+			-no-feature-testlib \
+			-no-feature-concurrent \
+			-no-feature-printer
 		make
 		cd ../qtsvg
 		../qt/bin/qmake
@@ -43,6 +47,7 @@ build() {
 		make -C port
 		make -C libtiff
 	)
+
 	sed '/DEBUG/d; s/@.*NAME@/scantailor-advanced/; s/@.*@//' \
 		config.h.in >config.h
 	cp version.h.in version.h
@@ -61,6 +66,7 @@ build() {
 		do	echo "Q_IMPORT_PLUGIN(Q${p}Plugin)"
 		done
 	} >src/plugins.cpp
+
 	o=`find src -name '*.cpp' | sed 's/cpp$/o/'`
 	# not all of Qt's, as one has a zlib.h
 	q=`for m in Core Gui Svg Widgets Xml; do echo qt*/include/Qt$m; done`

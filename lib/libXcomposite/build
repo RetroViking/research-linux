@@ -1,4 +1,3 @@
-# for Firefox
 git=https://gitlab.freedesktop.org/xorg/lib/libxcomposite.git
 ref='tags/libXcomposite-0.*'
 deps=libXfixes

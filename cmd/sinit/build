@@ -1,9 +1,7 @@
-# /etc/init, as v7's: runs /etc/rc, then a getty for each 1 in /etc/ttys
-# poweroff and reboot signal it to run /etc/shutdown
-# init(8), after v7's, is in root
 git=https://git.suckless.org/sinit
 ref='tags/v*'
 static=musl
+
 build() {
 	make CC=$CC
 	mkdir $D/etc $D/bin

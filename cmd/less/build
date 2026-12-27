@@ -1,5 +1,4 @@
 # git needs Perl
-# lesskey compiled the key files that less now reads itself
 url='https://www.greenwoodsoftware.com/less/less-$v.tar.gz'
 ver='latest https://www.greenwoodsoftware.com/less/download.html less'
 deps=ncurses

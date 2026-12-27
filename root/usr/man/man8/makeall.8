@@ -22,6 +22,7 @@ goes through every package: each directory of /usr/src/cmd and /usr/src/lib,
 and /usr/src/games, /usr/src/sys and /usr/src/root,
 in the order their recipes' deps put them.
 It asks each upstream for its newest release, sixteen at a time,
+and once more if there is no answer,
 and where that differs from the one built,
 fetches it, moves your commits onto it,
 builds it, installs it, and sends it to the repo's release,
@@ -152,6 +153,8 @@ A release that keeps its sonames makes nothing else build.
 .PP
 What links a library that is only an archive, and so holds a copy of it, once that library is newer:
 each static program with musl, which is shared too, vis with Lua, and mpv with libass.
+.PP
+If you named packages, the others are built again at the release that they have.
 .PP
 If one of these fails, each
 .I makeall

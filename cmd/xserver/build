@@ -1,21 +1,24 @@
 # main, for TearFree
-# no XDMCP, by which another computer's screen logs in here
-# Xvfb is Claude's test server
+# Xvfb is for Claude's tests
 # no setuid wrapper: it drops root anyway where the GPU has a kernel driver
-# built-ins, as there are no X font directories
+# built-ins, as there are no X fonts
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
 deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
 	libXau xtrans libpciaccess libudev-zero mesa xkbcomp
 	xkeyboard-config libX11 libXext libressl'
-conf='-Dxorg=true -Dxephyr=false -Dxnest=false -Dglamor=true \
-	-Dsystemd_logind=false -Dxwayland=false -Dxkb_dir=/usr/lib/X11/xkb \
-	-Dxkb_output_dir=/tmp -Dlog_dir=/tmp -Ddefault_font_path=built-ins \
-	-Dlinux_apm=false -Dlinux_acpi=false -Dxdmcp=false \
-	-Dxdm-auth-1=false -Ddga=false -Ddri1=false -Dxvmc=false \
-	-Dint10=false -Dvgahw=false -Dxf86-input-inputtest=false'
-# rm: what has no option: modules for drivers other than modesetting
-# protocol.txt is read only with SELinux, XSecurity or dtrace, all off
+conf='
+	-Dxorg=true -Dxephyr=false
+	-Dxnest=false -Dglamor=true
+	-Dsystemd_logind=false -Dxwayland=false
+	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp
+	-Dlog_dir=/tmp -Ddefault_font_path=built-ins
+	-Dlinux_apm=false -Dlinux_acpi=false
+	-Dxdmcp=false -Dxdm-auth-1=false
+	-Ddga=false -Ddri1=false
+	-Dxvmc=false -Dint10=false
+	-Dvgahw=false -Dxf86-input-inputtest=false
+'
 rm='bin/gtf lib/xorg/protocol.txt
 	lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
 	lib/xorg/modules/libshadowfb.so lib/xorg/modules/libwfb.so

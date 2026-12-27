@@ -1,8 +1,9 @@
-# no configure in git: built directly, with the name and version it would define
 git=https://github.com/astrand/xclip
 ref='tags/*'
 deps=libX11
+
 build() {
+	# git has no configure, which would define the name and the version
 	t=${v%% *}
 	$CC $CFLAGS $LDFLAGS -DPACKAGE_NAME='"xclip"' \
 		-DPACKAGE_VERSION="\"${t##*/}\"" \

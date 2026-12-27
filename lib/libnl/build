@@ -1,15 +1,18 @@
-# for wpa_supplicant, which is static, and wants these two libraries of the six
-# the grammar of a third is for bison alone, but configure asks for a yacc
 url='https://github.com/thom311/libnl/releases/download/libnl$v/libnl-`echo $v | tr _ .`.tar.gz'
 ver='tag https://github.com/thom311/libnl libnl'
 static=musl
-# the settings, pages, .pc files and headers of the other four
 h=usr/include/libnl3/netlink
 rm="etc/libnl usr/man/man8 lib/pkgconfig/libnl-[inrx]*
 	$h/route $h/fib_lookup $h/netfilter $h/idiag $h/xfrm"
+
 build() {
-	./configure --prefix=/usr --libdir=/lib --mandir=/usr/man \
-		--sysconfdir=/etc --disable-shared --disable-cli YACC=yacc
+	# YACC: only asked for, as the library with a grammar is not built
+	# wpa_supplicant wants two of its six libraries
+	./configure \
+		--prefix=/usr --libdir=/lib \
+		--mandir=/usr/man --sysconfdir=/etc \
+		--disable-shared --disable-cli \
+		YACC=yacc
 	set -- noinst_LTLIBRARIES= \
 		lib_LTLIBRARIES='lib/libnl-3.la lib/libnl-genl-3.la'
 	make "$@"

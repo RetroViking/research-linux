@@ -1,7 +1,8 @@
-# sbase's bc can't read the kernel's timeconst.bc
+# sbase's bc cannot read the kernel's timeconst.bc
 git=https://github.com/gavinhoward/bc
 ref='tags/[0-9]*'
 static=musl
+
 build() {
 	PREFIX=/usr BINDIR=/bin MANDIR=/usr/man ./configure.sh -GN
 	make

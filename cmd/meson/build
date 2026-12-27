@@ -1,10 +1,10 @@
-# one file: its source, and the same compiled, as it starts for each step of a
-# build: 1.6 seconds, not 4.4
-# another Python cannot read what is compiled, and takes the source
+# one file with its bytecode starts in 1.6 s, not 4.4, at each step of a build
+# the source is for a Python that cannot read the bytecode
 git=https://github.com/mesonbuild/meson
 ref='tags/[0-9]*'
 deps=python
 skip='test?cases docs'
+
 build() {
 	mkdir -p z $D/usr/lib/build $D/usr/man/man1
 	cp -R mesonbuild z

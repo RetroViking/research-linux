@@ -1,8 +1,8 @@
-# for Claude Code, and the kernel's scripts/config
-# master is the newest release with its patches
+# for Claude Code
+# master is the newest release, with its patches
 git=https://https.git.savannah.gnu.org/git/bash.git
 ref=heads/master
 static=musl
-# bash_cv_dev_stdin: it knows /dev/stderr by itself, as rc makes only /dev/fd
+# absent: it then knows /dev/stdin by itself, as rc makes only /dev/fd
 conf='--without-bash-malloc --enable-static-link bash_cv_dev_stdin=absent'
 rm='bin/bashbug lib/bash lib/pkgconfig usr/include'

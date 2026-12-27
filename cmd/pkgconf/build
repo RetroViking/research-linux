@@ -4,9 +4,12 @@ ver='latest https://distfiles.ariadne.space/pkgconf/ pkgconf'
 rm='usr/lib/build/bomtool usr/lib/build/spdxtool usr/lib/build/pccritic
 	lib/pkgconfig lib/libpkgconf.a usr/include usr/man/man7
 	usr/man/man5/pkgconf-personality.5'
+
 build() {
-	./configure --prefix=/usr --bindir=/usr/lib/build --libdir=/lib \
-		--datarootdir=/usr/lib --mandir=/usr/man --disable-shared
+	./configure \
+		--prefix=/usr --bindir=/usr/lib/build \
+		--libdir=/lib --datarootdir=/usr/lib \
+		--mandir=/usr/man --disable-shared
 	make
 	make install DESTDIR=$D
 	ln -s pkgconf $D/usr/lib/build/pkg-config

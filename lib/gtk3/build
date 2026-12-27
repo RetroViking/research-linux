@@ -1,11 +1,12 @@
-# for Firefox
-# its input methods need an index that isn't made here
-# libgailutil is for GTK 2, usr/lib/gtk-3.0 for emoji in 23 other languages
+# rm: the input methods, whose index nothing here makes
 git=https://gitlab.gnome.org/GNOME/gtk.git
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11
 	libXext libXi libXrandr libXcursor libXdamage libXfixes libXinerama'
-conf='-Dwayland_backend=false -Dintrospection=false -Ddemos=false \
-	-Dexamples=false -Dtests=false -Dprint_backends=file'
+conf='
+	-Dwayland_backend=false -Dintrospection=false
+	-Ddemos=false -Dexamples=false
+	-Dtests=false -Dprint_backends=file
+'
 rm='bin etc lib/libgailutil-3.* lib/pkgconfig usr/include usr/lib/themes/Emacs
 	usr/lib/gtk-3.0 lib/gtk-3.0/3.0.0/immodules'

@@ -1,4 +1,3 @@
-# for /etc/hotplug, or spinning disks park their heads while in use
 url='https://downloads.sourceforge.net/hdparm/hdparm-$v.tar.gz'
 ver='latest https://sourceforge.net/projects/hdparm/files/hdparm/ hdparm'
 static=musl

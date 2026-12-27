@@ -1,7 +1,8 @@
-# for setbg; xwallpaper would need libjpeg-turbo
+# xwallpaper would need libjpeg-turbo
 git=https://github.com/himdel/hsetroot
 ref='tags/*'
 deps='imlib2 libXinerama libXrandr'
+
 build() {
 	make hsetroot
 	mkdir -p $D/bin $D/usr/man/man1

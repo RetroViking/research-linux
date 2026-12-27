@@ -1,5 +1,4 @@
-# even minor versions are releases
-# meson has no option against the script interpreter
+# an odd minor version is no release
 git=https://gitlab.freedesktop.org/cairo/cairo.git
 ref='tags/1.*[02468].*'
 deps='pixman freetype fontconfig libpng glib libX11 libXext libXrender libxcb'

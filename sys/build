@@ -1,16 +1,12 @@
-# no modules, no initramfs: this machine's drivers and firmware are built in
-# config: what differs from the kernel's defaults (see makeall(8))
-# GitHub: the stable maintainer's mirror, as git.kernel.org takes seconds
+# the stable maintainer's mirror, as git.kernel.org takes seconds
 git=https://github.com/gregkh/linux
 ref='tags/v*'
 deps='bc coreutils elfutils flex grep gzip sed yacc zstd'
-# ! are read: every architecture's Kconfig, fs/hostfs's makefile, NFS's XDR
+# !: what is read all the same, each Kconfig, hostfs's makefile, NFS's XDR
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig
 	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
 	!arch/um/scripts/Makefile.rules'
-# headers for InfiniBand (smc_diag.h includes one), Xen, raw flash, CXL
-# x: firewalls, traffic control, TV cards, cameras, virtual machines and the
-# like, which this kernel has not; no source here includes them
+# rm: headers of what this kernel has not, which no source here includes
 x='smc_diag.h netfilter* tc_act tc_ematch dvb media rkisp1-config.h virtio_*
 	vhost* vfio* vsockmon.h vbox* kvm* nfs* cifs psp* raid spi hsi counter
 	genwqe surface_aggregator isst_if.h'
@@ -18,9 +14,10 @@ rm="usr/include/rdma usr/include/xen usr/include/mtd usr/include/cxl
 	usr/include/fwctl usr/include/regulator usr/include/misc
 	usr/include/scsi
 	`for i in $x; do echo usr/include/linux/$i; done`"
+
 build() {
-	# microcode is Intel's, the rest linux-firmware's: git.kernel.org stalls
-	# WHENCE lists its links, which a driver may ask for
+	# git.kernel.org stalls
+	# WHENCE lists the links, which a driver may ask for
 	l=https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main
 	i=https://github.com/intel
 	i=$i/Intel-Linux-Processor-Microcode-Data-Files/raw/main
@@ -35,23 +32,23 @@ build() {
 		esac
 		curl -fsSL --create-dirs -o firmware/$f $u
 	done
-	# objects stay in ../obj: a stable release then builds in minutes
-	# KBUILD_BUILD_USER, or it runs whoami, which isn't here
+
+	# KBUILD_BUILD_USER, or it runs whoami, which is not here
 	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
 	cp ../config $KBUILD_OUTPUT/.config
-	# stops at an option a release renamed or removed: mend config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 \
 		make YACC=yacc olddefconfig
 	make YACC=yacc
+
 	# as headers_install, which wants rsync
 	make headers
 	mkdir $D/usr
 	cp -R $KBUILD_OUTPUT/usr/include $D/usr
 	find $D/usr/include -type f ! -name '*.h' -exec rm {} +
+
 	mkdir $D/boot
-	# olinux: the kernel that runs, for when the new one doesn't boot
-	# linux, unless it never booted: then olinux stays
+	# olinux is the last kernel that booted: linux, unless it never did
 	if grep -qsF "`uname -v`" /boot/linux
 	then	cp /boot/linux $D/boot/olinux
 	elif test -f /boot/olinux

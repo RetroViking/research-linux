@@ -2,6 +2,7 @@ url='https://www.x.org/releases/individual/lib/libX11-$v.tar.xz'
 ver='latest https://www.x.org/releases/individual/lib/ libX11'
 deps='libxcb xtrans'
 conf=--disable-specs
+
 build() {
 	std
 	# the only locales here

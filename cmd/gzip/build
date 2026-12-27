@@ -1,4 +1,3 @@
-# for your .gz files, and the kernel's build
 url='https://ftp.gnu.org/gnu/gzip/gzip-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/gzip/ gzip'
 static=musl

@@ -3,6 +3,7 @@ git=https://github.com/cmus/cmus
 ref='tags/v*'
 deps='ffmpeg sndio ncurses'
 rm='usr/lib/cmus/*.theme'
+
 build() {
 	./configure prefix=/usr bindir=/bin datadir=/usr/lib libdir=/usr/lib \
 		mandir=/usr/man docdir=/usr/lib/doc CONFIG_ALSA=n CONFIG_OSS=n \

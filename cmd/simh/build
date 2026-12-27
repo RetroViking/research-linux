@@ -1,11 +1,11 @@
-# boots v7: ~/local/src/SIMH/unix_v7/run
 # no release since the fork
 git=https://github.com/open-simh/simh
 ref=heads/master
 static=musl
+
 build() {
 	# musl gives fseeko64 and its like only when asked
-	# LIBEXT: archives alone, or it takes libpng, which is for its screen
+	# LIBEXT=a, or it takes libpng, for a screen that it has not here
 	make pdp11 GCC="$CC $LDFLAGS -D_LARGEFILE64_SOURCE" LIBEXT=a \
 		NOVIDEO=1 NONETWORK=1
 	mkdir $D/bin

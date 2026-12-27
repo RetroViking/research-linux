@@ -1,7 +1,8 @@
-# for imlib2; a whole make builds HTML, with xmlto
 git=https://git.code.sf.net/p/giflib/code
 ref='tags/[0-9]*'
+
 build() {
+	# a whole make builds HTML, with xmlto
 	make shared-lib
 	make install-include install-shared-lib PREFIX=/usr LIBDIR=/lib \
 		INCDIR=/usr/include DESTDIR=$D

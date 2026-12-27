@@ -1,11 +1,9 @@
-# rm: what needs perl, python, Tcl or expat, the servers, the sample hooks
-# the pages for those who write git tools
-# http-fetch, for servers with packfile URIs
-# mergetool, as none of its 23 programs is here
-# envsubst, as the shell does its work, patched
-# its pages come built, as they need asciidoc
+# 3.0 needs Rust, and 2.* gets fixes after it
+# rm: servers, what Perl, Python and Tcl run, and pages on git's insides
+# http-fetch is for servers with packfile URIs
+# none of mergetool's 23 programs is here
+# our patch gives the work of envsubst to the shell
 git=https://github.com/git/git
-# 3.0 needs Rust: 2.98 is the last but two before it, and 2.* gets fixes after
 ref='tags/v2.*'
 deps='curl zlib'
 x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport
@@ -20,8 +18,9 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man1/git-difftool.1 usr/lib/git-core/git-http-fetch
 	usr/lib/git-core/git-sh-i18n--envsubst
 	`for c in $x; do echo usr/lib/git-core/git-$c; done`"
+
 build() {
-	# musl's regular expressions don't have REG_STARTEND
+	# musl's regular expressions have no REG_STARTEND
 	set -- prefix=/usr bindir=/bin gitexecdir=/usr/lib/git-core \
 		sharedir=/usr/lib template_dir=/usr/lib/git-core/templates \
 		mandir=/usr/man bash_completion_dir=/usr/lib/bash-completion \
@@ -31,8 +30,9 @@ build() {
 		LDFLAGS="$LDFLAGS" CFLAGS="$CFLAGS"
 	make "$@"
 	make "$@" install DESTDIR=$D
-	# what git runs on the other side, which here is git too, not ssh
+	# in PATH only for who comes by ssh, and nobody does
 	mv $D/bin/git-* $D/usr/lib/git-core
+	# asciidoc would make the pages
 	n=${v#refs/tags/v}
 	mkdir -p $D/usr/man
 	unpack https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz -C $D/usr/man
