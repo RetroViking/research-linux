@@ -1,7 +1,7 @@
 #!/bin/sh
-# cc, gcc, c++ and g++ as the builds of makeall find them, first in PATH:
-# an object is copied from $OBJ, if the same compiler made it before
-# with the same options, of the same text after the preprocessor
+# r the compiler, s the source, o the object, x an option whose word comes next
+# i the text after the preprocessor, e its ending, k the name of what is kept
+# m the options for the list that make reads, which the preprocessor writes
 r=/bin/${0##*/} c= o= s= x=
 for a
 do	case $x in
@@ -28,7 +28,6 @@ done
 test "$OBJ" -a "$c" -a -f "$s" || exec $r "$@"
 case $o in '') o=${s##*/} o=${o%.*}.o; esac
 
-# m: the list for make, which the preprocessor writes
 m=
 set -- "$@" //
 while [ "$1" != // ]
