@@ -116,7 +116,9 @@ libplot, libt300 and libt4014 draw the same lines on different devices.
 So what its makers cut in pieces is joined, if the pieces are parts of one thing
 and what links them is built here, as libxcb.
 Its recipe builds the pieces as archives,
-and links them into one with \-Wl,\-\-whole\-archive.
+and links them into one with \-Wl,\-\-whole\-archive,
+and \-Wl,\-z,defs, so that a missing function stops the build,
+and not each program that needs it.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is an archive instead, and goes into that program,
