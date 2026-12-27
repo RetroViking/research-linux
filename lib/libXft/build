@@ -1,3 +1,5 @@
+# an archive, as in libX11 it would load the fonts for each X program
 git=https://gitlab.freedesktop.org/xorg/lib/libxft.git
 ref='tags/libXft-2.*'
-deps='libXrender fontconfig'
+deps='libX11 fontconfig'
+conf=-Ddefault_library=static

@@ -1,4 +1,4 @@
 git=https://github.com/intel/libva
 ref='tags/2.*'
-deps='libdrm libX11 libXext libXfixes'
+deps='libdrm libX11'
 conf='-Dwith_wayland=no -Dwith_glx=no'

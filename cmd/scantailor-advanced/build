@@ -14,6 +14,15 @@ build() {
 	do	unpack $u/$m-everywhere-opensource-src-$q.tar.xz -C $m \
 			--strip-components 1
 	done
+	# Qt names these two itself, and both are in libX11
+	ed - qtbase/mkspecs/common/linux.conf <<-\!
+		/^QMAKE_LIBS_X11/s/-lXext //
+		w
+	!
+	ed - qtbase/src/plugins/platforms/xcb/qxcbcursor.cpp <<-\!
+		/"Xcursor"), 1/s//"X11"), 6/
+		w
+	!
 	unpack https://download.osgeo.org/libtiff/tiff-$t.tar.xz -C tiff \
 		--strip-components 1
 	void boost-headers

@@ -2,7 +2,7 @@
 git=https://github.com/mpv-player/mpv
 ref='tags/v*'
 deps='ffmpeg libass libplacebo libva libjpeg lua sndio
-	libXScrnSaver libXpresent'
+	libX11 libXpresent'
 conf='
 	-Dprefer_static=true -Dx11=enabled
 	-Dvaapi=enabled -Dlua=lua

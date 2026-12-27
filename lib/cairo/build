@@ -1,7 +1,7 @@
 # an odd minor version is no release
 git=https://gitlab.freedesktop.org/cairo/cairo.git
 ref='tags/1.*[02468].*'
-deps='pixman freetype fontconfig libpng glib libX11 libXext libXrender libxcb'
+deps='pixman freetype fontconfig libpng glib libX11'
 conf='-Dtests=disabled -Dsymbol-lookup=disabled'
 rm='bin lib/cairo lib/libcairo-script-interpreter.*
 	lib/pkgconfig/cairo-script-interpreter.pc

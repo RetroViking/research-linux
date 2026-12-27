@@ -1,6 +1,6 @@
 git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
-deps='libXtst libXinerama libxkbcommon'
+deps='libXtst libxkbcommon'
 
 build() {
 	l=`pkg-config --static --libs x11 xtst xinerama xkbcommon`

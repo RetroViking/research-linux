@@ -1,4 +1,4 @@
 git=https://gitlab.freedesktop.org/xorg/lib/libxpresent.git
 ref='tags/libXpresent-1.*'
-deps='libXext libXfixes libXrandr'
+deps=libX11
 conf=-Ddefault_library=static

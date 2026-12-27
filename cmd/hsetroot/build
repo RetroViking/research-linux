@@ -1,7 +1,7 @@
 # xwallpaper would need libjpeg-turbo
 git=https://github.com/himdel/hsetroot
 ref='tags/*'
-deps='imlib2 libXinerama libXrandr'
+deps='imlib2 libX11'
 
 build() {
 	make hsetroot

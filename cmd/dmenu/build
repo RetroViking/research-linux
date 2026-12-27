@@ -1,5 +1,9 @@
 # our dmenu_run needs neither dmenu_path nor stest
 git=https://git.suckless.org/dmenu
 ref=heads/master
-deps='libX11 libXft libXinerama'
+deps='libX11 libXft'
+conf='
+	XINERAMALIBS=
+	FREETYPELIBS="-lXft -lfontconfig -lfreetype"
+'
 rm='bin/dmenu_path bin/stest'

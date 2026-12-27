@@ -765,36 +765,23 @@ the modes of a screen
 .IP libxshmfence
 tells X when a picture is ready
 .IP libX11
-.IP libX11-xcb
-.IP libxcb
-how a program speaks to X
-.IP libxcb-shm
-libxcb, by the name that Firefox asks for
+how a program speaks to X. X's makers have it in twelve pieces, and here it is one.
+Firefox comes already built, and asks for each by its name:
+it has links to this one in its own directory
 .IP libxcb-util
 .IP libxcb-image
 .IP libxcb-keysyms
 .IP libxcb-render-util
 .IP libxcb-icccm
-small helpers of libxcb, for ScanTailor
-.IP libXext
-.IP libXfixes
-.IP libXrender
-.IP libXrandr
-.IP libXi
-.IP libXinerama
-.IP libXcomposite
-.IP libXdamage
+small helpers of libX11, for ScanTailor
 .IP libXtst
 .IP libXpresent
-.IP libXss
 .IP libXxf86vm
-the same extensions, for libX11's programs
+more of the same, each for one program: xdotool, mpv and the GPU drivers
 .IP libXau
 who may draw on the display
-.IP libXcursor
-the pointer
 .IP libXft
-letters, for dwm, st and dmenu
+letters on X, for dwm, st, dmenu, nsxiv and notify-send
 .IP libXfont2
 .IP libfontenc
 X's own old fonts, which the display server needs to start

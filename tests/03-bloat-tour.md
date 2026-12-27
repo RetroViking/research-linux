@@ -116,13 +116,19 @@ The first question is always the first of the README's three: does what wants it
 
 | Step | Fewer | Built again |
 |---|---|---|
-| X's pieces for its clients are one with libX11: libxcb, libXau, libX11-xcb, libXext, libXrender, libXfixes, libXi, libXrandr, libXcursor, libXinerama, libXft, libXss, libXcomposite, libXdamage, libxshmfence | 15 | each a minute or two |
 | Letters: FreeType, fontconfig, HarfBuzz, FriBidi | 3 | a minute or two |
 | GLib's four; Pango, cairo, GTK, ATK, gdk-pixbuf, which Firefox alone loads, are one more | 11 | ten minutes |
 | FFmpeg's seven | 6 | FFmpeg, 25 minutes, and mpv |
 | LibreSSL's three, libwebp's four, libva's three | 7 | five minutes |
 
-That is 53 in the place of 95, and no program lost. The libraries with one user that `./libs` still names have their reason in recipe(5), but for Firefox's, which wait for the third step. recipe(5) says how pieces are joined, as libxcb's were. What comes built, as Firefox, asks for each piece by its name: a link with that name leads to the one file, which the loader opens once. Before each step, `nm -g --defined-only` on the pieces: two functions of one name are a clash, and `ld` is silent if one is weak.
+That is 53 in the place of 80, and no program lost. The libraries with one user that `./libs` still names have their reason in recipe(5), but for Firefox's, which wait for the step of GLib. recipe(5) says how pieces are joined, as X's are. What comes built, as Firefox, asks for each piece by its name: a link with that name, in its own directory and not in `/lib`, leads to the one file, which the loader opens once. Before each step, `nm -g --defined-only` on the pieces: two functions of one name are a clash, and `ld` is silent if one is weak.
+
+X's pieces went first, on the evening of 2026-12-27: 95 libraries became 80, and 30 archives 33. `dwm` starts with 7 libraries, where it had 14, Firefox with 37, from 46, and `mpv` with 36, from 45. What it taught:
+
+- A library can be opened by its name as a program runs, which no `readelf` shows. libX11 opens libXcursor, for the theme of the pointers, and Firefox libXss, to see that nobody is there. Without them both start, and say nothing: only the pointer changes. A search for the names in every file finds these two, but not a name that is put together as the program runs, as Qt does with libXcursor. So run each program with a `dlopen` of your own before it (LD_PRELOAD), which writes down what is asked for.
+- A piece that needs another subject stays out: libXft, in libX11, would have loaded the fonts for each X program, and `xprop` would have started in 2.2 ms, not 1.0. It is an archive, of 90 KB in each of its five programs.
+- Compare the names of the functions, all the old ones together with the one new library, before any program is built with it. Then try the programs as they are on it, by LD_LIBRARY_PATH, with links for the old names.
+- `gone`, written by hand with the old names, makes `makeall` build all that links them, and delete them once nobody does. It then names what still needs one: a build that has the name of a piece in its own makefile (imlib2, and the Qt in ScanTailor) finds the old file as long as it is there. So once they are gone, `makeall -cmp` on all that was built says who can do without.
 
 ## What found the most, the first time (2026-12-22)
 

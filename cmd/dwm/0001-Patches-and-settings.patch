@@ -37,11 +37,10 @@ And of our own:
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  config.def.h | 219 ++++++++++++-----
- config.mk    |   2 +-
  drw.c        |   7 +-
  dwm.1        | 169 ++++++++-----
  dwm.c        | 653 ++++++++++++++++++++++++++++++++++++++++++++-------
- 5 files changed, 826 insertions(+), 224 deletions(-)
+ 4 files changed, 825 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
 index d759236..ac8301e 100644
@@ -319,19 +318,6 @@ index d759236..ac8301e 100644
 +	{ ClkRootWin,           0,              Button2,        togglebar,      {0} },
  };
 -
-diff --git a/config.mk b/config.mk
-index 982dc21..f74ff11 100644
---- a/config.mk
-+++ b/config.mk
-@@ -23,7 +23,7 @@ FREETYPEINC = /usr/include/freetype2
- 
- # includes and libs
- INCS = -I${X11INC} -I${FREETYPEINC}
--LIBS = -L${X11LIB} -lX11 ${XINERAMALIBS} ${FREETYPELIBS}
-+LIBS = -L${X11LIB} -lX11 ${XINERAMALIBS} ${FREETYPELIBS} -lX11-xcb `pkg-config --libs xcb xcb-res`
- 
- # flags
- CPPFLAGS = -D_DEFAULT_SOURCE -D_BSD_SOURCE -D_XOPEN_SOURCE=700L -DVERSION=\"${VERSION}\" ${XINERAMAFLAGS}
 diff --git a/drw.c b/drw.c
 index 9fdd1a4..439db13 100644
 --- a/drw.c

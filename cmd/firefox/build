@@ -1,6 +1,6 @@
 # rm: reports to Mozilla, the updater's list, the AI, a second emoji font
 ver='packaged firefox'
-deps='gtk3 libXcomposite ffmpeg'
+deps='gtk3 ffmpeg'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
 	usr/lib/firefox/libmozinference.so usr/lib/firefox/fonts'
 
@@ -17,6 +17,12 @@ build() {
 	done
 	for f in libffi.so.7 libjpeg.so.8; do cp -L $f $l && rm $f; done)
 	rm -r $D/x
+	# X's pieces are one library here, and it asks for each by its name
+	# libXss it opens as it runs, to see that nobody is there
+	for f in libXss.so.1 `readelf -d $l/libxul.so |
+		sed -n '/libX11\.so/d; s/.*(NEEDED).*\[\(lib[Xx].*\)\]/\1/p'`
+	do	ln -s /lib/libX11.so.6 $l/$f
+	done
 	# Firefox does not start without D-Bus's library, and no bus is here
 	# this one has each name that it asks for, and says so
 	{	cat <<-\?

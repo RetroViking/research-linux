@@ -1,10 +1,50 @@
-url='https://www.x.org/releases/individual/lib/libX11-$v.tar.xz'
-ver='latest https://www.x.org/releases/individual/lib/ libX11'
-deps='libxcb xtrans'
-conf=--disable-specs
+# what X's makers give its programs in twelve pieces is one library here
+# they are built in this order, as each needs some of those before it
+url='https://www.x.org/releases/individual/lib/$i.tar.xz'
+ver='curl -fsL https://www.x.org/releases/individual/lib/ >$N/.x &&
+	for i in libxcb libX11 libXext libXrender libXfixes libXi libXrandr \
+		libXcursor libXinerama libXScrnSaver libXcomposite libXdamage
+	do	echo $i-`latest file://$N/.x $i`
+	done | paste -sd " " -'
+tar="-s '/-[0-9.]*//'"
+deps='xorgproto xtrans libXau python'
+# Xinerama and XKB of libxcb are for ScanTailor's Qt
+# DRI2 stays, though nothing uses it, as mesa's gl.pc names it
+conf='
+	--disable-shared --with-pic
+	--disable-specs --disable-composite
+	--disable-damage --disable-dbe
+	--disable-dpms --disable-record
+	--disable-screensaver --disable-xfree86-dri
+	--disable-xtest --disable-xv
+	--disable-xvmc --disable-xinput
+'
+# x: the headers come all the same
+x='composite damage dbe dpms ge record screensaver xevie xf86dri xinput xprint
+	xselinux xtest xv xvmc'
+rm=`for h in $x; do echo usr/include/xcb/$h.h; done`
 
 build() {
-	std
+	p=https://www.x.org/releases/individual/proto
+	mkdir proto
+	unpack $p/xcb-proto-`latest $p/ xcb-proto`.tar.xz -C proto \
+		--strip-components 1
+	(cd proto; ./configure --prefix=$PWD/i; make install)
+	# the name by which libX11 opens libXcursor, for the pointers' theme
+	export CPPFLAGS="-I$D/usr/include -DLIBXCURSOR=\\\"libX11.so.6\\\"" \
+		PKG_CONFIG_PATH=$D/lib/pkgconfig:$PWD/proto/i/share/pkgconfig
+	for i in $v; do (cd ${i%-*}; std); done
+	cd $D/lib
+	# defs: or a missing function passes unnoticed, and X does not start
+	$CC -shared -Wl,-z,defs -Wl,-soname,libX11.so.6 -o libX11.so.6 \
+		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive -lXau
+	rm lib*.a
+	for f in pkgconfig/*.pc
+	do	ed - $f <<-\!
+			/^Libs:/s/-l.*/-lX11/
+			w
+		!
+	done
 	# the only locales here
 	cd $D/usr/lib/X11/locale
 	for d in */; do case $d in C/|en_US.UTF-8/) ;; *) rm -r $d; esac; done

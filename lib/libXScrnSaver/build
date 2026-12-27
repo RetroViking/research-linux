@@ -1,3 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libxscrnsaver.git
-ref='tags/libXScrnSaver-1.*'
-deps=libXext

@@ -3,13 +3,20 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 {	cd /usr/src
 	for f in cmd/*/version lib/*/version
 	do	p=${f%/*} p=${p#*/}
-		read v _ <$f
-		v=${v##*/} v=${v#$p-}
-		echo "= $p $v"
+		set -- `cat $f`
+		case $1 in
+		# X's pieces, which are one package here
+		lib*)	for v
+			do	echo "= ${v%-*} ${v##*-}"
+			done;;
+		*)	v=${1##*/}
+			echo "= $p ${v#$p-}"
+		esac
 	done
 	# _p20261212 is a snapshot, -r3 Alpine's third build
 	for r in main community
-	do	curl -fsS $a/$r/x86_64/APKINDEX.tar.gz | bsdtar -xOf - APKINDEX
+	do	curl -fsS $a/$r/x86_64/APKINDEX.tar.gz |
+			bsdtar -xOf - APKINDEX
 	done | sed -n 's/_p[0-9]*-r/-r/; s/-r[0-9]*$//; s/^[PV]://p' |
 		paste -d ' ' - -
 } | awk '

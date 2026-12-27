@@ -1,4 +1,4 @@
 git=https://github.com/nsxiv/nsxiv
 ref='tags/v*'
 deps='imlib2 libXft fontconfig libexif'
-conf=EGPREFIX=/usr/lib/doc/nsxiv
+conf='EGPREFIX=/usr/lib/doc/nsxiv LDLIBS=-lfreetype'

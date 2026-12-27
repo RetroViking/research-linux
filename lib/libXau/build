@@ -1,3 +1,4 @@
 git=https://gitlab.freedesktop.org/xorg/lib/libxau.git
 ref='tags/libXau-1.*'
 deps=xorgproto
+conf=-Ddefault_library=static

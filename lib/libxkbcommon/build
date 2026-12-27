@@ -1,7 +1,7 @@
 # shared, or each release would build ScanTailor again
 git=https://github.com/xkbcommon/libxkbcommon.git
 ref='tags/xkbcommon-*'
-deps='xkeyboard-config libxcb yacc'
+deps='xkeyboard-config libX11 yacc'
 conf='
 	-Denable-wayland=false -Denable-tools=false
 	-Denable-xkbregistry=false

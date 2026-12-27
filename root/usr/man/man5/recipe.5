@@ -48,6 +48,8 @@ It starts with https:
 .I makeall
 refuses http, because what it gets runs as root in the end.
 Ver is a command that prints the newest version.
+If a package comes in several files, it prints a word for each,
+and url has $i for the word, as in libX11's recipe.
 With ver and no url, the package comes already built, and build() gets it.
 .TP
 tar
@@ -123,11 +125,13 @@ A library is a bundle for one subject, as v7's libm held 16 files of mathematics
 V7 had more than one for a subject only where a program must choose:
 libplot, libt300 and libt4014 draw the same lines on different devices.
 So what its makers cut in pieces is joined, if the pieces are parts of one thing
-and what links them is built here, as libxcb.
+and what links them is built here, as those of X, which are all in libX11.
 Its recipe builds the pieces as archives,
 and links them into one with \-Wl,\-\-whole\-archive,
 and \-Wl,\-z,defs, so that a missing function stops the build,
 and not each program that needs it.
+A program that comes already built asks for each piece by its name:
+Firefox has links to libX11 for that, in its own directory.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is an archive instead, and goes into that program,
@@ -135,6 +139,10 @@ which can stay dynamic for the rest.
 Its conf says \-\-disable-shared, or \-Ddefault_library=static for meson.
 .I Makeall
 builds the program again when the archive changes.
+.PP
+A library that ties two subjects is an archive too, as libXft, which ties fonts to X:
+joined to one of them, it would load the other for each program that uses that one.
+.PP
 Three kinds stay shared:
 one whose package has other libraries that are shared, as
 .I makeall

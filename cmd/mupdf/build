@@ -3,7 +3,7 @@
 # in git, the libraries are submodules
 url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
 ver='tag https://github.com/ArtifexSoftware/mupdf'
-deps='libX11 libXext libressl zlib libjpeg gumbo-parser'
+deps='libX11 libressl zlib libjpeg gumbo-parser'
 
 build() {
 	# its makefile wants shared in the name
