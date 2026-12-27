@@ -1,5 +1,4 @@
 #!/bin/sh
-: st-urlhandler -o opens, -c copies a URL in the text on stdin, the newest first
 : what ends a sentence, or closes a bracket not opened in it, is not of the URL
 case $1 in
 -o)	p=Follow;;

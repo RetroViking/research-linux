@@ -1,18 +1,16 @@
 #!/bin/sh
 for i
-do	: a function that recipes call stays one, in makeall alone
-	case $i in
+do	case $i in
 	*makeall)	more=`ls /usr/src/*/build /usr/src/*/*/build`;;
 	*)	more=
 	esac
-	: words that end no phrase
+	: end no phrase
 	w='^(an?|the|of|and|or|but|nor|than|its|their|each|every)$'
 	expand "$i" | awk -v f="$i" -v open="$w" '
 	function say(n, why) { print f ":" n ": " why }
 	{ here = NR == FNR; note = $1 ~ /^[#:]$/ && $2 !~ /^"?[$][{]|^>/ }
 	# but an address, which cannot be broken
 	here && length > 80 && !/:\/\/|[^ ]{60}/ { say(FNR, length " columns") }
-	# a glob in single quotes is fine
 	here && note && $1 == ":" {
 		s = $0
 		gsub(/\047[^\047]*\047/, "", s)
@@ -42,18 +40,20 @@ do	: a function that recipes call stays one, in makeall alone
 		n = $1
 		sub(/\(.*/, "", n)
 		at[n] = FNR
-		sub(/\(\)/, " ")
-		used[n]--
 	}
-	{	gsub(/[^a-zA-Z0-9_$.\/=-]+/, " ")
-		for (k = split($0, w, " "); k; k--)
-			used[w[k]] += here ? 1 : 3
-	}
-	# makeall runs build, and you run those of kshrc and aliasrc
+	{ if (here) mine = mine "\n\n" $0; else theirs = theirs "\n\n" $0 }
+	# others call those of these: you, the lessons, the tests
 	END {
-		for (n in at)
-			if (used[n] < 3 && f !~ /(build|rc)$/)
-				say(at[n], n "() is used " used[n] " times")
+		if (f ~ /(rc|learn|sandbox)$/) exit
+		delete at["build"]
+		b = "(then|do|else|if|while|until|trap)[ \t]"
+		b = "(\n|[;&|(){`!\047\"]|" b ")[ \t]*"
+		e = "([ \t;&|)`\047\"\n]|$)"
+		for (n in at) {
+			c = gsub(b n e, "&", mine)
+			c += 3 * gsub(b n e, "&", theirs)
+			if (c < 3) say(at[n], n "() is used " c " times")
+		}
 	}' - $more | sort -t: -k2,2n
 	while IFS='	' read -r p why
 	do	test "$why" && l=`grep -nE -- "$p" "$i"` &&

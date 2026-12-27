@@ -39,9 +39,9 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  config.def.h | 219 ++++++++++++-----
  config.mk    |   2 +-
  drw.c        |   7 +-
- dwm.1        | 168 ++++++++-----
+ dwm.1        | 169 ++++++++-----
  dwm.c        | 653 ++++++++++++++++++++++++++++++++++++++++++++-------
- 5 files changed, 825 insertions(+), 224 deletions(-)
+ 5 files changed, 826 insertions(+), 224 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
 index d759236..ac8301e 100644
@@ -365,7 +365,7 @@ index 9fdd1a4..439db13 100644
  
  			FcCharSetDestroy(fccharset);
 diff --git a/dwm.1 b/dwm.1
-index ddc8321..aadd2b8 100644
+index ddc8321..5f05c04 100644
 --- a/dwm.1
 +++ b/dwm.1
 @@ -5,31 +5,31 @@ dwm \- dynamic window manager
@@ -418,7 +418,7 @@ index ddc8321..aadd2b8 100644
  .SH OPTIONS
  .TP
  .B \-v
-@@ -39,119 +39,161 @@ prints version information to stderr, then exits.
+@@ -39,119 +39,162 @@ prints version information to stderr, then exits.
  .TP
  .B X root window name
  is read and displayed in the status text area. It can be set with the
@@ -446,7 +446,8 @@ index ddc8321..aadd2b8 100644
 +.B Mod4\-Button3
  click on a tag label adds/removes that tag to/from the focused window.
  .SS Keyboard commands
-+Only window management is listed here; config.h binds many programs as well.
++The keys that start programs are in
++.BR intro (1).
  .TP
 -.B Mod1\-Shift\-Return
 +.B Mod4\-Return

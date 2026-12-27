@@ -1,7 +1,5 @@
 #!/bin/sh
-# mklinux makes what ask runs, linux and mke2fs, here, in some 10 minutes
 # not named build, as makeall takes each one for a recipe
-# linux is sys's own source built as a program (arch/um), with config alone
 set -e
 cd `dirname $0`
 h=$PWD s=/usr/src/sys/src e=/usr/src/cmd/e2fsprogs/src
@@ -23,7 +21,9 @@ grep '^CONFIG.*=[y"]' $h/config | grep -vxFf $t/obj/.config && exit 1
 make YACC=yacc ARCH=um O=$t/obj linux
 cp $t/obj/linux $h
 cd $t/e2
-$e/configure --disable-nls --disable-fuse2fs --disable-uuidd
+$e/configure \
+	--disable-nls --disable-fuse2fs \
+	--disable-uuidd
 make libs
 make -C misc mke2fs
 cp misc/mke2fs $h

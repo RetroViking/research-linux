@@ -1,6 +1,5 @@
-# sandbox: a small /usr/src for makeall, which makeall and cuts here share
-# git, archives and compiles are real, doas, GitHub and the root aren't
-# T: where, a directory of /tmp
+# T is where, a directory of /tmp
+# git, archives and compiles are real, doas, GitHub and the root are not
 R=$T/root S=$T/src U=$T/up
 # what a compiler or make leaves when it is killed goes with the rest
 TMPDIR=$T
@@ -13,7 +12,7 @@ export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_NAME \
 
 commit() { git add -A && git commit -qm "$1"; }
 
-# lib version soname [function]: a tarball of lb
+# version soname [function], of lb
 lib() {
 	mkdir $U/lb-$1
 	cd $U/lb-$1
@@ -43,7 +42,6 @@ M
 	echo "<a href=lb-$1.tar.gz>" >>index.html
 }
 
-# recipe cmd/name, on stdin
 recipe() {
 	mkdir -p $S/$1
 	cat >$S/$1/build
@@ -181,7 +179,7 @@ install: ga
 	commit start
 }
 
-# makeall $1, for the sandbox: / becomes $R, in all that runs as root
+# / becomes $R in all that runs as root
 box() {
 	sed "s|^S=/usr/src|S=$S|
 		/doas sh -e*c '/,/'/s|\"\\\$f\"|\"\$R\$f\"|g

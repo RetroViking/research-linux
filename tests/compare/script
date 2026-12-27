@@ -1,13 +1,4 @@
 #!/bin/sh
-: script old new [arg ...] shows what differs in what they ran, printed and left
-: each runs in a fresh home, with a stand-in for kill, always
-: STUBS programs to stand in for, logged, CAN the directory of their answers
-: EATS those of them whose stdin is logged too
-: SETUP commands that fill the home, IN a file there to give as stdin
-: FAKE directories, as /sys and /etc, to look for in the home instead
-: SORT=1 for what runs things side by side, or leaves some, SHOW=1 for the log
-: MAX seconds for each, 10 unless told
-: WITH shell for the second, as that of v7. Then old may be new
 case $# in
 [01])	echo usage: script old new [arg ...] 1>&2
 	exit 1
@@ -35,7 +26,8 @@ for d in $FAKE
 do	grep "$p$d$e" $T/old $T/new && r=1
 done
 grep "${p}PATH=/" $T/old $T/new && r=1
-grep '>[>&]* *"*/\(bin\|dev/[^fn]\|etc\|lib\|proc\|sys\|usr\)' $T/old $T/new && r=1
+grep '>[>&]* *"*/\(bin\|dev/[^fn]\|etc\|lib\|proc\|sys\|usr\)' \
+	$T/old $T/new && r=1
 if [ $r ]
 then	echo 'script: these would reach real programs, or files' 1>&2
 	rm -rf $T
@@ -62,11 +54,9 @@ chmod 755 $T/stub
 mkdir $T/bin
 for c in $STUBS _kill; do ln -s $T/stub $T/bin/$c; done
 
-: $1 old or new, $2 its shell, then the arguments
-run() (
-	v=$1 s=$2
-	shift
-	shift
+s=sh
+for v in old new
+do	(
 	rm -rf $T/home
 	mkdir $T/home
 	cd $T/home
@@ -91,9 +81,9 @@ run() (
 		else	echo "$f `cksum <$f`"
 		fi
 	done >$T/left.$v
-)
-run old sh "$@"
-run new "${WITH-sh}" "$@"
+	)
+	s=${WITH-sh}
+done
 
 r=0
 for x in ran said left

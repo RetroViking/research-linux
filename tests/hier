@@ -1,8 +1,6 @@
 #!/bin/sh
-# hier [page]: what hier(7) leaves out, and what it names that isn't there
-# and each program that has no page of its own
-# a library goes without its version, libc for libc.so.6
-# a directory whose list has ... in it isn't compared
+# the page has a library without its version, libc for libc.so.6
+# and ... for a list that is not compared
 t=`mktemp -d`
 trap 'rm -r $t' 0
 awk '

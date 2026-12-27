@@ -1,5 +1,4 @@
 #!/bin/sh
-# makeall old new shows what differs in the life of a small /usr/src
 case $# in
 2)	;;
 *)	echo usage: makeall old new 1>&2
@@ -8,7 +7,6 @@ esac
 T=/tmp/compare.makeall
 . `dirname $0`/sandbox
 
-# step name [makeall's arguments]: what it said, installed, noted and sent
 step() {
 	echo "=== $1"
 	shift
@@ -40,9 +38,14 @@ step() {
 	rm -f $T/sent
 }
 
-life() {
+mkdir -p $T
+trap 'rm -rf $T' 0
+trap exit 1 2 3 15
+cp "$1" $T/makeall.old && cp "$2" $T/makeall.new || exit
+for v in old new
+do	(
 	setup
-	box $1
+	box $T/makeall.$v
 	step 'what is new' -n
 	step 'all of it'
 	step 'nothing to do'
@@ -154,7 +157,6 @@ life() {
 	done
 	rm -r $S/cmd/both $S/lib/lx $S/lib/ly
 
-	# what a run cut short, or a rebuild that fails, leaves to the next one
 	lib 3.0 3
 	cat >$T/bin/git <<-\!
 	#!/bin/sh
@@ -186,15 +188,7 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	lib 5.0 4 other
 	step 'a library that loses a function'
 	step 'nothing is left to do'
-}
-
-mkdir -p $T
-trap 'rm -rf $T' 0
-trap exit 1 2 3 15
-cp "$1" $T/makeall.old && cp "$2" $T/makeall.new || exit
-for v in old new
-do	(life $T/makeall.$v) 2>&1 |
-		sed 's/tmp\.[A-Za-z0-9]*/tmp.X/g; s/^index [0-9a-f.]*/index/'
+	) 2>&1 | sed 's/tmp\.[A-Za-z0-9]*/tmp.X/g; s/^index [0-9a-f.]*/index/'
 	echo '=== end'
 done >$T/both
 sed '/^=== end/,$d' $T/both >$T/old

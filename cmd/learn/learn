@@ -1,5 +1,4 @@
 #!/bin/sh
-: 'learn [subject [lesson [speed]]]'
 : d subject, l lesson, v speed, w a second try
 : a last line typed, i interrupt, o keep the output, p playpen
 p=/tmp/pl$$
@@ -10,8 +9,7 @@ trap '' 1
 trap i=1 2
 
 : the lesson as a script, its texts here-documents up to the next '#'
-trans() {
-	sed '
+trans='
 	/^#[a-z]/i\
 #
 	/^#next/q
@@ -24,8 +22,7 @@ trans() {
 	s/^#bad /test $? = 0 || (is; exit 1) <<\\#\
 /
 	s/^#succeed/test $? = 0 \&\& cat <<\\#/
-	s/^#fail/test $? = 0 || (cat; exit 1) <<\\#/' $d/L$l
-}
+	s/^#fail/test $? = 0 || (cat; exit 1) <<\\#/'
 
 : the first line of the text is what was typed, so print the rest
 is() {
@@ -33,17 +30,16 @@ is() {
 	test "$a" = "$x" && cat
 }
 
-run() {
-	case $o in
-	1)	sh -c "$1" | tee -ai .ocopy;;
-	*)	sh -c "$1"
-	esac
-}
+run='case $o in
+1)	sh -c "$c" | tee -ai .ocopy;;
+*)	sh -c "$c"
+esac'
 
 : 'user [command]', which it types for the student
 : it fails, as nothing is right yet
 user() {
-	run "$*"
+	c=$*
+	eval "$run"
 	while	:
 	do	echo -n '$ '
 		i=
@@ -59,29 +55,12 @@ user() {
 		bye)		exit;;
 		cd|chdir)	echo cd not allowed;;
 		learn)		echo You are already in learn.;;
-		?*)		a="$c${r:+ $r}"
+		?*)		a="$c${r:+ $r}" c=$a
 				printf '%s\n' "$a" >>.copy
-				run "$a"
+				eval "$run"
 		esac
 	done
 	return 1
-}
-
-lesson() {
-	cd /
-	rm -rf $p
-	mkdir $p && cd $p || exit
-	>.copy
-	a= o=
-	eval "`trans`"
-}
-
-: of the lessons that can come next, the one with the nearest speed
-next() {
-	sed '/^#next/,$!d; /^#/d' $d/L$l | while read n x
-	do	x=`expr ${x:-0} - $v`
-		echo ${x#-} $n
-	done | sort -n | sed 's/.* //; q'
 }
 
 faster() {
@@ -110,10 +89,19 @@ do	echo If you were in the middle of this subject
 done
 d=/usr/lib/learn/$d
 
-while	l=`next`
+: of the lessons that can come next, the one with the nearest speed
+while	l=`sed '/^#next/,$!d; /^#/d' $d/L$l | while read n x
+	do	x=\`expr ${x:-0} - $v\`
+		echo ${x#-} $n
+	done | sort -n | sed 's/.* //; q'`
 	[ $l ]
 do	w=
-	until	lesson
+	until	cd /
+		rm -rf $p
+		mkdir $p && cd $p || exit
+		>.copy
+		a= o=
+		eval "`sed "$trans" $d/L$l`"
 	do	echo
 		echo -n "Sorry, that's ${w}not right.  "
 		echo -n 'Do you want to try again?  '

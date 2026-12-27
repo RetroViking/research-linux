@@ -66,8 +66,8 @@ What is rewritten must do what it did. Six tools show whether it does; each prin
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
 
-- `compare/script old new [arg ...]` runs both versions of a script with stand-ins for the
-  programs it calls. Its first lines say how to tell it which, and what they answer:
+- `compare/script old new [arg ...]` runs both versions of a script, each in a fresh home, with
+  stand-ins for the programs it calls, and says what differs in what they ran, printed and left:
 
   ```
   git show HEAD:home/local/bin/linkhandler >/tmp/old
@@ -79,8 +79,21 @@ to see the difference show.
   WITH=~/local/src/v7_shell/sh compare/script ../root/bin/man ../root/bin/man 8 rc
   ```
 
-  A script that names files or programs by their paths, as `/etc/rc` does, needs `FAKE`,
-  which puts them in the home, or it would reach the real ones.
+  | Variable | What it holds |
+  |---|---|
+  | `STUBS` | the programs to stand in for, whose calls are compared; `kill` always is one |
+  | `CAN` | the directory of what they answer: a file of shell for each |
+  | `EATS` | those of them whose input is compared too |
+  | `SETUP` | commands that fill the home |
+  | `IN` | a file there to give as input |
+  | `FAKE` | paths, as `/sys`, `/etc` and `/dev/rfkill`, to look for in the home instead |
+  | `SORT=1` | for a script that runs things side by side, or leaves some running |
+  | `SHOW=1` | prints what the new one did |
+  | `MAX` | the seconds that each may take, 10 unless you say |
+
+  It refuses a script that would write to a real device, or to a file of the system. Until 2026-12-27 it
+  did not, and a menu under test turned the real Wi-Fi off. A stand-in fails only by `exit 1`: read with
+  `SHOW=1` what ran, as one that always answers yes tests nothing.
 - `compare/makeall old new` takes both versions of `makeall` through some forty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
@@ -100,6 +113,8 @@ to see the difference show.
   ```
   cd compare; ./screen /bin/dwm ../../cmd/dwm/src/dwm steps/dwm
   ```
+  In a line of the steps, `P` is the program. `W` is the seconds from a step to its picture, `.15`
+  unless you say, and `OUT` where the first two pictures that differ go.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
   some 6,000 in half a minute. v7 itself judges `ed`, and the file that should come out judges `diff`
@@ -169,7 +184,8 @@ Test 06 starts from these two. Each says nothing of what is well.
 - `patches [package ...]` tries our commits on each upstream's development branch, and
   names those that the next release would stop on, and those that upstream has already,
   which `makeall` will drop by itself. It touches nothing in `src`, and takes a minute.
-- `alpine` names each package that Alpine has in a newer version. `makeall -n` says the same,
+- `alpine` names each package that Alpine has in a newer version, but for those that follow a
+  branch. `makeall -n` says the same,
   but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours
   then stays on the old release, and nothing says so. It takes three seconds.
 

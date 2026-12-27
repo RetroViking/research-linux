@@ -1,9 +1,4 @@
 #!/bin/sh
-: screen old new steps shows after which steps two builds of an X program differ
-: a step is a line of commands, with P for the program, in a home of its own
-: what it leaves on the screen counts, and what it prints
-: W seconds from a step to its picture
-: OUT where the first two pictures that differ go
 case $# in
 3)	;;
 *)	echo usage: screen old new steps 1>&2
@@ -14,14 +9,14 @@ trap 'rm -rf $T' 0
 trap 'exit 1' 1 2 15
 steps=`readlink -f "$3"`
 
-: $1 its name, $2 the program
-: the server picks a display, and says which on 3 once it is ready
-run() (
-	P=`readlink -f "$2"` HOME=$T/$1
+for v in old new
+do	(
+	P=`readlink -f "$1"` HOME=$T/$v
 	XDG_RUNTIME_DIR=$HOME SHELL=/bin/sh ENV= PS1='$ '
 	mkdir $HOME
 	cd $HOME
 	mkfifo d
+	: it picks a display, and says which on 3 once it is ready
 	Xvfb -displayfd 3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset \
 		3>d 2>/dev/null &
 	x=$!
@@ -40,10 +35,10 @@ run() (
 			-frames:v 1 $n.png
 		printf '%s\n' "`cat $n.png log | cksum` $n $l"
 		>log
-	done <$steps >$T/$1.sums
-)
-run old "$1" &
-run new "$2" &
+	done <$steps >$T/$v.sums
+	) &
+	shift
+done
 wait
 
 diff $T/old.sums $T/new.sums | sed -n 's/^> [0-9]* [0-9]* //p' >$T/d
