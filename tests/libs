@@ -1,0 +1,48 @@
+#!/bin/python3 -I
+# libs: how far /lib is from archives alone: what it holds, what each program
+#	loads as it starts, and which libraries could go, or be one
+import collections, glob, os, re, subprocess
+
+def dynamic(f):
+	"what f loads, by its names; None if it is no program and no library"
+	r = subprocess.run(["readelf", "-d", f], capture_output=True, text=True)
+	return re.findall(r"\(NEEDED\).*\[(.*)\]", r.stdout) if "Dynamic section" in r.stdout else None
+
+def files(top):
+	return [os.path.join(d, x) for d, _, l in os.walk(top) for x in l if not os.path.islink(os.path.join(d, x))]
+
+real = lambda x: os.path.basename(os.path.realpath("/lib/" + x))
+lib = {f: dynamic(f) for f in glob.glob("/lib/*.so*") if not os.path.islink(f)}
+lib = {os.path.basename(f): list(map(real, n)) for f, n in lib.items() if n is not None}
+
+def loads(names):
+	seen, todo = set(), list(map(real, names))
+	while todo:
+		if (x := todo.pop()) in lib and x not in seen:
+			seen.add(x)
+			todo += lib[x]
+	return seen
+
+users, start = collections.defaultdict(set), {}
+# the modules of /lib are in directories of their own
+for f in files("/bin") + files("/etc") + files("/usr/lib") + files("/usr/games") + [f for d in glob.glob("/lib/*/") for f in files(d)]:
+	# a module of Python's, X's or GTK's is loaded by its program
+	if f.endswith((".so", ".bin")) or ".so." in f or os.access(f, os.X_OK) and open(f, "rb").read(4) == b"\x7fELF":
+		if (n := dynamic(f)) is not None:
+			for x in (l := loads(n)): users[x].add(os.path.basename(f))
+			if not ".so" in f or "libxul" in f: start[os.path.basename(f)] = len(l)
+inner = {y for n in lib.values() for y in n}
+
+size = sum(os.path.getsize("/lib/" + x) for x in lib)
+print(f"{len(lib)} shared libraries, {size / 1e6:.0f} MB; {len(glob.glob('/lib/*.a'))} archives, {len(glob.glob('/lib/*.o'))} objects")
+print("loaded at a start:", ", ".join(f"{p} {n}" for p, n in sorted(start.items(), key=lambda x: -x[1])[:12]))
+short = lambda l: " ".join(sorted(re.sub(r"\.so.*", "", x) for x in l))
+print("asked for by nothing, but by name perhaps:", short(x for x in lib if not users[x] and x not in inner))
+print("used by one program:", " ".join(f"{re.sub(r'.so.*', '', x)}({next(iter(users[x]))})" for x in sorted(lib) if len(users[x]) == 1))
+package = {}
+for f in glob.glob("/usr/src/*/*/files"):
+	for x in open(f): package[os.path.basename(x.strip())] = f.split("/")[4]
+bring = collections.defaultdict(list)
+for x in lib: bring[package.get(x)].append(x)
+for p, l in sorted(bring.items(), key=lambda x: -len(x[1])):
+	if len(l) > 1: print(f"{len(l)} from {p}: {short(l)}")

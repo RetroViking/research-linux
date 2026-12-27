@@ -108,6 +108,22 @@ $ ps -alx
 $
 ```
 
+## `/lib`, a step at each visit
+
+The README's goal of years, the user's word since 2026-12-27: fewer shared libraries, until archives and objects are most of what is there. `./libs` says where it stands. Take one step at each visit, and write the new numbers in `log`. On the first day: 96 shared libraries, 30 archives, 5 objects; `mpv` loads 48, and `dwm` 14, of which 8 are X's and 4 draw letters.
+
+The first question is always the first of the README's three: does what wants it have to be here? Then these, the most for the least building first:
+
+| Step | Fewer | Built again |
+|---|---|---|
+| X's pieces for its clients are one with libX11: libxcb, libXau, libX11-xcb, libXext, libXrender, libXfixes, libXi, libXrandr, libXcursor, libXinerama, libXft, libXss, libXcomposite, libXdamage, libxshmfence | 15 | each a minute or two |
+| Letters: FreeType, fontconfig, HarfBuzz, FriBidi | 3 | a minute or two |
+| GLib's four; Pango, cairo, GTK, ATK, gdk-pixbuf, which Firefox alone loads, are one more | 11 | ten minutes |
+| FFmpeg's seven | 6 | FFmpeg, 25 minutes, and mpv |
+| LibreSSL's three, libwebp's four, libva's three | 7 | five minutes |
+
+That is 54 in the place of 96, and no program lost. The libraries with one user that `./libs` still names have their reason in recipe(5). recipe(5) says how pieces are joined, as libxcb's were. What comes built, as Firefox, asks for each piece by its name: a link with that name leads to the one file, which the loader opens once. Before each step, `nm -g --defined-only` on the pieces: two functions of one name are a clash, and `ld` is silent if one is weak.
+
 ## What found the most, the first time (2026-12-22)
 
 /bin, /dev, /etc, /lib, /usr/include and /usr/man had been through a tour before the tests began.
@@ -115,12 +131,7 @@ $
 - /usr/lib, which that tour left: each package's data is named by the program that reads it, so one search of /bin, /etc, /lib and /usr/lib for every suspect's name at once (GNU's grep -raoF -f, a minute or two) says which nothing reads.
 - Compare what a recipe says it leaves out with what is on the disk: OnlyOffice's said "without other languages' translations", and 446 files of them were there.
 - Look at what's missing as well: ip had pages for tunnels this kernel can't make, and none for ip address.
-- A shared library with one user is shared by nobody: 29 of 153, on 2026-12-24, before 18 went into their users. This names them, and recipe(5) says which of them stay. One that is also loaded by name (libva, libnotify) has more users than it shows:
-
-  ```
-  find /bin /etc /lib /usr/lib -type f ! -path '/usr/lib/scantailor-advanced/*' | xargs readelf -d 2>/dev/null |
-  sed -n 's|.*(NEEDED).*\[\(.*\)\]|/lib/\1|p' | sort | uniq -c | sed -n 's/^ *1 //p' | xargs ls 2>/dev/null
-  ```
+- A shared library with one user is shared by nobody: 29 of 153, on 2026-12-24, before 18 went into their users. `./libs` names them, and recipe(5) says which of them stay. One that is also loaded by name (libva, libnotify) has more users than it shows.
 - A program is tried without its suspects on a virtual screen, before and after, with the files moved aside, not deleted. And the check is made to fail once: fontconfig's copies all read the live settings, through FONTCONFIG_PATH, and so agreed.
 
 ## What found the most, the second time (2026-12-24)

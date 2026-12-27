@@ -64,8 +64,10 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
     to one of 41 million. What you can hold in your mind, you can mend.
 11. **Built from source, and mended there.** You do not wait for a developer. A fault is mended in
     the program itself, by the smallest patch, and not by a script around it.
-12. **Static.** A static program has its libraries in it, so no update can break it. The exceptions
-    are in "Work in progress".
+12. **Static, with little to depend on.** A static program has its libraries in it, so no update can
+    break it. We do not manage dependency hell: we make its cause needless, at the deepest level.
+    Before you add a library, ask what wants it, and if that must be here at all. "Where we go" has
+    the goal, and "Work in progress" what is still far from it.
 13. **Each language is itself.** The shell joins programs, C has its libraries, and Python its
     modules. None tries to be another, and a script keeps to the manner of one shell, from its
     first line to its last: see [STYLE.md](STYLE.md).
@@ -199,6 +201,23 @@ goes.
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers, and the recipe of mesa its graphics chip. `install` writes the first, and you change the second. So two computers cannot follow one repository yet. |
 
+## Where we go
+
+A goal of years. Each visit of test 03 brings it nearer by a step, and `tests/libs` says how far it
+is.
+
+**A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
+it used, once, when it was made. Here `/lib` holds 96 shared libraries, 122 MB, beside 30 archives and
+5 objects (December 2026). `mpv` loads 48 of them each time it starts, and Firefox 47. Each one
+takes a quarter of a millisecond, and more from a cold disk, and is one more file that must be there
+in the right version. Their number must fall, until most names in `/lib` end in `.a` and `.o`.
+There are three ways, the best first:
+
+1. **Remove the need**: the program that asks for the library, or the part of it that does.
+2. **One user, no library**: what one program alone uses goes into it, as an archive.
+3. **One subject, one library**, as v7's `libm` was all of mathematics. A program then loads one file,
+   and not five. The pieces of libxcb are one since December 2026, and 16 packages still bring 48.
+
 ## How we work on it: the tests
 
 `tests/` holds one file for each kind of inspection: is the system near to v7, is it healthy,
@@ -208,8 +227,8 @@ wrong, asks you about what changes the design, and writes a line in `tests/log`.
 [tests/README.md](tests/README.md) gives the procedure.
 
 Claude Code reads this file and `STYLE.md` without help, and `home/local/etc/claude` has its
-instructions for all projects. Two hooks there remind it: `tidy`, of what in a changed script goes
-against `STYLE.md`, and `recall`, of what in a command does not work on this system.
+instructions for all projects. Two hooks there correct it: `tidy` says what in a changed script goes
+against `STYLE.md`, and `recall` refuses a command that does not work on this system.
 
 ## How we build it: makeall
 
