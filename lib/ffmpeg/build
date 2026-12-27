@@ -1,7 +1,7 @@
 # LGPL, as the GPL refuses libtls, so without hqdn3d, pullup and the like
 git=https://git.ffmpeg.org/ffmpeg.git
 ref='tags/n*'
-deps='nasm libva libdrm dav1d zlib libressl alsa-lib curl'
+deps='nasm libva libdrm dav1d zlib libressl alsa-lib'
 skip=tests/ref
 rm=usr/lib/ffmpeg
 
@@ -12,7 +12,8 @@ build() {
 		--incdir=/usr/include \
 		--datadir=/usr/lib/ffmpeg --enable-shared \
 		--enable-libtls --enable-libdav1d \
-		--enable-vaapi --disable-doc
+		--enable-vaapi --disable-doc \
+		--disable-debug --disable-libcurl
 	make
 	make install DESTDIR=$D
 	# with the pages on its filters, codecs and formats inside

@@ -8,7 +8,7 @@ conf='
 	--without-openssl --without-lz4
 	--without-libb2 --disable-acl
 	--disable-bsdcat --disable-bsdcpio
-	--disable-bsdunzip
+	--disable-bsdunzip --disable-shared
 '
 rm='lib usr/include'
 

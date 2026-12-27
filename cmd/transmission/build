@@ -53,7 +53,7 @@ build() {
 	} | sed 's/\.[a-z]*$/.o/'`
 	make -f - $o daemon/daemon.o daemon/daemon-posix.o utils/remote.o <<-EOF
 	CPPFLAGS += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE
-	CPPFLAGS += -D_LARGEFILE64_SOURCE -DPOSIX -DFMT_HEADER_ONLY
+	CPPFLAGS += -D_LARGEFILE64_SOURCE -DPOSIX -DFMT_HEADER_ONLY -DNDEBUG
 	CPPFLAGS += -DNATPMP_STATICLIB -DMINIUPNP_STATICLIB -DPSL_STATIC
 	CPPFLAGS += -I. -I$t -I$t/libb64/include -I$t/libdeflate -I$p/include
 	CPPFLAGS += -I$t/libnatpmp -I$u -I$t/wide-integer -I$t/small/include

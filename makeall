@@ -151,6 +151,7 @@ page() {
 			https://man.archlinux.org/man/$m.raw
 	done
 }
+
 void() {
 	mkdir $D/x
 	curl -fsL $void/x86_64-musl-repodata |
@@ -172,7 +173,8 @@ std() {
 	if test ! -f configure -a -f meson.build
 	then	# nofallback, or meson downloads what is missing
 		# shared, as some default to static (libass)
-		meson setup build \
+		# release, or it is the build that developers debug (mesa)
+		meson setup build --buildtype=release \
 			--wrap-mode=nofallback --prefix=/usr \
 			--bindir=/bin --sbindir=/bin \
 			--libdir=/lib --libexecdir=/usr/lib \
@@ -182,13 +184,18 @@ std() {
 		meson compile -C build
 		meson install -C build --destdir $D
 	elif test -f configure
-	then	./configure \
+	then	# one kind, or libtool compiles each file twice
+		k=--disable-static
+		case $static$conf in
+		musl*|*--disable-shared*)	k=--disable-shared
+		esac
+		./configure \
 			--prefix=/usr --bindir=/bin \
 			--sbindir=/bin --libdir=/lib \
 			--libexecdir=/usr/lib --datarootdir=/usr/lib \
 			--mandir=/usr/man --sysconfdir=/etc \
 			--localstatedir=/tmp --runstatedir=/tmp \
-			--disable-nls ${static:+--disable-shared} "$@"
+			--disable-nls $k "$@"
 		# libtool drops -static, and calls it -all-static
 		if test "$static" -a -f libtool
 		then	make LDFLAGS="$LDFLAGS -all-static"

@@ -7,6 +7,7 @@ skip='Lib/test Doc'
 conf='
 	--with-ensurepip=no --disable-test-modules
 	--without-static-libpython --with-system-expat
+	ac_cv_prog_cc_g=no
 '
 rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter
 	usr/lib/python3.*/turtledemo usr/lib/python3.*/turtle.py
