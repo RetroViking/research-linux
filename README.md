@@ -18,117 +18,59 @@ subject has its place:
 
 ## The idea
 
-### The system is the one program
+Research Linux is what Unix v7 would be, if it had stayed as it was and had only taken in what a
+computer needs today, such as video and Bluetooth. The new parts go in as v7 itself would have
+made them. They are consistent with its philosophy and its design, and do not break them.
 
-The system is a body, and its programs are the organs: an init, a kernel, a shell, the core
-utilities. Imagine that the heart wants a part of its own that thinks, as the brain does, and
-another that cleans the blood, as the kidneys do. It is then a body inside the body.
+Think of the system as one body: its programs are the organs, and each of them has one job.
 
-This is the problem with systemd. It has its own boot loader, its own clock, its own init,
-and its own timers in the place of cron. If it is truly a "system", then *systemd is the real
-operating system*, inside the other one. A true system cannot use it as an organ, because it
-is almost a body itself. There are only two choices: a system without it, or systemd-OS.
+These rules follow. They are for each person, and each AI, who changes something here. When two
+of them seem to disagree, or none covers your case, the two paragraphs above decide.
 
-Research Linux wants to be its own system. So each of its parts has one purpose. init does
-init, the shell does the job of the shell, and that is all.
+### Know v7 first
 
-### A part that does the work of others makes them useless
+1. **v7 decides.** Where v7 has an answer, use it: its program, its name, its place, its options.
+   What a command of v7 did, it does here. A new need gets a program of its own, and never a new
+   meaning for an old one.
+2. **Do not guess: look.** The source of v7, its manual and its papers go in `tests/v7`, and v7
+   itself runs there and answers ([how](tests/README.md#v7)). Where it has no answer, see what its
+   authors did next, in the 8th and 10th Editions. Then see how oasis, Morpheus, CRUX and KISS do
+   it. The aim is to be smaller than they are, and nearer to v7.
+3. **Study v7 from inside.** The name of a file and its place are only the surface. Learn why
+   they were so. A form whose reason is gone goes too: v7 had `/bin` and `/usr/bin` because it
+   had two disks, and here there is one `/bin`. A form whose reason holds stays, also when it
+   looks strange.
+4. **Correct the research.** It is a part of the system, as the code is. Write what you found, and
+   where. Say what is certain, what is only probable, and what nobody knows. When you find
+   something better, change what is written. [layout.md](tests/v7/layout.md) is the model.
 
-This is the first evil that comes when people do not see that the program is the system. Rob
-Pike and Brian Kernighan describe it in
-[Program design in the UNIX environment](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf)
-(1984). `cat` joins files. Berkeley gave it the option `-n` to number lines, but that is the
-job of `pr`: in System V, and here, `cat file | pr -n` does the same.
+### Before you add something
 
-People answer that the option is faster, because it needs no second program and no pipe. This
-is not true. Berkeley's `cat` has not only `-n`, but `-s`, `-b`, `-v`, `-ve` and `-vt`. The
-research `cat` has none of them, and is "about five times faster" at its real job. It copies
-large blocks, where an option can make it look at each byte.
+5. **One job has one program.** Find the part that does this job already. If there is one, use it,
+   or mend it. `cat` has no option to number lines, because `pr -n` does that.
+6. **No system inside the system.** A program that brings its own init, its own clock or its own
+   settings makes ours useless, and in the end it is the real system. So systemd is not here. If we
+   cannot avoid such a part, "Work in progress" gives the reason, and it goes when the reason goes.
+7. **Join programs before you write one.** Most new work is a short shell script that joins those
+   that exist. If they cannot do it, write a small program, with one job.
+8. **It must be easy.** Each task of administration is one command, or a file of a few lines. A
+   design that needs a person to remember a step is wrong.
 
-With its options, `cat` is not `cat` now, but a small body of its own. It takes the jobs of
-`pr`, `awk` and others, and *makes them useless*: if `cat` does what they do, why have them?
-Everything that other programs do can go into yours. Then there is no reason for core
-utilities, for pipes, or for a shell that joins them. They make sense only in a Unix system,
-and lose it when each new program makes the wheel again.
+### How it is made
 
-### The selfish force and the organic force
-
-So systemd needs no cron, no GRUB and no `ntpd`, and `cat` needs no `pr` and no `awk`. Do they
-need nothing of Unix? They do. systemd needs the kernel, and `cat` needs an init that brings
-the system to where `cat` can run. This is selfishness, in the everyday sense. Such a program
-does not want to serve the system. It cares for the system only as its host, as in the joke
-that Linux is a wrapper to run Emacs. Many people treat society so: it is there to serve them,
-not they to serve it. They obey its rules only because a fight would hurt them too, and in
-their hearts they resent it.
-
-Two opposite forces thus fight inside a Unix-like system:
-
-- **The selfish force** is the people who care only for a system of their own. They push to
-  change Unix, and to remove what is in the way of theirs. In the end theirs is the real one.
-  What was in Unix is gone, or is there only to serve the new design.
-- **The organic force** keeps old promises, and so keeps the system whole. It cannot change
-  things every two days, because that breaks what people expect. This is why a system of the
-  1970s is still the same in 2026. It comes from a time when a file name had 14 letters at
-  most, and commands had two, because people typed everything. But it is not fully the same.
-  Modern needs, such as graphics and sound, had to go somehow into the old ways. If not, the
-  system would change until nobody knew it, and we would repair our work every two days again.
-
-Pike and Kernighan saw the two forces meet, but had no name for them. Berkeley wanted to make
-Unix into its own idea of Unix, and never could, because the system *must* keep its old ways.
-So the tools of POSIX live beside those of GNU, each of which seems to do the jobs of ten.
-`awk` and the shell live beside Perl, which does most of what both do.
-
-The result is *dependency hell*. You want to install program X, and you have `awk` and `sh`.
-But its programmer used Perl for some small edits in the build, which `awk` could do. So you
-need Perl. Perl needs Y, which you do not have, and Y needs more. Your system becomes ten
-times larger. The other choice is a clean system, as Unix v7 was, but those days are past.
-
-### Unix whole, or not at all
-
-You can accept Unix whole, or change it until it is not Unix. There is nothing between. If you
-want programs that are like systems, such as Emacs, why have `neomutt`, when Emacs reads mail?
-Why have `newsraft`, when Emacs reads news? Each part must go or change, until Emacs is the
-real system. If you keep the Unix philosophy, then Emacs has no purpose, and is even strange
-to imagine.
-
-Emacs tried to swallow Unix, to be the new system. Now Unix fights to swallow Emacs, as a body
-fights a virus with its *antibodies*. Each of the two forces tries to destroy the other, and
-they find no balance. There is no place to rest. There is only an endless attempt to reach
-peace, by the end of the force that threatens one's life.
-
-### One idea, not rules
-
-Good code does not come from separate rules. It comes from this one idea, and the rules follow
-from it. You do not need to learn them from books. If you think in this way, you have *no
-choice*, because the answer is obvious. A person who wants something needs no rule that says
-"if you fail, try again". In the same way, a person who sees the system as a body can design it
-in only one way: the Unix way. We believe that this image is the philosophy of Unix, which
-nobody said aloud. Without this root, a rule is useless:
-
-- **Code is short.** Why? Because a program does not do much. `cat` needs only some lines.
-  Each other thing that you can do to its text is another program, which is short for the same
-  reason: it does its own job, and leaves the rest to others.
-- **Do not write a new program: use those that exist.** Why? Because a shell script can do
-  almost all that it needs with the core utilities, which sort, print, join, search and
-  replace. So very many programs of Unix are only shell scripts, and they too become tools for
-  newer scripts. They are like a library: what many scripts repeat goes into one script, and
-  the others read it.
-- **Each language is itself.** The heart works with the brain and the lungs, and is still a
-  heart. The shell uses the core programs, C has only itself and its libraries, and Python has
-  its modules. Two thousand lines of C can be twenty lines of shell, but a program that others
-  stand on can deserve C. No language is better than the others, and *none must try to be
-  another*.
-- **Each language keeps its time.** The shell was not made for file names with spaces. If it
-  had been, Stephen Bourne would have done what `rc` of Plan 9 did, which has only `$*` and
-  only single quotes. This changes the design, which knows such names. It also changes the
-  look: there are almost no quotes, which make code ugly and very hard to read. But the shell
-  was born in the 1970s, so do not push modern habits into it. Its syntax expects names of one
-  letter, or five at most, because of the screens of that time. Its makers did not imagine the
-  long names that make a modern script a mess.
-
-[STYLE.md](STYLE.md) puts a concrete light on this idea. It is not a book of laws. When you
-are in doubt, the idea decides: the image of the body makes you think with care, and avoid bad
-habits without trying.
+9. **Each file has a meaning.** `hier(7)` says what each file outside your home is for. If nobody
+   can say it, the file goes.
+10. **Small enough to understand.** You can check all of a change to a program of 10 lines, but not
+    to one of 41 million. What you can hold in your mind, you can mend.
+11. **Built from source, and mended there.** You do not wait for a developer. A fault is mended in
+    the program itself, by the smallest patch, and not by a script around it.
+12. **Static.** A static program has its libraries in it, so no update can break it. The exceptions
+    are in "Work in progress".
+13. **Each language is itself.** The shell joins programs, C has its libraries, and Python its
+    modules. None tries to be another, and a script keeps to the manner of one shell, from its
+    first line to its last: see [STYLE.md](STYLE.md).
+14. **Nothing here is of one person, or of one computer.** Names, passwords, networks and disks are
+    in the `/etc` of each computer, where `install` writes them.
 
 ## The anatomy
 
@@ -221,36 +163,6 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Mail.** Letters between the users of one computer, and from its programs. | `mail`, and `calendar`, which reminds you of dates | `mail` and `calendar` | None: people read their mail on the web, or in Thunderbird, if they install it |
 | **Log.** What the programs say when nobody looks. | None: errors go to the console, and are lost when you turn off the computer | `/usr/adm/messages`, for errors of the hardware | journald, a part of systemd, which keeps all; Ubuntu also has rsyslog |
 
-## Principles
-
-1. **Each file has a meaning.** You do not ignore a nose or an appendix because it is small:
-   it is in the body, so you give it a name and study it. In the same way, each file is
-   important because it is in the system. v7's `hier(7)` described its directories, its
-   libraries and its files. The aim is that ours describes every file outside your home. This
-   is not possible with the 44,000 files of Arch's `/lib`. It is possible here, because we
-   answer for each file that goes in. If nobody can say what a file is for, it goes out.
-2. **You do not depend on the developer.** Almost all is built from source, so you can mend a
-   program today. transmission shows why: its downloads stopped at 99% for nine months, and
-   no release corrected this (December 2026).
-3. **Programming is easy.** Ordinary people cannot program complex things: they need short
-   programs. You can check all of a change to a program of 10 lines, but not to one of 41
-   million lines. Small parts also build in seconds, and it is easy to know how they work
-   together. What you can understand is also what is beautiful.
-4. **Static linking.** A static program has its libraries in it. It starts faster, and it
-   needs no other file, so no update can break it. There are exceptions, which we do not
-   like. They come from the selfish force: see "Work in progress".
-5. **Principled coding.** You write good code when you understand why it is as it is, not
-   when you obey rules. The shell alone has four *mantles*, from v7's to Korn's. A script
-   wears one of them, from its first line to its last: see [STYLE.md](STYLE.md).
-6. **A grandmother can do the administration.** To add, remove or update a program is one
-   command, or a file of a few lines.
-7. **Better than the other small systems.** The aim is to be smaller and easier than oasis,
-   Morpheus, CRUX and KISS. We must study them, and come nearer to v7 than they do. v7 is
-   still better than all of us.
-8. **Limits are good.** They are not there to make life hard. In a system that is one body,
-   most features make no sense in the place where people put them. Nobody forbids `cat -n`:
-   there is no reason for it.
-
 ## What is not here
 
 [suckless](https://suckless.org/sucks/) and [cat-v](https://harmful.cat-v.org/software/) explain
@@ -273,8 +185,8 @@ way to build it.
 
 ## Work in progress
 
-These parts do not agree with the principles. Each one stays for a reason, and must go when
-the reason goes.
+These parts do not agree with the rules. Each one stays for a reason, and must go when the reason
+goes.
 
 | What | Why it stays for now |
 |---|---|
@@ -285,6 +197,7 @@ the reason goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libxcb run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
+| **The hardware of one computer** | `sys/config` names its drivers, and the recipe of mesa its graphics chip. `install` writes the first, and you change the second. So two computers cannot follow one repository yet. |
 
 ## How we work on it: the tests
 
@@ -294,12 +207,9 @@ tell it "do the next test", or "do test 03". It does one test in a session, corr
 wrong, asks you about what changes the design, and writes a line in `tests/log`.
 [tests/README.md](tests/README.md) gives the procedure.
 
-Claude Code reads this file and `STYLE.md` without help: `CLAUDE.md` loads them here, and
-`home/local/etc/claude/CLAUDE.md`, its instructions for all projects, loads them everywhere. A
-hook, `home/local/etc/claude/tidy`, runs each time Claude stops. If Claude changed files, the hook
-gives it the rules for scripts and the lines that break them. Another, `home/local/etc/claude/recall`,
-runs before each command of Claude's. It names what in the command does not work on this
-system, from the list in `tests/slips`.
+Claude Code reads this file and `STYLE.md` without help, and `home/local/etc/claude` has its
+instructions for all projects. Two hooks there remind it: `tidy`, of what in a changed script goes
+against `STYLE.md`, and `recall`, of what in a command does not work on this system.
 
 ## How we build it: makeall
 
@@ -383,6 +293,10 @@ you do not lose that change. To run a command at set times, add a line to `root/
 in the same way: `cron` sees the change within a minute. Your own settings are in
 `~/local/etc`. Edit them there.
 
+The people and the disks of your computer are in `/etc` alone, and `makeall` keeps them. To add a
+person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
+[`man fstab`](root/usr/man/man5/fstab.5).
+
 ### To change the kernel
 
 `sys/config` names the drivers of your computer. `install` writes it with `sys/fit`, from what
@@ -441,10 +355,12 @@ hardware.
    ```
 
    It asks for the disk (40 GB or more), your user name and two passwords, one for root and
-   one for you. **It erases the disk** after you type `yes`. Then it works alone for about an
-   hour. If it stops, the end of `/usr/<you>/install.log` says why. Correct that, and run it
-   again on the same disk: it continues where it stopped. To start from nothing, run
-   `wipefs -a` on the disk first.
+   one for you. **It erases the disk** after you type `yes`. Then it works alone, for about an hour
+   on an old laptop, and most of it is the kernel. Its last line shows the minutes of the step,
+   the megabytes that came from the network, and what it does now: while it changes, all is
+   well. If it stops, the screen shows why, and `/mnt/usr/<you>/install.log` has the rest. Correct
+   that, and run it again on the same disk: it continues where it stopped. To start from nothing,
+   run `wipefs -a` on the disk first.
 7. **Start the computer again**, without the stick. Log in on the first console, and X
    starts.
 
@@ -456,7 +372,7 @@ After the installation:
   `makeall <name>`. It also names each firmware file and driver that it could not add.
   linux-firmware does not have the sound firmware of Intel laptops since about 2019, for
   example.
-- **Commit** in `/usr/src` what `install` changed there for your computer. Later, `makeall`
+- **Commit** `sys/config` in `/usr/src`: `install` wrote it for your computer. Later, `makeall`
   names the lines of `hier(7)` that are not true on it: correct them.
 - **Set your time zone**, `TZ` in `root/etc/profile`. It is the rule of the zone itself, as in
   v7. On the ISO, `tail -1 /usr/share/zoneinfo/<zone>` prints it.
@@ -471,8 +387,8 @@ After the installation:
 
 It makes two parts on the disk: `/boot` (512 MB), which the firmware reads, and the root, with
 a swap file of 8 GB. It unpacks the packages, clones this repository into `/usr/src`, and
-writes your name, your disk, your passwords and your Wi-Fi networks in the settings. Then it
-builds a kernel with the drivers and the firmware that the ISO used on your computer.
+writes your name, your disk, your passwords and your Wi-Fi networks in `/etc`. Then it builds a
+kernel with the drivers and the firmware that the ISO used on your computer.
 
 Last, it puts two entries first in the boot menu of the firmware: `Research Linux`, and
 `Research Linux, old kernel`. There is no boot loader. If the disk of another system is in the
