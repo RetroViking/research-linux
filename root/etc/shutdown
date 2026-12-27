@@ -1,17 +1,17 @@
 #!/bin/sh
-: init runs this, with poweroff or reboot
 PATH=/bin
-: for hotplug, at boot
 cat /sys/class/backlight/*/brightness >/etc/brightness
+
 kill -s TERM -- -1
 : at once, as a power button held down does not wait for umount
 sync &
 sleep 2
+kill -s KILL -- -1
 : 3 s to close their files, or umount fails
 : kill cannot say if all are gone, as it counts the threads of the kernel
-kill -s KILL -- -1
 sleep 3
-: a program killed in raw mode leaves the console printing a staircase
+
+: or a program killed in raw mode leaves a staircase
 stty sane
 /etc/swapoff /dev/swap
 /etc/umount -a

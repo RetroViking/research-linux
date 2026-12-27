@@ -1,9 +1,5 @@
 #!/bin/sh
-# hotplugd runs this as root for each device event, hundreds at boot
-# your groups get the devices that X, sound, ch and menu open
-
-# a controller, or a connection, hci0:<handle>, which the bar shows
-# a network card that left takes with it what served it
+# hundreds of events come at boot: fork little
 case $ACTION,$SUBSYSTEM in
 *,bluetooth)
 	exec pkill -35 status;;
@@ -18,8 +14,8 @@ f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
 case $SUBSYSTEM in
 net)
-	# a network card: a cable goes before Wi-Fi, by -m and the metric
-	# tempaddr hides from sites the number of the card, which IPv6 shows
+	# a cable goes before Wi-Fi, by -m and the metric
+	# tempaddr hides the number of the card from sites, as IPv6 shows it
 	pgrep -f "/sdhcp .*$INTERFACE" >/dev/null && exit
 	c=/proc/sys/net/ipv6/conf/$INTERFACE
 	case $INTERFACE in
@@ -33,10 +29,9 @@ net)
 		ip link set $INTERFACE up;;
 	*)	exit
 	esac
-	# the clock, at each lease, in the background, as sdhcp waits for it
+	# rdate in the background, as sdhcp waits for it
 	/etc/sdhcp -d -e '/etc/rdate -n pool.ntp.org &' "$@" $INTERFACE &;;
 usb)
-	# built in, without a driver, as a webcam: asleep, or its bus never is
 	# bConfigurationValue waits until the drivers have had their turn
 	cd /sys$DEVPATH
 	read r 2>/dev/null <removable
@@ -48,7 +43,7 @@ usb)
 backlight)
 	f=/sys$DEVPATH/brightness
 	own video 664
-	# a twentieth at least, as 0 leaves the screen black until X
+	# or 0 leaves the screen black until X
 	read b 2>/dev/null </etc/brightness &&
 	read m </sys$DEVPATH/max_brightness &&
 	echo $((b*20 > m ? b : m/20)) >$f
@@ -67,8 +62,7 @@ sd[a-z]|mmcblk[0-9])
 	case $r in
 	0)	exit
 	esac
-	# spinning: heads not parked while in use, where a USB bridge allows it
-	# manage_shutdown: stopped before a power-off, as SATA disks are unasked
+	# a USB bridge may refuse
 	/etc/hdparm -B 254 -S 0 $f 2>/dev/null
 	for m in /sys$DEVPATH/device/scsi_disk/*/manage_shutdown
 	do	echo 1 >$m

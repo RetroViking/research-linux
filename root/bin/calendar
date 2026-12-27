@@ -1,11 +1,9 @@
-: calendar, the lines of ./calendar with a date of today or tomorrow in them
-: calendar -, by mail to each user who has that file, once a day
-: on Friday and Saturday, tomorrow goes on to Monday
 a=$1
 : from noon, or a change of the clock could skip a day
 set `date '+%s %H %w'`
 t=`expr $1 + \( 12 - $2 \) \* 3600`
 p=
+: on Friday and Saturday, tomorrow goes on to Monday
 for i in 0 1 2 3
 do	case $i$3 in
 	[01]?|2[56]|35)

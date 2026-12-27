@@ -1,7 +1,5 @@
 #!/bin/sh
-# keyd runs this as root: ch vol, as whoever is logged in on the VT on screen
 # env, as doas clears it
-# :0 is X, where notify-send draws
 read t </sys/class/tty/tty0/active
 while read u l _
 do	case $l in $t) break; esac
