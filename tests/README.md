@@ -139,7 +139,7 @@ to see the difference show.
 ## The compiler that remembers
 
 `cc` holds `/usr/lib/build/cc`, by which `makeall` compiles nothing twice, against the compiler itself: the object,
-the list for `make`, what it says and how it ends, in 19 cases, the first time and the second, when it copies. It
+the list for `make`, what it says and how it ends, in 20 cases, the first time and the second, when it copies. It
 takes seven seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
 of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
 If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.

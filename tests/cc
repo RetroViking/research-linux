@@ -71,6 +71,11 @@ same 'a header that changed' cc -DX=1 -c a.c
 CCID=2
 same 'another compiler' cc -DX=1 -c a.c
 
+for f in obj/*
+do	>$f
+done
+same 'what a power cut emptied' cc -DX=1 -c a.c
+
 # what it cannot know, it leaves alone
 rm obj/*
 echo 1 >data
