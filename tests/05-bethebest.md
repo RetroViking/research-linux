@@ -18,20 +18,24 @@ Many others have asked what a minimalist distro is, and have put real work into 
 - Iglunix, which has no GNU program but `make`, by its own word: <https://github.com/iglunix/iglunix>. Its README has a table of what it takes in the place of each, such as byacc for `bison`, and OpenBSD's `m4`. It builds the kernel so, with `YACC=yacc`, though an old one (6.1). For "GNU's tools", in our README.
 - All that run on musl, twenty-five of them: <https://wiki.musl-libc.org/projects-using-musl>. Each has met what musl breaks, and its patches are there to take.
 - Chimera, on musl, with LLVM and FreeBSD's commands: <https://github.com/chimera-linux/cports>. It builds a new kernel (7.3.9) with FreeBSD's tools and one patch, for `date`, but takes GNU's `make`, `sed`, `find`, `tar` and `bison` for it.
+- stal/IX, static to the last program, GNOME, mesa and Firefox too: <https://github.com/stal-ix/ix>. What a program there would load by its name, as a graphics driver, is linked into it, and [some 200 lines](https://github.com/stal-ix/ix/tree/main/pkgs/lib/dlfcn) in the place of the loader find it in a table. It is for Wayland alone, and its Firefox was nine months old on 2026-12-27.
 - FreeBSD, for what Linux has only large: its `virtual_oss` plays on Bluetooth headphones in 1,800 lines of C and an encoder, without BlueZ or D-Bus: <https://github.com/freebsd/freebsd-src/tree/main/lib/virtual_oss/bt>.
 - sinit with daemontools, from nothing: <https://troubleshooters.com/linux/diy/suckless_init_on_plop.htm> (random info I found while googling)
 
-Their trees come in seconds without the files in them, and one file at a time after that:
+Their trees come whole, in two seconds for six of them. Asking git for one file at a time takes longer:
 
 ```
-git clone --bare --depth 1 --filter=blob:none https://github.com/chimera-linux/cports
-git -C cports.git ls-tree -r --name-only HEAD | grep '/patches/'
-git -C cports.git show HEAD:main/keyd/patches/sched.patch
+for r in chimera-linux/cports stal-ix/ix oasislinux/oasis iglunix/iglunix
+do	mkdir -p $r
+	curl -L https://codeload.github.com/$r/tar.gz/HEAD | tar -xzf - -C $r --strip-components 1
+done
 ```
 
 The patches that Void, Alpine and Chimera (and KISS, oasis and Iglunix) have for our packages, 741 of them, were read so by name on 2026-12-25, and the likely ones in full. One was news to us: gcc's, for `std::locale("")`.
 
-What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job.
+What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job. And the options that each gives to a package, ours beside theirs: on 2026-12-27 that showed in an hour what 741 patches had not. Meson makes the build that developers debug, unless it is told `--buildtype=release`, as KISS tells it 45 times. We never had, so 44 packages carried tables that were thrown away, and the graphics driver its assertions. Sixty-five packages were compared that day, all but X's libraries. Compare again what a release has rewritten.
+
+It also shows where we are ahead. musl gives a thread a stack of 128 KB. Chimera mends 36 packages for it, one by one, and one patch of ours to musl does it for all.
 
 ## Better software
 
@@ -47,6 +51,8 @@ Who has a program built already, or a recipe for it, [Repology](https://repology
 ```
 curl https://repology.org/api/v1/project/scantailor-advanced | tr , '\012' | sed -n 's/.*"repo": *"\([^"]*\).*/\1/p' | sort -u
 ```
+
+Pages for `man`, of any program that Arch has, come finished from https://man.archlinux.org/man/mpv.1.raw, and `page`, in a recipe, brings them.
 
 Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows Void's packages for glibc alone, so ask Void's musl index too, as makeall's `void` does. ScanTailor is on none of them (2026-12-25).
 
@@ -67,14 +73,18 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - To do without `gperf` (2026-12-25): fontconfig alone needs it, but only a patch to its build could drop it, which each release could stop on.
 - A few lines of shell for `xinit` (2026-12-25): it is 23 KB, and a mistake there takes the login.
 - A file manager in C for `lf` (2026-12-25): sfm needs no library, but neither it nor the others show a picture, a film or a page beside the list.
+- Static X programs (2026-12-27): dwm, st and dmenu, static, drew the same 113 pictures, once they could find the pointers of libXcursor, which libX11 loads by its name. The first start from a cold disk took 0.1 s, not 0.4, and each later one 0.2 ms, not 1.5, which nobody feels; and each holds 1.4 MB more of memory. But each library would lie in `/lib` twice, as `.a` and as `.so`, and the fewest files was the user's choice (2026-12-18).
+- Firefox's GTK from Void too (2026-12-27), as only Firefox needs it: it brings 38 libraries that are not here, from CUPS and Avahi to GnuTLS and a second OpenSSL. Ours, built without them, brings none.
+- `lf` from its source (2026-12-27): Go can be fetched for the build alone, and made a working `lf` in 36 seconds. But that is 130 MB of downloads at each release, and the user takes the one that comes built.
+- ccache (2026-12-27): it needs CMake, and does much that we do not. `/usr/lib/build/cc` does the rest in 70 lines.
 
 ## Overcome our own limits
 
-To be the best is also to overcome what limits the system today. "Work in progress", in [the README](../README.md), lists it: the dynamic programs, which keep the system from being static throughout; on bad software, such as D-Bus, GLib and GTK, and systemd's interfaces; on programs that come already built. The reasons there say why each one stays for now, not that it must stay forever. Take them one at a time, the one that holds back the most first:
+To be the best is also to overcome what limits the system today. "Work in progress", in [the README](../README.md), lists it: the dynamic programs, which keep the system from being static throughout; on bad software, such as GLib and GTK, and systemd's interfaces; on programs that come already built. The reasons there say why each one stays for now, not that it must stay forever. Take them one at a time, the one that holds back the most first:
 
 - Is its reason still true? Look at the disk and at upstream today, not at the table.
 - What needs it, in the end? Follow the chain to the programs that we really use: one of them replaced, or built without an option, can free all that was there only for it.
 - How do the others live without it? oasis is static throughout, and Void builds Firefox on musl.
-- What is the smallest way out: an option, a patch, another program, a small one that answers in its place (as libudev-zero does for systemd's library), or to do without what it gives?
+- What is the smallest way out: an option, a patch, another program, a small one that answers in its place (as libudev-zero does for systemd's library, and twenty lines of Firefox's recipe for D-Bus's), or to do without what it gives?
 
 A step that only brings the end nearer counts too. If a limit can't be overcome yet, write in its row of the README what would have to change first.
