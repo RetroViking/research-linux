@@ -98,14 +98,15 @@ to see the difference show.
   did not, and a menu under test turned the real Wi-Fi off. A stand-in fails only by `exit 1`: read with
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
-- `compare/makeall old new` takes both versions of `makeall` through some fifty steps in a
+- `compare/makeall old new` takes both versions of `makeall`, side by side, through 67 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
-  to, a run cut short, the turns of old packages. It takes a minute, and nothing it does leaves `/tmp`.
+  to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back.
+  It takes 15 seconds, and nothing it does leaves `/tmp`.
 
-- `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r`, of `-b` and of
-  two turns, as a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
-  cut. It takes some 40 seconds, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
+- `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r`, of `-b`, of
+  two turns and of a patch that a `git pull` changed, as a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
+  cut. It takes some 70 seconds, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
   after each change to `makeall`. `STEP` is the milliseconds between two cuts, where you want others.
   On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
   `/bin/sh` is one.
@@ -139,9 +140,11 @@ to see the difference show.
 ## The compiler that remembers
 
 `cc` holds `/usr/lib/build/cc`, by which `makeall` compiles nothing twice, against the compiler itself: the object,
-the list for `make`, what it says and how it ends, in 20 cases, the first time and the second, when it copies. It
-takes seven seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
+the list for `make`, what it says and how it ends, in 21 cases, the first time and the second, when it copies. It
+takes four seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
 of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
+It does not see what `make` passes on, which on 2026-12-27 stopped eleven packages: so build one of suckless's after such a
+change too, as `makeall ubase`, whose makefile has variables of its own.
 If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
 
 ## Our system, booted without a reboot
