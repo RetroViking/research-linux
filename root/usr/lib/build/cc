@@ -29,21 +29,21 @@ test "$OBJ" -a "$c" -a -f "$s" || exec $r "$@"
 case $o in '') o=${s##*/} o=${o%.*}.o; esac
 
 # m: the list for make, which the preprocessor writes
-m= n=$#
-while [ $n -gt 0 ]
-do	a=$1 n=$((n - 1))
+m=
+set -- "$@" //
+while [ "$1" != // ]
+do	a=$1
 	shift
 	case $a in
 	-c|"$s")	;;
-	-o)	shift
-		n=$((n - 1));;
+	-o)	shift;;
 	-M[FTQ])	m="$m $a $1"
-		shift
-		n=$((n - 1));;
+		shift;;
 	-M*)	m="$m $a";;
 	*)	set -- "$@" "$a"
 	esac
 done
+shift
 case $m in *-MD*|*-MMD*)
 	case $m in *-M[TQ]*) ;; *) m="$m -MQ $o"; esac
 	case $m in *-MF*) ;; *) m="$m -MF ${o%.o}.d"; esac
