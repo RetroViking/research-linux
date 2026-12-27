@@ -23,7 +23,8 @@ build() {
 	export PKG_CONFIG_PATH=$PWD/proto/i/share/pkgconfig
 	std
 	cd $D/lib
-	$CC -shared -Wl,-soname,libxcb.so.1 -o libxcb.so.1 \
+	# defs: or a function that no library here has would pass unnoticed
+	$CC -shared -Wl,-z,defs -Wl,-soname,libxcb.so.1 -o libxcb.so.1 \
 		-Wl,--whole-archive libxcb*.a -Wl,--no-whole-archive \
 		-lXau
 	rm libxcb*.a
