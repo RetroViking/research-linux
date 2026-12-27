@@ -1,9 +1,0 @@
-# the library alone, without which Firefox does not start
-# an odd minor version is no release
-git=https://gitlab.freedesktop.org/dbus/dbus.git
-ref='tags/dbus-1.*[02468].*'
-conf='
-	-Dmessage_bus=false -Dtools=false
-	-Dmodular_tests=disabled -Dx11_autolaunch=disabled
-'
-rm=usr/lib/xml

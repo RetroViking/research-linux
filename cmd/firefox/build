@@ -1,6 +1,6 @@
 # rm: reports to Mozilla, the updater's list, the AI, a second emoji font
 ver='packaged firefox'
-deps='gtk3 dbus libXcomposite ffmpeg'
+deps='gtk3 libXcomposite ffmpeg'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
 	usr/lib/firefox/libmozinference.so usr/lib/firefox/fonts'
 
@@ -17,6 +17,25 @@ build() {
 	done
 	for f in libffi.so.7 libjpeg.so.8; do cp -L $f $l && rm $f; done)
 	rm -r $D/x
+	# Firefox does not start without D-Bus's library, and no bus is here
+	# this one has each name that it asks for, and says so
+	{	cat <<-\?
+		struct error { const char *name, *message; };
+		void dbus_error_init(struct error *e) {
+			e->name = e->message = 0;
+		}
+		int dbus_threads_init_default() { return 1; }
+		void *dbus_bus_get_private(int bus, struct error *e) {
+			e->name = "org.freedesktop.DBus.Error.NoServer";
+			e->message = "no bus is here";
+			return 0;
+		}
+		?
+		nm -D $l/libxul.so | sed -En 's/@.*//
+			/(error_init|init_default|get_private)$/d
+			s/.* U (dbus_.*)/long \1() { return 0; }/p'
+	} | $CC -shared -fPIC -Wl,-soname,libdbus-1.so.3 \
+		-o $l/libdbus-1.so.3 -x c -
 	# it stops here if one more is needed
 	LD_LIBRARY_PATH=$l ldd $l/libxul.so >/dev/null
 	ln -s ../usr/lib/firefox/firefox $D/bin

@@ -174,6 +174,8 @@ way to build it.
 
 - **systemd** and its parts (udev, logind, journald). sinit, `/etc/rc`, `hotplugd` and
   `login` do their work. libudev-zero answers the programs that ask for udev.
+- **D-Bus.** `sndiod`, `btd` and `notify-send` do the work of the programs that spoke on it. Firefox
+  does not start without its library, so our recipe makes one that says that there is no bus.
 - **autoconf, automake and libtool.** If the git repository of a package has only
   `configure.ac`, the package comes from its release, which has a finished `configure`.
 - **CMake.** A package that needs it is built without it by its recipe (transmission,
@@ -193,8 +195,7 @@ goes.
 | What | Why it stays for now |
 |---|---|
 | **Dynamic programs** (61 of the 203 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **D-Bus** | Only its library is here, and no program speaks on it: Firefox does not start without the library. |
-| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox, which has no other way to draw on Linux. |
+| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox. Since September 2026 its makers teach it to draw without GTK, but only on Wayland, and not yet on X (their bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libxcb run. |
