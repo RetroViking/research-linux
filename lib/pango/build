@@ -1,5 +1,5 @@
 # an odd minor version is no release, and 1.90 is a Pango 2 that never came
-git=https://gitlab.gnome.org/GNOME/pango.git
+git=https://github.com/GNOME/pango
 ref='tags/1.[5-8][02468].*'
 deps='glib cairo harfbuzz fribidi fontconfig freetype'
 conf='

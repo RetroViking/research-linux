@@ -1,5 +1,5 @@
 # LGPL, as the GPL refuses libtls, so without hqdn3d, pullup and the like
-git=https://git.ffmpeg.org/ffmpeg.git
+git=https://github.com/FFmpeg/FFmpeg
 ref='tags/n*'
 deps='nasm libva libdrm dav1d zlib libressl alsa-lib'
 skip=tests/ref

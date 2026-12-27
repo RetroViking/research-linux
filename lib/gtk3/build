@@ -1,5 +1,5 @@
 # rm: the input methods, whose index nothing here makes
-git=https://gitlab.gnome.org/GNOME/gtk.git
+git=https://github.com/GNOME/gtk
 ref='tags/3.24.*'
 deps='glib cairo pango gdk-pixbuf at-spi2-core libepoxy fribidi harfbuzz libX11
 	libXext libXi libXrandr libXcursor libXdamage libXfixes libXinerama'

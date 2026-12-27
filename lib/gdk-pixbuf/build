@@ -1,6 +1,6 @@
 # an odd minor version is no release, and 2.90 is GTK+'s
 # no gio_sniffing, which asks a MIME database: the loaders know their formats
-git=https://gitlab.gnome.org/GNOME/gdk-pixbuf.git
+git=https://github.com/GNOME/gdk-pixbuf
 ref='tags/2.[4-8][02468].*'
 deps='glib libpng libjpeg'
 rm=bin

@@ -1,4 +1,4 @@
-git=https://codeberg.org/newsraft/newsraft
+git=https://github.com/newsraft/newsraft
 ref='tags/newsraft-*'
 deps='curl expat gumbo-parser sqlite'
 

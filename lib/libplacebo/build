@@ -1,4 +1,4 @@
-git=https://code.videolan.org/videolan/libplacebo.git
+git=https://github.com/haasn/libplacebo
 ref='tags/v*'
 deps='mesa'
 conf='

@@ -1,5 +1,5 @@
 # ATK alone, without which GTK 3 and Firefox do not start
-git=https://gitlab.gnome.org/GNOME/at-spi2-core.git
+git=https://github.com/GNOME/at-spi2-core
 ref='tags/2.[0-9][02468].*'
 deps=glib
 conf='-Datk_only=true -Dintrospection=disabled'

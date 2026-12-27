@@ -21,7 +21,7 @@ do	p=${f##*/}
 	binutils)	u=https://sourceware.org/git/binutils-gdb.git;;
 	dash)	u=https://git.kernel.org/pub/scm/utils/dash/dash.git;;
 	gcc)	u=https://github.com/gcc-mirror/gcc;;
-	gtk3)	u=https://gitlab.gnome.org/GNOME/gtk.git h=gtk-3-24;;
+	gtk3)	u=https://github.com/GNOME/gtk h=gtk-3-24;;
 	make)	u=https://git.savannah.gnu.org/git/make.git;;
 	openbsd)	u=https://github.com/openbsd/src;;
 	sndio)	u=https://github.com/ratchov/sndio;;

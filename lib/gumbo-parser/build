@@ -1,4 +1,4 @@
 # Google's is not maintained
-git=https://codeberg.org/gumbo-parser/gumbo-parser
+git=https://github.com/gumbo-parser/gumbo-parser
 ref='tags/[0-9]*'
 conf='-Dtests=false'

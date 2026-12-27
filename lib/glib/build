@@ -1,7 +1,7 @@
 # an odd minor version is no release
 # x: commands that no build runs, but gio-querymodules, which GTK's does
 # libgthread is empty
-git=https://gitlab.gnome.org/GNOME/glib.git
+git=https://github.com/GNOME/glib
 ref='tags/2.[0-9][02468].*'
 deps='pcre2 libffi zlib python'
 conf='

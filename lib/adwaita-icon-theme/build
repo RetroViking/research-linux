@@ -1,5 +1,5 @@
 # GTK's cursors: without them Firefox's stays an arrow over links
-git=https://gitlab.gnome.org/GNOME/adwaita-icon-theme.git
+git=https://github.com/GNOME/adwaita-icon-theme
 ref='tags/[0-9]*'
 
 build() {
