@@ -35,7 +35,7 @@ A new test is a new file, with the next number.
 phrase, crowded options, a function used once or twice. A hook, `home/local/etc/claude/tidy`, notes the files
 at each prompt, and runs `style` as the turn ends on the scripts that Claude has changed. [04-beautification](04-beautification.md) says how to find more habits, and what goes in.
 The hook also names each script in your `~/local` that lost its execute bit, which the copy in
-`home/local` has: with `xinitrc`, X does not start. And where the C of a command changed, in a patch or
+`home/local` has. And where the C of a command changed, in a patch or
 here, and its page did not, it asks if the page is still true: many a fix changes nothing that it says.
 
 ## Commands that fail here
@@ -170,28 +170,21 @@ that. It boots both, logs in as the new user, and says what is wrong. Run it aft
 time, for the 500 MB of Arch's image and the release, which it keeps in `dir`, or else in
 `~/local/var/cache/install`: delete that after. Only the kernel is not built.
 
-The real kernel starts in QEMU, so that a new `sys/config` need not wait for the user's restart either. QEMU is not
-here, but Alpine's, built for musl, runs from any directory `q`, 140 MB, to delete after. `apk.static` is in the
-package `apk-tools-static` of https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/, and `q/etc/apk/repositories` names
-`edge/main` and `edge/community`, each on a line of its own:
+`uml/vm 'command' ...` starts the real kernel, by UEFI, in QEMU, which emulates the whole computer, and then your login, X,
+`dwm` and the bar, on copies, with `home/local` for a home. It opens a terminal, runs the commands there, turns the computer
+off, and prints what they answered. So a new kernel, X, `profile` or `xinitrc` waits for no restart of the user's, and never
+takes their login from them. It needs two minutes, best in the background, and leaves its screen in
+`~/local/var/cache/vm/session.png`: look at it.
 
 ```
-export SSL_CERT_FILE=/usr/lib/ssl/cert.pem
-apk.static --usermode --allow-untrusted --arch x86_64 --root $PWD/q --no-scripts --initdb --update-cache \
-	add qemu-system-x86_64 ovmf
-q/lib/ld-musl-x86_64.so.1 --library-path q/usr/lib:q/lib q/usr/bin/qemu-system-x86_64 -L q/usr/share/qemu \
-	-machine q35 -accel tcg -cpu max -smp 2 -m 512 -bios q/usr/share/OVMF/OVMF.fd -kernel /boot/linux \
-	-append 'root=/dev/sda ro' -display none -monitor unix:mon,server,nowait -device qemu-xhci \
-	-netdev user,id=n -device usb-net,netdev=n -drive if=none,id=d0,format=raw,file=a.img -device ide-hd,drive=d0,bus=ide.0 ...
+uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
-The disks are those that `make()` in `uml/ask` makes, with `/dev/sd` for `/dev/ubd` and no `veth`. It shows the login in
-40 seconds. The kernel has no serial line, so type by the monitor's `sendkey`, look by its `screendump`, and have a script
-in the home write its answers to one more disk (`>/dev/sdd`). Ask the old kernel the same, and compare. On its first day,
-2026-12-27, the two differed in what had been taken out, and in nothing else; `-m 5000` showed `swiotlb` at work.
-
-For X, the whole of `/bin`, `/lib` and `/usr/lib` goes on the disk, 1.5 GB in one minute and a half, and `home/local` into the
-home; `tar` drops the setuid bits, so `chmod` puts them back. With `-m 900`, your login starts X, and dwm, the bar and
-`st` are there a minute later (`sendkey meta_l-ret`). It has no GPU: what mesa draws is seen on the real one alone.
+`boot`, in that home, is `tests/boot`, which misses the Wi-Fi, the sound and Bluetooth, as they are not there, and should miss
+nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root and
+`$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than `/boot/linux`, and
+`MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, it gets QEMU from Alpine, which
+builds it for musl, 100 MB in 15 seconds: delete `~/local/var/cache/vm` after. It has no GPU: what mesa draws is seen on the
+real one alone.
 
 ## What the updates will bring
 
@@ -211,6 +204,10 @@ Test 06 starts from these two. Each says nothing of what is well.
 the kernel's log or X's. Silence is health. Claude runs it by itself, at your first message once the
 computer has been on for 90 seconds, as `boot once`, a hook in `home/local/etc/claude/settings.json`.
 Run it by hand half a minute after a login, when all has started.
+
+What a change can prove only at a real start goes into `~/local/var/state/boot`, as commands that say what is wrong, and
+nothing when all is well: `boot` runs them too, and deletes the file once they are silent. So ask nobody to restart, and to
+come back and say so. Until 2026-12-27 that began a session of its own, 21 times in five days.
 
 ## Wi-Fi
 

@@ -1,0 +1,165 @@
+#!/bin/python3
+# the real kernel, your login, X and dwm, in QEMU, which emulates all of it
+import atexit, glob, os, shutil, signal, socket, subprocess, sys
+import tempfile, time
+sys.dont_write_bytecode = True
+import disks
+from disks import user, write
+
+new = ['']
+args = sys.argv[1:]
+if args[:1] == ['-n']:
+	new, args = ['', args[1]], args[2:]
+# on the disk, as /tmp is memory
+cache = os.path.expanduser('~/local/var/cache/vm/')
+q = cache + 'q/'
+os.makedirs(cache, exist_ok=True)
+d = tempfile.mkdtemp(dir=cache) + '/'
+p = None
+
+signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
+@atexit.register
+def end():
+	if p and p.poll() is None:
+		p.kill()
+		p.wait()
+	shutil.rmtree(d, ignore_errors=True)
+
+# Alpine's, as it is built for musl; whole, by a mv at its end
+if not os.path.isdir(q):
+	subprocess.run(['/bin/sh', '-ec', '''
+		a=https://dl-cdn.alpinelinux.org/alpine/edge
+		f=`curl -fsS $a/main/x86_64/ |
+			sed -n 's/.*href="\\(apk-tools-static-[^"]*\\)".*/\\1/p'`
+		curl -fsSLo a $a/main/x86_64/$f
+		bsdtar -xf a sbin/apk.static
+		mkdir -p q/etc/apk
+		printf '%s\\n' $a/main $a/community >q/etc/apk/repositories
+		SSL_CERT_FILE=/usr/lib/ssl/cert.pem sbin/apk.static -q \\
+			--usermode --allow-untrusted --arch x86_64 \\
+			--root $PWD/q --no-scripts --initdb --update-cache \\
+			add qemu-system-x86_64 ovmf
+		mv q ..'''], check=True, cwd=d)
+
+# not what is large, and has no part in a login
+large = ('/bin/node', '/bin/scantailor', '/lib/gcc/', '/lib/python',
+	'/usr/lib/firefox/', '/usr/lib/gcc/', '/usr/lib/tess')
+def fill(r):
+	for l in glob.glob('/usr/src/*/files') + glob.glob('/usr/src/*/*/files'):
+		for f in open(l).read().split('\n'):
+			if f.startswith(('/bin', '/lib', '/usr/lib')) and \
+					not f.startswith(large) and \
+					(os.path.islink(f) or os.path.isfile(f)):
+				os.makedirs(os.path.dirname(r + f), exist_ok=True)
+				shutil.copy2(f, r + f, follow_symlinks=False)
+
+disks.tree(d, new, fill)
+h = d + 'home/usr/' + user
+shutil.copytree('/usr/src/home/local', h + '/local', symlinks=True)
+shutil.copy2(disks.here + '../boot', h + '/boot')
+for f in 'videos', 'pictures', 'downloads', 'music':
+	os.mkdir(h + '/' + f)
+# the answers go to a disk of their own, as the kernel has no serial line
+out = chr(ord('a') + 1 + sum(l.startswith('/dev/')
+	for l in open(d + 'root/etc/fstab')))
+write(d + 'answers', b'\0' * (4 << 20), 'wb')
+write(h + '/t', '''cd
+{
+%s
+} 2>&1 | doas dd of=/dev/sd%s bs=512 seek=2 conv=notrunc 2>/dev/null
+sync
+doas poweroff
+''' % ('\n'.join("echo '$ %s'\n%s" % (c.replace("'", "'\\''"), c)
+	for c in args), out))
+# rc says when it has ended, and when a terminal is there
+write(d + 'root/etc/rc', '''
+say() { echo up | dd of=/dev/sd%s bs=512 seek=$1 conv=notrunc 2>/dev/null; sync; }
+(	say 0
+	until	pgrep -x st >/dev/null
+	do	sleep 1
+	done
+	sleep 1
+	say 1
+) &
+''' % out, 'a')
+if 'SETUP' in os.environ:
+	subprocess.run(['/bin/sh', '-ec', os.environ['SETUP']], check=True,
+		env=dict(os.environ, R=d + 'root', H=h))
+images, ext4 = disks.images(d, '/dev/sd', '900M', '100M')
+shutil.rmtree(d + 'root')
+kernel = os.environ.get('KERNEL', '/boot/linux')
+with open(d + 'linux', 'wb') as f:
+	subprocess.run(['doas', 'cat', kernel], stdout=f, check=True)
+
+line = [q + 'lib/ld-musl-x86_64.so.1', '--library-path', q + 'usr/lib:' + q + 'lib',
+	q + 'usr/bin/qemu-system-x86_64', '-L', q + 'usr/share/qemu',
+	'-machine', 'q35', '-accel', 'tcg,thread=multi', '-cpu', 'max',
+	'-smp', '2', '-m', os.environ.get('MEM', '900'),
+	'-bios', q + 'usr/share/OVMF/OVMF.fd', '-kernel', d + 'linux',
+	'-append', 'root=/dev/sda ro', '-display', 'none', '-vga', 'std',
+	'-monitor', 'unix:%smon,server,nowait' % d, '-no-reboot',
+	'-device', 'qemu-xhci', '-netdev', 'user,id=n',
+	'-device', 'usb-net,netdev=n', '-device', 'intel-hda',
+	'-device', 'hda-duplex']
+for i, f in enumerate(images + ['answers']):
+	line += ['-drive', 'if=none,id=d%d,format=raw,file=%s%s' % (i, d, f),
+		'-device', 'ide-hd,drive=d%d,bus=ide.%d' % (i, i)]
+p = subprocess.Popen(line, stderr=open(d + 'said', 'w'))
+s = socket.socket(socket.AF_UNIX)
+while s.connect_ex(d + 'mon'):
+	time.sleep(.1)
+s.settimeout(.2)
+
+def mon(c):
+	s.sendall((c + '\n').encode())
+	try:
+		while s.recv(65536):
+			pass
+	except TimeoutError:
+		pass
+def type(w):
+	for c in w:
+		mon('sendkey ' + {' ': 'spc', '\n': 'ret'}.get(c, c))
+def shot(name):
+	mon('screendump %sshot' % d)
+	subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', d + 'shot',
+		cache + name + '.png'], stdin=subprocess.DEVNULL)
+def answers(at):
+	with open(d + 'answers', 'rb') as f:
+		f.seek(at * 512)
+		return f.read().rstrip(b'\0').decode('utf8', 'replace')
+# until rc has said so, or the seconds have passed, with a key pressed meanwhile
+def until(at, secs, key=''):
+	end = time.time() + secs
+	while p.poll() is None and time.time() < end:
+		if answers(at)[:2] == 'up':
+			return True
+		key and mon('sendkey ' + key)
+		time.sleep(2 if key else .5)
+def off(secs):
+	end = time.time() + secs
+	while p.poll() is None and time.time() < end:
+		time.sleep(.5)
+	return p.poll() is not None
+
+until(0, 120) or print('vm: rc did not end')
+time.sleep(3)
+type(user + '\n')
+time.sleep(2)
+type('ask\n')
+time.sleep(5)
+until(1, 60, 'meta_l-ret') or print('vm: no X, or no terminal in it')
+shot('session')
+type('\nsh t\n')
+left = off(60)
+print(answers(2), end='')
+if left:
+	for f in ext4:
+		e = subprocess.run(['/etc/e2fsck', '-fn', d + f], text=True,
+			stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+		if e.returncode or 'recovery' in e.stdout:
+			print('vm: poweroff left %s unclean' % f)
+else:
+	shot('session')
+	print('vm: it is still on')
+print('its screen:', cache + 'session.png')
