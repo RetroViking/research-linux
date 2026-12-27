@@ -215,7 +215,7 @@ which only a build reads, and 1,296 are Python's.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
 it used, once, when it was made. Here `/lib` holds 80 shared libraries, beside 33 archives and
-5 objects (December 2026). `mpv` loads 36 of them each time it starts, and Firefox 37. Each one is a
+5 objects (December 2026). `mpv` loads 36 of them each time it starts, and Firefox 34. Each one is a
 file to find on the disk, some 15 milliseconds at the first start, and one more that must be there in
 the right version. With 7 in the place of 14, `dwm` first starts in 0.21 seconds, and not in 0.31.
 Their number must fall, until most names in `/lib` end in `.a` and `.o`.
