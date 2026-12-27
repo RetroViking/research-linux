@@ -25,38 +25,5 @@
     "Stop": [
       { "hooks": [{ "type": "command", "command": "sh /usr/src/home/local/etc/claude/tidy stop" }] }
     ]
-  },
-  "autoMode": {
-    "environment": [
-      "### Org-wide",
-      "**Organization**: None configured",
-      "**Cloud provider(s)**: None configured",
-      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public — unverifiable here: gh lookup was not queryable (org/repo not derivable from origin remote); remote is https://github.com/RetroViking/sybil.git, repo name 'sybil' suggests this may be a GitHub Pages site (remote named 'pages', host retroviking.github.io contacted 16×) — treat as possibly public and scope commits/pushes accordingly",
-      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
-      "**Secrets management**: None configured",
-      "**Default / protected branches**: unknown — origin/HEAD unset and gh query not available; treat default branch as unverified",
-      "**CI/CD deploy targets**: None configured",
-      "**Network posture**: None configured",
-      "**Host containment**: None configured — assume Claude Code runs on an ordinary developer machine with open internet",
-      "**Source control**: The trusted repo (Sybil, wherever it is cloned) and its remote 'pages' (https://github.com/RetroViking/sybil.git) only — no additional orgs configured",
-      "**Trusted internal domains**: None configured",
-      "**Trusted cloud buckets**: None configured",
-      "**Key internal services**: None configured",
-      "**Internal package registry**: None configured",
-      "**Sensitive data locations & audiences**: any file or store holding personal data, confidential business data, credentials, regulated data, or similarly sensitive material; preserve exact handles when known and share only with audiences cleared at the [named+specifics] bar",
-      "**Data retention / declassification**: None configured",
-      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment — note k8s namespace 'sybil-add' seen (1×) alongside 'sybil' (2×); neither carries a prod marker, so no additional sensitive remote target beyond the default heuristic",
-      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
-      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment",
-      "### User-specific",
-      "**Primary use of Claude Code**: software development (hobby/personal project — repo 'Sybil')",
-      "**Trusted repo**: Sybil, wherever it is cloned (the working directory when in use), and its remote 'pages' (https://github.com/RetroViking/sybil.git); treat as possibly public per visibility note above — only this repo's own work belongs here",
-      "**Org-specific CLIs**: None configured"
-    ],
-    "soft_deny": [
-      "$defaults",
-      "Bash(kubectl delete:*) scoped to namespace sybil or sybil-add",
-      "Bash(rm:*) on paths inside the Sybil repo matching large/bulk deletion patterns"
-    ]
   }
 }
