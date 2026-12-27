@@ -143,8 +143,8 @@ to see the difference show.
 the list for `make`, what it says and how it ends, in 21 cases, the first time and the second, when it copies. It
 takes four seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
 of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
-It does not see what `make` passes on, which on 2026-12-27 stopped eleven packages: so build one of suckless's after such a
-change too, as `makeall ubase`, whose makefile has variables of its own.
+It does not see what `make` passes on, which on 2026-12-27 stopped eleven packages: so after such a
+change, `makeall -cmp ubase less libxkbcommon` too: a makefile with variables of its own, a `configure`, and Meson.
 If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
 
 ## Our system, booted without a reboot

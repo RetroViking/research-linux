@@ -13,6 +13,8 @@ makeall \- build and install the system
 .B \-b
 |
 .B \-r
+|
+.B \-cmp
 ] [
 .I package ...
 ]
@@ -72,6 +74,15 @@ It builds nothing.
 What a recipe's build() deletes by itself waits for the next build.
 .B \-b
 undoes this, but then it cannot go back further.
+.TP
+.B \-cmp
+Compare, as v7's did: build the packages named, or all,
+at the release that they have, with the recipes, patches, compiler and libraries of now,
+say which files are not as those that are installed, and install nothing.
+It fails if a package differs, or does not build.
+After a change to the compiler or to a library, it shows what comes of it,
+with one package or two of each kind in some minutes, and with all in a night.
+What holds the time of its own build, as the kernel does, always differs.
 .PP
 One runs at a time, and another waits for it, but for
 .BR \-n :

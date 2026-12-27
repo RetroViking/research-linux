@@ -6,7 +6,8 @@ cd $S || exit
 
 opt=
 case $1 in
--[nudbr])	opt=$1
+-[nudbr]|-cmp)
+	opt=$1
 	shift
 esac
 
@@ -307,7 +308,9 @@ all=`for b in */build */*/build
 
 case $opt$# in
 -[br]0)	die "makeall: $opt acts on the packages named";;
--[bru]*)	;;
+-cmp0)	set -- $all;;
+-[bru]*|-cmp*)
+	;;
 *)	# sixteen at a time: each takes a line, and puts it back
 	mkfifo $N/.lines
 	exec 8<>$N/.lines
@@ -393,9 +396,13 @@ do	# why it is built: its turn, its name, or what it needs that is new
 
 	test -f $P/unsent -a -z "$opt" && up
 	test $# -gt 0 -a -z "$why" && exit 2
-	case $opt in
-	-u)	up
-		exit 2
+	case $opt,$why in
+	-u,*)	up
+		exit 2;;
+	# against what is installed, so what failed before it is no matter
+	-cmp,$p)
+		broke=;;
+	-cmp,*)	exit 2
 	esac
 
 	how=build m= again=
@@ -606,6 +613,11 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		# apart, as a recipe may use these names (transmission's w)
 		(build)
 		cd $S/$P
+		if test "$git$url"
+		then	git -C src checkout -qf
+			git -C src clean -fdxq
+			rm src/.git/building
+		fi
 	fi
 
 	if test $how != back
@@ -713,6 +725,26 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		case $s in ?*) doas chmod u+s $s; esac
 	fi
 
+	# what is there already, and the same: bsdtar has \040 for a blank
+	o='!all,mode,uid,gid,type,link,size,cksum'
+	for i in $D /
+	do	sed s/.// files.new | bsdtar -cnf - --format=mtree \
+			--options "$o" -C $i -T - 2>/dev/null
+	done | sort | uniq -d | sed -n '/^\.\//{
+		s|^\.\([^ ]*\) .*|\1|
+		s/\\040/ /g
+		p
+	}' | sort >$N/.same
+	case $opt in
+	-cmp)	# a .pyc holds the time of its .py
+		sort -u files files.new | comm -23 - $N/.same |
+			sed '/\.pyc$/d' >$N/.differ
+		rm files.new
+		sed "s/^/$p: differs: /" $N/.differ
+		test ! -s $N/.differ
+		exit
+	esac
+
 	# links take no time, but FAT, in /boot, has none
 	# 700, as an old setuid program may have a hole
 	# no version, where the last run was cut before it wrote one
@@ -737,20 +769,14 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		done
 		cat version 2>/dev/null >old/.version || :
 		cp files old/.files' sh ${again:-$how} <files
-	# the files that are as they were, but a .py, whose time its .pyc has
-	o='!all,mode,uid,gid,type,size,cksum'
-	for i in $D /
-	do	sed s/.// files.new | bsdtar -cnf - --format=mtree \
-			--options "$o" -C $i -T - 2>/dev/null
-	done | sort | uniq -d | sed -n '/\.py mode=/d
-		s|^\.\(/[^ ]*\) .* size=.*|\1|p' | sort >$N/.same
 	# a new directory moves whole, with its files
 	# what is the same stays: no cut may find /bin/sh, a link, not there
 	# and no program that runs it seems to need a new start
 	# a link that mv follows goes first: to a directory, or the same file
 	# in /boot, a FAT: the old kernel first, each synced before the next
+	# and a .py goes in with its .pyc, which holds its time
 	{	grep ^/boot/o files.new || :
-		comm -23 files.new $N/.same
+		grep -v '\.py$' $N/.same | comm -23 files.new -
 	} | doas sh -ec 'while read f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -f "$1$f" -o -d "$1$f" -o -h "$1$f" || continue
@@ -804,9 +830,6 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		if test "$git$url"
 		then	cd src
 			save
-			git checkout -qf
-			git clean -fdxq
-			rm .git/building
 			cd ..
 		fi
 	esac
@@ -824,8 +847,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		doas rm -rf old/.back
 	esac
 	)
-	case $? in
-	0)	up;;
+	case $?$opt in
+	0-cmp)	exit 2;;
+	0*)	up;;
 	*)	die "$p: failed"
 	esac
 	)
@@ -836,7 +860,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 done
 
 # not if readelf cannot run, as nothing would seem to need them
-if test x$opt != x-n -a -s gone && readelf -v >/dev/null 2>&1
+if test x$opt != x-n -a x$opt != x-cmp -a -s gone && readelf -v >/dev/null 2>&1
 then	for f in */files */*/files
 	do	links $f | sed "s|$| stays, for ${f%/files}|"
 	done >$N/.stays

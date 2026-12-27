@@ -298,6 +298,21 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	step 'both changed' ga
 	(cd $S && git reset -q --hard)
 	step 'one of the two undone' ga
+
+	# as v7 had it: says what differs, and changes nothing
+	step 'all as they are installed' -cmp
+	sed 's/echo 1/echo 2/' $S/cmd/mine/build >$T/mu
+	mv $T/mu $S/cmd/mine/build
+	echo 'int cmp;' >>$S/cmd/ga/src/ga.c
+	git -C $S/cmd/ga/src commit -qam cmp
+	rm $R/bin/gb
+	step 'three files that differ, and one that is not there' -cmp mine ga
+	git -C $S/cmd/ga/src reset -q --hard HEAD^
+	sed 's/^build() {/&\
+false/' $S/cmd/mu/build >$T/mu
+	mv $T/mu $S/cmd/mu/build
+	step 'one that does not build, and no matter to the others' -cmp
+	git -C $S/cmd/ga/src status --short
 	) 2>&1 | sed "s|$T/$v|$T|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g
 		s/^index [0-9a-f.]*/index/" >$T/$v.said &
 done

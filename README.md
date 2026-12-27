@@ -243,6 +243,7 @@ does the same for the full system, and gets the new releases too.
 | `makeall -n` | only says what has a new release, and how long it takes to build |
 | `makeall -d dwm` | removes `dwm` |
 | `makeall -b dwm` | goes back to the version of `dwm` before the last build |
+| `makeall -cmp dwm` | builds `dwm`, says what differs from the one that is installed, and installs nothing |
 | `makeall -r dwm` | builds nothing, and deletes what the recipe of `dwm` now says to delete |
 | `makeall -u` | builds nothing, and sends the installed packages to GitHub, where `install` gets them |
 
