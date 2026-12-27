@@ -16,10 +16,12 @@ do	p=${f##*/}
 	n=`expr $n + 1`
 	(
 	# ver often names the git, as it asks it for its tags
+	h=HEAD
 	case $p in
 	binutils)	u=https://sourceware.org/git/binutils-gdb.git;;
 	dash)	u=https://git.kernel.org/pub/scm/utils/dash/dash.git;;
 	gcc)	u=https://github.com/gcc-mirror/gcc;;
+	gtk3)	u=https://gitlab.gnome.org/GNOME/gtk.git h=gtk-3-24;;
 	make)	u=https://git.savannah.gnu.org/git/make.git;;
 	openbsd)	u=https://github.com/openbsd/src;;
 	sndio)	u=https://github.com/ratchov/sndio;;
@@ -44,7 +46,7 @@ do	p=${f##*/}
 	cp $s/.git/shallow . 2>/dev/null
 	git remote add origin $u
 	git config remote.origin.promisor true
-	if ! git fetch -q --depth 1 --filter=blob:none origin HEAD 2>err
+	if ! git fetch -q --depth 1 --filter=blob:none origin $h 2>err
 	then	echo "$p: `sed '$!d' err`"
 		exit
 	fi

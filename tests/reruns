@@ -40,7 +40,7 @@ if one:
 else:
 	files = glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True)
 	day = sys.argv[1] if sys.argv[1:] else \
-		[l[:10] for l in open("log") if l[11:13] == "06"][-1]
+		[l[:10] for l in open("log") if l[11:18] == "06 done"][-1]
 walk = re.compile(r"\b(grep [^|;&\n]*-\w*[rR]|find|du|ls [^|;&\n]*-\w*R)\b")
 asked, ran, slow, sessions = {}, [], [], set()
 for f in files:
