@@ -111,7 +111,8 @@ release() {
 	# v1.0^{}, the commit of tag v1.0, can sort after v1.0.1
 	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
 	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`
-	echo $r ${c:-`echo "$l" | sed -n "s|	$r\$||p"`}
+	# or an empty line would pass for an answer
+	test "$r" && echo $r ${c:-`echo "$l" | sed -n "s|	$r\$||p"`}
 }
 
 tag() {
@@ -212,6 +213,20 @@ std() {
 	fi
 }
 
+# in src: your commits, as patches
+# makeall.saved: HEAD and the sum of the patches, when both are right
+# or patches, when they alone are, or nothing, when src alone is
+# a sync before both, as a power cut empties new files
+save() {
+	git config makeall.saved ''
+	rm -f ../*.patch
+	git format-patch -N -q --zero-commit --no-signature -o .. upstream
+	sync
+	set -- `git rev-parse HEAD
+		cat ../*.patch 2>/dev/null | git hash-object --stdin`
+	git config makeall.saved "$*"
+}
+
 # files on stdin, the deepest first; a directory only once empty
 del() {
 	sort -r | doas sh -c 'while read f
@@ -291,9 +306,16 @@ all=`for b in */build */*/build
 case $opt$# in
 -[br]0)	die "makeall: $opt acts on the packages named";;
 -[bru]*)	;;
-*)	n=0
+*)	# sixteen at a time: each takes a line, and puts it back
+	mkfifo $N/.lines
+	exec 8<>$N/.lines
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16
+	do	echo 1>&8
+	done
 	for p in ${*:-$all}
-	do	(	git= ref= url= ver= P=`dir $p`
+	do	read i <&8
+		(	trap 'echo 1>&8' 0
+			git= ref= url= ver= P=`dir $p`
 			. ./$P/build
 			# twice, as a server can fail for a moment
 			for i in 1 2
@@ -307,8 +329,6 @@ case $opt$# in
 				test -s $N/$p && break
 			done
 		) &
-		n=`expr $n + 1`
-		test `expr $n % 16` != 0 || wait
 	done
 	wait
 esac
@@ -390,6 +410,8 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		# and never as the release that you went back from
 		test "$why" != $p &&
 		test $# -gt 0 -o "$v" = "${bad:-none}" && v=$b
+		# a silent server, or no network, holds up nothing
+		v=${v:-$b}
 		m=`cat $P/time 2>/dev/null` && m=", `expr $m / 60 + 1` min"
 	esac
 	case $v in
@@ -452,6 +474,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	then	test -d src || git init -q src
 		cd src
 		# what a run cut short leaves: locks, a rebase not stopped
+		# patches that went in halfway
 		# and what a build changed or made, which would pass for yours
 		# after one that failed, a change is yours
 		find .git -name '*.lock' -exec rm -f {} +
@@ -465,6 +488,10 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		then	rm -r .git/rebase-merge
 			git checkout -qf master
 		fi
+		if [ "`git config makeall.saved`" = patches ]
+		then	rm -rf .git/rebase-apply
+			git checkout -qf 2>/dev/null || :
+		fi
 		# uncommitted, a change would be built, then lost
 		s=`git status --porcelain | sed 3q`
 		case $s in
@@ -477,11 +504,21 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		# whether your commits are on the release
 		# not in a new clone, or where a run was cut
 		on='git merge-base --is-ancestor upstream HEAD'
+		# nor where git revert or git pull changed the patches since:
+		# they go in again, as in a new clone
+		set -- `git config makeall.saved`
+		case $1,$2 in
+		,|*,`cat ../*.patch 2>/dev/null | git hash-object --stdin`)
+			;;
+		patches,|`git rev-parse HEAD`,*)
+			git config makeall.saved patches
+			on=false;;
+		*)	die "$p: its patches changed, and so did $P/src:" \
+				'undo one of the two'
+		esac
 		if test "$v" != "`git config makeall.version`"
 		then	if $on 2>/dev/null
-			then	rm -f ../*.patch
-				git format-patch -N -q --zero-commit \
-					--no-signature -o .. upstream
+			then	save
 			fi
 			if test "$git"
 			then	# its tag, for git describe
@@ -515,15 +552,20 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		fi
 		if ! $on 2>/dev/null
 		then	# o: the release they are on, the first commit there is
-			if o=`git rev-list --max-parents=0 master 2>/dev/null`
+			o=`git rev-list --max-parents=0 master 2>/dev/null` || :
+			if [ "$on" != false -a "$o" ]
 			then	git rebase -q --onto upstream $o master ||
 				die "$p: fix the conflict in $P/src," \
 					'then git rebase --continue'
-			else	git checkout -qfB master upstream
+			else	git config makeall.saved patches
+				git checkout -qfB master upstream
 				set -- ../*.patch
-				if [ -f "$1" ]
-				then	git am -q "$@"
+				if [ -f "$1" ] && ! git am -q "$@"
+				then	git config makeall.saved ''
+					die "$p: fix the conflict in $P/src," \
+						'then git am --continue'
 				fi
+				save
 			fi
 			git gc -q
 		fi
@@ -749,12 +791,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		*)	expr `date +%s` - $w >time || :
 		esac
 		if test "$git$url"
-		then	rm -f *.patch
-			git -C src format-patch -N -q --zero-commit \
-				--no-signature -o .. upstream
-			git -C src checkout -qf
-			git -C src clean -fdxq
-			rm src/.git/building
+		then	cd src
+			save
+			git checkout -qf
+			git clean -fdxq
+			rm .git/building
+			cd ..
 		fi
 	esac
 	# last, and on the disk: a power cut empties new files for half a minute
@@ -819,4 +861,6 @@ case $built in
 	?*)	echo makeall: the old still run, until started again: $l
 	esac
 esac
+l=`find $N -type f ! -name '.*' -size 0 | sed 's|.*/||'`
+case $l in ?*) echo makeall: no release found, ask again later: $l; esac
 case $failed in ?*) die "makeall: failed:$failed"; esac

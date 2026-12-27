@@ -35,6 +35,7 @@ def state(op):
 	return dict(tree(T + 'root')), \
 		[open(G + f).read() if os.path.exists(G + f) else ''
 			for f in ('files', 'version', 'bad')], \
+		[open(f).read() for f in sorted(glob.glob(G + '*.patch'))], \
 		sorted(f for f in os.listdir(T + 'src') + os.listdir(G)
 			if f.startswith('tmp.') or f in ('back', 'files.new')), \
 		op == '-b ga' and dict(tree(G + 'old'))
@@ -52,13 +53,18 @@ try:
 		'$i $i; done >>Makefile')
 	ok(run('ga'))
 	copy(T, T + '0/' if not os.mkdir(T + '0') else '')
-	for op in 'ga', '-r ga', '-b ga', '':
+	for op in 'ga', '-r ga', '-b ga', '', 'ga # after a git pull':
 		copy(T + '0/', T)
 		if op == 'ga':
 			release(3, "sed '/f7$/d' Makefile >m && mv m Makefile")
 		elif op == '-r ga':
 			ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
 				'>$T/b && mv $T/b $S/cmd/ga/build'))
+		elif '#' in op:
+			ok(sh("cd $S/cmd/ga/src && echo 'int a;' >>ga.c && git commit -qam a"))
+			ok(run('ga'))
+			ok(sh('cd $S/cmd/ga && sed "s/int a;/int a = 5;/" *.patch >$T/p && '
+				'mv $T/p `echo *.patch`'))
 		elif not op:
 			# two turns: the others took too long to have one
 			for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):

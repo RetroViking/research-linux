@@ -308,7 +308,8 @@ still speak of the package, or of its commands. Delete those, and commit.
 Edit its source in `src`, commit there, and run `makeall <name>`. It saves your commits as
 patches, which you commit in `/usr/src`, and puts them on each new release. If a release does
 not agree with them, `makeall` stops, and says what to do. The other small systems often had
-the same problem before: see how they changed the program.
+the same problem before: see how they changed the program. To take a change back, `git revert`
+its commit in `/usr/src`, and run `makeall <name>` again.
 
 ### To change a setting
 

@@ -91,8 +91,12 @@ packs the release, and drops the ones before once no reflog names them, in 90 da
 A release that comes as a file is imported as a commit,
 so that your changes move to it as they do to git's.
 It takes files by https alone, and stops at a redirect to http.
-It gives up a server that is silent for 30 seconds:
-that package fails, the others go on, and the next run tries it again.
+It gives up a server that is silent for 30 seconds.
+If that server was only asked for its newest release,
+the one that is here stays, or is built again if you named the package:
+your changes to a program need no network.
+If it falls silent in the middle of a release, that package fails,
+the others go on, and the next run tries it again.
 .TP
 Moves your commits
 onto it, with
@@ -102,6 +106,12 @@ It does not build a src with changes or new files that are not committed,
 as after a build, however that ends, src returns to its commits.
 What a build that failed has made stays there until the next one, for you to look at.
 A new clone gets them back from the patches.
+So does a src whose patches have changed since they were saved,
+as by git revert or git pull in /usr/src:
+to take back a change, revert its commit there, and run
+.I makeall
+on the package.
+If you have committed in src since then too, it stops, and you undo one of the two.
 .TP
 Builds it
 as you, into an empty directory, $D,
@@ -253,6 +263,9 @@ Before each build, how many minutes the last one took, and if it is only the pac
 Of a package that was there before, each file that this build added or dropped,
 as new: or gone:. A directory stands for what is in it.
 Name in the recipe's rm what nothing here needs.
+.PP
+The packages whose server did not say what its newest release is.
+One that is named for weeks has moved: correct its recipe.
 .PP
 Each dropped library that stays, and the package that needs it:
 one that failed to build, or one that comes already built, and waits for its developer.

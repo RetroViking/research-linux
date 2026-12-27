@@ -5,13 +5,15 @@ case $# in
 	exit 1
 esac
 T=/tmp/compare.makeall
-. `dirname $0`/sandbox
+box=`cd \`dirname $0\`; pwd`/sandbox
 
+# not what git says of a server, as those asked side by side answer in any order
 step() {
 	echo "=== $1"
 	shift
 	(cd $S && sh ./makeall "$@" </dev/null 2>&1; echo "exit $?") |
-		grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$'
+		grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$' |
+		grep -v '^fatal: \|^Please make sure\|^and the repository'
 	cd $R
 	find . | sort | while read f
 	do	if [ -h $f ]
@@ -47,14 +49,18 @@ aged() {
 	touch -t 2026${2}010000 $S/$1/time
 }
 
-mkdir -p $T
+rm -rf $T
+mkdir $T $T/old $T/new
 trap 'rm -rf $T' 0
 trap exit 1 2 3 15
-cp "$1" $T/makeall.old && cp "$2" $T/makeall.new || exit
+cp "$1" $T/old.sh && cp "$2" $T/new.sh || exit
+# side by side, as each has a root of its own
 for v in old new
 do	(
+	T=$T/$v
+	. $box
 	setup
-	box $T/makeall.$v
+	box $T.sh
 	step 'what is new' -n
 	step 'all of it'
 	step 'nothing to do'
@@ -249,15 +255,51 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	rm $U/lb-7.0.tar.gz
 	aged cmd/uses 02
 	step 'no turn where what it needs fails'
-	) 2>&1 | sed 's/tmp\.[A-Za-z0-9]*/tmp.X/g; s/^index [0-9a-f.]*/index/'
-	echo '=== end'
-done >$T/both
-sed '/^=== end/,$d' $T/both >$T/old
-sed '1,/^=== end/d; /^=== end/d' $T/both >$T/new
-diff -u $T/old $T/new
+	rm -r $S/cmd/uses $S/lib/lb
+
+	# a server that is gone holds up nothing, but what was never built
+	mv $U/ga $U/away
+	aged cmd/ga 02
+	step 'a server that is gone'
+	echo 'int y;' >>$S/cmd/ga/src/ga.c
+	git -C $S/cmd/ga/src commit -qam y
+	step 'your change is built without it' ga
+	recipe cmd/never <<-!
+	git=file://$U/away2 ref='tags/v*'
+	!
+	step 'but not what was never here'
+	rm -r $S/cmd/never
+	mv $U/away $U/ga
+
+	# the patches are what git revert, or a git pull, changes
+	(cd $S && commit y)
+	echo 'int z;' >>$S/cmd/ga/src/ga.c
+	git -C $S/cmd/ga/src commit -qam z
+	step 'one more change' ga
+	(cd $S && commit z && git revert --no-edit HEAD >/dev/null)
+	step 'taken back by git revert' ga
+	grep '^int' $S/cmd/ga/src/ga.c
+	(cd $S && git revert --no-edit HEAD >/dev/null)
+	cd $U/ga
+	echo >>x
+	commit four
+	git tag v1.11
+	step 'and forth, with a new release'
+	grep '^int' $S/cmd/ga/src/ga.c
+	(cd $S && git rm -q cmd/ga/*z.patch)
+	echo >>$S/cmd/ga/src/x
+	git -C $S/cmd/ga/src commit -qam x
+	step 'both changed' ga
+	(cd $S && git reset -q --hard)
+	step 'one of the two undone' ga
+	) 2>&1 | sed "s|$T/$v|$T|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g
+		s/^index [0-9a-f.]*/index/" >$T/$v.said &
+done
+wait
+diff -u $T/old.said $T/new.said
 r=$?
-echo "$r: `grep -c '^===' $T/old` steps, `grep -c . $T/old` lines"
+echo "$r: `grep -c '^===' $T/old.said` steps, `grep -c . $T/old.said` lines"
 if [ "$SHOW" ]
-then	cat $T/new
+then	cat $T/new.said
 fi
 exit $r
