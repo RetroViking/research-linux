@@ -34,17 +34,16 @@ hook {
 	gsub(/\001/, "\\")
 	# a script in a here-document runs the system's grep and find too
 	k = split($0, line, "\n")
-	text = end = ""
 	for (i = 1; i <= k; i++) {
-		if (end == "") {
-			if (match(line[i], /(^|[^<])<<-?[\\'"]?[A-Za-z!]+/)) {
-				end = substr(line[i], RSTART, RLENGTH)
-				sub(/.*<<-?[\\'"]?/, "", end)
-			}
-		} else if (line[i] ~ "^\t*" end "$")
+		if (line[i] ~ "^ *" end "$")
 			end = ""
-		else
+		else if (end)
 			gsub(/(grep|find) /, "/bin/&", line[i])
+		else {
+			split(line[i], w, /<<-?[\\'"]?/)
+			end = w[2]
+			sub(/[^A-Za-z!].*/, "", end)
+		}
 		text = text "\n" line[i]
 	}
 	$0 = text
