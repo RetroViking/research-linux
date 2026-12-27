@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 15:31:52 +0200
+Subject: [PATCH] cpufreq: intel_pstate: a chip without turbo reaches its top
+ speed
+
+The turbo activation ratio is one below the ratio of the TDP, as asking
+for the latter means turbo where there is some. An i3-4030U has none: its
+ACPI table gives 1900 MHz, control 0x1300, as the highest state, and the
+driver stopped at 1800, a turbo of one step that it then forbade.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ drivers/cpufreq/intel_pstate.c | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/drivers/cpufreq/intel_pstate.c b/drivers/cpufreq/intel_pstate.c
+index 05c0ba06e..ee75dd7db 100644
+--- a/drivers/cpufreq/intel_pstate.c
++++ b/drivers/cpufreq/intel_pstate.c
+@@ -2204,8 +2204,11 @@ static int core_get_max_pstate(int cpu)
+ 	if (tdp_ratio <= 0)
+ 		return max_pstate;
+ 
+-	if (hwp_active) {
+-		/* Turbo activation ratio is not used on HWP platforms */
++	if (hwp_active || turbo_is_disabled()) {
++		/*
++		 * Turbo activation ratio is not used on HWP platforms, and
++		 * where there is no turbo the ratio of the TDP is the top
++		 */
+ 		return tdp_ratio;
+ 	}
+ 
