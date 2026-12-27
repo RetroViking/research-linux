@@ -195,7 +195,7 @@ goes.
 | What | Why it stays for now |
 |---|---|
 | **Dynamic programs** (61 of the 203 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox. Since September 2026 its makers teach it to draw without GTK, but only on Wayland, and not yet on X (their bug 2072603). |
+| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libxcb run. |
@@ -209,7 +209,7 @@ is.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
 it used, once, when it was made. Here `/lib` holds 95 shared libraries, 119 MB, beside 30 archives and
-5 objects (December 2026). `mpv` loads 45 of them each time it starts, and Firefox 47. Each one
+5 objects (December 2026). `mpv` loads 45 of them each time it starts, and Firefox 46. Each one
 takes a quarter of a millisecond, and more from a cold disk, and is one more file that must be there
 in the right version. Their number must fall, until most names in `/lib` end in `.a` and `.o`.
 There are three ways, the best first:

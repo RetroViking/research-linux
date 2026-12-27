@@ -153,6 +153,10 @@ makeall(8), hier(7)
 Meson uses only libraries that are installed.
 If one is missing, an option left at auto goes off, and nobody tells you.
 Turn on what you need: \-Dx11=enabled.
+And one that is there is taken, used or not: turn off what nobody here asks for.
+.PP
+A build of your own lines, in the place of CMake's,
+lacks what CMake gives to a release: \-DNDEBUG, which turns the assertions off.
 .PP
 A configure that is written by hand can ignore the options of std,
 and install into /usr/local.
