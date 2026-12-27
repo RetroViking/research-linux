@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 17:44:43 +0200
+Subject: [PATCH] ps: a dangling link in /dev is passed over
+
+With none at the end of /dev/swap, it complained once for each process
+that has no terminal, as it looked for theirs through all of /dev, and
+found no terminal that came after the link. A process without one needs
+no search.
+---
+ libutil/tty.c | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/libutil/tty.c b/libutil/tty.c
+index 3cb3b70..7b5aea4 100644
+--- a/libutil/tty.c
++++ b/libutil/tty.c
+@@ -31,6 +31,9 @@ ttytostr(int tty_maj, int tty_min, char *str, size_t n)
+ 	int r = 0;
+ 
+ 	switch (tty_maj) {
++	case 0: /* none */
++		snprintf(str, n, "?");
++		return 0;
+ 	case 136:
+ 		snprintf(str, n, "pts/%d", tty_min);
+ 		return 0;
+@@ -65,11 +68,8 @@ ttytostr(int tty_maj, int tty_min, char *str, size_t n)
+ 			goto err0;
+ 		}
+ 
+-		if (stat(path, &sb) < 0) {
+-			weprintf("stat %s:", path);
+-			r = -1;
+-			goto err0;
+-		}
++		if (stat(path, &sb) < 0)
++			continue;
+ 
+ 		if ((int)major(sb.st_rdev) == tty_maj &&
+ 		    (int)minor(sb.st_rdev) == tty_min) {
