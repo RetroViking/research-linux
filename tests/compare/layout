@@ -21,7 +21,7 @@ do	{	echo 'f() {'
 			done
 		esac
 		echo declare -f
-	} | bash 2>&1 | grep -Ev '^ *: ([^$"]|$)' >$T/$v
+	} | bash 2>&1 | grep -Ev '^ *: ([^$"]|[$"][^{$]|$)' >$T/$v
 	shift
 done
 diff $T/old $T/new
