@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 02:36:29 +0200
+Subject: [PATCH] ld: a library of which nothing is used is not written into
+ the output
+
+As with --as-needed, which Debian, Alpine and Void pass to each build, and Meson
+too. ar loaded flex's library, and a PDP-11 without a screen libpng, for nothing.
+--no-as-needed still turns it off.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ld/emultempl/elf.em | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/ld/emultempl/elf.em b/ld/emultempl/elf.em
+index 639f4f34..8e9815a6 100644
+--- a/ld/emultempl/elf.em
++++ b/ld/emultempl/elf.em
+@@ -82,6 +82,9 @@ gld${EMULATION_NAME}_before_parse (void)
+ {
+   ldfile_set_output_arch ("${OUTPUT_ARCH}", bfd_arch_`echo ${ARCH} | sed -e 's/:.*//'`);
+   input_flags.dynamic = ${DYNAMIC_LINK-true};
++  /* As if --as-needed came first: from a library, as from an archive,
++     only what is used leaves a trace.  */
++  input_flags.add_DT_NEEDED_for_regular = true;
+   config.has_shared = `if test -n "$GENERATE_SHLIB_SCRIPT" ; then echo true ; else echo false ; fi`;
+   config.separate_code = `if test "x${SEPARATE_CODE}" = xyes ; then echo true ; else echo false ; fi`;
+ EOF

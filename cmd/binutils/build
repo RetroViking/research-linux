@@ -1,3 +1,4 @@
+# patched: ld finds a library by its one name, and writes down only what is used
 # its old configure refuses --runstatedir, hence not std
 # shared libraries, or each tool holds a copy, 20 MB in all
 # but libopcodes, which only objdump uses
