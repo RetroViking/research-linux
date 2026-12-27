@@ -226,6 +226,19 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	aged cmd/ga 04
 	rm $R/lib/liblb.so*
 	step 'a turn that fails, after what is new, and one after it'
+	aged cmd/ga 02
+	echo >$S/cmd/ga/src/yours.c
+	mkdir $S/cmd/ga/src/ab
+	step 'no turn over work of yours'
+	step 'nor a build, when you name it' ga
+	test -f $S/cmd/ga/src/yours.c || echo your file is gone
+	rmdir $S/cmd/ga/src/ab
+	>$S/cmd/ga/src/.git/building
+	aged cmd/ga 02
+	step 'but over what a cut build left'
+	step 'the library is back' lb
+	aged cmd/uses 02
+	step 'and over what a failed one made'
 	aged cmd/mine 02
 	step 'the turn of one that has a release before'
 	step 'to which it still goes back' -b mine

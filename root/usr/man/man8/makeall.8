@@ -98,8 +98,9 @@ Moves your commits
 onto it, with
 .IR "git rebase" ,
 and saves them as patches.
-It does not build a src with changes that are not committed:
-after a build, however that ends, src returns to its commits.
+It does not build a src with changes or new files that are not committed,
+as after a build, however that ends, src returns to its commits.
+What a build that failed has made stays there until the next one, for you to look at.
 A new clone gets them back from the patches.
 .TP
 Builds it
@@ -173,7 +174,8 @@ What holds a copy of such a package is not built for its sake.
 .B \-b
 still goes back to the release before.
 One that takes longer than 10 minutes has no turn,
-nor has one while you are back at its old release.
+nor has one while you are back at its old release,
+or have work in its src that is not committed.
 Where what it needs has failed in the same run, it waits for the next one.
 If its build fails, the others go on, and it has its turn again in the next run.
 .PP

@@ -371,7 +371,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	'')	die "$p: no release found";;
 	"$b")	test "$why" -a "$opt" != -n || exit 2
 		case $why,$broke in
-		turn,)	again=again m="$m, its turn";;
+		turn,)	again=again m="$m, its turn"
+			# not over work of yours, but over what a build left
+			test -f $P/src/.git/building ||
+			case `git -C $P/src status --porcelain 2>/dev/null` in
+			?*)	exit 2
+			esac;;
 		turn,*)	exit 2
 		esac
 	esac
@@ -422,10 +427,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	then	test -d src || git init -q src
 		cd src
 		# what a run cut short leaves: locks, a rebase not stopped
-		# and what a build changed, which would pass for yours
+		# and what a build changed or made, which would pass for yours
+		# after one that failed, a change is yours
 		find .git -name '*.lock' -exec rm -f {} +
 		if [ -f .git/building ]
-		then	git checkout -qf
+		then	test -s .git/building || git checkout -qf
+			git clean -fdxq
 			rm .git/building
 		fi
 		if test -d .git/rebase-merge -a \
@@ -434,8 +441,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			git checkout -qf master
 		fi
 		# uncommitted, a change would be built, then lost
-		case `git status --porcelain --untracked-files=no` in
-		?*)	die "$p: commit or undo your changes in $P/src"
+		s=`git status --porcelain | sed 3q`
+		case $s in
+		?*)	die "$p: commit or undo your changes in $P/src: $s"
 		esac
 		if [ -d .git/rebase-merge -o -d .git/rebase-apply ]
 		then	die "$p: finish the rebase or git am in $P/src"
@@ -513,8 +521,8 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		then	find . -exec touch -r . {} +
 		fi
 		trap 'doas rm -rf $D
-			cd $S/$P/src && git checkout -qf &&
-			rm .git/building' 0
+			cd $S/$P/src && test -f .git/building &&
+			git checkout -qf && echo failed >.git/building' 0
 		>.git/building
 	fi
 
@@ -712,7 +720,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		then	rm -f *.patch
 			git -C src format-patch -N -q --zero-commit \
 				--no-signature -o .. upstream
+			git -C src checkout -qf
 			git -C src clean -fdxq
+			rm src/.git/building
 		fi
 	esac
 	# last, and on the disk: a power cut empties new files for half a minute
