@@ -1,17 +1,22 @@
 #!/bin/awk -f
-# recall, a hook before each command of Claude's: what in it fails here
-# it lets the command run, and Claude reads the note beside the result
+# before each command of Claude's: refuses what tests/slips says fails here
+# and a search of a tree that takes minutes, unless it runs in the background
+# of scripts, for style, it names the same
 # settings.json has || : after it, as awk fails with 2, which stops every command
-# recall script ...: the same of scripts, for tidy
-# tests/slips has the patterns, and tests/reruns finds new ones
 
 # each command gets a line of its own, so ^ is a newline, and $ one too
 # all patterns look at the whole text at once: piece by piece took 30 times longer
 BEGIN {
 	hook = ARGC == 1
 	FS = "\t"
+	later = "; or run it in the background, and work meanwhile"
 	while ((getline <"/usr/src/tests/slips") > 0) {
 		if (/^#/) continue
+		if (sub(/^tree /, "", $1)) {
+			gsub(/~/, ENVIRON["HOME"], $1)
+			tree["^(" $1 ")$"] = $3
+			continue
+		}
 		# in a script, every grep is the system's
 		if (!hook) sub(/^\^\/bin\//, "^", $1)
 		gsub(/\[\^/, "[^\n", $1)
@@ -26,29 +31,53 @@ BEGIN {
 # the command, out of the hook's JSON
 hook {
 	if (!match($0, /"command":"([^"\\]|\\.)*"/)) next
-	$0 = substr($0, RSTART + 11, RLENGTH - 12)
+	json = $0
+	$0 = substr(json, RSTART + 11, RLENGTH - 12)
 	gsub(/\\\\/, "\001")
 	gsub(/\\n/, "\n")
 	gsub(/\\t/, " ")
 	gsub(/\\"/, "\"")
 	gsub(/\001/, "\\")
-	# a script in a here-document runs the system's grep and find too
+	# of here-documents, only a script: it runs the system's grep and find
 	k = split($0, line, "\n")
+	end = text = ""
 	for (i = 1; i <= k; i++) {
-		if (line[i] ~ "^ *" end "$")
-			end = ""
-		else if (end)
-			gsub(/(grep|find) /, "/bin/&", line[i])
-		else {
-			split(line[i], w, /<<-?[\\'"]?/)
-			end = w[2]
-			sub(/[^A-Za-z!].*/, "", end)
+		if (end) {
+			if (line[i] ~ "^[ \t]*" end "$")
+				end = ""
+			else if (script) {
+				gsub(/(grep|find) /, "/bin/&", line[i])
+				text = text "\n" line[i]
+			}
+			continue
 		}
 		text = text "\n" line[i]
+		split(line[i], w, /<<-?[\\'"]?/)
+		end = w[2]
+		sub(/[^A-Za-z!].*/, "", end)
+		script = line[i] ~ /sh( [^;|&]*)?<</ || line[i + 1] ~ /^#!.*sh/
 	}
-	$0 = text
-	# in prose an option is named so, and no command is written so
-	gsub(/`[^`\n|]* -[a-zA-Z]+`/, "")
+	# in quotes a | joins no commands, but after sh -c
+	# and several lines are a message, or a program of awk's or Python's
+	$0 = ""
+	while (match(text, /'[^']*'|"[^"]*"/)) {
+		q = substr(text, RSTART, RLENGTH)
+		$0 = $0 substr(text, 1, RSTART - 1)
+		text = substr(text, RSTART + RLENGTH)
+		if (/sh -[a-z]*c *$/)
+			q = "\n" substr(q, 2, length(q) - 2) "\n"
+		else if (q ~ /\n/)
+			q = ""
+		else if (q ~ /^'/ || q !~ /[$][(]|`/)
+			gsub(/[|;&(`{]/, "\001", q)
+		$0 = $0 q
+	}
+	$0 = $0 text
+	gnu = /PATH=[^\n ]*\/usr\/lib\/build/
+	if (json !~ /"run_in_background":true/) {
+		match(json, /"cwd":"[^"]*"/)
+		out = walk($0, substr(json, RSTART + 7, RLENGTH - 8))
+	}
 }
 
 {
@@ -60,12 +89,48 @@ hook {
 	# the grep that these run is the system's
 	while (gsub(/\n(\/bin\/)?(doas|exec|command|nohup|setsid|env|xargs)[ \t]+(-[^ \t\n]*[ \t]+)*/, "\n/bin/"))
 		;
-	out = ""
-	for (i = 1; i <= n; i++)
+	# with GNU's tools first in PATH, nothing of this fails
+	for (i = 1; i <= n && !gnu; i++)
 		if ($0 ~ pat[i])
 			if (hook) out = out "\\n" say[i]
 			else print FILENAME ":" FNR ": " say[i]
 	if (out)
 		print "{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\"," \
-			"\"additionalContext\":\"Fails on this system, by /usr/src/tests/slips:" out "\"}}"
+			"\"permissionDecision\":\"deny\",\"permissionDecisionReason\":" \
+			"\"Not run, by /usr/src/tests/slips:" out "\"}}"
+	out = ""
+}
+
+# what to do in the place of a search of a large tree, if t has one
+function walk(t, dir,	c, i, j, k, m, p, r, s, w) {
+	gsub(/[ \t]*[|;&(`{\n]+[ \t]*/, "\n", t)
+	m = split(t, c, "\n")
+	for (i = 1; i <= m; i++) {
+		sub(/^((do|then|else|if|while|until|!|time|doas|nohup|exec|[A-Za-z_]+=[^ ]*) +)+/, "", c[i])
+		k = split(c[i], w, " ")
+		sub(/.*\//, "", w[1])
+		if (w[1] == "cd" && k > 1) dir = place(w[2], dir)
+		if (w[1] !~ /^([ef]?grep|find|du|ls)$/ || w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[rR]/ ||
+			w[1] == "ls" && c[i] !~ / -[a-zA-Z]*R/ || c[i] ~ / -maxdepth [0-3]( |$)/)
+			continue
+		# the first word of grep is its pattern, but after -e or -f
+		s = w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[ef] /
+		r = 0
+		for (j = 2; j <= k; j++) {
+			if (w[1] == "find" && w[j] ~ /^[-!\\]/) break
+			if (w[j] ~ /^-|[<>]/) continue
+			if (s) { s = 0; continue }
+			r++
+			for (p in tree) if (place(w[j], dir) ~ p) return "\\n" tree[p] later
+		}
+		if (!r) for (p in tree) if (dir ~ p) return "\\n" tree[p] later
+	}
+}
+function place(p, dir) {
+	sub(/^(~|[$]HOME|[$][{]HOME})/, ENVIRON["HOME"], p)
+	if (p !~ /^\//) p = dir "/" p
+	while (gsub(/\/[.]?\//, "/", p))
+		;
+	sub(/\/[.*]?$/, "", p)
+	return p ? p : "/"
 }

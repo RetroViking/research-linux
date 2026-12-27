@@ -32,12 +32,16 @@ The first find, of 2026-12-25. Four notes, in Claude's memory and in test 01, sa
 
 Claude knows GNU's tools best, and types their options here from habit. From 2026-12-17 to 12-25 one command in fifteen had such a form, in 93 sessions of 96, and four in ten of those failed without a word, as `2>/dev/null` took the error. Claude wrote it down each time, in a memory that it reads after the mistake.
 
-So the notes act by themselves now. `slips` has each form as a pattern, with what to type in its place. A hook, `../home/local/etc/claude/recall`, looks there before each command, and puts the note beside the result. It doesn't stop the command: a wrong note costs a line, and a wrong stop would cost the command.
+It also searched whole trees, `~/local/etc` above all, where Firefox keeps 17,000 files. From 2026-12-17 to 12-27 that took 169 minutes, in 146 commands. Claude gave up 36 of them at two minutes, resolved to search less, and began again in the next session.
 
-1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures that `slips` doesn't know, and the lines of `slips` that are no longer true. Then type one on purpose, `date +%N`, and see the note come: the hook reads what Claude Code sends it, and that can change without a word.
+`slips` has each form as a pattern, and each such tree, with what to do in its place. A hook, `../home/local/etc/claude/recall`, looks there before each command, and refuses it. Until 2026-12-27 it only put a note beside the result, on the argument that a wrong stop costs more than a wrong note. Counted, the argument fell: half of its 128 notes were wrong, set off by Python and prose in here-documents, so Claude passed over them all, and beside the result was too late in any case. The new hook has read all 14,149 commands of those days. It refuses two or three in a hundred for a slip, and nearly all of them had failed. It refuses as many for a tree, and saves 161 of the 169 minutes.
+
+1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures and the slow searches that `slips` doesn't know, and the lines of `slips` that are no longer true. Then type one on purpose, `date +%N`, and see it refused: the hook reads what Claude Code sends it, and that can change without a word.
 2. Read Claude's memory (`~/.claude/projects/*/memory`) for commands that did something else than expected.
 3. Of each, ask where it begins. If v7 or POSIX has the form, our tool falls short: mend it. If not, it's a habit, and gets a line in `slips`. Then the note goes from memory, and so does one that is no longer true.
-4. If a form comes back visit after visit, the note beside the result is too late for it: name it in the global CLAUDE.md, which Claude reads first. `cat -n` was named there on 2026-12-25, and the next 654 commands had none.
+4. Read what the hook refused, too. A wrong refusal is its worst fault, as it teaches Claude to go around it. Mend the pattern, and give `recall` the commands of old transcripts again, each as the JSON that the hook gets.
+
+`tidy` runs `reruns` on each turn of Claude's as it ends, so most of this is done before the test comes.
 
 This is a robot too, and it picks up after Claude. Once two visits find hardly a slip, `slips`, `recall` and `reruns` go.
 

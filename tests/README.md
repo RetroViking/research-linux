@@ -41,13 +41,23 @@ here, and its page did not, it asks if the page is still true: many a fix change
 ## Commands that fail here
 
 `slips` holds the forms that Claude types from habit, and that this system does not have: `cat -n`,
-`sed -i`, `timeout`. Each line has a pattern, a proof, and what to type. A hook,
-`home/local/etc/claude/recall`, looks there before each command of Claude's, and puts what it finds beside the
-result, as the error often went to `/dev/null`. `tidy` asks it about the scripts that changed.
+`sed -i`, `timeout`. Each line has a pattern, a proof, and what to type. It also names the trees that take
+minutes to search, such as your settings, where Firefox keeps 17,000 files. A hook,
+`home/local/etc/claude/recall`, looks there before each command of Claude's, and refuses it, with what to type
+in its place. A search of such a tree may run in the background. `style` asks it about scripts.
+
+Until 2026-12-27 it only put a note beside the result, and half of its notes were false alarms: Claude passed them
+over, and searched the whole disk again in each session, 169 minutes in eleven days. So a new line has to be right
+wherever it matches. To try a change of `recall`, give it the commands of old transcripts, and read what it refuses.
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
 else since test 06 was last done. It also runs each proof: one that no longer fails is a line to
-delete. It takes some seconds. [06-qualityoflife](06-qualityoflife.md) says what to do with the answer.
+delete. It takes some seconds. `tidy` runs it on each turn of Claude's as it ends, so that a mistake is on the list
+before it can come again. [06-qualityoflife](06-qualityoflife.md) says what to do with the answer.
+
+`tidy` also names what is new in the home and begins with a dot. Such a directory comes from a program that ran
+without the variables of a login (`env -i`, `doas -u`, a chroot), as Claude's tests did: the program is
+started otherwise, and the directory deleted.
 
 ## Comparing old and new
 

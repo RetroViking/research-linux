@@ -1,8 +1,9 @@
 #!/bin/python3 -I
-# reruns [day]: what Claude ran since then that failed by habit, and that slips
-# does not know; without a day, since the last 06 in log
-# and the lines of slips that are no longer true
-import collections, glob, json, os, re, subprocess, sys, tempfile, time
+# reruns [day]: what Claude ran since then that failed by habit, or searched for
+#	20 seconds and more, and that slips does not know; without a day, since
+#	the last 06 in log; and the lines of slips that are no longer true
+# reruns transcript file: the same of one session, since the file was written
+import collections, datetime, glob, json, os, re, subprocess, sys, tempfile, time
 
 os.chdir("/usr/src/tests")
 
@@ -19,23 +20,34 @@ def notes(*commands):
 	return subprocess.run(["awk", "-f", "../home/local/etc/claude/recall"], input=hook,
 		capture_output=True, text=True).stdout
 
+one = len(sys.argv) == 3
 with tempfile.TemporaryDirectory() as d:
 	open(d + "/f", "w").write("a\nb\n")
-	for line in open("slips"):
+	for line in [] if one else open("slips"):
 		if line[0] == "#":
 			continue
 		pattern, proof, say = line.rstrip("\n").split("\t")
 		if say not in notes(proof):
 			print("does not match its own proof:", pattern)
-		if subprocess.run(["sh", "-c", proof], cwd=d, env={"PATH": "/bin"},
+		if subprocess.run(["sh", "-c", proof], cwd=d,
+				env={"PATH": "/bin", "HOME": os.environ["HOME"]},
 				stdin=subprocess.DEVNULL, capture_output=True).returncode == 0:
 			print("no longer true:", say)
 
-day = sys.argv[1] if sys.argv[1:] else \
-	[l[:10] for l in open("log") if l[11:13] == "06"][-1]
-asked, ran, sessions = {}, [], set()
-for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True):
-	if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) < day:
+def seconds(stamp):
+	return datetime.datetime.fromisoformat(stamp).timestamp()
+
+if one:
+	files = [sys.argv[1]]
+	day = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(os.path.getmtime(sys.argv[2])))
+else:
+	files = glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True)
+	day = sys.argv[1] if sys.argv[1:] else \
+		[l[:10] for l in open("log") if l[11:13] == "06"][-1]
+walk = re.compile(r"\b(grep [^|;&\n]*-\w*[rR]|find|du|ls [^|;&\n]*-\w*R)\b")
+asked, ran, slow, sessions = {}, [], [], set()
+for f in files:
+	if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) < day[:10]:
 		continue
 	for line in open(f, errors="replace"):
 		if '"type":"tool_' not in line:
@@ -45,12 +57,17 @@ for f in glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursiv
 			continue
 		for b in d["message"]["content"]:
 			if b["type"] == "tool_use" and b["name"] == "Bash":
-				asked[b["id"]] = b["input"].get("command", "")
+				asked[b["id"]] = b["input"].get("command", ""), d["timestamp"], \
+					b["input"].get("run_in_background")
 			elif b["type"] == "tool_result" and b["tool_use_id"] in asked:
+				command, start, back = asked.pop(b["tool_use_id"])
 				# a list, printed, has \n for its new lines
-				ran.append((asked.pop(b["tool_use_id"]),
-					str(b.get("content")).replace("\\n", "\n")))
+				ran.append((command, str(b.get("content")).replace("\\n", "\n")))
 				sessions.add(f)
+				took = seconds(d["timestamp"]) - seconds(start)
+				if took >= 20 and not back and walk.search(command) and \
+						not re.search(r"make|sleep|install", command) and not notes(command):
+					slow.append((took, command))
 
 # a result can be a file that says usage: so the command must have the name
 new = collections.defaultdict(list)
@@ -61,8 +78,11 @@ for command, result in ran:
 		if l and not notes(command):
 			new[m[0].strip()[:70]].append(l)
 			break
-print(f"since {day}: {len(ran)} commands in {len(sessions)} sessions;",
-	notes(*(c for c, r in ran)).count("\n"), "had a slip that is known,",
-	sum(map(len, new.values())), "one that is not")
+if not one:
+	print(f"since {day}: {len(ran)} commands in {len(sessions)} sessions;",
+		notes(*(c for c, r in ran)).count("\n"), "had a slip that is known,",
+		sum(map(len, new.values())), "one that is not")
 for said, lines in sorted(new.items(), key=lambda x: -len(x[1])):
 	print(f"{len(lines):3}  {said}\n     {lines[0][:150]}")
+for took, command in sorted(slow, reverse=True):
+	print(f"{took:3.0f} s, a search: {command[:150]!r}")

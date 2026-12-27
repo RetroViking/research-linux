@@ -8,16 +8,30 @@ sed -n '
 	s/.*[{,]"stop_hook_active":true.*/true/
 	p
 	g
-	s/.*[{,]"cwd":"\([^"]*\)".*/\1/p' | {
+	s/.*[{,]"cwd":"\([^"]*\)".*/\1/p
+	g
+	s/.*[{,]"transcript_path":"\([^"]*\)".*/\1/p' | {
 	read id
 	read again
 	read dir
-	f=/tmp/claude-tidy-$id list=
+	read log
+	f=/tmp/claude-tidy-$id list= new= home=
 	case $1 in
 	stop)	list=`while read commit top
 			do	git -C "$top" diff --name-only $commit |
 				sed "s|^|$top/|"
 			done 2>/dev/null <$f`
+		new=`/usr/src/tests/reruns "$log" $f 2>/dev/null`
+		# what a program without the variables of a login leaves there
+		home=`cd
+			for i in .[!.]* .local/* .local/share/*
+			do	case $i in
+				.claude|.claude.json*|.local|.local/bin|\
+				.local/lib|.local/share|.local/share/man)
+					;;
+				*)	test -h "$i" || echo "~/$i"
+				esac
+			done`
 	esac
 	for r in /usr/src "$dir"
 	do	cd "$r" && top=`git rev-parse --show-toplevel` && cd "$top" ||
@@ -26,9 +40,23 @@ sed -n '
 		commit=`git stash create`
 		echo ${commit:-`git rev-parse HEAD`} "$top"
 	done 2>/dev/null | sort -uk2 >$f
-	test $again = false -a "$list" || exit 0
+	test $again = false -a "$list$new$home" || exit 0
 
 	exec 1>&2
+	if [ "$new" ]
+	then	echo Failed by habit, or searched too much, and tests/slips has
+		echo it not. Add each there, with its proof:
+		echo "$new"
+	fi
+	if [ "$home" ]
+	then	echo New in the home: $home
+		echo What ran without the variables of a login, by env -i,
+		echo doas -u or in a chroot? Give it those of /etc/profile,
+		echo and delete these.
+	fi
+	case $list in
+	'')	exit 2
+	esac
 	echo These files changed this turn:
 	echo "$list" | sed 30q
 	echo -n 'If that was coding work, do the steps in the section of your '
@@ -37,8 +65,9 @@ sed -n '
 	# live scripts without the x they have here: X needs that of xinitrc
 	git -C /usr/src ls-files -s home | sed -n 's/^100755.*	home//p' |
 	while read i
-	do	test ! -f $HOME$i -o -x $HOME$i ||
-		echo "~$i has lost its x: chmod 755"
+	do	if [ -f $HOME$i -a ! -x $HOME$i ]
+		then	echo "~$i has lost its x: chmod 755"
+		fi
 	done
 	IFS='
 '
@@ -54,7 +83,9 @@ sed -n '
 		*.[ch]|*.patch)	c=1
 		esac
 	done 2>/dev/null
-	test ! "$c" || echo 'C follows the guides STYLE.md names.'
+	if [ "$c" ]
+	then	echo 'C follows the guides STYLE.md names.'
+	fi
 	# x.c changed, here or in a patch, and x.1 did not
 	for i in $list
 	do	case $i in

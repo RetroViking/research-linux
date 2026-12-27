@@ -2,6 +2,7 @@
 # most typed first: a pattern for awk, a proof, and what to type, with tabs between
 # ^ is where a command starts; ^/bin/ is not for the shell tool, whose grep and find are its own
 # the proof fails for as long as the line is true, beside a file f that has the lines a and b
+# tree is a directory, ~ your home, that grep -r, find and du take minutes for
 # no quotes " and no \ in the last: it goes into JSON
 ^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
@@ -29,3 +30,8 @@
 ^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
+tree /|/usr|/usr/lib	test `find /usr/lib | head -2000 | grep -c .` -lt 2000	half a gigabyte: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
+tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package
+tree /usr/src/sys(/src(/[a-z]+)?|/obj)?	test `find /usr/src/sys | head -9000 | grep -c .` -lt 9000	the kernel, 90,000 files: name one small directory of it, as kernel/sched
+tree ~(/local)?|~/local/(etc|etc/mozilla|share|var|var/cache)	test `find ~/local/etc | head -5000 | grep -c .` -lt 5000	45,000 files of Firefox and of caches: your settings and scripts are in the repository too: git grep, in /usr/src/home/local
+tree ~/(projects|projects/distro|[.]local|[.]claude|[.]claude/projects)	test `find ~/.claude | head -2000 | grep -c .` -lt 2000	hundreds of megabytes: name the directory or the files in it
