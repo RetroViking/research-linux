@@ -48,7 +48,11 @@ What the questions don't make plain, or what is easily taken for something else.
 - **/usr/pub**: public, it seems. No program needs these files: the page of `ascii` gives `cat /usr/pub/ascii` as its synopsis, and `eqn` reads `eqnchar` when you name it.
 - **/usr/games**: not in `PATH`, so one types `/usr/games/chess`. It has a `lib` of its own.
 - **/usr/spool**: work that waits, for the printer (`lpd`), the hour (`at`), the telephone (`uucp`) or the reader (`mail`). Mail had moved each time: `mailbox` in the home (1st Edition), `.mail` (6th), and `/usr/spool/mail` in v7's `mail.c`, while v7's own hier(7) and login(1) say `/usr/mail`.
-- **/usr/mdec**: programs for the bare machine, which run with no system: the boot blocks, one for each kind of disk, that `dd` copies to block 0. They are needed once in the life of a disk. What the letters stand for, nobody could say when it was [asked in 2022](https://www.tuhs.org/pipermail/tuhs/2022-November/026724.html).
+- **/usr/mdec**: programs for the bare machine, which run with no system: the boot blocks, one for each kind of disk, that `dd` copies to block 0. They are needed once in the life of a disk. What the letters stand for, nobody who was there has said. The editions say this much (read 2026-12-27):
+  - The first `mdec` is the 3rd Edition's, in January 1973: `/sys/mdec/20.o`, a program for a second PDP-11, the 11/20 that drew on a display (20boot(VIII)). The boot blocks come with the 4th, in `/usr/mdec`.
+  - On the tape of the 4th, of June 1974, it is a kit for a bare machine: `tboot` and `uboot` start it from a DECtape and from a disk, `dtf` formats a DECtape and `rkf` a disk pack, `mcopy` copies a magtape to a disk, `dldr` runs "DEC loaders", which read DEC's own paper tapes, and `list` names the others on the console.
+
+  So of the [guesses](https://www.tuhs.org/pipermail/tuhs/2022-November/026724.html), the one that fits all of it is *MAINDEC*, DEC's name for its own programs that test a bare machine, which came on paper tapes, as `dldr` reads. Two who had such tapes think so (Horsfall, Chiappa). *Magtape and DECtape*, the other (Papenhoff's, and Stack Exchange's), is true of `mboot` and `tboot`, one for each, but not of the program for the 11/20, which the manual names before them, nor of what formats a disk.
 
 ## After v7: what the same people did next
 
