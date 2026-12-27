@@ -126,6 +126,25 @@ that. It boots both, logs in as the new user, and says what is wrong. Run it aft
 time, for the 500 MB of Arch's image and the release, which it keeps in `dir`: delete that after. Only
 the kernel is not built.
 
+The real kernel starts in QEMU, so that a new `sys/config` need not wait for the user's restart either. QEMU is not
+here, but Alpine's, built for musl, runs from any directory `q`, 140 MB, to delete after. `apk.static` is in the
+package `apk-tools-static` of https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64/, and `q/etc/apk/repositories` names
+`edge/main` and `edge/community`, each on a line of its own:
+
+```
+export SSL_CERT_FILE=/usr/lib/ssl/cert.pem
+apk.static --usermode --allow-untrusted --arch x86_64 --root $PWD/q --no-scripts --initdb --update-cache \
+	add qemu-system-x86_64 ovmf
+q/lib/ld-musl-x86_64.so.1 --library-path q/usr/lib:q/lib q/usr/bin/qemu-system-x86_64 -L q/usr/share/qemu \
+	-machine q35 -accel tcg -cpu max -smp 2 -m 512 -bios q/usr/share/OVMF/OVMF.fd -kernel /boot/linux \
+	-append 'root=/dev/sda ro' -display none -monitor unix:mon,server,nowait -device qemu-xhci \
+	-netdev user,id=n -device usb-net,netdev=n -drive if=none,id=d0,format=raw,file=a.img -device ide-hd,drive=d0,bus=ide.0 ...
+```
+The disks are those that `make()` in `uml/ask` makes, with `/dev/sd` for `/dev/ubd` and no `veth`. It shows the login in
+40 seconds. The kernel has no serial line, so type by the monitor's `sendkey`, look by its `screendump`, and have a script
+in the home write its answers to one more disk (`>/dev/sdd`). Ask the old kernel the same, and compare. On its first day,
+2026-12-27, the two differed in what had been taken out, and in nothing else; `-m 5000` showed `swiotlb` at work.
+
 ## What the updates will bring
 
 Test 06 starts from these two. Each says nothing of what is well.
