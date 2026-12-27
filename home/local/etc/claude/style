@@ -10,7 +10,8 @@ do	: a function that recipes call stays one, in makeall alone
 	expand "$i" | awk -v f="$i" -v open="$w" '
 	function say(n, why) { print f ":" n ": " why }
 	{ here = NR == FNR; note = $1 ~ /^[#:]$/ && $2 !~ /^"?[$][{]|^>/ }
-	here && length > 80 && !/:\/\// { say(FNR, length " columns") }
+	# but an address, which cannot be broken
+	here && length > 80 && !/:\/\/|[^ ]{60}/ { say(FNR, length " columns") }
 	# a glob in single quotes is fine
 	here && note && $1 == ":" {
 		s = $0

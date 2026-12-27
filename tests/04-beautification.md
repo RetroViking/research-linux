@@ -22,7 +22,7 @@ cd /usr/src; home/local/etc/claude/style install makeall `git ls-files | grep '/
 
 1. **Comments.** Keep only those that stop a future Claude from changing what looks odd and is meant. On that day there were 776 lines of them, and v7's eighteen scripts have one. How to use a script goes into its page, or into intro(1), before the line that says it goes.
 2. **Where they break.** 306 of those lines go on from the one before, in 98 files. `style` sees only the worst, that end in *the* or *of*: read them all. A phrase ends before its line does, and most should be one line, in the manner of `spell`.
-3. **Functions.** From three uses on, and only if the code must be the same in all: 45 are not, in 13 scripts, and 13 of those are makeall's. What recipes call of makeall stays.
+3. **Functions.** From three uses on, and only if the code must be the same in all: 45 are not, in 13 scripts, and 13 of those are makeall's. What recipes call of makeall stays, and the four of `compare/sandbox`, which other scripts read.
 4. **Space.** Blank lines between the groups of a short script, as in oasis's [rc.init](https://github.com/oasislinux/etc/blob/master/rc.init); indentation where it is long, as in [diffmk](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/usr/bin/diffmk).
 5. **Long options.** One to a line, or two short ones: 75 lines have more, in 44 files. What a recipe passes must stay the same, word for word: print `eval "set -- $conf"; printf '%s\n' "$@"` before and after.
 6. **References.** Read the model before you write: v7's own, System III's, and [oasis's `/etc`](https://github.com/oasislinux/etc). A guess shows.
