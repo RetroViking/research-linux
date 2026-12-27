@@ -14,7 +14,7 @@ conf='
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'
 
 build() {
-	# g the driver of each card here, by mesa's own lists, as its loader does
+	# g the driver of each card here, as mesa's loader finds it
 	g=`sed -n '/^PCI_CLASS=3....$/{
 		n
 		s/.*=//p
