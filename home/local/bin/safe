@@ -1,32 +1,32 @@
 #!/bin/sh
-: safe mv file ... to, safe cp file ... to
-: a taken x.mp4 becomes x_RENAMED1.mp4, for these ends, any other x.y_RENAMED1
 ends='
 mp4 mkv wmv webm jpg jpeg png webp gif avif mp3 m4a m4b opus wav flac pdf
 PDF md doc docx odt djvu azw3 epub mobi txt apk html tar.gz tar.bz2 tar.xz
 gz zip rar 7z
 '
-if [ $# -lt 3 -o "$1" != mv -a "$1" != cp ]
-then	echo try again 1>&2
-	exit 1
-fi
-cmd=$1 o= r=0
-shift
-case $cmd in
-cp)	o=-R
+: not a function, as USAGE in the install of System III
+again='eval echo try again 1>&2; exit 1'
+
+: no name goes into a long test, which takes a ! for its own
+case $1 in
+mv)	o=;;
+cp)	o=-R;;
+*)	$again
 esac
+test $# -lt 3 && $again
+cmd=$1 r=0
+shift
 for to do :; done
-if [ $# -gt 2 -a ! -d "$to" ]
+if test $# -gt 2 && test ! -d "$to"
 then	echo "'$to' is a file" 1>&2
 	exit 1
 fi
+
 : one at a time in a directory, or two could take the same name
 d=$to
 test -d "$d" || d=`dirname -- "$to"`
 exec 9<$d
 flock 9
-
-taken() { test -e "$t" -o -h "$t"; }
 
 while test $# -gt 1
 do	t=$to
@@ -38,7 +38,7 @@ do	t=$to
 			break
 		esac
 	done
-	while taken
+	while test -e "$t" || test -h "$t"
 	do	t=${name}_RENAMED$n$end
 		n=`expr $n + 1`
 	done

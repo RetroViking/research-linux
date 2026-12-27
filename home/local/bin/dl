@@ -1,39 +1,16 @@
 #!/bin/sh
-: dl '[-vatidp] [-c command] [-o dir] [url ...]', else what is copied
-: v video, a sound, t thumbnail, i pictures, d the file, p the whole playlist
-: c a command of yours, given the url
-flag= dir= cmd= list=--no-playlist
-
-conflict() {
-	notify-send 'conflicting options'
-	exit 1
-}
-
-: $1 job, $2 its option
-finish() {
-	if tsp -w $1
-	then	case $2$name in
-		*m3u8*)	;;
-		[vat]*)	name=`tsp -c $1 | tr '\015' '\012' | tail -1`
-		esac
-		notify-send -i $PIX/dlcomplete.png 'Download complete' \
-			"[$2] $name"
-	else	msg=`tsp -c $1 | tail -3`
-		a=`notify-send -u critical -A copy "[$2] $name" \
-			"${msg:-Download failed}"`
-		test $a && printf '%s\n' "$url" | xclip -sel c
-	fi
-	pkill -10 status
-}
+: not a function, as USAGE in the install of System III
+conflict="eval notify-send 'conflicting options'; exit 1"
+list=--no-playlist
 
 while getopts o:c:pvatid opt
 do	case $opt in
 	o)	dir=$OPTARG;;
 	p)	list=--yes-playlist;;
-	c|i|d)	test "$flag" && conflict
+	c|i|d)	test "$flag" && $conflict
 		flag=$opt cmd=$OPTARG;;
 	v|a|t)	case $flag in
-		*[!vat\ ]*)	conflict;;
+		*[!vat\ ]*)	$conflict;;
 		*$opt*)	;;
 		*)	flag="$flag $opt"
 		esac;;
@@ -60,27 +37,54 @@ do	case $url in
 	esac
 	for o in $flag
 	do	case $o in
-		v)	to="${dir:-$XDG_VIDEOS_DIR/W}/%(title)s-"
-			to="$to`date +%s`.%(ext)s"
-			set - --progress --print after_move:title;;
-		a)	to="${dir:-$XDG_MUSIC_DIR}/%(title)s.%(ext)s"
-			set - --progress --print after_move:title \
-				--embed-metadata -x -f bestaudio;;
-		t)	to="${dir:-$XDG_PICTURES_DIR}/%(title)s.%(ext)s"
-			set - --print before_dl:title \
-				--skip-download --write-thumbnail
-		esac
-		case $o in
-		[vat])	id=`tsp yt-dlp $list "$@" -o "$to" "$url"`;;
 		c)	id=`eval "set - $cmd"; tsp "$@" "$url"`;;
-		i)	id=`tsp gallery-dl --cookies-from-browser firefox \
-				-d "${dir:-$XDG_PICTURES_DIR}" "$url"`;;
-		d)	id=`tsp curl -fsSLOJ --no-clobber --remove-on-error \
-				--output-dir "${dir:-$WL}" "$url"`
+		v)	id=`tsp yt-dlp \
+				$list \
+				--progress --print after_move:title \
+				-P "${dir:-$XDG_VIDEOS_DIR/W}" \
+				-o "%(title)s-\`date +%s\`.%(ext)s" \
+				"$url"`;;
+		a)	id=`tsp yt-dlp \
+				$list \
+				--progress --print after_move:title \
+				--embed-metadata \
+				-x -f bestaudio \
+				-P "${dir:-$XDG_MUSIC_DIR}" \
+				-o '%(title)s.%(ext)s' \
+				"$url"`;;
+		t)	id=`tsp yt-dlp \
+				$list \
+				--print before_dl:title \
+				--skip-download --write-thumbnail \
+				-P "${dir:-$XDG_PICTURES_DIR}" \
+				-o '%(title)s.%(ext)s' \
+				"$url"`;;
+		i)	id=`tsp gallery-dl \
+				--cookies-from-browser firefox \
+				-d "${dir:-$XDG_PICTURES_DIR}" \
+				"$url"`;;
+		d)	id=`tsp curl -fsSLOJ \
+				--no-clobber --remove-on-error \
+				--output-dir "${dir:-$WL}" \
+				"$url"`
 		esac
 		notify-send -i $PIX/dlpending.png 'Queuing download' \
 			"[$o] $name"
 		pkill -10 status
-		finish $id $o &
+		{	if tsp -w $id
+			then	case $o$name in
+				*m3u8*)	;;
+				[vat]*)	name=`tsp -c $id | tr '\015' '\012' |
+						tail -1`
+				esac
+				notify-send -i $PIX/dlcomplete.png \
+					'Download complete' "[$o] $name"
+			else	msg=`tsp -c $id | tail -3`
+				a=`notify-send -u critical -A copy \
+					"[$o] $name" "${msg:-Download failed}"`
+				test $a && printf '%s\n' "$url" | xclip -sel c
+			fi
+			pkill -10 status
+		} &
 	done
 done
