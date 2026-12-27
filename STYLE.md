@@ -239,9 +239,9 @@ The smaller and terser a script, the more delightful. But there is ugly tininess
 
 It was an external binary. Use it for the unavoidable: `test -f`, `-d`, `-x`. For anything else, prefer `case`.
 
-`case` also takes any word as it is, where `test` can take one for an operator. With `!` or `(` in `$1`, dash, ksh and bash all fail on `[ $# -lt 3 -o "$1" != mv ]`, and the script goes on as if it were false: so `safe` overwrote a file. Up to four words are read as POSIX says, so a name goes alone in its `test`, with `||` between two of them, and never into one with `-a` or `-o`. In v7 even `test "$1" = mv` fails with those two, and with `-f` it says no without a word.
+`case` also takes any word as it is, where `test` can take one for an operator. With `!` or `(` in `$1`, dash, ksh and bash all fail on `[ $# -lt 3 -o "$1" != mv ]`, and the script goes on as if it were false. `test -e "$t" -o -h "$t"` fails with a file named `=`, so `safe` overwrote it. dash, which runs our scripts, reads up to four words as POSIX says (ksh fails on `test -e =` already). So a name goes alone in its `test`, with `||` between two of them, and never into one with `-a` or `-o`. In v7 even `test "$1" = mv` fails with those two, and with `-f` it says no without a word.
 
-Where neither will do, there is the old trick: `test "x$1" = xmv` ([its history](https://www.vidarholen.net/contents/blog/x-hack/)). v7 has it once, in `lookbib`, for a word that can be empty, and System III everywhere. Ask first if it is needed: not in a script that nobody types at a terminal, nor in one that an old shell could not run anyway, as it has forms of Korn's.
+Where neither will do, there is the old trick: `test "x$1" = xmv` ([its history](https://www.vidarholen.net/contents/blog/x-hack/)). It was never the rule: v7 has it once, in `lookbib`, for a word that can be empty; PWB's `sccsdiff` and System III's `install`, for one that can be an option; and the other 18 scripts of System III that compare words do without (counted 2026-12-27). Ask first if it is needed: not in a script that nobody types at a terminal, nor in one that an old shell could not run anyway, as it has forms of Korn's.
 
 ### 3. Write `if [ ... ]`, after Thompson's `/bin/if`
 

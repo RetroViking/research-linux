@@ -32,8 +32,8 @@ A new test is a new file, with the next number.
 `muscle-memory` holds the ones found to do nothing, each as a pattern and the reason.
 `home/local/etc/claude/style <script> ...` looks for them, and for what else a program can see of
 [STYLE.md](../STYLE.md): lines over 80 columns, a comment that the shell reads or that breaks off inside a
-phrase, crowded options, a function used once or twice. A hook, `home/local/etc/claude/tidy`, runs it on each
-script that Claude changes. [04-beautification](04-beautification.md) says how to find more habits, and what goes in.
+phrase, crowded options, a function used once or twice. A hook, `home/local/etc/claude/tidy`, notes the files
+at each prompt, and runs `style` as the turn ends on the scripts that Claude has changed. [04-beautification](04-beautification.md) says how to find more habits, and what goes in.
 The hook also names each script in your `~/local` that lost its execute bit, which the copy in
 `home/local` has: with `xinitrc`, X does not start. And where the C of a command changed, in a patch or
 here, and its page did not, it asks if the page is still true: many a fix changes nothing that it says.

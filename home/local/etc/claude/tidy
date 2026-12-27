@@ -1,7 +1,4 @@
 #!/bin/sh
-# tidy start, at each prompt: notes the state of /usr/src and of Claude's repo
-# git stash create: what isn't committed too, changing nothing
-# tidy stop, as a turn ends, sends Claude back, once, if files changed since
 # JSON, on one line: a quote inside a value has a backslash before it
 sed -n '
 	h
@@ -25,6 +22,7 @@ sed -n '
 	for r in /usr/src "$dir"
 	do	cd "$r" && top=`git rev-parse --show-toplevel` && cd "$top" ||
 		continue
+		# what is not committed too, and it changes nothing
 		commit=`git stash create`
 		echo ${commit:-`git rev-parse HEAD`} "$top"
 	done 2>/dev/null | sort -uk2 >$f
