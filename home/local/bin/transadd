@@ -1,5 +1,4 @@
 #!/bin/sh
-: transadd word ..., each a magnet link, a .torrent or a search
 : T trackers, I icon, D searched, S opened when D has nothing
 T=$XDG_DATA_HOME/trackers
 I=$PIX/transmission.png

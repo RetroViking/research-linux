@@ -75,6 +75,8 @@ hook {
 	$0 = $0 text
 	gnu = /PATH=[^\n ]*\/usr\/lib\/build/
 }
+# a script with /etc in its PATH finds mount there
+/PATH=[^\n ]*:\/etc/ { etc = 1 }
 
 {
 	gsub(/ -exec /, "\n/bin/")
@@ -90,7 +92,7 @@ hook {
 	out = hook && json !~ /"run_in_background":true/ ? walk() : ""
 	# with GNU's tools first in PATH, nothing of this fails
 	for (i = 1; i <= n && !gnu; i++)
-		if ($0 ~ pat[i])
+		if ($0 ~ pat[i] && !(etc && say[i] ~ /^it is in \/etc/))
 			if (hook) out = out "\\n" say[i]
 			else print FILENAME ":" FNR ": " say[i]
 	if (out)
@@ -112,7 +114,7 @@ function walk(	c, dir, i, j, k, m, p, roots, s, w) {
 		if (w[1] == "cd" && k > 1)
 			dir = place(w[2], dir)
 		if (!(w[1] in walks) || c[i] !~ walks[w[1]] ||
-			c[i] ~ / -maxdepth [0-3]( |$)/)
+			c[i] ~ / -maxdepth [0-3]( |$)| ! -(name|path) .* -prune/)
 			continue
 		# the first word of grep is its pattern, but after -e or -f
 		s = w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[ef] /

@@ -1,5 +1,3 @@
-# read by each ksh, as ENV says
-
 PS1='\[\e[1;35m\]\w\[\e[m\] % '
 HISTSIZE=100000 HISTFILE=$XDG_STATE_HOME/ksh_history
 set -o vi -o vi-tabcomplete
@@ -10,7 +8,6 @@ test -s "$MAIL" && echo You have mail.
 . $XDG_CONFIG_HOME/shell/shortcutrc
 . $XDG_CONFIG_HOME/shell/aliasrc
 
-# lf's last directory becomes the shell's
 lfcd() { cd "`lf -print-last-dir "$@"`"; }
 
 # Ctrl+O, A and E type these: \025 clears the line, \033v edits it in $EDITOR

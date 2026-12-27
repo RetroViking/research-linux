@@ -1,7 +1,6 @@
 #!/bin/python3
-# films [port]: ~/srv/media/movies and tv over WebDAV, read-only, for NOVA
 # http.server lacks PROPFIND, which lists a directory, and Range, to seek
-import functools, os, re, sys
+import functools, os, re
 from email.utils import formatdate
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import quote
@@ -92,7 +91,6 @@ class Films(SimpleHTTPRequestHandler):
 		with open(p, 'rb') as f:
 			self.connection.sendfile(f, a, b - a + 1)
 
-port = int(sys.argv[1]) if sys.argv[1:] else 8080
 handler = functools.partial(Films, directory=ROOT)
 # None, or it wakes up twice a second
-ThreadingHTTPServer(('', port), handler).serve_forever(None)
+ThreadingHTTPServer(('', 8080), handler).serve_forever(None)

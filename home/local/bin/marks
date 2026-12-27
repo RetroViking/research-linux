@@ -1,6 +1,4 @@
 #!/bin/sh
-: marks book.pdf list: gives a PDF the bookmarks of list, and drops those it has
-: list has a line for each, its page and its title
 t=`mktemp`
 trap 'rm $t' 0
 cat >$t <<\!

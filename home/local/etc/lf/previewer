@@ -1,26 +1,15 @@
 #!/bin/sh
-# f file, w and h the pane's width and height
-# runs at each move of the cursor: builtins, and the cheapest test first
-
+# lf runs this at each move of the cursor: builtins, and the cheapest test first
+# f file, w and h the width and height of the pane
 set -f
 exec 2>/dev/null
 f=$1 w=$2 h=$3
 
-# two spaces, as lf did until r38
 # no head: lf closes the pipe after a screenful
 pad() { while IFS= read -r l || test "$l"; do printf '  %s\n' "$l"; done; }
 
-# exits if st-sixel can show it
+# it goes on if st-sixel cannot show it
 draw() { st-sixel "$1" $w $h && exit; }
-
-case $f in
-*.jpg|*.jpeg|*.png|*.avif|*.webp|*.gif|*.JPG|*.JPEG|*.PNG|*.AVIF|*.WEBP|*.GIF)
-	draw "$f";;
-*.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|*.yml|\
-*.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
-	# spares file, the slowest step
-	test -f "$f" -a -s "$f" && pad <$f && exit
-esac
 
 # $@ makes the thumbnail t, which takes f's mtime
 # not only a newer f is stale: mv and cp -p can bring an older one
@@ -32,13 +21,17 @@ thumb() {
 	fi
 	draw "$t"
 }
-# a tenth in, or the first: a download still going has no duration
-frame() {
-	d=`ffprobe -show_entries format=duration -of csv=p=0 "$f"`
-	case $d in [0-9]*) ;; *) d=0; esac
-	ffmpeg -ss $((${d%.*} / 10)) -i "$f" -frames:v 1 -y "$t"
-}
-# t: the path, with _ for /
+
+case $f in
+*.jpg|*.jpeg|*.png|*.avif|*.webp|*.gif|*.JPG|*.JPEG|*.PNG|*.AVIF|*.WEBP|*.GIF)
+	draw "$f";;
+*.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|*.yml|\
+*.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
+	# spares file, the slowest step
+	test -f "$f" -a -s "$f" && pad <$f && exit
+esac
+
+# its path, with _ for /
 IFS=/; set -- $f; IFS=_; t="$XDG_CACHE_HOME/lf/$*.jpg"; unset IFS
 
 k=`file "$f"` k=${k##*:?}
@@ -47,7 +40,10 @@ image/*)
 	draw "$f"
 	thumb ffmpeg -i "$f" -frames:v 1 -y "$t";;
 video/*)
-	thumb frame;;
+	# a tenth in, or the first: a download that goes on has no duration
+	thumb eval 'd=`ffprobe -show_entries format=duration -of csv=p=0 "$f"`
+		case $d in [0-9]*) ;; *) d=0; esac
+		ffmpeg -ss $((${d%.*} / 10)) -i "$f" -frames:v 1 -y "$t"';;
 */pdf)	# a PNG, whatever its name: mutool writes no JPEG
 	thumb mutool draw -q -r 150 -F png -o "$t" "$f" 1;;
 text/troff)

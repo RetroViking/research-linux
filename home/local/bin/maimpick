@@ -1,10 +1,7 @@
 #!/bin/sh
-: maimpick '[seconds]', time to reopen a menu that dmenu closed
-d=${XDG_PICTURES_DIR?} t=`date +%Y%m%d_%H%M%S` s=${1-0}
+d=${XDG_PICTURES_DIR?} s=${1-0}
 mkdir -p $d
 
-: a PNG of the screen, or of what the options say, s seconds later
-: -select_region takes the whole screen after a click without a drag
 shot() {
 	ffmpeg -nostdin -v error -f x11grab -framerate 5 -draw_mouse 0 "$@" \
 		-i $DISPLAY -ss $s -frames:v 1 -c:v png -f image2pipe -
@@ -32,6 +29,6 @@ esac
 case $c in
 *text)	shot "$@" | tesseract stdin - -l eng+ita | xclip -sel clip;;
 *copy*)	shot "$@" | xclip -sel clip -t image/png;;
-*)	f=$d/pic-$k-$t.png
+*)	f=$d/pic-$k-`date +%Y%m%d_%H%M%S`.png
 	shot "$@" >$f || rm $f
 esac

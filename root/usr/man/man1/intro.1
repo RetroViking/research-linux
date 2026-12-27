@@ -6,10 +6,68 @@ This page says what you cannot see for yourself.
 Your settings, data and scripts are in ~/local:
 .IR environ (5)
 says which directory is for what.
+.SH KEYS
 .IR Dwm (1)
-lists all the keys.
+lists those that move windows.
+These start programs.
+The address is the one that you copied last.
+.TP
+Super+D
+any program, by some letters of its name
+.TP
+Super+Enter, Super+W, Super+R
+a terminal, Firefox, the files:
+.IR lf (1).
+With Shift: a terminal that comes and goes,
+.IR wpa_cli (8),
+.IR htop (1).
+.TP
+Super+N, Super+/, Super+'
+your notes, the news:
+.IR newsraft (1),
+and
+.IR bc (1).
+.TP
+Super+M
+.IR cmus (1).
+Super+P stops the music and goes on, Super+, and Super+. change the song,
+and Super+[ and Super+] go 10 seconds back and on.
+With Shift, these two go a minute,
+Super+, starts the song again, and Super+. repeats the songs, or not.
+.TP
+Super+Tab
+plays the film at the address.
+Super+Z saves it, Super+Shift+D its sound, Super+X the pictures of the page,
+and Super+BackSpace the file itself: they run
+.IR dl ,
+below.
+Super+T shows what is not saved yet: choose one to stop it.
+.TP
++ of the number keys
+gets a torrent: select its magnet link, or words to search for, and press it.
+Super+Shift+E starts and stops transmission, which gets them, and Super+E shows it.
+Super+O puts the films that came in ~/videos/Watchlist, and the music in ~/music,
+and deletes what else came with them, if it is small.
+Super+Shift+O plays the Watchlist.
+.TP
+Print
+saves a picture of the screen, a window or a part, copies it, or copies the text in it.
+A click where you should drag takes the whole screen.
+With Shift, it waits 5 seconds, so that you can open a menu first.
+.TP
+Super+\-, Super+=
+the volume, by 3%, and with Shift by 15%
+.TP
+Super+U
+the other layout of the keyboard, English or Romanian
+.TP
+Super+`
+an emoji, by its name
+.TP
+Super+Shift+BackSpace
+ends a program that does not answer
 .SH MENUS
-They open with a key.
+They open with a key too.
 .TP
 Super+C
 Bluetooth headphones and speakers: connect, disconnect, pair or forget them,
@@ -91,12 +149,25 @@ For bookmarks, write directories in ~/local/etc/shell/bm-dirs, and files in bm-f
 then run
 .IR shortcuts .
 Each one becomes an alias, and a directory becomes a variable too: cd $d.
+In
+.IR lf (1),
+f and the letters go to a directory, and F and the letters edit a file.
 .SH PROGRAMS
 .TP
 .IR lf (1)
 The file manager: l opens a file, and L shows it in
 .IR less (1).
+C copies what you marked to a bookmark, and M moves it.
+R changes the names in
+.IR vis (1),
+E unpacks an archive, Z makes one, b sets the wallpaper, and t shows the pictures.
 The first lines of ~/local/etc/lf/icons explain the icons and the colours.
+.TP
+.IR nsxiv (1)
+shows pictures.
+Mark some, press Ctrl+X, then a letter:
+s copies the picture, y its name, l and r turn it left and right, f upside down,
+m moves it to a bookmark, c copies it there, w sets the wallpaper, and d deletes it.
 .TP
 ~/local/etc/mimeapps.list
 Which program opens which type of file.
@@ -148,8 +219,28 @@ downloads the addresses that you give it, or that you copied:
 \-v the video, \-a its sound, \-t its picture, \-i the pictures of a page, \-d the file itself.
 \-c "\fIcommand\fP" gives each address to a command of yours.
 \-p takes the whole playlist, and \-o \fIdirectory\fP says where to.
-.IR Dwm (1)
-has its keys.
+.TP
+transadd
+gets each magnet link, .torrent file or search that you give it.
+.TP
+watchlater
+does what Super+O does, in a directory that you name.
+.TP
+linkhandler
+opens the address that you give it, or that you copied, in the program for it:
+newsraft opens its links with it.
+.TP
+setbg
+sets the wallpaper: a picture, one of a directory, by chance, or the last one again.
+\-s says nothing.
+.TP
+ch vol 5 +, ch vol mute, ch br 5 \-, ch kb
+change the volume, the light of the screen, and the layout of the keyboard: the keys run them.
+.TP
+bfup
+gets the newest settings of Betterfox for Firefox,
+and puts yours after them, those of ~/local/etc/firefox/custom.js.
+What you changed in about:config is lost.
 .TP
 cp1, mv1
 copy and move files as cp and mv do, but never over another:

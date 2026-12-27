@@ -1,12 +1,10 @@
 #!/bin/sh
-: Betterfox, then custom.js, as user.js of the default Firefox profile
-: whole in t first, so that a failed download changes nothing
 t=/tmp/bfup$$
 trap "rm -f $t" 0
 trap exit 1 2 13 15
+
 ff=$XDG_CONFIG_HOME/mozilla/firefox
 pd=$ff/`sed -n '/Default=.*\.default-release/s/.*=//p' $ff/profiles.ini`
-u=https://raw.githubusercontent.com/yokoffing/Betterfox
-curl -fsLo $t $u/refs/heads/main/user.js || exit
+curl -fsLo $t https://raw.githubusercontent.com/yokoffing/Betterfox/refs/heads/main/user.js || exit
 rm -f $pd/prefs.js
 cat $t $XDG_CONFIG_HOME/firefox/custom.js >$pd/user.js

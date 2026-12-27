@@ -1,36 +1,21 @@
 #!/bin/sh
-: menu name, one of those below, each a key in dwm
-
 say() {
 	i=$1
 	shift
 	notify-send -i $PIX/$i.png "$@"
 }
 
-: radio kind off, to /dev/rfkill: kind 1 is Wi-Fi, 2 Bluetooth, off 1 or 0
-: 3 is for all of that kind
+: $1 on or off, $2 its past, $3 the command, $4 the icon
+: n what is turned, s signal for the bar, y already asked
+turn() {
+	test "${y:-`(echo No; echo Yes) |
+		dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
+	say $4 "$n $2" && sleep 1 && pkill -$s status
+	exit
+}
+
+: to /dev/rfkill: 1 for Wi-Fi or 2 for Bluetooth, 3 for all of it, 1 for off
 radio() { printf "\0\0\0\0\\$1\3\\$2\0" >/dev/rfkill; }
-
-: l what bt lists: s state, a address, d name
-: a state is -, or + for connected, or +80% if it tells its battery
-btmenu() {
-	printf '%s\n' "$l" | while read -r s a d
-	do	case $s in
-		+)	printf 'Disconnect %s\n' "$d";;
-		+*)	printf 'Disconnect %s (%s)\n' "$d" ${s#+};;
-		-)	printf 'Connect %s\n' "$d"
-		esac
-	done
-	echo Pair a new device
-	echo Forget a device
-	echo Turn Bluetooth off
-}
-
-: a name of those in l
-btname() {
-	printf '%s\n' "$l" | cut -d' ' -f3- |
-	dmenu -i -l 10 -p "$1 which device?"
-}
 
 : $1 command of bt, $2 name of the device, $3 its past, unless it ends in ed
 btdo() {
@@ -51,81 +36,8 @@ said() {
 	done
 }
 
-: c the network in use, s seen, q signal in %, e entry, l the rest
-: -110 dBm is no signal, -40 full, as in /proc/net/wireless
-wifimenu() {
-	say wifi-on -t 3000 'Looking for Wi-Fi networks'
-	wpa_cli -i $w scan >/dev/null
-	sleep 3
-	c=`said status | sed -n 's/^ssid=//p'`
-	said scan_results | sort -t'	' -k3,3nr |
-	c=$c awk -F'	' '
-	$5 != "" && !s[$5]++ {
-		q = int(($3 + 110) * 10 / 7)
-		e = sprintf("%s (%d%%)", $5, q > 100 ? 100 : q)
-		if ($5 == ENVIRON["c"]) print "Disconnect " e
-		else l = l "\nConnect " e
-	}
-	END { print "Forget a network\nTurn Wi-Fi off" l }'
-}
-
 : wpa_cli exits 0 even when it fails
 ok() { test "`wpa_cli -i $w "$@"`" = OK; }
-
-: the number of network $1, if known
-netid() {
-	said list_networks | while IFS='	' read -r k s _
-	do	test "$s" = "$1" && echo $k
-	done
-}
-
-: k number, f flags, s name, p password
-wifi() {
-	k=`netid "$1"` p=
-	if [ ! "$k" ]
-	then	k=`wpa_cli -i $w add_network`
-		ok set_network $k ssid "\"$1\""
-		f=`said scan_results |
-			while IFS='	' read -r _ _ _ f s
-			do	test "$s" = "$1" && echo "$f"
-			done`
-		case $f in
-		*PSK*)	p=`dmenu -p "Password for $1:" </dev/null` &&
-			ok set_network $k psk "\"$p\"" || {
-				ok remove_network $k
-				say wifi-off "Not joining $1" \
-					'A password is 8 to 63 characters'
-				return
-			};;
-		*WPA*|*RSN*)
-			ok remove_network $k
-			say wifi-off "Can't join $1" \
-				'It takes WPA3 alone, or a user name'
-			return;;
-		*)	ok set_network $k key_mgmt NONE
-		esac
-	fi
-	ok select_network $k && say wifi-on "Joining $1"
-	: a wrong new password goes, or it would never be asked for again
-	for i in 1 2 3 4 5 6 7 8 9 10 11 12
-	do	sleep 1
-		case `wpa_cli -i $w status
-			wpa_cli -i $w list_networks | sed -n "/^$k	/p"` in
-		*TEMP-DISABLED*)
-			if [ "$p" ]
-			then	ok remove_network $k
-				say wifi-off "$1 refused the password"
-			else	say wifi-off "$1 refused its password" \
-					'If it has a new one, forget it first'
-			fi
-			break;;
-		*wpa_state=COMPLETED*)
-			break
-		esac
-	done
-	: select_network disabled the others
-	ok enable_network all && ok save_config
-}
 
 case $1 in
 
@@ -143,8 +55,7 @@ tsp)
 	test "$t" && tsp -k ${t%% *} && pkill -10 status;;
 
 shutdown)
-	: dwm would only look at a signal when the next event comes, so xinit
-	: Update leaves its terminal open if a package fails
+	: xinit, as dwm would look at a signal only when the next event comes
 	case `printf '%s\n' 'Shut down' Restart 'Log out' \
 		'Update, then shut down' | dmenu -i -p Leave` in
 	Shut*)	doas poweroff;;
@@ -166,71 +77,137 @@ sybil)
 bt)
 	n=Bluetooth s=35
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/soft`" -ne 0 ]
-	then	set on enabled 'radio 2 0' bluetooth-on
-	else	l=`bt`
-		x=`btmenu | dmenu -i -l 10 -p Bluetooth`
-		case $x in
-		Connect\ *)
-			btdo connect "${x#* }";;
-		Disconnect\ *)
-			x=${x#* }
-			btdo disconnect "${x% (*%)}";;
-		Pair*)	say bluetooth-on 'Looking for headphones and speakers' \
-				'For 10 seconds: put yours in pairing mode'
-			l=`bt scan | sed 's/^/- /'`
-			case $l in
-			'')	say bluetooth-off \
-					'No headphones or speakers found'
-				exit
-			esac
-			x=`btname Pair` &&
-			btdo pair "$x" &&
-			btdo connect "$x";;
-		Forget*)
-			x=`btname Forget` &&
-			btdo forget "$x" forgotten;;
-		Turn*)	y=Yes
-			set off disabled 'radio 2 1' bluetooth-off
-		esac
-	fi;;
+	then	turn on enabled 'radio 2 0' bluetooth-on
+	fi
+	l=`bt`
+	x=`{	printf '%s\n' "$l" | sed '/^$/d
+			s/^- [^ ]* /Connect /
+			s/^+ [^ ]* /Disconnect /
+			s/^+\([^ ]*\) [^ ]* \(.*\)/Disconnect \2 (\1)/'
+		echo Pair a new device
+		echo Forget a device
+		echo Turn Bluetooth off
+	} | dmenu -i -l 10 -p Bluetooth`
+	case $x in
+	Connect\ *)
+		btdo connect "${x#* }";;
+	Disconnect\ *)
+		x=${x#* }
+		btdo disconnect "${x% (*%)}";;
+	Pair*)	say bluetooth-on 'Looking for headphones and speakers' \
+			'For 10 seconds: put yours in pairing mode'
+		l=`bt scan | sed 's/^/- /'`
+		if [ ! "$l" ]
+		then	say bluetooth-off 'No headphones or speakers found'
+			exit
+		fi
+		x=`printf '%s\n' "$l" | cut -d' ' -f3- |
+			dmenu -i -l 10 -p 'Pair which device?'` &&
+		btdo pair "$x" &&
+		btdo connect "$x";;
+	Forget*)
+		x=`printf '%s\n' "$l" | cut -d' ' -f3- |
+			dmenu -i -l 10 -p 'Forget which device?'` &&
+		btdo forget "$x" forgotten;;
+	Turn*)	y=Yes
+		turn off disabled 'radio 2 1' bluetooth-off
+	esac;;
 
 wifi)
 	n=Wi-Fi s=35
 	set -- /sys/class/net/w*
 	w=${1##*/}
 	if [ "`cat $1/phy80211/rfkill*/soft`" -ne 0 ]
-	then	set on enabled 'radio 1 0' wifi-on
-	else	x=`wifimenu | dmenu -i -l 20 -p Wi-Fi`
-		case $x in
-		Connect\ *)
-			x=${x#* }
-			wifi "${x% (*%)}";;
-		Disconnect\ *)
-			x=${x#* }
-			ok disconnect &&
-			say wifi-off "${x% (*%)} disconnected";;
-		Forget*)
-			x=`said list_networks | sed 1d | cut -f2 |
-				dmenu -i -l 10 -p 'Forget which network?'` &&
-			ok remove_network `netid "$x"` && ok save_config &&
-			say wifi-off "$x forgotten";;
-		Turn*)	y=Yes
-			set off disabled 'radio 1 1' wifi-off
+	then	turn on enabled 'radio 1 0' wifi-on
+	fi
+	say wifi-on -t 3000 'Looking for Wi-Fi networks'
+	wpa_cli -i $w scan >/dev/null
+	sleep 3
+	c=`said status | sed -n 's/^ssid=//p'`
+	: -110 dBm is no signal, -40 full, as in /proc/net/wireless
+	x=`said scan_results | sort -t'	' -k3,3nr |
+		c=$c awk -F'	' '
+		$5 != "" && !s[$5]++ {
+			q = int(($3 + 110) * 10 / 7)
+			e = sprintf("%s (%d%%)", $5, q > 100 ? 100 : q)
+			if ($5 == ENVIRON["c"]) print "Disconnect " e
+			else l = l "\nConnect " e
+		}
+		END { print "Forget a network\nTurn Wi-Fi off" l }' |
+		dmenu -i -l 20 -p Wi-Fi`
+	case $x in
+	Disconnect\ *)
+		x=${x#* }
+		ok disconnect && say wifi-off "${x% (*%)} disconnected"
+		exit;;
+	Forget*)
+		x=`said list_networks | sed 1d | cut -f2 |
+			dmenu -i -l 10 -p 'Forget which network?'` || exit
+		k=`said list_networks | while IFS='	' read -r k s _
+			do	test "$s" = "$x" && echo $k
+			done`
+		ok remove_network $k && ok save_config &&
+		say wifi-off "$x forgotten"
+		exit;;
+	Turn*)	y=Yes
+		turn off disabled 'radio 1 1' wifi-off;;
+	Connect\ *)
+		;;
+	*)	exit
+	esac
+
+	x=${x#* } x=${x% (*%)} p=
+	k=`said list_networks | while IFS='	' read -r k s _
+		do	test "$s" = "$x" && echo $k
+		done`
+	if [ ! "$k" ]
+	then	k=`wpa_cli -i $w add_network`
+		ok set_network $k ssid "\"$x\""
+		f=`said scan_results | while IFS='	' read -r _ _ _ f s
+			do	test "$s" = "$x" && echo "$f"
+			done`
+		case $f in
+		*PSK*)	p=`dmenu -p "Password for $x:" </dev/null` &&
+			ok set_network $k psk "\"$p\"" || {
+				ok remove_network $k
+				say wifi-off "Not joining $x" \
+					'A password is 8 to 63 characters'
+				exit
+			};;
+		*WPA*|*RSN*)
+			ok remove_network $k
+			say wifi-off "Can't join $x" \
+				'It takes WPA3 alone, or a user name'
+			exit;;
+		*)	ok set_network $k key_mgmt NONE
 		esac
-	fi;;
+	fi
+	ok select_network $k && say wifi-on "Joining $x"
+	: a wrong new password goes, or it would never be asked for again
+	for i in 1 2 3 4 5 6 7 8 9 10 11 12
+	do	sleep 1
+		case `wpa_cli -i $w status
+			wpa_cli -i $w list_networks | sed -n "/^$k	/p"` in
+		*TEMP-DISABLED*)
+			if [ "$p" ]
+			then	ok remove_network $k
+				say wifi-off "$x refused the password"
+			else	say wifi-off "$x refused its password" \
+					'If it has a new one, forget it first'
+			fi
+			break;;
+		*wpa_state=COMPLETED*)
+			break
+		esac
+	done
+	: select_network disabled the others
+	ok enable_network all && ok save_config;;
 
 transmission)
 	n=Transmission s=12
 	if pidof transmission-daemon >/dev/null
-	then	set off disabled 'transmission-remote --exit' transmission
-	else	set on enabled transd transmission
+	then	turn off disabled 'transmission-remote --exit' transmission
+	else	turn on enabled transd transmission
 	fi
 
 esac
-
-: $1 on or off, $2 its past, $3 the command, $4 the icon, once set
-: n what is turned, s signal for the bar, y already asked
-test "$4" &&
-test "${y:-`(echo No; echo Yes) |
-	dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
-say $4 "$n $2" && sleep 1 && pkill -$s status

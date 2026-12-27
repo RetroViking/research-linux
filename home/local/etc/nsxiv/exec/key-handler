@@ -1,5 +1,4 @@
 #!/bin/sh
-: $1 the key pressed after the prefix, on stdin the pictures picked, one a line
 IFS='
 '
 

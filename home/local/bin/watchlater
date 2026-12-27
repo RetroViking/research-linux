@@ -1,7 +1,4 @@
 #!/bin/sh
-: watchlater '[dir]', else your torrents
-: films go to WL, directories with sound in them to XDG_MUSIC_DIR
-: what is left is deleted if it is junk, by its names and under 10 MB
 : ${WL?} ${XDG_MUSIC_DIR?}
 chdir "${1-$HOME/srv/media/torrents}" || exit
 empty . && exit

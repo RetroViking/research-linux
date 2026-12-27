@@ -1,33 +1,26 @@
 #!/bin/sh
-# ch vol 5 +, ch vol 5 -, ch vol mute, ch br 5 +, ch br 5 -, ch kb
 # a held key runs this faster than it finishes: fork little
 
 case $1 in
 
 vol)
-	# the volume of sndiod, or of the headphones themselves, while they play
 	# p of 100, d the device: 0 is the speakers, whose p is kept for xinitrc
-	r=$XDG_RUNTIME_DIR/ch
-	get() {
-		{ read -r p; read -r d; } <<-!
-		`sndioctl -n output.level server.device`
-		!
-		p=${p%.*}${p#*.} p=${p#0} p=${p#0} p=${p#0}
-		p=$(((p + 5) / 10))
-	}
-
 	# a held key's steps, one at a time; mute is 0, and in ch.mute what was
+	r=$XDG_RUNTIME_DIR/ch
 	exec 7>$r.step
 	flock -w .05 7 || exit
-	get
+	{ read p; read d; } <<-!
+	`sndioctl -n output.level server.device`
+	!
 	test $d || exit
+	p=${p%.*}${p#*.} p=${p#0} p=${p#0} p=${p#0} p=$(((p+5)/10))
 	case $2,$p in
 	mute,0)	read p <$r.mute || p=50;;
 	mute,*)	echo $p >$r.mute
 		p=0;;
 	*)	p=$((p$3$2)) p=$((p<0?0:p>100?100:p))
 	esac
-	set -- $((p / 100)).$((p / 10 % 10))$((p % 10))
+	set -- $((p/100)).$((p/10%10))$((p%10))
 	sndioctl -q output.level=$1
 	case $d in
 	0)	echo $1 >$XDG_STATE_HOME/volume
@@ -39,7 +32,8 @@ vol)
 	flock -n 8 || exit
 	flock 9
 	exec 8>&-
-	get
+	p=`sndioctl -n output.level`
+	p=${p%.*}${p#*.} p=${p#0} p=${p#0} p=${p#0} p=$(((p+5)/10))
 	case $p in
 	0)	set -- -i $PIX/volume-mute.png Volume Muted;;
 	*)	set -- -h int:value:$p -i $PIX/volume-on.png Volume $p%
@@ -49,23 +43,23 @@ vol)
 br)
 	# CIE lightness, p of 100 to n of m: ((p+16)^3-16^3)/(116^3-16^3)
 	# brightnessctl's (p/100)^4 is pitch dark below 22%
-	# a step moves one unit at least
+	f='((p+16)*(p+16)*(p+16)-4096)*m/1556800'
 	cd /sys/class/backlight/*
 	read m <max_brightness
 	read c <brightness
-	n() { n=$((((p+16)*(p+16)*(p+16)-4096)*m/1556800)); }
-	pc() { p=0; while n; test $n -lt $1; do p=$((p+1)); done; }
-	pc $c
-	p=$((p$3$2)) p=$((p<0?0:p>100?100:p))
-	n
+	p=0
+	while test $(($f)) -lt $c; do p=$((p+1)); done
+	p=$((p$3$2)) p=$((p<0?0:p>100?100:p)) n=$(($f))
+	# a step moves one unit at least
 	test $n = $c && n=$((c$31)) n=$((n<0?0:n>m?m:n))
 	echo $n >brightness
-	pc $n
+	p=0
+	while test $(($f)) -lt $n; do p=$((p+1)); done
 	exec notify-send -u low -t 1000 -r 9994 \
 		-h int:value:$p -i $PIX/brightness.png Brightness $p%;;
 
 kb)
-	# xkbcomp, which X needs, names the layout now, and loads the other
+	# no setxkbmap here: xkbcomp names the layout now, and loads the other
 	l='ro(std)'
 	xkbcomp $DISPLAY - 2>/dev/null |
 		grep -q '^xkb_symbols.*ro(std)' && l=us

@@ -431,9 +431,9 @@ To leave, type `exit`, then `umount -R /mnt`.
 `install` copies `home/local` to `/usr/<you>/local`, where all your settings, data and scripts
 are. Two pages explain them:
 
-- [`man intro`](root/usr/man/man1/intro.1): the menus that open with a key (Bluetooth, Wi-Fi,
-  disks and phones), what our patches add to the shell, bookmarks, and films on your
-  television.
+- [`man intro`](root/usr/man/man1/intro.1): the keys, the menus that open with one (Bluetooth,
+  Wi-Fi, disks and phones), what our patches add to the shell, our scripts, bookmarks, and films
+  on your television.
 - [`man environ`](root/usr/man/man5/environ.5): which directory is for what.
 
 The computer remembers each Wi-Fi network that you join, and joins by itself the strongest one

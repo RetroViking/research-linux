@@ -1,5 +1,4 @@
 #!/bin/sh
-: fortunerss '[file]': a line of it at random, else a fortune, as a feed
 l=`/usr/games/fortune "$@" |
 	sed 's/&/\&amp;/g; s/</\&lt;/g; s/>/\&gt;/g'`
 test "$l" || exit

@@ -20,20 +20,27 @@ cat >$T/sed <<\!
 s,\(^\|[ 	;&|(]\)kill ,\1_kill ,g
 s,\(^\|[^A-Za-z0-9_]\)PATH=/bin$,\1PATH=$PATH,
 !
+p='\(^\|[^A-Za-z0-9_.}]\)' e='\([^A-Za-z0-9_.-]\|$\)'
 for d in $FAKE
-do	cat <<!
-s,\(^\|[^A-Za-z0-9_.}]\)$d\([/\$]\),\1\$HOME$d\2,g
-!
+do	: twice, as two names can share the blank between them
+	for i in 1 2
+	do	printf '%s\n' "s,$p$d$e,\1\$HOME$d\2,g"
+	done
 done >>$T/sed
 sed -f $T/sed "$1" >$T/old && sed -f $T/sed "$2" >$T/new || exit
-: whatever is left would be the real thing
-for d in PATH= $FAKE
-do	grep "\(^\|[^A-Za-z0-9_.}]\)$d/" $T/old $T/new && {
-		echo 'script: these would reach real programs, or files' 1>&2
-		rm -rf $T
-		exit 1
-	}
+: what is left would be the real thing, and so what it writes to
+: on 2026-12-27 a menu under test turned Wi-Fi off, by /dev/rfkill
+r=
+for d in $FAKE
+do	grep "$p$d$e" $T/old $T/new && r=1
 done
+grep "${p}PATH=/" $T/old $T/new && r=1
+grep '>[>&]* *"*/\(bin\|dev/[^fn]\|etc\|lib\|proc\|sys\|usr\)' $T/old $T/new && r=1
+if [ $r ]
+then	echo 'script: these would reach real programs, or files' 1>&2
+	rm -rf $T
+	exit 1
+fi
 shift
 shift
 
