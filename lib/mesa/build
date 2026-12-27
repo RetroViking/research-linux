@@ -5,7 +5,7 @@ ref='tags/mesa-*'
 deps='flex yacc libdrm zlib zstd libX11 libxcb libXext libXfixes
 	libXxf86vm libxshmfence libXrandr python'
 conf='
-	-Dplatforms=x11 -Dgallium-drivers=`cards`
+	-Dplatforms=x11 -Dgallium-drivers=$g
 	-Dvulkan-drivers= -Dllvm=disabled
 	-Dvalgrind=disabled -Dlibunwind=disabled
 	-Dlmsensors=disabled -Dglx=dri
@@ -13,12 +13,12 @@ conf='
 '
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'
 
-# the driver of each card here, by mesa's own lists, as its loader finds it
-cards() {
-	for c in `sed -n '/^PCI_CLASS=3....$/{
+build() {
+	# g the driver of each card here, by mesa's own lists, as its loader does
+	g=`sed -n '/^PCI_CLASS=3....$/{
 		n
 		s/.*=//p
-	}' /sys/bus/pci/devices/*/uevent`
+	}' /sys/bus/pci/devices/*/uevent | while read c
 	do	l=
 		case $c in
 		8086:*)	d=iris l='crocus i915';;
@@ -33,10 +33,7 @@ cards() {
 			d=$i
 		done
 		echo $d
-	done | sort -u | paste -sd , -
-}
-
-build() {
+	done | sort -u | paste -sd , -`
 	pymod mako markupsafe pyyaml packaging
 	std
 }

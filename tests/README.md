@@ -179,8 +179,8 @@ takes their login from them. It needs two minutes, best in the background, and l
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
-`boot`, in that home, is `tests/boot`, which misses the Wi-Fi, the sound and Bluetooth, as they are not there, and should miss
-nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root and
+`boot`, in that home, is `tests/boot`, which misses the Wi-Fi, Bluetooth, a swap file and a driver for GLX there, and should
+miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root and
 `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than `/boot/linux`, and
 `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, it gets QEMU from Alpine, which
 builds it for musl, 100 MB in 15 seconds: delete `~/local/var/cache/vm` after. It has no GPU: what mesa draws is seen on the

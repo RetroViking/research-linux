@@ -108,6 +108,7 @@ p = subprocess.Popen(line, stderr=open(d + 'said', 'w'))
 s = socket.socket(socket.AF_UNIX)
 while s.connect_ex(d + 'mon'):
 	time.sleep(.1)
+	p.poll() is None or sys.exit('vm: ' + open(d + 'said').read())
 s.settimeout(.2)
 
 def mon(c):
@@ -120,10 +121,10 @@ def mon(c):
 def type(w):
 	for c in w:
 		mon('sendkey ' + {' ': 'spc', '\n': 'ret'}.get(c, c))
-def shot(name):
+def shot():
 	mon('screendump %sshot' % d)
 	subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', d + 'shot',
-		cache + name + '.png'], stdin=subprocess.DEVNULL)
+		cache + 'session.png'], stdin=subprocess.DEVNULL)
 def answers(at):
 	with open(d + 'answers', 'rb') as f:
 		f.seek(at * 512)
@@ -136,11 +137,6 @@ def until(at, secs, key=''):
 			return True
 		key and mon('sendkey ' + key)
 		time.sleep(2 if key else .5)
-def off(secs):
-	end = time.time() + secs
-	while p.poll() is None and time.time() < end:
-		time.sleep(.5)
-	return p.poll() is not None
 
 until(0, 120) or print('vm: rc did not end')
 time.sleep(3)
@@ -149,17 +145,18 @@ time.sleep(2)
 type('ask\n')
 time.sleep(5)
 until(1, 60, 'meta_l-ret') or print('vm: no X, or no terminal in it')
-shot('session')
+shot()
 type('\nsh t\n')
-left = off(60)
+try:
+	p.wait(60)
+except subprocess.TimeoutExpired:
+	shot()
+	print('vm: it is still on')
 print(answers(2), end='')
-if left:
+if p.poll() is not None:
 	for f in ext4:
 		e = subprocess.run(['/etc/e2fsck', '-fn', d + f], text=True,
 			stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
 		if e.returncode or 'recovery' in e.stdout:
 			print('vm: poweroff left %s unclean' % f)
-else:
-	shot('session')
-	print('vm: it is still on')
 print('its screen:', cache + 'session.png')
