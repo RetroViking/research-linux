@@ -5,8 +5,8 @@ trap 'rm -r $T' 0
 trap 'exit 1' 1 2 15
 cd $T
 mkdir obj real ours
-OBJ=$T/obj CCID=1 n=0 bad=0
-export OBJ CCID
+CCOBJ=$T/obj CCID=1 n=0 bad=0
+export CCOBJ CCID
 
 # what it tries, a compiler and its arguments
 # twice, as the second time ours is a copy
@@ -78,6 +78,9 @@ same 'what a power cut emptied' cc -DX=1 -c a.c
 
 # what it cannot know, it leaves alone
 rm obj/*
+CCOBJ='a.o b.o'
+same 'a makefile whose variable has the name of the store' cc -DX=1 -c a.c
+CCOBJ=$T/obj
 echo 1 >data
 echo 'asm(".incbin \"data\"");' >in.c
 same 'a file inside' cc -c in.c

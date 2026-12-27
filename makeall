@@ -47,10 +47,11 @@ SAMUFLAGS=$MAKEFLAGS
 # or a silent server, or a repository that is gone, stops a night's run
 GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
 # where /usr/lib/build/cc keeps what it compiled
-OBJ=$S/obj
+# not OBJ, as make passes on that of a makefile (suckless's)
+CCOBJ=$S/obj
 mkdir -p obj
-export LC_ALL CC CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS OBJ PATH SAMUFLAGS \
-	GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME GIT_TERMINAL_PROMPT
+export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
+	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME GIT_TERMINAL_PROMPT
 
 # file is for tests/compare/makeall
 curl() {
