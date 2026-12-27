@@ -779,7 +779,8 @@ case $built in
 	tests/hier
 	# musl looks for every name as a program starts, and so does its ldd
 	for f in /bin/* /etc/*
-	do	ldd $f 2>&1 | grep -m1 '^Error'
+	do	ldd $f 2>&1 | grep -m1 '^Error' &&
+		failed="$failed ${f##*/}"
 	done
 	# a program keeps the files it began with, though they are replaced
 	l=`doas grep -lsE ' /(bin|etc|lib|usr/lib)/.* \(deleted\)$' \
