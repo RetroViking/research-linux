@@ -62,9 +62,12 @@ and give it the variables. The date of the directory says when.
 
 ## Comparing old and new
 
-What is rewritten must do what it did. Six tools show whether it does; each prints what
+What is rewritten must do what it did. Seven tools show whether it does; each prints what
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
+
+- `compare/layout old new` says what differs in two versions of a script or a recipe beside their
+  layout and their comments. Where it says nothing, there is nothing more to try.
 
 - `compare/script old new [arg ...]` runs both versions of a script, each in a fresh home, with
   stand-ins for the programs it calls, and says what differs in what they ran, printed and left:

@@ -5,6 +5,7 @@ cp)	p=Copy past=copied;;
 *)	echo usage: sendto mv or sendto cp 1>&2
 	exit 1
 esac
+
 d=`sed 's/[ 	]*#.*//; /^$/d; s/^[^ 	]*[ 	]*//' \
 	${XDG_CONFIG_HOME?}/shell/bm-dirs | dmenu -l 20 -i -p $p`
 test "$d" || exit 0
@@ -13,6 +14,7 @@ if [ ! -d "$d" ]
 then	notify-send "$d is not a directory"
 	exit 1
 fi
+
 r=0 IFS='
 '
 while read f

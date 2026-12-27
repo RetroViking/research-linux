@@ -8,6 +8,7 @@ do	eval d=\"$d\"
 	echo "export $k=$d" >&3
 	echo "map f$k cd \"$d\"" >&4
 done
+
 sed "$s" $c/shell/bm-files | while read k f
 do	eval f=\"$f\"
 	echo "alias $k='\$EDITOR $f'" >&3

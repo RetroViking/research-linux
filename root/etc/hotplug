@@ -6,12 +6,14 @@ case $ACTION,$SUBSYSTEM in
 remove,net)
 	exec pkill -f "/(sdhcp|wpa_supplicant) .*$INTERFACE"
 esac
+
 case $ACTION in
 add)	;;
 *)	exit
 esac
 f=/dev/$DEVNAME
 own() { chgrp $1 $f; chmod $2 $f; }
+
 case $SUBSYSTEM in
 net)
 	# a cable goes before Wi-Fi, by -m and the metric
@@ -48,6 +50,7 @@ backlight)
 	read m </sys$DEVPATH/max_brightness &&
 	echo $((b*20 > m ? b : m/20)) >$f
 esac
+
 case $DEVNAME in
 dri/*)	own video 660;;
 input/*)	own input 660;;

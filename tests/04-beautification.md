@@ -14,23 +14,21 @@ When both goals have been accomplished, then it is understood that: the hook wil
 
 ## Start here: the rules of 2026-12-27
 
-They are the user's, and each is in STYLE.md, where it is decided. Nearly nothing here was written by them: `dl`, `safe`, `install` and `root/build` are the first. `home/local/etc/claude/style` prints what a program can see of them, in all 220 scripts and recipes in five seconds:
+They are the user's, and each is in STYLE.md, where it is decided. The third visit, on the same day, put the whole shell under them. `home/local/etc/claude/style` prints what a program can see of them, in all 220 scripts and recipes in five seconds. `release` of makeall, which recipes call by `tag`, and `wp`, the user's own, are all that it should name:
 
 ```
-cd /usr/src; home/local/etc/claude/style install makeall `git ls-files | grep '/build$'` `git ls-files home root tests | xargs grep -l '^#!/bin/sh'`
+cd /usr/src; home/local/etc/claude/style install makeall `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'`
 ```
 
-1. **Comments.** Keep only those that stop a future Claude from changing what looks odd and is meant. On that day there were 776 lines of them, and v7's eighteen scripts have one. How to use a script goes into its page, or into intro(1), before the line that says it goes.
-2. **Where they break.** 306 of those lines go on from the one before, in 98 files. `style` sees only the worst, that end in *the* or *of*: read them all. A phrase ends before its line does, and most should be one line, in the manner of `spell`.
-3. **Functions.** From three uses on, and only if the code must be the same in all: 45 are not, in 13 scripts, and 13 of those are makeall's. What recipes call of makeall stays, and the four of `compare/sandbox`, which other scripts read.
+What it cannot see is left to you, in what has been written since:
+
+1. **Comments.** Keep only those that stop a future Claude from changing what looks odd and is meant. For each: what would Claude change, if it were not there? If nothing, it goes. How to use a script goes into its page, or into intro(1), before the line that says it goes.
+2. **Where they break.** A phrase ends before its line does, and most should be one line, in the manner of `spell`.
+3. **Functions.** From three uses on, and only if the code must be the same in all. What recipes call of makeall stays, and the four of `compare/sandbox`, which other scripts read. lf's settings hold shell too, which `style` does not read.
 4. **Space.** Blank lines between the groups of a short script, as in oasis's [rc.init](https://github.com/oasislinux/etc/blob/master/rc.init); indentation where it is long, as in [diffmk](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/usr/bin/diffmk).
-5. **Long options.** One to a line, or two short ones: 75 lines have more, in 44 files. What a recipe passes must stay the same, word for word: print `eval "set -- $conf"; printf '%s\n' "$@"` before and after.
-6. **References.** Read the model before you write: v7's own, System III's, and [oasis's `/etc`](https://github.com/oasislinux/etc). A guess shows.
-7. **Names.** No user's name, password or disk is in the repository, as in oasis's [passwd](https://github.com/oasislinux/etc/blob/master/passwd): `install` writes them in `/etc`. None is left.
-8. **The x trick,** `test "x$1" = xmv`. Before you add it, or delete it, see what it guards from. `safe` lost it on 2026-12-22 as an old habit, and let `!` and `(` through. STYLE.md, "Use `test` sparingly", says when it is needed; since that day, no name is in a long `test` here.
-
-9. **No twice** is yes: `test ! x || command` is `if [ x ]`. Sixteen lines had it, `empty` above all, and none has since that day. `style` finds a new one.
-10. **`test -e`** is Korn's. v7 and Heirloom have `-f` and `-d`, and what a script does not need it does without. Only `ch`, `status`, `hotplug` and lf's `previewer` have it, and `tests/hier`, for devices.
+5. **References.** Read the model before you write: v7's own, System III's, and [oasis's `/etc`](https://github.com/oasislinux/etc). A guess shows.
+6. **Names.** No user's name, password or disk is in the repository, as in oasis's [passwd](https://github.com/oasislinux/etc/blob/master/passwd): `install` writes them in `/etc`.
+7. **The x trick,** `test "x$1" = xmv`. Before you add it, or delete it, see what it guards from. `safe` lost it on 2026-12-22 as an old habit, and let `!` and `(` through. STYLE.md, "Use `test` sparingly", says when it is needed; since that day, no name is in a long `test` here.
 
 `dl` is also what golf does when it goes too far: each branch had its options whole, one to a line, and was made to share them through a variable. It was shorter, and nobody could see any more what `dl -a` runs.
 
@@ -97,3 +95,35 @@ Weighed, and left as they are:
 - Options that turn off a library that is not here, but could come for another package (curl's brotli, imlib2's formats): libinput once found vis's Lua, and wanted it.
 - The 20 lines that `v7/ask` and `uml/ask` share: a module for both would be longer.
 - `htoprc`, which htop writes itself.
+
+## How the third run went (2026-12-27)
+
+It went over the shell once more, whole, with the user's rules of the morning. makeall was the most of it: of its 37 functions 17 stay, and its loop has each phase once.
+
+What found the most:
+
+- Writing down what a phase does, in its order, where a name had stood for it. makeall was seen to build again, for a new musl, the very release that the user had gone back from, and mountctl to ask the same question in two branches.
+- Looking for the page before deleting a line on usage. intro(1) sent the reader to dwm(1) for all the keys, and dwm(1) had only its own: some thirty keys, those of mpv, and most variables of these tools were in no page.
+- `compare/layout`, made for this run: where only the layout and the comments change, it proves it, in a recipe word by word.
+- `style` itself, which counted a word in a message as a use of a function, and so had passed over `on`, `src` and `back`.
+
+What takes the place of a function:
+
+- For two uses: a variable, with a command (`$on`) or a formula (`$(($f))`), or a loop of two rounds (`for v in old new`).
+- For two branches that share a phase: a `case` before it, and another after it.
+- For what a signal calls: the signal sets a flag, and the loop does the work. Else it is done in the middle of something else.
+- For a body that is long: a `(` and a `)` on lines of their own, and no deeper indentation, as in `install`.
+
+Four mistakes of the run's own:
+
+- A menu under test wrote to the real `/dev/rfkill`, and Wi-Fi was off for 14 minutes: `compare/script` replaced a path only where a `/` followed it. It refuses now to write to anything real.
+- Stand-ins that could not fail: `ping` always answered, and a mounted disk stayed in the list, so half of the cases tested nothing, and said "the same". Look at what ran (`SHOW=1`), before you believe it.
+- A semicolon in a `:` comment of `xinitrc`, which the shell would have run. `style` saw it.
+- Numbers in commit messages, written from memory, and wrong in each of the five that had any. Count first.
+
+Weighed, and left as they are:
+
+- The C, whose comments are of its own kind: a line for each function, as suckless writes them, and the numbers of the protocols.
+- `ch`'s arithmetic. sndioctl adds and subtracts by itself, and would need no lock, but then the steps fall between whole percents.
+- The addresses of netdiag and of recipes, over 80 columns.
+- `np` and `wp`, the user's own.

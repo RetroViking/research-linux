@@ -188,6 +188,13 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	lib 5.0 4 other
 	step 'a library that loses a function'
 	step 'nothing is left to do'
+	sed 's/echo 3/echo 4/' $S/cmd/mu/build >$T/mu
+	mv $T/mu $S/cmd/mu/build
+	step 'a release of what is static'
+	step 'back from it' -b mu
+	sed 's/echo 1/echo 2/' $S/lib/musl/build >$T/mu
+	mv $T/mu $S/lib/musl/build
+	step 'a new musl, and not the release left'
 	) 2>&1 | sed 's/tmp\.[A-Za-z0-9]*/tmp.X/g; s/^index [0-9a-f.]*/index/'
 	echo '=== end'
 done >$T/both
