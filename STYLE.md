@@ -18,6 +18,7 @@ Choose the implementation that needs the least code, one so simple and direct it
 - Keep everything you write as small as it can be. A file that can't help being large should still be small enough to hold in mind whole: you can reason about all of it at once, not one segment at a time.
 - "Least code" counts the whole system over its lifetime, dependencies included, not today's diff. So adding code can shrink the total: 140 lines of sixel support in st replaced a wrapper, a cleaner and ueberzugpp (7,700 lines, plus 125 MB of packages only it needed). Size an option by the smallest version that would do the job, not by the big patch that already exists.
 - Think long-range: build on stable standards, not on stopgaps, which only postpone the work until they die. This is about foundations; features still wait until they're needed.
+- Do not guess: look. All of v7 is here, its source, its papers and the system itself ([how to ask it](tests/README.md#v7)), and [oasis's `/etc`](https://github.com/oasislinux/etc) is written with great taste. A form that looks odd has a model in one of them, or it goes.
 - Before writing new code, find the existing implementation and extend it. Before writing a new program, see whether existing ones, glued by the shell, already do the job. One we do write is evergreen: it stands only on [what is made not to move](tests/06-qualityoflife.md#our-own-programs), or it stays someone else's.
 - Fix a bug in the shared implementation, consolidating look-alike copies first, so the fix applies everywhere. The fix itself must not add any of the uncleanliness in the checklist below.
 - A patch is as small as it can be: the next release can stop on each line more. A setting is changed in upstream's own file, its makefile and its docs stay, and what is ours alone is a file beside the recipe, where it is seen and checked.
@@ -35,7 +36,7 @@ Two lenses help find it. **Golf it:** ask what the fewest characters would be. T
 An edge case that real input hits is not bloat: keep it, and say so if it looks like bloat. A simpler version must behave the same on every input the app actually sees; short but broken doesn't count. The examples are shell: apply the same ideas to every language the project uses, CSS included. The list is not exhaustive: anything else that is bloat counts too.
 
 1. **Special cases instead of one rule:** branches that differ only in data (a table plus one code path would do), or that each repeat the same bookkeeping.
-2. **Repetition:** the same few lines in several places, each one more place a fix must be remembered. Define `conflict() { notify-send 'conflicting options'; exit 1; }` once and call it, instead of pasting the `{ …; exit 1; }` block into every `case` branch that needs it. Across scripts, the same holds: put shared boilerplate in one script and source it.
+2. **Repetition:** the same few lines in several places, each one more place a fix must be remembered. In the shell, a function is the cure from the third use on, and only if its code has to be the same in all of them. The first shells had none, and a phase that runs once needs a blank line before it, not a name. What stops a script from two places is a variable, as `USAGE` in System III's [install](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/etc/install): `conflict="eval notify-send 'conflicting options'; exit 1"`, then `test "$flag" && $conflict`. Across scripts, put shared boilerplate in one script and source it.
 3. **Dead code:** code that never runs: empty branches, unreachable cases, unused variables, options, classes or styles. Also features that no longer serve a purpose, e.g. a converter for a data-format change that has already converted everything.
 4. **Code with no effect:** `cat file | wc -l` is `wc -l <file`. `var=$1` followed by never using `$var` does nothing, and using it only once is no better: refer to `$1` directly. Most of it is muscle memory: ask of each wait, guard, quote and option what happens without it, and look the answer up. `tests/muscle-memory` has those found so far.
 5. **Verbosity:** it slows down reading and grows the file.
@@ -107,7 +108,7 @@ An edge case that real input hits is not bloat: keep it, and say so if it looks 
    chosen=`printf '%s\n' "$list" | dmenu -i -p 'Mount which device?'`
    ```
 7. **Irrelevant edge cases:** code that handles input the app never receives, or guards against what can't happen. Asked to find bugs, an AI finds hundreds, while the meaningful ones fit on one hand. E.g. the quotes in `test "$#" -gt 0 || exit` are larping: `$#` is always a number, never empty and never split.
-8. **Useless comments:** keep the ones that help future Claude revise the code (the non-obvious why). Delete those that restate the code, and those that once helped but no longer do.
+8. **Comments:** one stays only if it keeps the next Claude from changing what looks odd and is meant: a trap, why that number, why something is missing. All the others go. v7's eighteen scripts have one between them, `spell`'s. What a script does is in its code, and how to use it in its page.
 
 ## Shell scripts, the v7 way
 
@@ -167,7 +168,6 @@ Whichever it is, it looks like this, which is v7's in spirit:
 
 ```
 #!/bin/sh
-: sendto mv, or sendto cp: the files on stdin, to a directory picked in dmenu
 case $1 in
 mv)	p=Move;;
 cp)	p=Copy;;
@@ -181,14 +181,23 @@ do	if [ ! -d "$i" ]
 done
 ```
 
-- A comment is a label. `spell`'s only one shows how:
-  `: B flags, D dictionary, F files, H history, S stop, V data for -v`. What spell does you
-  know, what `sort` does you can read, but not what the letters stand for. So the first line
-  gives the arguments, the next names the letters, if they need it, and the rest say only
-  what neither the code nor the README does: a trap, why that number, why something is
-  missing. No story of what was there before.
+- A comment stays only if it keeps somebody from changing what looks odd and is meant. It is
+  then a label, as `spell`'s: `: B flags, D dictionary, F files, H history, S stop, V data
+  for -v`. What spell does you know, what `sort` does you can read, but not what the letters
+  stand for. How to use the script is in its page, and what was there before in git.
 - One fact a line, and the line ends where the fact does, not at column 80, with no full
-  stop. What spills a word onto the next line is reworded, not wrapped.
+  stop. One that needs two lines breaks between two phrases, never inside one. But then it is
+  most often no label any more, but a sentence of our century: shorten it.
+- A function is for what the script runs three times or more, the same each time (`die`,
+  `say`). For less, the code stays where it runs, and `eval` in a variable stops the script
+  (the checklist, 2).
+- Long options go one to a line, or two if they are short, as in `dl`. In a variable they save
+  lines, and hide what each command is:
+  ```
+  ./configure \
+  	--disable-btyacc \
+  	--enable-stdnoreturn
+  ```
 - 80 columns, a tab being 8, but for an address that can't be broken. A line breaks after a
   `|` or `&&`, or before an option.
 - `do`, `then` and `else` are followed by a tab and the first command; a pattern by a tab,
@@ -214,8 +223,6 @@ done
   network's or a phone's name), a file's text, and what `wpa_cli` and `/proc/mounts`
   say, which write a backslash and a number for some letters (`printf %b` turns
   them back). Not for file names: of 70,000 here, none has one.
-- What is printed again and again, or fails in the same way, is a function (`die`, `say`),
-  as is each phase of what won't fit on a screen.
 
 A script rewritten does what the old one did: `tests/compare/script` runs both with
 stand-ins for the programs they call, and `tests/compare/makeall` does the same for
@@ -231,6 +238,10 @@ The smaller and terser a script, the more delightful. But there is ugly tininess
 ### 2. Use `test` sparingly
 
 It was an external binary. Use it for the unavoidable: `test -f`, `-d`, `-x`. For anything else, prefer `case`.
+
+`case` also takes any word as it is, where `test` can take one for an operator. With `!` or `(` in `$1`, dash, ksh and bash all fail on `[ $# -lt 3 -o "$1" != mv ]`, and the script goes on as if it were false: so `safe` overwrote a file. Up to four words are read as POSIX says, so a name goes alone in its `test`, with `||` between two of them, and never into one with `-a` or `-o`. In v7 even `test "$1" = mv` fails with those two, and with `-f` it says no without a word.
+
+Where neither will do, there is the old trick: `test "x$1" = xmv` ([its history](https://www.vidarholen.net/contents/blog/x-hack/)). v7 has it once, in `lookbib`, for a word that can be empty, and System III everywhere. Ask first if it is needed: not in a script that nobody types at a terminal, nor in one that an old shell could not run anyway, as it has forms of Korn's.
 
 ### 3. Write `if [ ... ]`, after Thompson's `/bin/if`
 
@@ -418,6 +429,37 @@ third)	something
 
 esac
 ```
+Space also speaks. "The most complex file in the default configuration", says [oasis](https://github.com/oasislinux/oasis), is [`/etc/rc.init`](https://github.com/oasislinux/etc/blob/master/rc.init), "at only 16 lines". Nine of them are commands, and six are blank:
+```
+#!/bin/rc
+
+path=/bin
+
+umask 022
+
+mkdir /dev/pts
+mkdir /dev/shm
+
+mount -t proc none /proc
+mount -o remount,rw /
+mount -a
+
+/etc/rc.local
+
+exec perpboot /etc/perp
+```
+They say that the system is built so well that it can afford them. So a short script gives each group of commands its own air. In a long one they would only make it longer: make it short first.
+
+v7 has few blank lines, and gets the same by indentation, inside a `sed` script too. System III's [diffmk](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/usr/bin/diffmk) does so, and oasis inherited it ([prune-config.sed](https://github.com/oasislinux/oasis/blob/master/scripts/prune-config.sed)):
+```
+:next
+/\\$/ {
+	N
+	b next
+}
+
+/#/p
+```
 The v7 programmers saw this by eye, without rules: the eye is the lawgiver, and not every rule can be put on paper. Capitalized names, like `UNIX=`, sometimes make variables easier to spot, and sometimes hurt, when the two styles are mixed.
 
 ### 9. Own up to the shell's quirks
@@ -463,8 +505,9 @@ All that helps with style is named here, so that none is missed. Read what your 
 - `jsh`, Heirloom's shell, for the third: `jsh -n` refuses what Korn added. It's for checking, not for use. It builds in seconds from github.com/eunuchs/heirloom-project (`heirloom/heirloom-sh`), with `CC='gcc -std=gnu89 -fcommon -w -D_GNU_SOURCE -Dsbrk=xsbrk'`, `sigsegv_stack[SIGSTKSZ]` in `fault.c` given a number, and, as musl's sbrk gives no memory, this line at the end of `setbrk.c`: `void *xsbrk(intptr_t n) { static char a[1<<24], *p = a; return (p += n) - n; }`. It passes much that isn't v7's.
 - `bourne`, Sven Mascheck's history: which feature came with which Bourne shell.
 - `sh-tricks`, Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html): what POSIX sh can do safely, without bash: printing, reading lines, quoting, `find` with odd names. Before a script that takes input or file names it doesn't control.
+- `mistakes`, Pádraig Brady's [common shell script mistakes](https://www.pixelbeat.org/programming/shell_script_mistakes.html): `$?` where `if` would do, a file tested for what its program does by itself, and what a loop costs beside one program. He writes for every system, so his `$( )`, `>&2`, `printf` and quotes on everything are not for here.
 - [oasis's `/etc`](https://github.com/oasislinux/etc), and Morpheus's rc: their authors have very good taste, and write from old Unix, not from a man page.
 
 **For C:** the guides named in "Writing code", v7's own source and makefiles, and 9base, whose C is prettier than sbase's, though both are good.
 
-`bourne`, `sh-tricks` and the C guides (`c-style/`) are saved in `~/projects/distro/doc`, as sites go down.
+`bourne`, `sh-tricks`, `mistakes`, `x-hack` and the C guides (`c-style/`) are saved in `~/projects/distro/doc`, as sites go down.

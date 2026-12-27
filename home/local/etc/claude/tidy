@@ -50,7 +50,8 @@ sed -n '
 	for i in $list
 	do	read l <$i || continue
 		case $l,$i in
-		'#!'*sh,*|*/root/bin/*|*/etc/rc|*/build|*/profile|*/kshrc|*/aliasrc)
+		'#!'*sh,*|*/root/bin/*|*/etc/rc|*/build|\
+		*/profile|*/kshrc|*/aliasrc)
 			set -- "$@" "$i";;
 		*.[ch]|*.patch)	c=1
 		esac
@@ -67,10 +68,12 @@ sed -n '
 		sub(/\.c$/, "", n) { c[n] }
 		sub(/\.[1-9]$/, "", n) { page[n] }
 		END {
+			d = "/usr/man/man"
 			for (n in c) for (m = 1; m < 9 && !(n in page); m++)
-				if ((getline <("/usr/man/man" m "/" n "." m)) > 0)
+				if ((getline <(d m "/" n "." m)) > 0)
 					s = s " " n "(" m ")"
-			if (s) print "Is the page still true? Its C changed alone:" s
+			if (s)
+				print "C changed: is its page still true?" s
 		}'
 	case $# in
 	0)	exit 2
@@ -79,32 +82,6 @@ sed -n '
 	echo -n 'Scripts and recipes keep to this, whole, '
 	echo not only in the lines you changed:
 	sed '/^### The four mantles/,/^### 1\. /!d; /^### /d' /usr/src/STYLE.md
-	bad=`for i
-		do	expand "$i" | awk -v f="$i" '
-			length > 80 && !/:\/\// { print f ":" FNR ": " length }
-			# but : ${x=y}; a glob in single quotes is fine
-			/^ *: / && !/^ *: "?[$][{]/ {
-				s = $0
-				gsub(/\047[^\047]*\047/, "", s)
-				if (s ~ /[;&|<>()\047"\\\`*?]|\[[^ ]*\]/)
-					print f ":" FNR ":" $0
-			}
-			{ c = /^ *[#:] / }
-			c && w > 64 && NF < 4 { print f ":" FNR ":" $0 }
-			{ w = c ? length : 0 }'
-		done | sed 40q`
-	test ! "$bad" ||
-	printf 'Too wide, read by the shell, or a word spilled:\n%s\n' "$bad"
-	while IFS='	' read -r p why
-	do	test "$why" && l=`grep -nE -- "$p" "$@" /dev/null` &&
-		printf '%s\n' "Habit: $why:" "$l"
-	done </usr/src/tests/muscle-memory
-	# what fails here; not in these, which have GNU's tools first in PATH
-	for i
-	do	case $i in
-		*/build|/usr/src/makeall|/usr/src/install)	;;
-		*)	awk -f ${0%/*}/recall "$i"
-		esac
-	done
+	${0%/*}/style "$@" | sed 60q
 	exit 2
 }

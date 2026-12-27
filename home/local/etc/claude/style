@@ -1,0 +1,58 @@
+#!/bin/sh
+for i
+do	: a function that recipes call stays one, in makeall alone
+	case $i in
+	*makeall)	more=`ls /usr/src/*/build /usr/src/*/*/build`;;
+	*)	more=
+	esac
+	: words that end no phrase
+	w='^(an?|the|of|and|or|but|nor|than|its|their|each|every)$'
+	expand "$i" | awk -v f="$i" -v open="$w" '
+	function say(n, why) { print f ":" n ": " why }
+	{ here = NR == FNR; note = $1 ~ /^[#:]$/ && $2 !~ /^"?[$][{]|^>/ }
+	here && length > 80 && !/:\/\// { say(FNR, length " columns") }
+	# a glob in single quotes is fine
+	here && note && $1 == ":" {
+		s = $0
+		gsub(/\047[^\047]*\047/, "", s)
+		if (s ~ /[;&|<>()\047"\\\`*?]|\[[^ ]*\]/)
+			say(FNR, "the shell reads this comment")
+	}
+	here && note && wide > 64 && NF < 4 { say(FNR, "a word spilled") }
+	here && note && cut { say(cut, "breaks off inside a phrase") }
+	here {
+		wide = note ? length : 0
+		cut = note && $NF ~ open ? FNR : 0
+	}
+	note { next }
+	# -Dname=value is the long option of meson
+	here && gsub(/(^|[ \047"`])(--[a-z]|-D[a-z][^ =]*=)/, "&") > 2 {
+		say(FNR, "a line for each long option, or for two short ones")
+	}
+	here && match($0, /^ *[a-zA-Z_][a-zA-Z0-9_]*\(\)/) {
+		n = $1
+		sub(/\(.*/, "", n)
+		at[n] = FNR
+		sub(/\(\)/, " ")
+		used[n]--
+	}
+	{	gsub(/[^a-zA-Z0-9_$.\/=-]+/, " ")
+		for (k = split($0, w, " "); k; k--)
+			used[w[k]] += here ? 1 : 3
+	}
+	# makeall runs build, and you run those of kshrc and aliasrc
+	END {
+		for (n in at)
+			if (used[n] < 3 && f !~ /(build|rc)$/)
+				say(at[n], n "() is used " used[n] " times")
+	}' - $more | sort -t: -k2,2n
+	while IFS='	' read -r p why
+	do	test "$why" && l=`grep -nE -- "$p" "$i"` &&
+		printf '%s\n' "$i: $why:" "$l"
+	done </usr/src/tests/muscle-memory
+	: these have the tools of GNU, or of Arch
+	case $i in
+	*/build|*makeall|*install)	;;
+	*)	awk -f ${0%/*}/recall "$i"
+	esac
+done

@@ -12,6 +12,25 @@ Important: from this episode of our RL journey, two things should follow: the im
 
 When both goals have been accomplished, then it is understood that: the hook will prevent the need of future revisions when new code will be written, and if not, the revisions will be much better, Claude will 'get it' so to speak; it won't be guessing, as before. If you think these principles need to be added to the repo, so that Claude is less likely to miss them, you can do that as well, acknowledging that too much information can cause Claude to perform worse, so: make sure the 'how to code' stuff is compact, and the 'philosophy of code' is clear and impossible to misinterpret.
 
+## Start here: the rules of 2026-12-27
+
+They are the user's, and each is in STYLE.md, where it is decided. Nearly nothing here was written by them: `dl`, `safe`, `install` and `root/build` are the first. `home/local/etc/claude/style` prints what a program can see of them, in all 220 scripts and recipes in five seconds:
+
+```
+cd /usr/src; home/local/etc/claude/style install makeall `git ls-files | grep '/build$'` `git ls-files home root tests | xargs grep -l '^#!/bin/sh'`
+```
+
+1. **Comments.** Keep only those that stop a future Claude from changing what looks odd and is meant. On that day there were 776 lines of them, and v7's eighteen scripts have one. How to use a script goes into its page, or into intro(1), before the line that says it goes.
+2. **Where they break.** 306 of those lines go on from the one before, in 98 files. `style` sees only the worst, that end in *the* or *of*: read them all. A phrase ends before its line does, and most should be one line, in the manner of `spell`.
+3. **Functions.** From three uses on, and only if the code must be the same in all: 45 are not, in 13 scripts, and 13 of those are makeall's. What recipes call of makeall stays.
+4. **Space.** Blank lines between the groups of a short script, as in oasis's [rc.init](https://github.com/oasislinux/etc/blob/master/rc.init); indentation where it is long, as in [diffmk](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/usr/bin/diffmk).
+5. **Long options.** One to a line, or two short ones: 75 lines have more, in 44 files. What a recipe passes must stay the same, word for word: print `eval "set -- $conf"; printf '%s\n' "$@"` before and after.
+6. **References.** Read the model before you write: v7's own, System III's, and [oasis's `/etc`](https://github.com/oasislinux/etc). A guess shows.
+7. **Names.** No user's name, password or disk is in the repository, as in oasis's [passwd](https://github.com/oasislinux/etc/blob/master/passwd): `install` writes them in `/etc`. None is left.
+8. **The x trick,** `test "x$1" = xmv`. Before you add it, or delete it, see what it guards from. `safe` lost it on 2026-12-22 as an old habit, and let `!` and `(` through. STYLE.md, "Use `test` sparingly", says when it is needed; since that day, no name is in a long `test` here.
+
+`dl` is also what golf does when it goes too far: each branch had its options whole, one to a line, and was made to share them through a variable. It was shorter, and nobody could see any more what `dl -a` runs.
+
 ## Muscle memory
 
 Some lines are there because one always writes them, not because anyone thought of what they do: the `udevadm settle` that follows a new partition table, the quotes in `x="$1"`. Looking for them is one way to golf, and the surest: such a line goes without a loss. Conscious intention beats muscle memory any day, and code where each line was meant is also easier to read.
