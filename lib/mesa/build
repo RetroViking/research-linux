@@ -1,4 +1,3 @@
-# crocus is Haswell's driver
 # GLES 1 is built, or Firefox finds no EGL, and so no VA-API
 # with xmlconfig, each program reads exceptions for games, as XML, at its start
 git=https://gitlab.freedesktop.org/mesa/mesa.git
@@ -6,13 +5,36 @@ ref='tags/mesa-*'
 deps='flex yacc libdrm zlib zstd libX11 libxcb libXext libXfixes
 	libXxf86vm libxshmfence libXrandr python'
 conf='
-	-Dplatforms=x11 -Dgallium-drivers=crocus
+	-Dplatforms=x11 -Dgallium-drivers=`cards`
 	-Dvulkan-drivers= -Dllvm=disabled
 	-Dvalgrind=disabled -Dlibunwind=disabled
 	-Dlmsensors=disabled -Dglx=dri
 	-Dxmlconfig=disabled -Dexpat=disabled
 '
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'
+
+# the driver of each card here, by mesa's own lists, as its loader finds it
+cards() {
+	for c in `sed -n '/^PCI_CLASS=3....$/{
+		n
+		s/.*=//p
+	}' /sys/bus/pci/devices/*/uevent`
+	do	l=
+		case $c in
+		8086:*)	d=iris l='crocus i915';;
+		1002:*)	d=radeonsi l='r600 r300';;
+		10DE:*)	d=nouveau;;
+		1AF4:*)	d=virgl;;
+		15AD:*)	d=svga;;
+		*)	d=softpipe
+		esac
+		for i in $l
+		do	grep -qi "(0x${c#*:}," include/pci_ids/${i}_pci_ids.h &&
+			d=$i
+		done
+		echo $d
+	done | sort -u | paste -sd , -
+}
 
 build() {
 	pymod mako markupsafe pyyaml packaging

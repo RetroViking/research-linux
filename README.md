@@ -200,7 +200,7 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libxcb run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
-| **The hardware of one computer** | `sys/config` names its drivers, and the recipe of mesa its graphics chip. `install` writes the first, and you change the second. So two computers cannot follow one repository yet. |
+| **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
 
 ## Where we go
 
@@ -402,10 +402,10 @@ After the installation:
   names the lines of `hier(7)` that are not true on it: correct them.
 - **Set your time zone**, `TZ` in `root/etc/profile`. It is the rule of the zone itself, as in
   v7. On the ISO, `tail -1 /usr/share/zoneinfo/<zone>` prints it.
-- **Name your graphics driver** in `lib/mesa/build`, and run `makeall mesa`. The recipe builds
-  only the driver of Intel's Haswell (crocus). Without its driver, X works, but slowly. AMD's
-  driver (radeonsi) and Nvidia's (nouveau) build without LLVM, and newer Intel's (iris) needs
-  it to build.
+- **Run `makeall mesa`**, if your graphics are not those of Intel's Haswell. Mesa then has the
+  driver of your card, which its recipe finds, where `install` got the one of the computer that
+  built it. Without its driver, X works, but slowly. AMD's (radeonsi) and Nvidia's (nouveau)
+  build without LLVM, and newer Intel's (iris) needs it to build.
 - **Make your own copy of this repository**, if you want to keep your changes on GitHub, and
   to install them on other computers: `man makeall` says how.
 
