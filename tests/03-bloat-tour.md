@@ -4,6 +4,8 @@ Please walk the directory tree (bin, dev, etc... till everything is covered) and
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
+Then ask of what is used, too, whether it has to be a file of its own. Three visits asked only what nothing uses, and X's libraries passed each time, as each of them had its users: it was the user who asked why there were so many. What its makers cut in pieces is the first suspect. And the cost is no answer: "the same bytes under fewer names" was Claude's reason against joining libxcb, until v7 was asked.
+
 Before any search, ask the disk what nobody has read in a month. It keeps when each file was last read, to within a day, and v7's find asked for it in the same way. A search through the files reads them all, and empties the answer. The visit of 2026-12-27 read nearly all of them, so it says nothing before 2027-01-27.
 
 ```

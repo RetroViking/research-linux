@@ -209,9 +209,10 @@ is.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
 it used, once, when it was made. Here `/lib` holds 80 shared libraries, 119 MB, beside 33 archives and
-5 objects (December 2026). `mpv` loads 36 of them each time it starts, and Firefox 37. Each one
-takes a quarter of a millisecond, and more from a cold disk, and is one more file that must be there
-in the right version. Their number must fall, until most names in `/lib` end in `.a` and `.o`.
+5 objects (December 2026). `mpv` loads 36 of them each time it starts, and Firefox 37. Each one is a
+file to find on the disk, some 15 milliseconds at the first start, and one more that must be there in
+the right version. With 7 in the place of 14, `dwm` first starts in 0.21 seconds, and not in 0.31.
+Their number must fall, until most names in `/lib` end in `.a` and `.o`.
 There are three ways, the best first:
 
 1. **Remove the need**: the program that asks for the library, or the part of it that does.
