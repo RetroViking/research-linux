@@ -554,9 +554,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		then	# o: the release they are on, the first commit there is
 			o=`git rev-list --max-parents=0 master 2>/dev/null` || :
 			if [ "$on" != false -a "$o" ]
-			then	git rebase -q --onto upstream $o master ||
-				die "$p: fix the conflict in $P/src," \
-					'then git rebase --continue'
+			then	git rebase -q --onto upstream $o master || {
+					# which may say that its time is over
+					git show -s REBASE_HEAD
+					die "$p: fix the conflict in $P/src," \
+						'then git rebase --continue'
+				}
 			else	git config makeall.saved patches
 				git checkout -qfB master upstream
 				set -- ../*.patch
@@ -861,6 +864,6 @@ case $built in
 	?*)	echo makeall: the old still run, until started again: $l
 	esac
 esac
-l=`find $N -type f ! -name '.*' -size 0 | sed 's|.*/||'`
+l=`find $N -type f ! -name '.*' -size 0 | sed 's|.*/||' | sort`
 case $l in ?*) echo makeall: no release found, ask again later: $l; esac
 case $failed in ?*) die "makeall: failed:$failed"; esac

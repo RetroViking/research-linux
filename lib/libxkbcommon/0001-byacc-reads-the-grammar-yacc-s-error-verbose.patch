@@ -4,6 +4,8 @@ Date: Fri, 25 Dec 2026 21:19:35 +0200
 Subject: [PATCH] byacc reads the grammar: yacc -s, %error-verbose
 
 -s, or it takes the quoted names for tokens, and defines default.
+It goes with 1.14, which brings its parser made: git rebase --skip,
+and yacc goes from the deps of the recipe.
 ---
  meson.build          | 4 ++--
  src/xkbcomp/parser.y | 2 +-
