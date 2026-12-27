@@ -160,6 +160,19 @@ If one of these fails, each
 .I makeall
 tries it again, and its program keeps the old library until then.
 .PP
+One package that has nothing new, at the end of each run that names none:
+the one that was built longest ago, if that took less than 10 minutes.
+It is built again at the release that it has.
+So each package has its turn, and where a change in the system has broken a build,
+this shows while no new release waits for it.
+In v7,
+.I makeall
+made everything each time.
+What holds a copy of the package is not built for its sake.
+A package has no turn where another one failed in the same run,
+or while you are back at its old release.
+If its build fails, it has its turn again in the next run.
+.PP
 Last, if it built anything, GLib's index of settings,
 /usr/lib/glib-2.0/schemas/gschemas.compiled.
 .SH "THE KERNEL"
@@ -224,7 +237,7 @@ Fill it with makeall \-u.
 4.
 Write the name of your copy in r= of /usr/src/install.
 .SH "WHAT IT TELLS YOU"
-Before each build, how many minutes the last one took.
+Before each build, how many minutes the last one took, and if it is only the package's turn.
 .PP
 Of a package that was there before, each file that this build added or dropped,
 as new: or gone:. A directory stands for what is in it.
@@ -277,7 +290,7 @@ the release it was built from
 says that it was not sent
 .TP
 \fIpackage\fP/time
-how long its last build took, in seconds
+how long its last build took, in seconds, and by its own date when that was
 .TP
 \fIpackage\fP/old
 the version before, which root alone can read, as an old setuid program may have a hole

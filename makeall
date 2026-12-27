@@ -293,8 +293,20 @@ case $opt$# in
 	wait
 esac
 
+# whose turn it is: the one built longest ago, if that took under 10 minutes
+# not one that you went back from, whose release may be gone
+turn= o=$N
+case $opt$# in
+0)	for b in */build */*/build
+	do	f=${b%build}time t=`cat ${b%build}time 2>/dev/null`
+		test ${t:-600} -lt 600 -a ! -f ${b%build}bad -a $f -ot $o &&
+		o=$f turn=${b%/build}
+	done
+esac
+
 built= failed=
-for p in $all
+# last, where its failure stops nobody else
+for p in `echo "$all" | grep -vxF "${turn##*/}"` ${turn##*/}
 do	(
 	git= ref= url= ver= deps= conf= static= rm= skip= tar=
 	build() { std; }
@@ -304,6 +316,7 @@ do	(
 
 	# why it is built: p, if you name it, or what it needs that is new
 	why= broke=
+	test $P = "$turn" -a ! "$failed" && why=turn
 	for q in `needs $p`
 	do	case " $failed " in *" $q "*) broke=$q; esac
 		f=`dir $q`
@@ -345,6 +358,7 @@ do	(
 	case $v in
 	'')	die "$p: no release found";;
 	"$b")	test "$why" -a "$opt" != -n || exit 2
+		test $why = turn && m="$m, its turn"
 	esac
 	case $opt in
 	-n)	echo "$p: $b -> $v$m"
@@ -686,8 +700,12 @@ do	(
 	esac
 	# last, and on the disk: a power cut empties new files for half a minute
 	sync
-	# with -r it keeps its time, or what holds a copy of p is built again
-	test $how = trim || echo "$v" >version
+	# with -r, and in its turn, it keeps its time
+	# or what holds a copy of p is built again
+	case $how,$why,$v in
+	trim,*|*,turn,"$b")	;;
+	*)	echo "$v" >version
+	esac
 	case $how in
 	back)	# at once, or what is left of it would pass for work to do
 		doas mv back old/.back

@@ -245,6 +245,10 @@ does the same for the full system, and gets the new releases too.
 | `makeall -r dwm` | builds nothing, and deletes what the recipe of `dwm` now says to delete |
 | `makeall -u` | builds nothing, and sends the installed packages to GitHub, where `install` gets them |
 
+At the end of a full update, `makeall` also builds again the package that was built longest ago. A
+build can break when something else in the system changes, and so you learn it before a new release
+needs that build.
+
 Only one `makeall` works at a time, and a second one waits: two together can fill the memory of
 a small computer, and stop it for hours. If a package fails, the installed one stays as it was.
 If the power fails, run `makeall` again: it goes on from there. At its end, it tells you what

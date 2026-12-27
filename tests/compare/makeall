@@ -29,13 +29,22 @@ step() {
 	do	test -f $f && echo "$f `cksum <$f` `sed 3q $f`"
 	done
 	for f in */time */*/time
-	do	grep -v '^[0-9]*$' $f && echo "$f: no time"
+	do	test -f $f || continue
+		grep -v '^[0-9]*$' $f && echo "$f: no time"
+		# too long, or the next step would give one its turn
+		echo 600 >$f
 	done
 	echo tmp.*
 	find . -path './*/old/*' ! -type d | sort
 	cat */bad */*/bad gone 2>/dev/null
 	cat $T/sent 2>/dev/null
 	rm -f $T/sent
+}
+
+# package month: built then, in 9 seconds
+aged() {
+	echo 9 >$S/$1/time
+	touch -t 2026${2}010000 $S/$1/time
 }
 
 mkdir -p $T
@@ -195,6 +204,27 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	sed 's/echo 1/echo 2/' $S/lib/musl/build >$T/mu
 	mv $T/mu $S/lib/musl/build
 	step 'a new musl, and not the release left'
+	lib 6.0 4
+	rm $R/bin/both
+	recipe cmd/mine <<-\!
+	build() { mkdir $D/bin; echo 1 >$D/bin/mine; }
+	!
+	aged cmd/ga 02
+	step 'no turn where something fails'
+	rm -r $S/cmd/bad $S/cmd/onbad $S/cmd/clash $S/cmd/lay $S/cmd/nover
+	aged cmd/mine 03
+	aged cmd/ga 02
+	step 'the turn of the oldest'
+	aged lib/musl 02
+	step 'the turn of musl'
+	step 'whose copies stay as they were'
+	aged cmd/mine 03
+	aged cmd/mu 02
+	step 'no turn for one that you went back from'
+	aged cmd/uses 02
+	rm $R/lib/liblb.so*
+	echo '# more' >>$S/cmd/mine/build
+	step 'a turn that fails, after what is new'
 	) 2>&1 | sed 's/tmp\.[A-Za-z0-9]*/tmp.X/g; s/^index [0-9a-f.]*/index/'
 	echo '=== end'
 done >$T/both

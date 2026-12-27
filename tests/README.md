@@ -98,13 +98,13 @@ to see the difference show.
   did not, and a menu under test turned the real Wi-Fi off. A stand-in fails only by `exit 1`: read with
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
-- `compare/makeall old new` takes both versions of `makeall` through some forty steps in a
+- `compare/makeall old new` takes both versions of `makeall` through some fifty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
-  to, a run cut short. It takes a minute, and nothing it does leaves `/tmp`.
+  to, a run cut short, an old package's turn. It takes a minute, and nothing it does leaves `/tmp`.
 
-- `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r` and of `-b`, as
-  a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
+- `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r`, of `-b` and of
+  a package's turn, as a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
   cut. It takes half a minute, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
   after each change to `makeall`. `STEP` is the milliseconds between two cuts, where you want others.
   On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
