@@ -40,6 +40,26 @@ starting with $6$;
 then seven colons, as the fields other systems put there are unused here.
 .IR Passwd (1)
 writes it.
+.PP
+The people are in /etc alone, and not in /usr/src/root/etc, which has the accounts of the system:
+.IR install
+puts you there, and
+.IR makeall (8)
+keeps who is there.
+To add bob, become root with
+.IR su (1),
+and write a line here with a number that nobody has,
+one in shadow, which is bob:!:::::::,
+and bob in the groups of
+.IR group (5)
+that bob needs.
+Then:
+.PP
+.nf
+	cp \-R /usr/src/home /usr/bob
+	chown \-R bob:wheel /usr/bob
+	passwd bob
+.fi
 .SH FILES
 /etc/passwd, /etc/shadow
 .SH "SEE ALSO"

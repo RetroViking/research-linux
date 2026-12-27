@@ -1,7 +1,4 @@
 #!/bin/sh
-# installs Research Linux on a whole disk, as README.md says
-# run on Arch's ISO, in UEFI mode, online, with firmware_class.dyndbg=+p
-# run again on the same disk, it goes on where it stopped
 set -e
 r=RetroViking/research-linux
 die() { echo "install: $*" 1>&2; exit 1; }
@@ -9,6 +6,7 @@ test -d /sys/firmware/efi || die 'boot the ISO in UEFI mode'
 # the kernel then logs each firmware file a driver loads
 grep -q 'firmware_class\.dyndbg=+p' /proc/cmdline ||
 die 'boot the ISO with firmware_class.dyndbg=+p (README.md says how)'
+
 # what a run that stopped left mounted
 swapoff -a
 umount -R /mnt 2>/dev/null || :
@@ -32,21 +30,17 @@ case $user in
 ''|[!a-z]*|*[!a-z0-9_-]*)
 	die 'a name is lowercase letters, digits, - and _'
 esac
-
-# $1's password as in /etc/shadow, in SHA-512, which musl's crypt reads
-# p is the disk's prefix, as the shell has no local variables
-pw() {
-	until	echo -n "Password for $1: "; read -r w
+stty -echo
+for i in root $user
+do	until	echo -n "Password for $i: "; read -r w
 		echo; echo -n 'Again: '; read -r q; echo
 		test "$w" = "$q" && test -n "$w"
 	do	echo 'They differ, or are empty.'
 	done
-	s="$s$1:`printf '%s\n' "$w" | openssl passwd -6 -stdin`:::::::
+	# SHA-512, which musl's crypt reads
+	s="$s$i:`printf '%s\n' "$w" | openssl passwd -6 -stdin`:::::::
 "
-}
-stty -echo
-pw root
-pw $user
+done
 stty echo
 
 if test -f /mnt/installing
@@ -54,8 +48,7 @@ then	test -d /mnt/usr/$user ||
 	die 'the install that stopped was for another name'
 	mount ${p}1 /mnt/boot
 	swapon /mnt/swapfile
-else	# the ESP, then the root
-	sfdisk -q --wipe always $disk <<EOF
+else	sfdisk -q --wipe always $disk <<EOF
 label: gpt
 size=512M, type=U
 type=L
@@ -72,14 +65,34 @@ EOF
 	touch /mnt/installing
 fi
 log=/mnt/usr/$user/install.log
-echo "It runs alone now, for an hour or so: $log has the details."
+echo "
+It works alone now, in three steps. Its last line shows the minutes of the
+step, what came from the network, and what it does. While that line changes,
+all is well. A server that is silent for 30 seconds stops it: run it again.
+$log has all that it says.
+"
 
 set +e
 (
 set -e
-# for sys/fit: the modules, less the ISO's own, their firmware, the microcode
 i=/mnt/iso
 mkdir -p $i
+curl -fsSLo $i/list https://api.github.com/repos/$r/releases/tags/packages
+set -- `sed -n 's/.*"browser_download_url": "\(.*\)"/\1/p' $i/list`
+n=`awk '/"size":/ { n += $2 } END { print int(n / 1e6) }' $i/list`
+echo "install: 1 of 3: the packages, $n MB"
+n=0
+for u
+do	n=`expr $n + 1`
+	echo "package $n of $#, ${u##*/}"
+	# saved first, as bsdtar takes a failed download for an empty archive
+	curl -fsSL -y 30 -o $i/a $u
+	bsdtar -xpf $i/a --numeric-owner -C /mnt
+done
+test -x /mnt/bin/sh || die "no packages: $r has no release named packages"
+
+echo 'install: 2 of 3: the sources, and your settings'
+# for sys/fit, which cannot see the ISO from the chroot
 zcat /proc/config.gz >$i/config
 lsmod | grep -Ev '^(squashfs|overlay|loop) ' >$i/lsmod
 journalctl -kb -o cat | sed -n 's/.*Loaded FW: \([^,]*\), sha256.*/\1/p' |
@@ -89,15 +102,6 @@ case `grep -m1 vendor_id /proc/cpuinfo` in
 *Intel)	printf 'intel-ucode/%02x-%02x-%02x\n' $1 $2 $3;;
 *AMD)	printf 'amd-ucode/microcode_amd_fam%02xh.bin\n' $1
 esac >>$i/loaded
-
-echo 'install: the packages'
-# saved first, or a failed download is an empty one, skipped in silence
-curl -fsSLo $i/list https://api.github.com/repos/$r/releases/tags/packages
-sed -n 's/.*"browser_download_url": "\(.*\)"/\1/p' $i/list | while read u
-	do	curl -fsSLo $i/a $u
-		bsdtar -xpf $i/a --numeric-owner -C /mnt
-	done
-test -x /mnt/bin/sh || die "no packages: $r has no release named packages"
 chown -R 1000:998 /mnt/usr/src $i
 echo -n "$s" >/mnt/etc/shadow
 chmod 600 /mnt/etc/shadow
@@ -114,7 +118,6 @@ chmod 600 /mnt/etc/shadow
 } >/mnt/etc/wpa_supplicant.conf
 chmod 600 /mnt/etc/wpa_supplicant.conf
 
-echo 'install: the kernel, and your /etc'
 # rslave, or unmounting them would unmount the ISO's own
 for d in dev sys
 do	mount --rbind /$d /mnt/$d
@@ -126,10 +129,10 @@ mount -t tmpfs tmpfs /mnt/tmp
 chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/$user USER=$user \
 	PATH=/usr/lib/build:/bin TERM=$TERM \
 	GIT_COMMITTER_NAME=$user GIT_COMMITTER_EMAIL=$user@localhost \
+	GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 \
 	r=$r esp=${p}1 sh -e <<'EOF'
 cd /usr/src
-# the repo, around the lists and versions the packages brought
-# then this machine's ESP, swap file and user, in place of m
+# not a clone, as the packages have brought files here
 # whole, or from the start: .git is there before the files are
 test -f /iso/cloned || {
 	rm -rf .git
@@ -137,28 +140,56 @@ test -f /iso/cloned || {
 	git remote add origin https://github.com/$r
 	git fetch -q origin master
 	git checkout -qf master
-	sed -i "/sda2\|^\/mnt/d; s|/dev/sda1|$esp|" root/etc/fstab
-	sed -i 's|^ln -s .* /dev/swap$|ln -s /swapfile /dev/swap|' root/etc/rc
-	sed -Ei "s#(^|[ :/])m([ :/]|\$)#\1$USER\2#g" \
-		root/etc/passwd root/etc/group
 	cp -R home/* /usr/$USER
 	sync
 	touch /iso/cloned
 }
-./makeall root sys
+# you and your disk, which are in /etc alone, over those of who packed it
+cd root/etc
+mkdir /tmp/etc
+{	cat passwd
+	echo $USER:x:1000:998::/usr/$USER:/bin/ksh
+} >/tmp/etc/passwd
+sed "s/^\(wheel\|audio\|video\|input\):.*/&$USER/" group >/tmp/etc/group
+{	cat fstab
+	echo "$esp	/boot	vfat	rw	0 0"
+} >/tmp/etc/fstab
+doas cp /tmp/etc/* /etc
+cd /usr/src
+./makeall root
+# the 4 processors of an i3-4030U take 35 minutes
+n=`grep -c ^processor /proc/cpuinfo`
+n=`expr 140 / $n + 1`
+echo "install: 3 of 3: the kernel, some $n minutes"
+./makeall sys
 EOF
 umount -R /mnt/dev /mnt/sys /mnt/proc /mnt/tmp
 rm -r $i
 # rootwait, as a USB disk comes late
-boot() {
-	efibootmgr -q -c -d $disk -p 1 -L "$1" -l "$2" \
-		-u "root=${p}2 ro rootwait"
-}
 # each goes first in the boot order, so the usual one is last
 # olinux comes with the first update
-boot 'Research Linux, old kernel' '\olinux'
-boot 'Research Linux' '\linux'
+efibootmgr -q -c -d $disk -p 1 -L 'Research Linux, old kernel' \
+	-l '\olinux' -u "root=${p}2 ro rootwait"
+efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' \
+	-l '\linux' -u "root=${p}2 ro rootwait"
 rm /mnt/installing
 echo "install: done: reboot, and log in as $user"
-) 2>&1 | tee $log | grep -E '^(==|install:)|failed|override'
+) 2>&1 | tee $log | {
+	# read fails with 1 at the end, and with more after 2 silent seconds
+	while	IFS= read -r -t 2 x
+		e=$?
+		test $e != 1
+	do	case $e,$x in
+		0,install:*|0,==*|0,*failed*|0,*override*)
+			printf '\r\33[K%s\n' "$x"
+			l= SECONDS=0;;
+		0,*)	l=$x
+		esac
+		n=`awk '{ n += $1 } END { print int(n / 1e6) }' \
+			/sys/class/net/*/statistics/rx_bytes`
+		printf '\r\33[K%3d min %5d MB  %.50s' \
+			`expr $SECONDS / 60` $n "$l"
+	done
+	printf '\r\33[K'
+}
 tail -1 $log | grep -q '^install: done' || tail $log

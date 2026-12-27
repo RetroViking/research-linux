@@ -501,14 +501,14 @@ mend a file system, and make one
 .IP firefox/
 Firefox's settings, for every user
 .IP fstab
-the file systems to mount,
+the file systems to mount, each computer's own,
 .IR fstab (5)
 .IP getty
 part of
 .IR login (1),
 .IR getty (8)
 .IP group
-group file,
+group file, each computer's own,
 .IR group (5)
 .IP halt
 stops the computer: the last line of shutdown
@@ -547,7 +547,7 @@ mounted file table: a link to /proc/self/mounts
 mounts an Android phone, for mountctl,
 .IR mtpfs (8)
 .IP passwd
-password file,
+password file, each computer's own,
 .IR passwd (5)
 .IP profile
 read first by every login shell,
@@ -811,7 +811,7 @@ where other file systems are mounted
 .IP /proc/
 the kernel's answers about processes, and about itself (5)
 .IP /swapfile
-the swap file, on a system that has a disk of its own (else rc says where)
+the swap file, or a link to it, where another disk has it
 .IP /sys/
 the kernel's answers about devices
 .IP /tmp/

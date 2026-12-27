@@ -34,6 +34,11 @@ as it does the root, or 0: for ext4 alone, on a disk that is always there
 .PD
 .PP
 Lines that start with # are comments.
+.PP
+The disks of a computer are in its own /etc/fstab alone, where you add one.
+/usr/src/root/etc/fstab has what is the same on every computer, and
+.IR makeall (8)
+installs the lines of both.
 .SH FILES
 /etc/fstab
 .SH "SEE ALSO"

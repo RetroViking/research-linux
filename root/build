@@ -1,16 +1,21 @@
 # /etc, v7's scripts, the pages, the layout's links and mount points
 build() {
+	cp -R bin etc usr $D
+	# the people and the disks are each computer's own: its /etc keeps them
+	# the first line of a name counts, and who is in a group is in /etc's
+	awk -F: '!n[$1]++' etc/passwd /etc/passwd >$D/etc/passwd
+	awk '!n[/^#/ ? $0 : $2]++' etc/fstab /etc/fstab >$D/etc/fstab
+	awk -F: '!n[$1]++' /etc/group etc/group >$D/etc/group
 	# a change made in /etc itself would be lost
 	# newer than files: since makeall installed it
 	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files \
 		2>/dev/null | while read f
-		do	cmp -s $f .$f || echo $f
+		do	cmp -s $f $D$f || echo $f
 		done`
 	case $e in
 	?*)	die root: you changed $e: \
 			put the change in $S/root/etc too, or undo it
 	esac
-	cp -R bin etc usr $D
 	mkdir $D/dev $D/mnt $D/proc $D/sys $D/tmp
 	chmod 1777 $D/tmp
 	ln -s ../bin $D/usr/bin

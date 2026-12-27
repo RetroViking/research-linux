@@ -57,7 +57,7 @@ def fetch():
 def script(clone):
 	s = text
 	for a, b in [('/sys/firmware/efi', '/etc'),
-			('/proc/config.gz', '/dev/null'), ('./makeall root sys', './makeall root'),
+			('/proc/config.gz', '/dev/null'), ('./makeall sys', ':'),
 			('mount -t tmpfs tmpfs /mnt/tmp\n', '''mount -t tmpfs tmpfs /mnt/tmp
 				mkdir /mnt/tmp/repo
 				mount -t hostfs -o hostfs=/usr/src none /mnt/tmp/repo\n'''),
@@ -149,11 +149,13 @@ for disk in 'whole', 'cut':
 	s = boot(2, ['mem=400M', 'root=/dev/ubdb2', 'ro', 'ubd1=' + disk],
 		[(b'login: ', user), (b'assword: ', pw), (b'% ', 'PS1=; stty -echo'),
 		(b'', 'id -un; doas id -un; df /boot | tail -1; cut -c1-9 /proc/swaps; ' +
+			'cat /etc/passwd /etc/group /etc/fstab; ' +
 			'cd /usr/src; git status --short; git branch; echo OVER')],
 		b'OVER\n', 60)
 	check('it boots, and lets %s in' % user, all(re.search(x, s, re.M) for x in
 		('^anna$', '^root$', '^/dev/ubdb1 .*/boot$', '^/swapfile$',
-		'M root/etc/passwd', r'^\* master$')), s)
+		'^anna:x:1000:', '^wheel:x:998:anna$', r'^\* master$')) and
+		not re.search(r'^ M |/usr/m\b|:m$|/mnt', s, re.M), s)
 	os.remove(disk)
 print('%d wrong' % wrong)
 sys.exit(wrong > 0)

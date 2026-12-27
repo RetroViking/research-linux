@@ -32,7 +32,7 @@ mkdir /dev/pts /dev/shm
 ln -s /proc/self/fd /dev/fd
 /etc/mount -a
 : the swap device of v7
-ln -s /mnt/swapfile /dev/swap
+ln -s /swapfile /dev/swap
 /etc/swapon /dev/swap
 : linkdown leaves a cable that is out
 while read k v
