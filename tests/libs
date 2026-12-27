@@ -21,22 +21,25 @@ def loads(names):
 			todo += lib[x]
 	return seen
 
+# Firefox comes in many files, and GTK's modules are its own
+who = lambda f: "firefox" if re.search("/(firefox|gtk-3.0)/", f) else os.path.basename(f)
 users, start = collections.defaultdict(set), {}
 # the modules of /lib are in directories of their own
 for f in files("/bin") + files("/etc") + files("/usr/lib") + files("/usr/games") + [f for d in glob.glob("/lib/*/") for f in files(d)]:
 	# a module of Python's, X's or GTK's is loaded by its program
 	if f.endswith((".so", ".bin")) or ".so." in f or os.access(f, os.X_OK) and open(f, "rb").read(4) == b"\x7fELF":
 		if (n := dynamic(f)) is not None:
-			for x in (l := loads(n)): users[x].add(os.path.basename(f))
+			for x in (l := loads(n)): users[x].add(who(f))
 			if not ".so" in f or "libxul" in f: start[os.path.basename(f)] = len(l)
 inner = {y for n in lib.values() for y in n}
 
 size = sum(os.path.getsize("/lib/" + x) for x in lib)
 print(f"{len(lib)} shared libraries, {size / 1e6:.0f} MB; {len(glob.glob('/lib/*.a'))} archives, {len(glob.glob('/lib/*.o'))} objects")
 print("loaded at a start:", ", ".join(f"{p} {n}" for p, n in sorted(start.items(), key=lambda x: -x[1])[:12]))
-short = lambda l: " ".join(sorted(re.sub(r"\.so.*", "", x) for x in l))
+cut = lambda x: re.sub(r"\.so.*", "", x)
+short = lambda l: " ".join(sorted(map(cut, l)))
 print("asked for by nothing, but by name perhaps:", short(x for x in lib if not users[x] and x not in inner))
-print("used by one program:", " ".join(f"{re.sub(r'.so.*', '', x)}({next(iter(users[x]))})" for x in sorted(lib) if len(users[x]) == 1))
+print("used by one program:", " ".join(f"{cut(x)}({next(iter(users[x]))})" for x in sorted(lib) if len(users[x]) == 1))
 package = {}
 for f in glob.glob("/usr/src/*/*/files"):
 	for x in open(f): package[os.path.basename(x.strip())] = f.split("/")[4]

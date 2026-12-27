@@ -110,7 +110,7 @@ $
 
 ## `/lib`, a step at each visit
 
-The README's goal of years, the user's word since 2026-12-27: fewer shared libraries, until archives and objects are most of what is there. `./libs` says where it stands. Take one step at each visit, and write the new numbers in `log`. On the first day: 96 shared libraries, 30 archives, 5 objects; `mpv` loads 48, and `dwm` 14, of which 8 are X's and 4 draw letters.
+The README's goal of years, the user's word since 2026-12-27: fewer shared libraries, until archives and objects are most of what is there. `./libs` says where it stands. Take one step at each visit, and write the new numbers in `log`. On the first day: 96 shared libraries, 30 archives, 5 objects; `mpv` loads 48 (95 and 45 since test 05 of the same day), and `dwm` 14, of which 8 are X's and 4 draw letters.
 
 The first question is always the first of the README's three: does what wants it have to be here? Then these, the most for the least building first:
 
@@ -122,7 +122,7 @@ The first question is always the first of the README's three: does what wants it
 | FFmpeg's seven | 6 | FFmpeg, 25 minutes, and mpv |
 | LibreSSL's three, libwebp's four, libva's three | 7 | five minutes |
 
-That is 54 in the place of 96, and no program lost. The libraries with one user that `./libs` still names have their reason in recipe(5). recipe(5) says how pieces are joined, as libxcb's were. What comes built, as Firefox, asks for each piece by its name: a link with that name leads to the one file, which the loader opens once. Before each step, `nm -g --defined-only` on the pieces: two functions of one name are a clash, and `ld` is silent if one is weak.
+That is 53 in the place of 95, and no program lost. The libraries with one user that `./libs` still names have their reason in recipe(5), but for Firefox's, which wait for the third step. recipe(5) says how pieces are joined, as libxcb's were. What comes built, as Firefox, asks for each piece by its name: a link with that name leads to the one file, which the loader opens once. Before each step, `nm -g --defined-only` on the pieces: two functions of one name are a clash, and `ld` is silent if one is weak.
 
 ## What found the most, the first time (2026-12-22)
 
