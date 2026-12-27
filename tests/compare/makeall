@@ -87,6 +87,12 @@ do	(
 	step 'trim nothing' -r
 	rm -rf $S/cmd/ga/src
 	step 'a fresh clone' ga
+	i=`cd $R/bin; ls -i ga gset`
+	step 'built again, and the same' ga
+	test "$i" = "`cd $R/bin; ls -i ga gset`" ||
+	echo 'files that are the same were replaced'
+	chmod 755 $R/bin/gset
+	step 'but for its mode' ga
 	cd $U/ga
 	echo >y
 	commit two

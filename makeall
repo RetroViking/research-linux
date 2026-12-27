@@ -51,7 +51,8 @@ GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
 CCOBJ=$S/obj
 mkdir -p obj
 export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
-	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME GIT_TERMINAL_PROMPT
+	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
+	GIT_TERMINAL_PROMPT
 
 # file is for tests/compare/makeall
 curl() {
@@ -738,12 +739,20 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		done
 		cat version 2>/dev/null >old/.version || :
 		cp files old/.files' sh ${again:-$how} <files
+	# the files that are as they were, but a .py, whose time its .pyc has
+	o='!all,mode,uid,gid,type,size,cksum'
+	for i in $D /
+	do	sed s/.// files.new | bsdtar -cnf - --format=mtree \
+			--options "$o" -C $i -T - 2>/dev/null
+	done | sort | uniq -d | sed -n '/\.py mode=/d
+		s|^\.\(/[^ ]*\) .* size=.*|\1|p' | sort >$N/.same
 	# a new directory moves whole, with its files
 	# what is the same stays: no cut may find /bin/sh, a link, not there
+	# and no program that runs it seems to need a new start
 	# a link that mv follows goes first: to a directory, or the same file
 	# in /boot, a FAT: the old kernel first, each synced before the next
 	{	grep ^/boot/o files.new || :
-		cat files.new
+		comm -23 files.new $N/.same
 	} | doas sh -ec 'while read f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -f "$1$f" -o -d "$1$f" -o -h "$1$f" || continue

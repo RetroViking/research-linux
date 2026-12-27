@@ -189,6 +189,7 @@ box() {
 	sed "s|^S=/usr/src|S=$S|
 		/doas sh -e*c '/,/'/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|-C / -T -|-C \$R -T -|
+		s|for i in \$D /$|for i in \$D \$R|
 		/-h \"\\\$f\" && [ce]/s|\"\\\$f\"|\"\$R\$f\"|g
 		s|^\(	*\)PATH=/bin$|\1PATH=\$T/bin:/bin|
 		/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
