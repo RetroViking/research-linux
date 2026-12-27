@@ -226,6 +226,9 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	aged cmd/ga 04
 	rm $R/lib/liblb.so*
 	step 'a turn that fails, after what is new, and one after it'
+	aged cmd/mine 02
+	step 'the turn of one that has a release before'
+	step 'to which it still goes back' -b mine
 	lib 7.0 5
 	rm $U/lb-7.0.tar.gz
 	aged cmd/uses 02

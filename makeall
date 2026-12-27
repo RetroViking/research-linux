@@ -353,7 +353,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		exit 2
 	esac
 
-	how=build m=
+	how=build m= again=
 	# a -b that was cut short goes on first
 	test -z "$opt" -a -d $P/back && opt=-b why=$p
 	case $opt,$why in
@@ -371,7 +371,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	'')	die "$p: no release found";;
 	"$b")	test "$why" -a "$opt" != -n || exit 2
 		case $why,$broke in
-		turn,)	m="$m, its turn";;
+		turn,)	again=again m="$m, its turn";;
 		turn,*)	exit 2
 		esac
 	esac
@@ -636,8 +636,10 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	# 700, as an old setuid program may have a hole
 	# no version, where the last run was cut before it wrote one
 	# a -b that was cut short has it in old already
+	# and a turn leaves there the release before
 	test -f files && doas sh -ec 'case $1 in
-		back)	if [ -f old/.files ]
+		back|again)
+			if [ -f old/.files ]
 			then	exit
 			fi;;
 		*)	rm -rf back
@@ -653,7 +655,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			fi
 		done
 		cat version 2>/dev/null >old/.version || :
-		cp files old/.files' sh $how <files
+		cp files old/.files' sh ${again:-$how} <files
 	# a new directory moves whole, with its files
 	# what is the same stays: no cut may find /bin/sh, a link, not there
 	# a link that mv follows goes first: to a directory, or the same file
@@ -717,8 +719,8 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	sync
 	# with -r, and in its turn, it keeps its time
 	# or what holds a copy of p is built again
-	case $how,$why,$v in
-	trim,*|*,turn,"$b")	;;
+	case $how$again in
+	trim|*again)	;;
 	*)	echo "$v" >version
 	esac
 	case $how in
