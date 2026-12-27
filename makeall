@@ -298,9 +298,9 @@ esac
 turn= o=$N
 case $opt$# in
 0)	for b in */build */*/build
-	do	f=${b%build}time t=`cat ${b%build}time 2>/dev/null`
-		test ${t:-600} -lt 600 -a ! -f ${b%build}bad -a $f -ot $o &&
-		o=$f turn=${b%/build}
+	do	b=${b%/build} t=`cat $b/time 2>/dev/null`
+		test ${t:-600} -lt 600 -a ! -f $b/bad -a $b/time -ot $o &&
+		o=$b/time turn=$b
 	done
 esac
 
