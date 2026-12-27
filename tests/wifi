@@ -4,7 +4,7 @@ T=`mktemp -d`
 trap 'rm -rf $T' 0
 trap 'exit 1' 1 2 15
 
-: the system has none that plays an access point
+: ours plays no access point
 if [ ! -x ap ]
 then	r=../../cmd/wpa_supplicant
 	git -C $r/src archive HEAD | bsdtar -xf - -C $T
@@ -40,22 +40,17 @@ cat >/tmp/offered
 a=`sed -n 1p /tmp/answers`
 sed 1d /tmp/answers >/tmp/x
 mv /tmp/x /tmp/answers
-test "$a" && { grep "$a" /tmp/offered || echo "$a"; } | sed -n 1p | grep .
+test "$a" && { grep "$a" /tmp/offered || echo "$a"; } | sed 1q
 !
 cat >$T/n/etc/stub/notify-send <<\!
 #!/bin/sh
-for i
-do	case $i in
-	/x/*)	shift 2;;
-	-t)	exit
-	esac
-done
-echo "$1" >/tmp/said
+shift 2
+test "$1" = -t || echo "$1" >/tmp/said
 !
 chmod 755 $T/n/etc/stub/*
 
 cat >$T/n/etc/try <<\!
-w='wpa_cli -i wlan0' PIX=/x PATH=/etc/stub:/bin
+w='wpa_cli -i wlan0' PIX=/x PATH=/etc/stub:$PATH
 export PIX PATH
 : hotplug gave wlan1 to the system, and here it is the access point
 doas pkill -f wlan1
@@ -89,33 +84,30 @@ try() {
 	*)	echo "$what: $got, not $want"
 	esac
 }
-case $1 in
-1)	try 'a new network' 'Joining home, joined, 1 saved' home secret123
-	try 'turned off' 'Wi-Fi disabled, not joined, 1 saved' Turn
-	try 'turned on' 'Wi-Fi enabled, joined, 1 saved' Yes
-	try forgotten 'home forgotten, not joined, 0 saved' Forget home;;
-2)	try 'a wrong password' \
-		'home refused the password, not joined, 0 saved' home wrongpass
-	try 'a short one' 'Not joining home, not joined, 0 saved' home short
-	try Esc 'Not joining home, not joined, 0 saved' home
-	try 'the right one' 'Joining home, joined, 1 saved' home secret123;;
-3)	try 'a new network' 'Joining home, joined, 1 saved' home secret123
-	try left 'home disconnected, not joined, 1 saved' Disconnect
-	try 'joined again' 'Joining home, joined, 1 saved' 'Connect home'
-	doas pkill -x ap
-	sed 's/secret123/changed99/' /etc/ap.conf >/tmp/ap.conf
-	doas /etc/ap -B -i wlan1 -c /tmp/ap.conf >/dev/null
-	sleep 5
-	try 'its password changed' \
-		'home refused its password, not joined, 1 saved' 'Connect home'
-esac
 !
 
-for i in 1 2 3
-do	./ask -n $T/n "sh /etc/try $i" >$T/$i 2>&1 &
-done
+: ask waits 60 seconds for each of these, and no longer
+on='joined, 1 saved' off='not joined, 1 saved' no='not joined, 0 saved'
+./ask -n $T/n '. /etc/try' \
+	"try 'a new network' 'Joining home, $on' home secret123" \
+	"try 'turned off' 'Wi-Fi disabled, $off' Turn" \
+	"try 'turned on' 'Wi-Fi enabled, $on' Yes" \
+	"try forgotten 'home forgotten, $no' Forget home" >$T/1 2>&1 &
+./ask -n $T/n '. /etc/try' \
+	"try 'wrong password' 'home refused the password, $no' home wrongpass" \
+	"try 'a short one' 'Not joining home, $no' home short" \
+	"try Esc 'Not joining home, $no' home" \
+	"try 'the right one' 'Joining home, $on' home secret123" >$T/2 2>&1 &
+./ask -n $T/n '. /etc/try' \
+	"try 'a new network' 'Joining home, $on' home secret123" \
+	"try left 'home disconnected, $off' Disconnect" \
+	"try 'joined again' 'Joining home, $on' 'Connect home'" \
+	'doas pkill -x ap; sed s/secret/changed/ /etc/ap.conf >/tmp/ap.conf' \
+	'doas /etc/ap -B -i wlan1 -c /tmp/ap.conf >/dev/null; sleep 5' \
+	"try 'a new password' 'home refused its password, $off' home" \
+	>$T/3 2>&1 &
 wait
-cat $T/[123] | sed '/^\$ /d' >$T/out
+sed '/^\$ /d' $T/[123] >$T/out
 grep -v '^ok$' $T/out
 echo "`grep -c . $T/out` answers, `grep -vc '^ok$' $T/out` wrong"
 test `grep -c '^ok$' $T/out` = 12
