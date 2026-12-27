@@ -32,3 +32,13 @@ doas /etc/dmesg | sed -n 's/^<[0-3]>/kernel: /p
 # lagging: the computer was busy for a moment
 sed -n '/"fbdev"\|"vesa"\|lagging/d
 	s/^\[.*\] (EE) /X: /p' $HOME/local/var/state/xorg/Xorg.0.log
+# what a change left for a start to prove, gone once it has nothing to say
+f=$HOME/local/var/state/boot
+if [ -f $f ]
+then	x=`sh $f 2>&1`
+	case $x in
+	'')	rm $f;;
+	*)	echo "$x"
+	esac
+fi
+exit 0

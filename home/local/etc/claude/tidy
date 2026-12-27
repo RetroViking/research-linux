@@ -62,7 +62,7 @@ sed -n '
 	echo -n 'If that was coding work, do the steps in the section of your '
 	echo -n 'global CLAUDE.md headed When a coding task is done, unless '
 	echo you already have. Otherwise stop.
-	# live scripts without the x they have here: X needs that of xinitrc
+	# live scripts without the x they have here
 	git -C /usr/src ls-files -s home | sed -n 's/^100755.*	home//p' |
 	while read i
 	do	if [ -f $HOME$i -a ! -x $HOME$i ]
