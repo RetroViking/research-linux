@@ -1,3 +1,4 @@
 git=https://gitlab.freedesktop.org/xorg/lib/libxkbfile.git
 ref='tags/libxkbfile-1.*'
 deps=libX11
+conf=-Ddefault_library=static
