@@ -55,7 +55,7 @@ export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
 	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
 	GIT_TERMINAL_PROMPT
 
-# file is for tests/compare/makeall
+# file is for tests/compare/makeall, and libX11's recipe
 curl() {
 	command curl --proto =https,file --connect-timeout 30 -y 30 "$@"
 }
@@ -388,10 +388,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		why=$q
 	done
 	# deps can miss what it links (dwm's fontconfig comes through libXft)
-	# but nothing here links what comes already built
-	if test -s gone -a -f $P/files -a "$git$url"
-	then	case `links $P/files` in ?*) why=soname; esac
-	fi
+	# but nothing here links what comes already built, which has ver alone
+	case $git$url,$ver in
+	,?*)	;;
+	*)	test -s gone -a -f $P/files &&
+		case `links $P/files` in ?*) why=soname; esac
+	esac
 	case " $* " in *" $p "*) why=$p; esac
 
 	test -f $P/unsent -a -z "$opt" && up
@@ -543,8 +545,10 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			else	# in $D, as gcc's source overfills /tmp
 				# --sparse, as skip's are outside the checkout
 				mkdir $D/s
-				eval "unpack \"$url\" -C $D/s \
-					${tar:---strip-components 1}"
+				for i in $v
+				do	eval "unpack \"$url\" -C $D/s \
+						${tar:---strip-components 1}"
+				done
 				new=`export GIT_INDEX_FILE=$D/i \
 						GIT_WORK_TREE=$D/s
 					git add --sparse -Af &&

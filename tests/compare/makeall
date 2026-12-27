@@ -313,6 +313,39 @@ false/' $S/cmd/mu/build >$T/mu
 	mv $T/mu $S/cmd/mu/build
 	step 'one that does not build, and no matter to the others' -cmp
 	git -C $S/cmd/ga/src status --short
+
+	# ours has no git, no address and no ver, as what is written here
+	recipe cmd/ours <<-!
+	deps=lz
+	build() {
+		mkdir \$D/bin
+		echo 'int lz(void); int main(void) { return lz(); }' >\$D/z.c
+		\$CC -o \$D/bin/ours \$D/z.c -L\$R/lib -llz
+		rm \$D/z.c
+	}
+	!
+	w='lz ours'
+	for n in 1 2
+	do	recipe lib/lz <<-!
+		ver='echo $n'
+		build() {
+			mkdir \$D/lib
+			echo 'int lz(void) { return 1; }' >lz.c
+			\$CC -shared -fPIC -Wl,-soname,liblz.so.$n \\
+				-o \$D/lib/liblz.so.$n lz.c
+		}
+		!
+		step "a library of what is written here, $n" $w
+		w=lz
+	done
+
+	recipe lib/pair <<-!
+	url='file://$U/\$i.tar.gz' ver='echo lb-1.0 lb-2.0'
+	tar="-s '/-\([12]\)\.0/\1/'"
+	build() { mkdir \$D/lib; cat lb1/lb.c lb2/lb.c >\$D/lib/pair; }
+	!
+	step 'a package in two files' pair
+	cat $R/lib/pair
 	) 2>&1 | sed "s|$T/$v|$T|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g
 		s/^index [0-9a-f.]*/index/" >$T/$v.said &
 done
