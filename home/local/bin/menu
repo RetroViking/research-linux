@@ -157,7 +157,7 @@ shutdown)
 	esac;;
 
 sybil)
-	if [ -e $DOTS/bin/sybil-add ]
+	if [ -f $DOTS/bin/sybil-add ]
 	then	st -n floatterm -g 60x1 -e sh -c 'read -r i
 			test "$i" && setsid -f sybil-add "$i"'
 	else	notify-send 'Script is missing'

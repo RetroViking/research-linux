@@ -68,7 +68,8 @@ cmd bulk-rename ${{
 	$EDITOR $new
 	test `wc -l <$new` -ne `wc -l <$old` && exit
 	paste $old $new | while IFS='	' read src dst
-	do	test "$src" = "$dst" || test -e "$dst" || mv -- "$src" "$dst"
+	do	test "$src" = "$dst" || test -f "$dst" || test -d "$dst" ||
+		mv -- "$src" "$dst"
 	done
 	lf -remote "send $id unselect"
 }}

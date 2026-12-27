@@ -26,6 +26,14 @@ do	: a function that recipes call stays one, in makeall alone
 		cut = note && $NF ~ open ? FNR : 0
 	}
 	note { next }
+	here && /(^|[;&|({]|then|do|else) *((test|\[) (!|-z)|!) [^|&]*\|\|/ {
+		say(FNR, "says no twice: if, with the test turned round")
+	}
+	# what Korn runs has it, and tests look at devices too
+	here && /(test|\[|-a|-o|!) -e / &&
+	f !~ /(ch|status|hotplug|previewer)$|tests\// {
+		say(FNR, "no -e in the test of v7 and Heirloom: -f, -d or -h")
+	}
 	# -Dname=value is the long option of meson
 	here && gsub(/(^|[ \047"`])(--[a-z]|-D[a-z][^ =]*=)/, "&") > 2 {
 		say(FNR, "a line for each long option, or for two short ones")

@@ -103,7 +103,10 @@ unsend() {
 				s/.*"\(https[^"]*\)".*/\1/p
 			}'`
 	to=$1
-	test "$to" && { test ! "$2" || github -X DELETE $2; }
+	test "$to" || return
+	if [ "$2" ]
+	then	github -X DELETE $2
+	fi
 }
 
 # the newest version on page $1, where pattern $2 has its \(...\)
@@ -299,7 +302,10 @@ src() {
 	# what a run cut short leaves: git's locks, a rebase not stopped for you
 	# and what a build changed, which would pass for yours
 	find .git -name '*.lock' -exec rm -f {} +
-	test ! -f .git/building || { git checkout -qf; rm .git/building; }
+	if [ -f .git/building ]
+	then	git checkout -qf
+		rm .git/building
+	fi
 	if test -d .git/rebase-merge -a ! -f .git/rebase-merge/stopped-sha
 	then	rm -r .git/rebase-merge
 		git checkout -qf master
@@ -308,10 +314,13 @@ src() {
 	case `git status --porcelain --untracked-files=no` in
 	?*)	die "$p: commit or undo your changes in $P/src"
 	esac
-	test ! -d .git/rebase-merge -a ! -d .git/rebase-apply ||
-	die "$p: finish the rebase or git am in $P/src"
+	if [ -d .git/rebase-merge -o -d .git/rebase-apply ]
+	then	die "$p: finish the rebase or git am in $P/src"
+	fi
 	if test "$v" != "`git config makeall.version`"
-	then	! on || (cd ..; patches)
+	then	if on
+		then	(cd ..; patches)
+		fi
 		get
 		# quoted: empty, as a full disk leaves it, it would mean HEAD
 		git branch -f upstream "$new"
@@ -326,7 +335,9 @@ src() {
 				'then git rebase --continue'
 		else	git checkout -qfB master upstream
 			set -- ../*.patch
-			test ! -f "$1" || git am -q "$@"
+			if [ -f "$1" ]
+			then	git am -q "$@"
+			fi
 		fi
 		# packed; old releases go once the reflog forgets them (90 days)
 		git gc -q
@@ -345,7 +356,9 @@ src() {
 	esac
 	git clean -fdxq
 	# one time for all, or made files look older than their sources
-	test ! "$url" || find . -exec touch -r . {} +
+	if [ "$url" ]
+	then	find . -exec touch -r . {} +
+	fi
 }
 
 # deletes what makeall(8) lists as unused, and rm's files, with their pages
@@ -355,7 +368,8 @@ trim() (
 	# a release moved or dropped them, or never had them
 	# or, with -r, the last build deleted them
 	for f in $rm
-	do	test -e "$f" -o -h "$f" -o x$opt = x-r || echo "$p: rm: no $f"
+	do	test -f "$f" -o -d "$f" -o -h "$f" -o x$opt = x-r ||
+		echo "$p: rm: no $f"
 	done
 	# -h, as a link may have lost its program already (captoinfo, tic)
 	for f in $rm
@@ -371,7 +385,7 @@ trim() (
 	# static programs link with libc.a alone
 	# an archive that stays needs its names, not its debugging tables
 	for a in `find . -name 'lib*.a' ! -name libc.a`
-	do	if [ -e ${a%.a}.so ]
+	do	if [ -f ${a%.a}.so ]
 		then	rm $a
 		else	strip -g $a
 		fi
@@ -413,7 +427,7 @@ trim() (
 		t=`readlink $f`
 		for m in usr/man/man?/${t##*/}.[0-9]*
 		do	n=${m%/*}/${f#bin/}.${m##*.}
-			test -f $m -a ! -e $n && ln -s ${m##*/} $n
+			test -f $m -a ! -f $n && ln -s ${m##*/} $n
 		done
 	done
 	# but the layout's, at the top, and mail's, empty until there is some
@@ -421,7 +435,7 @@ trim() (
 		-exec rmdir {} + 2>/dev/null || :
 	# they print a library's flags, for builds
 	for f in bin/*-config
-	do	test -e $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }
+	do	test -f $f && { mkdir -p usr/lib/build; mv $f usr/lib/build; }
 	done
 	for m in usr/man/*
 	do	case $m in
@@ -446,7 +460,7 @@ links() {
 news() {
 	d=x
 	comm $1 files files.new | while read f
-	do	test -e "$f" -o -h "$f" && continue
+	do	test -f "$f" -o -d "$f" -o -h "$f" && continue
 		case $f in
 		$d/*)	;;
 		*)	echo "$p: $2: $f"
@@ -465,7 +479,9 @@ place() {
 	# -e, so that a full disk stops it
 	# but one of -b's that was cut short has it in old already
 	test -f files && doas sh -ec 'case $1 in
-		-b)	test ! -f old/.files || exit 0;;
+		-b)	if [ -f old/.files ]
+			then	exit
+			fi;;
 		*)	rm -rf back
 		esac
 		rm -rf old
@@ -473,7 +489,7 @@ place() {
 		while read f
 		do	if [ -d "$f" -a ! -h "$f" ]
 			then	mkdir -p "old$f"
-			elif [ -e "$f" -o -h "$f" ]
+			elif [ -f "$f" -o -h "$f" ]
 			then	ln -P "$f" "old$f" 2>/dev/null ||
 				cp -P "$f" "old$f"
 			fi
@@ -491,7 +507,7 @@ place() {
 		cat files.new
 	} | doas sh -ec 'while read f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
-			test -e "$1$f" -o -h "$1$f" || continue
+			test -f "$1$f" -o -d "$1$f" -o -h "$1$f" || continue
 			if test ! -h "$f" -o ! -h "$1$f"
 			then	test "$1$f" -ef "$f" && continue
 			else	case `readlink "$f"` in
@@ -591,7 +607,7 @@ retrim() {
 	room
 	# what is there, as one cut short has deleted some already
 	while read f
-	do	test -e "$f" -o -h "$f" && echo "${f#/}"
+	do	test -f "$f" -o -d "$f" -o -h "$f" && echo "${f#/}"
 	done <files | bsdtar --uid `id -u` --gid `id -g` -cnf $D/a \
 		-C / -T -
 	bsdtar -xpf $D/a -C $D
@@ -712,7 +728,7 @@ one() (
 		exit 2
 	esac
 	# not before, or what is up to date would fail too
-	test -z "$broke" || die "$p: not built, as $broke failed"
+	case $broke in ?*) die "$p: not built, as $broke failed"; esac
 	echo "== $p $v$m"
 	(set -e; $how)
 	case $? in

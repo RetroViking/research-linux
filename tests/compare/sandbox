@@ -67,7 +67,9 @@ setup() {
 	file:*)	exec /bin/curl "$@"
 	esac
 	cat >/dev/null
-	test ! -f $T/offline || exit 6
+	if [ -f $T/offline ]
+	then	exit 6
+	fi
 	n=${u##*[/=]}
 	case $* in
 	*DELETE*)

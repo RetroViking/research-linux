@@ -202,5 +202,7 @@ sed '1,/^=== end/d; /^=== end/d' $T/both >$T/new
 diff -u $T/old $T/new
 r=$?
 echo "$r: `grep -c '^===' $T/old` steps, `grep -c . $T/old` lines"
-test ! "$SHOW" || cat $T/new
+if [ "$SHOW" ]
+then	cat $T/new
+fi
 exit $r

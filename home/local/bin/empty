@@ -1,6 +1,9 @@
 #!/bin/sh
-: empty dir, hidden files counted, fails too when dir cannot be read
+: a pattern stays as it is when it matches nothing
 test -r "$1" || exit
-for f in "$1"/* "$1"/.[!.]* "$1"/..?*
-do	test ! -e "$f" -a ! -h "$f" || exit 1
-done
+d=$1
+set -- "$d"/* "$d"/.[!.]* "$d"/..?*
+case $* in
+"$d/* $d/.[!.]* $d/..?*")	;;
+*)	exit 1
+esac

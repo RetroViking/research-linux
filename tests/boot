@@ -4,7 +4,7 @@
 # boot once: a hook at each message to Claude, which runs once after a boot
 case $1 in
 once)	read s _ </proc/uptime
-	test ${s%.*} -gt 90 -a ! -e /tmp/boot.seen || exit 0
+	test ${s%.*} -gt 90 -a ! -f /tmp/boot.seen || exit 0
 	>/tmp/boot.seen
 esac
 for p in hotplugd keyd btd wpa_supplicant cron \
@@ -12,8 +12,10 @@ for p in hotplugd keyd btd wpa_supplicant cron \
 do	pgrep -x $p >/dev/null || echo not running: $p
 done
 for i in /sys/class/net/[eu]* /sys/class/net/wl*
-do	test ! -e $i || pgrep -f "/sdhcp .*${i##*/}" >/dev/null ||
-	echo not running: sdhcp, for ${i##*/}
+do	if [ -d $i ]
+	then	pgrep -f "/sdhcp .*${i##*/}" >/dev/null ||
+		echo not running: sdhcp, for ${i##*/}
+	fi
 done
 while read d m _
 do	case $d in

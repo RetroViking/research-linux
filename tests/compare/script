@@ -46,7 +46,9 @@ case " $EATS " in
 `sed "s/^/$n< /"`"
 esac
 printf '%s\n' "$n$l" >>$RAN
-test ! -f "$CAN/$n" || . "$CAN/$n"
+if [ -f "$CAN/$n" ]
+then	. "$CAN/$n"
+fi
 exit 0
 !
 chmod 755 $T/stub
@@ -72,10 +74,10 @@ run() (
 	echo "exit $r" >>$T/said.$v
 	sed "s|$T/$v: [0-9]*:* *|script: |" $T/said.$v >$T/x
 	mv $T/x $T/said.$v
-	test ! "$SORT" || {
-		sleep 1
+	if [ "$SORT" ]
+	then	sleep 1
 		sort -o $RAN $RAN
-	}
+	fi
 	find . ! -type d | sort | while IFS= read f
 	do	if [ -h "$f" ]
 		then	echo "$f -> `readlink "$f"`"
@@ -90,7 +92,9 @@ r=0
 for x in ran said left
 do	diff -u $T/$x.old $T/$x.new || r=1
 done
-test ! "$SHOW" || cat $T/ran.new $T/said.new
+if [ "$SHOW" ]
+then	cat $T/ran.new $T/said.new
+fi
 echo "$r: `grep -c . $T/ran.old` commands, `sed -n '$p' $T/said.old`"
 rm -rf $T
 exit $r

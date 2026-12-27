@@ -38,7 +38,7 @@ do	t=$to
 			break
 		esac
 	done
-	while test -e "$t" || test -h "$t"
+	while test -f "$t" || test -d "$t" || test -h "$t"
 	do	t=${name}_RENAMED$n$end
 		n=`expr $n + 1`
 	done

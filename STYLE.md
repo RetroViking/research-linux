@@ -142,7 +142,8 @@ will do:
    itself (`true`, `man`, `/etc/rc`) has no `#!`, as there: our `execvp` too gives such a file
    to `sh`. The rest keep it, as Go and Python start no file without one, and `pkill` knows a
    script by its name only with one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
-   `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, and a blank in `${x+a b}` without quotes.
+   `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, `test -e`, and a blank in `${x+a b}` without
+   quotes.
    v7's shell itself says so, as it runs here: see "What to read".
 2. **v7's, in spirit.** Where the letter brings more trouble, or code that is harder to
    understand (`sendto`, `transadd`, `xdg-open`). What v7 lacks by design stays out. What it
@@ -158,7 +159,9 @@ will do:
    then follow, where that helps it, so that it's all of one time (`empty`, with `[!a]`). v7's
    ways, and: functions, `#` comments if you like, `[ ]` after `if`, `${x:-y}`. Also `${x#y}`
    and `${x%y}`, where `expr` would be longer: its programs are modern already. Still `expr`
-   for sums, and backquotes. sbase plays its tools, as dash plays its shell.
+   for sums, and backquotes. Its `test` has no `-e` either, but in a build for the later standard
+   (`#ifdef SUS`): `-f`, `-d` and `-h` are in both, and say what is there. sbase plays its tools,
+   as dash plays its shell.
 4. **Korn's**, for what runs at each key press, each second or each event (`ch`, `status`,
    `hotplug`, lf's `previewer`), and for nothing else. `#` comments, as `:` is a command.
    Builtins for all they can do (`$((…))`, `read`), a here-document in a pipe's place, and
@@ -296,6 +299,18 @@ mv|cp)	cmd=$1;;
 *)	exit 1
 esac
 ```
+
+Nor say no twice. `empty` had this line, which is golf without a principle:
+```
+test ! -e "$f" -a ! -h "$f" || exit 1
+```
+"If it fails that `$f` is not there and is no link, leave." It means: if `$f` is there, leave. A `||` after a test that begins with `!` or `-z` always hides such a sentence, and `if` says it straight:
+```
+if [ -f "$f" -o -d "$f" -o -h "$f" ]
+then	exit 1
+fi
+```
+What tempts one to the short form is that `test x && command` leaves a 1 behind where `x` is false, which ends a function badly, and a script under `set -e`. `if` leaves none. Better still, find the form that needs no test: `empty` compares what a pattern became with the pattern itself, as one that matches nothing stays as it is.
 
 Minimalism is contextual.
 ```

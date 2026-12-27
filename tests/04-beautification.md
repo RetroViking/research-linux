@@ -29,6 +29,9 @@ cd /usr/src; home/local/etc/claude/style install makeall `git ls-files | grep '/
 7. **Names.** No user's name, password or disk is in the repository, as in oasis's [passwd](https://github.com/oasislinux/etc/blob/master/passwd): `install` writes them in `/etc`. None is left.
 8. **The x trick,** `test "x$1" = xmv`. Before you add it, or delete it, see what it guards from. `safe` lost it on 2026-12-22 as an old habit, and let `!` and `(` through. STYLE.md, "Use `test` sparingly", says when it is needed; since that day, no name is in a long `test` here.
 
+9. **No twice** is yes: `test ! x || command` is `if [ x ]`. Sixteen lines had it, `empty` above all, and none has since that day. `style` finds a new one.
+10. **`test -e`** is Korn's. v7 and Heirloom have `-f` and `-d`, and what a script does not need it does without. Only `ch`, `status`, `hotplug` and lf's `previewer` have it, and `tests/hier`, for devices.
+
 `dl` is also what golf does when it goes too far: each branch had its options whole, one to a line, and was made to share them through a variable. It was shorter, and nobody could see any more what `dl -a` runs.
 
 ## Muscle memory

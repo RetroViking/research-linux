@@ -55,7 +55,7 @@ parts() {
 		if [ -f $p/partition ]
 		then	d=${d%/*}
 		else	set -- $p/*/partition `cat $p/size`
-			test -d $p/device -a ! -e $1 -a $2 != 0 || continue
+			test -d $p/device -a ! -f $1 -a $2 != 0 || continue
 		fi
 		mounted $p && continue
 		m=`cd $d/device; cat vendor model name 2>/dev/null` || :
@@ -87,14 +87,14 @@ case $1 in
 		for p in $disk $disk/${disk##*/}*
 		do	mounted $p && disk=
 		done
-		test ! "$disk" || {
-			cd $disk/device
+		if [ "$disk" ]
+		then	cd $disk/device
 			set -- scsi_disk/*/manage_runtime_start_stop delete
 			echo 1 | doas tee "$@" >/dev/null ||
 			fail "$to unmounted" \
 				"Its disk, ${disk##*/}, did not stop."
 			msg="$msg, and its disk stopped: unplug it"
-		}
+		fi
 	esac
 	exec notify-send 'Device unmounted' "$msg";;
 ?*)	echo 'usage: mountctl [-u]' 1>&2
