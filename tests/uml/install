@@ -1,9 +1,4 @@
 #!/bin/python3
-# install [dir]: runs ../../install in User Mode Linux, with Arch's own tools: on a
-#	blank disk, and on one where the network drops in the clone and it is run
-#	again; then boots both, logs in as the new user, and says what is wrong
-# dir, ~/local/var/cache/install unless you say, gets the packages of the release
-#	and Arch's bootstrap image, 500 MB, once, and takes 4 GB: delete it after
 # stand-ins for what is not there: the firmware, the modules, the network
 # the kernel is not built, as it would take hours here
 import os, pty, re, select, shutil, signal, subprocess, sys, tempfile, time, tty

@@ -1,10 +1,4 @@
 #!/bin/python3
-# ask [-t in out] command ...: what v7 itself answers, in SIMH, on a copy
-#	of its disk; -t: with the files of directory in, which go there on a
-#	tape, and what the commands leave in out comes back, in directory out
-# DISK: the disk, an RP06 with v7 on it, where it is not the user's own
-# WAIT: the seconds that an answer may take, 10; a paper of /usr/doc takes 60
-# each command is a line of v7's shell; there # erases a character, @ a line
 import atexit, os, pty, select, shutil, signal, struct, subprocess, sys, \
 	tempfile, time
 

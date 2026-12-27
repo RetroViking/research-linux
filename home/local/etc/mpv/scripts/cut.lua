@@ -1,7 +1,3 @@
--- c starts a cut, and ends it, C gives it up
--- a picks what becomes of cuts: a copy, an encoded copy, or a line in a .list
--- n adds a bookmark to a .book, whose lines are the film's chapters
--- = and - pick the channel, a number in the names of these files
 local utils = require 'mp.utils'
 local actions, action = {'COPY', 'ENCODE', 'LIST'}, 1
 local options = {

@@ -1,8 +1,5 @@
 #!/bin/python3 -I
-# reruns [day]: what Claude ran since then that failed by habit, or searched for
-#	20 seconds and more, and that slips does not know; without a day, since
-#	the last 06 in log; and the lines of slips that are no longer true
-# reruns transcript file: the same of one session, since the file was written
+# with a transcript and a file: what that session ran since the file was written
 import collections, datetime, glob, json, os, re, subprocess, sys, tempfile, time
 
 os.chdir("/usr/src/tests")

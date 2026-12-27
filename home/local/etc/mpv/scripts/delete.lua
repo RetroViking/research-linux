@@ -1,5 +1,3 @@
--- DEL marks the file, or no longer, to be deleted as mpv ends
--- Alt+DEL shows the marks, until pressed again, Ctrl+Shift+DEL drops them
 local utils = require 'mp.utils'
 local marks, timer = {}
 

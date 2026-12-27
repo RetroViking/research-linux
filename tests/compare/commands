@@ -1,9 +1,4 @@
 #!/bin/python3 -I
-# commands [name ...]: asks our commands, and a judge, the same random
-#	questions, and prints those that they answer differently, and a count
-# the judge of ed is v7 itself (../v7/ask), and of the others GNU's, which
-#	it makes once, from cmd/coreutils/src, in gnu: some four minutes
-# SEED: for other questions; N: how many of each, 300; OURS: where ours are
 # what POSIX leaves open is not asked: each generator says what it avoids
 import os, random, shutil, signal, subprocess, sys, tempfile
 

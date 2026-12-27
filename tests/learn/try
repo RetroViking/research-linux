@@ -1,9 +1,4 @@
 #!/bin/python3 -I
-# try [lesson ...] types to each lesson of cmd/learn a wrong answer, and then
-# the right one, which is in answers; a lesson is 'files 3.1a'
-# without one, it also goes through the courses as good and poor students would,
-# and tries what a terminal can do to learn
-# it prints what is wrong, and a count, in some five seconds
 import graphlib, os, pty, re, select, shutil, signal, sys, \
 	tempfile, threading, time
 

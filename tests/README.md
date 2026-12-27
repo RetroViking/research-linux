@@ -94,6 +94,7 @@ to see the difference show.
   It refuses a script that would write to a real device, or to a file of the system. Until 2026-12-27 it
   did not, and a menu under test turned the real Wi-Fi off. A stand-in fails only by `exit 1`: read with
   `SHOW=1` what ran, as one that always answers yes tests nothing.
+
 - `compare/makeall old new` takes both versions of `makeall` through some forty steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
@@ -102,8 +103,9 @@ to see the difference show.
 - `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r` and of `-b`, as
   a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
   cut. It takes half a minute, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
-  after each change to `makeall`. On its first day, 2026-12-26, `-b` lost the good version at 21 of
-  76 moments, and `-r` a link, as `/bin/sh` is one.
+  after each change to `makeall`. `STEP` is the milliseconds between two cuts, where you want others.
+  On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
+  `/bin/sh` is one.
 
 - `compare/screen old new steps` runs two builds of an X program, each on a server of its own,
   through the same steps, a line of commands each, and says after which of them the screens
@@ -120,13 +122,16 @@ to see the difference show.
   some 6,000 in half a minute. v7 itself judges `ed`, and the file that should come out judges `diff`
   and `patch`; for the others it is GNU's commands, which it makes once, in four minutes, from what
   `cmd/coreutils` has here. Run it after each change to sbase, to OpenBSD's programs or to musl, and
-  after a release of theirs. `SEED=2` asks others. On its first day, 2026-12-26, twenty of our commands
-  answered 880 of them wrongly, and some lost data.
+  after a release of theirs. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
+  `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
+  them wrongly, and some lost data.
 
 - `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15 seconds,
-  and prints those in which `dash` stands alone, made as small as they can be. Run it after each release
-  of `dash`, which is `/bin/sh`: `DASH=` names another one, not yet installed. On its first day,
-  2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a row.
+  and prints those in which `dash`, or the shell you name, stands alone, made as small as they can be.
+  Run it after each release of `dash`, which is `/bin/sh`: `DASH=` names another one, not yet installed,
+  and `SEED` and `N` ask others, or more. `ksh` is often alone: it counts bytes, not letters. On its
+  first day, 2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a
+  row.
 
 ## Our system, booted without a reboot
 
@@ -151,8 +156,8 @@ and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable 
 `mkswap`, `bsdtar` and `chroot`; then on another, where the network drops in the clone, and again after
 that. It boots both, logs in as the new user, and says what is wrong. Run it after a change to `install`,
 `init`, `rc` or the way packages are sent. It takes some five minutes, and two more the first
-time, for the 500 MB of Arch's image and the release, which it keeps in `dir`: delete that after. Only
-the kernel is not built.
+time, for the 500 MB of Arch's image and the release, which it keeps in `dir`, or else in
+`~/local/var/cache/install`: delete that after. Only the kernel is not built.
 
 The real kernel starts in QEMU, so that a new `sys/config` need not wait for the user's restart either. QEMU is not
 here, but Alpine's, built for musl, runs from any directory `q`, 140 MB, to delete after. `apk.static` is in the
@@ -215,7 +220,8 @@ port is its own device: the kernel's real usbfs and FUSE, and no root. It takes 
 prints what is wrong, and a count. The phone answers as Android's own source does, and says when it
 is asked for what would hang a real one, or lose its files: to write past an end, to delete a full
 directory, to make `A.TXT` where `a.txt` is. It also lies, breaks off, fills up, and is unplugged; and
-`mtpfs` is killed in the middle. Run it after a change to that program, and try a real phone too:
+`mtpfs` is killed in the middle. `SRC` names another source to try, `SEED` another chance, and its
+arguments the tests, if not all. Run it after a change to that program, and try a real phone too:
 `mtpfs same` makes the same random calls to a phone and to a directory in memory.
 
 ## The lessons
@@ -256,6 +262,8 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
 - `v7/ask 'command' ...` boots v7 in SIMH, on a copy of its disk, and prints what it answers, in
   some six seconds: for what neither its pages nor its source make plain. It also printed the papers
   of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
+  `WAIT` is the seconds that an answer may take, 10 unless you say, and `DISK` another disk with v7.
+  A command is typed at v7's terminal, where `#` erases a letter, and `@` the line.
   With `-t in out` it takes a directory of files to v7 on a tape, and brings one back: for what is
   too long to type.
   v7's own `learn` first wants `cd /usr/lib/learn; mkdir play log files; cd files; ar x ../files.a`.

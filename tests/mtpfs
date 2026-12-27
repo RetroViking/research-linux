@@ -1,10 +1,5 @@
 #!/bin/python3
-# mtpfs [test ...] builds cmd/mtpfs, and tries it on a phone that it plays,
-# in User Mode Linux, on a USB port that is its own device: 90 s, no root
-# it prints what is wrong, and a count
-# the phone answers as Android's MtpServer.cpp and MtpStorageManager.java, and
-# says when it was asked for what would hang a real one, or lose its files
-# SRC is another source to try, SEED chooses the moments and the random calls
+# the phone answers as Android's MtpServer.cpp and MtpStorageManager.java
 import ctypes, errno, os, queue, random, re, shutil, signal, struct
 import subprocess, sys, tempfile, threading, time, traceback
 

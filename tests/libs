@@ -1,6 +1,4 @@
 #!/bin/python3 -I
-# libs: how far /lib is from archives alone: what it holds, what each program
-#	loads as it starts, and which libraries could go, or be one
 import collections, glob, os, re, subprocess
 
 def dynamic(f):

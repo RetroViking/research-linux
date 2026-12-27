@@ -1,8 +1,4 @@
 #!/bin/python3 -I
-# cuts [makeall]: stops it at each moment of an update, of -r and of -b, as a
-#	power cut would, runs it again, and says where the end is not that of a run
-#	that nobody cut; the makeall of this repository, unless you name one
-# STEP: the ms between one cut and the next, else some 40 for each of the three
 import hashlib, os, shutil, signal, subprocess, sys, tempfile, time
 
 here = os.path.dirname(os.path.realpath(__file__)) + '/'

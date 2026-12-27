@@ -1,6 +1,4 @@
 #!/bin/python3 -I
-# mail builds cmd/mail, and tries it on a mailbox of its own, in some 5 s
-# it prints what is wrong, and a count
 import fcntl, os, pty, re, select, shutil, subprocess, sys, tempfile, time
 
 src = os.path.dirname(os.path.abspath(__file__)) + "/../cmd/mail/mail.c"

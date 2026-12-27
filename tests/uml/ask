@@ -1,11 +1,4 @@
 #!/bin/python3
-# ask [-n dir] command ...: what this system answers when it boots
-# in User Mode Linux: its own init, rc, getty and login, on copies, without root
-# a command is a line for your shell, but for three:
-# cut	the power goes, and it boots again
-# off	poweroff, a check of the disks, and it boots again
-# console	what the console has said since the boot
-# dir has files that go over the system's, as root, for an rc not yet installed
 import atexit, os, pty, select, shutil, signal, subprocess, sys
 import tempfile, time, tty
 

@@ -1,10 +1,6 @@
 #!/bin/python3 -I
-# shells [shell]: gives dash, ksh and bash the same random scripts, prints those
-#	in which dash, or the shell named, stands alone, made smaller, and a count
-# SEED: for other scripts; N: how many, 1500; DASH: where dash is
 # not asked, as POSIX leaves it open: n += (n = 1), echo of a backslash, and which
 #	status an error has
-# ksh is often alone: it counts bytes, not letters, and "$e"$e gives it no word
 import os, random, shutil, subprocess, sys, tempfile
 
 SH = {'dash': [os.environ.get('DASH', '/bin/dash')], 'ksh': ['/bin/ksh'],
