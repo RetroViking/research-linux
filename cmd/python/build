@@ -2,25 +2,48 @@
 # sqlite, for yt-dlp to read Firefox's cookies
 git=https://github.com/python/cpython
 ref='tags/v3.*'
-deps='zlib zstd libressl libffi xz bzip2 sqlite ncurses expat'
+deps='zlib zstd libressl libffi sqlite ncurses expat'
 skip='Lib/test Doc'
 conf='
 	--with-ensurepip=no --disable-test-modules
 	--without-static-libpython --with-system-expat
-	ac_cv_prog_cc_g=no
+	ac_cv_prog_cc_g=no MODULE_BUILDTYPE=static
+	BZIP2_CFLAGS=-I/usr/include BZIP2_LIBS=-lz
 '
-rm='bin/idle3* bin/pydoc3* usr/lib/python3.*/idlelib usr/lib/python3.*/tkinter
-	usr/lib/python3.*/turtledemo usr/lib/python3.*/turtle.py
-	usr/lib/python3.*/__pycache__/turtle.* usr/include/python3.*/internal
+rm='bin/idle3* bin/pydoc3* usr/include/python3.*/internal
 	lib/pkgconfig/python*-embed.pc'
 
 build() {
+	p=$PWD/python
+	# one date, or no two builds would be the same
+	# -l, or it compiles its library three times, for nothing
+	export SOURCE_DATE_EPOCH=315619200 \
+		MAKEFLAGS="$MAKEFLAGS -- COMPILEALL_OPTS=-l"
 	std
-	find $D -name '*.opt-[12].pyc' -exec rm {} +
 	cd $D/bin
 	rm python3
 	mv python3.[0-9]*[0-9] python3
 	cd ../usr/man/man1
 	rm python3.1
 	mv python3.[0-9]*.1 python3.1
+
+	# the library is one zip, the first place where python3 looks
+	cd ../../lib/python3.*
+	find . -depth -name __pycache__ -exec rm -r {} +
+	rm -r config-* lib-dynload site-packages idlelib tkinter turtledemo \
+		turtle.py
+	$p -I - <<-\!
+		# what configure does not find it leaves out without a word
+		import _bz2, _ctypes, _curses_panel, _lzma, _sqlite3, _ssl
+		import compileall, os, pathlib, py_compile, sys, zipfile
+		n = next(x for x in sys.path if x.endswith(".zip"))
+		compileall.compile_dir(".", quiet=1, legacy=True, ddir=n,
+		    invalidation_mode=
+		    py_compile.PycInvalidationMode.UNCHECKED_HASH)
+		with zipfile.ZipFile("../" + os.path.basename(n), "w") as z:
+		    for f in sorted(pathlib.Path().rglob("*")):
+		        os.utime(f, (315619200,) * 2)
+		        z.write(f)
+	!
+	rm -r $PWD
 }

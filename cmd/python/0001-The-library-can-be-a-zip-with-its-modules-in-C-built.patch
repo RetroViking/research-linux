@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 23:38:07 +0200
+Subject: [PATCH] The library can be a zip, with its modules in C built in
+
+getpath.py warned at each start that two directories were missing. venv
+copied its activate scripts from beside itself, and so none from a zip.
+ensurepip took its wheel out of the zip under a random name, which pip
+refuses.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Lib/ensurepip/__init__.py | 15 ++++++++-------
+ Lib/venv/__init__.py      |  6 +++---
+ Modules/getpath.py        |  6 ++++++
+ 3 files changed, 17 insertions(+), 10 deletions(-)
+
+diff --git a/Lib/ensurepip/__init__.py b/Lib/ensurepip/__init__.py
+index d71fcee..f58ff36 100644
+--- a/Lib/ensurepip/__init__.py
++++ b/Lib/ensurepip/__init__.py
+@@ -3,7 +3,7 @@
+ import sys
+ import sysconfig
+ import tempfile
+-from contextlib import nullcontext
++from contextlib import contextmanager, nullcontext
+ from importlib import resources
+ from pathlib import Path
+ from shutil import copy2
+@@ -39,16 +39,17 @@ def _find_wheel_pkg_dir_pip():
+     return nullcontext(last_matching_dist_wheel)
+ 
+ 
++@contextmanager
+ def _get_pip_whl_path_ctx():
+     # Prefer pip from the wheel package directory, if present.
+     if (alternative_pip_wheel_path := _find_wheel_pkg_dir_pip()) is not None:
+-        return alternative_pip_wheel_path
++        with alternative_pip_wheel_path as path:
++            yield path
++        return
+ 
+-    return resources.as_file(
+-        resources.files('ensurepip')
+-        / '_bundled'
+-        / f'pip-{_PIP_VERSION}-py3-none-any.whl'
+-    )
++    # Its directory, as a file alone comes out of a zip by another name.
++    with resources.as_file(resources.files('ensurepip') / '_bundled') as path:
++        yield path / f'pip-{_PIP_VERSION}-py3-none-any.whl'
+ 
+ 
+ def _get_pip_version():
+diff --git a/Lib/venv/__init__.py b/Lib/venv/__init__.py
+index e6c5089..b59d949 100644
+--- a/Lib/venv/__init__.py
++++ b/Lib/venv/__init__.py
+@@ -465,9 +465,9 @@ def setup_scripts(self, context):
+         'scripts' directory in the venv package is used as the source of
+         scripts to install.
+         """
+-        path = os.path.abspath(os.path.dirname(__file__))
+-        path = os.path.join(path, 'scripts')
+-        self.install_scripts(context, path)
++        from importlib.resources import as_file, files
++        with as_file(files(__package__) / 'scripts') as path:
++            self.install_scripts(context, os.fspath(path))
+ 
+     def post_setup(self, context):
+         """
+diff --git a/Modules/getpath.py b/Modules/getpath.py
+index 6afbe4c..a95f7ff 100644
+--- a/Modules/getpath.py
++++ b/Modules/getpath.py
+@@ -233,6 +233,12 @@ def strip_extended_length_prefix(path):
+     return stripped if len(stripped) < MAX_PATH else path
+ 
+ 
++# The library is one zip, and its modules in C are in the interpreter: that
++# neither has a directory is no fault.
++def warn(message):
++    pass
++
++
+ # ******************************************************************************
+ # READ VARIABLES FROM config
+ # ******************************************************************************
