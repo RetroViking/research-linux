@@ -1,13 +1,14 @@
-# what X's makers give its programs in twelve pieces is one library here
+# what X's makers give its programs in thirteen pieces is one library here
 # they are built in this order, as each needs some of those before it
 url='https://www.x.org/releases/individual/lib/$i.tar.xz'
 ver='curl -fsL https://www.x.org/releases/individual/lib/ >$N/.x &&
-	for i in libxcb libX11 libXext libXrender libXfixes libXi libXrandr \
-		libXcursor libXinerama libXScrnSaver libXcomposite libXdamage
+	for i in libXau libxcb libX11 libXext libXrender libXfixes libXi \
+		libXrandr libXcursor libXinerama libXScrnSaver libXcomposite \
+		libXdamage
 	do	echo $i-`latest file://$N/.x $i`
 	done | paste -sd " " -'
 tar="-s '/-[0-9.]*//'"
-deps='xorgproto xtrans libXau python'
+deps=python
 # Xinerama and XKB of libxcb are for ScanTailor's Qt
 # DRI2 stays, though nothing uses it, as mesa's gl.pc names it
 conf='
@@ -19,33 +20,52 @@ conf='
 	--disable-xtest --disable-xv
 	--disable-xvmc --disable-xinput
 '
-# x: the headers come all the same
-x='composite damage dbe dpms ge record screensaver xevie xf86dri xinput xprint
-	xselinux xtest xv xvmc'
-rm=`for h in $x; do echo usr/include/xcb/$h.h; done`
 
 build() {
-	p=https://www.x.org/releases/individual/proto
-	mkdir proto
-	unpack $p/xcb-proto-`latest $p/ xcb-proto`.tar.xz -C proto \
-		--strip-components 1
-	(cd proto; ./configure --prefix=$PWD/i; make install)
+	i=$PWD/i p=$PWD/p
+	x=https://www.x.org/releases/individual
+	for f in proto/xcb-proto proto/xorgproto lib/xtrans
+	do	unpack $x/$f-`latest $x/${f%/*}/ ${f#*/}`.tar.xz
+		(	cd ${f#*/}-*
+			./configure --prefix=$p
+			make install
+		)
+	done
 	# the name by which libX11 opens libXcursor, for the pointers' theme
-	export CPPFLAGS="-I$D/usr/include -DLIBXCURSOR=\\\"libX11.so.6\\\"" \
-		PKG_CONFIG_PATH=$D/lib/pkgconfig:$PWD/proto/i/share/pkgconfig
-	for i in $v; do (cd ${i%-*}; std); done
-	cd $D/lib
+	export CPPFLAGS="-I$i/usr/include -I$p/include \
+			-DLIBXCURSOR=\\\"libX11.so.6\\\"" \
+		PKG_CONFIG_PATH=$i/lib/pkgconfig:$p/share/pkgconfig
+	for f in $v; do (cd ${f%-*}; D=$i std); done
+
+	cd $i/lib
 	# defs: or a missing function passes unnoticed, and X does not start
 	$CC -shared -Wl,-z,defs -Wl,-soname,libX11.so.6 -o libX11.so.6 \
-		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive -lXau
+		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive
 	rm lib*.a
-	for f in pkgconfig/*.pc
-	do	ed - $f <<-\!
-			/^Libs:/s/-l.*/-lX11/
-			w
-		!
+	cp $p/share/pkgconfig/xproto.pc pkgconfig
+	sed -i "s|=$p|=/usr|; /^Requires/d; /^Libs:/s/-l.*/-lX11/" \
+		pkgconfig/*.pc
+
+	# of the protocol's headers those that a header or a program asks for
+	cd $i/usr/include
+	n='X11/XF86keysym.h X11/Xatom.h X11/Xfuncs.h X11/Xos.h'
+	for f in geproto presentproto recordproto renderproto shmproto \
+		xtestproto XIproto
+	do	n="$n X11/extensions/$f.h"
 	done
+	while [ "$n" ]
+	do	(cd $p/include; bsdtar -cf - $n) | bsdtar -xf -
+		n=`grep -rhoE '<X11/[^>]*>' X11 xcb | tr -d '<>' | sort -u |
+			while read f; do test -f $f || echo $f; done`
+	done
+	# what libxcb was told to leave out: its headers come all the same
+	for f in composite damage dbe dpms ge record screensaver xevie xf86dri \
+		xinput xprint xselinux xtest xv xvmc
+	do	rm xcb/$f.h
+	done
+
 	# the only locales here
-	cd $D/usr/lib/X11/locale
-	for d in */; do case $d in C/|en_US.UTF-8/) ;; *) rm -r $d; esac; done
+	cd $i/usr/lib/X11/locale
+	for f in */; do case $f in C/|en_US.UTF-8/) ;; *) rm -r $f; esac; done
+	mv $i/* $D
 }

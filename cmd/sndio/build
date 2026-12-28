@@ -1,15 +1,37 @@
+# ALSA's library, which opens the sound card, is inside: only Firefox asks for
+# it too, for instruments that nobody has here
 url='https://sndio.org/sndio-$v.tar.gz'
 ver='latest https://sndio.org/ sndio'
-deps=alsa-lib
 rm='bin/aucat bin/midicat'
 
 build() {
+	i=$PWD/i
+	a=https://www.alsa-project.org/files/pub/lib
+	unpack $a/alsa-lib-`latest $a/ alsa-lib`.tar.bz2
+	(	cd alsa-lib-*
+		# it refuses --with-pic
+		export CFLAGS="$CFLAGS -fPIC"
+		D=$i conf='
+			--disable-shared --disable-python
+			--without-debug --without-versioned
+			--disable-topology
+		'
+		std
+	)
+	# without the names of the outputs of 58 cards, as sndio wants numbers
+	mkdir -p $D/usr/lib/alsa/cards
+	cp $i/usr/lib/alsa/alsa.conf $D/usr/lib/alsa
+	cp $i/usr/lib/alsa/cards/aliases.conf $D/usr/lib/alsa/cards
+	# all of it, and what is public in both
+	echo '{ global: mio_*; sio*; *snd_*; local: *; };' >names
+	l=-Wl,--version-script=../names,--whole-archive
+	sed -i "s|^LDADD =|& $l -lasound -Wl,--no-whole-archive|" \
+		libsndio/Makefile.in
 	./configure \
 		--prefix=/usr --exec-prefix=/usr \
 		--bindir=/bin --libdir=/lib \
-		--datadir=/usr/lib --mandir=/usr/man
+		--datadir=/usr/lib --mandir=/usr/man \
+		CFLAGS="$CFLAGS -I$i/usr/include" LDFLAGS=-L$i/lib
 	make
 	make install DESTDIR=$D
-	# the name Firefox looks for; what changed since is not what it uses
-	ln -s libsndio.so.9 $D/lib/libsndio.so.7.0
 }

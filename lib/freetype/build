@@ -1,14 +1,84 @@
+# all that draws letters is one library here, as each is a part of that:
+# FreeType draws them, fontconfig finds a font by its name, HarfBuzz joins
+# them as each script does, and FriBidi writes from right to left
 git=https://gitlab.freedesktop.org/freetype/freetype.git
 ref='tags/VER-2-*'
-deps='zlib libpng'
-conf='
-	-Dharfbuzz=disabled -Dbrotli=disabled
-	-Dpng=enabled -Dbzip2=disabled
-	-Dzlib=enabled
-'
+deps='zlib libpng expat'
+rm='bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern bin/fc-query
+	bin/fc-scan bin/fc-validate bin/fribidi usr/lib/xml'
 
 build() {
+	h=https://github.com i=$PWD/i
+	f=https://gitlab.freedesktop.org/fontconfig/fontconfig
+	# 2.16.92 is a snapshot
+	t=`release $f.git 'tags/2.[0-9]*.[0-9]'` t=${t% *} t=${t##*/}
+	unpack $f/-/archive/${t:?}/fontconfig-$t.tar.gz
+	unpack $h/harfbuzz/harfbuzz/archive/`tag $h/harfbuzz/harfbuzz`.tar.gz
+	unpack $h/fribidi/fribidi/archive/v`tag $h/fribidi/fribidi v`.tar.gz
+	# fontconfig alone runs gperf
+	g=https://ftp.gnu.org/gnu/gperf
+	unpack $g/gperf-`latest $g/ gperf`.tar.gz
+	(	cd gperf-*
+		./configure
+		make
+	)
+	PATH=`echo $PWD/gperf-*/src`:$PATH
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+
 	# it calls autoconf's, which git has not, so meson
 	rm configure
-	std
+	for p in . fontconfig-* harfbuzz-* fribidi-*
+	do	case $p in
+		.)	conf='
+				-Dharfbuzz=disabled -Dbrotli=disabled
+				-Dpng=enabled -Dbzip2=disabled
+				-Dzlib=enabled
+			';;
+		fon*)	conf='
+				-Dbaseconfig-dir=/usr/lib/font
+				-Ddefault-fonts-dirs=/usr/lib/font
+				-Dadditional-fonts-dirs= -Ddoc=disabled
+				-Dtests=disabled -Dnls=disabled
+				-Dcache-build=disabled
+			';;
+		h*)	conf='
+				-Dtests=disabled -Ddocs=disabled
+				-Dglib=disabled -Dgobject=disabled
+				-Dcairo=disabled -Dicu=disabled
+				-Dsubset=disabled -Draster=disabled
+				-Dvector=disabled -Dgpu=disabled
+				-Dutilities=disabled
+			';;
+		fri*)	conf='-Ddocs=false -Dtests=false'
+		esac
+		(	cd $p
+			D=$i conf="$conf -Ddefault_library=static"
+			std
+		)
+		# where the next one finds it
+		sed -i "s|=$i/|=/|; s|=/|=$i/|" $i/lib/pkgconfig/*.pc
+	done
+
+	cd $i/lib
+	sed -i "s|=$i/|=/|; /^Libs:/s/-l.*/-lfreetype/" pkgconfig/*.pc
+	# defs: or a missing function passes unnoticed
+	$CC -shared -Wl,-z,defs -Wl,-soname,libfreetype.so.6 \
+		-o libfreetype.so.6 -Wl,--whole-archive lib*.a \
+		-Wl,--no-whole-archive -lpng -lz -lexpat -lm
+	rm lib*.a
+
+	# its settings are one file, not 24
+	# in /tmp, each boot would read every font again
+	cd ../usr/lib/font
+	rm conf.d/README
+	for p in conf.d/*
+	do	sed '1,/<fontconfig/d; /<\/fontconfig>/,$d' $p
+	done >c
+	sed -i -e '/<cachedir>\/tmp/d' -e '/>conf\.d</{
+		r c
+		d
+	}' fonts.conf
+	rm -r c conf.d ../fontconfig
+	mv $i/* $D
+	page fc-cache.1 fc-list.1 fc-match.1
 }

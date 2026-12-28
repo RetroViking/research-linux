@@ -1,3 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/proto/xorgproto.git
-ref='tags/xorgproto-*'
-rm='usr/lib/pkgconfig/dmxproto.pc usr/include/X11/extensions/dmx*'

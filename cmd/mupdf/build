@@ -1,25 +1,18 @@
 # its own freetype, as /lib's has no brotli, for the WOFF2 of EPUBs
-# its own harfbuzz, as /lib's links /lib's freetype
+# and so its own harfbuzz, which is in the same library there
 # in git, the libraries are submodules
 url='https://mupdf.com/downloads/archive/mupdf-$v-source.tar.gz'
 ver='tag https://github.com/ArtifexSoftware/mupdf'
-deps='libX11 libressl zlib libjpeg gumbo-parser'
+deps='libX11 libressl zlib libpng'
 
 build() {
-	# its makefile wants shared in the name
-	# one library for both, as it holds 11 MB of fonts
-	o=shared
-	# hidden, the linker drops the fonts that nothing names, 14 MB
-	echo '{ local: _binary_*; };' >fonts.map
 	# 24 MB: the patch finds the system's
 	: >resources/fonts/han/SourceHanSerif-Regular.ttc
-	make build=release shared=yes OUT=$o HAVE_GLUT=no USE_SYSTEM_ZLIB=yes \
-		USE_SYSTEM_LIBJPEG=yes USE_SYSTEM_GUMBO=yes \
-		XLIB_LDFLAGS=-Wl,--gc-sections,--version-script=fonts.map \
-		$o/mupdf-x11 $o/mutool
-	mkdir -p $D/bin $D/lib $D/usr/man/man1
-	cp $o/mupdf-x11 $D/bin/mupdf
-	cp $o/mutool $D/bin
-	cp $o/`readlink $o/libmupdf.so` $D/lib
+	make build=release HAVE_GLUT=no USE_SYSTEM_ZLIB=yes \
+		USE_SYSTEM_LIBJPEG=yes XLIB_LDFLAGS=-Wl,--gc-sections \
+		build/release/mupdf-x11 build/release/mutool
+	mkdir -p $D/bin $D/usr/man/man1
+	cp build/release/mupdf-x11 $D/bin/mupdf
+	cp build/release/mutool $D/bin
 	cp docs/man/mupdf.1 docs/man/mutool.1 $D/usr/man/man1
 }

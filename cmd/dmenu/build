@@ -4,6 +4,6 @@ ref=heads/master
 deps='libX11 libXft'
 conf='
 	XINERAMALIBS=
-	FREETYPELIBS="-lXft -lfontconfig -lfreetype"
+	FREETYPELIBS="-lXft -lfreetype"
 '
 rm='bin/dmenu_path bin/stest'

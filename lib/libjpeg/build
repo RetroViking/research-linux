@@ -1,6 +1,0 @@
-# not libjpeg-turbo, two or three times faster, which needs CMake
-# jpegtran stays, for nsxiv to rotate photos without loss
-url='https://www.ijg.org/files/jpegsrc.v$v.tar.gz'
-ver='listed https://www.ijg.org/files/ \
-	"jpegsrc\.v\([0-9][0-9a-z]*\)\.tar\.gz"'
-rm='bin/cjpeg bin/djpeg bin/rdjpgcom bin/wrjpgcom'

@@ -1,3 +1,0 @@
-url='https://ftp.gnu.org/gnu/gperf/gperf-$v.tar.gz'
-ver='latest https://ftp.gnu.org/gnu/gperf/ gperf'
-conf=--bindir=/usr/lib/build

@@ -1,10 +1,11 @@
 git=https://gitlab.freedesktop.org/mesa/drm.git
 ref='tags/libdrm-2.*'
-deps=libpciaccess
 conf='
-	-Dintel=enabled -Dradeon=disabled
+	-Dintel=disabled -Dradeon=disabled
 	-Damdgpu=disabled -Dnouveau=disabled
 	-Dvmwgfx=disabled -Dvalgrind=disabled
 	-Dman-pages=disabled -Dtests=false
 	-Dcairo-tests=disabled
 '
+# each card's own headers
+rm='usr/include/libdrm/[!d]* usr/include/libdrm/drm_sarea.h'

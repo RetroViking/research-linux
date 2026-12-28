@@ -1,4 +1,0 @@
-git=https://github.com/PCRE2Project/pcre2
-ref='tags/pcre2-*'
-rm='bin/pcre2grep bin/pcre2test lib/libpcre2-posix.*
-	lib/pkgconfig/libpcre2-posix.pc usr/include/pcre2posix.h'

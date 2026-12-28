@@ -1,4 +1,55 @@
+# each kind of picture, in one library: PNG, JPEG, GIF and WebP
+# not libjpeg-turbo, two or three times faster, which needs CMake
+# jpegtran stays, for nsxiv to rotate photos without loss
 git=https://github.com/pnggroup/libpng
 ref='tags/v1.6.*'
 deps=zlib
-rm='bin/pngfix bin/png-fix-itxt'
+rm='bin/pngfix bin/png-fix-itxt bin/libpng*-config
+	bin/cjpeg bin/djpeg bin/rdjpgcom bin/wrjpgcom
+	bin/cwebp bin/dwebp
+	lib/pkgconfig/libpng16.pc lib/pkgconfig/libsharpyuv.pc
+	usr/include/webp/sharpyuv'
+
+build() {
+	j=https://www.ijg.org/files
+	t=`listed $j/ "jpegsrc\.v\([0-9][0-9a-z]*\)\.tar\.gz"`
+	unpack $j/jpegsrc.v$t.tar.gz
+	w=https://storage.googleapis.com/downloads.webmproject.org/releases/webp
+	unpack $w/libwebp-`latest $w/index.html libwebp`.tar.gz
+	# its own names for its functions, or Firefox, which brings
+	# libjpeg-turbo, would get this one's
+	sed -i 's/#undef NEED_SHORT_EXTERNAL/#define NEED_SHORT_EXTERNAL/' \
+		jpeg-*/jconfig.cfg
+	for i in . jpeg-* libwebp-*
+	do	(	cd $i
+			conf='--disable-shared --with-pic'
+			case $i in
+			lib*)	conf="$conf --disable-png --disable-jpeg
+					--disable-tiff --disable-gif
+					--disable-gl --disable-libwebpmux"
+			esac
+			std
+		)
+	done
+	# a whole make builds HTML, with xmlto
+	git clone -q --depth 1 -b `tag https://git.code.sf.net/p/giflib/code` \
+		https://git.code.sf.net/p/giflib/code gif
+	make -C gif libgif.a CFLAGS="$CFLAGS -fPIC"
+	cp gif/libgif.a $D/lib
+	cp gif/gif_lib.h $D/usr/include
+
+	cd $D/lib
+	rm libpng.a
+	# defs: or a missing function passes unnoticed
+	$CC -shared -Wl,-z,defs -Wl,-soname,libpng.so.16 -o libpng.so.16 \
+		-Wl,--whole-archive *.a -Wl,--no-whole-archive -lz -lm
+	rm *.a
+	# its headers were there twice
+	cd pkgconfig
+	rm libpng.pc
+	sed 's|/libpng16$||' libpng16.pc >libpng.pc
+	sed -i '/^Libs:/s/-l.*/-lpng/' *.pc
+	cd $D/usr/include
+	rm png*.h
+	mv libpng16/* .
+}

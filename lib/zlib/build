@@ -1,10 +1,46 @@
+# what makes data smaller is one library: zlib, bzip2 and xz
+# zstd waits for gcc's next build, as its compiler still loads libzstd
+# the programs have a copy each, as makeall unpacks with them
 git=https://github.com/madler/zlib
 ref='tags/v*'
+rm='bin/unxz bin/xzcat'
 
 build() {
+	b=https://sourceware.org/pub/bzip2
+	unpack $b/bzip2-`latest $b/ bzip2`.tar.gz
+	# git needs gettext
+	x=https://github.com/tukaani-project/xz
+	t=`tag $x v`
+	unpack $x/releases/download/v$t/xz-$t.tar.xz
+	export CFLAGS="$CFLAGS -fPIC"
+
 	./configure \
 		--prefix=/usr --libdir=/lib \
-		--includedir=/usr/include
+		--includedir=/usr/include --static
 	make
 	make install DESTDIR=$D mandir=/usr/man
+	(	cd bzip2-*
+		make libbz2.a bzip2 CFLAGS="$CFLAGS"
+		mkdir -p $D/bin $D/usr/man/man1
+		cp libbz2.a $D/lib
+		cp bzip2 $D/bin
+		cp bzlib.h $D/usr/include
+		cp bzip2.1 $D/usr/man/man1
+	)
+	(	cd xz-*
+		conf='
+			--disable-shared --disable-doc
+			--disable-scripts --disable-xzdec
+			--disable-lzmadec --disable-lzmainfo
+			--disable-lzma-links
+		'
+		std
+	)
+
+	cd $D/lib
+	# defs: or a missing function passes unnoticed
+	$CC -shared -Wl,-z,defs -Wl,-soname,libz.so.1 -o libz.so.1 \
+		-Wl,--whole-archive *.a -Wl,--no-whole-archive
+	rm *.a
+	sed -i '/^Libs:/s/-l.*/-lz/; /^Libs.private/d' pkgconfig/*.pc
 }

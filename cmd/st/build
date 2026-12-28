@@ -1,6 +1,6 @@
 git=https://git.suckless.org/st
 ref=heads/master
-deps='libX11 libXft fontconfig ncurses imlib2'
+deps='libX11 libXft ncurses imlib2'
 
 build() {
 	export TERMINFO=$D/usr/lib/terminfo

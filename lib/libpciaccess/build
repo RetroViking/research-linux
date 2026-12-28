@@ -1,3 +1,0 @@
-git=https://gitlab.freedesktop.org/xorg/lib/libpciaccess.git
-ref='tags/libpciaccess-0.*'
-deps=zlib

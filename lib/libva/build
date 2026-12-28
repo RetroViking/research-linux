@@ -1,4 +1,53 @@
+# films decoded by the GPU: Intel's interface, and its driver
+# one library, where its makers have a piece for each kind of display
 git=https://github.com/intel/libva
 ref='tags/2.*'
-deps='libdrm libX11'
+deps='libdrm libX11 python'
 conf='-Dwith_wayland=no -Dwith_glx=no'
+# headers that no program here asks for
+v=usr/include/va/va_
+rm="$v*_prot.h $v[ct]*.h $v*dri[23].h $v*egl.h"
+
+build() {
+	sed -i 's/libva-x11\.so/libva.so/' va/drm/va_drm_auth_x11.c
+	std
+	# this one is compiled for both pieces
+	rm $D/lib/libva* build/va/libva-x11*.p/drm_*.o
+	$CC -shared -Wl,-z,defs,--version-script=va/libva.syms \
+		-Wl,-soname,libva.so.2 -o $D/lib/libva.so.2 \
+		build/va/libva*.p/*.o -ldrm -lX11
+	sed -i '/^Libs:/s/-lva.*/-lva/' $D/lib/pkgconfig/*.pc
+
+	# the driver, and what libdrm has for Intel's chips, which it alone uses
+	i=$PWD/i
+	x=https://www.x.org/releases/individual/lib
+	unpack $x/libpciaccess-`latest $x/ libpciaccess`.tar.xz
+	d=https://dri.freedesktop.org/libdrm
+	unpack $d/libdrm-`latest $d/ libdrm`.tar.xz
+	v=https://github.com/intel/intel-vaapi-driver
+	unpack $v/archive/`tag $v`.tar.gz
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig:$D/lib/pkgconfig
+	for p in libpciaccess libdrm
+	do	(	cd $p-*
+			D=$i conf=-Ddefault_library=static
+			case $p in
+			libdrm)	conf="$conf
+					-Dintel=enabled -Dradeon=disabled
+					-Damdgpu=disabled -Dnouveau=disabled
+					-Dvmwgfx=disabled -Dvalgrind=disabled
+					-Dman-pages=disabled -Dtests=false
+					-Dcairo-tests=disabled"
+			esac
+			std
+		)
+		sed -i "s|=$i/|=/|; s|=/|=$i/|" $i/lib/pkgconfig/*.pc
+	done
+	# the rest of libdrm is /lib's
+	rm $i/lib/libdrm.a $i/lib/pkgconfig/libdrm.pc
+	sed -i "/driverdir/!s|=/|=$D/|" $D/lib/pkgconfig/*.pc
+	(	cd intel-vaapi-driver-*
+		conf=-Dprefer_static=true
+		std
+	)
+	sed -i "s|=$D/|=/|" $D/lib/pkgconfig/*.pc
+}

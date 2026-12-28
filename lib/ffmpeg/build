@@ -1,21 +1,58 @@
 # LGPL, as the GPL refuses libtls, so without hqdn3d, pullup and the like
+# one library, where its makers have seven, by the name that Firefox looks for
 git=https://github.com/FFmpeg/FFmpeg
 ref='tags/n*'
-deps='nasm libva libdrm dav1d zlib libressl alsa-lib'
+deps='libva libdrm libX11 nasm sndio zlib libressl python'
 skip=tests/ref
-rm=usr/lib/ffmpeg
+# x, y: headers that no program here asks for
+x='ac3* adts* avdct d3d* di* dv* dx* qsv smpte* videotoolbox vorbis*'
+y='adler32 amb* audio_fifo avassert blowfish bprint camellia cast5 cont*
+	des det* dow* enc* fifo gain* hdr_dynamic_v* hmac hwcontext_[aoq]*
+	hwcontext_d3d12* iamf mot* murmur3 pixelutils raw* rc4 ref* spherical
+	td* tea th* tw* tx video_* xtea'
+rm="usr/lib/ffmpeg
+	`for i in $x; do echo "usr/include/libavcodec/$i.h"; done`
+	`for i in $y; do echo "usr/include/libavutil/$i.h"; done`"
 
 build() {
+	# dav1d decodes AV1, for this library alone
+	i=$PWD/i
+	d=https://github.com/videolan/dav1d
+	unpack $d/archive/`tag $d`.tar.gz
+	(	cd dav1d-*
+		meson setup b \
+			--buildtype=release --prefix=$i \
+			--libdir=lib -Ddefault_library=static \
+			-Denable_tests=false -Denable_tools=false
+		meson install -C b
+	)
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+
+	sed -i '/^enabled/s/-lbz2$/-lz/; /^enabled/s/-llzma$/-lz/' configure
 	./configure \
 		--prefix=/usr --bindir=/bin \
-		--libdir=/lib --shlibdir=/lib \
-		--incdir=/usr/include \
-		--datadir=/usr/lib/ffmpeg --enable-shared \
+		--libdir=/lib --incdir=/usr/include \
+		--datadir=/usr/lib/ffmpeg --enable-pic \
 		--enable-libtls --enable-libdav1d \
-		--enable-vaapi --disable-doc \
+		--enable-vaapi --enable-sndio \
+		--disable-alsa --disable-doc \
 		--disable-debug --disable-libcurl
 	make
 	make install DESTDIR=$D
+
+	PKG_CONFIG_PATH=$D/lib/pkgconfig:$PKG_CONFIG_PATH
+	l=`pkg-config --static --libs libavdevice libavfilter |
+		sed 's/-l\(av\|sw\)[a-z]*//g'`
+	n=libavcodec.so.`sed -n 's/^#define LIBAVCODEC_VERSION_MAJOR *//p' \
+		libavcodec/version_major.h`
+	echo '{ global: av*; sw*; local: *; };' >names
+	# defs: or a missing function passes unnoticed
+	$CC -shared -Wl,-z,defs,-Bsymbolic,--version-script=names \
+		-Wl,-soname,$n -o $D/lib/$n -Wl,--whole-archive $D/lib/*.a \
+		-Wl,--no-whole-archive $l
+	rm $D/lib/*.a
+	sed -i '/^Libs:/s/-l.*/-lavcodec/; /^Libs.private/d' \
+		$D/lib/pkgconfig/*.pc
 	# with the pages on its filters, codecs and formats inside
 	page ffmpeg-all.1 ffprobe.1
 	ln -s ffmpeg-all.1 $D/usr/man/man1/ffmpeg.1

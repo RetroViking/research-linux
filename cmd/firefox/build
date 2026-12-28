@@ -1,13 +1,13 @@
 # rm: reports to Mozilla, the updater's list, the AI, a second emoji font
 ver='packaged firefox'
-deps='gtk3 ffmpeg'
+deps='gtk3 ffmpeg freetype libpng libX11 libva sndio python'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
 	usr/lib/firefox/libmozinference.so usr/lib/firefox/fonts'
 
 build() {
 	l=$D/usr/lib/firefox
 	mkdir -p $D/bin $D/usr/lib/applications
-	void firefox nss nspr libffi libjpeg-turbo
+	void firefox nss nspr libffi libjpeg-turbo libevent
 	mv $D/x/usr/lib/firefox $l
 	# where it looks first, the libraries that are not here
 	(cd $D/x/usr/lib
@@ -15,14 +15,10 @@ build() {
 		libfreebl3 libfreeblpriv3 libnssckbi libnspr4 libplc4 libplds4
 	do	mv $f.so $l
 	done
-	for f in libffi.so.7 libjpeg.so.8; do cp -L $f $l && rm $f; done)
+	for f in libffi.so.7 libjpeg.so.8 libevent-2.1.so.7
+	do	cp -L $f $l
+	done)
 	rm -r $D/x
-	# X's pieces are one library here, and it asks for each by its name
-	# libXss it opens as it runs, to see that nobody is there
-	for f in libXss.so.1 `readelf -d $l/libxul.so |
-		sed -n '/libX11\.so/d; s/.*(NEEDED).*\[\(lib[Xx].*\)\]/\1/p'`
-	do	ln -s /lib/libX11.so.6 $l/$f
-	done
 	# Firefox does not start without D-Bus's library, and no bus is here
 	# this one has each name that it asks for, and says so
 	{	cat <<-\?
@@ -42,8 +38,59 @@ build() {
 			s/.* U (dbus_.*)/long \1() { return 0; }/p'
 	} | $CC -shared -fPIC -Wl,-soname,libdbus-1.so.3 \
 		-o $l/libdbus-1.so.3 -x c -
-	# it stops here if one more is needed
-	LD_LIBRARY_PATH=$l ldd $l/libxul.so >/dev/null
+	# it asks for each piece of what is one library here by its name: that
+	# becomes the name of the whole, in the list of what it needs, and in
+	# the text of what it opens as it runs
+	python3 -I - $l/libxul.so $l/libmozgtk.so $l/gfxtest <<-\!
+		import re, struct, sys
+		whole = {
+		    b"libX11.so.6": rb"lib(X|xcb).*",
+		    b"libgtk-3.so.0":
+		        rb"lib(g[dilo]|gtk|pango|cairo|atk|pixman).*",
+		    b"libfreetype.so.6":
+		        rb"lib(freetype|fontconfig|harfbuzz).*",
+		    b"libpng.so.16": rb"libwebp.*",
+		    b"libsndio.so.9": rb"libasound.*",
+		}
+		opened = {
+		    b"libXss.so.1": b"libX11.so.6",
+		    b"libgio-2.0.so.0": b"libgtk-3.so.0",
+		    b"libatk-1.0.so.0": b"libgtk-3.so.0",
+		    b"libva-drm.so.2": b"libva.so.2",
+		    b"libsndio.so.7.0": b"libsndio.so.9",
+		    b"libasound.so.2": b"libsndio.so.9",
+		}
+		for f in sys.argv[1:]:
+		    b = bytearray(open(f, "rb").read())
+		    for old, new in opened.items():
+		        b = b.replace(b"\0%b\0" % old,
+		            b"\0%b\0" % new.ljust(len(old), b"\0"))
+		    # each section: its type, place, size, and its names' place
+		    at, n = struct.unpack_from("<Q12xH", b, 40)
+		    part = [struct.unpack_from("<4xI16xQQI", b, at + 64 * i)
+		        for i in range(n)]
+		    for kind, at, size, link in part:
+		        if kind != 6: # SHT_DYNAMIC
+		            continue
+		        names = part[link][1]
+		        for i in range(at, at + size, 16):
+		            tag, v = struct.unpack_from("<QQ", b, i)
+		            if tag != 1: # DT_NEEDED
+		                continue
+		            old = bytes(b[names + v:b.index(0, names + v)])
+		            for new, pieces in whole.items():
+		                if not re.fullmatch(pieces, old):
+		                    continue
+		                if (p := b.find(b"\0%b\0" % new, names)) > 0:
+		                    p += 1 - names
+		                    struct.pack_into("<Q", b, i + 8, p)
+		                else:
+		                    b[names + v:names + v + len(old)] = \
+		                        new.ljust(len(old), b"\0")
+		    open(f, "wb").write(b)
+	!
+	# it stops here if one more is needed, or a new name was too long
+	LD_LIBRARY_PATH=$l $l/firefox --version
 	ln -s ../usr/lib/firefox/firefox $D/bin
 	# mimeapps.list names it
 	cat >$D/usr/lib/applications/firefox.desktop <<-!

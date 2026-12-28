@@ -1,4 +1,0 @@
-git=https://github.com/fribidi/fribidi
-ref='tags/v*'
-conf='-Ddocs=false -Dtests=false'
-rm='bin/*'

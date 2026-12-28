@@ -2,5 +2,5 @@ git=https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config.git
 ref='tags/xkeyboard-config-2.*'
 deps=python
 conf=-Dxorg-rules-symlinks=true
-r=usr/lib/xkeyboard-config-2/rules
-rm="$r/*.xml $r/xkb.dtd $r/README"
+r=usr/lib/xkeyboard-config-2
+rm="$r/rules/*.xml $r/rules/xkb.dtd $r/*/README usr/lib/pkgconfig"
