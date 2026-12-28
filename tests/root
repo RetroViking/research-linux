@@ -16,7 +16,7 @@ make)	doas rm -rf $R
 		bsdtar -xpf - -C $R/usr/src
 	cp -R sys/obj/usr/include $R/usr/src/sys/obj/usr
 	: it sends nothing to GitHub
-	ed -s $R/usr/src/makeall <<-\!
+	ed -s $R/usr/src/cmake <<-\!
 		/^up() {/a
 			return
 		.

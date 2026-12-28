@@ -1,7 +1,7 @@
 #!/bin/sh
 for i
 do	case $i in
-	*makeall)	more=`ls /usr/src/*/build /usr/src/*/*/build`;;
+	*cmake)	more=`ls /usr/src/*/build /usr/src/*/*/build`;;
 	*)	more=
 	esac
 	: end no phrase
@@ -49,9 +49,11 @@ do	case $i in
 	}
 	{ if (here) mine = mine "\n\n" $0; else theirs = theirs "\n\n" $0 }
 	# others call those of these: you, the lessons, the tests
+	# and a recipe can replace two of cmake
 	END {
 		if (f ~ /(rc|learn|sandbox)$/) exit
 		delete at["build"]
+		delete at["up"]
 		b = "(then|do|else|if|while|until|trap)[ \t]"
 		b = "(\n|[;&|(){`!\047\"]|" b ")[ \t]*"
 		e = "([ \t;&|)`\047\"\n]|$)"
@@ -67,7 +69,7 @@ do	case $i in
 	done </usr/src/tests/muscle-memory
 	: these have the tools of GNU, or of Arch
 	case $i in
-	*/build|*makeall|*install)	;;
+	*/build|*makeall|*cmake|*install)	;;
 	*)	awk -f ${0%/*}/recall "$i"
 	esac
 done

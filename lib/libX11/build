@@ -1,11 +1,11 @@
 # what X's makers give its programs in thirteen pieces is one library here
 # they are built in this order, as each needs some of those before it
 url='https://www.x.org/releases/individual/lib/$i.tar.xz'
-ver='curl -fsL https://www.x.org/releases/individual/lib/ >$N/.x &&
+ver='curl -fsL https://www.x.org/releases/individual/lib/ >$N/x &&
 	for i in libXau libxcb libX11 libXext libXrender libXfixes libXi \
 		libXrandr libXcursor libXinerama libXScrnSaver libXcomposite \
 		libXdamage
-	do	echo $i-`latest file://$N/.x $i`
+	do	echo $i-`latest file://$N/x $i`
 	done | paste -sd " " -'
 tar="-s '/-[0-9.]*//'"
 deps=python

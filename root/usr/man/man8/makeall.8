@@ -94,6 +94,33 @@ It becomes root, with
 only to install and remove.
 A package that fails leaves the installed one as it was,
 and the packages that need it are not built.
+.SH "THE TWO SCRIPTS"
+As in v7,
+.I makeall
+has a second script, /usr/src/cmake, make each package.
+What regards all of them is in
+.IR makeall :
+what is new, what must come before what, whose turn it is, and what to tell you.
+What the next section says of a package is in cmake, which knows no other one.
+In v7's cmake, each command had a line, where a package has its recipe here.
+.PP
+To try a recipe, or a change to cmake, on one package, and without the rest:
+.PP
+.nf
+	cd /usr/src
+	./cmake \-cmp cmd/dwm
+.fi
+.PP
+It takes the options of
+.IR makeall ,
+the package's directory, and the version, if not that which is installed.
+\-n prints the newest one.
+With \-t, for a turn, the package keeps its time, and what
+.B \-b
+goes back to.
+It asks for nobody else: only
+.I makeall
+knows what needs a package that you remove, and what holds a copy of one that you build.
 .SH "WHAT IT DOES TO A PACKAGE"
 .TP
 Fetches it

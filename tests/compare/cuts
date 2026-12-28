@@ -2,7 +2,17 @@
 import glob, hashlib, os, shutil, signal, subprocess, sys, tempfile, time
 
 here = os.path.dirname(os.path.realpath(__file__)) + '/'
-new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else here + '../../makeall'
+new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else here + '../..'
+# what is cut, and how makeall is told of it
+OPS = {'a release': '', 'its name': 'ga', 'a trim': '-r ga', 'back': '-b ga',
+	'two turns': '', 'a git pull': 'ga'}
+# side by side, each with a root of its own
+if not sys.argv[2:]:
+	ps = [subprocess.Popen([sys.executable, '-I', __file__, new, what])
+		for what in OPS]
+	sys.exit(any([p.wait() for p in ps]))
+what = sys.argv[2]
+args = OPS[what]
 T = tempfile.mkdtemp(prefix='cuts', dir='/tmp') + '/'
 G = T + 'src/cmd/ga/'
 PARTS = ['root', 'src', 'has', 'up']
@@ -13,6 +23,10 @@ def sh(c, **k):
 		stdout=subprocess.PIPE, text=True, start_new_session=True, **k)
 def run(args):
 	return sh('cd $S && sh ./makeall ' + args)
+# built then, in so many seconds
+def aged(f, seconds, *when):
+	open(f, 'w').write('%d\n' % seconds)
+	os.utime(f, *when)
 def ok(p):
 	said = p.communicate()[0]
 	if p.returncode or 'failed' in said:
@@ -31,75 +45,68 @@ def tree(d):
 				if os.path.isfile(f) else ''
 # what is in /, noted of ga, and lies about; and in old, for -b, as an update
 #	that begins again after its files are there has them for the ones before
-def state(op):
+def state():
 	return dict(tree(T + 'root')), \
 		[open(G + f).read() if os.path.exists(G + f) else ''
 			for f in ('files', 'version', 'bad')], \
 		[open(f).read() for f in sorted(glob.glob(G + '*.patch'))], \
 		sorted(f for f in os.listdir(T + 'src') + os.listdir(G)
 			if f.startswith('tmp.') or f in ('back', 'files.new')), \
-		op == '-b ga' and dict(tree(G + 'old'))
+		what == 'back' and dict(tree(G + 'old'))
 
 # two releases of ga, whose files grow, one after the other
 def release(n, change):
 	ok(sh('''cd $U/ga && echo 'int main(void) { return %d; }' >ga.c && %s &&
 		commit %d && git tag v1.%d''' % (n, change, n, n)))
 
-wrong = 0
 try:
 	ok(sh('setup; box ' + new))
 	ok(run(''))
 	release(2, r"for i in 1 2 3 4 5 6 7 8 9; do printf '\techo %s >$B/f%s\n' "
 		'$i $i; done >>Makefile')
 	ok(run('ga'))
-	copy(T, T + '0/' if not os.mkdir(T + '0') else '')
-	for op in 'ga', '-r ga', '-b ga', '', 'ga # after a git pull':
-		copy(T + '0/', T)
-		if op == 'ga':
-			release(3, "sed '/f7$/d' Makefile >m && mv m Makefile")
-		elif op == '-r ga':
-			ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
-				'>$T/b && mv $T/b $S/cmd/ga/build'))
-		elif '#' in op:
-			ok(sh("cd $S/cmd/ga/src && echo 'int a;' >>ga.c && git commit -qam a"))
-			ok(run('ga'))
-			ok(sh('cd $S/cmd/ga && sed "s/int a;/int a = 5;/" *.patch >$T/p && '
-				'mv $T/p `echo *.patch`'))
-		elif not op:
-			# two turns: the others took too long to have one
-			for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
-				open(f, 'w').write('999\n')
-			for f in G, T + 'src/lib/musl/':
-				open(f + 'time', 'w').write('9\n')
-				os.utime(f + 'time', (0, 0))
-		shutil.rmtree(T + '1', ignore_errors=True)
-		os.mkdir(T + '1')
-		copy(T, T + '1/')
-		t = time.time()
-		ok(run(op))
-		t, want = (time.time() - t) * 1000, state(op)
-		step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
-		n, bad = 0, []
-		for ms in range(0, int(t + step), int(step)):
-			copy(T + '1/', T)
-			p = run(op)
-			time.sleep(ms / 1000)
-			try:
-				os.killpg(p.pid, signal.SIGKILL)
-			except ProcessLookupError:
-				pass
-			p.communicate()
-			n += 1
-			# -b, once through, would go forth again
-			if op == '-b ga' and state(op)[:2] == want[:2] and \
-					not os.path.exists(G + 'back'):
-				continue
-			run(op).communicate()
-			if state(op) != want:
-				bad.append(ms)
-		wrong += len(bad)
-		print('makeall %s, %d ms: cut %d times, %d not mended%s' % (op or 'with two turns', t, n,
-			len(bad), ': at ms ' + ' '.join(map(str, bad)) if bad else ''))
+	# too long for a turn
+	for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
+		aged(f, 999)
+	if what in ('a release', 'its name'):
+		release(3, "sed '/f7$/d' Makefile >m && mv m Makefile")
+	elif what == 'a trim':
+		ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
+			'>$T/b && mv $T/b $S/cmd/ga/build'))
+	elif what == 'two turns':
+		for f in G, T + 'src/lib/musl/':
+			aged(f + 'time', 9, (0, 0))
+	elif what == 'a git pull':
+		ok(sh("cd $S/cmd/ga/src && echo 'int a;' >>ga.c && git commit -qam a"))
+		ok(run('ga'))
+		ok(sh('cd $S/cmd/ga && sed "s/int a;/int a = 5;/" *.patch >$T/p && '
+			'mv $T/p `echo *.patch`'))
+	os.mkdir(T + '1')
+	copy(T, T + '1/')
+	t = time.time()
+	ok(run(args))
+	t, want = (time.time() - t) * 1000, state()
+	step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
+	n, bad = 0, []
+	for ms in range(0, int(t + step), int(step)):
+		copy(T + '1/', T)
+		p = run(args)
+		time.sleep(ms / 1000)
+		try:
+			os.killpg(p.pid, signal.SIGKILL)
+		except ProcessLookupError:
+			pass
+		p.communicate()
+		n += 1
+		# -b, once through, would go forth again
+		if what == 'back' and state()[:2] == want[:2] and \
+				not os.path.exists(G + 'back'):
+			continue
+		run(args).communicate()
+		if state() != want:
+			bad.append(ms)
+	print('%s, %d ms: cut %d times, %d not mended%s' % (what, t, n, len(bad),
+		': at ms ' + ' '.join(map(str, bad)) if bad else ''))
 finally:
 	shutil.rmtree(T)
-sys.exit(wrong > 0)
+sys.exit(bad != [])

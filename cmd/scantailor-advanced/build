@@ -73,7 +73,8 @@ build() {
 		../qt/bin/qmake
 		make
 		cd ../tiff
-		sed -i 's/-ljpeg/-lpng/g; s/-llzma/-lz/g; s/-lzstd/-lz/g' configure
+		sed -i 's/-ljpeg/-lpng/g; s/-llzma/-lz/g; s/-lzstd/-lz/g' \
+			configure
 		# libjpeg has this function by another name, as jpeglib.h says
 		./configure --disable-shared --disable-webp \
 			ac_cv_lib_jpeg_jpeg_read_scanlines=yes

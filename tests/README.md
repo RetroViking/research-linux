@@ -98,18 +98,21 @@ to see the difference show.
   did not, and a menu under test turned the real Wi-Fi off. A stand-in fails only by `exit 1`: read with
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
-- `compare/makeall old new` takes both versions of `makeall`, side by side, through some 70 steps in a
+- `compare/makeall [commit [directory]]` takes `makeall` and its `cmake`, as they were in that commit, the last one
+  unless you say, and as they are here, or in that directory, side by side, through some 70 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back.
   It takes 15 seconds, and nothing it does leaves `/tmp`.
 
-- `compare/cuts [makeall]` stops `makeall` at some 40 moments of an update, of `-r`, of `-b`, of
-  two turns and of a patch that a `git pull` changed, as a power cut would, runs it again, and names the moments whose end is not that of a run that nobody
-  cut. It takes some 70 seconds, in the same small `/usr/src`, which `compare/sandbox` makes. Run it
-  after each change to `makeall`. `STEP` is the milliseconds between two cuts, where you want others.
+- `compare/cuts [directory]` stops `makeall` at some 40 moments of a new release, of the same by the package's name,
+  of `-r`, of `-b`, of two turns and of a patch that a `git pull` changed, as a power cut would, runs it again, and names
+  the moments whose end is not that of a run that nobody cut. It takes some 40 seconds, the six side by side, each in
+  the same small `/usr/src`, which `compare/sandbox` makes. Run it after each change to `makeall` or `cmake`. `STEP` is
+  the milliseconds between two cuts, where you want others.
   On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
-  `/bin/sh` is one.
+  `/bin/sh` is one. On 2026-12-28 two faults made on purpose passed both of these tools: nothing had cut a release that
+  nobody named, and the stand-in for `chown` left the setuid bit, which the real one clears.
 
 - `compare/screen old new steps` runs two builds of an X program, each on a server of its own,
   through the same steps, a line of commands each, and says after which of them the screens

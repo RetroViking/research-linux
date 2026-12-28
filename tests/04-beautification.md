@@ -14,17 +14,17 @@ When both goals have been accomplished, then it is understood that: the hook wil
 
 ## Start here: the rules of 2026-12-27
 
-They are the user's, and each is in STYLE.md, where it is decided. The third visit, on the same day, put the whole shell under them. `home/local/etc/claude/style` prints what a program can see of them, in all 220 scripts and recipes in five seconds. `release` of makeall, which recipes call by `tag`, and `wp`, the user's own, are all that it should name:
+They are the user's, and each is in STYLE.md, where it is decided. The third visit, on the same day, put the whole shell under them. `home/local/etc/claude/style` prints what a program can see of them, in all 220 scripts and recipes in five seconds. `wp`, the user's own, is all that it should name:
 
 ```
-cd /usr/src; home/local/etc/claude/style install makeall `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'`
+cd /usr/src; home/local/etc/claude/style install makeall cmake `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'`
 ```
 
 What it cannot see is left to you, in what has been written since:
 
 1. **Comments.** Keep only those that stop a future Claude from changing what looks odd and is meant. For each: what would Claude change, if it were not there? If nothing, it goes. How to use a script goes into its page, or into intro(1), before the line that says it goes.
 2. **Where they break.** A phrase ends before its line does, and most should be one line, in the manner of `spell`.
-3. **Functions.** From three uses on, and only if the code must be the same in all. What recipes call of makeall stays, and the four of `compare/sandbox`, which other scripts read. lf's settings hold shell too, which `style` does not read.
+3. **Functions.** From three uses on, and only if the code must be the same in all. What recipes call of cmake stays, and the four of `compare/sandbox`, which other scripts read. lf's settings hold shell too, which `style` does not read.
 4. **Space.** Blank lines between the groups of a short script, as in oasis's [rc.init](https://github.com/oasislinux/etc/blob/master/rc.init); indentation where it is long, as in [diffmk](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/usr/bin/diffmk).
 5. **References.** Read the model before you write: v7's own, System III's, and [oasis's `/etc`](https://github.com/oasislinux/etc). A guess shows.
 6. **Names.** No user's name, password or disk is in the repository, as in oasis's [passwd](https://github.com/oasislinux/etc/blob/master/passwd): `install` writes them in `/etc`.

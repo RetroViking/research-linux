@@ -1,11 +1,7 @@
 #!/bin/sh
-case $# in
-2)	;;
-*)	echo usage: makeall old new 1>&2
-	exit 1
-esac
+# makeall [commit [directory]]: its two scripts, there and here
 T=/tmp/compare.makeall
-box=`cd \`dirname $0\`; pwd`/sandbox
+here=`cd \`dirname $0\`; pwd`
 
 # not what git says of a server, as those asked side by side answer in any order
 step() {
@@ -32,7 +28,11 @@ step() {
 	done
 	for f in */time */*/time
 	do	test -f $f || continue
-		grep -v '^[0-9]*$' $f && echo "$f: no time"
+		# a build here takes a moment, and aged gives 9 or more
+		case `cat $f` in
+		[0-8]|9999)	;;
+		*)	echo "$f `cat $f`"
+		esac
 		# too long, or the next step would give one its turn
 		echo 9999 >$f
 	done
@@ -53,14 +53,17 @@ rm -rf $T
 mkdir $T $T/old $T/new
 trap 'rm -rf $T' 0
 trap exit 1 2 3 15
-cp "$1" $T/old.sh && cp "$2" $T/new.sh || exit
+for i in makeall cmake
+do	git -C $here show ${1-HEAD}:$i >$T/old/$i
+	cp ${2-$here/../..}/$i $T/new || exit
+done
 # side by side, as each has a root of its own
 for v in old new
 do	(
 	T=$T/$v
-	. $box
+	. $here/sandbox
 	setup
-	box $T.sh
+	box $T
 	step 'what is new' -n
 	step 'all of it'
 	step 'nothing to do'

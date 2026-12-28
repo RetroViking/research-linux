@@ -206,7 +206,7 @@ goes.
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 866 lines, where v7's had 42, and 144 more in `cmake`, and it joins 101 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 247 lines, and its `cmake` 650, where v7's had 42 and 144, and it joins 101 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 
@@ -255,6 +255,11 @@ against `STYLE.md`, and `recall` refuses a command that does not work on this sy
 In v7, `/usr/src/cmd/makeall` was a short script. It made the commands, whose sources were in that
 directory, and nothing else: the kernel, the libraries and the games were made apart. Ours makes all
 of these, and gets the new releases too.
+
+As in v7, a second script, `cmake`, is beside it. `makeall` goes through all the packages: it finds
+which of them need work, and puts them in order. `cmake` does that work, for one package at a time:
+it gets the source, puts your changes on it, builds it and installs it. (The CMake of other systems
+is another program, 21 years younger, and is not here.)
 
 | Command | What it does |
 |---|---|

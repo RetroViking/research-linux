@@ -135,8 +135,9 @@ The kernel is not a program, and strip would break it,
 so its recipe takes its x away, by which
 .I makeall
 knows a program.
-A recipe is read into
-.IR makeall ,
+A recipe is read into cmake, the script by which
+.I makeall
+builds one package,
 so it can also replace a function there, for itself alone.
 Up sends a package to the release, but each computer makes its own kernel:
 that recipe has up() { :; }

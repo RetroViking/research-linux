@@ -7,7 +7,7 @@ Your task: clear up what the other six pass by, because it breaks nothing today:
 A recipe is as reliable as the server that it asks. codeberg.org had failed us so often that on 2026-12-27 all that came from there moved to GitHub, to the mirrors that the makers keep themselves. This lists the servers that are left, by how many times they are named:
 
 ```
-cat */build */*/build makeall | /usr/lib/build/grep -oE 'https://[^/"'"'"' `)$]*' | sort | uniq -c | sort -rn
+cat */build */*/build cmake | /usr/lib/build/grep -oE 'https://[^/"'"'"' `)$]*' | sort | uniq -c | sort -rn
 ```
 
 - Which are slow, or silent? Time each three times, a dozen side by side: `curl -s -o /dev/null -m 12 -w '%{time_starttransfer} %{http_code}\n' <host>`. And ask the transcripts which packages `makeall` named under `no release found`.

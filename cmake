@@ -1,0 +1,650 @@
+#!/bin/sh
+# S the sources, P the directory of package p there, N lists
+# D what it installs, v its version, b the one that is here
+S=/usr/src
+cd $S || exit
+
+opt=
+case $1 in
+-*)	opt=$1
+	shift
+esac
+P=${1%/} p=${P##*/}
+
+# the lock, which makeall has already, and hands on
+case $opt in
+-n)	;;
+*)	flock 9 2>/dev/null || { exec 9<.; flock 9; }
+esac
+N=`mktemp -d`
+trap 'rm -r $N' 0
+trap 'exit 1' 1 2 15
+
+# C, as comm needs one order everywhere
+LC_ALL=C CC=cc CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS=
+MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
+# or samu starts two more, which can fill the memory
+SAMUFLAGS=$MAKEFLAGS
+# or a silent server, or a repository that is gone, stops a night's run
+GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
+# where /usr/lib/build/cc keeps what it compiled
+# not OBJ, as make passes it on to a makefile that has its own
+CCOBJ=$S/obj
+mkdir -p obj
+export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
+	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
+	GIT_TERMINAL_PROMPT
+
+die() {
+	echo "$*" 1>&2
+	exit 1
+}
+
+# file is for tests/compare/makeall, and a page that a recipe has saved
+curl() {
+	command curl --proto =https,file --connect-timeout 30 -y 30 "$@"
+}
+
+# the token by stdin, as ps shows arguments
+github() {
+	printf 'protocol=https\nhost=github.com\n\n' \
+	| git credential fill \
+	| sed -n 's/^password=/Authorization: Bearer /p' \
+	| curl -fsS --compressed -H @- "$@"
+}
+# the release that install unpacks
+api=https://api.github.com/repos/`git config remote.origin.url |
+	sed 's|.*github.com[/:]||; s|\.git$||'`/releases/tags/packages
+# where it takes a file, and where it has that of p
+sent='$2 == "upload_url" { print $4 }
+	$2 == "url" { u = $4 }
+	$2 == "name" && $4 == f { print u }'
+
+# not in /tmp, which is RAM, as a package can take 100 MB
+up() {
+	t=`mktemp -d -p $S`
+	set -- `github $api | tr ',{' '\012\012' |
+		awk -F\" -v f=$p.tar.zst "$sent"`
+	if	{	sed s/.// $P/files
+			echo usr/src/$P/files
+			echo usr/src/$P/version
+		} | bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst \
+			-C / -T - &&
+		test "$1" &&
+		if test "$2"
+		then	github -X DELETE $2
+		fi &&
+		github -o /dev/null -H 'Content-Type: application/zstd' \
+			-X POST -T $t/$p.tar.zst "$1?name=$p.tar.zst"
+	then	rm -f $P/unsent
+	else	touch $P/unsent
+		echo "$p: not uploaded: the next makeall sends it" 1>&2
+	fi
+	rm -r $t
+}
+
+listed() {
+	curl -fsL $1 | sed -n "s|.*$2.*|\1|p" |
+		sort -t. -k1,1n -k2,2n -k3,3n | tail -1
+}
+
+latest() {
+	listed $1 "$2-\([0-9][0-9a-z.]*\)\.tar\."
+}
+
+# "ref commit"; 3.8a is a release, 2.0-rc1, 3.15.0a3, 2_46-branchpoint are not
+release() {
+	# refs/original/refs/heads/master matches heads/master too
+	l=`git ls-remote --sort=version:refname $1 "refs/$2" \
+	| grep "	refs/${2%%/*}/" \
+	| grep -Eiv '[0-9]([-_.][a-z]|[a-z][a-z0-9])[a-z0-9.]*(\^\{})?$'`
+	# v1.0^{}, the commit of tag v1.0, can sort after v1.0.1
+	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
+	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`
+	# or an empty line would pass for an answer
+	test "$r" && echo $r ${c:-`echo "$l" | sed -n "s|	$r\$||p"`}
+}
+
+tag() {
+	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
+}
+
+# saved first, as bsdtar takes a failed download for an empty archive
+# UTF-8, as in C it fails on names that are not ASCII
+unpack() {
+	curl -fLo $D/a $1
+	shift
+	LC_ALL=en_US.UTF-8 bsdtar -xf $D/a "$@"
+	rm $D/a
+}
+
+# pages that only Perl or Python could make here, as Arch has them
+# or the last one, as no release should wait for its page
+page() {
+	for m
+	do	s=usr/man/man${m##*.}
+		mkdir -p $D/$s
+		curl -fLo $D/$s/$m https://man.archlinux.org/man/$m.raw ||
+		cp /$s/$m $D/$s
+	done
+}
+
+void=https://repo-default.voidlinux.org/current/musl
+void() {
+	mkdir $D/x
+	curl -fsL $void/x86_64-musl-repodata |
+		bsdtar -xOf - index.plist >$D/i
+	for q
+	do	f=`sed -n "s|.*<string>\($q-[0-9][^-<]*_[0-9]*\)<.*|\1|p" $D/i |
+			head -1`.x86_64-musl.xbps
+		curl -fLo $D/a $void/$f
+		grep -q `sha256sum $D/a | sed 's/ .*//'` $D/i ||
+		die "$p: $f is not what Void's index says"
+		bsdtar -xf $D/a -C $D/x ./usr
+	done
+	rm $D/i $D/a
+}
+
+std() {
+	eval set -- $conf
+	# configure first, as the makers of a release test it
+	if test ! -f configure -a -f meson.build
+	then	# nofallback, or meson downloads what is missing
+		# release, or it is the build that developers debug
+		meson setup build --buildtype=release \
+			--wrap-mode=nofallback --prefix=/usr \
+			--bindir=/bin --sbindir=/bin \
+			--libdir=/lib --libexecdir=/usr/lib \
+			--datadir=/usr/lib --localedir=/usr/lib/locale \
+			--mandir=/usr/man --sysconfdir=/etc \
+			--localstatedir=/tmp "$@"
+		meson compile -C build
+		meson install -C build --destdir $D
+	elif test -f configure
+	then	# one kind, or libtool compiles each file twice
+		k=--disable-static
+		case $static$conf in
+		musl*|*--disable-shared*)	k=--disable-shared
+		esac
+		./configure \
+			--prefix=/usr --bindir=/bin \
+			--sbindir=/bin --libdir=/lib \
+			--libexecdir=/usr/lib --datarootdir=/usr/lib \
+			--mandir=/usr/man --sysconfdir=/etc \
+			--localstatedir=/tmp --runstatedir=/tmp \
+			--disable-nls $k "$@"
+		# libtool drops -static, and calls it -all-static
+		if test "$static" -a -f libtool
+		then	make LDFLAGS="$LDFLAGS -all-static"
+		else	make
+		fi
+		make install DESTDIR=$D
+	else	make PREFIX= MANPREFIX=/usr/man CC=$CC "$@"
+		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D CC=$CC "$@"
+	fi
+}
+
+# in src: your commits, as patches
+# makeall.saved: HEAD and the sum of the patches, when both are right
+# or patches, when they alone are, or nothing, when src alone is
+# a sync before both, as a power cut empties new files
+save() {
+	git config makeall.saved ''
+	rm -f ../*.patch
+	git format-patch -N -q --zero-commit --no-signature -o .. upstream
+	sync
+	set -- `git rev-parse HEAD
+		cat ../*.patch 2>/dev/null | git hash-object --stdin`
+	git config makeall.saved "$*"
+}
+
+git= ref= url= ver= conf= static= rm= skip= tar=
+build() { std; }
+. ./$P/build
+
+case $opt in
+-n)	# twice, as a server can fail for a moment
+	for i in 1 2
+	do	if test "$git"
+		then	release $git "$ref"
+		elif test "$ver"
+		then	eval "$ver"
+		else	git ls-files -co --exclude-standard $P | sort |
+				xargs cksum | cksum
+		fi | grep . && break
+	done
+	exit;;
+-u)	up
+	exit
+esac
+
+for f in */files */*/files
+do	test $f = $P/files || cat $f
+done | sort >$N/others
+# files on stdin, the deepest first; a directory only once empty
+del='while read f
+	do	rmdir "$f" 2>/dev/null || rm -f "$f"
+	done; :'
+
+case $opt in
+-d)	# deps can miss a library that is linked, or loaded by name
+	# but not one that the package brings itself
+	l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
+	case $l in
+	?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u |
+			while IFS=: read f b
+			do	grep -lxF "$f" */files */*/files |
+					xargs cat | grep -q "/$b$" ||
+					echo "$f"
+			done | sort -u`
+		case $f in
+		?*)	die "makeall: these need $p's libraries:" $f
+		esac
+	esac
+	# what may still name it, or run what it has in /bin and /etc
+	c=`echo $p
+		sed -n 's|^/bin/||p; s|^/etc/||p' $P/files 2>/dev/null`
+
+	test -f $P/files &&
+	comm -23 $P/files $N/others | sort -r | doas sh -c "$del"
+	set -- `github $api | tr ',{' '\012\012' |
+		awk -F\" -v f=$p.tar.zst "$sent"`
+	test "$1" &&
+	if test "$2"
+	then	github -X DELETE $2
+	fi ||
+	echo "$p: its file stays in the release named packages" 1>&2
+	doas rm -rf $P
+	find home root -name old -prune -o -type f \
+		-exec grep -IowHF "$c" {} + | sort -u |
+		sed "s/^/$p: still named in /"
+	exit
+esac
+
+b=`cat $P/version 2>/dev/null`
+v=${2-$b}
+set -e
+w=`date +%s`
+cd $P
+case $opt in
+-b)	# static programs alone, as musl's libc.so may be what is bad
+	PATH=/bin
+	test -d back -o -d old || die "$p: no version before it is kept"
+	# back is what is still to go there, so one cut short goes on
+	test -d back || doas mv old back
+	v=`doas cat back/.version`
+	doas cat back/.files >files.new
+	D=$S/$P/back;;
+*)	D=`mktemp -d -p $S`
+	trap 'doas rm -rf $D $N' 0
+	chmod 755 $D
+esac
+
+case $opt in
+-r)	test -f files || die "$p: not installed"
+	# what is there, as one cut short has deleted some already
+	# a file first, as a pipe hides what bsdtar could not read
+	# --uid, or bsdtar drops the setuid bit
+	while read f
+	do	test -f "$f" -o -d "$f" -o -h "$f" && echo "${f#/}"
+	done <files | bsdtar --uid `id -u` --gid `id -g` -cnf $D/a \
+		-C / -T -
+	bsdtar -xpf $D/a -C $D
+	rm $D/a
+esac
+
+if test "$git$url" -a "$opt" != -b -a "$opt" != -r
+then	test -d src || git init -q src
+	cd src
+	# what a run cut short leaves: locks, a rebase not stopped
+	# patches that went in halfway
+	# and what a build made or cloned (-ff), or it passes for yours
+	# after one that failed, a change is yours
+	find .git -name '*.lock' -exec rm -f {} +
+	if [ -f .git/building ]
+	then	test -s .git/building || git checkout -qf
+		git clean -ffdxq
+		rm .git/building
+	fi
+	if test -d .git/rebase-merge -a \
+		! -f .git/rebase-merge/stopped-sha
+	then	rm -r .git/rebase-merge
+		git checkout -qf master
+	fi
+	if [ "`git config makeall.saved`" = patches ]
+	then	rm -rf .git/rebase-apply
+		git checkout -qf 2>/dev/null || :
+	fi
+	# uncommitted, a change would be built, then lost
+	s=`git status --porcelain | sed 3q`
+	case $s in
+	?*)	die "$p: commit or undo your changes in $P/src: $s"
+	esac
+	if [ -d .git/rebase-merge -o -d .git/rebase-apply ]
+	then	die "$p: finish the rebase or git am in $P/src"
+	fi
+
+	# whether your commits are on the release
+	# not in a new clone, or where a run was cut
+	on='git merge-base --is-ancestor upstream HEAD'
+	# nor where git revert or git pull changed the patches since:
+	# they go in again, as in a new clone
+	set -- `git config makeall.saved`
+	case $1,$2 in
+	,|*,`cat ../*.patch 2>/dev/null | git hash-object --stdin`)
+		;;
+	patches,|`git rev-parse HEAD`,*)
+		git config makeall.saved patches
+		on=false;;
+	*)	die "$p: its patches changed, and so did $P/src:" \
+			'undo one of the two'
+	esac
+	if test "$v" != "`git config makeall.version`"
+	then	if $on 2>/dev/null
+		then	save
+		fi
+		if test "$git"
+		then	# its tag, for git describe
+			# the old ones would keep old commits
+			r=${v% *}
+			case $r in
+			refs/tags/*)
+				git tag | xargs git tag -d >/dev/null
+				r=+$r:$r
+			esac
+			# submodules can name theirs relative to origin
+			git config remote.origin.url $git
+			git fetch -q --depth 1 origin $r
+			new=`git rev-parse FETCH_HEAD^{commit}`
+		else	# in $D, as a large source overfills /tmp
+			# --sparse, as skip's are outside the checkout
+			mkdir $D/s
+			for i in $v
+			do	eval "unpack \"$url\" -C $D/s \
+					${tar:---strip-components 1}"
+			done
+			new=`export GIT_INDEX_FILE=$D/i \
+					GIT_WORK_TREE=$D/s
+				git add --sparse -Af \
+				&& git write-tree \
+				| xargs git commit-tree -m "$v"`
+			rm -rf $D/s $D/i
+		fi
+		# quoted: empty, as a full disk leaves it, it is HEAD
+		git branch -f upstream "$new"
+		# not before: cut short, the old source would pass for v
+		git config makeall.version "$v"
+	fi
+	if ! $on 2>/dev/null
+	then	# o: the release they are on, the first commit there is
+		o=`git rev-list --max-parents=0 master 2>/dev/null` || :
+		if [ "$on" != false -a "$o" ]
+		then	git rebase -q --onto upstream $o master || {
+				# which may say that its time is over
+				git show -s REBASE_HEAD
+				die "$p: fix the conflict in $P/src," \
+					'then git rebase --continue'
+			}
+		else	git config makeall.saved patches
+			git checkout -qfB master upstream
+			set -- ../*.patch
+			if [ -f "$1" ] && ! git am -q "$@"
+			then	git config makeall.saved ''
+				die "$p: fix the conflict in $P/src," \
+					'then git am --continue'
+			fi
+			save
+		fi
+		git gc -q
+	fi
+
+	# git's patterns, not the shell's
+	case $skip in
+	?*)	set -f
+		k=`for s in $skip
+			do	case $s in
+				!*)	echo /${s#!};;
+				*)	echo "!/$s/*"
+				esac
+			done`
+		git sparse-checkout set --no-cone '/*' $k
+		set +f
+	esac
+	git clean -ffdxq
+	# one time for all, or made files look older than their sources
+	if [ "$url" ]
+	then	find . -exec touch -r . {} +
+	fi
+	trap 'doas rm -rf $D $N
+		cd $S/$P/src && test -f .git/building &&
+		git checkout -qf && echo failed >.git/building' 0
+	>.git/building
+fi
+
+case $opt in
+-[br])	;;
+*)	case $static in
+	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
+	esac
+	# a new compiler, perhaps of this run, is a new file
+	CCID=`ls -i /bin/gcc /lib/gcc/*/*/cc1* /bin/as`
+	export CCID
+	# apart, as a recipe may use these names
+	(build)
+	cd $S/$P
+	if test "$git$url"
+	then	git -C src checkout -qf
+		git -C src clean -ffdxq
+		rm src/.git/building
+	fi
+esac
+
+if test "$opt" != -b
+then	cd $D
+	# the release moved or dropped them, or never had them
+	for f in $rm
+	do	test -f "$f" -o -d "$f" -o -h "$f" -o "$opt" = -r ||
+		echo "$p: rm: no $f"
+	done
+	# -h, as a link may have lost its program (captoinfo, tic)
+	for f in $rm
+	do	test -f $f -o -h $f &&
+		rm -f usr/man/man?/${f##*/}.[0-9]*
+	done
+	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc \
+		usr/lib/help usr/man/man3 lib/systemd usr/lib/systemd \
+		lib/udev usr/lib/udev usr/lib/sysusers.d \
+		usr/lib/tmpfiles.d etc/bash_completion.d \
+		usr/lib/bash-completion usr/lib/fish usr/lib/zsh \
+		etc/profile.d usr/lib/metainfo usr/lib/gdb \
+		usr/lib/gettext usr/lib/vala lib/cmake \
+		usr/lib/aclocal tmp/* bin/*-config \
+		usr/man/man1/*-config.1 $rm
+	find . -name '*.la' -exec rm {} +
+	# what stays needs its names, not its debugging tables
+	for a in `find . -name 'lib*.a' ! -name libc.a`
+	do	if [ -f ${a%.a}.so ]
+		then	rm $a
+		else	strip -g $a
+		fi
+	done
+	# whatever its build passed the linker: libtool drops -s
+	# strip refuses a script, harmlessly
+	# writable, or strip fails on it
+	find . -type f \( -perm -100 -o -name '*.so*' \) \
+		-exec chmod u+w {} + \
+		-exec strip --strip-unneeded {} + 2>/dev/null || :
+
+	# libz.so.1, its soname, not libz.so.1.3.1
+	for f in lib/lib*.so*
+	do	test -h $f && continue
+		s=`readelf -d $f 2>/dev/null |
+			sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p'`
+		test "`readlink lib/$s 2>/dev/null`" = ${f#lib/} ||
+		continue
+		# or mv sees one file, and does nothing
+		rm lib/$s
+		mv $f lib/$s
+	done
+	# no libz.so: ld, patched, takes -lz to the newest libz.so.N
+	find . -path './lib/lib*.so' -type l -exec rm {} +
+
+	# a link has the page of its program
+	for f in bin/*
+	do	test -h $f || continue
+		t=`readlink $f`
+		for m in usr/man/man?/${t##*/}.[0-9]*
+		do	n=${m%/*}/${f#bin/}.${m##*.}
+			test -f $m -a ! -f $n && ln -s ${m##*/} $n
+		done
+	done
+	# but the layout's, at the top
+	# what is written here has none without a reason
+	case $git$url in
+	?*)	find ./*/* -depth -type d -exec rmdir {} + \
+			2>/dev/null || :
+	esac
+	for m in usr/man/*
+	do	case $m in
+		usr/man/man*|*\*)	;;
+		*)	rm -r $m
+		esac
+	done
+	cd $S/$P
+
+	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
+	grep -Ev -e '^/(bin|boot|etc|lib)(/|$)' \
+		-e '^/usr/(doc|games|include|lib|man|pub|spool)(/|$)' \
+		-e '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new &&
+	die "$p: these files break the layout"
+	c=`(cd $D; find . ! -type d) | sed s/.// | sort |
+		comm -12 - $N/others`
+	case $c in
+	?*)	die "$p: other packages install these too:" $c
+	esac
+	# chown clears the setuid bit
+	s=`find $D -type f -perm -4000`
+	doas chown -R 0:0 $D
+	case $s in ?*) doas chmod u+s $s; esac
+fi
+
+# what is there, and the same: bsdtar has \040 for a blank, \133 for [
+o='!all,mode,uid,gid,type,link,size,cksum'
+for i in $D /
+do	sed s/.// files.new | bsdtar -cnf - --format=mtree \
+		--options "$o" -C $i -T - 2>/dev/null
+done | sort | uniq -d | sed -n '/^\.\//{
+	s|^\.\([^ ]*\) .*|\1|
+	s/\\040/ /g; s/\\133/[/g
+	p
+}' | sort >$N/same
+case $opt in
+-cmp)	sort -u files files.new | comm -23 - $N/same >$N/differ
+	rm files.new
+	sed "s/^/$p: differs: /" $N/differ
+	test ! -s $N/differ
+	exit
+esac
+
+# links take no time, but FAT, in /boot, has none
+# 700, as an old setuid program may have a hole
+# no version, where the last run was cut before it wrote one
+# a -b that was cut short has it in old already
+# and a turn leaves there the release before
+test -f files && doas sh -ec 'case $1 in
+	-[bt])	if [ -f old/.files ]
+		then	exit
+		fi;;
+	*)	rm -rf back
+	esac
+	rm -rf old
+	mkdir -m 700 old
+	while read f
+	do	if [ -d "$f" -a ! -h "$f" ]
+		then	mkdir -p "old$f"
+		elif [ -f "$f" -o -h "$f" ]
+		then	ln -P "$f" "old$f" 2>/dev/null ||
+			cp -P "$f" "old$f"
+		fi
+	done
+	cat version 2>/dev/null >old/.version || :
+	cp files old/.files' sh $opt <files
+# a new directory moves whole, with its files
+# what is the same stays: no cut may find /bin/sh, a link, not there
+# and no program that runs it seems to need a new start
+# a link that mv follows goes first: to a directory, or the same file
+# in /boot, a FAT: the old kernel first, each synced before the next
+{	grep ^/boot/o files.new || :
+	comm -23 files.new $N/same
+} | doas sh -ec 'while read f
+	do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
+		test -f "$1$f" -o -d "$1$f" -o -h "$1$f" || continue
+		if test ! -h "$f" -o ! -h "$1$f"
+		then	test "$1$f" -ef "$f" && continue
+		else	case `readlink "$f"` in
+			`readlink "$1$f"`)	continue
+			esac
+		fi
+		test -h "$f" -a -d "$f" -o "$1$f" -ef "$f" && rm "$f"
+		mv -f "$1$f" "$f"
+		case $f in
+		/boot/*)	sync
+		esac
+	done' sh $D
+# what others have stays, and so do libraries, in gone, till the end
+# but with -b, as ld takes the newest
+if [ -f files ]
+then	comm -13 files files.new | comm -23 - $N/others >$N/new
+	comm -23 files files.new | comm -23 - $N/others >$N/gone
+	l='^/lib/lib[^/]*\.so\.'
+	grep $l $N/gone >>$S/gone || :
+	sort -u $S/gone | comm -23 - files.new >$N/libs
+	cat $N/libs >$S/gone
+	case $opt in -b) l='^$'; esac
+	grep -v $l $N/gone >$N/libs || :
+	mv $N/libs $N/gone
+	sort -r $N/gone | doas sh -c "$del"
+	for k in new gone
+	do	d=x
+		while read f
+		do	case $f in
+			$d/*)	;;
+			*)	echo "$p: $k: $f"
+				d=$f
+			esac
+		done <$N/$k
+	done
+fi
+mv files.new files
+
+case $opt in
+-b)	x=`doas cat old/.version`
+	test "$x" = "$v" || echo "$x" >bad;;
+-r)	;;
+*)	test "$v" = "$b" || rm -f bad
+	# a turn does not say how long a release takes
+	case $opt in
+	-t)	touch time;;
+	*)	expr `date +%s` - $w >time || :
+	esac
+	if test "$git$url"
+	then	cd src
+		save
+		cd ..
+	fi
+esac
+# last, and on the disk: a power cut empties new files for half a minute
+sync
+# with -r, and in its turn, it keeps its time
+# or what holds a copy of p is built again
+case $opt in
+-[rt])	;;
+*)	echo "$v" >version
+esac
+case $opt in
+-b)	# at once, or what is left of it would pass for work to do
+	doas mv back old/.back
+	doas rm -rf old/.back
+esac
+cd $S
+up || :

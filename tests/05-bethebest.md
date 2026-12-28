@@ -55,7 +55,7 @@ curl https://repology.org/api/v1/project/scantailor-advanced | tr , '\012' | sed
 
 Pages for `man`, of any program that Arch has, come finished from https://man.archlinux.org/man/mpv.1.raw, and `page`, in a recipe, brings them.
 
-Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows Void's packages for glibc alone, so ask Void's musl index too, as makeall's `void` does. ScanTailor is on none of them (2026-12-25).
+Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows Void's packages for glibc alone, so ask Void's musl index too, as cmake's `void` does. ScanTailor is on none of them (2026-12-25).
 
 The pages of small sites are saved in `~/projects/distro/doc`, as sites go down: `init`, `autoconf`, `musl`, `rocks`, `sucks`, `harm-less`.
 
