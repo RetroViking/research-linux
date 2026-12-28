@@ -7,10 +7,10 @@
 # file types
 ln                     
 or                     
-di                     
-tw                     
-ow                     
-st                     
+di                     
+tw                     
+ow                     
+st                     
 pi                     󰟥
 so                     
 bd                     
@@ -21,6 +21,7 @@ ex                     
 fi                     
 
 # folders by name
+# but those of hier(7), as bin and etc, are plain folders
 ~                      
 music/                 
 Music/                 
@@ -37,14 +38,12 @@ DCIM/                  
 Camera/                
 documents/             
 Documents/             
-doc/                   
 docs/                  
 downloads/             
 Downloads/             
 Download/              
 torrents/              
 books/                 
-man/                   
 notes/                 
 wiki/                  
 vimwiki/               
@@ -58,7 +57,6 @@ Public/                
 phone/                 󰄜
 android/               
 Android/               
-mnt/                   
 media/                 
 Trash/                 
 .Trash-1000/           
@@ -66,22 +64,13 @@ backup/                
 backups/               
 .git/                  
 .github/               
-etc/                   
 .config/               
 config/                
 .ssh/                  
 .gnupg/                
 gnupg/                 
 password-store/        
-bin/                   
-src/                   
-lib/                   
 systemd/               
-boot/                  
-dev/                   
-proc/                  
-sys/                   
-tmp/                   
 cache/                 
 .cache/                
 log/                   
