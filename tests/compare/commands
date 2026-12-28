@@ -259,9 +259,13 @@ head join ln ls mkdir mv od paste printf readlink rm rmdir sort split tail
 test touch tr unexpand uniq wc'''.split()
 def make():
 	r = subprocess.run(['/bin/sh', '-ec', '''
-		cp -R /usr/src/cmd/coreutils/src $1/src
+		u=https://ftp.gnu.org/gnu/coreutils
+		v=`curl -fsS $u/ | sed -n 's/.*coreutils-\\([0-9.]*\\)\\.tar\\.xz".*/\\1/p' |
+			sort -t. -k1,1n -k2,2n | tail -1`
+		mkdir $1/src
 		cd $1/src
-		find . -exec touch -r . {} +
+		curl -fsSo a $u/coreutils-$v.tar.xz
+		bsdtar -xf a --strip-components 1
 		PATH=/usr/lib/build:/bin
 		./configure --disable-nls
 		make -j2

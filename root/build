@@ -19,6 +19,11 @@ build() {
 	mkdir $D/dev $D/mnt $D/proc $D/sys $D/tmp
 	chmod 1777 $D/tmp
 	ln -s ../bin $D/usr/bin
+	# the kernel's headers are where its build makes them, as BSD's were
+	mkdir -p $D/usr/include
+	for i in asm asm-generic drm linux sound video
+	do	ln -s ../src/sys/obj/usr/include/$i $D/usr/include
+	done
 	ln -s /usr/src/makeall $D/bin/makeall
 	# v7's mount wrote it there; the kernel lists it itself
 	ln -s /proc/self/mounts $D/etc/mtab

@@ -1,19 +1,11 @@
 # the stable maintainer's mirror, as git.kernel.org takes seconds
 git=https://github.com/gregkh/linux
 ref='tags/v*'
-deps='bc coreutils elfutils flex grep gzip sed yacc zstd'
+deps='bc flex grep gzip sed yacc zlib zstd'
 # !: what is read all the same, each Kconfig, hostfs's makefile, NFS's XDR
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig
 	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
 	!arch/um/scripts/Makefile.rules'
-# rm: headers of what this kernel has not, which no source here includes
-x='smc_diag.h netfilter* tc_act tc_ematch dvb media rkisp1-config.h virtio_*
-	vhost* vfio* vsockmon.h vbox* kvm* nfs* cifs psp* raid spi hsi counter
-	genwqe surface_aggregator isst_if.h'
-rm="usr/include/rdma usr/include/xen usr/include/mtd usr/include/cxl
-	usr/include/fwctl usr/include/regulator usr/include/misc
-	usr/include/scsi
-	`for i in $x; do echo usr/include/linux/$i; done`"
 
 build() {
 	# git.kernel.org stalls
@@ -33,19 +25,38 @@ build() {
 		curl -fsSL --create-dirs -o firmware/$f $u
 	done
 
+	# libelf, for objtool alone
+	# musl lacks these three functions, and libelf uses none of them
+	# nor color.o and printversion.o, which want them
+	e=https://sourceware.org/elfutils/ftp
+	t=`listed $e/ "href=\"\(0\.[0-9]*\)/\""`
+	unpack $e/$t/elfutils-$t.tar.bz2
+	e=$PWD/elfutils-$t
+	(	cd $e
+		for f in argp_parse fts_close _obstack_free
+		do	export ac_cv_search_$f='none required'
+		done
+		./configure \
+			--disable-debuginfod --disable-libdebuginfod \
+			--disable-nls --without-bzlib \
+			--without-lzma --without-zstd
+		make -C lib libeu_a_OBJECTS="xasprintf.o xstrdup.o xstrndup.o \
+			xmalloc.o next_prime.o crc32.o crc32_file.o \
+			eu-search.o error.o"
+		make -C libelf libelf.a
+	)
+
 	# KBUILD_BUILD_USER, or it runs whoami, which is not here
 	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
 	cp ../config $KBUILD_OUTPUT/.config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 \
 		make YACC=yacc olddefconfig
-	make YACC=yacc
-
-	# as headers_install, which wants rsync
+	# first, as a tool of its own asks for them by /usr/include/linux,
+	# which is a link to here
 	make headers
-	mkdir $D/usr
-	cp -R $KBUILD_OUTPUT/usr/include $D/usr
-	find $D/usr/include -type f ! -name '*.h' -exec rm {} +
+	make YACC=yacc LIBELF_FLAGS=-I$e/libelf \
+		LIBELF_LIBS="$e/libelf/libelf.a $e/lib/libeu.a -lz"
 
 	mkdir $D/boot
 	# olinux is the last kernel that booted: linux, unless it never did

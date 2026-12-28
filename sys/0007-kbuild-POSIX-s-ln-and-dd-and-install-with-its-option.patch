@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 00:32:33 +0200
+Subject: [PATCH] kbuild: POSIX's ln and dd, and install with its options first
+
+GNU's coreutils were built for these four lines alone.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ Makefile                  | 2 +-
+ arch/x86/Makefile         | 2 +-
+ arch/x86/boot/Makefile    | 2 +-
+ tools/lib/subcmd/Makefile | 2 +-
+ 4 files changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/Makefile b/Makefile
+index 188477270..9a228554b 100644
+--- a/Makefile
++++ b/Makefile
+@@ -734,7 +734,7 @@ else
+ 		false; \
+ 	fi
+ endif
+-	$(Q)ln -fsn $(srcroot) source
++	$(Q)rm -f source; ln -s $(srcroot) source
+ 	$(Q)test -e .gitignore || \
+ 	{ echo "# this is build directory, ignore it"; echo "*"; } > .gitignore
+ endif
+diff --git a/arch/x86/Makefile b/arch/x86/Makefile
+index 873ad2f79..aaa646580 100644
+--- a/arch/x86/Makefile
++++ b/arch/x86/Makefile
+@@ -309,7 +309,7 @@ ifeq ($(CONFIG_X86_DECODER_SELFTEST),y)
+ endif
+ 	$(Q)$(MAKE) $(build)=$(boot) $(KBUILD_IMAGE)
+ 	$(Q)mkdir -p $(objtree)/arch/$(UTS_MACHINE)/boot
+-	$(Q)ln -fsn ../../x86/boot/bzImage $(objtree)/arch/$(UTS_MACHINE)/boot/$@
++	$(Q)ln -fs ../../x86/boot/bzImage $(objtree)/arch/$(UTS_MACHINE)/boot/$@
+ 
+ $(BOOT_TARGETS): vmlinux
+ 	$(Q)$(MAKE) $(build)=$(boot) $@
+diff --git a/arch/x86/boot/Makefile b/arch/x86/boot/Makefile
+index 4a9bce325..187a69ea8 100644
+--- a/arch/x86/boot/Makefile
++++ b/arch/x86/boot/Makefile
+@@ -59,7 +59,7 @@ KBUILD_CFLAGS	+= $(CONFIG_CC_IMPLICIT_FALLTHROUGH)
+ $(obj)/bzImage: asflags-y  := $(SVGA_MODE)
+ 
+ quiet_cmd_image = BUILD   $@
+-      cmd_image = (dd if=$< bs=4k conv=sync status=none; cat $(filter-out $<,$(real-prereqs))) >$@
++      cmd_image = (dd if=$< bs=4k conv=sync 2>/dev/null; cat $(filter-out $<,$(real-prereqs))) >$@
+ 
+ $(obj)/bzImage: $(obj)/setup.bin $(obj)/vmlinux.bin FORCE
+ 	$(call if_changed,image)
+diff --git a/tools/lib/subcmd/Makefile b/tools/lib/subcmd/Makefile
+index 9f1ddcf05..bb4ccd46c 100644
+--- a/tools/lib/subcmd/Makefile
++++ b/tools/lib/subcmd/Makefile
+@@ -86,7 +86,7 @@ define do_install
+ 	if [ ! -d '$2' ]; then             \
+ 		$(INSTALL) -d -m 755 '$2'; \
+ 	fi;                                             \
+-	$(INSTALL) $1 $(if $3,-m $3,) '$2'
++	$(INSTALL) $(if $3,-m $3,) $1 '$2'
+ endef
+ 
+ install_lib: $(LIBFILE)
