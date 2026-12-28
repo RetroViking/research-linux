@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 01:11:07 +0200
+Subject: [PATCH] parse.c: keep every statement of a block inside a block
+
+linkum() remembers the last node that it appended, but that node can head
+a list itself, and then the next statement cut off all but the first:
+
+	awk 'BEGIN { print 1; { print 2; print 3 }; print 4 }'
+
+printed 1, 2 and 4.
+---
+ parse.c | 16 ++++++----------
+ 1 file changed, 6 insertions(+), 10 deletions(-)
+
+diff --git a/parse.c b/parse.c
+index 1d59d1f..9344b83 100644
+--- a/parse.c
++++ b/parse.c
+@@ -226,16 +226,12 @@ Node *linkum(Node *a, Node *b)
+ 	else if (b == NULL)
+ 		return(a);
+ 
+-	if (prev_head == a) {
+-		prev_tail->nnext = b;
+-		prev_tail = b;
+-	} else {
+-		for (c = a; c->nnext != NULL; c = c->nnext)
+-			;
+-		c->nnext = b;
+-		prev_head = a;
+-		prev_tail = b;
+-	}
++	/* b can be a list too: the statements of a block within a block */
++	for (c = prev_head == a ? prev_tail : a; c->nnext != NULL; c = c->nnext)
++		;
++	c->nnext = b;
++	prev_head = a;
++	prev_tail = b;
+ 	return(a);
+ }
+ 

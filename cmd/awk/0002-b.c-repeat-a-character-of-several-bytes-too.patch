@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 01:11:08 +0200
+Subject: [PATCH] b.c: repeat a character of several bytes too
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+relex() noted the start of the atom after it had passed it, so that
+/ă{2}/ matched one ă, and /ă{1,2}/ the empty string.
+---
+ b.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/b.c b/b.c
+index ca7f66a..ae90060 100644
+--- a/b.c
++++ b/b.c
+@@ -1286,7 +1286,6 @@ rescan:
+ 
+ 	if ((n = u8_rune(&rlxval, (const char *) prestr)) > 1) {
+ 		prestr += n;
+-		starttok = prestr;
+ 		return CHAR;
+ 	}
+ 
