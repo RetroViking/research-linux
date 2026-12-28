@@ -63,7 +63,12 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
 10. **Small enough to understand.** You can check all of a change to a program of 10 lines, but not
     to one of 41 million. What you can hold in your mind, you can mend.
 11. **Built from source, and mended there.** You do not wait for a developer. A fault is mended in
-    the program itself, by the smallest patch, and not by a script around it.
+    the program itself, by the smallest patch, and not by a script around it. If a necessary
+    program brings many others with it, and nothing else uses them, see if we can write one in its
+    place. It must be minimal, and evergreen: it stands on standards that do not move, so that time
+    does not break it, and it changes only when we change it. Then each update is shorter, and there
+    are fewer patches to other people's programs to carry, and to send to them. In this way `btd`
+    took the place of BlueZ and D-Bus.
 12. **Static, with little to depend on.** A static program has its libraries in it, so no update can
     break it. We do not manage dependency hell: we make its cause needless, at the deepest level.
     Before you add a library, ask what wants it, and if that must be here at all. "Where we go" has
@@ -91,7 +96,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Firmware.** A small program that is always in the computer. It runs when you turn on the power, and loads the first program from the disk. | UEFI, which loads the kernel directly | A program in read-only memory, or one that you put in by hand with the switches. It loaded the first block of the disk; that loaded `/boot`, and that loaded `/unix`. You typed both names | UEFI (before, the BIOS), then a boot loader: GRUB or systemd-boot. It can start other systems too, and an older kernel |
 | **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 10 MB | `/unix`, one file of 51 KB, also made for one computer | Linux, with thousands of drivers in separate files. It loads only those that the computer needs, so one kernel runs on all computers |
 | **init.** The first program that the kernel starts. It starts all the others. | sinit, `/etc/init` | `/etc/init` | systemd, which also watches them, and can start again those that fail |
-| **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 60 lines, one after the other | `/etc/rc`, 14 lines | No script, but systemd's units: small files, one for each service or task, which start side by side. Ubuntu has 470 |
+| **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 50 lines, one after the other | `/etc/rc`, 14 lines | No script, but systemd's units: small files, one for each service or task, which start side by side. Ubuntu has 470 |
 | **Login.** It asks for your name and password, and gives you a shell. | `getty` and `login` | `getty` and `login` | A graphical login, with PAM and logind. `getty` and `login` are on the other consoles |
 | **Stop script.** It stops the programs, and writes to the disk all that is still in memory. | `/etc/shutdown`, by `poweroff` | None: you typed `sync`, then stopped the machine | systemd, which stops each service in order |
 
@@ -129,7 +134,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Other libraries.** Code that many programs need, for example to draw a letter. | `/lib`, where each library has one name | `/lib` and `/usr/lib`, 13 in all | `/usr/lib`. A library has its full version in its name, and a link with a shorter one, so that two versions can be there together |
 | **make.** It knows which files come from which, and makes again only the old ones. | GNU `make`, and Meson or a finished `configure` before it for many packages | `make` | The same as here, and CMake, if you install them |
 | **Sources.** The text that the programs are made from. | `/usr/src` | `/usr/src` and `/usr/sys` | Not on the computer, but one command gets them: `apt source` |
-| **"Package manager".** It adds, updates and removes programs. | `makeall`, a script that makes them from their sources, in minutes or hours | `makeall`, a script that made all the commands | `apt` or `dnf`, which get programs that the distribution made and signed, in seconds |
+| **"Package manager".** It adds, updates and removes programs. | `makeall`, a script that makes them from their sources, in minutes or hours | `makeall`, a script that made the commands, and only them: the kernel, the libraries and the games were made apart | `apt` or `dnf`, which get programs that the distribution made and signed, in seconds |
 
 ### How the computer meets the world
 
@@ -150,7 +155,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Terminal.** The place where you type to the shell. | `st`, a program | A machine, which printed on paper or had a screen | Ptyxis (GNOME) or Konsole (KDE) |
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
 | **Messages.** Short notes that programs show you. | `notify-send` | `write` and `wall`, from other people | The desktop's |
-| **Web.** | Firefox | None | Firefox or Chrome |
+| **Web.** | Firefox | None | Firefox |
 | **Documents.** | `mupdf` to read, Microsoft's Word on the web to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
 | **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
 
@@ -201,7 +206,7 @@ goes.
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 862 lines, where v7's had 42, and it joins 102 packages. Until many runs have ended well with no help, run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 866 lines, where v7's had 42, and 144 more in `cmake`, and it joins 101 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 
@@ -227,11 +232,19 @@ There are three ways, the best first:
 
 ## How we work on it: the tests
 
-`tests/` holds one file for each kind of inspection: is the system near to v7, is it healthy,
-does it hold files that nothing uses, is its code clean. Start Claude Code in `/usr/src`, and
-tell it "do the next test", or "do test 03". It does one test in a session, corrects what is
-wrong, asks you about what changes the design, and writes a line in `tests/log`.
-[tests/README.md](tests/README.md) gives the procedure.
+`tests/` holds one file for each kind of inspection. There are seven:
+
+1. Is the system near to v7?
+2. Is it healthy?
+3. Does it hold files that nothing uses?
+4. Is its code clean?
+5. Do others do something better, such as the other small systems?
+6. Do we make our own lives hard?
+7. Is what its pages say true, and is what it took from v7 the real thing?
+
+Start Claude Code in `/usr/src`, and tell it "do the next test", or "do test 03". It does one test
+in a session, corrects what is wrong, asks you about what changes the design, and writes a line in
+`tests/log`. [tests/README.md](tests/README.md) gives the procedure.
 
 Claude Code reads this file and `STYLE.md` without help, and `home/local/etc/claude` has its
 instructions for all projects. Two hooks there correct it: `tidy` says what in a changed script goes
@@ -239,8 +252,9 @@ against `STYLE.md`, and `recall` refuses a command that does not work on this sy
 
 ## How we build it: makeall
 
-In v7, `/usr/src/cmd/makeall` was a short script that made each command from its source. Ours
-does the same for the full system, and gets the new releases too.
+In v7, `/usr/src/cmd/makeall` was a short script. It made the commands, whose sources were in that
+directory, and nothing else: the kernel, the libraries and the games were made apart. Ours makes all
+of these, and gets the new releases too.
 
 | Command | What it does |
 |---|---|
@@ -255,8 +269,9 @@ does the same for the full system, and gets the new releases too.
 
 At the end of a full update, `makeall` also builds again the packages that were built longest ago, as
 many as fit into 10 minutes. A build can break when something else in the system changes, and so you
-learn it before a new release needs that build. What was compiled once is kept, so it takes a third
-of the time to build a package again.
+learn it before a new release needs that build. This is only for now, because `makeall` is young, and
+its builds still break. When it is mature, this goes. What was compiled once is kept, so it takes a
+third of the time to build a package again.
 
 Only one `makeall` works at a time, and a second one waits: two together can fill the memory of
 a small computer, and stop it for hours. If a package fails, the installed one stays as it was.
@@ -293,7 +308,8 @@ There are three kinds of programs:
 ### To add a package
 
 1. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`, or let Claude write it. See
-   first how [KISS](https://codeberg.org/kiss-community/repo),
+   first how [CRUX](https://crux.nu/portdb/), whose recipes are the most like ours,
+   [KISS](https://codeberg.org/kiss-community/repo),
    [Alpine](https://gitlab.alpinelinux.org/alpine/aports),
    [Void](https://github.com/void-linux/void-packages/tree/master/srcpkgs) and
    [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package.
@@ -306,6 +322,9 @@ There are three kinds of programs:
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.
 
+To try a program that is written in Python, you need no recipe: `pypi <name>` gets it into your
+home, and `pypi -d <name>` deletes it.
+
 ### To remove a package
 
 Run `makeall -d <name>`. It refuses if another package needs this one, or one of its
@@ -314,11 +333,40 @@ still speak of the package, or of its commands. Delete those, and commit.
 
 ### To change a program
 
-Edit its source in `src`, commit there, and run `makeall <name>`. It saves your commits as
-patches, which you commit in `/usr/src`, and puts them on each new release. If a release does
-not agree with them, `makeall` stops, and says what to do. The other small systems often had
-the same problem before: see how they changed the program. To take a change back, `git revert`
-its commit in `/usr/src`, and run `makeall <name>` again.
+Edit its source in `src`, commit there, and build it. For example, larger letters in `st`:
+
+```
+cd /usr/src/cmd/st/src
+vis config.def.h
+git commit -a -m 'larger letters'
+makeall st
+```
+
+(The first time, git asks who you are, and shows the commands that tell it.)
+`makeall` saves your commits as patches beside the recipe, and puts them on each new release. Now try
+the program. If it is good, commit the patches too:
+
+```
+cd /usr/src
+git add cmd/st
+git commit -m 'st: larger letters'
+```
+
+`makeall` does not do this for you, because it does not know if the change is good. It also does not
+know if the change has other parts, such as a setting, a page or the recipe, which go into the same
+commit. If you have your own copy on GitHub, `git push` sends it there.
+
+If a release does not agree with your patches, `makeall` stops, and says what to do. The other small
+systems often had the same problem before: see how they changed the program.
+
+To take a change back, find its commit, and undo it:
+
+```
+cd /usr/src
+git log cmd/st
+git revert <the first letters of the commit>
+makeall st
+```
 
 ### To change a setting
 

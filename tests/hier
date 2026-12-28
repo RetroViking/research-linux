@@ -5,25 +5,26 @@ t=`mktemp -d`
 trap 'rm -r $t' 0
 awk '
 /^\.RS/	{ d[++n] = p; dots[n] = 0 }
-/^\.RE/	{ if (!dots[n]) print "= " d[n]; n-- }
+/^\.RE/	{ if (!dots[n]) print "disk " d[n]; n-- }
 /^\.IP/	{
 	p = $2
 	if (p == "...") { dots[n] = 1; next }
 	sub(/\\fIyou\\fP/, ENVIRON["USER"], p)
 	sub(/\/$/, "", p)
 	if (p !~ /^\//) p = d[n] "/" p
-	if (p != "/") print "+ " p
+	if (p != "/") print "page " p
 }
-END	{ print "= " }' ${1:-/usr/src/root/usr/man/man7/hier.7} | while read k p
+END	{ print "disk " }' ${1:-/usr/src/root/usr/man/man7/hier.7} \
+| while read k p
 do	f=
 	case $k in
-	=)	printf '%s\n' $p/* >>$t/disk;;
-	+)	for i in $p $p.a $p.so* $p-[0-9]*
-		do	test -e "$i" -o -h "$i" && f=1 &&
-			printf '%s\n' "$i"
-		done >>$t/page
-		test "$f" || echo "not there: $p"
+	disk)	set -- $p/* $p/.[!.]*;;
+	page)	set -- $p $p.a $p.so* $p-[0-9]*
 	esac
+	for i
+	do	test -e "$i" -o -h "$i" && f=1 && printf '%s\n' "$i"
+	done >>$t/$k
+	test "$f" || echo "not there: $p"
 done
 sort -u $t/page >$t/p
 # gone is there only while a library waits for its user's next build

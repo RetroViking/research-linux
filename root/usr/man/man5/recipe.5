@@ -32,7 +32,7 @@ What we add whole to another package, as st's helpers, is beside its recipe too.
 git
 the repository of the developers,
 or their own mirror of it on GitHub, if they keep one:
-codeberg.org and the other small hosts are more often silent.
+codeberg.org, git.kernel.org and the other small hosts are slower, and more often silent.
 Anyone can take the name of a project there, and what comes from it runs as root in the end:
 so see first that its makers push to it,
 and that it has the commit that the package's version names
@@ -43,7 +43,9 @@ what to follow there:
 heads/master is the development
 .TP
 url, ver
-for a package that comes as a file, and not from git.
+for a package that comes as a file, and not from git:
+because its makers have no git, or because git's copy wants a tool that is not here,
+as autoconf, Perl, gettext or docbook, to make what the release has ready.
 Url is its address, with $v for the version.
 It starts with https:
 .I makeall
@@ -116,6 +118,28 @@ gets packages from Void Linux, which builds for musl,
 checks them against its index, and unpacks them into $D/x.
 Build() takes from there what it needs, and deletes the rest.
 Their address is $void, where Firefox's ver finds the newest version.
+.SH "WHAT ONE PACKAGE ALONE NEEDS"
+is in its recipe, and
+.I makeall
+names no package, so that one which comes or goes changes nothing for the others.
+.PP
+v7 did so.
+Its makeall had cmake make each command that was one file,
+and there each had a line with all that was special in it: yacc for bc, /etc for init.
+After them came four lines, for all of them alike.
+.PP
+Where what
+.I makeall
+does to every package is wrong for one, the recipe prevents it.
+The kernel is not a program, and strip would break it,
+so its recipe takes its x away, by which
+.I makeall
+knows a program.
+A recipe is read into
+.IR makeall ,
+so it can also replace a function there, for itself alone.
+Up sends a package to the release, but each computer makes its own kernel:
+that recipe has up() { :; }
 .SH "ONE SUBJECT, ONE LIBRARY"
 A library is a bundle for one subject, as v7's libm held 16 files of mathematics.
 V7 had more than one for a subject only where a program must choose:

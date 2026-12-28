@@ -1,5 +1,4 @@
-# git.musl-libc.org is slow
-git=https://github.com/kraj/musl
+git=https://git.musl-libc.org/git/musl
 ref='tags/v1.*'
 # empty: ld knows that libm and seven more are in libc
 # rcrt1.o is for cc -static-pie, which nothing here is made with
@@ -22,10 +21,9 @@ build() {
 	ln -s ../lib/libc.so $D/bin/ldd
 	# last, so that no makefile undoes them: static, small
 	# norelro: RELRO needs a dynamic linker
-	# gcc links libatomic by default
 	cat >$D/usr/lib/build/musl-gcc <<-\!
 	#!/bin/sh
-	exec cc "$@" -static -fno-link-libatomic -Os \
+	exec cc "$@" -static -Os \
 		-fno-asynchronous-unwind-tables \
 		-ffunction-sections -fdata-sections \
 		-Wl,--gc-sections,-z,noseparate-code,-z,norelro
