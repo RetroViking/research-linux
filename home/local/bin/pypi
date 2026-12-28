@@ -1,0 +1,34 @@
+#!/bin/sh
+: a directory for each program, as two may want one library in two versions
+d=$XDG_DATA_HOME/pypi
+del=
+case $1 in
+-d)	del=$1
+	shift;;
+'')	cd $d && set -- *
+esac
+for p
+do	for f in $DOTS/bin/*
+	do	case `readlink $f` in
+		$d/$p/*)	rm $f
+		esac
+	done
+
+	l=
+	case $del in
+	'')	: again on what is there, for the day that python3 is a new one
+		python3 -m venv $d/$p
+		: it warns that LibreSSL is not OpenSSL
+		PYTHONWARNINGS=ignore $d/$p/bin/pip install -U pip $p
+		l=`$d/$p/bin/pip show -f $p | sed -n 's|^  [./]*/bin/||p'`
+		test "$l" || echo $p: it has no program 1>&2
+	esac
+	for f in $l
+	do	ln -s $d/$p/bin/$f $DOTS/bin
+	done
+	case $l in
+	'')	rm -r $d/$p
+		: or the next pypi would take a star for a name
+		rmdir $d 2>/dev/null
+	esac
+done

@@ -27,8 +27,7 @@ sed -n '
 			for i in .[!.]* .local/* .local/share/*
 			do	case $i in
 				.claude|.claude.json*|.local|.local/bin|\
-				.local/lib|.local/share|.local/share/man)
-					;;
+				.local/lib|.local/share)	;;
 				*)	test -h "$i" || echo "~/$i"
 				esac
 			done`

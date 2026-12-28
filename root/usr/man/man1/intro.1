@@ -264,9 +264,17 @@ because nothing here reads SVG for it.
 To convert one, which draws gradients in black:
 mutool draw \-c rgba \-w 50 \-h 50 \-o x.png x.svg
 .TP
+pypi
+gets programs from pypi.org, which has most of those that are written in Python:
+pypi gallery\-dl.
+So you can try one without a recipe.
+Each has a directory of its own in ~/local/share/pypi, with the libraries that it needs.
+\-d deletes the programs that you name, and no name updates all that you have.
+.TP
 python3
 has no pip.
-python3 \-m ensurepip \-\-user puts it in your home.
+For a library, as curl_cffi, by which yt\-dlp can pass for a browser,
+python3 \-m ensurepip \-\-user puts pip in your home.
 Then use
 pip3 install \-\-user \-\-only\-binary=:all: \fIname\fP
 .SH "SCANS AND BOOKS"
