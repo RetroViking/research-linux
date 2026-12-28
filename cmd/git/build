@@ -11,7 +11,7 @@ x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport
 rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man1/gitk.1 usr/man/man1/git-gui.1
 	usr/man/man1/git-citool.1 usr/man/man1/gitweb.1
-	usr/man/man5/gitweb.conf.5 usr/man/man1/git-http-push.1
+	usr/man/man5/gitweb.conf.5
 	usr/man/man5/gitformat-* usr/man/man5/gitprotocol-*
 	usr/man/man7/gitcvs-migration.7 usr/lib/git-core/mergetools
 	usr/lib/git-core/git-mergetool* usr/lib/git-core/git-difftool--helper
@@ -37,4 +37,7 @@ build() {
 	n=${v#refs/tags/v}
 	mkdir -p $D/usr/man
 	unpack https://www.kernel.org/pub/software/scm/git/git-manpages-${n% *}.tar.xz -C $D/usr/man
+	# what git(1) calls plumbing
+	awk '$2 ~ /plumb|pure|synch/ { print $1 ".1" }' command-list.txt |
+		(cd $D/usr/man/man1 && xargs rm -f)
 }
