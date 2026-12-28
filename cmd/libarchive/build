@@ -7,8 +7,8 @@ conf='
 	--without-xml2 --without-expat
 	--without-openssl --without-lz4
 	--without-libb2 --disable-acl
-	--disable-bsdcat --disable-bsdcpio
-	--disable-bsdunzip --disable-shared
+	--disable-bsdcpio --disable-bsdunzip
+	--disable-shared
 '
 rm='lib usr/include'
 
@@ -16,4 +16,8 @@ build() {
 	sed -i 's/-lbz2/-lz/g; s/-llzma/-lz/g; s/-lzstd/-lz/g' configure
 	std
 	ln -s bsdtar $D/bin/tar
+	cd $D/usr/man/man1
+	mv $D/bin/bsdcat $D/bin/zcat
+	sed 's/bsdcat/zcat/g; s/BSDCAT/ZCAT/; /^\.Xr .* 1 ,/d' bsdcat.1 >zcat.1
+	rm bsdcat.1
 }

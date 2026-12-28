@@ -9,7 +9,7 @@
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
 ^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i: the Edit tool, ed -s, or another file and mv
-^file -	! file -b f | grep -q 'cannot stat'	file has no options: it prints the name, a tab and the MIME type
+^file -[^f]	! file -b f | grep -q 'cannot stat'	file has only -f: it prints the name, a tab and v7's words, and mime prints the MIME type alone
 ^(nl|tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v nl || command -v column || command -v lsblk	not here: pr -tn for nl, /usr/games/fortune f for shuf -n1 f, bsdtar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
 ^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
 ^/etc/mount .*(rbind| --[a-z])	! /etc/mount -o rbind f f && strings /etc/mount | grep -qx rbind	mount has no rbind, and no long options: /etc/mount -B -R for all of a tree, and -o bind for one directory
@@ -27,6 +27,7 @@
 ^stat [^=]	stat f	no stat: ls -l, test, or os.stat of python3
 ^man -	! man -k cat 2>&1 | grep -q 'not found'	man takes a section and names, no options: the pages are /usr/man/man?/
 ^rsync( |$)	command -v rsync	no rsync: cp -R, or tar
+^(gunzip|bzip2|bunzip2|bzcat|xz|unxz|xzcat)( [^=]|$)	command -v gunzip || command -v bzip2 || command -v xz	not here: zcat opens .gz, .bz2, .xz and .zst, gzip -d undoes a .gz in its place, and tar -cjf or -cJf makes the other two
 ^date .*%[0-9]*N	date +%N | grep -q [0-9]	date has no %N, and prints nothing for it: bash has EPOCHREALTIME
 ^unshare .*-([a-zA-Z]*[frCT]|-)	unshare -r true	unshare has only -m -u -i -n -p -U: no -f, -r or --
 ^sort (-[^ ]+ )*-[a-zA-Z]*[VhRz]	sort -V f	sort has no -V, -h, -R or -z: sort -t. -k1,1n -k2,2n

@@ -1,5 +1,6 @@
 url='https://ftp.gnu.org/gnu/gzip/gzip-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/gzip/ gzip'
 static=musl
-rm='bin/gzexe bin/uncompress bin/zcmp bin/zdiff bin/zegrep bin/zfgrep bin/zforce
-	bin/zgrep bin/zmore bin/znew bin/zless'
+# rm: scripts around it; libarchive's zcat opens more kinds
+rm='bin/gunzip bin/gzexe bin/uncompress bin/zcat bin/zcmp bin/zdiff bin/zegrep
+	bin/zfgrep bin/zforce bin/zgrep bin/zmore bin/znew bin/zless'

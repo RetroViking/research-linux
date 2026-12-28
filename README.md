@@ -122,7 +122,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |
 | **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc`; v7's papers, in `/usr/doc`; and `learn`, which gives lessons | `man`, a short script, with `nroff`; papers, in `/usr/doc`; and `learn` | man-db, with groff. It can also search all the pages |
 | **Character table.** The computer keeps numbers, not letters. The table gives each letter its number. | `/usr/pub/ascii`, and UTF-8 for the letters of all languages | `/usr/pub/ascii` | `man ascii`, and UTF-8 |
-| **Archives.** Many files in one, made smaller. | `tar` (of libarchive), `gzip`, `bzip2`, `xz`, `zstd` | `tar`, for tapes, which made nothing smaller | GNU `tar`, `gzip`, `bzip2`, `xz`, `zstd` |
+| **Archives.** Many files in one, made smaller. | `tar` and `zcat` (of libarchive), which open every kind; `gzip` and `zstd` | `tar`, for tapes, which made nothing smaller | GNU `tar`, `gzip`, `bzip2`, `xz`, `zstd` |
 
 ### How programs are made
 
@@ -199,7 +199,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (45 of the 203 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (44 of the 201 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
@@ -215,8 +215,8 @@ is.
 
 **Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
 not to scroll. So one library of 5 MB is better than 28 that make 5 MB together. Beside its sources
-and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and a day later 2,686:
-1,131 of them are headers, which only a build reads, and 379 are pages of the manual.
+and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and a day later 2,682:
+1,131 of them are headers, which only a build reads, and 377 are pages of the manual.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
 it used, once, when it was made. Here `/lib` holds 22 shared libraries, from 80 a day before. `ls`
