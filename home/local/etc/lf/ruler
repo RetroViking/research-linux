@@ -1,0 +1,17 @@
+{{with .Message}}{{.}}{{else with .Stat -}}
+{{print "\033[38;2;132;100;98m" .Permissions "\033[38;2;164;100;42m" -}}
+{{with .LinkCount}} {{.}}{{end -}}
+{{with .User}} {{.}}{{end -}}
+{{with .Group}} {{.}}{{end -}}
+{{.Size | humanize | printf " %5s"}} {{.ModTime -}}
+{{with .Target}} -> {{.}}{{end -}}
+{{end}}{{"\033[0m" -}}
+{{.SPACER -}}
+{{with .Keys}}  {{.}}{{end -}}
+{{with .Progress}}  {{join . " "}}{{end -}}
+{{with .Copy}}  {{len . | printf "%s %d \033[0m" $.Options.copyfmt}}{{end -}}
+{{with .Cut}}  {{len . | printf "%s %d \033[0m" $.Options.cutfmt}}{{end -}}
+{{with .Select}}  {{len . | printf "%s %d \033[0m" $.Options.selectfmt}}{{end -}}
+{{with .Visual}}  {{len . | printf "%s %d \033[0m" $.Options.visualfmt}}{{end -}}
+{{with .Filter}}  {{join . " " | printf "%s %s \033[0m" $.Options.visualfmt}}{{end -}}
+{{printf "  \033[38;2;164;100;42m%d/%d" .Index .Total}}

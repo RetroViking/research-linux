@@ -36,7 +36,9 @@ alias \
 	t=tsp \
 	ffmpeg='ffmpeg -hide_banner'
 
+# claude as it has always looked here: truecolor changes its colors
 alias \
+	claude='COLORTERM= claude' \
 	ls='ls -h' \
 	ip='ip -color=auto'
 
