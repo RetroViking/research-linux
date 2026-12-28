@@ -22,6 +22,8 @@ Ask three things of each file, and of what is used too, as every file here is us
 
 The cost is no answer. "The same bytes under fewer names" was Claude's reason against joining libxcb, until v7 was asked, and fewer names is the gain. And when a rule turns out right, list at once all that it fits: the rest of X fitted the same rule on the same day, and it took two days, and the user, to see it.
 
+Before a part goes, try what others ask of the programs that used it, and not only what these do alone. When the bus of D-Bus went, on 2026-12-25, Firefox was tried with sound, films and messages, and was well. But a second Firefox could no longer give it an address, so each key and script that opens a page was dead, and it was the user who saw it, three days later.
+
 Before any search, ask the disk what nobody has read in a month. It keeps when each file was last read, to within a day, and v7's find asked for it in the same way. A search through the files reads them all, and empties the answer. The visit of 2026-12-27 read nearly all of them, so it says nothing before 2027-01-27.
 
 ```
