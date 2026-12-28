@@ -6,7 +6,7 @@ static=musl
 rm='share bin/bc bin/dc bin/ed bin/make bin/tar bin/true
 	bin/false bin/nohup bin/logger bin/tftp bin/printenv bin/whoami
 	bin/logname bin/link bin/unlink bin/uudecode bin/uuencode bin/pathchk
-	bin/cols bin/sponge
+	bin/cols bin/sponge usr/man/man1/nl.1
 	bin/sha224sum bin/sha384sum bin/sha512-224sum bin/sha512-256sum'
 
 build() {

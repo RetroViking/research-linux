@@ -25,7 +25,6 @@ build() {
 	$CC $CFLAGS $LDFLAGS -D__BEGIN_DECLS= -D__END_DECLS= -DEXTENDED \
 		-I$m -Ilib/libutil -Icompat -include compat.h \
 		-o $D/usr/lib/build/m4 $m/*.c lib/libutil/*.c lib/libc/*/*.c
-	cp $m/m4.1 $D/usr/man/man1
 	# NO_UTIL, or it logs to wtmp, which is not here
 	$CC $CFLAGS $LDFLAGS -DNO_UTIL -Icompat -include compat.h \
 		-o $D/etc/rdate usr.sbin/rdate/*.c lib/libc/*/*.c -lm
