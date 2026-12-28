@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 00:20:01 +0200
+Subject: [PATCH] ld: -lm and seven more need no file, as musl has them in libc
+
+musl installs eight empty archives, only so that ld finds something by
+these names. ld knows them now, so /lib is without them.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ld/ldfile.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/ld/ldfile.c b/ld/ldfile.c
+index f47e860d..c5e28414 100644
+--- a/ld/ldfile.c
++++ b/ld/ldfile.c
+@@ -664,6 +664,19 @@ ldfile_open_file (lang_input_statement_type *entry)
+ 	entry->flags.search_dirs = false;
+       else
+ 	{
++	  /* musl has all of these in its libc, and needs no file for them.  */
++	  static const char *const in_libc[] =
++	    { "-lcrypt", "-ldl", "-lm", "-lpthread", "-lresolv", "-lrt",
++	      "-lutil", "-lxnet" };
++	  size_t i;
++
++	  for (i = 0; i < ARRAY_SIZE (in_libc); i++)
++	    if (strcmp (entry->local_sym_name, in_libc[i]) == 0)
++	      {
++		entry->flags.missing_file = true;
++		return;
++	      }
++
+ 	  if (entry->flags.sysrooted
+ 	       && ld_sysroot
+ 	       && IS_ABSOLUTE_PATH (entry->local_sym_name))

@@ -1,6 +1,9 @@
 # git.musl-libc.org is slow
 git=https://github.com/kraj/musl
 ref='tags/v1.*'
+# empty: ld knows that libm and seven more are in libc
+# rcrt1.o is for cc -static-pie, which nothing here is made with
+rm='lib/lib[!c]*.a lib/libcrypt.a lib/rcrt1.o'
 
 build() {
 	# columns as glibc 2.44 has them: musl's are of 2019
