@@ -51,8 +51,8 @@ net)
 		ip link set $INTERFACE up;;
 	*)	exit
 	esac
-	# rdate in the background, as sdhcp waits for it, and quiet: the bar
-	# says that a network leads nowhere, and login may be asking a name
+	# rdate in the background, as sdhcp waits for it
+	# quiet, as the bar shows a dead network, and login may be asking
 	/etc/sdhcp -d -e '/etc/rdate -n pool.ntp.org 2>/dev/null &' \
 		"$@" $INTERFACE &;;
 usb)

@@ -63,7 +63,7 @@ build() {
 		mv $n-$t $n
 	done
 	patch -p1 -d glib <../../glib.diff
-	# copied before the build starts: GTK's jobs need them, and do not say so
+	# copied by the setup: GTK's jobs need them, and do not say so
 	sed -i -e 's/targets += fs.copyfile/files += configure_file/' \
 		-e 's/(f, f,/(copy : true, input : f, output : f,/' \
 		glib/gio/gdbus-2.0/codegen/meson.build
