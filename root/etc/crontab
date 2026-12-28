@@ -1,7 +1,7 @@
 # minute hour day month weekday command
 # the clock, then the hardware clock, which the kernel reads at boot
-# hwclock warns, each time, that it writes UTC
-0 * * * * /etc/rdate -n pool.ntp.org && /etc/hwclock -w /dev/rtc0 2>/dev/null
+# quiet: the bar shows that the network is out, and hwclock warns each time
+0 * * * * (/etc/rdate -n pool.ntp.org && /etc/hwclock -w /dev/rtc0) 2>/dev/null
 0,10,20,30,40,50 * * * * calendar -
 # off below 5%, or the battery cuts the power with the disk spinning
 * * * * * cd /sys/class/power_supply/BAT* 2>/dev/null && read s _ <status && read c <capacity && test $s = Discharging -a $c -lt 5 && poweroff
