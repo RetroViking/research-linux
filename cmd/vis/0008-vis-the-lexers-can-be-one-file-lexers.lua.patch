@@ -1,0 +1,49 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 00:06:10 +0200
+Subject: [PATCH] vis: the lexers can be one file, lexers.lua
+
+167 files for 167 languages, of which vis reads one or two. The directory
+still comes first, so yours, in your settings, do too.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ lua/lexers/lexer.lua | 18 +++++++++++++++++-
+ 1 file changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/lua/lexers/lexer.lua b/lua/lexers/lexer.lua
+index 037d75b..9a7b6ee 100644
+--- a/lua/lexers/lexer.lua
++++ b/lua/lexers/lexer.lua
+@@ -1580,6 +1580,19 @@ local function searchpath(name, path)
+ 	return nil, table.concat(tried, '\n')
+ end
+ 
++--- Finds a lexer in the one file that can hold them all, each after a form feed and its name.
++-- @param name String lexer name to find.
++-- @return text of the lexer or `nil`
++local function bundled(name)
++	for part in M.property['scintillua.lexers']:gmatch('[^;]+') do
++		local file = io.open(part .. '.lua')
++		local all = file and file:read('*a') or ''
++		if file then file:close() end
++		local _, start = all:find('\f' .. name .. '\n', 1, true)
++		if start then return all:sub(start + 1, (all:find('\f', start, true) or 0) - 1) end
++	end
++end
++
+ --- Initializes or loads a lexer.
+ -- Scintilla calls this function in order to load a lexer. Parent lexers also call this function
+ -- in order to load child lexers and vice-versa. The user calls this function in order to load
+@@ -1611,7 +1624,10 @@ function M.load(name, alt_name)
+ 		require = function() return ro_lexer end -- legacy
+ 	}
+ 	for _, name in ipairs(env) do env[name] = _G[name] end
+-	local lexer = assert(loadfile(assert(searchpath(name, path)), 't', env))(alt_name or name)
++	local file, errmsg = searchpath(name, path)
++	local chunk = file and assert(loadfile(file, 't', env)) or
++		assert(load(assert(bundled(name), errmsg), '=' .. name, 't', env))
++	local lexer = chunk(alt_name or name)
+ 	assert(lexer, string.format("'%s.lua' did not return a lexer", name))
+ 
+ 	-- If the lexer is a proxy or a child that embedded itself, set the parent to be the main

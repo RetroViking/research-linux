@@ -2,7 +2,7 @@
 # prefix: its makefile adds /bin
 git=https://github.com/martanne/vis
 ref=heads/master
-deps='lua lpeg'
+deps=lua
 static=musl
 conf='
 	--prefix= --sharedir=/usr/lib
@@ -12,7 +12,24 @@ conf='
 '
 
 build() {
+	# Lua's patterns, for the colours: their makefile makes a module for lua
+	u=https://www.inf.puc-rio.br/~roberto/lpeg
+	unpack $u/lpeg-`latest $u/ lpeg`.tar.gz
+	(	cd lpeg-*
+		$CC $CFLAGS -c lp*.c
+		ar rc ../liblpeg.a lp*.o
+	)
+	LDFLAGS="$LDFLAGS -L$PWD"
 	std
+	# how it colours each language, in one file: each after its name
+	cd $D/usr/lib/vis
+	rm lexer.lua
+	mv lexers/lexer.lua .
+	for f in lexers/*.lua
+	do	printf '\f%s\n' `basename $f .lua`
+		cat $f
+	done >lexers.lua
+	rm -r lexers
 	# only vis runs them, but vis-menu, for se and np
 	mv $D/bin/vis-* $D/usr/lib/vis
 	mv $D/usr/lib/vis/vis-menu $D/bin
