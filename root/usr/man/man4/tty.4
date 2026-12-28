@@ -1,0 +1,123 @@
+.TH TTY 4
+.SH NAME
+tty \- general terminal interface
+.SH DESCRIPTION
+This section describes both a particular special file,
+and the general nature of the terminal interface.
+.PP
+The file /dev/tty
+is, in each process, a synonym
+for the control terminal associated with that process.
+It is useful for
+programs that wish to be sure of writing messages on
+the terminal
+no matter how output has been redirected.
+It can also be used for programs that demand a file name
+for output, when typed output is desired
+and it is tiresome to find out which terminal
+is currently in use.
+.PP
+The computer itself has two terminals, /dev/tty1 and /dev/tty2,
+where you log in; Control-Alt-F1 and Control-Alt-F2 show them.
+/dev/tty0 is the one on the screen,
+and /dev/console that on which the system says what happens to it.
+A window of
+.IR st (1)
+is a terminal too, which a program plays, with a file in /dev/pts:
+.IR tty (1)
+prints its name.
+.PP
+Characters may be typed at any time,
+even while output is occurring, and are only lost when
+the user has accumulated 4096 of them
+that have not yet been read by some program.
+.PP
+Normally, terminal input is processed in units of lines.
+This means that a program attempting
+to read will be suspended until an entire line has been
+typed.
+There are special modes, discussed below, that permit the
+program to read each character as typed without waiting
+for a full line.
+.PP
+During input, erase and kill processing is normally
+done.
+Backspace erases the last character typed,
+and Control-W the last word, except that they
+will not erase beyond the beginning of a line.
+Control-U kills the entire line.
+Each of these characters, and of those below, may be entered literally
+by preceding it by Control-V.
+.PP
+Certain ASCII control characters have special meaning.
+These characters are not passed to a reading program
+except in raw mode where they lose their special
+character.
+.TP
+EOT
+(Control-D) may be used to generate an end of file
+from a terminal.
+When an EOT is received, all the characters
+waiting to be read are immediately passed to
+the program, without waiting for a new-line,
+and the EOT is discarded.
+Thus if there are no characters waiting, which
+is to say the EOT occurred at the beginning of a line,
+zero characters will be passed back, and this is
+the standard end-of-file indication.
+.TP
+ETX
+(Control-C) is not passed to a program but generates
+an interrupt signal which is sent to all processes
+that run in front on this terminal.
+Normally each such process is forced to terminate,
+but arrangements may be made either to
+ignore the signal or to receive a
+trap: see `trap' in
+.IR sh (1).
+.TP
+FS
+(Control-\e) generates the quit signal.
+Its treatment is identical to the interrupt signal:
+it is for a program that has made arrangements for that one alone.
+.TP
+SUB
+(Control-Z) stops the program, and the Shell comes back.
+Its commands
+.I fg
+and
+.I bg
+let it go on, in front or behind.
+.TP
+DC3
+(Control-S) delays all printing on the terminal.
+.TP
+DC1
+(Control-Q) restarts printing after DC3 without
+generating any input to a program.
+Who sees a terminal that is dead should try this first.
+.PP
+When a window is closed, or its Shell ends, a
+.I hangup
+signal is sent to the processes with the terminal
+as control terminal.
+Unless other arrangements have been made, as by
+.IR nohup (1),
+this signal causes the processes to terminate.
+.PP
+.IR Stty (1)
+changes all this.
+The Shell that you type to, the editor, and others that fill the whole window
+use the raw mode, and give their own meaning to each character:
+see
+.IR ksh (1).
+.SH FILES
+/dev/tty
+.br
+/dev/tty?
+.br
+/dev/pts/*
+.br
+/dev/console
+.SH "SEE ALSO"
+stty(1), tty(1), tset(1), ttys(5), ascii(7), getty(8)

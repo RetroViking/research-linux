@@ -397,7 +397,8 @@ gives them to groups
 .IP bus/
 what is on USB, for mtpfs
 .IP console
-main console
+main console,
+.IR tty (4)
 .IP dri/
 the GPU, for X
 .IP fd
@@ -407,7 +408,8 @@ makes for bash
 .IP full
 .IP null
 .IP zero
-always full; always empty; endless zeros
+always full; always empty; endless zeros:
+.IR null (4)
 .IP fuse
 lets a program be a file system: mtpfs
 .IP input/
@@ -439,7 +441,8 @@ the swap device: a link to the swap file, which
 .IR rc (8)
 makes
 .IP tty
-the terminal you are on
+the terminal you are on,
+.IR tty (4)
 .IP tty0
 the virtual terminal on screen
 .IP tty[12]
@@ -787,7 +790,7 @@ this manual,
 .IP man1/
 commands
 .IP man4/
-X's drivers
+devices, and X's drivers
 .IP man5/
 file formats
 .IP man6/

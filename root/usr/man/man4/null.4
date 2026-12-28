@@ -1,0 +1,34 @@
+.TH NULL 4
+.SH NAME
+null, zero, full, random, urandom \- data sink, and endless data
+.SH DESCRIPTION
+Data written on a null special file is discarded.
+.PP
+Reads from a null special file always return 0 bytes.
+.PP
+.I Zero
+discards data too, but reads from it return bytes of value 0, without end.
+.PP
+.I Full
+is as
+.IR zero ,
+but it refuses all data, as a full disk does.
+So one can try what a program does then.
+.PP
+Reads from
+.I random
+and
+.I urandom
+return bytes that nobody can foretell, without end.
+.SH FILES
+/dev/null
+.br
+/dev/zero
+.br
+/dev/full
+.br
+/dev/random
+.br
+/dev/urandom
+.SH "SEE ALSO"
+dd(1), random(1)
