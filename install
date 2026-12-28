@@ -24,6 +24,11 @@ else	umount /mnt 2>/dev/null || :
 	read a
 	test "$a" = yes || exit 1
 fi
+until	echo -n 'Your time zone, such as Europe/Rome: '
+	read z
+	test -f "/usr/share/zoneinfo/$z"
+do	echo 'No such zone: ls /usr/share/zoneinfo names them.'
+done
 echo -n 'Your user name: '
 read user
 case $user in
@@ -105,6 +110,10 @@ esac >>$i/loaded
 chown -R 1000:998 /mnt/usr/src $i
 echo -n "$s" >/mnt/etc/shadow
 chmod 600 /mnt/etc/shadow
+# a link, as Firefox reads the name of the zone from it
+mkdir -p /mnt/etc/zoneinfo/`dirname $z`
+cp /usr/share/zoneinfo/$z /mnt/etc/zoneinfo/$z
+ln -sf zoneinfo/$z /mnt/etc/localtime
 {	echo ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel
 	echo update_config=1
 	# iwd names a file after the SSID, or = and its hex

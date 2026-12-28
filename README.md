@@ -443,13 +443,13 @@ hardware.
    sh install
    ```
 
-   It asks for the disk (40 GB or more), your user name and two passwords, one for root and
-   one for you. **It erases the disk** after you type `yes`. Then it works alone, for about an hour
-   on an old laptop, and most of it is the kernel. Its last line shows the minutes of the step,
-   the megabytes that came from the network, and what it does now: while it changes, all is
-   well. If it stops, the screen shows why, and `/mnt/usr/<you>/install.log` has the rest. Correct
-   that, and run it again on the same disk: it continues where it stopped. To start from nothing,
-   run `wipefs -a` on the disk first.
+   It asks for the disk (40 GB or more), your time zone, your user name and two passwords, one
+   for root and one for you. **It erases the disk** after you type `yes`. Then it works alone,
+   for about an hour on an old laptop, and most of it is the kernel. Its last line shows the
+   minutes of the step, the megabytes that came from the network, and what it does now: while
+   it changes, all is well. If it stops, the screen shows why, and `/mnt/usr/<you>/install.log`
+   has the rest. Correct that, and run it again on the same disk: it continues where it stopped.
+   To start from nothing, run `wipefs -a` on the disk first.
 7. **Start the computer again**, without the stick. Log in on the first console, and X
    starts.
 
@@ -463,8 +463,6 @@ After the installation:
   example.
 - **Commit** `sys/config` in `/usr/src`: `install` wrote it for your computer. Later, `makeall`
   names the lines of `hier(7)` that are not true on it: correct them.
-- **Set your time zone**, `TZ` in `root/etc/profile`. It is the rule of the zone itself, as in
-  v7. On the ISO, `tail -1 /usr/share/zoneinfo/<zone>` prints it.
 - **Run `makeall mesa`**, if your graphics are not those of Intel's Haswell. Mesa then has the
   driver of your card, which its recipe finds, where `install` got the one of the computer that
   built it. Without its driver, X works, but slowly. AMD's (radeonsi) and Nvidia's (nouveau)
@@ -476,8 +474,8 @@ After the installation:
 
 It makes two parts on the disk: `/boot` (512 MB), which the firmware reads, and the root, with
 a swap file of 8 GB. It unpacks the packages, clones this repository into `/usr/src`, and
-writes your name, your disk, your passwords and your Wi-Fi networks in `/etc`. Then it builds a
-kernel with the drivers and the firmware that the ISO used on your computer.
+writes your name, your disk, your time zone, your passwords and your Wi-Fi networks in `/etc`.
+Then it builds a kernel with the drivers and the firmware that the ISO used on your computer.
 
 Last, it puts two entries first in the boot menu of the firmware: `Research Linux`, and
 `Research Linux, old kernel`. There is no boot loader. If the disk of another system is in the

@@ -126,7 +126,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 | read a page in another script | letters, since that day, but for Tibetan; they were boxes |
 | watch Netflix | not possible, and the README says why |
 | accept the terms of a hotel's Wi-Fi | Firefox asks by itself* |
-| travel to another time zone | `TZ` in root/etc/profile, `makeall root`, and a login |
+| travel to another time zone | five lines to paste, in environ(5) |
 | restart, or log out | Super+Shift+Q, which only turned off until that day |
 | close the lid, lock the screen, print, use the camera | nothing happens, and the user wants it so |
 
@@ -152,7 +152,7 @@ What archinstall asks, gone through on 2026-12-23:
 | firmware | finds what the ISO loaded; not Intel's sound firmware (SOF), which linux-firmware lacks |
 | graphics driver | takes that of the computer which built the packages; `makeall mesa` then finds yours |
 | network | takes the ISO's Wi-Fi networks; each network card that is there asks for an address, by `hotplug` |
-| time zone | assumes Bucharest's |
+| time zone | asks, since 2026-12-28 |
 | keyboard | assumes the US layout |
 | host's name | assumes `machine` |
 | swap | assumes 8 GB, whatever the memory |

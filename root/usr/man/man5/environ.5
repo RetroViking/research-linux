@@ -9,10 +9,7 @@ By convention these strings have the form
 .IR Getty (8)
 sets TERM;
 .IR login (1)
-sets HOME, SHELL, USER, LOGNAME and PATH, and keeps what it was given,
-as TZ, which
-.IR rc (8)
-takes from /etc/profile.
+sets HOME, SHELL, USER, LOGNAME and PATH.
 Every login shell then reads /etc/profile,
 which sets the rest of the names below,
 and your own settings, $XDG_CONFIG_HOME/shell/profile.
@@ -33,11 +30,21 @@ linux on the console, st-256color in
 .IR st (1).
 .TP
 TZ
-The time zone: its rule itself, as v7's was (EST5EDT),
-so that no zoneinfo files are needed:
-the standard time's name, its offset west of UTC, and the summer time's name,
-then when summer time starts and ends;
-the last line of the zone's file in another system's /usr/share/zoneinfo.
+The time zone of one command, as in TZ=JST\-9 date.
+It is not set here, as the zone is not a user's but the computer's:
+v7 had it in its kernel, and ours is in /etc/localtime.
+That is a link, so that a program can also read the zone's name, as Firefox does.
+To change it:
+.IP
+.nf
+z=Europe/Rome
+u=https://raw.githubusercontent.com/python/tzdata/master/src
+cd /etc && doas mkdir \-p zoneinfo/${z%/*} &&
+doas curl \-fo zoneinfo/$z $u/tzdata/zoneinfo/$z &&
+doas ln \-sf zoneinfo/$z localtime
+.fi
+.IP
+What runs already keeps the old zone.
 .TP
 LANG
 en_US.UTF-8. musl takes any name, and has English and UTF-8 alone.
