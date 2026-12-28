@@ -2,7 +2,7 @@
 # with xmlconfig, each program reads exceptions for games, as XML, at its start
 git=https://gitlab.freedesktop.org/mesa/mesa.git
 ref='tags/mesa-*'
-deps='flex yacc libdrm zlib zstd libX11 python'
+deps='flex yacc libdrm zlib libX11 python'
 conf='
 	-Dplatforms=x11 -Dgallium-drivers=$g
 	-Dvulkan-drivers= -Dllvm=disabled

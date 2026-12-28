@@ -2,7 +2,7 @@
 # rm: bsdtar holds the library
 url='https://github.com/libarchive/libarchive/releases/download/v$v/libarchive-$v.tar.xz'
 ver='tag https://github.com/libarchive/libarchive v'
-deps='zlib zstd'
+deps=zlib
 conf='
 	--without-xml2 --without-expat
 	--without-openssl --without-lz4
@@ -13,7 +13,7 @@ conf='
 rm='lib usr/include'
 
 build() {
-	sed -i 's/-lbz2/-lz/g; s/-llzma/-lz/g' configure
+	sed -i 's/-lbz2/-lz/g; s/-llzma/-lz/g; s/-lzstd/-lz/g' configure
 	std
 	ln -s bsdtar $D/bin/tar
 }

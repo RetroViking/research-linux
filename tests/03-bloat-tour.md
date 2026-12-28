@@ -4,7 +4,7 @@ Please walk the directory tree (bin, dev, etc... till everything is covered) and
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
-Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-28 it was 2,784 files, and 277 names in man1, 203 in /bin, 168 in /usr/include, 70 in /lib/pkgconfig, 44 in /etc, 43 in /lib and 25 in /usr/lib, where one screen has 36:
+Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-28 it was 2,784 files in the morning, and 2,686 in the evening, and 277 names in man1, 203 in /bin, 168 in /usr/include, 70 in /lib/pkgconfig, 44 in /etc, 43 in /lib and 25 in /usr/lib, where one screen has 36:
 
 ```
 cat /usr/src/*/files /usr/src/*/*/files | sort -u | while read f; do test -d "$f" -a ! -h "$f" || echo; done | wc -l

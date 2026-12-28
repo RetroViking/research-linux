@@ -215,12 +215,12 @@ is.
 
 **Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
 not to scroll. So one library of 5 MB is better than 28 that make 5 MB together. Beside its sources
-and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and a day later 2,784:
-1,226 of them are headers, which only a build reads, and 379 are pages of the manual.
+and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and a day later 2,686:
+1,131 of them are headers, which only a build reads, and 379 are pages of the manual.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
-it used, once, when it was made. Here `/lib` holds 24 shared libraries, from 80 a day before. `ls`
-shows 43 names, where one screen has 36. `mpv` loads 17 libraries each time it starts, and Firefox 9.
+it used, once, when it was made. Here `/lib` holds 22 shared libraries, from 80 a day before. `ls`
+shows 40 names, where one screen has 36. `mpv` loads 17 libraries each time it starts, and Firefox 9.
 Each one is a file to find on the disk, some 15 milliseconds at the first start, and one more that must
 be there in the right version. Their number must fall, until most names in `/lib` end in `.a` and `.o`.
 There are three ways, the best first:

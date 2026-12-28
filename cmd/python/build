@@ -2,7 +2,7 @@
 # sqlite, for yt-dlp to read Firefox's cookies
 git=https://github.com/python/cpython
 ref='tags/v3.*'
-deps='zlib zstd libressl libffi sqlite ncurses expat'
+deps='zlib libressl libffi sqlite ncurses expat'
 skip='Lib/test Doc'
 conf='
 	--with-ensurepip=no --disable-test-modules
