@@ -31,7 +31,7 @@ then	{	printf '\377\377\0\0\0\0\0\022MIT-MAGIC-COOKIE-1\0\020'
 	: by sh, as init runs rc, so xinitrc needs no x
 	x="xinit /bin/sh $XDG_CONFIG_HOME/x11/xinitrc --
 		vt1 -keeptty -auth $XAUTHORITY
-		-s 30 -ardelay 300 -arinterval 20"
+		-s 60 -ardelay 300 -arinterval 20"
 	$x >/dev/null 2>&1
 	test $SECONDS -gt 9 && exit
 	: it ended at once: once more, to say why, and here is a shell
