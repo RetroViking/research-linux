@@ -48,30 +48,30 @@ SAMUFLAGS=$MAKEFLAGS
 # or a silent server, or a repository that is gone, stops a night's run
 GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
 # where /usr/lib/build/cc keeps what it compiled
-# not OBJ, as make passes on that of a makefile (suckless's)
+# not OBJ, as make passes it on to a makefile that has its own
 CCOBJ=$S/obj
 mkdir -p obj
 export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
 	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
 	GIT_TERMINAL_PROMPT
 
-# file is for tests/compare/makeall, and libX11's recipe
+# file is for tests/compare/makeall, and a page that a recipe has saved
 curl() {
 	command curl --proto =https,file --connect-timeout 30 -y 30 "$@"
 }
 
 # the token by stdin, as ps shows arguments
 github() {
-	printf 'protocol=https\nhost=github.com\n\n' | git credential fill |
-		sed -n 's/^password=/Authorization: Bearer /p' |
-		curl -fsS --compressed -H @- "$@"
+	printf 'protocol=https\nhost=github.com\n\n' \
+	| git credential fill \
+	| sed -n 's/^password=/Authorization: Bearer /p' \
+	| curl -fsS --compressed -H @- "$@"
 }
 api=https://api.github.com/repos/`git config remote.origin.url |
 	sed 's|.*github.com[/:]||; s|\.git$||'`/releases/tags/packages
 
-# not in /tmp, which is RAM: firefox is 90 MB
+# not in /tmp, which is RAM, as a package can take 100 MB
 up() {
-	test $p = sys && return
 	t=`mktemp -d -p $S`
 	set -- `github $api | tr ',{' '\012\012' |
 		awk -F\" -v f=$p.tar.zst '
@@ -108,9 +108,9 @@ latest() {
 # "ref commit"; 3.8a is a release, 2.0-rc1, 3.15.0a3, 2_46-branchpoint are not
 release() {
 	# refs/original/refs/heads/master matches heads/master too
-	l=`git ls-remote --sort=version:refname $1 "refs/$2" |
-		grep "	refs/${2%%/*}/" |
-		grep -Eiv '[0-9]([-_.][a-z]|[a-z][a-z0-9])[a-z0-9.]*(\^\{})?$'`
+	l=`git ls-remote --sort=version:refname $1 "refs/$2" \
+	| grep "	refs/${2%%/*}/" \
+	| grep -Eiv '[0-9]([-_.][a-z]|[a-z][a-z0-9])[a-z0-9.]*(\^\{})?$'`
 	# v1.0^{}, the commit of tag v1.0, can sort after v1.0.1
 	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
 	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`
@@ -123,7 +123,7 @@ tag() {
 }
 
 # saved first, as bsdtar takes a failed download for an empty archive
-# UTF-8, as in C it fails on names in gcc that are not ASCII
+# UTF-8, as in C it fails on names that are not ASCII
 unpack() {
 	curl -fLo $D/a $1
 	shift
@@ -163,7 +163,7 @@ std() {
 	# configure first, as the makers of a release test it
 	if test ! -f configure -a -f meson.build
 	then	# nofallback, or meson downloads what is missing
-		# release, or it is the build that developers debug (mesa)
+		# release, or it is the build that developers debug
 		meson setup build --buildtype=release \
 			--wrap-mode=nofallback --prefix=/usr \
 			--bindir=/bin --sbindir=/bin \
@@ -219,13 +219,15 @@ del() {
 }
 
 # the libraries in gone that the files in list $1 are linked with
-# but one that the list has itself, as Firefox's
+# but one that the list has itself
 links() {
-	readelf -d `grep -E '^/(bin|lib|usr/lib)/' $1` 2>/dev/null |
-		sed -n 's|.*(NEEDED).*\[\(.*\)\]|/lib/\1|p' | sort -u |
-		comm -12 - $S/gone | while read l
-		do	grep -q "/${l##*/}$" $1 || echo $l
-		done
+	readelf -d `grep -E '^/(bin|lib|usr/lib)/' $1` 2>/dev/null \
+	| sed -n 's|.*(NEEDED).*\[\(.*\)\]|/lib/\1|p' \
+	| sort -u \
+	| comm -12 - $S/gone \
+	| while read l
+	do	grep -q "/${l##*/}$" $1 || echo $l
+	done
 }
 
 case $opt in
@@ -238,7 +240,7 @@ case $opt in
 		done
 		P=`dir $p`
 		# deps can miss a library that is linked, or loaded by name
-		# but not one that the package brings itself, as Firefox does
+		# but not one that the package brings itself
 		l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
 		case $l in
 		?*)	f=`grep -raosF "$l" /bin /etc /lib /usr/lib | sort -u |
@@ -368,7 +370,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			! grep -q '\.so[.0-9]*$' $f/files; } &&
 		why=$q
 	done
-	# deps can miss what it links (dwm's freetype comes through libXft)
+	# deps can miss what it links, which comes through another library
 	# but nothing here links what comes already built, which has ver alone
 	case $git$url,$ver in
 	,?*)	;;
@@ -523,7 +525,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 				git config remote.origin.url $git
 				git fetch -q --depth 1 origin $r
 				new=`git rev-parse FETCH_HEAD^{commit}`
-			else	# in $D, as gcc's source overfills /tmp
+			else	# in $D, as a large source overfills /tmp
 				# --sparse, as skip's are outside the checkout
 				mkdir $D/s
 				for i in $v
@@ -532,9 +534,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 				done
 				new=`export GIT_INDEX_FILE=$D/i \
 						GIT_WORK_TREE=$D/s
-					git add --sparse -Af &&
-					git write-tree |
-					xargs git commit-tree -m "$v"`
+					git add --sparse -Af \
+					&& git write-tree \
+					| xargs git commit-tree -m "$v"`
 				rm -rf $D/s $D/i
 			fi
 			# quoted: empty, as a full disk leaves it, it is HEAD
@@ -595,7 +597,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		# a new compiler, perhaps of this run, is a new file
 		CCID=`ls -i /bin/gcc /lib/gcc/*/*/cc1* /bin/as`
 		export CCID
-		# apart, as a recipe may use these names (transmission's w)
+		# apart, as a recipe may use these names
 		(build)
 		cd $S/$P
 		if test "$git$url"
@@ -635,10 +637,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			fi
 		done
 		# whatever its build passed the linker: libtool drops -s
-		# strip refuses a script, harmlessly, but breaks a kernel
-		# writable, or strip fails on it (mandoc)
-		find . -type f ! -path './boot/*' \
-			\( -perm -100 -o -name '*.so*' \) \
+		# strip refuses a script, harmlessly
+		# writable, or strip fails on it
+		find . -type f \( -perm -100 -o -name '*.so*' \) \
 			-exec chmod u+w {} + \
 			-exec strip --strip-unneeded {} + 2>/dev/null || :
 
@@ -656,7 +657,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		# no libz.so: ld, patched, takes -lz to the newest libz.so.N
 		find . -path './lib/lib*.so' -type l -exec rm {} +
 
-		# man sh is dash's
+		# a link has the page of its program
 		for f in bin/*
 		do	test -h $f || continue
 			t=`readlink $f`
@@ -665,9 +666,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 				test -f $m -a ! -f $n && ln -s ${m##*/} $n
 			done
 		done
-		# but the layout's, at the top, and mail's, which is empty
-		find ./*/* -depth -type d ! -path ./usr/spool/mail \
-			-exec rmdir {} + 2>/dev/null || :
+		# but the layout's, at the top
+		# what is written here has none without a reason
+		case $git$url in
+		?*)	find ./*/* -depth -type d -exec rmdir {} + \
+				2>/dev/null || :
+		esac
 		for m in usr/man/*
 		do	case $m in
 			usr/man/man*|*\*)	;;

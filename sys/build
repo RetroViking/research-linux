@@ -1,14 +1,15 @@
-# the stable maintainer's mirror, as git.kernel.org takes seconds
 git=https://github.com/gregkh/linux
 ref='tags/v*'
-deps='bc flex grep gzip sed yacc zlib zstd'
+deps='bc flex grep gzip sed yacc zlib'
 # !: what is read all the same, each Kconfig, hostfs's makefile, NFS's XDR
 skip='tools/testing tools/perf Documentation !Documentation/Kconfig
 	!Documentation/sunrpc/xdr arch/[!x]* arch/xtensa !arch/*/crypto/Kconfig
 	!arch/um/scripts/Makefile.rules'
 
+# each computer makes its own
+up() { :; }
+
 build() {
-	# git.kernel.org stalls
 	# WHENCE lists the links, which a driver may ask for
 	l=https://gitlab.com/kernel-firmware/linux-firmware/-/raw/main
 	i=https://github.com/intel
@@ -66,6 +67,8 @@ build() {
 	then	cp /boot/olinux $D/boot
 	fi
 	cp $KBUILD_OUTPUT/arch/x86/boot/bzImage $D/boot/linux
+	# or makeall would strip them as programs
+	chmod 644 $D/boot/*
 	# half of obj, and each build links it again
 	find $KBUILD_OUTPUT -name '*vmlinux*' -exec rm {} +
 }

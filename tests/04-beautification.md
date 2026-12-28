@@ -29,6 +29,8 @@ What it cannot see is left to you, in what has been written since:
 5. **References.** Read the model before you write: v7's own, System III's, and [oasis's `/etc`](https://github.com/oasislinux/etc). A guess shows.
 6. **Names.** No user's name, password or disk is in the repository, as in oasis's [passwd](https://github.com/oasislinux/etc/blob/master/passwd): `install` writes them in `/etc`.
 7. **The x trick,** `test "x$1" = xmv`. Before you add it, or delete it, see what it guards from. `safe` lost it on 2026-12-22 as an old habit, and let `!` and `(` through. STYLE.md, "Use `test` sparingly", says when it is needed; since that day, no name is in a long `test` here.
+8. **Joints.** A long pipe begins each line with its `|`: `style` sees that. A long chain of `&&` does the same, but not in an `if`, and only you can see it (2026-12-28).
+9. **Doubles in what is written about it.** A rule that stands twice in STYLE.md, or a comment that says a rule again, goes.
 
 `dl` is also what golf does when it goes too far: each branch had its options whole, one to a line, and was made to share them through a variable. It was shorter, and nobody could see any more what `dl -a` runs.
 

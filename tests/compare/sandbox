@@ -164,6 +164,7 @@ install: ga
 	!
 	recipe sys <<-\!
 	ver='echo 1'
+	up() { :; }
 	build() { mkdir $D/boot; echo >$D/boot/linux; }
 	!
 	recipe root <<-\!
