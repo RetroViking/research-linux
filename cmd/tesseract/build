@@ -2,9 +2,24 @@
 # tessdata_fast: a sixth of the size, faster, and on screenshots more exact
 git=https://github.com/tesseract-ocr/tesseract
 ref='tags/[0-9]*'
-deps=leptonica
+deps='zlib libpng'
 
 build() {
+	# leptonica, which finds the text in a picture
+	i=$PWD/i
+	p=https://github.com/DanBloomberg/leptonica
+	t=`tag $p`
+	unpack $p/releases/download/$t/leptonica-$t.tar.gz
+	(	cd leptonica-*
+		# pictures are one library here, but GIF's has no .pc
+		sed -i 's/-lgif/-lpng/g' configure
+		./configure \
+			--prefix=$i --disable-shared \
+			--disable-programs
+		make install
+	)
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+
 	IFS=. read a b c <VERSION
 	sed "s/@GENERIC_MAJOR_VERSION@/$a/; s/@GENERIC_MINOR_VERSION@/$b/
 		s/@GENERIC_MICRO_VERSION@/$c/; s/@PACKAGE_VERSION@/$a.$b.$c/" \

@@ -1,4 +1,0 @@
-url='https://www.x.org/releases/individual/lib/libXfont2-$v.tar.xz'
-ver='latest https://www.x.org/releases/individual/lib/ libXfont2'
-deps='libfontenc freetype xtrans'
-conf=--disable-devel-docs

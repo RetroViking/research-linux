@@ -2,8 +2,7 @@
 # with xmlconfig, each program reads exceptions for games, as XML, at its start
 git=https://gitlab.freedesktop.org/mesa/mesa.git
 ref='tags/mesa-*'
-deps='flex yacc libdrm zlib zstd libX11
-	libXxf86vm libxshmfence python'
+deps='flex yacc libdrm zlib zstd libX11 python'
 conf='
 	-Dplatforms=x11 -Dgallium-drivers=$g
 	-Dvulkan-drivers= -Dllvm=disabled
@@ -11,7 +10,9 @@ conf='
 	-Dlmsensors=disabled -Dglx=dri
 	-Dxmlconfig=disabled -Dexpat=disabled
 '
-rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES'
+rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES
+	usr/include/EGL/eglmesaext.h usr/include/GL/glcorearb.h
+	usr/include/GLES3/gl3[12e]*.h usr/include/gbm_backend_abi.h'
 
 build() {
 	# g the driver of each card here, as mesa's loader finds it
@@ -35,5 +36,18 @@ build() {
 		echo $d
 	done | sort -u | paste -sd , -`
 	pymod mako markupsafe pyyaml packaging
+	i=$PWD/i
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig:$i/share/pkgconfig
+	x=https://www.x.org/releases/individual
+	for p in proto/xorgproto lib/libXxf86vm lib/libxshmfence
+	do	unpack $x/$p-`latest $x/${p%/*}/ ${p#*/}`.tar.xz
+		(	cd ${p#*/}-*
+			./configure \
+				--prefix=$i --disable-shared \
+				--with-pic
+			make install
+		)
+	done
 	std
+	sed -i 's/xxf86vm, //' $D/lib/pkgconfig/*.pc
 }

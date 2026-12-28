@@ -1,8 +1,16 @@
 git=https://github.com/newsraft/newsraft
 ref='tags/newsraft-*'
-deps='curl expat gumbo-parser sqlite'
+deps='curl expat sqlite'
 
 build() {
-	make
+	# gumbo, which reads HTML
+	g=https://github.com/gumbo-parser/gumbo-parser
+	unpack $g/archive/`tag $g`.tar.gz
+	(	cd gumbo-parser-*/src
+		$CC $CFLAGS -c *.c
+		ar rc libgumbo.a *.o
+	)
+	g=`echo gumbo-parser-*/src`
+	make GUMBO_CFLAGS=-I$g GUMBO_LIBS=$g/libgumbo.a
 	make install-newsraft install-man DESTDIR=$D BINDIR=/bin MANDIR=/usr/man
 }

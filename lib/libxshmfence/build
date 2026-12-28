@@ -1,4 +1,0 @@
-url='https://www.x.org/releases/individual/lib/libxshmfence-$v.tar.xz'
-ver='latest https://www.x.org/releases/individual/lib/ libxshmfence'
-deps=xorgproto
-conf='--disable-shared --with-pic'

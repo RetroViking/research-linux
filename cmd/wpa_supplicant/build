@@ -1,10 +1,24 @@
 # git needs docbook
 url='https://w1.fi/releases/wpa_supplicant-$v.tar.gz'
 ver='latest https://w1.fi/releases/ wpa_supplicant'
-deps=libnl
 static=musl
 
 build() {
+	# libnl, which speaks to the kernel about the network: two of its parts
+	# YACC: only asked for, as the part with a grammar is not built
+	i=$PWD/i
+	n=https://github.com/thom311/libnl
+	t=`tag $n libnl`
+	unpack $n/releases/download/libnl$t/libnl-`echo $t | tr _ .`.tar.gz
+	(	cd libnl-*
+		./configure \
+			--prefix=$i --disable-shared \
+			--disable-cli YACC=yacc
+		make install noinst_LTLIBRARIES= \
+			lib_LTLIBRARIES='lib/libnl-3.la lib/libnl-genl-3.la'
+	)
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+
 	cd wpa_supplicant
 	# internal: WPA2 needs no TLS library
 	cat >.config <<-EOF

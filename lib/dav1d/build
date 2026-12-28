@@ -1,4 +1,0 @@
-git=https://github.com/videolan/dav1d
-ref='tags/1.*'
-deps=nasm
-conf='-Denable_tests=false -Denable_tools=false'

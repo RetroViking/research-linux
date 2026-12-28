@@ -1,9 +1,24 @@
 # its only build is CMake's, so make alone, with what CMake would define
 url='https://github.com/transmission/transmission/releases/download/$v/transmission-$v.tar.xz'
 ver='tag https://github.com/transmission/transmission'
-deps='curl libressl libevent python'
+deps='curl libressl python'
 
 build() {
+	# libevent, which waits for many things at once
+	i=$PWD/i
+	e=libevent/libevent/releases
+	l=`listed https://api.github.com/repos/$e/latest \
+		"\"tag_name\": \"\(release-.*\)\""`
+	unpack https://github.com/$e/download/$l/libevent-${l#release-}.tar.gz
+	(	cd libevent-*
+		./configure \
+			--prefix=$i --disable-shared \
+			--disable-openssl --disable-samples \
+			--disable-libevent-regress
+		make install
+	)
+	export CPPFLAGS=-I$i/include
+
 	t=third-party p=third-party/libpsl u=third-party/miniupnp/miniupnpc
 	# the peer ID has the version in base 62
 	b62() {
@@ -80,7 +95,7 @@ build() {
 	$t/libutp/%.o: CPPFLAGS += -I$t/libutp/include/libutp
 	EOF
 	ar rc tr.a $o
-	l='tr.a -levent -levent_pthreads -lcurl -lssl -lcrypto'
+	l="tr.a -L$i/lib -levent -levent_pthreads -lcurl -ltls"
 	c++ $LDFLAGS -o transmission-daemon daemon/daemon.o \
 		daemon/daemon-posix.o $l
 	c++ $LDFLAGS -o transmission-remote utils/remote.o $l

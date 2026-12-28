@@ -1,5 +1,7 @@
 url='https://github.com/htop-dev/htop/releases/download/$v/htop-$v.tar.xz'
 ver='tag https://github.com/htop-dev/htop'
 deps=ncurses
-conf=--disable-sensors
+static=musl
+# delays, which this kernel does not measure
+conf='--disable-sensors --disable-delayacct'
 rm='usr/lib/applications usr/lib/icons usr/lib/pixmaps'

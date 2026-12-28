@@ -1,9 +1,7 @@
 # Qt 5's last release goes inside: Qt 6 needs CMake, and nothing else uses Qt
 git=https://github.com/ScanTailor-Advanced/scantailor-advanced
 ref='tags/v*'
-deps='fontconfig freetype harfbuzz libjpeg libpng libwebp libX11 libxkbcommon
-	xcb-util-image xcb-util-keysyms xcb-util-renderutil xcb-util-wm xz
-	zlib zstd'
+deps='freetype libpng libX11 xkeyboard-config yacc zlib zstd python'
 skip='src/*/tests src/qt_tests'
 
 build() {
@@ -14,17 +12,42 @@ build() {
 	do	unpack $u/$m-everywhere-opensource-src-$q.tar.xz -C $m \
 			--strip-components 1
 	done
-	# Qt names these two itself, and both are in libX11
-	ed - qtbase/mkspecs/common/linux.conf <<-\!
-		/^QMAKE_LIBS_X11/s/-lXext //
-		w
-	!
-	ed - qtbase/src/plugins/platforms/xcb/qxcbcursor.cpp <<-\!
-		/"Xcursor"), 1/s//"X11"), 6/
-		w
-	!
+	# Qt names these itself, and each is in libX11 or libpng
+	sed -i '/^QMAKE_LIBS_X11/s/-lXext //' qtbase/mkspecs/common/linux.conf
+	sed -i 's/"Xcursor"), 1/"X11"), 6/' \
+		qtbase/src/plugins/platforms/xcb/qxcbcursor.cpp
+	sed -i 's/"-ljpeg"/"-lpng"/' qtbase/src/gui/configure.json
 	unpack https://download.osgeo.org/libtiff/tiff-$t.tar.xz -C tiff \
 		--strip-components 1
+
+	# five small helpers of libxcb, and what each key means
+	i=$PWD/i
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+	x=https://xcb.freedesktop.org/dist
+	for p in util util-image util-keysyms util-renderutil util-wm
+	do	unpack $x/xcb-$p-`latest $x/ xcb-$p`.tar.xz
+		(	cd xcb-$p-[0-9]*
+			./configure --prefix=$i --disable-shared
+			make install
+		)
+	done
+	k=https://github.com/xkbcommon/libxkbcommon
+	unpack $k/archive/xkbcommon-`tag $k xkbcommon-`.tar.gz
+	(	cd libxkbcommon-*
+		# yacc is Berkeley's here, and not bison
+		sed -i "s/^bison = .*/bison = find_program('yacc')/
+			s/\['--defines/['-s', '--defines/" meson.build
+		sed -i 's/^%define parse.error detailed/%error-verbose/' \
+			src/xkbcomp/parser.y
+		meson setup b \
+			--buildtype=release --prefix=$i \
+			--libdir=lib -Ddefault_library=static \
+			-Denable-wayland=false -Denable-tools=false \
+			-Denable-xkbregistry=false \
+			-Dxkb-config-root=/usr/lib/X11/xkb \
+			-Dx-locale-root=/usr/lib/X11/locale
+		meson install -C b
+	)
 	void boost-headers
 	mv $D/x/usr/include/boost .
 	rm -r $D/x
@@ -50,8 +73,9 @@ build() {
 		../qt/bin/qmake
 		make
 		cd ../tiff
+		sed -i 's/-ljpeg/-lpng/g; s/-llzma/-lz/g' configure
 		# libjpeg has this function by another name, as jpeglib.h says
-		./configure --disable-shared \
+		./configure --disable-shared --disable-webp \
 			ac_cv_lib_jpeg_jpeg_read_scanlines=yes
 		make -C port
 		make -C libtiff
@@ -93,7 +117,7 @@ build() {
 		qt/lib/*.a qt/plugins/*/*.a -Wl,--end-group \
 		tiff/libtiff/.libs/libtiff.a \
 		`sed -n 's/^LIBS = //p' tiff/libtiff/Makefile` \
-		`pkg-config --libs fontconfig freetype2 harfbuzz libpng \
-			libjpeg x11-xcb xcb-icccm xcb-image xcb-aux \
-			xcb-keysyms xcb-renderutil xkbcommon-x11 zlib`
+		`pkg-config --static --libs freetype2 libpng xcb-icccm \
+			xcb-image xcb-aux xcb-keysyms xcb-renderutil \
+			xkbcommon-x11 zlib`
 }

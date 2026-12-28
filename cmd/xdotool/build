@@ -1,10 +1,19 @@
 git=https://github.com/jordansissel/xdotool
 ref='tags/v*'
-deps='libXtst libxkbcommon'
+deps=libX11
 
 build() {
-	l=`pkg-config --static --libs x11 xtst xinerama xkbcommon`
-	make xdotool.static LDFLAGS="$LDFLAGS -Wl,--as-needed" LIBXDO_LIBS="$l"
+	# libXtst, and one table of libxkbcommon's, from keys to letters
+	x=https://www.x.org/releases/individual/lib
+	unpack $x/libXtst-`latest $x/ libXtst`.tar.xz
+	k=https://github.com/xkbcommon/libxkbcommon
+	unpack $k/archive/xkbcommon-`tag $k xkbcommon-`.tar.gz
+	x=`echo libXtst-*` k=`echo libxkbcommon-*`
+	echo '#define HAVE_STRNDUP 1' >$k/config.h
+	export CPPFLAGS="-I$x/include -I$k -I$k/include"
+	$CC $CFLAGS $CPPFLAGS -c $x/src/*.c $k/src/keysym-utf.c $k/src/utf8.c
+	make xdotool.static \
+		LIBXDO_LIBS='XTest.o XRecord.o keysym-utf.o utf8.o -lX11'
 	mkdir $D/bin
 	cp xdotool.static $D/bin/xdotool
 	page xdotool.1

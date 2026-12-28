@@ -1,4 +1,20 @@
 git=https://github.com/nsxiv/nsxiv
 ref='tags/v*'
-deps='imlib2 libXft fontconfig libexif'
-conf='EGPREFIX=/usr/lib/doc/nsxiv LDLIBS=-lfreetype'
+deps='imlib2 libXft'
+
+build() {
+	# libexif, which nothing else reads photographs with
+	i=$PWD/i
+	e=https://github.com/libexif/libexif
+	t=`tag $e v`
+	unpack $e/releases/download/v$t/libexif-$t.tar.bz2
+	(	cd libexif-*
+		./configure \
+			--prefix=$i --disable-shared \
+			--disable-docs --disable-nls
+		make install
+	)
+	conf="EGPREFIX=/usr/lib/doc/nsxiv LDLIBS=-lfreetype lib_fonts_1=-lXft
+		CPPFLAGS=-I$i/include LDFLAGS=-L$i/lib"
+	std
+}

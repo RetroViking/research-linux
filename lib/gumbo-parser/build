@@ -1,4 +1,0 @@
-# Google's is not maintained
-git=https://github.com/gumbo-parser/gumbo-parser
-ref='tags/[0-9]*'
-conf='-Dtests=false'

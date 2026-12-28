@@ -1,18 +1,27 @@
 # the console's terminfo entry alone, as st installs its own
 git=https://github.com/ThomasDickey/ncurses-snapshots
 ref='tags/v[0-9]_[0-9]'
+static=musl
 conf='
-	--with-shared --without-debug
-	--without-tests --without-cxx-binding
-	--enable-pc-files
+	--without-debug --without-tests
+	--without-cxx-binding --enable-pc-files
 '
 rm='bin/clear bin/tabs bin/toe bin/infocmp bin/captoinfo bin/infotocap
-	usr/lib/tabset lib/libformw.* lib/libmenuw.* lib/pkgconfig/formw.pc
+	bin/ncursesw6-config usr/lib/tabset
+	lib/libformw.a lib/libmenuw.a lib/pkgconfig/formw.pc
 	lib/pkgconfig/menuw.pc usr/include/form.h usr/include/menu.h
-	usr/include/eti.h usr/man/man5/scr_dump.5 usr/man/man5/user_caps.5'
+	usr/include/eti.h usr/include/term_entry.h
+	usr/man/man5/scr_dump.5 usr/man/man5/user_caps.5'
 
 build() {
 	std
+	# panels, which only Python draws, go into the one library
+	cd $D/lib
+	ar x libpanelw.a
+	ar rs libncursesw.a *.o
+	rm *.o libpanelw.a
+	# how it was built itself is not how each of its users is
+	sed -i 's/-static //; s/-lpanelw/-lncursesw/' pkgconfig/*.pc
 	cd $D/usr/lib/terminfo
 	mv l/linux ..
 	rm -rf *

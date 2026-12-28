@@ -2,16 +2,17 @@
 # Xvfb is for Claude's tests
 # no setuid wrapper: it drops root anyway where the GPU has a kernel driver
 # built-ins, as there are no X fonts
+# static: or its parts would want what they need themselves named again
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
-deps='xorgproto pixman libdrm libepoxy libxcvt libxkbfile libXfont2 libxshmfence
-	libXau xtrans libpciaccess libudev-zero mesa xkbcomp
-	xkeyboard-config libX11 libressl'
+deps='libdrm mesa libX11 libressl zlib python yacc xkeyboard-config'
 conf='
+	-Dprefer_static=true
 	-Dxorg=true -Dxnest=false
 	-Dglamor=true -Dsystemd_logind=false
 	-Dxwayland=false
 	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp
+	-Dxkb_bin_dir=/bin
 	-Dlog_dir=/tmp -Ddefault_font_path=built-ins
 	-Dlinux_apm=false -Dlinux_acpi=false
 	-Dxdmcp=false -Dxdm-auth-1=false
@@ -19,9 +20,94 @@ conf='
 	-Dxvmc=false -Dint10=false
 	-Dvgahw=false -Dxf86-input-inputtest=false
 '
-rm='bin/gtf lib/xorg/protocol.txt
+rm='bin/gtf lib/pkgconfig lib/xorg/protocol.txt usr/include
 	lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
 	lib/xorg/modules/libshadowfb.so lib/xorg/modules/libwfb.so
-	usr/include/xorg/exa.h usr/include/xorg/fbdevhw.h
-	usr/include/xorg/shadowfb.h usr/include/xorg/wfbrename.h
 	usr/man/man4/exa.4 usr/man/man4/fbdevhw.4'
+
+build() {
+	# what only the server and its driver for keyboards and touchpads use
+	c=$conf i=$PWD/i
+	x=https://www.x.org/releases/individual
+	for p in proto/xorgproto lib/xtrans lib/libpciaccess lib/libfontenc \
+		lib/libXfont2 lib/libxcvt lib/libxkbfile lib/libxshmfence \
+		lib/pixman app/xkbcomp
+	do	unpack $x/$p-`latest $x/${p%/*}/ ${p#*/}`.tar.xz
+	done
+	e=https://www.freedesktop.org/software/libevdev
+	unpack $e/libevdev-`latest $e/ libevdev`.tar.xz
+	# 1.32.901 is a release candidate
+	g=https://gitlab.freedesktop.org
+	for p in 'libinput/libinput 1.[0-9]*.[0-9]' \
+		'xorg/driver/xf86-input-libinput xf86-input-libinput-1.*'
+	do	t=`release $g/${p% *}.git "tags/${p#* }"` t=${t% *} t=${t##*/}
+		unpack $g/${p% *}/-/archive/${t:?}/a.tar.gz
+	done
+	for p in illiliti/libudev-zero anholt/libepoxy
+	do	unpack https://github.com/$p/archive/`tag https://github.com/$p`.tar.gz
+	done
+	# both make a shared one, whatever they are told
+	sed -i "s/shared_library('/library('/" libxcvt-*/lib/meson.build \
+		libinput-*/meson.build
+
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig:$i/usr/lib/pkgconfig
+	(	cd libudev-zero-*
+		make install PREFIX=/usr LIBDIR=/lib DESTDIR=$i
+		rm $i/lib/libudev.so*
+	)
+	for p in xorgproto xtrans libpciaccess libfontenc libXfont2 libxcvt \
+		libxkbfile libxshmfence pixman libepoxy libevdev libinput \
+		xkbcomp
+	do	case $p in
+		libXfont2)	conf='--disable-devel-docs --disable-freetype';;
+		pixman)	conf='
+				-Dgtk=disabled -Dlibpng=disabled
+				-Dtests=disabled -Ddemos=disabled
+			';;
+		libepoxy)	conf=-Dtests=false;;
+		libinput)	conf='
+				-Dmtdev=false -Dlibwacom=false
+				-Dlua-plugins=disabled
+				-Ddebug-gui=false -Dtests=false
+			';;
+		*)	conf=
+		esac
+		(	cd $p-*
+			D=$i
+			if [ -f configure ]
+			then	conf="$conf --disable-shared --with-pic"
+			else	conf="$conf -Ddefault_library=static
+					-Dprefer_static=true"
+			fi
+			std
+		)
+		sed -i "s|=$i/|=/|; s|=/|=$i/|" $i/lib/pkgconfig/*.pc \
+			$i/usr/lib/pkgconfig/*.pc
+	done
+	# the driver has a strv_join too: only what is public stays so
+	(	cd $i/lib
+		ld -r -o input.o --whole-archive libinput.a libevdev.a libudev.a
+		objcopy --localize-hidden input.o
+		rm libinput.a
+		ar rc libinput.a input.o
+	)
+
+	conf=$c
+	std
+	cp $i/bin/xkbcomp $D/bin
+	cp $i/usr/man/man1/xkbcomp.1 $D/usr/man/man1
+	# the faults of each touchpad: libinput reads them in this order
+	mkdir -p $D/usr/lib/libinput
+	cat $i/usr/lib/libinput/*.quirks >$D/usr/lib/libinput/all.quirks
+
+	# the driver finds the server's headers in $D
+	sed -i "s|^prefix=|&$D|" $D/lib/pkgconfig/xorg-server.pc
+	PKG_CONFIG_PATH=$PKG_CONFIG_PATH:$D/lib/pkgconfig
+	cd xf86-input-libinput-*
+	conf='
+		-Dxorg-module-dir=/lib/xorg/modules/input
+		-Dxorg-conf-dir=/usr/lib/X11/xorg.conf.d
+		-Dsdkdir=/usr/include/xorg
+	'
+	std
+}
