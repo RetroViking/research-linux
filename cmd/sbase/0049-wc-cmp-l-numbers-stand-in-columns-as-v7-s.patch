@@ -1,0 +1,61 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:13:38 +0200
+Subject: [PATCH] wc, cmp -l: numbers stand in columns, as v7's
+
+Where v7's %7ld%7ld ran two long ones together, a blank stays between.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cmp.c |  2 +-
+ wc.c  | 24 +++++++-----------------
+ 2 files changed, 8 insertions(+), 18 deletions(-)
+
+diff --git a/cmp.c b/cmp.c
+index 8cca801..4cbe1d7 100644
+--- a/cmp.c
++++ b/cmp.c
+@@ -67,7 +67,7 @@ main(int argc, char *argv[])
+ 			same = 0;
+ 			break;
+ 		} else {
+-			printf("%zu %o %o\n", n, b[0], b[1]);
++			printf("%6zu %3o %3o\n", n, b[0], b[1]);
+ 			same = 0;
+ 		}
+ 	}
+diff --git a/wc.c b/wc.c
+index c89d19f..8f1688a 100644
+--- a/wc.c
++++ b/wc.c
+@@ -12,23 +12,13 @@ static size_t tc = 0, tl = 0, tw = 0;
+ static void
+ output(const char *str, size_t nc, size_t nl, size_t nw)
+ {
+-	int first = 1;
+-
+-	if (lflag) {
+-		first = 0;
+-		printf("%zu", nl);
+-	}
+-	if (wflag) {
+-		if (!first)
+-			putchar(' ');
+-		first = 0;
+-		printf("%zu", nw);
+-	}
+-	if (cmode) {
+-		if (!first)
+-			putchar(' ');
+-		printf("%zu", nc);
+-	}
++	/* v7's columns, but with a blank between two numbers of any length */
++	if (lflag)
++		printf("%7zu", nl);
++	if (wflag)
++		printf(lflag ? " %6zu" : "%7zu", nw);
++	if (cmode)
++		printf(wflag ? " %7zu" : lflag ? " %6zu" : "%7zu", nc);
+ 	if (str)
+ 		printf(" %s", str);
+ 	putchar('\n');

@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 00:13:38 +0200
+Subject: [PATCH] ls: no name hides but . and .., as in v7
+
+The 5th and 6th Editions passed over every name that begins with a dot,
+by a short cut that meant these two.  v7 looked at the whole name, and so
+did the 8th to the 10th; Berkeley's ls hid them all again.  -A asks for
+what is usual here, and the last of -a and -A counts.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ls.c | 11 ++++-------
+ 1 file changed, 4 insertions(+), 7 deletions(-)
+
+diff --git a/ls.c b/ls.c
+index b59892b..d294215 100644
+--- a/ls.c
++++ b/ls.c
+@@ -37,7 +37,6 @@ static struct {
+ } *tree;
+ 
+ static int ret   = 0;
+-static int Aflag = 0;
+ static int aflag = 0;
+ static int cflag = 0;
+ static int dflag = 0;
+@@ -284,12 +283,10 @@ lsdir(const char *path, const struct entry *dir)
+ 		eprintf("chdir %s:", dir->name);
+ 
+ 	while ((d = readdir(dp))) {
+-		if (d->d_name[0] == '.' && !aflag && !Aflag)
++		/* these two alone, as v7's: no other name hides */
++		if (!aflag && (strcmp(d->d_name, ".") == 0 ||
++		    strcmp(d->d_name, "..") == 0))
+ 			continue;
+-		else if (Aflag)
+-			if (strcmp(d->d_name, ".") == 0 ||
+-			    strcmp(d->d_name, "..") == 0)
+-				continue;
+ 
+ 		ents = ereallocarray(ents, ++n, sizeof(*ents));
+ 		if (mkent(&ents[n - 1], estrdup(d->d_name), Fflag || iflag ||
+@@ -409,7 +406,7 @@ main(int argc, char *argv[])
+ 		qflag = 1;
+ 		break;
+ 	case 'A':
+-		Aflag = 1;
++		aflag = 0;
+ 		break;
+ 	case 'a':
+ 		aflag = 1;

@@ -281,21 +281,23 @@ def cmp():
 	a = lines() + 'a\n'
 	b = ''.join('q' if R.random() < .1 else x for x in a[:-1]) + '\n'
 	return {'f': a, 'g': b}, C(['cmp f g', 'cmp -s f g',
-		'cat f | cmp - f', 'cat f g >h; cmp f h 2>&1',
-		'cmp -l f g | sed "s/  */ /g; s/^ //"'])
+		'cat f | cmp - f', 'cat f g >h; cmp f h 2>&1', 'cmp -l f g'])
+# not asked: -w where nothing follows, as v7's has a blank after it
+def wc():
+	return {'f': lines(), 'g': lines()}, 'wc ' + C(['f', 'f g', '-l f g', '-c f',
+		'-lc f', '<f', '-l <f', '-wc f g'])
 def tee():
 	return {'f': lines()}, C(['tee g h <f; cat g h', 'cat f >g; tee -a g <f; cat g',
 		'touch g; cat g; touch -c h; ls', 'touch f; cat f'])
-# not asked: names that begin with a dot, which v7's ls shows, a total, an owner
-#	and what -print adds by itself
+# not asked: a total, an owner, and what -print adds by itself
 def tree():
 	e = ['-name "*a*"', '-name "[ab]"', '-name "?"', '-type f', '-type d',
 		'-links 1', '-size 0', '-perm 755', '-perm -444', '! -name b', '-newer d/a']
 	x = C([C(e), C(e) + ' ' + C(e), C(e) + ' -o ' + C(e),
 		'\\( ' + C(e) + ' -o ' + C(e) + ' \\)', '! ' + C(e[:9])])
-	return {}, 'umask 22; mkdir d d/e; echo x >d/a; echo y >d/b; cat /dev/null ' \
-		'>d/ca; chmod %s d/a; ln d/b d/e/bb; ' % C(['644', '755', '4755', '2711',
-		'1755', '421']) + C(['ls d', 'ls -r d', 'ls d/e d/a', 'ls -d d d/a',
+	return {}, 'umask 22; mkdir d d/e; echo x >d/a; echo y >d/b; echo z >d/.h; ' \
+		'cat /dev/null >d/ca; chmod %s d/a; ln d/b d/e/bb; ' % C(['644', '755', '4755', '2711',
+		'1755', '421']) + C(['ls d', 'ls -a d', 'ls -r d', 'ls d/e d/a', 'ls -d d d/a',
 		"ls -l d/a | sed 's/ .*//'", 'ls d/b d', 'ls -s d/ca',
 		'find d %s -print | sort' % x, 'find d %s -exec echo {} \\; | sort' % x])
 
@@ -371,7 +373,7 @@ def upto(s):
 	l = s.split('\n')
 	return l[:next((i for i, x in enumerate(l) if x[:1] == '?'), len(l))]
 
-V7 = [ed, rev, col, cmp, tee, tree]
+V7 = [ed, rev, col, cmp, wc, tee, tree]
 ALL = [sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
 	od, printf, test, chmod, dd, names, files, rounds, same]
 LETTERS = str.maketrans({'o': '€', 'f': 'ф'})

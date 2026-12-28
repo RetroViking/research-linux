@@ -4,7 +4,7 @@ s='s/[ 	]*#.*//; /^$/d; s/[ 	][ 	]*/ /'
 exec 3>$c/shell/shortcutrc 4>$c/lf/shortcutrc
 sed "$s" $c/shell/bm-dirs | while read k d
 do	eval d=\"$d\"
-	echo "alias $k='cd $d && ls -A'" >&3
+	echo "alias $k='cd $d && ls'" >&3
 	echo "export $k=$d" >&3
 	echo "map f$k cd \"$d\"" >&4
 done

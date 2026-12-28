@@ -38,7 +38,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | find | `-name -perm -type [bcdf] -links -user -group -size -inum -atime -mtime -newer -exec -ok -print`, `! -o ( )`; not in its page: `-ctime`, `-a`, `-cpio` | `-maxdepth`, `-path`, `-prune`, `-type l`, `-iname`, `-print0`, `-delete`, `-exec … +` |
 | sort | `-mubdfinrtx -c -o -T`, keys as `+pos1 -pos2` (`m.n`, fields counted from 0) | `-k`, `-s`, `-V`, `-h` |
 | tr | `-c -d -s`, ranges `a-z`, octal `\012` | classes (`[:alpha:]`), `\n` |
-| ls | `-l -t -a -s -d -r -u -c -i -f -g`. Without `-a` it hides `.` and `..` alone, and shows `.profile`. The 5th and the 6th Editions had hidden all that begins with a dot, by a short cut in the source; v7 mended it, and the 8th to the 10th kept that. Berkeley's hid them again, with `-A` for v7's way: hence today's. `-l` has the owner, or with `-g` the group, and not both | `-h`, `-1`, `-A`, `-F`, `-R` |
+| ls | `-l -t -a -s -d -r -u -c -i -f -g`. Without `-a` it hides `.` and `..` alone, and shows `.profile`. The 5th and the 6th Editions had hidden all that begins with a dot, by a short cut in the source; v7 mended it, and the 8th to the 10th kept that. Berkeley's hid them again, with `-A` for v7's way: hence today's, but not ours, since 2026-12-29. `-l` has the owner, or with `-g` the group, and not both | `-h`, `-1`, `-A`, `-F`, `-R` |
 | tail | `+n` or `-n`, with `l`, `b` or `c` after: `tail -20`, `tail +3c`; not in its page: `r`, the lines in reverse (`tail -r`) | `-n 20`, `-f` |
 | date | prints, or sets (`date yymmddhhmm.ss`; ours takes POSIX's order, `mmddhhmmyy`); not in its page: `-u` | `+format` (it prints one fixed form, ctime's) |
 | uniq | `-u -d -c`, `-n` (skip fields), `+n` (skip chars) | `-f`, `-s`, `-i` |
@@ -97,7 +97,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 - the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
 - `ed`, OpenBSD's since 2026-12-26, does what POSIX changed: `4j`, of one line, does nothing; `0i` works; `u` undoes the last command, and not only a substitution; `l` ends a line with `$`; `P` turns a prompt on; and a line that `s` changes loses its mark. As v7's, it ends a script at its first error;
-- the look: `wc` and `cmp -l` put blanks before a number, so that the columns stand (`%7ld`, and `%6ld %3o %3o`), where ours print it bare; `uniq -c` has four places for it, and ours seven; `wc -cl` prints in the order of its letters, and ours in its own;
+- `wc -cl` prints in the order of its letters, and ours in its own; and `uniq -c` has four places for its number, and ours seven;
 - `pr -h x f -h y g` gives each file its own title; ours takes `-h` after a file for a name;
 - only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
 - a command is not here: see the end.
