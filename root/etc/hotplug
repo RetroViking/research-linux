@@ -1,5 +1,4 @@
 #!/bin/sh
-# hundreds of events come at boot: fork little
 case $ACTION,$SUBSYSTEM in
 *,bluetooth)
 	exec pkill -35 status;;

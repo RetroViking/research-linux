@@ -192,7 +192,8 @@ real one alone.
 Two screens want a graphics card that our kernel does not know: QEMU's `virtio-vga`, with `max_outputs=2`, in the place of
 `-vga std`. So copy `sys/obj` to `sys/obj2`, add `CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the
 config, build there as `sys/build` does, some minutes, and name it in `KERNEL`. Then
-`echo on >/sys/class/drm/card0-Virtual-2/status` plugs the second one in, `off` pulls it out, and `video=Virtual-2:e` in
+`echo on >/sys/class/drm/card0-Virtual-2/status` plugs the second one in, and `off` pulls it out, each followed by
+`echo change >/sys/class/drm/card0/uevent`, as this card's driver sends no event of its own. `video=Virtual-2:e` in
 `-append` has it there from the start. In the copies, `Virtual-1` stands for `eDP`, the laptop's own (2026-12-28).
 
 ## A copy of the system, to build in
