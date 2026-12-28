@@ -1,6 +1,7 @@
 #!/bin/python3 -I
 # what POSIX leaves open is not asked: each generator says what it avoids
 import os, random, shutil, signal, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
 
 here = os.path.dirname(os.path.realpath(__file__))
 G, OURS = here + '/gnu', os.environ.get('OURS', '/bin')
@@ -253,6 +254,51 @@ def rounds():
 	return {'a': a, 'b': b}, 'cmp -s a b || case $PATH in *gnu:*) cp b a;; ' + \
 		'*) %s;; esac' % C(ways)
 
+# a filter with nothing to do gives back what it got, a byte that is no letter too
+#	not asked: a null, as v7's text has none
+def same():
+	f = ''.join(C(['a', 'b', '\n', 'è', '€', '\udcff', '\udcc3', '\udce2\udc82'])
+		for _ in range(R.randint(0, 40))) + '\n'
+	return {'f': f}, 'case $PATH in *gnu:*) cat f;; *) %s;; esac' % C(['tr q a <f',
+		'tr -d q <f', "tr -s '[:digit:]' <f", 'expand f', 'unexpand -a f',
+		'fold -w 99 f', 'fold -b -w 999 f', 'cut -c 1- f', 'cut -b 1- f',
+		'cut -f 1 f', 'paste f', 'sed s/q/a/ f', 'grep -v q f', 'uniq -u f /dev/null; cat f',
+		'comm -23 f /dev/null', 'awk 1 f', 'pr -t f', 'split -b 5 f; cat x*',
+		"(echo w g; echo q) | ed -s f; cat g", 'tail -n +1 f', 'tee g <f'])
+
+# of these v7 is the judge
+def rev():
+	return {'f': lines(), 'g': lines()}, C(['rev f', 'rev f g', 'rev <f'])
+# not asked: tabs, which v7's puts for one blank too, more than a line up, and
+#	which of two letters in one place comes first
+def col():
+	t = ''.join(''.join(C(['a', 'b', 'c d', '\t', '%b', '%_', ' ']) for _ in
+		range(R.randint(0, 6))) + C(['\n', '\n', '~7', '~9']) for _ in range(3))
+	return {'f': 'a\nb\n' + (t if t.count('~7') < 2 else '') + '\nz\n'}, \
+		"tr '~%' '\\033\\010' <f | col -bx"
+# not asked: combined letters, of which v7's takes the first
+def cmp():
+	a = lines() + 'a\n'
+	b = ''.join('q' if R.random() < .1 else x for x in a[:-1]) + '\n'
+	return {'f': a, 'g': b}, C(['cmp f g', 'cmp -s f g',
+		'cat f | cmp - f', 'cat f g >h; cmp f h 2>&1',
+		'cmp -l f g | sed "s/  */ /g; s/^ //"'])
+def tee():
+	return {'f': lines()}, C(['tee g h <f; cat g h', 'cat f >g; tee -a g <f; cat g',
+		'touch g; cat g; touch -c h; ls', 'touch f; cat f'])
+# not asked: names that begin with a dot, which v7's ls shows, a total, an owner
+#	and what -print adds by itself
+def tree():
+	e = ['-name "*a*"', '-name "[ab]"', '-name "?"', '-type f', '-type d',
+		'-links 1', '-size 0', '-perm 755', '-perm -444', '! -name b', '-newer d/a']
+	x = C([C(e), C(e) + ' ' + C(e), C(e) + ' -o ' + C(e),
+		'\\( ' + C(e) + ' -o ' + C(e) + ' \\)', '! ' + C(e[:9])])
+	return {}, 'umask 22; mkdir d d/e; echo x >d/a; echo y >d/b; cat /dev/null >d/ca;' \
+		' chmod %s d/a; ln d/b d/e/bb; ' % C(['644', '755', '4755', '2711', '1755', '421']) + \
+		C(['ls d', 'ls -r d', 'ls d/e d/a', 'ls -d d d/a', 'ls -l d/a | cut -c1-10'
+		.replace('cut -c1-10', "sed 's/ .*//'"), 'ls d/b d', 'ls -s d/ca',
+		'find d %s -print | sort' % x, 'find d %s -exec echo {} \\; | sort' % x])
+
 # GNU's own names for these, and the ones that a judge needs beside them
 GNU = '''basename cat chmod cksum comm cp cut dd dirname env expand expr fold
 head join ln ls mkdir mv od paste printf readlink rm rmdir sort split tail
@@ -265,7 +311,7 @@ def make():
 		mkdir $1/src
 		cd $1/src
 		curl -fsSo a $u/coreutils-$v.tar.xz
-		bsdtar -xf a --strip-components 1
+		tar -xf a --strip-components 1
 		PATH=/usr/lib/build:/bin
 		./configure --disable-nls
 		make -j2
@@ -282,15 +328,17 @@ def make():
 # what case c prints, if it succeeds, and what it leaves in its files
 def run(c, path):
 	w = tempfile.mkdtemp(dir=d)
-	code = 'utf-8' if c[2] != 'C' else 'latin-1'
+	# or, from same, bytes that are no UTF-8
+	code = 'latin-1' if c[2] == 'C' and c[0].get('f', '').isascii() else 'utf-8'
 	for f, t in c[0].items():
-		open(w + '/' + f, 'w', encoding=code).write(t)
+		open(w + '/' + f, 'w', encoding=code, errors='surrogateescape').write(t)
 	p = subprocess.Popen(['/bin/sh', '-c', c[1]], cwd=w, start_new_session=True,
 		env={'PATH': path + ':/bin', 'LC_ALL': c[2], 'POSIXLY_CORRECT': '1'},
 		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
 		stderr=subprocess.STDOUT if '| ed' in c[1] else subprocess.DEVNULL)
 	try:
-		a = p.communicate(timeout=5)[0].decode(code, 'replace'), p.returncode == 0
+		a = p.communicate(timeout=5)[0].decode(code, 'surrogateescape'), \
+			p.returncode == 0
 	except subprocess.TimeoutExpired:
 		# all of it, or what loops goes on for ever, behind the shell
 		os.killpg(p.pid, signal.SIGKILL)
@@ -307,10 +355,13 @@ def v7(cases):
 	os.mkdir(i)
 	os.mkdir(o)
 	with open(i + '/run', 'w') as f:
+		f.write('O=`pwd`/out/o\n')
 		for c in cases:
+			f.write('mkdir w\ncd w\n')
 			for n, t in c[0].items():
 				f.write('cat >%s <<\\!!\n%s!!\n' % (n, t))
-			f.write('(%s) >>out/o 2>&1\necho "!!" >>out/o\n' % c[1])
+			f.write('(%s) >>$O 2>%s\necho "!!" >>$O\ncd ..\nrm -rf w\n' %
+				(c[1], '&1' if '| ed' in c[1] else '/dev/null'))
 	subprocess.run([here + '/../v7/ask', '-t', i, o, 'sh run'], check=True,
 		stdout=subprocess.DEVNULL, env=dict(os.environ, WAIT='120'))
 	return open(o + '/o', encoding='latin-1').read().split('!!\n')
@@ -320,43 +371,47 @@ def upto(s):
 	l = s.split('\n')
 	return l[:next((i for i, x in enumerate(l) if x[:1] == '?'), len(l))]
 
-ALL = [ed, sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
-	od, printf, test, chmod, dd, names, files, rounds]
+V7 = [ed, rev, col, cmp, tee, tree]
+ALL = [sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
+	od, printf, test, chmod, dd, names, files, rounds, same]
 LETTERS = str.maketrans({'o': '€', 'f': 'ф'})
 d = tempfile.mkdtemp()
 # stopped, it still removes d, which is in memory
 signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
 asked = wrong = 0
+def verdict(c, x, y):
+	global asked, wrong
+	asked += 1
+	if x != y:
+		wrong += 1
+		print('%s\n\t%r\njudge\t%r\nours\t%r\n' % (c[1], c[0], x, y))
 try:
 	if not os.path.isdir(G):
 		make()
-	for g in ALL:
-		if sys.argv[1:] and g.__name__ not in sys.argv[1:]:
-			continue
-		cases = []
-		for _ in range(N):
-			f, c = g()
-			lc = 'C'
-			# letters of several bytes, in the text and the patterns alone
-			# not for sed's l, as GNU's hides them too
-			if g in (sed, grep) and R.random() < .3 and \
-					'l\n' not in f.get('s', ''):
-				lc = 'en_US.UTF-8'
-				f = {k: t.translate(LETTERS) for k, t in f.items()}
-				c = "'".join(x.translate(LETTERS) if i % 2 else x
-					for i, x in enumerate(c.split("'")))
-			cases.append((f, c, lc))
-		old = v7(cases) if g is ed else None
-		for i, c in enumerate(cases):
-			y = run(c, OURS)
-			if old:
-				x, y = upto(old[i]), upto(y[0])
-			else:
-				x = run(c, G)
-			asked += 1
-			if x != y:
-				wrong += 1
-				print('%s\n\t%r\njudge\t%r\nours\t%r\n' % (c[1], c[0], x, y))
+	want = [g for g in V7 + ALL if not sys.argv[1:] or g.__name__ in sys.argv[1:]]
+	# all of v7's in one boot, beside the others
+	old = [g() + ('C',) for g in V7 if g in want
+		for _ in range(N if g is ed else N // 5)]
+	with ThreadPoolExecutor() as e:
+		judge = e.submit(v7, old) if old else None
+		for g in want:
+			for _ in range(0 if g in V7 else N):
+				f, c = g()
+				lc = 'C'
+				# letters of several bytes, in the text and the patterns alone
+				# not for sed's l, as GNU's hides them too
+				if g is same:
+					lc = C(['C', 'en_US.UTF-8'])
+				elif g in (sed, grep) and R.random() < .3 and \
+						'l\n' not in f.get('s', ''):
+					lc = 'en_US.UTF-8'
+					f = {k: t.translate(LETTERS) for k, t in f.items()}
+					c = "'".join(x.translate(LETTERS) if i % 2 else x
+						for i, x in enumerate(c.split("'")))
+				verdict((f, c), run((f, c, lc), G), run((f, c, lc), OURS))
+	for c, x in zip(old, judge.result() if old else ()):
+		y = run(c, OURS)[0]
+		verdict(c, *((upto(x), upto(y)) if '| ed' in c[1] else (x, y)))
 finally:
 	shutil.rmtree(d)
 print('%d asked, %d answered otherwise' % (asked, wrong))

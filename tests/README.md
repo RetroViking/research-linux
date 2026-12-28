@@ -126,8 +126,10 @@ to see the difference show.
   unless you say, and `OUT` where the first two pictures that differ go.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
-  some 6,000 in half a minute. v7 itself judges `ed`, and the file that should come out judges `diff`
-  and `patch`; for the others it is GNU's commands, whose source it gets, and makes once, in four
+  some 7,000 in a minute. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls` and `find`, all in one
+  boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
+  filters that have nothing to do, and must give back each byte. For the others it is GNU's commands,
+  whose source it gets, and makes once, in four
   minutes. Run it after each change to sbase, to OpenBSD's programs or to musl, and
   after a release of theirs. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
   `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
@@ -297,6 +299,12 @@ the lesson before had left files.
 program that has no page: write one, or add its name to firefox(1), the page of those that explain themselves.
 `makeall` runs it each time it builds or removes something, so silence is the normal answer.
 It reads the page in `../root`, not the installed one, or the page you name: `./hier <page>`.
+
+Then it runs `pages`, which reads our own pages: each option that the source of sbase and ubase takes must have a word in
+its page, and each reference, as ls(1), must lead to a page that is here. Our pages of these commands are v7's text, in
+`../root/usr/man`, as the makers' own are lists of options: on 2026-12-28 the page of `rm` did not name its `-i`, and 74
+references led nowhere. When a release brings an option, write it there. It does not see if a sentence is true: for that,
+run what the sentence says.
 
 ## v7
 

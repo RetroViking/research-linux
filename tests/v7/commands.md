@@ -14,6 +14,9 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 - parameters: `$1`…`$9`, `$*`, `$@`, `$#`, `$-`, `$?`, `$$`, `$!`; `${x-word}`, `${x=word}`, `${x?word}`, `${x+word}`, only without the colon: `${x:-word}` (unset or empty) is System III's. A blank in `word` needs quotes: `${1+"-d $1"}`. No `${#x}`, `${x#…}`, `${x%…}`.
 - `read` takes one blank between two words, and the rest go into the second; and no builtin can be redirected (`read x <file` is `illegal io`), but a loop can (`done <file`).
 - patterns: `*`, `?`, `[a-z]`. In `[!a]`, System III's, `!` is only a character.
+- several assignments on one line are made from the last to the first: `x=1 x=2` leaves 1, and `x=$y y=2` gives 2 to both. Ours go from the first, as POSIX's.
+- separators beside each other count as one, whatever they are: with `IFS=:`, `a::b` is two words, and three here.
+- an `if` that takes no branch answers with the status of its test, and not 0: `if false; then :; fi; echo $?` prints 1.
 - not among `set`'s: `-f`, and `--`, which is System III's.
 - redirection: `<`, `>`, `>>`, `<<word` (no `<<-`), `<&n`, `>&n`, `<&-`, `>&-`, with a digit before (`2>&1`).
 - a script has no `#!`, which came later: the shell runs what the kernel refuses, and `execvp` gives it to `sh`, for `nice`, `time`, `nohup` and `find -exec`. Ours do both.
@@ -35,7 +38,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | find | `-name -perm -type [bcdf] -links -user -group -size -inum -atime -mtime -newer -exec -ok -print`, `! -o ( )`; not in its page: `-ctime`, `-a`, `-cpio` | `-maxdepth`, `-path`, `-prune`, `-type l`, `-iname`, `-print0`, `-delete`, `-exec … +` |
 | sort | `-mubdfinrtx -c -o -T`, keys as `+pos1 -pos2` (`m.n`, fields counted from 0) | `-k`, `-s`, `-V`, `-h` |
 | tr | `-c -d -s`, ranges `a-z`, octal `\012` | classes (`[:alpha:]`), `\n` |
-| ls | `-l -t -a -s -d -r -u -c -i -f -g` | `-h`, `-1`, `-A`, `-F`, `-R` |
+| ls | `-l -t -a -s -d -r -u -c -i -f -g`. Without `-a` it hides `.` and `..` alone, and shows `.profile`; so did the 8th and the 10th Editions'. `-l` has the owner, or with `-g` the group, and not both | `-h`, `-1`, `-A`, `-F`, `-R` |
 | tail | `+n` or `-n`, with `l`, `b` or `c` after: `tail -20`, `tail +3c`; not in its page: `r`, the lines in reverse (`tail -r`) | `-n 20`, `-f` |
 | date | prints, or sets (`date yymmddhhmm.ss`; ours takes POSIX's order, `mmddhhmmyy`); not in its page: `-u` | `+format` (it prints one fixed form, ctime's) |
 | uniq | `-u -d -c`, `-n` (skip fields), `+n` (skip chars) | `-f`, `-s`, `-i` |
@@ -62,6 +65,9 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | nice, nohup | `nice -n cmd`; nohup at nice 5 | |
 | look | `-d -f` | |
 | basename | `string [suffix]` | `-a`, `-s` |
+| as | `-`, `-o file` | |
+| bc, dc | `-l`, `-c` (prints the program for dc); a file. After an error it goes on with the next line, and ours stops there | `last`, `else` |
+| cc | `-c -p -f -O -S -P -E -o file -Dname=def -Uname -Idir -B -t`; `-P` leaves the text after the preprocessor in `x.i`, where ours wants `-E -o` | `-g`, `-W`, `-std` |
 | ar | one of `d r q t p m x`, with `v u a i b c l` | `s` (it's `ranlib`) |
 | cal | `[month] year`: the year is needed | |
 | chmod | octal, or `[ugoa][+-=][rwxstugo]`, with commas | `-R`, `X` |
@@ -71,7 +77,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | df | `[filesystem ...]`: free blocks | `-h`, `-k` |
 | file | names; not in its page: `-f list` | `-b`, `-i`, `-L` |
 | login, su, passwd | `[name]` | `su -`, `su -c` |
-| m4 | files alone | `-D` |
+| m4 | files alone; `^` in `eval` is a power, and POSIX's exclusive or here | `-D` |
 | make | `-f -i -k -n -t -r -s`; not in its page: `-d -p -q -S`, and `NAME=value` as an argument | `-j`, `-C`, `:=`, `?=`, `include`, `%` rules |
 | man | `[chapter] title ...`, `-t -n -k -e -w` | |
 | mount, umount | `[special name [-r]]`, `special` | `-t`, `-o`, `-a` (its `rc` names each) |
@@ -84,13 +90,15 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | tar | one of `r x t u c`, with `v w f b l m` | `z`, `C`, `-` before the key is not needed |
 | time | `command` | `-p` |
 | at | `time [day] [file]` | |
-| cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here | `*/5`, names, `#` |
+| cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here. In ours a `%` is a character like any other | `*/5`, names, `#` |
 
 **What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. And since 2026-12-26 thousands of random calls were too, which found what the forms had not: `../compare/commands` asks them again. But:
 
 - the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
 - `ed`, OpenBSD's since 2026-12-26, does what POSIX changed: `4j`, of one line, does nothing; `0i` works; `u` undoes the last command, and not only a substitution; `l` ends a line with `$`; `P` turns a prompt on; and a line that `s` changes loses its mark. As v7's, it ends a script at its first error;
+- the look: `wc`, `uniq -c` and `cmp -l` put blanks before a number, so that the columns stand (`%7ld`, `%4d`, `%6ld %3o %3o`), where ours print it bare, or, in `uniq`, with seven; `wc -cl` prints in the order of its letters, and ours in its own;
+- `pr -h x f -h y g` gives each file its own title; ours takes `-h` after a file for a name;
 - only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
 - a command is not here: see the end.
 
@@ -106,7 +114,7 @@ programs have no page, and the first three walks went by the pages, so they neve
 which means that nobody has looked at it:
 
 ```
-bsdtar -tf v7.tar.gz bin etc usr/games | sed -n 's,.*/\([^/][^/]*\)$,\1 &,p' | while read n f
+tar -tf v7.tar.gz bin etc usr/games | sed -n 's,.*/\([^/][^/]*\)$,\1 &,p' | while read n f
 do	case $f in */*/*/*) continue; esac
 	test -e /bin/$n -o -e /etc/$n -o -e /usr/games/$n || grep -q "\`$n\`" commands.md || echo $f
 done
