@@ -3,4 +3,8 @@ ref='tags/xkeyboard-config-2.*'
 deps=python
 conf=-Dxorg-rules-symlinks=true
 r=usr/lib/xkeyboard-config-2
-rm="$r/rules/*.xml $r/rules/xkb.dtd $r/*/README usr/lib/pkgconfig"
+# x: the keyboards of single makers, which X takes only if a setting names them
+x='amiga ataritt fujitsu hp ibm jolla nec northgate olpc pc98 sanwa sony sun
+	winbook everex xfree98 *_vndr'
+rm="$r/rules/*.xml $r/rules/xkb.dtd $r/*/README usr/lib/pkgconfig
+	`for i in $x; do echo "$r/*/$i"; done`"
