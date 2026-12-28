@@ -8,7 +8,7 @@ os.chdir("/usr/src/tests")
 # its name is in one of the three groups
 odd = re.compile(r"""^(?:.*:\ )?usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
-	| ^(?:\S*/)?([\w.+-]+):\ .*(?:strtonum|\bbad\b|illegal|invalid|unknown|unrecogni[sz]ed)
+	| ^(?:\S*/)?([\w.+-]+):\ .*(?:strtonum|\bbad\b|illegal|invalid(?!\ argument$)|unknown|unrecogni[sz]ed)
 	""", re.M | re.I | re.X)
 
 def notes(*commands):
@@ -73,8 +73,12 @@ for f in files:
 
 # a result can be a file that says usage: so the command must have the name
 # and whoever asks a program for its usage gets it
+# Invalid argument, at the end, is the kernel's word, of a file and no option
 new = collections.defaultdict(list)
 for command, result in ran:
+	# nor is what this tool has printed a new mistake
+	if "reruns" in command:
+		continue
 	for m in odd.finditer(result):
 		name = re.compile(r"(?<![\w/.-])%s(\s|$)" % re.escape(m[m.lastindex]))
 		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")

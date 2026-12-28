@@ -58,14 +58,18 @@ hook {
 		sub(/[^A-Za-z!].*/, "", end)
 		script = line[i] ~ /sh( [^;|&]*)?<</ || line[i + 1] ~ /^#!.*sh/
 	}
-	# in quotes a | joins no commands, and -r is no option, but after sh -c
+	# in quotes a | joins no commands, and -r is no option, but after sh -c,
+	# or where our own system is booted to run them
 	# and several lines are a message, or a program of awk's or Python's
 	$0 = ""
+	boot = 0
 	while (match(text, /'[^']*'|"[^"]*"/)) {
 		q = substr(text, RSTART, RLENGTH)
-		$0 = $0 substr(text, 1, RSTART - 1)
+		p = substr(text, 1, RSTART - 1)
+		$0 = $0 p
+		boot = boot && p ~ /^ *$/ || /uml[^\n]*(ask|vm) [^\n|;&]*$/
 		text = substr(text, RSTART + RLENGTH)
-		if (/sh -[a-z]*c *$/)
+		if (boot || /sh -[a-z]*c *$/)
 			q = "\n" substr(q, 2, length(q) - 2) "\n"
 		else if (q ~ /\n/)
 			q = ""
@@ -78,7 +82,8 @@ hook {
 	$0 = $0 text
 	gnu = /PATH=[^\n ]*\/usr\/lib\/build/
 }
-# a script with /etc in its PATH finds mount there
+# a script with /etc in its PATH finds mount there, and the next one does not
+hook || FNR == 1 { etc = 0 }
 /PATH=[^\n ]*:\/etc/ { etc = 1 }
 
 {
