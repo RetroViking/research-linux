@@ -11,9 +11,9 @@ box=`cd \`dirname $0\`; pwd`/sandbox
 step() {
 	echo "=== $1"
 	shift
-	(cd $S && sh ./makeall "$@" </dev/null 2>&1; echo "exit $?") |
-		grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$' |
-		grep -v '^fatal: \|^Please make sure\|^and the repository'
+	(cd $S && sh ./makeall "$@" </dev/null 2>&1; echo "exit $?") \
+	| grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$' \
+	| grep -v '^fatal: \|^Please make sure\|^and the repository'
 	cd $R
 	find . | sort | while read f
 	do	if [ -h $f ]

@@ -1,5 +1,4 @@
 #!/bin/sh
-# a held key runs this faster than it finishes: fork little
 
 case $1 in
 

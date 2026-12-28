@@ -4,10 +4,8 @@ mp4 mkv wmv webm jpg jpeg png webp gif avif mp3 m4a m4b opus wav flac pdf
 PDF md doc docx odt djvu azw3 epub mobi txt apk html tar.gz tar.bz2 tar.xz
 gz zip rar 7z
 '
-: not a function, as USAGE in the install of System III
 again='eval echo try again 1>&2; exit 1'
 
-: no name goes into a long test, which takes a ! for its own
 case $1 in
 mv)	o=;;
 cp)	o=-R;;

@@ -38,7 +38,6 @@ build() {
 	for f in $v; do (cd ${f%-*}; D=$i std); done
 
 	cd $i/lib
-	# defs: or a missing function passes unnoticed, and X does not start
 	$CC -shared -Wl,-z,defs -Wl,-soname,libX11.so.6 -o libX11.so.6 \
 		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive
 	rm lib*.a

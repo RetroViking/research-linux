@@ -16,6 +16,12 @@ do	case $i in
 		gsub(/\047[^\047]*\047/, "", s)
 		if (s ~ /[;&|<>()\047"\\\`*?]|\[[^ ]*\]/)
 			say(FNR, "the shell reads this comment")
+		if (/\047/ && !/: \047[^\047]*\047$/)
+			say(FNR, "quotes around the whole comment, or none")
+	}
+	here {
+		pipes = !note && / \|$/ ? pipes + 1 : 0
+		if (pipes == 2) say(FNR, "a long pipe: | begins each line")
 	}
 	here && note && wide > 64 && NF < 4 { say(FNR, "a word spilled") }
 	here && note && cut { say(cut, "breaks off inside a phrase") }

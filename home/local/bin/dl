@@ -1,5 +1,4 @@
 #!/bin/sh
-: not a function, as USAGE in the install of System III
 conflict="eval notify-send 'conflicting options'; exit 1"
 list=--no-playlist
 

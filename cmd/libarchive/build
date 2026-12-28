@@ -13,7 +13,6 @@ conf='
 rm='lib usr/include'
 
 build() {
-	# these are one library here
 	sed -i 's/-lbz2/-lz/g; s/-llzma/-lz/g' configure
 	std
 	ln -s bsdtar $D/bin/tar

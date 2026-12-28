@@ -1,4 +1,3 @@
-# git needs docbook
 url='https://w1.fi/releases/wpa_supplicant-$v.tar.gz'
 ver='latest https://w1.fi/releases/ wpa_supplicant'
 static=musl

@@ -1,4 +1,3 @@
-# git needs Perl
 url='https://www.greenwoodsoftware.com/less/less-$v.tar.gz'
 ver='latest https://www.greenwoodsoftware.com/less/download.html less'
 deps=ncurses

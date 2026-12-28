@@ -46,7 +46,6 @@ build() {
 	n=libavcodec.so.`sed -n 's/^#define LIBAVCODEC_VERSION_MAJOR *//p' \
 		libavcodec/version_major.h`
 	echo '{ global: av*; sw*; local: *; };' >names
-	# defs: or a missing function passes unnoticed
 	$CC -shared -Wl,-z,defs,-Bsymbolic,--version-script=names \
 		-Wl,-soname,$n -o $D/lib/$n -Wl,--whole-archive $D/lib/*.a \
 		-Wl,--no-whole-archive $l

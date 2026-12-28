@@ -1,5 +1,4 @@
 #!/bin/sh
-: a pattern stays as it is when it matches nothing
 test -r "$1" || exit
 d=$1
 set -- "$d"/* "$d"/.[!.]* "$d"/..?*

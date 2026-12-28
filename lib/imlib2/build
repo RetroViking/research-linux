@@ -15,7 +15,6 @@ rm="bin/* lib/imlib2/filters usr/lib/imlib2/data usr/include/Imlib2_Loader.h
 	`for f in $x; do echo lib/imlib2/loaders/$f.so; done`"
 
 build() {
-	# pictures are one library here, but GIF's has no .pc
 	sed -i 's/-lgif/-lpng/g' configure
 	std
 }

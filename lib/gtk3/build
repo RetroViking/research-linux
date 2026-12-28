@@ -86,10 +86,8 @@ build() {
 	p=`ar t libgdk_pixbuf-2.0.a`
 	ar d libgdk-3.a $p
 	ar d libgtk-3.a $p
-	# or a program's function could take the place of an inner one
 	echo '{ global: atk_*; cairo_*; epoxy_*; g_*; gdk_*; glib_*; gtk_*;
 		pango_*; pixman_*; local: *; };' >names
-	# defs: or a missing function passes unnoticed
 	$CC -shared -Wl,-z,defs,-Bsymbolic-functions,--version-script=names \
 		-Wl,-soname,libgtk-3.so.0 -o libgtk-3.so.0 \
 		-Wl,--whole-archive *.a -Wl,--no-whole-archive \

@@ -50,7 +50,6 @@ build() {
 			-Dglslang=disabled -Dshaderc=disabled \
 			-Dlcms=disabled -Ddemos=false
 		meson install -C b
-		# mpv has a json_parse too: only what is public stays so
 		cd $i/lib
 		ld -r -o p.o --whole-archive libplacebo.a
 		objcopy --localize-hidden p.o

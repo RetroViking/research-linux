@@ -20,9 +20,9 @@ BEGIN {
 	}
 }
 END { while (n--) if (!s[l[n]]++) print l[n] }'`
-test "$u" &&
-u=`echo "$u" | dmenu -i -l 10 -p "$p which url?"` &&
-case $1 in
+test "$u" \
+&& u=`echo "$u" | dmenu -i -l 10 -p "$p which url?"` \
+&& case $1 in
 -o)	setsid -f xdg-open "$u" >/dev/null 2>&1;;
 -c)	echo -n "$u" | xclip -sel clip
 esac

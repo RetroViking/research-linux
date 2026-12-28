@@ -15,12 +15,10 @@ rm="bin/* usr/lib/ssl usr/man/man5
 build() {
 	std
 	n=libtls.so.`sed 's/:.*//' tls/VERSION`
-	# what each shows, or a program's bn_add could take the place of its own
 	{	echo '{ global:'
 		sed 's/$/;/' crypto/crypto_portable.sym ssl/ssl.sym tls/tls.sym
 		echo 'local: *; };'
 	} >names
-	# defs: or a missing function passes unnoticed
 	# muldefs: each of the three has the same few helpers
 	$CC -shared -Wl,-z,defs,-z,muldefs,--version-script=names \
 		-Wl,-soname,$n -o $D/lib/$n -Wl,--whole-archive $D/lib/*.a \

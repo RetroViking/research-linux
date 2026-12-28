@@ -1,4 +1,3 @@
-# git needs Tcl
 url='https://sqlite.org/$v.tar.gz'
 ver='listed https://sqlite.org/download.html \
 	"PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,"'

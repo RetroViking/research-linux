@@ -1,5 +1,4 @@
 #!/bin/sh
-# builtins, or a busy computer does not show it
 T=/tmp/p$$
 trap 'rm -f $T; xprop -root -f WM_NAME 8s -set WM_NAME ""' 0
 trap exit 1 2 3 15

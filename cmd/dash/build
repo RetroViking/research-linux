@@ -1,4 +1,4 @@
-# OpenBSD's copies, as its own site has no https; git needs autoconf
+# OpenBSD's copies, as its own site has no https
 url='https://ftp.openbsd.org/pub/OpenBSD/distfiles/dash-$v.tar.gz'
 ver='latest https://ftp.openbsd.org/pub/OpenBSD/distfiles/ dash'
 static=musl

@@ -1,6 +1,6 @@
 #!/bin/sh
 : the last line is a prompt, and so is one that starts with its first word
-: or with any word and then the rest of it, as '/tmp % make' for '~ %'
+: 'or with any word and then the rest of it, as "/tmp % make" for "~ %"'
 t=`cat`
 
 : w the first word of the prompt, r the rest of it
@@ -25,9 +25,10 @@ c=`printf '%s\n' "$t" | awk "$p"'
 	for (; n; n--)
 		if (o[k[n]] ~ /[^ \n]/ && !s[k[n]]++) print k[n]
 }'`
-test "$c" &&
-c=`printf '%s\n' "$c" | dmenu -i -l 10 -p "Copy which command's output?"` &&
-export c &&
-printf %s "`printf '%s\n' "$t" | awk "$p"'
+test "$c" \
+&& c=`printf '%s\n' "$c" |
+	dmenu -i -l 10 -p "Copy which command's output?"` \
+&& export c \
+&& printf %s "`printf '%s\n' "$t" | awk "$p"'
 	printf "%s", o[ENVIRON["c"]]
 }'`" | xclip -sel clip

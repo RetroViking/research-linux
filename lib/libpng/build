@@ -40,7 +40,6 @@ build() {
 
 	cd $D/lib
 	rm libpng.a
-	# defs: or a missing function passes unnoticed
 	$CC -shared -Wl,-z,defs -Wl,-soname,libpng.so.16 -o libpng.so.16 \
 		-Wl,--whole-archive *.a -Wl,--no-whole-archive -lz -lm
 	rm *.a

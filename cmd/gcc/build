@@ -1,4 +1,3 @@
-# git needs Perl
 url='https://ftp.gnu.org/gnu/gcc/gcc-$v/gcc-$v.tar.xz'
 ver='tag https://gcc.gnu.org/git/gcc.git releases/gcc-'
 deps='musl binutils zlib'

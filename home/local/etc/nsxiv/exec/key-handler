@@ -23,14 +23,17 @@ s)	: as PNG, which is what others ask for
 			-c:v png -f image2pipe - | xclip -sel c -t image/png
 	done &&
 	notify-send Done 'Image(s) copied to clipboard';;
-d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes &&
-	while read f; do rm -f "$f"; done &&
-	notify-send Done 'Image(s) deleted';;
-y)	xclip -filter | while read f
+d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes \
+	&& while read f; do rm -f "$f"; done \
+	&& notify-send Done 'Image(s) deleted';;
+y)	xclip -filter \
+	| while read f
 	do	readlink -f "$f"
-	done | sed "s/'/'\\\\''/g; s/.*/'&' /" | tr -d '\012' |
-	xclip -sel c &&
-	notify-send Copied 'Filename(s)';;
+	done \
+	| sed "s/'/'\\\\''/g; s/.*/'&' /" \
+	| tr -d '\012' \
+	| xclip -sel c \
+	&& notify-send Copied 'Filename(s)';;
 l)	rotate 270 transpose=2;;
 r)	rotate 90 transpose=1;;
 f)	rotate 180 hflip,vflip;;

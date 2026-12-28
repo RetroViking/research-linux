@@ -1,4 +1,3 @@
-# git needs gettext and texinfo
 url='https://ftp.gnu.org/gnu/make/make-$v.tar.gz'
 ver='latest https://ftp.gnu.org/gnu/make/ make'
 static=musl

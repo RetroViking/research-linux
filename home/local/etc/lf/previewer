@@ -1,5 +1,5 @@
 #!/bin/sh
-# lf runs this at each move of the cursor: builtins, and the cheapest test first
+# the cheapest test first
 # f file, w and h the width and height of the pane
 set -f
 exec 2>/dev/null

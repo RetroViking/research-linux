@@ -84,7 +84,6 @@ build() {
 		sed -i "s|=$i/|=/|; s|=/|=$i/|" $i/lib/pkgconfig/*.pc \
 			$i/usr/lib/pkgconfig/*.pc
 	done
-	# the driver has a strv_join too: only what is public stays so
 	(	cd $i/lib
 		ld -r -o input.o --whole-archive libinput.a libevdev.a libudev.a
 		objcopy --localize-hidden input.o

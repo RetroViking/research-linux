@@ -8,7 +8,7 @@ trap 'cd /; rm -rf $p; echo Bye.' 0
 trap '' 1
 trap i=1 2
 
-: the lesson as a script, its texts here-documents up to the next '#'
+: 'the lesson as a script, its texts here-documents up to the next #'
 trans='
 	/^#[a-z]/i\
 #
@@ -35,7 +35,7 @@ run='case $o in
 *)	sh -c "$c"
 esac'
 
-: 'user [command]', which it types for the student
+: 'user [command], which it types for the student'
 : it fails, as nothing is right yet
 user() {
 	c=$*

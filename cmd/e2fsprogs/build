@@ -1,4 +1,3 @@
-# the maintainer's mirror, as git.kernel.org is slow
 git=https://github.com/tytso/e2fsprogs
 ref='tags/v1.*'
 static=musl

@@ -8,7 +8,6 @@ rm='bin/unxz bin/xzcat'
 build() {
 	b=https://sourceware.org/pub/bzip2
 	unpack $b/bzip2-`latest $b/ bzip2`.tar.gz
-	# git needs gettext
 	x=https://github.com/tukaani-project/xz
 	t=`tag $x v`
 	unpack $x/releases/download/v$t/xz-$t.tar.xz
@@ -38,7 +37,6 @@ build() {
 	)
 
 	cd $D/lib
-	# defs: or a missing function passes unnoticed
 	$CC -shared -Wl,-z,defs -Wl,-soname,libz.so.1 -o libz.so.1 \
 		-Wl,--whole-archive *.a -Wl,--no-whole-archive
 	rm *.a
