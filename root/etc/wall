@@ -1,0 +1,8 @@
+#!/bin/sh
+: a carriage return, as X keeps its terminal raw
+: each alone, as one that Ctrl+S has stopped takes nothing
+r=`printf '\r'`
+m=`sed "s/$/$r/" $1` || exit
+for i in `who | sed 's/[^ ]* *\([^ ]*\).*/\1/'`
+do	printf 'Broadcast Message ...\r\n\r\n%s\n' "$m" >/dev/$i &
+done

@@ -1,0 +1,31 @@
+.TH WALL 8
+.SH NAME
+wall \- write to all users
+.SH SYNOPSIS
+.B /etc/wall
+[ file ]
+.SH DESCRIPTION
+.I Wall
+reads its standard input, or the file, until an end-of-file.
+It then sends this message,
+preceded by
+`Broadcast Message ...',
+to all logged in users.
+.PP
+.IR Shutdown ,
+of
+.IR rc (8),
+says by it that the system goes down.
+A terminal that X covers shows its message once X ends.
+.PP
+The sender should be super-user,
+as a terminal belongs to who is logged in there.
+.SH FILES
+/dev/tty?
+.br
+/etc/utmp
+.SH "SEE ALSO"
+who(1), rc(8)
+.SH DIAGNOSTICS
+`Cannot create ...' when the open on
+a user's tty file fails.

@@ -120,7 +120,7 @@ done
 | `mkfs` `icheck` `dcheck` `ncheck` `clri` `quot` `update` | v7's file system: `e2fsck` mends ours, and the kernel writes it by itself |
 | `dump` `dumpdir` `ddate` `restor` `tp` `arcv` | its tapes, and the archives of the 6th Edition |
 | `cu` `uucp` `uulog` `uux` | other computers, by telephone |
-| `ac` `accton` `sa` `mesg` `wall` `write` `newgrp` | other users: there is one |
+| `ac` `accton` `sa` `mesg` `write` `newgrp` | other users: there is one |
 | `crypt` `enroll` `xsend` `xget` | ciphers that hide nothing any more |
 | `iostat` `pstat` | the tables of v7's kernel: `/proc` has ours |
 | `sp` | it put short lines beside each other, to save paper: `pr -4 -t` makes columns |

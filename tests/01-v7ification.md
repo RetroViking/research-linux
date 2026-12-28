@@ -31,7 +31,7 @@ Raise one again only if its reason no longer holds:
 
 - The password hashes stay in /etc/shadow: in /etc/passwd, where v7 had them, any user could read them, daemon included.
 - /etc/fstab stays: v7's rc mounted /usr by name, but v8 had fstab.
-- accton, ddate, update, wall, write and mesg don't come back: there is one user, and Linux syncs the disks itself.
+- accton, ddate, update, write and mesg don't come back: there is one user, and Linux syncs the disks itself. wall is back since 2026-12-28, as it is not only for other people: v8's shutdown spoke by it, and System III's, and so does ours. What shutdown v9 and v10 had is not known, as their archives have no /etc.
 - look and spell, with /usr/dict, only if I say I'd use them (calendar came on 2026-12-25, with mail); so too man's -w, and egrep and fgrep as commands of their own. No /usr/adm, as the system keeps no log.
 - A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
 - Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.

@@ -154,7 +154,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Window manager.** It puts the windows in their places. | `dwm` | None | The same part of the desktop: GNOME's Mutter or KDE's KWin |
 | **Terminal.** The place where you type to the shell. | `st`, a program | A machine, which printed on paper or had a screen | Ptyxis (GNOME) or Konsole (KDE) |
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
-| **Messages.** Short notes that programs show you. | `notify-send` | `write` and `wall`, from other people | The desktop's |
+| **Messages.** Short notes that programs show you. | `notify-send`, and `wall` as the system stops | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox |
 | **Documents.** | `mupdf` to read, Microsoft's Word on the web to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
 | **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
