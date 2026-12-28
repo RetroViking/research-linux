@@ -190,7 +190,8 @@ miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the co
 `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than `/boot/linux`, and
 `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, it gets QEMU from Alpine, which
 builds it for musl, 100 MB in 15 seconds: delete `~/local/var/cache/vm` after. It has no GPU: what mesa draws is seen on the
-real one alone.
+real one alone. Do not run it beside `uml/install`: there its kernel found no `init`, and alone it did (2026-12-28). It is
+probably the disk, on which the other writes gigabytes.
 
 Two screens want a graphics card that our kernel does not know: QEMU's `virtio-vga`, with `max_outputs=2`, in the place of
 `-vga std`. So copy `sys/obj` to `sys/obj2`, add `CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the
