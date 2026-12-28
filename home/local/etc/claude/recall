@@ -58,7 +58,7 @@ hook {
 		sub(/[^A-Za-z!].*/, "", end)
 		script = line[i] ~ /sh( [^;|&]*)?<</ || line[i + 1] ~ /^#!.*sh/
 	}
-	# in quotes a | joins no commands, but after sh -c
+	# in quotes a | joins no commands, and -r is no option, but after sh -c
 	# and several lines are a message, or a program of awk's or Python's
 	$0 = ""
 	while (match(text, /'[^']*'|"[^"]*"/)) {
@@ -69,8 +69,10 @@ hook {
 			q = "\n" substr(q, 2, length(q) - 2) "\n"
 		else if (q ~ /\n/)
 			q = ""
-		else if (q ~ /^'/ || q !~ /[$][(]|`/)
+		else if (q ~ /^'/ || q !~ /[$][(]|`/) {
 			gsub(/[|;&(`{]/, "\001", q)
+			gsub(/ -/, " \001-", q)
+		}
 		$0 = $0 q
 	}
 	$0 = $0 text
