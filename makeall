@@ -484,12 +484,12 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		cd src
 		# what a run cut short leaves: locks, a rebase not stopped
 		# patches that went in halfway
-		# and what a build changed or made, which would pass for yours
+		# and what a build made or cloned (-ff), or it passes for yours
 		# after one that failed, a change is yours
 		find .git -name '*.lock' -exec rm -f {} +
 		if [ -f .git/building ]
 		then	test -s .git/building || git checkout -qf
-			git clean -fdxq
+			git clean -ffdxq
 			rm .git/building
 		fi
 		if test -d .git/rebase-merge -a \
@@ -596,7 +596,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			git sparse-checkout set --no-cone '/*' $k
 			set +f
 		esac
-		git clean -fdxq
+		git clean -ffdxq
 		# one time for all, or made files look older than their sources
 		if [ "$url" ]
 		then	find . -exec touch -r . {} +
@@ -619,7 +619,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		cd $S/$P
 		if test "$git$url"
 		then	git -C src checkout -qf
-			git -C src clean -fdxq
+			git -C src clean -ffdxq
 			rm src/.git/building
 		fi
 	fi
@@ -643,7 +643,8 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			usr/lib/bash-completion usr/lib/fish usr/lib/zsh \
 			etc/profile.d usr/lib/metainfo usr/lib/gdb \
 			usr/lib/gettext usr/lib/vala lib/cmake \
-			usr/lib/aclocal tmp/* $rm
+			usr/lib/aclocal tmp/* bin/*-config \
+			usr/man/man1/*-config.1 $rm
 		find . -name '*.la' -exec rm {} +
 		# what stays needs its names, not its debugging tables
 		for a in `find . -name 'lib*.a' ! -name libc.a`
@@ -699,12 +700,6 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		# but the layout's, at the top, and mail's, which is empty
 		find ./*/* -depth -type d ! -path ./usr/spool/mail \
 			-exec rmdir {} + 2>/dev/null || :
-		for f in bin/*-config
-		do	test -f $f && {
-				mkdir -p usr/lib/build
-				mv $f usr/lib/build
-			}
-		done
 		for m in usr/man/*
 		do	case $m in
 			usr/man/man*|*\*)	;;
@@ -740,9 +735,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		p
 	}' | sort >$N/.same
 	case $opt in
-	-cmp)	# a .pyc holds the time of its .py
-		sort -u files files.new | comm -23 - $N/.same |
-			sed '/\.pyc$/d' >$N/.differ
+	-cmp)	sort -u files files.new | comm -23 - $N/.same >$N/.differ
 		rm files.new
 		sed "s/^/$p: differs: /" $N/.differ
 		test ! -s $N/.differ
@@ -778,9 +771,8 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	# and no program that runs it seems to need a new start
 	# a link that mv follows goes first: to a directory, or the same file
 	# in /boot, a FAT: the old kernel first, each synced before the next
-	# and a .py goes in with its .pyc, which holds its time
 	{	grep ^/boot/o files.new || :
-		grep -v '\.py$' $N/.same | comm -23 files.new -
+		comm -23 files.new $N/.same
 	} | doas sh -ec 'while read f
 		do	test -d "$f" -a -d "$1$f" -a ! -h "$1$f" && continue
 			test -f "$1$f" -o -d "$1$f" -o -h "$1$f" || continue
@@ -880,11 +872,8 @@ then	for f in */files */*/files
 fi
 test -s gone || rm -f gone
 
-# GLib reads them only compiled
-s=/usr/lib/glib-2.0/schemas
 case $built in
-?*)	test -d $s && doas /usr/lib/build/glib-compile-schemas $s
-	# objects that no build has asked for in two months
+?*)	# objects that no build has asked for in two months
 	find obj -type f -atime +60 -exec rm -f {} +
 	tests/hier
 	# musl looks for every name as a program starts, and so does its ldd
