@@ -24,3 +24,10 @@ The last counts bytes:
 counts letters, whatever their bytes.
 .SH "SEE ALSO"
 cksum(1), ls(1)
+.SH BUGS
+A number has blanks before it, so that the columns stand.
+A script that compares it as text must leave off the quotes around \`wc \-l <file\`,
+or compare by
+.BR \-eq :
+see
+.IR test (1).
