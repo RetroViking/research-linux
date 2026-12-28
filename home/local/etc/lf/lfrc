@@ -9,8 +9,7 @@ set hiddenfiles ".ssh:lost+found"
 set previewer ~/local/etc/lf/previewer
 
 cmd open &{{
-	t=`file "$f"`
-	case ${t##*:?} in
+	case `mime "$f"` in
 	text/*|application/json|inode/x-empty)
 		lf -remote "send $id \$$EDITOR \$fx"
 		exit;;

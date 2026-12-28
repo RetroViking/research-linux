@@ -1,7 +1,6 @@
 #!/bin/sh
 if test -f "$1" || test -d "$1"
-then	t=`file "$1"`
-	t=${t##*:?}
+then	t=`mime "$1"`
 else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
 fi
 

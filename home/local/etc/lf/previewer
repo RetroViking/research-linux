@@ -27,14 +27,14 @@ case $f in
 	draw "$f";;
 *.txt|*.md|*.conf|*.cfg|*.ini|*.sh|*.c|*.h|*.py|*.lua|*.json|*.xml|*.yml|\
 *.yaml|*.toml|*.csv|*.html|*.css|*.js|*.diff|*.patch|*.vim|*.tex)
-	# spares file, the slowest step
+	# spares mime, the slowest step
 	test -f "$f" -a -s "$f" && pad <$f && exit
 esac
 
 # its path, with _ for /
 IFS=/; set -- $f; IFS=_; t="$XDG_CACHE_HOME/lf/$*.jpg"; unset IFS
 
-k=`file "$f"` k=${k##*:?}
+k=`mime "$f"`
 case $k in
 image/*)
 	draw "$f"

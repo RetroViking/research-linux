@@ -6,8 +6,8 @@ IFS='
 rotate() {
 	while read f; do readlink -f "$f"; done | sort -u | while read f
 	do	t=$f.${f##*.}
-		case `file "$f"` in
-		*:?image/jpeg)
+		case `mime "$f"` in
+		image/jpeg)
 			jpegtran -rotate $1 -copy all -outfile "$t" "$f";;
 		*)	ffmpeg -nostdin -v error -i "$f" -vf $2 -y "$t"
 		esac && mv "$t" "$f" || rm -f "$t"
