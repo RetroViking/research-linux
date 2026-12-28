@@ -1,0 +1,47 @@
+.TH PRINTF 1
+.SH NAME
+printf \- print by a pattern
+.SH SYNOPSIS
+.B printf
+format [ arg ] ...
+.SH DESCRIPTION
+.I Printf
+writes the
+.I format
+on the standard output, with an
+.I arg
+in the place of each % and the letter after it,
+as the function of C's library does:
+.PP
+.RS
+.nf
+.ta 5n 41n 46n
+%s	a string	%d	a decimal number
+%c	its first character	%o	an octal one
+%b	a string with \en and the like in it	%x	a hex one
+%%	a %	%f	one with a point, also %e and %g
+.fi
+.RE
+.PP
+A number between the two is the width: %5s puts blanks before a short string,
+%\-5s after it, and %05d zeros before a number.
+%.2f has two digits after the point, and %.3s three characters of a string.
+A * takes the number from the next
+.IR arg .
+.PP
+In the
+.I format
+\en is a newline, \et a tab, \e\e a backslash, \e033 the character of that octal number,
+and \ec ends the output.
+.PP
+If there are more
+.I args
+than places, the
+.I format
+is used again, so
+.PP
+	printf '%s\en' *
+.PP
+prints the names of all files, a line for each.
+.SH "SEE ALSO"
+echo(1), sh(1), awk(1), ascii(7)

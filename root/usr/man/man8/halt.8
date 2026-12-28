@@ -1,0 +1,25 @@
+.TH HALT 8
+.SH NAME
+halt \- stop the computer
+.SH SYNOPSIS
+.B /etc/halt
+[
+.B \-pr
+]
+.SH DESCRIPTION
+.I Halt
+stops the computer at once.
+With
+.B \-p
+it turns the power off, and with
+.B \-r
+it starts again.
+.PP
+It is the last line of /etc/shutdown,
+when no program runs any more, and the disks are written.
+By itself it loses what is still in memory: use
+.IR poweroff (8)
+or
+.IR reboot (8).
+.SH "SEE ALSO"
+rc(8), poweroff(8), sync(1)

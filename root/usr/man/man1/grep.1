@@ -1,0 +1,173 @@
+.TH GREP 1
+.SH NAME
+grep \- search a file for a pattern
+.SH SYNOPSIS
+.B grep
+[ option ] ...
+expression [ file ] ...
+.PP
+.B grep \-E
+[ option ] ...
+expression
+[ file ] ...
+.PP
+.B grep \-F
+[ option ] ...
+strings
+[ file ] ...
+.SH DESCRIPTION
+.I Grep
+searches the input
+.I files
+(standard input default)
+for lines matching
+a pattern.
+Normally, each line found
+is copied to the standard output;
+unless the
+.B \-h
+flag is used,
+the file name is shown if there is more than one input file.
+.PP
+.I Grep
+patterns are limited regular expressions in the style of
+.IR ed (1).
+With
+.B \-E
+they are full regular expressions, and with
+.B \-F
+fixed strings:
+in v7 these were two other programs,
+.I egrep
+and
+.IR fgrep .
+.PP
+The following options are recognized.
+.TP
+.B \-v
+All lines but those matching
+are printed.
+.TP
+.B \-c
+Only a count of matching lines is printed.
+.TP
+.B \-l
+The names of files with matching lines are listed (once)
+separated by newlines.
+.TP
+.B \-n
+Each line is preceded by
+its line number in the file.
+.TP
+.B \-b
+Each line is preceded by the block number
+on which it was found.
+This is sometimes useful in locating
+disk block numbers by context.
+.TP
+.B \-q
+No output is produced, only status.
+.TP
+.B \-s
+Nothing is said of a file that is not there or cannot be read.
+.TP
+.B \-h
+Do not print filename headers with output lines.
+.TP
+.B \-H
+Print them with one input file too.
+.TP
+.B \-i, \-y
+Upper and lower case letters match each other.
+.TP
+.BI \-e " expression"
+Same as a simple
+.I expression 
+argument,
+but useful when the
+.I expression
+begins with a \-.
+.TP
+.BI \-f " file"
+The patterns are taken from the
+.IR file ,
+one from each line.
+.TP
+.B \-x
+(Exact) only lines matched in their entirety are printed.
+.TP
+.B \-w
+Only whole words are matched:
+no letter, digit or underscore is on either side.
+.PP
+Care should be taken when
+using the characters
+$ * [ ^ | ? \' " ( ) and \e in the
+.I expression
+as they are
+also meaningful to the Shell.
+It is safest to enclose the
+entire
+.I expression
+argument in single quotes \' \'.
+.PP
+.B "Grep \-F"
+searches for lines that contain one of the (newline-separated)
+.I strings.
+.PP
+.B "Grep \-E"
+accepts extended regular expressions.
+In the following description `character' excludes
+newline:
+.IP
+A \e followed by a single character
+matches that character.
+.IP
+The character ^
+($) matches the beginning (end) of a line.
+.IP
+A 
+.B .
+matches any character.
+.IP
+A single character not otherwise endowed with special
+meaning matches that character.
+.IP
+A string enclosed in brackets [\|]
+matches any single character from the string.
+Ranges of ASCII character codes may be abbreviated
+as in `a\-z0\-9'.
+A ]
+may occur only as the first character of the string.
+A literal \- must be placed where it can't be
+mistaken as a range indicator.
+.IP
+A regular expression followed by * (+, ?) matches a sequence
+of 0 or more (1 or more, 0 or 1)
+matches of the regular expression.
+{3}, {3,} or {3,5} matches 3, 3 or more, or 3 to 5 of them.
+.IP
+Two regular expressions concatenated
+match a match of the first followed by a match of 
+the second.
+.IP
+Two regular expressions separated by | or newline
+match either a match for the first or a match for the
+second.
+.IP
+A regular expression enclosed in parentheses
+matches a match for the regular expression.
+.LP
+The order of precedence of operators
+at the same parenthesis level
+is [\|] then
+*+? then concatenation then | and newline.
+.SH "SEE ALSO"
+ed(1),
+sed(1),
+sh(1)
+.SH DIAGNOSTICS
+Exit status is 0 if any matches are found,
+1 if none, 2 for syntax errors or inaccessible files.
+.SH BUGS
+A file that holds a null character is searched as far as that.

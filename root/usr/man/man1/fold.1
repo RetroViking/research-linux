@@ -1,0 +1,30 @@
+.TH FOLD 1
+.SH NAME
+fold \- break long lines
+.SH SYNOPSIS
+.B fold
+[
+.B \-bs
+] [
+.B \-w
+width |
+.BI \- width
+] [ file ... ]
+.SH DESCRIPTION
+.I Fold
+copies the
+.IR files ,
+or the standard input, and breaks each line that is longer than
+.IR width ,
+80 characters if none is given.
+.PP
+With
+.B \-s
+it breaks after the last blank that fits, and not inside a word.
+With
+.B \-b
+the
+.I width
+is one of bytes.
+.SH "SEE ALSO"
+pr(1), expand(1)

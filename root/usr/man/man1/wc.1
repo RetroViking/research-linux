@@ -1,0 +1,26 @@
+.TH WC 1
+.SH NAME
+wc \- word count
+.SH SYNOPSIS
+.B wc
+[
+.B \-lwcm
+] [ name ... ]
+.SH DESCRIPTION
+.I Wc
+counts lines, words and characters in the named files,
+or in the standard input if no name appears.
+A word is a maximal string of characters delimited
+by spaces, tabs or newlines.
+.PP
+If the optional argument is present,
+just the specified counts (lines, words
+or characters) are selected by the letters
+.B l, w,
+or
+.BR c .
+The last counts bytes:
+.B m
+counts letters, whatever their bytes.
+.SH "SEE ALSO"
+cksum(1), ls(1)

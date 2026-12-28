@@ -1,0 +1,31 @@
+.TH DMESG 8
+.SH NAME
+dmesg \- what the kernel has said
+.SH SYNOPSIS
+.B /etc/dmesg
+[
+.B \-Ccr
+] [
+.B \-n
+level ]
+.SH DESCRIPTION
+.I Dmesg
+prints the last messages of the kernel, from a buffer in memory:
+what hardware it found, the errors of the disks,
+and which program crashed, at which address.
+.PP
+The options are:
+.TP
+.B \-c
+Empty the buffer after printing it.
+.TP
+.B \-C
+Empty it, and print nothing.
+.TP
+.B \-r
+Print it as it is, with the level of each message before it.
+.TP
+.BI \-n " level"
+From now on, show on the console only what is more serious than this, from 1 to 8.
+.SH "SEE ALSO"
+rc(8)

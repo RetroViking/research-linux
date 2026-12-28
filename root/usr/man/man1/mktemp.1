@@ -1,0 +1,48 @@
+.TH MKTEMP 1
+.SH NAME
+mktemp \- make a temporary file
+.SH SYNOPSIS
+.B mktemp
+[
+.B \-dqtu
+] [
+.B \-p
+directory ] [ template ]
+.SH DESCRIPTION
+.I Mktemp
+makes an empty file, whose name nobody else has, and prints that name.
+The last six letters of the
+.IR template ,
+which must be X's, become others.
+Without a
+.I template
+the file is /tmp/tmp.XXXXXXXXXX, or it is in TMPDIR, if that is set.
+Only you can read it.
+.PP
+The options are:
+.TP
+.B \-d
+Make a directory.
+.TP
+.BI \-p " directory"
+Make it there, if TMPDIR does not say another.
+.TP
+.B \-t
+Make the
+.I template
+in /tmp, or in TMPDIR.
+.TP
+.B \-q
+Say nothing if it fails.
+.TP
+.B \-u
+Only print a name, and leave no file.
+Somebody else can then take it.
+.SH EXAMPLE
+In a script, which removes it however it ends:
+.PP
+	t=\`mktemp\`
+.br
+	trap 'rm $t' 0
+.SH "SEE ALSO"
+sh(1), rm(1)

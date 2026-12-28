@@ -1,0 +1,39 @@
+.TH MKDIR 1
+.SH NAME
+mkdir \- make a directory
+.SH SYNOPSIS
+.B mkdir
+[
+.B \-p
+] [
+.B \-m
+mode ] dirname ...
+.SH DESCRIPTION
+.I Mkdir
+creates specified directories
+in mode 777, less what
+.I umask
+in
+.IR sh (1)
+takes away, or in the given
+.IR mode ,
+as
+.IR chmod (1)
+has it.
+Standard entries,
+.RB ` . ',
+for the directory itself, and
+.RB ` .. '
+for its parent, are made automatically.
+.PP
+.I Mkdir
+requires write permission in the parent directory.
+With
+.B \-p
+it makes that too, if it is not there, and does not fail if the directory is.
+.SH "SEE ALSO"
+rm(1), chmod(1)
+.SH DIAGNOSTICS
+.I Mkdir
+returns exit code 0 if all directories were successfully made.
+Otherwise it prints a diagnostic and returns nonzero.

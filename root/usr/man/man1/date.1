@@ -1,0 +1,72 @@
+.TH DATE 1
+.SH NAME
+date \- print and set the date
+.SH SYNOPSIS
+.B date
+[
+.B \-u
+] [
+.B \-d
+time ] [ +format ]
+.PP
+.B date
+[
+.B \-u
+] mmddhhmm[[cc]yy]
+.SH DESCRIPTION
+If no argument is given, the current date and time are printed.
+If a number is given, the current date is set.
+The first
+.I mm
+is the month number;
+.I dd
+is the day number in the month;
+.I hh
+is the hour number (24 hour system);
+the second
+.I mm
+is the minute number;
+.I cc
+is the century, and
+.I yy
+is the last 2 digits of the year number, and is optional.
+For example:
+.IP
+date 10080045
+.PP
+sets the date to Oct 8, 12:45 AM.
+The current year is the default if no year is mentioned.
+The system operates in GMT.
+.I Date
+takes care of the conversion to and from
+local standard and daylight time.
+.PP
+With a
+.IR format ,
+the date is printed by it.
+Each letter after a % stands for a part of the date, and the rest is printed as it is:
+.PP
+.RS
+.nf
+.ta 5n 38n 43n
+%Y	the year, 2026	%m	the month, 12
+%d	the day, 31	%j	the day of the year, 365
+%H	the hour, 23	%M	the minute, 59
+%S	the second, 59	%s	the seconds since 1970
+%b	Dec	%a	Thu
+%Z	EET	%w	its number, 4, and 0 for Sunday
+.fi
+.RE
+.PP
+The options are:
+.TP
+.B \-u
+Print, or set, the date in GMT.
+.TP
+.BI \-d " time"
+Print this one, and not the current date: seconds since 1970.
+.SH "SEE ALSO"
+cal(1), rdate(8), environ(5)
+.SH DIAGNOSTICS
+`Operation not permitted' if you aren't the super-user
+and you try to change the date.

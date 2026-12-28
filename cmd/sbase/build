@@ -1,25 +1,22 @@
 # rm: what other packages or v7's scripts do, or env, id, ln, rm, pr and sort
-# the checksums that stay are for the builds of the kernel, zstd and gcc
+# its pages too: root has v7's, with what this one adds
 git=https://git.suckless.org/sbase
 ref=heads/master
 static=musl
-rm='share bin/bc bin/dc bin/ed bin/make bin/tar bin/true
+rm='share usr/man bin/bc bin/dc bin/ed bin/make bin/tar bin/true
 	bin/false bin/nohup bin/logger bin/tftp bin/printenv bin/whoami
 	bin/logname bin/link bin/unlink bin/uudecode bin/uuencode bin/pathchk
-	bin/cols bin/sponge usr/man/man1/nl.1
+	bin/cols bin/sponge
 	bin/sha224sum bin/sha384sum bin/sha512-224sum bin/sha512-256sum'
 
 build() {
 	std
 	# for v7's shell, which has no [ of its own
 	ln -s test $D/bin/[
-	mkdir -p $D/etc $D/usr/lib/build $D/usr/man/man8
+	mkdir -p $D/etc $D/usr/lib/build
 	cd $D/bin
 	mv mknod cron ../etc
-	# dash's build runs it
-	mv nl ../usr/lib/build
-	mv xinstall install
-	cd ../usr/man
-	mv man1/xinstall.1 man1/install.1
-	mv man1/cron.1 man8/cron.8
+	# only builds run these: nl that of dash, the sums the kernel's and gcc's
+	mv nl getconf md5sum sha1sum sha512sum ../usr/lib/build
+	mv xinstall ../usr/lib/build/install
 }

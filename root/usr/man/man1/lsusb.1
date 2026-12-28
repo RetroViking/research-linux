@@ -1,0 +1,14 @@
+.TH LSUSB 1
+.SH NAME
+lsusb \- what is on USB
+.SH SYNOPSIS
+.B lsusb
+.SH DESCRIPTION
+.I Lsusb
+prints a line for each device on USB:
+the bus, the number of the device on it, and the numbers of its maker and its kind.
+With the last two, as 0cf3:3004, the web finds its name.
+.SH FILES
+/sys/bus/usb/devices
+.SH "SEE ALSO"
+hotplug(8), dmesg(8)

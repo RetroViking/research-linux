@@ -1,0 +1,63 @@
+.TH DU 1
+.SH NAME
+du \- summarize disk usage
+.SH SYNOPSIS
+.B du
+[
+.B \-as
+] [
+.B \-d
+depth ] [
+.B \-hkx
+] [
+.B \-HLP
+] [ name ... ]
+.SH DESCRIPTION
+.I Du
+gives the number of blocks of 512 bytes contained in all files
+and (recursively) directories within
+each specified directory or file
+.IR name .
+If
+.I name
+is missing, `.' is used.
+.PP
+The optional argument
+.B \-s
+causes only the grand total to
+be given.
+The optional argument
+.B \-a
+causes an entry to be generated for each file.
+Absence of either causes an entry to be generated
+for each directory only.
+.PP
+A file which has two links to it is only counted
+once.
+.PP
+The other options are:
+.TP
+.BI \-d " depth"
+Print no entry that is more than
+.I depth
+directories down.
+.TP
+.B \-h
+Print sizes that are easier to read, as 1.2M.
+.TP
+.B \-k
+Count blocks of 1024 bytes.
+.TP
+.B \-x
+Stay on one file system.
+.TP
+.B \-L
+Follow symbolic links.
+.TP
+.B \-H
+Follow those that are arguments.
+.TP
+.B \-P
+Follow none, as is normal.
+.SH "SEE ALSO"
+df(1), ls(1)

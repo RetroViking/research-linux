@@ -1,0 +1,26 @@
+.TH HEAD 1
+.SH NAME
+head \- deliver the first part of a file
+.SH SYNOPSIS
+.B head
+[
+.BI \- number
+|
+.B \-n
+number |
+.B \-c
+number ] [ file ... ]
+.SH DESCRIPTION
+.I Head
+copies the first
+.I number
+lines of each
+.IR file ,
+or of the standard input, to the standard output: 10, if none is given.
+With
+.B \-c
+it copies bytes.
+.PP
+In v7 this is `sed 10q'.
+.SH "SEE ALSO"
+tail(1), sed(1)

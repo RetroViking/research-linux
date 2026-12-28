@@ -1,0 +1,60 @@
+.TH CAL 1
+.SH NAME
+cal \- print calendar
+.SH SYNOPSIS
+.B cal
+[
+.B \-13ysm
+] [
+.B \-n
+number ] [
+.B \-c
+number ] [
+.B \-f
+day ] [ [ month ] year ]
+.SH DESCRIPTION
+.I Cal
+prints a calendar for the specified year.
+If a month is also specified, a calendar
+just for that month is printed, and if neither is, one for this month.
+The
+.I month
+is a number between 1 and 12.
+The calendar
+produced is that for England and her colonies.
+.PP
+Try September 1752.
+.PP
+The options are:
+.TP
+.B \-1
+One month; the usual.
+.TP
+.B \-3
+The month, with the one before and the one after.
+.TP
+.B \-y
+The whole year.
+.TP
+.BI \-n " number"
+As many months, from this one on.
+.TP
+.BI \-c " number"
+As many beside each other, instead of 3.
+.TP
+.B \-s
+Begin a week on Sunday; the usual.
+.TP
+.B \-m
+Begin it on Monday.
+.TP
+.BI \-f " day"
+Begin it on that day; 0 is Sunday.
+.SH "SEE ALSO"
+calendar(1), date(1)
+.SH BUGS
+The year is always considered to start in January even though this
+is historically naive.
+.br
+Beware that `cal 78' refers to the early Christian era,
+not the 20th century.

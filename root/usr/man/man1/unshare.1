@@ -1,0 +1,44 @@
+.TH UNSHARE 1
+.SH NAME
+unshare \- run a program in a view of its own
+.SH SYNOPSIS
+.B unshare
+[
+.B \-muinpU
+] command [ arguments ]
+.SH DESCRIPTION
+The processes of the system see the same mounted disks, the same network, and each other.
+.I Unshare
+executes
+.I command
+with a copy of some of this for itself and its children,
+where a change is not seen outside.
+So a script that mounts or replaces something can be tried.
+Only the super-user can do this, but for
+.BR \-U .
+.PP
+What is its own:
+.TP
+.B \-m
+what is mounted;
+.TP
+.B \-n
+the network: there is none at first;
+.TP
+.B \-p
+the process IDs: its first child is 1;
+.TP
+.B \-u
+the name of the computer;
+.TP
+.B \-i
+shared memory and messages;
+.TP
+.B \-U
+the users and groups.
+.SH "SEE ALSO"
+chroot(1), mount(8)
+.SH BUGS
+A disk itself has no copy: what is written to it, or how it is mounted by
+.BR "mount \-o remount" ,
+is so for all.

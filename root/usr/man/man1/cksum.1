@@ -1,0 +1,38 @@
+.TH CKSUM 1
+.SH NAME
+cksum, sha256sum \- sum of a file
+.SH SYNOPSIS
+.B cksum
+[ file ... ]
+.PP
+.B sha256sum
+[
+.B \-c
+] [ file ... ]
+.SH DESCRIPTION
+.I Cksum
+calculates and prints a 32-bit checksum for each named file, or for the standard input,
+and also prints the number of bytes in the file.
+It is typically used to look for bad spots, or
+to validate a file communicated over
+some transmission line.
+.PP
+.I Sha256sum
+prints a longer sum, in hex, and the name of the file.
+Nobody can make another file with the same one:
+so who offers a file often gives this sum with it.
+With
+.B \-c
+it reads such lines from the
+.I files
+and says if each file named there has its sum.
+.B \-b
+and
+.B \-t
+change nothing.
+.SH "SEE ALSO"
+cmp(1), wc(1)
+.SH DIAGNOSTICS
+With
+.B \-c
+the exit status is not 0 if a sum is wrong, or a file is missing.

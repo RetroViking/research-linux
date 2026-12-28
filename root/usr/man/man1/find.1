@@ -1,0 +1,219 @@
+.TH FIND 1
+.SH NAME
+find \- find files
+.SH SYNOPSIS
+.B find
+[
+.B \-HL
+] pathname-list [ expression ]
+.SH DESCRIPTION
+.I Find
+recursively descends
+the directory hierarchy for
+each pathname in the
+.I pathname-list
+(i.e., one or more pathnames)
+seeking files that match a boolean
+.I expression
+written in the primaries given below.
+In the descriptions, the argument
+.I n
+is used as a decimal integer
+where
+.I +n
+means more than
+.I n,
+.I \-n
+means less than
+.I n
+and
+.I n
+means exactly
+.IR n .
+Without an
+.IR expression ,
+or with one that neither prints nor executes,
+the pathnames of the files that match are printed.
+.PP
+With
+.B \-L
+symbolic links are followed, and with
+.B \-H
+those in the
+.IR pathname-list .
+.PP
+The primaries are:
+.TP 10n
+.BR \-name " filename"
+True if the
+.I filename
+argument matches the current file name.
+Normal
+Shell
+argument syntax may be used if escaped (watch out for
+`[', `?' and `*').
+.TP
+.BR \-path " pathname"
+The same, for the whole pathname.
+.TP
+.BR \-perm " onum"
+True if the file permission flags
+exactly
+match the
+octal number
+.I onum
+(see
+.IR  chmod (1)).
+If
+.I onum
+is prefixed by a minus sign,
+the flags are compared:
+.IR (flags&onum)==onum .
+A symbolic mode may be used too.
+.TP
+.BR \-type " c"
+True if the type of the file
+is
+.I c,
+where
+.I c
+is
+.B "b, c, d, f, l, p"
+or
+.B s
+for
+block special file, character special file,
+directory, plain file, symbolic link, named pipe or socket.
+.TP
+.BR \-links " n"
+True if the file has
+.I n
+links.
+.TP
+.BR \-user " uname"
+True if the file belongs to the user
+.I uname
+(login name or numeric user ID).
+.TP
+.BR \-group " gname"
+True if the file belongs to group
+.I gname
+(group name or numeric group ID).
+.TP
+.BR \-size " n"
+True if the file is
+.I n
+blocks long (512 bytes per block),
+or, with a
+.B c
+after
+.IR n ,
+that many characters.
+.TP
+.BR \-inum " n"
+True if the file has inode number
+.I n.
+.TP
+.BR \-atime " n"
+True if the file has been accessed in
+.I n
+days.
+.TP
+.BR \-mtime " n"
+True if the file has been modified in
+.I n
+days.
+.TP
+.BR \-ctime " n"
+True if its inode (mode, owner, etc.) has been changed in
+.I n
+days.
+.TP
+.BR \-exec " command"
+True if the executed command returns
+a zero value as exit status.
+The end of the command must be punctuated by an escaped
+semicolon.
+A command argument `{}' is replaced by the
+current pathname.
+If `{} +' ends the command, in the place of the semicolon,
+as many pathnames as fit are given to each command,
+and the primary is always true.
+.TP
+.BR \-ok " command"
+Like
+.B \-exec
+except that the generated command is written on
+the standard output, then the standard input is read
+and the command executed only upon response
+.BR y .
+.TP
+.B  \-print
+Always true;
+causes the current pathname to be printed.
+.TP
+.B \-print0
+The same, with a null character after it, for
+.B "xargs \-0".
+.TP
+.BR \-newer " file"
+True if
+the current file has been modified more recently than the argument
+.I file.
+.TP
+.BR \-nouser ", " \-nogroup
+True if nobody in the password file, or no group in the group file, has the number of the file's.
+.TP
+.B \-xdev
+Always true;
+no directory on another file system is descended into.
+.TP
+.B \-prune
+Always true;
+the current directory is not descended into.
+.TP
+.B \-depth
+Always true;
+the files in a directory come before the directory itself.
+.PP
+The primaries may be combined using the following operators
+(in order of decreasing precedence):
+.TP 4
+1)
+A parenthesized group of primaries and operators
+(parentheses are special to the Shell and must be escaped).
+.TP 4
+2)
+The negation of a primary
+(`!' is the unary
+.I not
+operator).
+.TP 4
+3)
+Concatenation of primaries
+(the
+.I and
+operation
+is implied by the juxtaposition of two primaries;
+.B \-a
+between them says the same).
+.TP 4
+4)
+Alternation of primaries
+.RB "(`" \-o "' is the"
+.I or
+operator).
+.SH EXAMPLE
+To remove all files named
+`a.out' or `*.o' that have not been accessed for a week:
+.IP "" .2i
+find / \e( \-name a.out \-o \-name '*.o' \e)
+\-atime +7 \-exec rm {} \e;
+.SH FILES
+/etc/passwd
+.br
+/etc/group
+.SH "SEE ALSO"
+sh(1), test(1), xargs(1)
+.SH BUGS
+The syntax is painful.

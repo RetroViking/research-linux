@@ -1,0 +1,40 @@
+.TH SWAPON 8
+.SH NAME
+swapon, swapoff \- start and stop the use of swap
+.SH SYNOPSIS
+.B /etc/swapon
+[
+.B \-dp
+]
+.B \-a
+| file
+.PP
+.B "/etc/swapoff \-a"
+| file
+.SH DESCRIPTION
+.I Swapon
+gives the kernel a
+.IR file ,
+or a part of a disk,
+where it can put what does not fit in memory.
+.I Swapoff
+takes it away again, once all that is in it is back in memory.
+.PP
+The options are:
+.TP
+.B \-a
+Take all that
+.IR fstab (5)
+marks `swap'.
+.TP
+.B \-p
+Use it before the others.
+.TP
+.B \-d
+Tell the disk what is no longer used, for one without moving parts.
+.SH FILES
+/dev/swap	a link to the swap file, which
+.IR rc (8)
+makes
+.SH "SEE ALSO"
+free(1), fstab(5), rc(8)

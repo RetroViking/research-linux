@@ -1,0 +1,57 @@
+.TH MKNOD 8
+.SH NAME
+mknod \- build special file
+.SH SYNOPSIS
+.B /etc/mknod
+[
+.B \-m
+mode ] name [
+.B c
+] [
+.B b
+] major minor
+.PP
+.B /etc/mknod
+[
+.B \-m
+mode ] name
+.B p
+.SH DESCRIPTION
+.I Mknod
+makes a directory entry for a special file.
+The first argument
+is the
+.I name
+of the entry.
+The second is
+.B b
+if the special file is block-type (disks, tape) or
+.B c
+if it is character-type (other devices).
+The last two arguments are
+numbers specifying the
+.I major
+device type
+and the
+.I minor
+device (e.g. unit, drive, or line number).
+.PP
+The assignment of major device numbers
+is specific to each system.
+Here the kernel makes all its special files itself, in /dev;
+.B "ls \-l"
+shows their numbers.
+.PP
+With
+.B p
+it makes a named pipe, as
+.IR mkfifo (1)
+does.
+.B \-m
+gives the
+.IR mode ,
+as
+.IR chmod (1)
+has it.
+.SH "SEE ALSO"
+mkfifo(1), ls(1), hotplug(8)

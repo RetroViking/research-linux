@@ -1,0 +1,37 @@
+#!/bin/python3 -I
+# our own pages: each option of sbase and ubase has a word in its page, and each
+#	reference leads to a page that is here
+import glob, os, re
+os.chdir('/usr/src')
+ours = [p for g in ('root/usr/man/man?/*', 'cmd/*/*.[1-9]', 'games/*.[1-9]')
+	for p in glob.glob(g)]
+have = {os.path.basename(p) for p in glob.glob('/usr/man/man?/*') + ours}
+text = {os.path.basename(p): open(p).read() for p in ours}
+read = wrong = 0
+def say(*a):
+	global wrong
+	wrong += 1
+	print(*a)
+
+for c in glob.glob('cmd/[su]base/src/*.c'):
+	n, t = os.path.basename(c)[:-2], open(c).read()
+	page = text.get(n + '.1') or text.get(n + '.8')
+	if not page or 'ARGBEGIN' not in t:
+		continue
+	options = re.findall(r"case '(\w)':", t[t.index('ARGBEGIN'):t.index('ARGEND')])
+	# -fri, or the one letter of a list, as in sort(1) and ps(1)
+	named = ''.join(re.findall(r'\\-(\w+)', page) + re.findall(r'\b\w\b',
+		' '.join(re.findall(r'^\.(?:B|B[IR]|[IR]B) (.*)', page, re.M))))
+	read += len(options)
+	for o in options:
+		if o not in named:
+			say(n + ': no word on -' + o)
+
+for p, t in text.items():
+	t = re.sub(r'\\f\(?.|\\&', '', t)
+	for n, s in re.findall(r'([\w.+-]+)\(([1-9])\)', t) + \
+			re.findall(r'^\.(?:[BI]R "?|Xr )(\w[^\s"]*)"? \(?([1-9])\b', t, re.M):
+		read += 1
+		if n.lower() + '.' + s not in have and n + '.' + s not in have:
+			say('%s: no %s(%s)' % (p, n, s))
+print('%d read, %d wrong' % (read, wrong))

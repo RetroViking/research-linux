@@ -1,0 +1,97 @@
+.TH PS 1
+.SH NAME
+ps \- process status
+.SH SYNOPSIS
+.B ps
+[
+.B aAdeflx
+]
+.SH DESCRIPTION
+.I Ps
+prints certain indicia about active
+processes.
+The
+.B a
+option asks for information about all processes with terminals (ordinarily
+only one's own processes are displayed);
+.B x
+asks even about processes with no terminal, but not the kernel's own;
+.B l
+asks for a long listing.
+The short listing contains the process ID, tty,
+the cumulative execution time of the process and its name.
+.PP
+Of the letters that v7 did not have,
+.B A
+and
+.B e
+ask about every process,
+.B d
+about all but the leaders of a session,
+and
+.B f
+for a full listing, with the command line.
+A minus before the letters is not needed.
+.PP
+The long listing is columnar and contains
+.TP
+F
+Flags associated with the process, which are the kernel's own.
+.TP
+S
+The state of the process.
+S: sleeping;
+D: waiting for a disk;
+R: running;
+I: a part of the kernel, idle;
+Z: terminated;
+T: stopped.
+.TP
+UID
+The user ID of the process owner.
+.TP
+PID
+The process ID of the process; as in certain cults it is possible to kill a process
+if you know its true name.
+.TP
+PPID
+The process ID of the parent process.
+.TP
+CPU
+Processor utilization for scheduling.
+.TP
+PRI
+The priority of the
+process; high numbers mean low priority.
+.TP
+NICE
+Used in priority computation.
+.TP
+SZ
+The size in kilobytes of what the process has in core.
+.TP
+WCHAN
+The event for which the process is waiting or sleeping.
+.TP
+TTY
+The controlling tty for the process.
+.TP
+TIME
+The cumulative execution time for the process.
+.TP
+CMD
+The command and its arguments.
+.PP
+A process that has exited and has a parent, but has not
+yet been waited for by the parent has the state Z.
+A process is entitled to change its name and arguments,
+so the names cannot be counted on too much.
+.SH FILES
+/proc
+.SH "SEE ALSO"
+kill(1), pgrep(1), htop(1)
+.SH BUGS
+Things can change while
+.I ps
+is running; the picture it gives is only a close
+approximation to reality.

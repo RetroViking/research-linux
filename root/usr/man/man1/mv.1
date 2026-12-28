@@ -1,0 +1,60 @@
+.TH MV 1
+.SH NAME
+mv \- move or rename files and directories
+.SH SYNOPSIS
+.B mv
+[
+.B \-f
+] file1 file2
+.PP
+.B mv
+[
+.B \-f
+] file ... directory
+.SH DESCRIPTION
+.I Mv
+moves (changes the name of)
+.I file1
+to
+.IR file2 .
+.PP
+If
+.I file2
+already exists,
+it is removed before
+.I file1
+is moved.
+If
+.I file2
+has a mode which forbids writing and the standard input is a terminal,
+.I mv
+asks, and reads a line;
+if the line begins with
+.BR y ,
+the move takes place;
+if not, the file stays.
+No question is asked when the
+.B \-f
+(force) option is given.
+.PP
+In the second form, one or more
+.I files
+are moved to the
+.I directory
+with their original file-names.
+.PP
+.I Mv
+refuses to move a file onto itself.
+.SH "SEE ALSO"
+cp(1), chmod(1)
+.SH BUGS
+If
+.I file1
+and
+.I file2
+lie on different file systems,
+.I mv
+must copy the file and delete the original.
+In this case any linking relationship with other files is lost,
+and the owner name becomes that of the copying process,
+unless that is the super-user's.

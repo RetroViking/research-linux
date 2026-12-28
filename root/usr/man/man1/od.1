@@ -1,0 +1,120 @@
+.TH OD 1
+.SH NAME
+od  \-  octal dump
+.SH SYNOPSIS
+.B od
+[
+.B \-bcdoxshv
+] [ file ] [ [
+.B +
+]offset[
+.BR ". " "]["
+\fBb\fR ] ]
+.PP
+.B od
+[
+.B \-bcdoxshveE
+] [
+.BI \-t " type"
+] ... [
+.BI \-A " base"
+] [
+.BI \-j " skip"
+] [
+.BI \-N " count"
+] [ file ] ...
+.SH DESCRIPTION
+.I Od
+dumps
+.I file
+in
+one or more formats
+as
+selected by the first argument.
+If the first argument is missing,
+.B \-o
+is default.
+The meanings of the format argument characters
+are:
+.TP 3
+.B  b
+Interpret bytes in octal.
+.TP 3
+.B  c
+Interpret bytes in ASCII.
+Certain non-graphic characters appear as C escapes:
+null=\e0,
+backspace=\eb,
+formfeed=\ef,
+newline=\en,
+return=\er,
+tab=\et;
+others appear as 3-digit octal numbers.
+.TP 3
+.B  d
+Interpret words in decimal.
+.TP 3
+.B  o
+Interpret words in octal.
+.TP 3
+.B  x
+Interpret words in hex; so does
+.BR h .
+.TP 3
+.B  s
+Interpret words in decimal, with a sign.
+.TP 3
+.B  v
+Print every line.
+Otherwise a * stands for lines that repeat the one before.
+.TP 3
+.B  e
+Take the first byte of a word for the lowest, and with
+.B E
+for the highest.
+.PP
+The
+.I file
+argument specifies which file is to be dumped.
+If no file argument is specified,
+the standard input is used.
+.PP
+The offset argument specifies the offset
+in the file where dumping is to commence.
+This argument is normally interpreted
+as octal bytes.
+If `\fB.\fR' is appended, the offset is interpreted in
+decimal.
+If `\fBb\fR' is appended, the offset is interpreted in
+blocks of 512 bytes.
+If the file argument is omitted,
+the offset argument must be preceded 
+.RB ` + '.
+.PP
+Dumping continues until end-of-file.
+.PP
+The options of the second form are:
+.TP
+.BI \-t " type"
+.BR "a, c, d, o, u" " or " x ,
+for characters by their names, characters, decimal with a sign, octal, decimal and hex,
+and after it the number of bytes to take together, as x1, or
+.B "C, S, I"
+or
+.B L
+for those of C's char, short, int and long.
+.TP
+.BI \-A " base"
+Print the offsets in
+.BR "d, o" " or " x ,
+for decimal, octal and hex, or, with
+.BR n ,
+none.
+.TP
+.BI \-j " skip"
+Begin after so many bytes.
+.TP
+.BI \-N " count"
+Dump so many, and stop.
+.SH "SEE ALSO"
+cmp(1), strings(1), ascii(7)

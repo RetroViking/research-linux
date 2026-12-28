@@ -1,0 +1,32 @@
+.TH TIME 1
+.SH NAME
+time \- time a command
+.SH SYNOPSIS
+.B time
+[
+.B \-p
+] command
+.SH DESCRIPTION
+The
+given command is executed; after it is complete,
+.I time
+prints the elapsed time during the command, the time
+spent in execution of the command, and the time spent in the system.
+Times are reported in seconds.
+.PP
+The times are printed on the diagnostic output stream.
+.B \-p
+changes nothing: it asks for the form that this
+.I time
+always has.
+.SH "SEE ALSO"
+sh(1), ps(1)
+.SH DIAGNOSTICS
+.I Time
+returns the exit status of the command,
+126 if it could not be executed, and 127 if it was not found.
+.SH BUGS
+.IR Ksh (1)
+has a
+.I time
+of its own.

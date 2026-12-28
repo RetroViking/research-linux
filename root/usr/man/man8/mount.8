@@ -1,0 +1,113 @@
+.TH MOUNT 8
+.SH NAME
+mount, umount \- mount and dismount file system
+.SH SYNOPSIS
+.B /etc/mount
+[
+.B \-t
+type ] [
+.B \-o
+option,... ] [ [ special ] name [
+.B \-r
+] ]
+.PP
+.B "/etc/mount \-a"
+[
+.B \-t
+type ]
+.PP
+.B "/etc/mount \-BMR"
+name1 name2
+.PP
+.B /etc/umount
+[
+.B \-fl
+] special ...
+.PP
+.B "/etc/umount \-a"
+.SH DESCRIPTION
+.I Mount
+announces to the system that a removable file system
+is present on the device
+.I special.
+The file
+.I name
+must exist already; it
+must be a directory.
+It becomes the name of the newly mounted root.
+The optional last argument indicates that the file system
+is to be mounted read-only.
+With one of the two names,
+.I mount
+takes the rest from
+.IR fstab (5).
+.PP
+.I Umount
+announces to the system that the removable file system previously
+mounted on device
+.IR special ,
+or at that directory,
+is to be removed.
+.PP
+If invoked without an argument,
+.I mount
+prints the table of mounted devices.
+.PP
+The options of
+.I mount
+are:
+.TP
+.B \-a
+Mount all file systems that
+.IR fstab (5)
+names, but those marked
+.BR noauto .
+.TP
+.BI \-t " type"
+The kind of file system, as ext4 or vfat;
+several are separated by commas, and
+.B no
+before them means all but those.
+.TP
+.BI \-o " option"
+.B ro
+is
+.BR \-r ,
+.B remount
+changes the options of what is mounted already,
+and the others are those of the file system.
+.TP
+.B \-B
+Show the directory
+.I name1
+at
+.I name2
+too;
+.B \-R
+does so with what is mounted in it, and
+.B \-M
+moves what is mounted there.
+.TP
+.B \-n
+Changes nothing, as the kernel keeps the table; nor does it in
+.IR umount .
+.PP
+And those of
+.IR umount :
+.TP
+.B \-a
+Dismount all.
+.TP
+.B \-l
+Take it out of the tree now, and dismount it when nobody uses it any more.
+.TP
+.B \-f
+Do it by force, where a server does not answer.
+.SH FILES
+/etc/mtab	mount table
+.br
+/etc/fstab	what is to be mounted
+.SH "SEE ALSO"
+fstab(5), rc(8)
+.SH BUGS
+A disk that is pulled out before it is dismounted loses what was not yet written.

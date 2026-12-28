@@ -1,0 +1,27 @@
+.TH ID 1
+.SH NAME
+id \- who you are
+.SH SYNOPSIS
+.B id
+[
+.B \-n
+] [
+.B \-ugG
+] [ user ]
+.SH DESCRIPTION
+.I Id
+prints your user ID and group ID, and the groups that you are in,
+with their names, or those of the
+.IR user .
+.PP
+.B \-u
+prints the user ID alone,
+.B \-g
+the group ID, and
+.B \-G
+those of all the groups;
+with
+.B \-n
+they are names.
+.SH "SEE ALSO"
+who(1), passwd(5), group(5)

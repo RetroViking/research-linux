@@ -1,0 +1,31 @@
+.TH GETTY 8
+.SH NAME
+getty \- ask who logs in
+.SH SYNOPSIS
+.B /etc/getty
+[ terminal [ type [ command [ arguments ] ] ] ]
+.SH DESCRIPTION
+.I Getty
+is invoked
+by
+.IR init (8)
+for each terminal that
+.IR ttys (5)
+marks 1.
+It opens the
+.IR terminal ,
+which is /dev/tty1 if none is given,
+sets TERM to its
+.IR type ,
+and prints the name of the computer and `login:'.
+It reads the user's login name and calls
+.IR login (1)
+with the name as argument.
+.PP
+If a
+.I command
+is given, it is executed in the place of all this.
+.SH FILES
+/etc/utmp	the entry of the user who has left is removed
+.SH "SEE ALSO"
+init(8), login(1), ttys(5)

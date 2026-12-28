@@ -1,0 +1,49 @@
+.TH TOUCH 1
+.SH NAME
+touch \- update date last modified of a file
+.SH SYNOPSIS
+.B touch
+[
+.B \-acm
+] [
+.B \-t
+time |
+.B \-d
+time |
+.B \-T
+time |
+.B \-r
+file ] file ...
+.SH DESCRIPTION
+.I Touch
+attempts to set the modified date and the access date of each
+.IR file ,
+to the current one if no other is given.
+.PP
+If a
+.I file
+does not exist, an attempt will be made to create it unless the
+.B \-c
+option is specified.
+.PP
+The other options are:
+.TP
+.B \-m
+Set the modified date alone.
+.TP
+.B \-a
+Set the access date alone.
+.TP
+.BI \-r " file"
+Set them to the modified date of that file.
+.TP
+.BI \-t " time"
+Set them to this time, given as [[cc]yy]mmddhhmm[.ss].
+.TP
+.BI \-d " time"
+Set them to this one, as 2026\-12\-31T23:59:00, with a Z after it for GMT.
+.TP
+.BI \-T " time"
+Set them to this one, in seconds since 1970.
+.SH "SEE ALSO"
+date(1), ls(1), make(1)

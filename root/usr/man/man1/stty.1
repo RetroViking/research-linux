@@ -1,0 +1,116 @@
+.TH STTY 1
+.SH NAME
+stty \- set terminal options
+.SH SYNOPSIS
+.B stty
+[
+.B \-ag
+] [ option ... ]
+.SH DESCRIPTION
+.I Stty
+sets certain I/O options on the terminal that is its standard input.
+With no argument, it reports those that are not as usual;
+.B \-a
+reports all, and
+.B \-g
+reports them as one word, which
+.I stty
+takes back to restore them.
+The option strings are selected from the following set,
+and from the others that
+.B \-a
+names:
+.TP
+.B sane
+set all as a new terminal has them: for one that a program left in disorder
+.TP
+.B raw
+raw mode input (no erase, kill, interrupt, quit, EOT)
+.TP
+.BR \-raw ", " cooked
+negate raw mode
+.TP
+.B cbreak
+make each character available to a program as received;
+no erase and kill
+.TP
+.B \-cbreak
+make characters available only when newline is received
+.TP
+.B echo
+echo back every character typed
+.TP
+.B \-echo
+do not echo characters
+.TP
+.B \-nl
+allow carriage return for new-line,
+and output CR-LF for new-line
+.TP
+.B nl
+accept only new-line to end lines
+.TP
+.B lcase
+map upper case to lower case
+.TP
+.B \-lcase
+do not map case
+.TP
+.B \-tabs
+replace tabs by spaces when printing
+.TP
+.B tabs
+preserve tabs
+.TP
+.B ixon
+let ^S stop the output, and ^Q start it again
+.TP
+.B ek
+reset erase and kill characters back to normal: ^? and ^U
+.TP
+.BI erase \ c
+set erase character to
+.I c.
+.I C
+can be of the form `^X'
+which is interpreted as a `control X',
+or
+.BR undef ,
+for none.
+.TP
+.BI kill \ c
+set kill character to
+.I c.
+The others are
+.BR "intr, quit, eof, werase, susp, start, stop, lnext" .
+.TP
+.BI rows " n\fR, " cols " n"
+set the size of the terminal
+.TP
+.B size
+print it, rows first
+.TP
+.B hup
+hang up on last close;
+.B \-hup
+does not
+.TP
+.BI min " n\fR, " time " n"
+without
+.BR icanon ,
+a read returns once
+.I n
+characters have come, or
+.I n
+tenths of a second have passed without one
+.TP
+.B 50 75 110 134 150 200 300 600 1200 1800 2400 4800 9600 ...
+set terminal baud rate to the number given, if possible;
+.B speed
+prints it
+.SH EXAMPLE
+To read a password without showing it:
+.IP
+stty \-echo; read \-r p; stty echo
+.SH "SEE ALSO"
+tset(1), tty(1), sh(1)

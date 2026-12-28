@@ -1,0 +1,31 @@
+.TH MKFIFO 1
+.SH NAME
+mkfifo \- make a pipe that has a name
+.SH SYNOPSIS
+.B mkfifo
+[
+.B \-m
+mode ] name ...
+.SH DESCRIPTION
+.I Mkfifo
+makes a pipe for each
+.IR name .
+What one process writes into it another reads from it,
+as between two commands with a | between them;
+and each waits until the other has opened it.
+.PP
+The
+.I mode
+is as
+.IR chmod (1)
+has it.
+.SH EXAMPLE
+To compare what two commands print:
+.PP
+	mkfifo p
+.br
+	ls /bin >p &
+.br
+	ls /mnt/bin | diff p \-
+.SH "SEE ALSO"
+sh(1), mknod(8)

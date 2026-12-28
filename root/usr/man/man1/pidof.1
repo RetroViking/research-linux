@@ -1,0 +1,26 @@
+.TH PIDOF 1
+.SH NAME
+pidof \- the process ID of a program
+.SH SYNOPSIS
+.B pidof
+[
+.B \-s
+] [
+.B \-o
+id,... ] program ...
+.SH DESCRIPTION
+.I Pidof
+prints the process IDs of the
+.I programs
+that run.
+With
+.B \-s
+it prints one alone.
+It leaves out those after
+.BR \-o ,
+where %PPID is the process that runs
+.IR pidof .
+.SH "SEE ALSO"
+pgrep(1), ps(1), kill(1)
+.SH DIAGNOSTICS
+The exit status is 1 if none runs.

@@ -1,0 +1,26 @@
+.TH READLINK 1
+.SH NAME
+readlink \- where a symbolic link leads
+.SH SYNOPSIS
+.B readlink
+[
+.B \-fn
+] name
+.SH DESCRIPTION
+.I Readlink
+prints the name that the symbolic link
+.I name
+holds.
+.PP
+With
+.B \-f
+it prints the full pathname of any file, with no link left in it.
+With
+.B \-n
+no newline ends it.
+.SH "SEE ALSO"
+ln(1), ls(1), pwd(1)
+.SH DIAGNOSTICS
+The exit status is 1 if
+.I name
+is no link.

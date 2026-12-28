@@ -1,0 +1,21 @@
+.TH SYNC 1
+.SH NAME
+sync \- write to the disk what is in memory
+.SH SYNOPSIS
+.B sync
+.SH DESCRIPTION
+.I Sync
+executes the
+.I sync
+system primitive.
+What programs have written waits in memory for up to half a minute,
+and would be lost if the power went;
+after
+.I sync
+it is on the disk.
+.I Poweroff
+and
+.I reboot
+do this by themselves.
+.SH "SEE ALSO"
+poweroff(8), mount(8)

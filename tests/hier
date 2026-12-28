@@ -36,3 +36,5 @@ do	set -- /usr/man/man?/${f##*/}.*
 	then	echo "no page: $f"
 	fi
 done
+# what the pages say, which it counts; nothing, when all is well
+${0%/*}/pages | sed '/, 0 wrong$/d'

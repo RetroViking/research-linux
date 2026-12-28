@@ -1,0 +1,232 @@
+.TH LS 1
+.SH NAME
+ls  \-  list contents of directory
+.SH SYNOPSIS
+.B ls
+[
+.B \-ltasdrucifg1AFhHLnpqRSU
+] [ name ... ]
+.SH DESCRIPTION
+For each directory argument,
+.I ls
+lists the contents of the directory;
+for each file argument,
+.I ls
+repeats its name and any other information requested.
+The output is sorted alphabetically by default.
+When no argument is given, the current directory is listed.
+When several arguments are given,
+the arguments are first sorted appropriately,
+but file arguments appear
+before directories and their contents.
+There are several options:
+.TP
+.B  \-l
+List in long format, giving mode, number of links, owner, group,
+size in bytes, and time of last modification
+for each file.
+(See below.)
+If the file is a special file the size field will instead contain
+the major and minor device numbers.
+.TP
+.B  \-t
+Sort by time modified (latest first) instead of
+by name, as is normal.
+.TP
+.B  \-a
+List all entries; usually
+.RB ` . ',
+.RB ` .. '
+and all that begins with a dot
+are suppressed.
+.TP
+.B  \-A
+The same, but for
+.RB ` . '
+and
+.RB ` .. '.
+.TP
+.B  \-s
+Give size in blocks of 512 bytes,
+including indirect blocks, for each entry.
+.TP
+.B  \-d
+If argument is a directory, list only its name, not
+its contents (mostly used with
+.B \-l
+to get status
+on directory).
+.TP
+.B  \-r
+Reverse the order of sort to get reverse alphabetic
+or oldest first as appropriate.
+.TP
+.B  \-u
+Use time of last access instead of last
+modification for sorting
+.RB ( \-t )
+or printing
+.RB ( \-l ).
+.TP
+.B \-c
+Use time of last modification to inode (mode, etc.)
+instead of last modification to file for sorting
+.RB ( \-t )
+or printing
+.RB ( \-l ).
+.TP
+.B  \-i
+Print i-number in first column
+of the report for each file listed.
+.TP
+.B  \-f
+List the name found in each slot of a directory.
+This option turns off
+.B \-t, \-S
+and
+.B \-r,
+and
+turns on
+.B \-a;
+the order is the order in which entries
+appear in the directory.
+.TP
+.B  \-U
+The same order, and nothing else.
+.TP
+.B  \-g
+List in long format, with the group and without the owner.
+.TP
+.B  \-n
+List in long format, with the numbers of the owner and the group, and not their names.
+.TP
+.B  \-h
+Give sizes that are easier to read, as 4.0K.
+.TP
+.B  \-S
+Sort by size, the largest first.
+.TP
+.B  \-R
+List the directories in each directory too.
+.TP
+.B  \-F
+Put a mark after the name: / for a directory, * for a program, @ for a symbolic link,
+| for a named pipe and = for a socket.
+.TP
+.B  \-p
+Put the / alone.
+.TP
+.B  \-L
+Give what a symbolic link leads to, and not the link.
+.TP
+.B  \-H
+The same, but for the arguments alone.
+.TP
+.B  \-q
+Print ? in the place of what cannot be printed.
+.TP
+.B  \-1
+Print one name on a line, as is normal.
+.PP
+The mode printed under the
+.B \-l
+option contains 10 characters
+which are interpreted
+as follows:
+the first character is
+.TP 3
+.B  d
+if the entry is a directory;
+.br
+.ns
+.TP 3
+.B  b
+if the entry is a block-type special file;
+.br
+.ns
+.TP 3
+.B  c
+if the entry is a character-type special file;
+.br
+.ns
+.TP 3
+.B  l
+if the entry is a symbolic link;
+.br
+.ns
+.TP 3
+.B  p
+if the entry is a named pipe;
+.br
+.ns
+.TP 3
+.B  s
+if the entry is a socket;
+.br
+.ns
+.TP 3
+.B  \-
+if the entry is a plain file.
+.PP
+The next 9 characters are interpreted
+as three sets of three bits each.
+The first set refers to owner permissions;
+the next to permissions to others in the same user-group;
+and the last to all others.
+Within each set the three characters indicate
+permission respectively to read, to write, or to
+execute the file as a program.
+For a directory, `execute' permission is interpreted
+to mean permission to search the directory
+for a specified file.
+The permissions are indicated as follows:
+.TP 3
+.B  r
+if the file is readable;
+.br
+.ns
+.TP 3
+.B  w
+if the file is writable;
+.br
+.ns
+.TP 3
+.B  x
+if the file is executable;
+.br
+.ns
+.TP 3
+.B  \-
+if the indicated permission is not granted.
+.PP
+The group-execute permission character is given
+as
+.B s
+if the file has set-group-ID mode;
+likewise the user-execute permission character is given
+as
+.B s
+if the file has set-user-ID mode.
+Either is
+.B S
+if the file cannot be executed.
+.PP
+The last character of the mode (normally `x' or `\-') is 
+.B t
+(or
+.BR T )
+if the 1000 bit of the mode is on.
+See
+.IR  chmod (1)
+for the meaning of this mode.
+.PP
+When the sizes of the files in a directory
+are listed, a total count of blocks,
+including indirect blocks is printed.
+.SH FILES
+/etc/passwd to get user ID's for
+`ls \-l'.
+.br
+/etc/group to get group ID's.
+.SH "SEE ALSO"
+chmod(1), find(1), du(1)

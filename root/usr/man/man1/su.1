@@ -1,0 +1,40 @@
+.TH SU 1
+.SH NAME
+su \- substitute user id temporarily
+.SH SYNOPSIS
+.B su
+[
+.B \-lp
+] [ userid ]
+.SH DESCRIPTION
+.I Su
+demands the password of the specified
+.IR userid ,
+and if it is given,
+changes to that
+.I userid
+and invokes his Shell
+without changing the current directory,
+or the user environment but for HOME and SHELL,
+and USER if he is not the super-user (see
+.IR environ (5)).
+The new user ID stays in force until the Shell exits.
+.PP
+If no
+.I userid
+is specified, `root' is assumed.
+To remind the super-user of his responsibilities,
+the Shell substitutes `#' for its usual prompt.
+.PP
+The options are:
+.TP
+.B \-l
+Begin as at a login: in his directory, with his environment.
+.TP
+.B \-p
+Keep the whole environment.
+.PP
+To run one command as the super-user, there is
+.IR doas (1).
+.SH "SEE ALSO"
+doas(1), login(1), sh(1), environ(5)

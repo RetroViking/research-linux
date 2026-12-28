@@ -1,0 +1,28 @@
+.TH CHROOT 1
+.SH NAME
+chroot \- run a command in another root
+.SH SYNOPSIS
+.B chroot
+directory [ command [ arguments ] ]
+.SH DESCRIPTION
+.I Chroot
+executes
+.I command
+with
+.I directory
+for its root:
+no file outside can be named by it.
+Without a
+.IR command ,
+it is an interactive Shell.
+.PP
+Only the super-user can do this.
+The
+.I command
+is looked for in the new root, with the libraries that it needs.
+.SH "SEE ALSO"
+unshare(1), sh(1)
+.SH DIAGNOSTICS
+.I Chroot
+returns the exit status of the command,
+126 if it could not be executed, and 127 if it was not found.

@@ -1,0 +1,66 @@
+.TH CHOWN 1
+.SH NAME
+chown, chgrp \- change owner or group
+.SH SYNOPSIS
+.B chown
+[
+.B \-h
+] [
+.B \-R
+[
+.B \-HLP
+] ] owner[:group] file ...
+.PP
+.B chgrp
+[
+.B \-h
+] [
+.B \-R
+[
+.B \-HLP
+] ] group file ...
+.SH DESCRIPTION
+.I Chown
+changes the owner of the
+.I files
+to
+.IR owner ,
+and their group to
+.IR group ,
+if one is given.
+With a colon and a
+.I group
+alone, it changes the group alone.
+.PP
+.I Chgrp
+changes the group-ID of the
+.I files
+to
+.IR group .
+.PP
+The owner may be either a decimal UID or a login name found in the password file,
+and the group a decimal GID or a group name found in the group-ID file.
+.PP
+Only the super-user can change the owner.
+The owner can change the group, to another that he is in.
+.PP
+The options are:
+.TP
+.B \-h
+Change a symbolic link itself, and not the file that it leads to.
+.TP
+.B \-R, \-r
+Change all that is in a directory too.
+With it,
+.B \-H
+follows a symbolic link that is an argument,
+.B \-L
+every one, and
+.B \-P
+none, as is normal.
+.SH FILES
+/etc/passwd
+.br
+/etc/group
+.SH "SEE ALSO"
+chmod(1), passwd(5), group(5)

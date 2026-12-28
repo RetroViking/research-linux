@@ -1,0 +1,23 @@
+.TH SETSID 1
+.SH NAME
+setsid \- run a program apart from the terminal
+.SH SYNOPSIS
+.B setsid
+[
+.B \-f
+] command [ arguments ]
+.SH DESCRIPTION
+.I Setsid
+executes
+.I command
+in a session of its own:
+no terminal is its own,
+so neither an interrupt nor the end of a terminal reaches it.
+.PP
+With
+.B \-f
+it does not wait for the
+.IR command .
+So a script starts a program that goes on when its terminal is closed.
+.SH "SEE ALSO"
+nohup(1), sh(1)

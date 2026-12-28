@@ -1,0 +1,78 @@
+.TH CP 1
+.SH NAME
+cp \- copy
+.SH SYNOPSIS
+.B cp
+[
+.B \-afipv
+] [
+.B \-R
+[
+.B \-HLP
+] ] file1 file2
+.PP
+.B cp
+[
+.B \-afipv
+] [
+.B \-R
+[
+.B \-HLP
+] ] file ... directory
+.SH DESCRIPTION
+.I File1
+is copied onto
+.IR file2 .
+The mode and owner of
+.I file2
+are preserved if it already
+existed; the mode of the source file
+is used otherwise.
+.PP
+In the second form, one or more
+.I files
+are copied into the
+.I directory
+with their original file-names.
+.PP
+.I Cp
+refuses to copy a file onto itself, or a directory into itself.
+.PP
+The options are:
+.TP
+.B \-R, \-r
+Copy a directory, with all that is in it.
+Without it, a directory is not copied.
+.TP
+.B \-p
+Preserve the owner, the mode and the times.
+.TP
+.B \-a
+Copy all as it is, device files too:
+.B \-R
+.B \-P
+.BR \-p .
+.TP
+.B \-f
+If
+.I file2
+cannot be opened, remove it, and try again.
+.TP
+.B \-i
+Ask before a file is overwritten.
+.TP
+.B \-v
+Print the name of each file, and of its copy.
+.TP
+.B \-L
+Follow symbolic links, as is normal without
+.BR \-R .
+.TP
+.B \-H
+Follow those that are arguments, and copy the others as links.
+.TP
+.B \-P
+Follow none, as is normal with
+.BR \-R .
+.SH "SEE ALSO"
+cat(1), pr(1), mv(1), ln(1)

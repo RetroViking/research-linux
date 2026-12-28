@@ -1,0 +1,31 @@
+.TH STRINGS 1
+.SH NAME
+strings \- the text in a program
+.SH SYNOPSIS
+.B strings
+[
+.B \-a
+] [
+.B \-n
+number ] [
+.B \-t
+.BR d | o | x
+] [ file ... ]
+.SH DESCRIPTION
+.I Strings
+looks in each
+.IR file ,
+or in the standard input, for 4 or more characters together that can be printed,
+or for as many as
+.B \-n
+says,
+and prints them, a line for each.
+So one sees which messages and which files a program knows.
+.PP
+With
+.B \-t
+the offset of each comes first, in decimal, octal or hex.
+.B \-a
+changes nothing: the whole file is always read.
+.SH "SEE ALSO"
+od(1), file(1), nm(1)

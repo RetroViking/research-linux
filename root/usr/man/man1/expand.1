@@ -1,0 +1,45 @@
+.TH EXPAND 1
+.SH NAME
+expand, unexpand \- tabs to spaces, and back
+.SH SYNOPSIS
+.B expand
+[
+.B \-i
+] [
+.B \-t
+stops ] [ file ... ]
+.PP
+.B unexpand
+[
+.B \-a
+] [
+.B \-t
+stops ] [ file ... ]
+.SH DESCRIPTION
+.I Expand
+copies the
+.IR files ,
+or the standard input, with spaces in the place of the tabs.
+With
+.B \-i
+only those that begin a line are changed.
+.PP
+.I Unexpand
+puts tabs where a line begins with spaces, and with
+.B \-a
+wherever two or more reach a stop.
+.PP
+There is a stop at each 8 columns, or after
+.B \-t
+at each so many;
+or the
+.I stops
+are numbers separated by commas, for the columns themselves.
+For
+.I unexpand
+.B \-t
+says
+.B \-a
+too.
+.SH "SEE ALSO"
+pr(1), fold(1)

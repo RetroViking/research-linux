@@ -1,0 +1,62 @@
+.TH FLOCK 1
+.SH NAME
+flock \- one at a time
+.SH SYNOPSIS
+.B flock
+[
+.B \-nosx
+] [
+.B \-w
+seconds ] file command [ arguments ]
+.PP
+.B flock
+[
+.B \-nsux
+] [
+.B \-w
+seconds ] number
+.SH DESCRIPTION
+.I Flock
+locks the
+.IR file ,
+which it makes if it is not there, and executes
+.IR command .
+A second
+.I flock
+of the same file waits until the first
+.I command
+has ended.
+So two copies of a job cannot run at once.
+.PP
+In the second form it locks a file that the Shell has open, by its
+.IR number ,
+and the lock lasts until that is closed, or the script ends:
+.PP
+	exec 9>/tmp/lock
+.br
+	flock 9
+.PP
+The options are:
+.TP
+.B \-n
+Do not wait, but fail.
+.TP
+.BI \-w " seconds"
+Fail after so long, which may be a fraction.
+.TP
+.B \-s
+Share the lock with others that ask for it so.
+.B \-x
+is the usual, for one alone.
+.TP
+.B \-u
+Unlock it.
+.TP
+.B \-o
+Keep the lock from the
+.IR command ,
+which could leave a process behind that holds it.
+.SH "SEE ALSO"
+sh(1), cron(8)
+.SH BUGS
+A program that does not ask is not held back.

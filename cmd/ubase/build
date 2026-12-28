@@ -1,9 +1,10 @@
 # rm: what sbase has, or a line of shell does, and tools for what is not here
+# its pages too: root has v7's, with what this one adds
 git=https://git.suckless.org/ubase
 ref=heads/master
 static=musl
 conf='LDFLAGS="$LDFLAGS"'
-rm='bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
+rm='usr/man bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
 	bin/blkdiscard bin/ctrlaltdel bin/fsfreeze bin/killall5 bin/pivot_root
 	bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog bin/mesg
 	bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate

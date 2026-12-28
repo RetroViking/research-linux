@@ -1,0 +1,43 @@
+.TH SEQ 1
+.SH NAME
+seq \- count
+.SH SYNOPSIS
+.B seq
+[
+.B \-w
+] [
+.B \-s
+string ] [
+.B \-f
+format ] [ first [ step ] ] last
+.SH DESCRIPTION
+.I Seq
+prints the numbers from
+.I first
+to
+.IR last ,
+each larger by
+.I step
+than the one before.
+Both are 1, if they are not given.
+A
+.I step
+below 0 counts down.
+.PP
+The options are:
+.TP
+.B \-w
+Put zeros before the short ones, so that all have the same width.
+.TP
+.BI \-s " string"
+Separate them by the
+.IR string ,
+and not by a newline.
+.TP
+.BI \-f " format"
+Print each by this
+.IR format ,
+as %g or %.2f in
+.IR printf (1).
+.SH "SEE ALSO"
+printf(1), sh(1)

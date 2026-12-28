@@ -1,0 +1,33 @@
+.TH DF 1
+.SH NAME
+df \- disk free
+.SH SYNOPSIS
+.B df
+[
+.B \-ahk
+] [ file ... ]
+.SH DESCRIPTION
+.I Df
+prints out the number of blocks of 512 bytes that are used and free on the file system
+that holds each
+.IR file ,
+or that is on it, if it is a disk.
+If no
+.I file
+is specified, the free space on all of the mounted
+file systems is printed.
+.PP
+The options are:
+.TP
+.B \-h
+Print sizes that are easier to read, as 48G.
+.TP
+.B \-k
+Print blocks of 1024 bytes.
+.TP
+.B \-a
+Print the file systems that are not on a disk too, as is normal.
+.SH FILES
+/etc/mtab	the mounted file systems
+.SH "SEE ALSO"
+du(1), mount(8)

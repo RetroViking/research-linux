@@ -1,0 +1,83 @@
+.TH XARGS 1
+.SH NAME
+xargs \- make arguments of lines
+.SH SYNOPSIS
+.B xargs
+[
+.B \-0prtx
+] [
+.B \-n
+number ] [
+.B \-I
+string ] [
+.B \-P
+number ] [
+.B \-s
+size ] [
+.B \-E
+string ] [ command [ arguments ] ]
+.SH DESCRIPTION
+.I Xargs
+reads words from the standard input, separated by blanks, tabs and newlines,
+and executes
+.I command
+with them after its
+.IR arguments ,
+as many at once as fit, and again until all are used.
+If there are none, nothing is executed.
+Without a
+.I command
+it is
+.IR echo (1).
+Quotes and `\e' protect what is in a word, as in the Shell.
+.PP
+The options are:
+.TP
+.B \-0
+The words end with a null character, and not with a blank, and quotes mean nothing,
+as
+.B "find \-print0"
+gives them: for names with a blank in them.
+.TP
+.BI \-n " number"
+Give so many words, at most, to each
+.IR command .
+.TP
+.BI \-I " string"
+Take a line at a time, and put it where the
+.I string
+is in the
+.IR arguments .
+.TP
+.B \-r
+Changes nothing: it asks for that last rule.
+.TP
+.BI \-P " number"
+Run so many
+.I commands
+side by side.
+.TP
+.B \-t
+Print each on the standard error before it runs.
+.TP
+.B \-p
+Ask on the terminal before each.
+.TP
+.BI \-s " size"
+Give no more than so many bytes to each, and with
+.B \-x
+stop if that is not enough.
+.TP
+.BI \-E " string"
+Stop reading at that word.
+.SH EXAMPLE
+To see which C programs name a function:
+.IP
+find . \-name \(aq*.c\(aq \-print0 | xargs \-0 grep \-l getpwnam
+.SH "SEE ALSO"
+find(1), sh(1)
+.SH DIAGNOSTICS
+The exit status is 0 if all went well, 123 if a
+.I command
+failed, 124 if one ended with 255, 125 if one was killed,
+126 if it could not be executed, and 127 if it was not found.

@@ -1,0 +1,54 @@
+.TH TAIL 1
+.SH NAME
+tail \- deliver the last part of a file
+.SH SYNOPSIS
+.B tail
+[
+.BR \(+- number\c
+\fR[\fBlbc\fR][\fBr\fR] ] [
+.B \-f
+] [ file ... ]
+.SH DESCRIPTION
+.I Tail
+copies the named file to the standard output beginning
+at a designated place.
+If no file is named, the standard input is used.
+.PP
+Copying begins at distance
+.RI + number
+from the beginning, or
+.RI \- number
+from the end of the input.
+.I Number
+is counted in units of lines, blocks or characters,
+according to the appended option
+.B l, b
+or
+.BR c .
+When no units are specified, counting is by lines,
+and when nothing is, the last 10 are copied.
+.PP
+With
+.B r
+the lines come in the reverse order, the last one first;
+.B \-r
+alone does so for the whole file.
+.PP
+The options are:
+.TP
+.B \-f
+Do not stop at the end: wait, and copy what is added to the file.
+.TP
+.BI \-n " number"
+.br
+.ns
+.TP
+.BI \-c " number"
+.br
+.ns
+.TP
+.BI \-m " number"
+The other way to give a number: of lines, bytes or letters.
+With a + it is counted from the beginning.
+.SH "SEE ALSO"
+head(1), dd(1)

@@ -1,0 +1,62 @@
+.TH LN 1
+.SH NAME
+ln \- make a link
+.SH SYNOPSIS
+.B ln
+[
+.B \-fsLP
+] name1 [ name2 ]
+.PP
+.B ln
+[
+.B \-fsLP
+] name ... directory
+.SH DESCRIPTION
+A link is a directory entry referring
+to a file; the same file (together with its size,
+all its protection information, etc.)
+may have several links to it.
+There is no way to distinguish a link to a file
+from its original directory entry; any changes in the
+file are effective independently of the name by which the
+file is known.
+.PP
+.I Ln
+creates a link to an existing file
+.IR name1 .
+If
+.I name2
+is given, the link has that name;
+otherwise it is placed in the current directory
+and its name is the last component of
+.IR name1 .
+In the second form, one is placed in the directory for each
+.IR name .
+.PP
+It is forbidden to link to a directory or to link across
+file systems.
+A symbolic link does both, as it only holds a name:
+who opens it is sent to the file of that name,
+if there is one.
+A name that does not begin with `/' is looked for
+from the directory that the link is in.
+.PP
+The options are:
+.TP
+.B \-s
+Make a symbolic link.
+.TP
+.B \-f
+Remove
+.I name2
+first, if it exists.
+.TP
+.B \-L
+If
+.I name1
+is a symbolic link, make a link to the file that it leads to, as is normal.
+.TP
+.B \-P
+Make one to the symbolic link itself.
+.SH "SEE ALSO"
+rm(1), ls(1), readlink(1)

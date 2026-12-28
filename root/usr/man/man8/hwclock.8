@@ -1,0 +1,32 @@
+.TH HWCLOCK 8
+.SH NAME
+hwclock \- the clock that runs while the computer is off
+.SH SYNOPSIS
+.B /etc/hwclock \-rsw
+[
+.B \-u
+] [ device ]
+.SH DESCRIPTION
+The hardware has a clock with a battery.
+The kernel reads it at the start, and then counts by itself.
+.PP
+With
+.B \-r
+.I hwclock
+prints the time of that clock.
+With
+.B \-w
+it sets it to the system's time, as
+.IR cron (8)
+does each hour, and with
+.B \-s
+it sets the system's to it.
+.PP
+The clock has GMT;
+.B \-u
+says so once more.
+The
+.I device
+is /dev/rtc0, if none is given.
+.SH "SEE ALSO"
+date(1), rdate(8)

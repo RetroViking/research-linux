@@ -6,6 +6,21 @@ This page says what you cannot see for yourself.
 Your settings, data and scripts are in ~/local:
 .IR environ (5)
 says which directory is for what.
+.SH "THE MANUAL"
+.IR Man (1)
+prints a page of it.
+Section 1 has the commands, 5 the files, 6 the games, 7 what is neither,
+and 8 what only the system or the super-user runs; 4 has X's drivers.
+.PP
+To find the command that does something, look in
+.IR hier (7),
+which has a line for each: type `man hier', then / and a word.
+.PP
+Upon termination each command returns a number, which the Shell keeps in $?:
+0 for successful execution, nonzero to indicate troubles.
+It is called variously `exit code', `exit status' or
+`return code', and is described only where special
+conventions are involved.
 .SH KEYS
 .IR Dwm (1)
 lists those that move windows.

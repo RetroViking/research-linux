@@ -1,0 +1,25 @@
+.TH WHICH 1
+.SH NAME
+which \- where a program is
+.SH SYNOPSIS
+.B which
+[
+.B \-a
+] name ...
+.SH DESCRIPTION
+.I Which
+prints the pathname of the program that each
+.I name
+would start: the first of that name in the directories of PATH.
+With
+.B \-a
+it prints all.
+.SH "SEE ALSO"
+sh(1), environ(5), hier(7)
+.SH DIAGNOSTICS
+The exit status is 0 if each was found, 1 if one was not, and 2 if none was.
+.SH BUGS
+It does not know the functions, the aliases and the built-in commands of your Shell:
+there `type
+.IR name '
+says more.

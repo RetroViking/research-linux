@@ -1,0 +1,34 @@
+.TH BASENAME 1
+.SH NAME
+basename, dirname \- strip filename affixes
+.SH SYNOPSIS
+.B basename
+string [ suffix ]
+.PP
+.B dirname
+string
+.SH DESCRIPTION
+.I Basename
+deletes any prefix ending in `/' and the
+.IR suffix ,
+if present in
+.IR string ,
+from
+.IR string ,
+and prints the result on the standard output.
+.I Dirname
+prints the prefix, the directory that the file is in,
+or `.' if there is none.
+Both are normally used inside substitution marks \`\ \` in shell procedures.
+.PP
+This shell procedure invoked with the argument
+.I /usr/src/cmd/cat.c
+compiles the named file and moves the output to
+.I cat
+in the current directory:
+.PP
+	cc $1
+.br
+	mv a.out \`basename $1 .c\`
+.SH "SEE ALSO"
+sh(1), expr(1)

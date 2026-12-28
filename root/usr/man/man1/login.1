@@ -1,0 +1,52 @@
+.TH LOGIN 1
+.SH NAME
+login \- sign on
+.SH SYNOPSIS
+.B login
+[
+.B \-p
+] username
+.SH DESCRIPTION
+The
+.I login
+command
+is used when a user initially signs on:
+.IR getty (8)
+asks for the name, and starts it.
+Only the super-user can run it otherwise;
+to change from one user to another there is
+.IR su (1).
+.PP
+.I Login
+asks for the password.
+Echoing is turned off during the typing of the password,
+so it will not appear on the screen.
+.PP
+After a successful login, the file of current users is updated,
+the terminal becomes the user's,
+.I login
+initializes the user and group IDs and the working directory,
+and executes a command interpreter
+(usually
+.IR ksh (1))
+according to specifications found in the password file.
+Argument 0 of the command interpreter begins with a `\-':
+so it knows that it is the first, and reads /etc/profile and .profile.
+.PP
+With
+.B \-p
+the environment of who started it is kept.
+.SH FILES
+.ta 1.5i
+/etc/utmp	who is logged in
+.br
+/etc/passwd	password file
+.br
+/etc/shadow	the passwords
+.SH "SEE ALSO"
+init(8), getty(8), passwd(1), su(1), passwd(5), environ(5)
+.SH DIAGNOSTICS
+`who are you?', if there is no such user;
+`incorrect password', if it is another; and
+.I getty
+asks for the name again.

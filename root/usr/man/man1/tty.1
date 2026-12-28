@@ -1,0 +1,18 @@
+.TH TTY 1
+.SH NAME
+tty \- get terminal name
+.SH SYNOPSIS
+.B tty
+[
+.B \-s
+]
+.SH DESCRIPTION
+.I Tty
+prints the pathname of the user's terminal.
+With
+.B \-s
+it prints nothing, and only its exit status answers.
+.SH "SEE ALSO"
+who(1), stty(1), test(1)
+.SH DIAGNOSTICS
+`not a tty', and an exit status of 1, if the standard input file is not a terminal.

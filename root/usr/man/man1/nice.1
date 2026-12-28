@@ -1,0 +1,49 @@
+.TH NICE 1
+.SH NAME
+nice, renice \- run a command at low priority
+.SH SYNOPSIS
+.B nice
+[
+.B \-number
+|
+.B \-n
+number ] command [ arguments ]
+.PP
+.B renice \-n
+number [
+.B \-gpu
+] id ...
+.SH DESCRIPTION
+.I Nice
+executes
+.I command
+with low scheduling priority.
+If the
+.I number
+argument is present, the priority is incremented (higher
+numbers mean lower priorities) by that amount, 20 at most.
+The default
+.I number
+is 10.
+.PP
+The super-user may run commands with
+priority higher than normal
+by using a negative priority,
+e.g. `\-\-10' or `\-n \-10'.
+.PP
+.I Renice
+changes the priority of processes that run already by the
+.IR number .
+Each
+.I id
+is the number of a process, or, with
+.BR \-g ,
+of a process group, and with
+.BR \-u ,
+the name or number of a user, for all that is his.
+.SH "SEE ALSO"
+nohup(1), ps(1)
+.SH DIAGNOSTICS
+.I Nice
+returns the exit status of the subject command,
+126 if it could not be executed, and 127 if it was not found.

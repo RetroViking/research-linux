@@ -1,0 +1,32 @@
+.TH PASTE 1
+.SH NAME
+paste \- join files line by line
+.SH SYNOPSIS
+.B paste
+[
+.B \-s
+] [
+.B \-d
+list ] file ...
+.SH DESCRIPTION
+.I Paste
+prints the first lines of all the
+.I files
+as one line, with a tab between them, then the second ones, and so on.
+A file that has ended gives empty lines.
+The filename `\-' means the standard input.
+.PP
+With
+.B \-s
+all the lines of one file become one line, and then those of the next.
+.PP
+Each character of the
+.I list
+is used in turn, in the place of the tab;
+\e0 in it stands for nothing.
+.SH EXAMPLE
+The standard input in three columns:
+.IP
+paste \- \- \-
+.SH "SEE ALSO"
+cut(1), join(1), pr(1)

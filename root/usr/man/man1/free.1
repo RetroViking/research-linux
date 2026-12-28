@@ -1,0 +1,22 @@
+.TH FREE 1
+.SH NAME
+free \- how full the memory is
+.SH SYNOPSIS
+.B free
+[
+.B \-bkmg
+]
+.SH DESCRIPTION
+.I Free
+prints how much memory there is, how much of it is used and free,
+and the same for the swap file.
+.PP
+The kernel fills the memory that nobody uses with files that it has read,
+and gives it back when a program asks.
+The second line counts that as free: it is the one to look at.
+.PP
+The numbers are bytes, or, with
+.BR "\-k, \-m" " or " \-g ,
+kilobytes, megabytes or gigabytes.
+.SH "SEE ALSO"
+ps(1), htop(1), swapon(8)

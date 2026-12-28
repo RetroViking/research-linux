@@ -1,0 +1,33 @@
+.TH UNAME 1
+.SH NAME
+uname \- the name of the system
+.SH SYNOPSIS
+.B uname
+[
+.B \-asnrvm
+]
+.SH DESCRIPTION
+.I Uname
+prints the name of the system, which is Linux.
+The options select
+.TP
+.B \-s
+that name,
+.TP
+.B \-n
+the name of the computer, as
+.IR hostname (1),
+.TP
+.B \-r
+the release of the kernel,
+.TP
+.B \-v
+which build of it this is, and its date,
+.TP
+.B \-m
+the kind of processor, and
+.TP
+.B \-a
+all of these.
+.SH "SEE ALSO"
+hostname(1), uptime(1)

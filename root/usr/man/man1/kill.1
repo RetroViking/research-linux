@@ -1,0 +1,45 @@
+.TH KILL 1
+.SH NAME
+kill \- terminate a process with extreme prejudice
+.SH SYNOPSIS
+.B kill
+[
+.B \-signo
+|
+.B \-name
+|
+.B \-s
+name ] processid ...
+.PP
+.B kill \-l
+[ signo ]
+.SH DESCRIPTION
+.I Kill
+sends signal 15 (terminate) to the specified processes.
+If a signal number or its name, as 1 or HUP, preceded by `\-' is given
+as first argument, that signal is sent instead of terminate.
+This will kill processes that do not catch the signal;
+in particular `kill \-9 ...' is a sure kill.
+With
+.B \-l
+it lists the names.
+.PP
+By convention, if process number 0 is specified, all members
+in the process group (i.e. processes resulting from
+the current login) are signaled.
+A number below 0 is that of another group, without its minus, after a `\-\-'.
+.PP
+The killed processes must belong
+to the current user unless he is the super-user.
+To have
+.IR init (8)
+read /etc/ttys again the super-user may use `kill \-1 1'.
+.PP
+The process number of an asynchronous process
+started with `&' is reported by the shell.
+Process numbers can also be found by using
+.IR ps (1)
+and
+.IR pgrep (1).
+.SH "SEE ALSO"
+ps(1), pgrep(1), init(8)
