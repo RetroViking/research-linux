@@ -152,16 +152,20 @@ to indicate a product.
 .PP
 .I Cbs
 is used only if
-.I ascii
+.I ascii, ebcdic, ibm, block
 or
-.I ebcdic
+.I unblock
 conversion is specified.
-In the former case
+Without it the first three change the characters alone.
+With
+.IR ascii ,
 .I cbs
 characters are placed into the conversion buffer, converted to
 ASCII, and trailing blanks trimmed and new-line added
 before sending the line to the output.
-In the latter case ASCII characters are read into the
+With
+.IR ebcdic ,
+ASCII characters are read into the
 conversion buffer, converted to EBCDIC, and blanks added
 to make up an
 output record of size

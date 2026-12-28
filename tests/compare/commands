@@ -262,8 +262,8 @@ def same():
 	return {'f': f}, 'case $PATH in *gnu:*) cat f;; *) %s;; esac' % C(['tr q a <f',
 		'tr -d q <f', "tr -s '[:digit:]' <f", 'expand f', 'unexpand -a f',
 		'fold -w 99 f', 'fold -b -w 999 f', 'cut -c 1- f', 'cut -b 1- f',
-		'cut -f 1 f', 'paste f', 'sed s/q/a/ f', 'grep -v q f', 'uniq -u f /dev/null; cat f',
-		'comm -23 f /dev/null', 'awk 1 f', 'pr -t f', 'split -b 5 f; cat x*',
+		'cut -f 1 f', 'paste f', 'sed s/q/a/ f', 'grep -v q f', 'awk 1 f',
+		'comm -23 f /dev/null', 'pr -t f', 'split -b 5 f; cat x*',
 		"(echo w g; echo q) | ed -s f; cat g", 'tail -n +1 f', 'tee g <f'])
 
 # of these v7 is the judge
@@ -293,10 +293,10 @@ def tree():
 		'-links 1', '-size 0', '-perm 755', '-perm -444', '! -name b', '-newer d/a']
 	x = C([C(e), C(e) + ' ' + C(e), C(e) + ' -o ' + C(e),
 		'\\( ' + C(e) + ' -o ' + C(e) + ' \\)', '! ' + C(e[:9])])
-	return {}, 'umask 22; mkdir d d/e; echo x >d/a; echo y >d/b; cat /dev/null >d/ca;' \
-		' chmod %s d/a; ln d/b d/e/bb; ' % C(['644', '755', '4755', '2711', '1755', '421']) + \
-		C(['ls d', 'ls -r d', 'ls d/e d/a', 'ls -d d d/a', 'ls -l d/a | cut -c1-10'
-		.replace('cut -c1-10', "sed 's/ .*//'"), 'ls d/b d', 'ls -s d/ca',
+	return {}, 'umask 22; mkdir d d/e; echo x >d/a; echo y >d/b; cat /dev/null ' \
+		'>d/ca; chmod %s d/a; ln d/b d/e/bb; ' % C(['644', '755', '4755', '2711',
+		'1755', '421']) + C(['ls d', 'ls -r d', 'ls d/e d/a', 'ls -d d d/a',
+		"ls -l d/a | sed 's/ .*//'", 'ls d/b d', 'ls -s d/ca',
 		'find d %s -print | sort' % x, 'find d %s -exec echo {} \\; | sort' % x])
 
 # GNU's own names for these, and the ones that a judge needs beside them

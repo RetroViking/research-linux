@@ -74,8 +74,9 @@ and [x*] for as many as
 needs.
 .PP
 A character is a letter of any language, whatever its bytes, and a byte that is none is itself.
-In the C locale each byte is a character:
-`LC_ALL=C tr \-d \'\e200\-\e377\'' leaves ASCII alone.
+In the C locale each byte is a character, so this leaves only ASCII:
+.IP
+LC_ALL=C tr \-d \'\e200\-\e377\'
 .PP
 The following example creates a list of all
 the words in `file1' one per line in `file2',

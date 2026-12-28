@@ -144,7 +144,7 @@ and the primary is always true.
 Like
 .B \-exec
 except that the generated command is written on
-the standard output, then the standard input is read
+the standard error output, then the standard input is read
 and the command executed only upon response
 .BR y .
 .TP
@@ -154,7 +154,7 @@ causes the current pathname to be printed.
 .TP
 .B \-print0
 The same, with a null character after it, for
-.B "xargs \-0".
+.BR "xargs \-0" .
 .TP
 .BR \-newer " file"
 True if

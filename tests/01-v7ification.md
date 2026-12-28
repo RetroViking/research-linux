@@ -20,7 +20,7 @@ Consult the hier(7) page of unix v7. It's in v7/v7.tar.gz (`tar -xOf v7/v7.tar.g
 - The archive from tuhs (v7/v7.tar.gz) has the files of every directory, etc included, but no device files and no running system: for /dev, and for the output of commands that can't be determined without booting v7 from SIMH (`ps -alx`), consult [03-bloat-tour](03-bloat-tour.md), which has a copy.
 - If the directory contains source code, verify that things are the same file-structure wise between the two OSes. For example, if v7 groups source code by commands, libraries, games, do the same for RL. If some programs have dedicated directories in v7, but not for others, make RL match too. If some programs are similar (e.g. init's C code on both), compare the two programs and see what you learn from the original code that would keep the modern one in the same spirit and ethos, same brevity etc. As I said before, multifaceted, diverse thinking.
 - For modern necessities like audio, bluetooth and graphics, those are acceptable and necessary, but should as much as possible be in the v7 'spirit'
-- For the man pages: jot down what each program supports ([v7/commands.md](v7/commands.md) has it for v7's commands: complete it, or correct it). This info will be used in the future, during a session of converting RL's scripts to use, wherever possible, only stuff supported in that era. For RL's own man pages: don't reinvent the wheel or start from scratch: start with v7's text and modify from there, adding any features that are missing there but present in sbase, ubase, and elsewhere.
+- For the man pages: jot down what each program supports ([v7/commands.md](v7/commands.md) has it for v7's commands: complete it, or correct it). This info will be used in the future, during a session of converting RL's scripts to use, wherever possible, only stuff supported in that era. For RL's own man pages: don't reinvent the wheel or start from scratch: start with v7's text and modify from there, adding any features that are missing there but present in sbase, ubase, and elsewhere. Those of the core commands are so since 2026-12-28, in `../root/usr/man`; `pages` holds them to the sources. What the 20 or so others that v7 had too (`ar`, `awk`, `cc`, `ld`, `make`, `sh`, `ed`, `diff`, `tar`) say is their makers'.
 - V7's crontab is /usr/lib/crontab; v8 has it in /etc, as RL does, alongside some other things I haven't checked: <https://www.tuhs.org/cgi-bin/utree.pl?file=V8/etc>. v8 can be referenced on occasion for things missing in v7, like fstab.
 
 Once you are done with the first directory, do the same for the second, then third until you walk the whole tree. Don't ask questions unless it truly can't be determined from context and absolutely needs my input.
@@ -42,6 +42,9 @@ Raise one again only if its reason no longer holds:
 - The repo is `/usr/src`, not `/usr` (2026-12-25). `/usr` has your home in it, and the repo is public: one `git add` too many would publish it, and one `git clean` would delete it. Nearly half of what `root/` has goes to `/etc` and `/bin`, which aren't in `/usr`. And `/usr/lib` and `/usr/include` are made from `/usr/src`.
 - `/usr/bin` stays a link, and not a second directory, for programs that everybody may use (2026-12-25): the reason for two is gone, and each script would have to know in which one a program is.
 - cal keeps the layout of sbase's, with the names of the months in full: a thousand months of it, September 1752 too, have each day in the place where v7's has it (2026-12-26).
+- `mount` guesses no type, where v7 had but one: a stick that was formatted anew can keep the mark of an ext4, so the order in which they are tried matters, and `mountctl` knows it (2026-12-28).
+- `pr` counts bytes in its columns, so an accented letter there takes two places, or is cut in half: OpenBSD's works on bytes throughout, and nobody here prints such columns (2026-12-28).
+- `gcc` and `g++` stay in /bin beside `cc`, though only builds call them so: they are the programs that `/usr/lib/build/cc` runs, and to try another place takes an hour of building (2026-12-28).
 - /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin until X is next built, as X has its path in it.
 
 ## How the second walk went (2026-12-23)
@@ -69,3 +72,16 @@ The first walk compared names, and the second the forms that v7's pages give, on
 And the check was blind again, five times: grep's `-w` hid the very line that it looked for; the old commands had not been built, so the new ones answered for them; a pattern for `ed -` took `sed -` too; a test compared each file with itself; and a dozen commands that never ended slowed the machine down until its slowness passed for a finding. Ask it first something that must be wrong.
 
 All of v7's 41 makefiles and every script on its disk are read here by our `make` and `sh`.
+
+## How the fourth walk went (2026-12-28)
+
+The names were right, the forms were right, and the answers were GNU's. So this one took v7's manual for a list of claims, one a sentence, and tried each on ours; and it asked v7 itself, not GNU's commands, the random questions. What found the most:
+
+- To ask what nothing had been asked. `rev` reversed nothing, on any line, since suckless put a macro in the place of a test. It had passed three walks, as nobody runs it, and no list of tests named what it left out. `compare/commands` has v7 for a judge now where GNU's was none.
+- One question for all, in the place of many for each: *a filter that has nothing to do gives back what it got*. It showed that `tr`, `expand`, `fold`, `cut` and `strings` damaged each byte that is no UTF-8, all by one function in their library, and that `col` lost every dash of the manual.
+- A terminal. `mv` never asked before it destroyed what forbids writing, and its page said so: "not implemented yet". A test without a terminal cannot see that, nor what the keys do.
+- To write the page. To say of a command what v7 says of it, one has to run the sentence. `mount special name -r`, v7's own line, mounted for writing without a word; `hwclock -r` had never worked by itself, and crontab went around it.
+- To read what we say ourselves. hier(7) puts what only builds run in /usr/lib/build, and called two programs of /bin "for builds"; the recipe of sbase said that three more "stay for the builds". /bin went from 201 names to 188.
+- To ask when a thing began, and not only how v7 had it. The 5th and 6th Editions hid the files with a dot, v7 stopped it, and Berkeley began again: `v7/tuhs ls.c` lists all of them.
+
+What went wrong: to try `mount -o remount` in a namespace turned the real root to reading alone for an instant, as the disk is one for all: that belongs in `uml/ask`. A test of `kill 0` killed itself. A question whose text did not end in a newline shifted every answer after it, and looked like fifty faults: number the answers. And a half of the faults that a new test prints on its first day are the test's.
