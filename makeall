@@ -181,7 +181,6 @@ std() {
 	# configure first, as the makers of a release test it
 	if test ! -f configure -a -f meson.build
 	then	# nofallback, or meson downloads what is missing
-		# shared, as some default to static (libass)
 		# release, or it is the build that developers debug (mesa)
 		meson setup build --buildtype=release \
 			--wrap-mode=nofallback --prefix=/usr \
@@ -189,7 +188,7 @@ std() {
 			--libdir=/lib --libexecdir=/usr/lib \
 			--datadir=/usr/lib --localedir=/usr/lib/locale \
 			--mandir=/usr/man --sysconfdir=/etc \
-			--localstatedir=/tmp -Ddefault_library=shared "$@"
+			--localstatedir=/tmp "$@"
 		meson compile -C build
 		meson install -C build --destdir $D
 	elif test -f configure
@@ -387,7 +386,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			! grep -q '\.so[.0-9]*$' $f/files; } &&
 		why=$q
 	done
-	# deps can miss what it links (dwm's fontconfig comes through libXft)
+	# deps can miss what it links (dwm's freetype comes through libXft)
 	# but nothing here links what comes already built, which has ver alone
 	case $git$url,$ver in
 	,?*)	;;
@@ -671,22 +670,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 			# or mv sees one file, and does nothing
 			rm lib/$s
 			mv $f lib/$s
-			for l in lib/*
-			do	test "`readlink $l 2>/dev/null`" = ${f#lib/} &&
-				ln -sf $s $l
-			done
 		done
 		# no libz.so: ld, patched, takes -lz to the newest libz.so.N
-		# a link to another name stays (libpng.so, for libpng16)
-		g=
-		for l in lib/lib*.so
-		do	t=`readlink $l 2>/dev/null` || continue
-			case $t in
-			${l#lib/}.[0-9]*)	g="$g $l";;
-			*)	t=`readlink -f $l` && ln -sf ${t##*/} $l
-			esac
-		done
-		rm -f $g
+		find . -path './lib/lib*.so' -type l -exec rm {} +
 
 		# man sh is dash's
 		for f in bin/*

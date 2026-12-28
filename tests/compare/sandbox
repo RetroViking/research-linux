@@ -29,7 +29,6 @@ install:
 	cp liblb.so.$1 liblb.a \$(DESTDIR)/lib
 	ln -s liblb.so.$1 \$(DESTDIR)/lib/liblb.so
 	ln -s liblb.so.$1 \$(DESTDIR)/lib/liblb.so.$2
-	ln -s liblb.so.$1 \$(DESTDIR)/lib/libalias.so
 	echo >\$(DESTDIR)/lib/liblb.la
 	echo >\$(DESTDIR)/lib/pkgconfig/lb.pc
 	echo >\$(DESTDIR)/usr/lib/lb-$1/data

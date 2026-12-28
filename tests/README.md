@@ -98,7 +98,7 @@ to see the difference show.
   did not, and a menu under test turned the real Wi-Fi off. A stand-in fails only by `exit 1`: read with
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
-- `compare/makeall old new` takes both versions of `makeall`, side by side, through 73 steps in a
+- `compare/makeall old new` takes both versions of `makeall`, side by side, through some 70 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back.
