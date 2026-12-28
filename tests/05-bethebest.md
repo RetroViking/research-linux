@@ -70,7 +70,7 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - apout for SIMH (2026-12-25): it runs v7's programs without its kernel, in 8,100 lines of C, but knows no signals and no `stty`, and cuts names at 14 letters. Read, not tried.
 - sbase's `bc` for ours (2026-12-25): its names have one letter, as v7's, and the kernel's `timeconst.bc` has long ones.
 - A script for `fdupes` (2026-12-25): with `du` and `sha256sum` it took seconds, not hundredths, and missed 5 of 43 doubles.
-- To do without `gperf` (2026-12-25): fontconfig alone needs it, but only a patch to its build could drop it, which each release could stop on.
+- To do without `gperf` (2026-12-25): fontconfig alone needs it, but only a patch to its build could drop it, which each release could stop on. It is no package any more: freetype's recipe gets it for the moment (2026-12-28).
 - A few lines of shell for `xinit` (2026-12-25): it is 23 KB, and a mistake there takes the login.
 - A file manager in C for `lf` (2026-12-25): sfm needs no library, but neither it nor the others show a picture, a film or a page beside the list.
 - Static X programs (2026-12-27): dwm, st and dmenu, static, drew the same 113 pictures, once they could find the pointers of libXcursor, which libX11 loads by its name. The first start from a cold disk took 0.1 s, not 0.4, and each later one 0.2 ms, not 1.5, which nobody feels; and each holds 1.4 MB more of memory. But each library would lie in `/lib` twice, as `.a` and as `.so`, and the fewest files was the user's choice (2026-12-18).

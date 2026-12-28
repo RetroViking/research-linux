@@ -124,8 +124,8 @@ to see the difference show.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
   some 6,000 in half a minute. v7 itself judges `ed`, and the file that should come out judges `diff`
-  and `patch`; for the others it is GNU's commands, which it makes once, in four minutes, from what
-  `cmd/coreutils` has here. Run it after each change to sbase, to OpenBSD's programs or to musl, and
+  and `patch`; for the others it is GNU's commands, whose source it gets, and makes once, in four
+  minutes. Run it after each change to sbase, to OpenBSD's programs or to musl, and
   after a release of theirs. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
   `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
   them wrongly, and some lost data.
@@ -144,7 +144,7 @@ the list for `make`, what it says and how it ends, in 21 cases, the first time a
 takes four seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
 of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
 It does not see what `make` passes on, which on 2026-12-27 stopped eleven packages: so after such a
-change, `makeall -cmp ubase less libxkbcommon` too: a makefile with variables of its own, a `configure`, and Meson.
+change, `makeall -cmp ubase less libdrm` too: a makefile with variables of its own, a `configure`, and Meson.
 If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
 
 ## Our system, booted without a reboot
@@ -189,6 +189,21 @@ miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the co
 builds it for musl, 100 MB in 15 seconds: delete `~/local/var/cache/vm` after. It has no GPU: what mesa draws is seen on the
 real one alone.
 
+## A copy of the system, to build in
+
+`root make` copies the system, but not the sources, into `~/local/var/cache/root`, a gigabyte in four minutes, and
+`root command ...` runs a command there, as you. For a change that touches many packages at once: `makeall` builds all of them
+there, and sends nothing, while the system that runs stays the old one, for every comparison. What it compiled is in the real
+`/usr/src/obj`, so the same builds take a third of the time afterwards, here.
+
+```
+root make
+root sh -c 'cd /usr/src && ./makeall zlib curl'
+```
+A program from there runs here too: `LD_LIBRARY_PATH=$R/lib $R/bin/dwm`, in a script, is a new version for `compare/screen`.
+`R=~/local/var/cache/root uml/vm 'command'` boots it. Delete it after, with `doas`. On its first day, 2026-12-28, 48 packages
+went through it, and some twenty faults stayed there.
+
 ## What the updates will bring
 
 Test 06 starts from these two. Each says nothing of what is well.
@@ -197,7 +212,8 @@ Test 06 starts from these two. Each says nothing of what is well.
   names those that the next release would stop on, and those that upstream has already,
   which `makeall` will drop by itself. It touches nothing in `src`, and takes a minute.
 - `alpine` names each package that Alpine has in a newer version, but for those that follow a
-  branch. `makeall -n` says the same,
+  branch, and the parts that a recipe gets by itself, as nsxiv's gets libexif: `grep unpack */*/build`
+  names those. `makeall -n` says the same,
   but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours
   then stays on the old release, and nothing says so. It takes three seconds.
 

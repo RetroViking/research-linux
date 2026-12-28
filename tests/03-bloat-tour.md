@@ -4,15 +4,23 @@ Please walk the directory tree (bin, dev, etc... till everything is covered) and
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
-Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. This says which packages have the most:
+Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-28 it was 3,120 files, and 363 names in man1, 203 in /bin, 169 in /usr/include, 72 in /lib/pkgconfig, 44 in /etc, 43 in /lib and 25 in /usr/lib, where one screen has 36:
 
 ```
+cat /usr/src/*/files /usr/src/*/*/files | sort -u | while read f; do test -d "$f" -a ! -h "$f" || echo; done | wc -l
 wc -l /usr/src/*/files /usr/src/*/*/files | sort -n | tail -20
+for d in /bin /etc /lib /lib/pkgconfig /usr/include /usr/lib /usr/man/man1; do echo `ls $d | wc -l` $d; done
 ```
 
-Until 2026-12-27 Claude weighed in megabytes, here and in "Weighed, and left as they are" below. There vis's 170 languages are "1 MB", and X's 139 headers are kept for one driver. Weigh those again.
+Megabytes count for nothing: the disk has a terabyte. Three visits counted them, and so passed by 28 small files that one large one could hold.
 
-Then ask of what is used, too, whether it has to be a file of its own. Three visits asked only what nothing uses, and X's libraries passed each time, as each of them had its users: it was the user who asked why there were so many. What its makers cut in pieces is the first suspect. And the cost is no answer: "the same bytes under fewer names" was Claude's reason against joining libxcb, until v7 was asked.
+Ask three things of each file, and of what is used too, as every file here is used by something:
+
+1. What wants it, in the end? Can that go, or do without it?
+2. Has it one user alone? Then it goes into that user, with its headers, its `.pc`, its page and its recipe: recipe(5) says how.
+3. Is it a piece of something? Then the pieces become one, if only programs look inside, as v7's `libc.a` held 153. What a person reads or edits stays as files: pages, settings, lessons. And what nobody needs goes, and is not packed: do not hide files only to make the count look good.
+
+The cost is no answer. "The same bytes under fewer names" was Claude's reason against joining libxcb, until v7 was asked, and fewer names is the gain. And when a rule turns out right, list at once all that it fits: the rest of X fitted the same rule on the same day, and it took two days, and the user, to see it.
 
 Before any search, ask the disk what nobody has read in a month. It keeps when each file was last read, to within a day, and v7's find asked for it in the same way. A search through the files reads them all, and empties the answer. The visit of 2026-12-27 read nearly all of them, so it says nothing before 2027-01-27.
 
@@ -118,27 +126,24 @@ $ ps -alx
 $
 ```
 
-## `/lib`, a step at each visit
+## `/lib`
 
-The README's goal of years, the user's word since 2026-12-27: fewer shared libraries, until archives and objects are most of what is there. `./libs` says where it stands. Take one step at each visit, and write the new numbers in `log`. On the first day: 96 shared libraries, 30 archives, 5 objects; `mpv` loads 48 (95 and 45 since test 05 of the same day), and `dwm` 14, of which 8 are X's and 4 draw letters.
+The README's goal of years: `ls /lib` on one screen, and until then fewer shared libraries. `./libs` says where it stands. On 2026-12-27 it had 135 names, 80 of them shared libraries, and on the day after 43 names, 24 of them shared.
 
-The first question is always the first of the README's three: does what wants it have to be here? Then these, the most for the least building first:
+What is left, and why:
 
-| Step | Fewer | Built again |
-|---|---|---|
-| Letters: FreeType, fontconfig, HarfBuzz, FriBidi | 3 | a minute or two |
-| GLib's four; Pango, cairo, GTK, ATK, gdk-pixbuf, which Firefox alone loads, are one more | 11 | ten minutes |
-| FFmpeg's seven | 6 | FFmpeg, 25 minutes, and mpv |
-| LibreSSL's three, libwebp's four, libva's three | 7 | five minutes |
+- mesa's five (libGL, libEGL, libGLESv2, libgbm, libgallium) could be one. But its makers link them out of some eighty archives, so a link of our own would follow each release by hand, and Firefox opens three of them by name.
+- libgcc_s has two scripts beside it, which gcc's own list of options asks for, and libatomic two names, which go with gcc's next build.
+- imlib2/ and gbm/ are directories: Imlib2 opens its five loaders from there, one for each kind of picture, and mesa its one file, which an option and a `mv` could put into dri/, beside the others.
+- libXft is an archive, as it ties two subjects: in libX11 it would load the fonts for `xprop` too.
 
-That is 53 in the place of 80, and no program lost. The libraries with one user that `./libs` still names have their reason in recipe(5), but for Firefox's, which wait for the step of GLib. recipe(5) says how pieces are joined, as X's are. What comes built, as Firefox, asks for each piece by its name: a link with that name, in its own directory and not in `/lib`, leads to the one file, which the loader opens once. Before each step, `nm -g --defined-only` on the pieces: two functions of one name are a clash, and `ld` is silent if one is weak.
+What joining taught:
 
-X's pieces went first, on the evening of 2026-12-27: 95 libraries became 80, and 30 archives 33. `dwm` starts with 7 libraries, where it had 14, Firefox with 34, from 46, and `mpv` with 36, from 45. What it taught:
-
-- A library can be opened by its name as a program runs, which no `readelf` shows. libX11 opens libXcursor, for the theme of the pointers, and Firefox libXss, to see that nobody is there. Without them both start, and say nothing: only the pointer changes. A search for the names in every file finds these two, but not a name that is put together as the program runs, as Qt does with libXcursor. So run each program with a `dlopen` of your own before it (LD_PRELOAD), which writes down what is asked for.
-- A piece that needs another subject stays out: libXft, in libX11, would have loaded the fonts for each X program, and `xprop` would have started in 2.2 ms, not 1.0. It is an archive, of 90 KB in each of its five programs.
-- Compare the names of the functions, all the old ones together with the one new library, before any program is built with it. Then try the programs as they are on it, by LD_LIBRARY_PATH, with links for the old names.
-- `gone`, written by hand with the old names, makes `makeall` build all that links them, and delete them once nobody does. It then names what still needs one: a build that has the name of a piece in its own makefile (imlib2, and the Qt in ScanTailor) finds the old file as long as it is there. So once they are gone, `makeall -cmp` on all that was built says who can do without.
+- A library can be opened by its name as a program runs, which no `readelf` shows. libX11 opened libXcursor, for the theme of the pointers, libva-drm libva-x11, and Firefox libXss. Without them all start, and say nothing. A search for the names in every file finds these, but not a name that is put together as the program runs, as Qt does with libXcursor. So run each program with a `dlopen` of your own before it (LD_PRELOAD), which writes down what is asked for.
+- Compare the names of the functions, all the old ones together with the one new library, before any program is built with it: `nm -D --defined-only`. Two of one name are a clash, and `ld` says so only if both are strong. Look at what is new there, too: an archive hides nothing, so LibreSSL showed 1,227 inner names, as `bn_add`, and a program's own function of that name would have been called in its place.
+- A new name for the file, if the old one still has users: libtls, and not libssl, holds LibreSSL. For some minutes `curl` would otherwise have had two copies of libcrypto, one in each library, and it is what fetches the cure.
+- `gone`, in /usr/src, keeps the old libraries until nothing links them. A build that has the name of a piece in its own makefile (imlib2, and the Qt in ScanTailor) finds the old file as long as it is there, so only once they are gone does it show.
+- A bundle of many packages is built and tried in a root of its own, a copy of the system: see "What found the most, the fourth time".
 
 ## What found the most, the first time (2026-12-22)
 
@@ -176,25 +181,35 @@ X's pieces went first, on the evening of 2026-12-27: 95 libraries became 80, and
 - What is awake and serves nobody: `active_duration` beside `connected_duration`, in /sys/bus/usb/devices/*/power. The webcam and the fingerprint reader, without a driver, kept the USB bus awake. The processor uses 1.28 W with them awake or asleep, by its own meter, so what is saved is in themselves, and only the battery's `power_now` could show it.
 - Three traps. A rule for an event passes by hand, on a device that has been there for hours, and fails at the event itself, when the kernel has not yet given the device its driver. Make the event: `echo 1 >/sys/bus/usb/devices/usb1/1-0:1.0/usb1-port6/disable`, and then 0. Firefox draws a few symbols in a font that it picks by chance, so one run with and one without prove nothing: eight of each do. And a program can go around a copy: X took the installed keyboard files, whatever `-xkbdir` said, and passed without the letters. Mount the copy over the real place, where nobody can: `doas unshare -m sh -c '/etc/mount -o bind copy place && exec doas -u you ...'`.
 
+## What found the most, the fourth time (2026-12-28)
+
+One measure, the number of files, and one more question: must it be a file of its own?
+
+- **Who wants each library.** A script listed, for each file that a package installs, the packages that link it (`readelf -d`) and those whose `deps` name it. Of 157 packages 38 had one user alone, as libexif, and 17 were pieces of something, as fribidi. All 55 are recipes no more. Their headers and `.pc` files were half of what went: nobody had asked for those, only for the program behind them.
+- **What each source includes**, for all headers at once: 104,000 files, sorted by inode, in four minutes, and then the closure, by the headers' own `#include`. Of the kernel's 711 a source here can reach 273, and of C++'s 507 the standard ones reach 374.
+- **What lies on the disk twice.** The kernel's headers were in its build directory too, so `/usr/include/linux` and five more are links to there, as BSD had one. That took 14 lines out of a recipe, and a patch out of another, where a list of those to delete had been wrong once already.
+- **A rule in the place of files.** `ld` knows that musl has libm and seven more inside its libc, so eight empty archives went.
+- **What comes built, and asks for a piece by its name.** Firefox had a link for each. Its recipe changes the names in its files instead, some 190 bytes, by the table in which an ELF file lists what it needs.
+- **A root of its own.** 48 packages were built in a copy of the system, a directory where `makeall` runs under `chroot`, with the real `/usr/src/obj`: so the live system was the old one, for every comparison, until all had passed. Some twenty faults stayed there. The worst said nothing: ncurses, static now, had `-static` in its `.pc`, for which Python left out `curses`; and a part that a recipe gets by `git clone` stayed in `src`, where `git clean -f` leaves a repository alone, so that the next update would not have begun.
+- **What even the copy could not show**: Firefox's recipe took a library's name from `/lib`, where the real system still had the old link too. That name was one letter longer than its place in the file, so all behind it moved, and Firefox did not start. `ldd` had passed it. So a recipe that changes a program starts it before it is installed, as this one does now, and `/lib` holds the old names until the end of a run.
+- Traps. A tag looked up from a server that does not answer is empty, and GitLab then gives the development. An unquoted pattern in a recipe's `rm` is expanded in /usr/src: `t[dehwx]*` met `tests`. A `version` file that is touched makes everything that holds a copy of the package be built again: musl's, 40 packages. A new assembler makes the store of objects forget all, even if its answers are the same, byte for byte. A file that takes the name of a directory is moved into it by `makeall`, not into its place: so give it another name, as vis's lexers.lua has, or delete the directory first, by `-r`.
+
 ## Weighed, and left as they are
 
-Raise one again only if its reason no longer holds:
+Counted in files. Raise one again only if its reason no longer holds:
 
-- Six of fontconfig's settings in use name fonts that aren't here (Vera, Unifont, Delicious), but without them its answers change.
-- libinput's quirks: small, and another laptop may need them.
-- NotoSansCJK-Bold (20 MB): Firefox takes it for bold Chinese, Japanese and Korean.
-- The pointers wait and progress (9 MB of the 12 in /usr/lib/icons): 60 pictures each, in six sizes, of which X takes one. A program to cut them would be more code than it is worth.
-- libdril_dri.so (120 KB) in /lib/dri: X's second way to OpenGL, if glamor fails.
-- PROC_CHILDREN stays in the kernel, though only checkpoint/restore had turned it on: Claude Code reads those files.
-- mountctl still mounts a disc, though this kernel has no driver for a disc drive (3774a82e): a future laptop may have one. ISO 9660 and UDF stay too, as a USB stick can hold an ISO. eject went.
-- Libertinus Math: it alone has the letters of formulas (1,168 characters), and without it Firefox draws boxes for them.
-- vis's colours for 170 languages (1 MB): one day a file in one of them is opened. Python's library too: a language has its modules.
-- curl's 25 protocols, and ffmpeg's encoders and filters: the options that leave them out are longer than what they save.
-- The other GPUs of intel-vaapi-driver (5 MB): laptops of 2010 to 2019 have them.
-- In the kernel: low-energy Bluetooth, as nobody else runs it without; the IOMMU, as Intel's interrupt remapping comes with it; and what `fit` cannot add for another computer, as Arch has it built in and not as a module: I2C touchpads, PCIe hotplug, Bluetooth on a serial line, and USB 1 on AMD (OHCI; UHCI ended before UEFI came).
-- X's headers for drivers (139), for one driver: its makers have no list of those that it needs.
-- The drawings of keyboards in xkeyboard-config (30 files): X compiles one as it starts, and has no keys without it.
-- /usr/src holds 6.3 GB, and a build reads a quarter of mesa's 400 MB. But each name in `skip` is one more that an update can stop on, and the disk is four fifths empty.
+- The pointers (35 pictures and 28 links): libXcursor opens a file for each name, and each name is one that a web page or an X program can ask for.
+- C++'s headers (374) and musl's (212): each is one that the standard names, or that one of those asks for.
+- LibreSSL's headers (53), FFmpeg's (97), libX11's: what a source here can reach. The others went.
+- mesa's libraries (5), and libdril_dri.so in /lib/dri, X's second way to OpenGL, if glamor fails: see "`/lib`" above.
+- git's helpers (15, in /usr/lib/git-core): shell that git itself runs, and links to one program.
+- NotoSansCJK-Bold: Firefox takes it for bold Chinese, Japanese and Korean. Libertinus Math: it alone has the letters of formulas, and without it Firefox draws boxes for them.
+- GNU's grep and sed, in /usr/lib/build: builds, and our recipes, use what POSIX's have not, as `sed -i`. bc is the kernel's and yours.
+- nasm (2 files): FFmpeg's recipe and mpv's both want it.
+- In the kernel: PROC_CHILDREN, though only checkpoint/restore had turned it on, as Claude Code reads those files; low-energy Bluetooth, as nobody else runs it without; the IOMMU, as Intel's interrupt remapping comes with it; and what `fit` cannot add for another computer, as Arch has it built in and not as a module: I2C touchpads, PCIe hotplug, Bluetooth on a serial line, and USB 1 on AMD (OHCI; UHCI ended before UEFI came).
+- mountctl still mounts a disc, though this kernel has no driver for a disc drive (3774a82e): a future laptop may have one. ISO 9660 and UDF stay too, as a USB stick can hold an ISO.
+- curl's 25 protocols, and FFmpeg's encoders and filters: they are no files, and the options that leave them out are long.
+- /usr/src holds the sources, 6 GB, and a build reads a quarter of mesa's. But each name in `skip` is one more that an update can stop on, and nobody lists them with `ls`.
 
 ## Once something may go
 

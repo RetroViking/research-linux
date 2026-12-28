@@ -194,14 +194,14 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (61 of the 203 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
-| **GLib and GTK** | Firefox needs GTK, and GTK needs GLib. GTK can go only with Firefox. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
-| **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them. |
+| **Dynamic programs** (45 of the 203 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
+| **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 905 lines, where v7's had 42, and it joins 157 packages. Until many runs have ended well with no help, run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 894 lines, where v7's had 42, and it joins 102 packages. Until many runs have ended well with no help, run it while you can see what it says. |
 
 ## Where we go
 
@@ -210,21 +210,20 @@ is.
 
 **Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
 not to scroll. So one library of 5 MB is better than 28 that make 5 MB together. Beside its sources
-and its papers, v7 had 736 files. Here there are 6,697 (December 2026): 3,017 of them are headers,
-which only a build reads, and 1,296 are Python's.
+and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and a day later 3,120:
+1,368 of them are headers, which only a build reads, and 468 are pages of the manual.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts that
-it used, once, when it was made. Here `/lib` holds 80 shared libraries, beside 33 archives and
-5 objects (December 2026). `mpv` loads 36 of them each time it starts, and Firefox 34. Each one is a
-file to find on the disk, some 15 milliseconds at the first start, and one more that must be there in
-the right version. With 7 in the place of 14, `dwm` first starts in 0.21 seconds, and not in 0.31.
-Their number must fall, until most names in `/lib` end in `.a` and `.o`.
+it used, once, when it was made. Here `/lib` holds 24 shared libraries, from 80 a day before. `ls`
+shows 43 names, where one screen has 36. `mpv` loads 17 libraries each time it starts, and Firefox 9.
+Each one is a file to find on the disk, some 15 milliseconds at the first start, and one more that must
+be there in the right version. Their number must fall, until most names in `/lib` end in `.a` and `.o`.
 There are three ways, the best first:
 
 1. **Remove the need**: the program that asks for the library, or the part of it that does.
-2. **One user, no library**: what one program alone uses goes into it, as an archive.
+2. **One user, no library**: what one program alone uses is built inside it, by its recipe.
 3. **One subject, one library**, as v7's `libm` was all of mathematics. A program then loads one file,
-   and not five. The twelve pieces of X are one since December 2026, and 15 packages still bring 46.
+   and not five: X, letters, pictures, films, sound, secret letters and smaller data have one each.
 
 ## How we work on it: the tests
 
@@ -271,13 +270,14 @@ alone: see "Work in progress".
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `games` for
 the games, `sys` for the kernel, `root` for the files that this repository itself supplies.
 You write two things there: `build`, the recipe, and your changes to the source, which
-`makeall` saves as patches. It makes all the rest. This is the full recipe of libass, with
-which `mpv` draws subtitles:
+`makeall` saves as patches. It makes all the rest. This is the full recipe of xrandr, which
+lists the screens:
 
 ```
-git=https://github.com/libass/libass
-ref='tags/[0-9]*'
-deps='freetype fribidi harfbuzz fontconfig'
+git=https://gitlab.freedesktop.org/xorg/app/xrandr.git
+ref='tags/xrandr-1.*'
+deps=libX11
+rm=bin/xkeystone
 ```
 
 [`man recipe`](root/usr/man/man5/recipe.5) explains each name that a recipe can use.

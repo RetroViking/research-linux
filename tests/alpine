@@ -24,8 +24,7 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 BEGIN {
 	n = split("node nodejs python python3 gtk3 gtk+3.0 " \
 		"tesseract tesseract-ocr procps procps-ng opendoas doas " \
-		"libnl libnl3 lpeg lua-lpeg tsp ts " \
-		"intel-vaapi-driver libva-intel-driver", w)
+		"tsp ts", w)
 	for (i = 1; i < n; i += 2)
 		name[w[i]] = w[i + 1]
 }

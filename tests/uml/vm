@@ -42,16 +42,19 @@ if not os.path.isdir(q):
 		mv q ..'''], check=True, cwd=d)
 
 # not what is large, and has no part in a login
-large = ('/bin/node', '/bin/scantailor', '/lib/gcc/', '/lib/python',
+large = ('/bin/node', '/bin/scantailor', '/lib/gcc/',
 	'/usr/lib/firefox/', '/usr/lib/gcc/', '/usr/lib/tess')
 def fill(r):
-	for l in glob.glob('/usr/src/*/files') + glob.glob('/usr/src/*/*/files'):
+	# the system that root made, or this one
+	R = os.environ.get('R', '')
+	for l in glob.glob(R + '/usr/src/*/files') + \
+			glob.glob(R + '/usr/src/*/*/files'):
 		for f in open(l).read().split('\n'):
 			if f.startswith(('/bin', '/lib', '/usr/lib')) and \
 					not f.startswith(large) and \
-					(os.path.islink(f) or os.path.isfile(f)):
+					(os.path.islink(R + f) or os.path.isfile(R + f)):
 				os.makedirs(os.path.dirname(r + f), exist_ok=True)
-				shutil.copy2(f, r + f, follow_symlinks=False)
+				shutil.copy2(R + f, r + f, follow_symlinks=False)
 
 disks.tree(d, new, fill)
 h = d + 'home/usr/' + user

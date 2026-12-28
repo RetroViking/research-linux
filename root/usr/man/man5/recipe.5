@@ -9,12 +9,13 @@ some lines of shell, which
 .IR makeall (8)
 reads.
 Most only set some of the names below.
-This is all of libass's:
+This is all of xrandr's:
 .PP
 .nf
-	git=https://github.com/libass/libass
-	ref='tags/[0-9]*'
-	deps='freetype fribidi harfbuzz fontconfig'
+	git=https://gitlab.freedesktop.org/xorg/app/xrandr.git
+	ref='tags/xrandr-1.*'
+	deps=libX11
+	rm=bin/xkeystone
 .fi
 .PP
 A recipe does not change the source.
@@ -124,41 +125,74 @@ Build() takes from there what it needs, and deletes the rest.
 A library is a bundle for one subject, as v7's libm held 16 files of mathematics.
 V7 had more than one for a subject only where a program must choose:
 libplot, libt300 and libt4014 draw the same lines on different devices.
-So what its makers cut in pieces is joined, if the pieces are parts of one thing
-and what links them is built here, as those of X, which are all in libX11.
-Its recipe builds the pieces as archives,
+So what is a part of one thing is joined, whoever made the parts:
+libX11 is all by which a program speaks to X,
+libfreetype what draws letters,
+libpng each kind of picture,
+libz what makes data smaller,
+libavcodec films and sound,
+libsndio the sound card,
+and libtls secret letters.
+Each keeps the name that most programs know it by.
+.PP
+Its recipe builds the parts as archives, into a directory i of its own,
 and links them into one with \-Wl,\-\-whole\-archive,
 and \-Wl,\-z,defs, so that a missing function stops the build,
 and not each program that needs it.
-A program that comes already built asks for each piece by its name:
-Firefox has links to libX11 for that, in its own directory.
+An archive shows the inner names that its makers hide in a shared library,
+and a program's own function of such a name would be called in its place.
+So \-Wl,\-\-version-script says which are public, as in GTK's recipe.
+In the .pc files of the parts, \-l gets the name of the whole.
+A configure that has the old name in itself gets the new one by sed, before std runs.
+.PP
+A program that comes already built asks for each part by its name:
+so Firefox's recipe changes those names in its files.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
-If only one uses it, it is an archive instead, and goes into that program,
-which can stay dynamic for the rest.
-Its conf says \-\-disable-shared, or \-Ddefault_library=static for meson.
-.I Makeall
-builds the program again when the archive changes.
+If only one uses it, it is no package:
+the build() of that program gets it, and builds it into i as an archive.
+So its headers, its .pc and its pages are nowhere, and it needs no place in
+.IR hier (7).
+This is how nsxiv has libexif:
 .PP
-A library that ties two subjects is an archive too, as libXft, which ties fonts to X:
+.nf
+	i=$PWD/i
+	e=https://github.com/libexif/libexif
+	t=`tag $e v`
+	unpack $e/releases/download/v$t/libexif-$t.tar.bz2
+	(	cd libexif-*
+		./configure \-\-prefix=$i \-\-disable\-shared
+		make install
+	)
+.fi
+.PP
+Then the program takes it with \-I$i/include and \-L$i/lib,
+or with PKG_CONFIG_PATH=$i/lib/pkgconfig.
+A part that must know where its own files will be, as libinput its list of touchpads,
+is built by std with D=$i: its .pc files then name /usr, and sed puts $i before that.
+.PP
+A new release of such a part comes with the next build of the program,
+at the latest in its turn,
+.IR makeall (8).
+If its server gives no answer, the build stops, and the program stays as it was:
+but GitLab answers a tag that is empty with the development, so there write ${t:?}.
+.PP
+A library that ties two subjects is an archive in /lib, as libXft, which ties fonts to X:
 joined to one of them, it would load the other for each program that uses that one.
+.I Makeall
+builds what holds a copy of it again when it changes.
 .PP
-Three kinds stay shared:
-one whose package has other libraries that are shared, as
-.I makeall
-cannot tell which of them changed;
-one whose user takes an hour to build, as libdav1d in ffmpeg;
-and one that has a name inside which its user has too: libplacebo and mpv
-have json_parse, libinput and X's driver for it strv_join.
-A shared library hides it, but from an archive
+Some have a name inside which their user has too:
+libplacebo and mpv have json_parse, libinput and X's driver for it strv_join.
+From an archive,
 .IR ld (1)
 can take one for both, and say nothing.
+So their recipes make one object of the archive with ld \-r,
+and hide in it what is not public, with objcopy \-\-localize\-hidden.
 Nm \-g on the archive and on the program's object files shows such names.
 .PP
 An archive does not bring the libraries that it needs itself:
 pkg-config \-\-static names them.
-A program without them does not link.
-A shared library does, and fails only when it is loaded: ldd says so first.
 What goes into a shared library needs \-\-with-pic, which meson does by itself.
 .SH "SEE ALSO"
 makeall(8), hier(7)

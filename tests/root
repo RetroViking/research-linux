@@ -1,0 +1,42 @@
+#!/bin/sh
+R=${R-$HOME/local/var/cache/root}
+case $1 in
+make)	doas rm -rf $R
+	mkdir -p $R/dev $R/mnt $R/proc $R/sys $R/tmp $R/usr/$USER \
+		$R/usr/src/obj $R/usr/src/sys/obj/usr || exit
+	(	cd /
+		doas bsdtar --numeric-owner -cf - bin etc lib usr/bin \
+			usr/doc usr/games usr/include usr/lib usr/man \
+			usr/pub usr/spool
+	) | doas bsdtar --numeric-owner -xpf - -C $R
+	cd /usr/src
+	bsdtar -cf - \
+		--exclude '*/old' --exclude '*/src' \
+		--exclude ./obj --exclude ./sys/obj . |
+		bsdtar -xpf - -C $R/usr/src
+	cp -R sys/obj/usr/include $R/usr/src/sys/obj/usr
+	: it sends nothing to GitHub
+	ed -s $R/usr/src/makeall <<-\!
+		/^up() {/a
+			return
+		.
+		w
+	!
+	exit;;
+'')	echo usage: root make or root command ... 1>&2
+	exit 1
+esac
+: git wants a name for the commits that makeall moves
+exec doas unshare -m sh -c '
+	R=$1 u=$2
+	shift 2
+	for i in dev proc sys tmp
+	do	/etc/mount -B -R /$i $R/$i
+	done
+	/etc/mount -o bind /usr/src/obj $R/usr/src/obj
+	exec chroot $R /bin/doas -u $u /bin/env -i HOME=/usr/$u USER=$u \
+		PATH=/bin TERM=$TERM LC_ALL=en_US.UTF-8 \
+		XDG_DATA_DIRS=/usr/lib \
+		GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x \
+		GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x "$@"
+' sh $R $USER "$@"

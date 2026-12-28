@@ -136,7 +136,8 @@ What no build has asked for in two months goes from there.
 Deletes from $D what nothing here uses
 translations; documentation but for man pages, and those of section 3;
 systemd's and udev's files; other shells' completions, and profile.d;
-what only other tools read (AppStream, gdb, gettext, Vala, CMake, autoconf, libtool);
+what only other tools read (AppStream, gdb, gettext, Vala, CMake, autoconf, libtool),
+and the *-config scripts, as pkg-config answers for them;
 a static archive whose shared library is there too, but for libc.a, as static programs link nothing else;
 what the recipe's rm names; and the directories left empty.
 .TP
@@ -144,7 +145,6 @@ Puts the rest in order
 A library has its soname for its only name,
 .IR hier (7).
 A command that links to another shares its page.
-The *-config scripts, which only builds run, go to /usr/lib/build.
 .TP
 Refuses it
 if a file is outside the layout, or if another package installs it.
@@ -180,7 +180,7 @@ What links a library that a new release gave another soname, and so another name
 A release that keeps its sonames makes nothing else build.
 .PP
 What links a library that is only an archive, and so holds a copy of it, once that library is newer:
-each static program with musl, which is shared too, vis with Lua, and mpv with libass.
+each static program with musl, which is shared too, vis with Lua, and dwm with libXft.
 .PP
 If you named packages, the others are built again at the release that they have.
 .PP
@@ -206,9 +206,8 @@ nor has one while you are back at its old release,
 or have work in its src that is not committed.
 Where what it needs has failed in the same run, it waits for the next one.
 If its build fails, the others go on, and it has its turn again in the next run.
-.PP
-Last, if it built anything, GLib's index of settings,
-/usr/lib/glib-2.0/schemas/gschemas.compiled.
+What a recipe's build() gets by itself, as nsxiv's gets libexif, it gets anew each time:
+so the turns also bring the new releases of such parts.
 .SH "THE KERNEL"
 /usr/src/sys/config has only what differs from the kernel's own defaults.
 CONFIG_EXTRA_FIRMWARE in it names the firmware,
@@ -251,6 +250,9 @@ It never used more than 1.1, and the kernel adds some if they do not suffice.
 sys/obj keeps the results of the last build, 280 MB,
 so that a small release builds in minutes, and not in 40.
 To build from nothing, delete it.
+Until that build has ended, nothing else can be built that asks the kernel for something:
+its headers for programs, /usr/include/linux and five more, are links to obj/usr/include,
+as BSD's /usr/include/sys was one to the kernel's own.
 .SH "YOUR OWN COPY"
 .I Makeall
 sends each package that it builds to the release named packages of the repository.

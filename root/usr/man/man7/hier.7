@@ -283,7 +283,7 @@ what is running
 .IP pwd
 where you are
 .IP python3
-a language, cf /usr/lib/python3.15
+a language, cf /usr/lib/python*.zip
 .IP random
 some lines, at random, or a random exit status
 .IP ranlib
@@ -592,19 +592,15 @@ X's settings,
 .IP /lib/
 every library, and what programs load as they run. The version is left out here: libX11 is libX11.so.6
 .RS
-.IP glib/
-headers that depend on the computer
+.IP cpp
+the C preprocessor, as in v7; cc \-E does the same
 .IP dri/
 .IP gbm/
 mesa's GPU drivers, and the one that decodes films
-.IP cpp
-the C preprocessor, as in v7; cc \-E does the same
 .IP gcc/
 passes of
 .IR cc (1):
 cc1, cc1plus and collect2; and the libraries it links into every program
-.IP gtk/
-GTK's modules
 .IP imlib2/
 its loaders, one for each kind of picture
 .IP pkgconfig/
@@ -616,16 +612,10 @@ the start of every program: C's first instructions, before main
 .IP ld-musl-x86_64
 a link to libc.so, which starts the dynamic programs too, and finds their libraries
 .IP libc
-musl: system calls, standard I/O, etc. (2); libc.a is for the static programs
-.IP libcrypt
-.IP libdl
-.IP libm
-.IP libpthread
-.IP libresolv
-.IP librt
-.IP libutil
-.IP libxnet
-empty: all of it is in libc, but builds ask for them by name
+musl: system calls, standard I/O, etc. (2); libc.a is for the static programs.
+It has libm, libpthread and the like in it, as
+.IR ld (1)
+knows
 .IP libgcc_s
 .IP libgcc_s_asneeded
 GCC's own: what the processor cannot do in one instruction
@@ -634,157 +624,48 @@ GCC's own: what the processor cannot do in one instruction
 GCC's, for memory that threads share
 .IP libstdc++
 the C++ library
-.IP libbfd
-.IP libsframe
-binutils' own: object files, instructions, and the tables in them
 .IP liblua
-.IP liblpeg
-Lua, for mpv and vis; and its patterns, for vis
-.IP libnl-3
-.IP libnl-genl-3
-speaks to the kernel about the network, for wpa_supplicant
+Lua, for mpv and vis
 .IP libncursesw
-.IP libpanelw
 draws on a terminal
 .IP libffi
-calls a function known only as the program runs, for Python and GLib
-.IP libelf
-reads object files, for the kernel's build
-.IP libpcre2
-regular expressions, Perl's way
+calls a function known only as the program runs, for Python and GTK
 .IP libsqlite3
-a database in one file, for newsraft and Python
+a database in one file, for newsraft, Python and Firefox
 .IP libexpat
 reads XML
-.IP libevent
-.IP libevent_pthreads
-waits for many things at once, for transmission
 .IP libz
-.IP libbz2
-.IP liblzma
 .IP libzstd
-make data smaller: gzip's, bzip2's, xz's and zstd's
-.IP libcrypto
-.IP libssl
+make data smaller: gzip's way, bzip2's and xz's; and zstd's
 .IP libtls
-LibreSSL: secret letters, for curl, git and ffmpeg
+LibreSSL: secret letters, for curl, Python and others
 .IP libcurl
 gets a file from an address
-.IP libglib
-.IP libgobject
-.IP libgio
-.IP libgmodule
-GLib: what GTK stands on
-.IP libgtk
-.IP libgdk
-GTK 3: Firefox's menus and buttons
-.IP libgdk_pixbuf
-GTK's pictures
-.IP libatk
-what GTK would tell a screen reader: it and Firefox do not start without it
-.IP libpango
-.IP libpangocairo
-.IP libpangoft2
-lays out text, for GTK
-.IP libcairo
-.IP libcairo-gobject
-draws lines and shapes
-.IP libpixman
-draws one picture on another
-.IP libharfbuzz
-.IP libfribidi
-shape letters; and write from right to left
+.IP libX11
+how a program speaks to X. X's makers have it in thirteen pieces, and here it is one
+.IP libXft
+letters on X, for dwm, st, dmenu, nsxiv and notify-send
 .IP libfreetype
-.IP libfontconfig
-draw letters; and find a font by name
-.IP libudev
-libudev-zero: tells X and libinput of the devices, as udev is not here
-.IP libinput
-.IP libevdev
-.IP libmtdev
-keyboard, touchpad and mouse, for X
-.IP libxkbcommon
-.IP libxkbcommon-x11
-.IP libxkbfile
-what each key means
-.IP libasound
-ALSA's: opens the sound card, for sndiod
-.IP libsndio
-how programs play through sndiod; Firefox looks for it under the name of version 7
-.IP libsbc
-Bluetooth headphones' sound
-.IP libavcodec
-.IP libavformat
-.IP libavutil
-.IP libavfilter
-.IP libavdevice
-.IP libswresample
-.IP libswscale
-ffmpeg: films and sound
-.IP libdav1d
-films in AV1
-.IP libass
-.IP libplacebo
-subtitles, and colours, for mpv
-.IP libImlib2
-pictures, for nsxiv and hsetroot
-.IP libexif
-which way up a photograph is, for nsxiv
+what draws letters: FreeType, fontconfig, which finds a font by name,
+HarfBuzz, which shapes them, and FriBidi, which writes from right to left
 .IP libpng
-.IP libpng16
-.IP libjpeg
-.IP libgif
-.IP libwebp
-.IP libwebpdemux
-.IP libwebpmux
-.IP libsharpyuv
-each kind of picture
-.IP libleptonica
-finds the text in a picture, for tesseract
-.IP libmupdf
-.IP libgumbo
-PDF and EPUB files; and HTML
+each kind of picture: PNG, JPEG, GIF and WebP
+.IP libImlib2
+pictures, for nsxiv, hsetroot, notify-send and st
 .IP libGL
 .IP libEGL
 .IP libGLESv2
 .IP libgbm
 .IP libgallium
-mesa: draws with the GPU. libepoxy and Firefox load libGLESv2 by name
-.IP libepoxy
-finds OpenGL's functions, for X and GTK
+mesa: draws with the GPU. X and Firefox load them by name
 .IP libdrm
-.IP libdrm_intel
-.IP libpciaccess
-speak to the GPU, and find it
+speaks to the GPU
 .IP libva
-.IP libva-drm
-.IP libva-x11
 films decoded by the GPU
-.IP libxcvt
-the modes of a screen
-.IP libxshmfence
-tells X when a picture is ready
-.IP libX11
-how a program speaks to X. X's makers have it in twelve pieces, and here it is one.
-Firefox comes already built, and asks for each by its name:
-it has links to this one in its own directory
-.IP libxcb-util
-.IP libxcb-image
-.IP libxcb-keysyms
-.IP libxcb-render-util
-.IP libxcb-icccm
-small helpers of libX11, for ScanTailor
-.IP libXtst
-.IP libXpresent
-.IP libXxf86vm
-more of the same, each for one program: xdotool, mpv and the GPU drivers
-.IP libXau
-who may draw on the display
-.IP libXft
-letters on X, for dwm, st, dmenu, nsxiv and notify-send
-.IP libXfont2
-.IP libfontenc
-X's own old fonts, which the display server needs to start
+.IP libavcodec
+ffmpeg: films and sound
+.IP libsndio
+how programs play through sndiod, and how that opens the sound card, which is ALSA's part
 .RE
 .IP /lost+found/
 files that
@@ -857,33 +738,33 @@ the sayings
 .RE
 .RE
 .IP include/
-standard #include files, and each library's
+standard #include files, and each library's.
+The kernel's, as linux and asm, are links to where its build makes them,
+/usr/src/sys/obj
 .IP lib/
 what programs keep for themselves: data, helpers, and their defaults (/etc has only what you edit)
 .RS
 .IP X11/
 its error messages, colours and keyboards
 .IP alsa/
-how libasound opens a sound card
+how libsndio opens a sound card
 .IP applications/
 which files a program opens, for GTK's menus
 .IP build/
-the tools only builds run: cc, which copies what it compiled before; yacc, m4 and flex, GNU's grep and sed, meson, the *-config scripts, ...
+the tools only builds run: cc, which copies what it compiled before; yacc, m4 and flex, GNU's grep and sed, meson, ...
 .IP cmus/
 its plugins and colours
 .IP firefox/
-a program that comes already built, in a directory of its own
+a program that comes already built, in a directory of its own;
+and GTK, its menus and buttons, which nothing else loads
 .IP font/
-the fonts, and fontconfig's settings
-.IP gio-launch-desktop
-starts a program, for GLib
+the fonts, and fontconfig's settings, fonts.conf
 .IP git-core/
 git's commands that are not in git itself, and what it runs on the other side
 .IP glib/
-GTK's settings: schemas/gschemas.compiled is their index; written by
-.IR makeall (8)
+GTK's settings, compiled
 .IP hotplugd/
-tells libudev of the devices at boot, and a disk's name,
+tells X of the devices at boot, and a disk's name,
 .IR hotplugd (8)
 .IP icons/
 the pointer
@@ -898,10 +779,8 @@ helpers of
 open a link, and quote a name
 .IP libinput/
 the faults of each touchpad
-.IP pkgconfig/
-how to build with what has only headers
-.IP python*/
-its modules
+.IP python*.zip
+its modules, in one file
 .IP ssl/
 the CA certificates: whom to believe on the web
 .IP st-copyout
@@ -913,12 +792,10 @@ copy the output of a command, and open a link
 what each terminal can do
 .IP tessdata/
 how English and Italian letters look, for tesseract
-.IP themes/
-GTK's keys
 .IP transmission/
 its web page
 .IP vis/
-how it colours each language, in Lua; and its helpers
+its settings, in Lua, its helpers, and lexers.lua, which says how to colour each language
 .IP xkeyboard-config/
 the keyboards' layouts
 .RE

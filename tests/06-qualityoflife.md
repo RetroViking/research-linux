@@ -53,7 +53,7 @@ For every patch in cmd, lib and sys: will the next release make us touch it agai
 - Will it still apply? Don't wait for the release to say so: `./patches` tries them all now, on each upstream's development branch, in a minute. That a patch applies doesn't mean that it's right: read what upstream changed around it. A conflict there may be with the next major version alone (transmission's): the branch of the next release says more.
 - Can it be made to last? In this order: send it upstream (bugreports.md), as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
 
-  What a patch waits for goes into its own message, as libxkbcommon's says "it goes with 1.14: git rebase --skip". `makeall` shows it where the patch stops a release, and nobody has to remember it.
+  What a patch waits for goes into its own message, as libxkbcommon's did: "it goes with 1.14: git rebase --skip". `makeall` shows it where the patch stops a release, and nobody has to remember it.
 
   Three examples. mesa's took a file out of a list where upstream then added another: it names its own files now, and leaves upstream's list alone. musl's said `< 0x60` where upstream then wrote `<= 0x5f`: it's upstream's own commit now, which goes by itself. mupdf's changed the end of a function, where upstream then added lines: it's one block of its own now, which does the same as the library loads.
 
