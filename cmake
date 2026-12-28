@@ -68,7 +68,7 @@ up() {
 	if	{	sed s/.// $P/files
 			echo usr/src/$P/files
 			echo usr/src/$P/version
-		} | bsdtar --zstd --numeric-owner -cnf $t/$p.tar.zst \
+		} | tar --zstd --numeric-owner -cnf $t/$p.tar.zst \
 			-C / -T - &&
 		test "$1" &&
 		if test "$2"
@@ -109,12 +109,12 @@ tag() {
 	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
 }
 
-# saved first, as bsdtar takes a failed download for an empty archive
+# saved first, as tar takes a failed download for an empty archive
 # UTF-8, as in C it fails on names that are not ASCII
 unpack() {
 	curl -fLo $D/a $1
 	shift
-	LC_ALL=en_US.UTF-8 bsdtar -xf $D/a "$@"
+	LC_ALL=en_US.UTF-8 tar -xf $D/a "$@"
 	rm $D/a
 }
 
@@ -133,14 +133,14 @@ void=https://repo-default.voidlinux.org/current/musl
 void() {
 	mkdir $D/x
 	curl -fsL $void/x86_64-musl-repodata |
-		bsdtar -xOf - index.plist >$D/i
+		tar -xOf - index.plist >$D/i
 	for q
 	do	f=`sed -n "s|.*<string>\($q-[0-9][^-<]*_[0-9]*\)<.*|\1|p" $D/i |
 			head -1`.x86_64-musl.xbps
 		curl -fLo $D/a $void/$f
 		grep -q `sha256sum $D/a | sed 's/ .*//'` $D/i ||
 		die "$p: $f is not what Void's index says"
-		bsdtar -xf $D/a -C $D/x ./usr
+		tar -xf $D/a -C $D/x ./usr
 	done
 	rm $D/i $D/a
 }
@@ -283,13 +283,13 @@ esac
 case $opt in
 -r)	test -f files || die "$p: not installed"
 	# what is there, as one cut short has deleted some already
-	# a file first, as a pipe hides what bsdtar could not read
-	# --uid, or bsdtar drops the setuid bit
+	# a file first, as a pipe hides what tar could not read
+	# --uid, or tar drops the setuid bit
 	while read f
 	do	test -f "$f" -o -d "$f" -o -h "$f" && echo "${f#/}"
-	done <files | bsdtar --uid `id -u` --gid `id -g` -cnf $D/a \
+	done <files | tar --uid `id -u` --gid `id -g` -cnf $D/a \
 		-C / -T -
-	bsdtar -xpf $D/a -C $D
+	tar -xpf $D/a -C $D
 	rm $D/a
 esac
 
@@ -528,10 +528,10 @@ then	cd $D
 	case $s in ?*) doas chmod u+s $s; esac
 fi
 
-# what is there, and the same: bsdtar has \040 for a blank, \133 for [
+# what is there, and the same: tar has \040 for a blank, \133 for [
 o='!all,mode,uid,gid,type,link,size,cksum'
 for i in $D /
-do	sed s/.// files.new | bsdtar -cnf - --format=mtree \
+do	sed s/.// files.new | tar -cnf - --format=mtree \
 		--options "$o" -C $i -T - 2>/dev/null
 done | sort | uniq -d | sed -n '/^\.\//{
 	s|^\.\([^ ]*\) .*|\1|

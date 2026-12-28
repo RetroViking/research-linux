@@ -3,6 +3,11 @@
 # i the text after the preprocessor, e its ending, k the name of what is kept
 # m the options for the list that make reads, which the preprocessor writes
 r=/bin/${0##*/} c= o= s= x=
+case $r in
+*/c++)	r=/bin/g++;;
+*/c99)	r=/bin/cc
+	set -- -std=c99 "$@"
+esac
 for a
 do	case $x in
 	?*)	case $x in -o) o=$a; esac

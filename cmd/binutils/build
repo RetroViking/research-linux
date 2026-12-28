@@ -1,10 +1,12 @@
 # rm: the tooldir's copies; ld.bfd is ld, and strings sbase's
+# addr2line reads debugging tables, which are not here, and nm -C does c++filt
 url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
 ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
 deps=flex
 static=musl
 skip='gas/testsuite ld/testsuite gprofng'
 rm='usr/x86_64-pc-linux-musl bin/strings bin/ld.bfd bin/gprof bin/elfedit
+	bin/addr2line bin/c++filt usr/man/man1/objcopy.1
 	usr/man/man1/dlltool.1 usr/man/man1/windmc.1 usr/man/man1/windres.1
 	lib usr/include'
 
@@ -29,4 +31,7 @@ build() {
 	# or its subdirectories run makeinfo
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D
+	# only builds run it
+	mkdir -p $D/usr/lib/build
+	mv $D/bin/objcopy $D/usr/lib/build
 }

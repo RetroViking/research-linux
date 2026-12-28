@@ -16,7 +16,7 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 	# _p20261212 is a snapshot, -r3 Alpine's third build
 	for r in main community
 	do	curl -fsS $a/$r/x86_64/APKINDEX.tar.gz |
-			bsdtar -xOf - APKINDEX
+			tar -xOf - APKINDEX
 	done | sed -n 's/_p[0-9]*-r/-r/; s/-r[0-9]*$//; s/^[PV]://p' |
 		paste -d ' ' - -
 } | awk '

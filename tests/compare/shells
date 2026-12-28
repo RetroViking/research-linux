@@ -3,7 +3,7 @@
 #	status an error has
 import os, random, shutil, subprocess, sys, tempfile
 
-SH = {'dash': [os.environ.get('DASH', '/bin/dash')], 'ksh': ['/bin/ksh'],
+SH = {'dash': [os.environ.get('DASH', '/bin/sh')], 'ksh': ['/bin/ksh'],
 	'bash': ['/bin/bash', '--posix']}
 R = random.Random(int(os.environ.get('SEED', 1)))
 N = int(os.environ.get('N', 1500))

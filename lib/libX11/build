@@ -53,7 +53,7 @@ build() {
 	do	n="$n X11/extensions/$f.h"
 	done
 	while [ "$n" ]
-	do	(cd $p/include; bsdtar -cf - $n) | bsdtar -xf -
+	do	(cd $p/include; tar -cf - $n) | tar -xf -
 		n=`grep -rhoE '<X11/[^>]*>' X11 xcb | tr -d '<>' | sort -u |
 			while read f; do test -f $f || echo $f; done`
 	done

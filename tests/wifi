@@ -7,7 +7,7 @@ trap 'exit 1' 1 2 15
 : ours plays no access point
 if [ ! -x ap ]
 then	r=../../cmd/wpa_supplicant
-	git -C $r/src archive HEAD | bsdtar -xf - -C $T
+	git -C $r/src archive HEAD | tar -xf - -C $T
 	{	sed -n 's/^	CONFIG_/CONFIG_/p' $r/build
 		echo CONFIG_AP=y
 	} >$T/wpa_supplicant/.config

@@ -38,7 +38,7 @@ M
 !
 	chmod 755 configure
 	cd ..
-	bsdtar -czf lb-$1.tar.gz lb-$1
+	tar -czf lb-$1.tar.gz lb-$1
 	rm -r lb-$1
 	echo "<a href=lb-$1.tar.gz>" >>index.html
 }
@@ -81,7 +81,7 @@ setup() {
 	*POST*)	echo sent $n >>$T/sent
 		>$T/has/$n
 		for a
-		do	case $a in /*.zst) bsdtar -tf $a | sort >>$T/sent; esac
+		do	case $a in /*.zst) tar -tf $a | sort >>$T/sent; esac
 		done;;
 	*)	echo -n '{"upload_url":"https://up/assets{?name,label}",'
 		for f in $T/has/*
@@ -95,7 +95,7 @@ setup() {
 	chmod 755 $T/bin/*
 
 	# ga, from git: links, a setuid command, a -config, what trim drops
-	# and [, as bsdtar writes it \133
+	# and [, as tar writes it \133
 	cd $U/ga
 	git init -q
 	echo 'int main(void) { return 0; }' >ga.c

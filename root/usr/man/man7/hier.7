@@ -33,8 +33,6 @@ the display server, which lets programs draw on the screen
 a display server without a screen, to test a program
 .IP [
 test, by the name that scripts write in an if
-.IP addr2line
-the line of source that an address in a program comes from
 .IP ar
 puts object files in an archive, cf lib*.a
 .IP as
@@ -48,16 +46,8 @@ GNU's shell, for Claude Code, and the script that edits the kernel's configurati
 .IP bc
 .IP dc
 calculators
-.IP bsdtar
-.IP tar
-puts files in an archive, and takes them out
 .IP bt
 your Bluetooth headphones: pairs and connects them
-.IP c++
-.IP g++
-the C++ compiler
-.IP c++filt
-makes C++'s names readable
 .IP cal
 the calendar
 .IP calendar
@@ -66,8 +56,8 @@ reminds you of the dates in your file calendar, by mail
 joins files
 .IP cc
 .IP gcc
-.IP c99
-the C compiler, cf /lib/gcc
+.IP g++
+the C compiler, and that of C++, cf /lib/gcc
 .IP chgrp
 .IP chown
 change whose a file is
@@ -76,10 +66,7 @@ changes who may read, write or run a file
 .IP chroot
 runs a program in another root
 .IP cksum
-.IP md5sum
-.IP sha1sum
 .IP sha256sum
-.IP sha512sum
 a file's fingerprint
 .IP clipkeep
 keeps what you copied, when the program you copied it from ends
@@ -98,9 +85,6 @@ copies
 gets a file from an address
 .IP cut
 columns of a file
-.IP dash
-.IP sh
-the shell that runs scripts
 .IP date
 the time
 .IP dd
@@ -155,8 +139,6 @@ one at a time: a lock for scripts
 breaks long lines
 .IP free
 how full the memory is
-.IP getconf
-the system's limits, for builds
 .IP git
 keeps the history of sources, cf /usr/lib/git-core
 .IP grep
@@ -174,8 +156,6 @@ the picture behind the windows
 what is running, and what it costs
 .IP id
 who you are
-.IP install
-copies a file, and sets its owner and mode, for builds
 .IP ip
 the network's addresses and devices
 .IP join
@@ -248,9 +228,8 @@ keeps a program running after you leave: a shell script, as in v7
 shows a message in the corner of the screen
 .IP nsxiv
 shows pictures
-.IP objcopy
 .IP objdump
-copy an object file, and show what it holds
+what an object file holds, down to its instructions
 .IP od
 a file's bytes as numbers
 .IP passwd
@@ -302,8 +281,8 @@ edits text as it passes
 counts
 .IP setsid
 runs a program apart from the terminal
-.IP xkbcomp
-the keyboard's layout, for X and ch
+.IP sh
+the shell that runs scripts
 .IP size
 how large a program's parts are
 .IP sleep
@@ -328,6 +307,8 @@ how the terminal behaves
 becomes another user
 .IP sync
 writes to the disk what is in memory
+.IP tar
+puts files in an archive, and takes them out of any kind
 .IP tee
 copies its input to a file as it passes
 .IP tesseract
@@ -385,6 +366,8 @@ types and clicks for you
 hides the pointer as you type
 .IP xinit
 starts X
+.IP xkbcomp
+the keyboard's layout, for X and ch
 .IP xprop
 a window's properties, and the text of the bar, for status
 .IP xrandr
@@ -436,7 +419,7 @@ keyboard, touchpad and mouse, for X and
 .IR keyd (1)
 .IP kmsg
 the kernel's messages, for
-.IR dmesg (1)
+.IR dmesg (8)
 .IP ptmx
 .IP pts/
 pseudo-terminals, for
@@ -753,7 +736,7 @@ how libsndio opens a sound card
 .IP applications/
 which files a program opens, for GTK's menus
 .IP build/
-the tools only builds run: cc, which copies what it compiled before; yacc, m4 and flex, GNU's grep and sed, meson, ...
+the tools only builds run: cc, which copies what it compiled before; install, yacc, m4 and flex, GNU's grep and sed, meson, ...
 .IP cmus/
 its plugins and colours
 .IP firefox/

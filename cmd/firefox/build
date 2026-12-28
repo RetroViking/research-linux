@@ -1,5 +1,5 @@
 # rm: reports to Mozilla, the updater's list, the AI, a second emoji font
-ver='curl -fsL $void/x86_64-musl-repodata | bsdtar -xOf - index.plist |
+ver='curl -fsL $void/x86_64-musl-repodata | tar -xOf - index.plist |
 	sed -n "s|.*>firefox-\([0-9][0-9._]*\)</string>|\1|p" | head -1'
 deps='gtk3 ffmpeg freetype libpng libX11 libva sndio python'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files

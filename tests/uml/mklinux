@@ -14,7 +14,7 @@ mkdir -p $t/linux/arch $t/e2
 trap 'rm -rf $t' 0
 ln -s $s/[!a]* $t/linux
 ln -s $s/arch/[!u]* $t/linux/arch
-git -C $s archive HEAD arch/um | bsdtar -xf - -C $t/linux
+git -C $s archive HEAD arch/um | tar -xf - -C $t/linux
 cd $t/linux
 make YACC=yacc ARCH=um O=$t/obj KCONFIG_ALLCONFIG=$h/config allnoconfig
 grep '^CONFIG.*=[y"]' $h/config | grep -vxFf $t/obj/.config && exit 1

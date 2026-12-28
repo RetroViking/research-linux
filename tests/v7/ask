@@ -18,7 +18,7 @@ with open(d + '/ini', 'w') as f:
 		'set rp0 noautosize\natt rp0 disk\n' + tape + 'boot rp0\n')
 if tape:
 	# each record between its lengths, and a mark, a length of 0, at the end
-	t = subprocess.run(['bsdtar', '--format=v7', '--uid', '0', '--gid', '0',
+	t = subprocess.run(['tar', '--format=v7', '--uid', '0', '--gid', '0',
 		'-cf', '-', '-C', src, '.'], stdout=subprocess.PIPE, check=True).stdout
 	with open(d + '/in', 'wb') as f:
 		for i in range(0, len(t), 10240):
@@ -82,5 +82,5 @@ if tape:
 	while n := int.from_bytes(b[i:i+4], 'little'):
 		t += b[i+4:i+4+n]
 		i += n + 8
-	subprocess.run(['bsdtar', '-xf', '-', '--strip-components', '1',
+	subprocess.run(['tar', '-xf', '-', '--strip-components', '1',
 		'-C', dst], input=t, check=True)

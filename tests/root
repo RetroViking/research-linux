@@ -5,15 +5,15 @@ make)	doas rm -rf $R
 	mkdir -p $R/dev $R/mnt $R/proc $R/sys $R/tmp $R/usr/$USER \
 		$R/usr/src/obj $R/usr/src/sys/obj/usr || exit
 	(	cd /
-		doas bsdtar --numeric-owner -cf - bin etc lib usr/bin \
+		doas tar --numeric-owner -cf - bin etc lib usr/bin \
 			usr/doc usr/games usr/include usr/lib usr/man \
 			usr/pub usr/spool
-	) | doas bsdtar --numeric-owner -xpf - -C $R
+	) | doas tar --numeric-owner -xpf - -C $R
 	cd /usr/src
-	bsdtar -cf - \
+	tar -cf - \
 		--exclude '*/old' --exclude '*/src' \
 		--exclude ./obj --exclude ./sys/obj . |
-		bsdtar -xpf - -C $R/usr/src
+		tar -xpf - -C $R/usr/src
 	cp -R sys/obj/usr/include $R/usr/src/sys/obj/usr
 	: it sends nothing to GitHub
 	ed -s $R/usr/src/cmake <<-\!

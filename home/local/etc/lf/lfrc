@@ -49,10 +49,10 @@ cmd open &{{
 cmd extract %{{
 	set -f
 	case `(echo No; echo Yes) | dmenu -i -p 'Extract files?'` in
-	Yes)	: aside first, as bsdtar writes over what is here
+	Yes)	: aside first, as tar writes over what is here
 		for f in $fx
 		do	d=`mktemp -d -p .`
-			bsdtar -xvf "$f" -C $d &&
+			tar -xvf "$f" -C $d &&
 			find $d ! -path $d -prune -exec safe mv {} . \;
 			rm -rf $d
 		done
@@ -64,7 +64,7 @@ cmd zip ${{
 	test "$fx"
 	: -T, as an argument @name is an archive to copy, and -name an option
 	printf '%s\n' $fx | sed 's|.*/||' |
-		bsdtar -a -cf "${1:-archive_`date +%Y%m%d_%H%M%S`}".zip -T -
+		tar -a -cf "${1:-archive_`date +%Y%m%d_%H%M%S`}".zip -T -
 	lf -remote "send $id unselect"
 }}
 

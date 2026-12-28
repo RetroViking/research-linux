@@ -10,8 +10,10 @@
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
 ^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i: the Edit tool, ed -s, or another file and mv
 ^file -[^f]	! file -b f | grep -q 'cannot stat'	file has only -f: it prints the name, a tab and v7's words, and mime prints the MIME type alone
-^(nl|tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v nl || command -v column || command -v lsblk	not here: pr -tn for nl, /usr/games/fortune f for shuf -n1 f, bsdtar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
+^(nl|tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v nl || command -v column || command -v lsblk	not here: pr -tn for nl, /usr/games/fortune f for shuf -n1 f, tar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
 ^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
+^bsdtar( |$)	command -v bsdtar	it is tar here, that of libarchive, which opens every kind
+^(install|objcopy|getconf|md5sum|sha1sum|sha512sum|c99)( |$)	command -v objcopy || command -v md5sum || command -v getconf	for builds alone, in /usr/lib/build; cksum and sha256sum are in /bin
 ^/etc/mount .*(rbind| --[a-z])	! /etc/mount -o rbind f f && strings /etc/mount | grep -qx rbind	mount has no rbind, and no long options: /etc/mount -B -R for all of a tree, and -o bind for one directory
 ^ps (-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time

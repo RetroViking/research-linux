@@ -5,5 +5,7 @@ static=musl
 
 build() {
 	std
-	ln -s dash $D/bin/sh
+	# v7's name
+	mv $D/bin/dash $D/bin/sh
+	mv $D/usr/man/man1/dash.1 $D/usr/man/man1/sh.1
 }

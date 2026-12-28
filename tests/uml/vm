@@ -32,7 +32,7 @@ if not os.path.isdir(q):
 		f=`curl -fsS $a/main/x86_64/ |
 			sed -n 's/.*href="\\(apk-tools-static-[^"]*\\)".*/\\1/p'`
 		curl -fsSLo a $a/main/x86_64/$f
-		bsdtar -xf a sbin/apk.static
+		tar -xf a sbin/apk.static
 		mkdir -p q/etc/apk
 		printf '%s\\n' $a/main $a/community >q/etc/apk/repositories
 		SSL_CERT_FILE=/usr/lib/ssl/cert.pem sbin/apk.static -q \\
