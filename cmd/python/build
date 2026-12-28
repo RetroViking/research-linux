@@ -10,8 +10,8 @@ conf='
 	ac_cv_prog_cc_g=no MODULE_BUILDTYPE=static
 	BZIP2_CFLAGS=-I/usr/include BZIP2_LIBS=-lz
 '
-rm='bin/idle3* bin/pydoc3* usr/include/python3.*/internal
-	lib/pkgconfig/python*-embed.pc'
+# its headers would only serve pip, to compile a module from its source
+rm='bin/idle3* bin/pydoc3* usr/include lib/pkgconfig'
 
 build() {
 	p=$PWD/python
