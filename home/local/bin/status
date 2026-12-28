@@ -11,10 +11,13 @@ B=`echo /sys/class/power_supply/BAT?*`
 W=`echo /sys/class/net/w*`
 H=/sys/class/bluetooth/hci0
 echo 0 >$T
-ts= tsp= torr=1
 
 while :
-do	case $tsp in
+do	otd=$td
+	td=`date '+%d %b (%a), %R'`
+	# each minute too, as the web page of transmission sends no signal
+	test "$td" = "$otd" || torr=1
+	case $tsp in
 	1)	tsp= r=0 q=0
 		while read _ s _
 		do	case $s in
@@ -39,8 +42,6 @@ do	case $tsp in
 		test $t -gt 0 && t="  TORR $t  ::" || t=
 	esac
 
-	otd=$td
-	td=`date '+%d %b (%a), %R'`
 	read net <$W/operstate
 	case $net in
 	up)	read g <$T

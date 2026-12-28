@@ -1,6 +1,6 @@
 #!/bin/sh
 : unfinished ones are kept apart, as watchlater sorts what is in torrents
-: the bar reads transmission only when signaled, so here once it has ended
+: the bar looks each minute, and at once when signaled, as here at its end
 {	transmission-daemon -f -w $HOME/srv/media/torrents \
 		--incomplete-dir $HOME/srv/media/incomplete
 	pkill -12 status
