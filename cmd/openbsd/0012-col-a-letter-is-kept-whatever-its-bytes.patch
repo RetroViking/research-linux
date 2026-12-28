@@ -9,9 +9,27 @@ FreeBSD's.  A byte that is none is ignored, as other rubbish is.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
+ usr.bin/col/col.1 |  6 ++++++
  usr.bin/col/col.c | 20 +++++++++++++-------
- 1 file changed, 13 insertions(+), 7 deletions(-)
+ 2 files changed, 19 insertions(+), 7 deletions(-)
 
+diff --git a/usr.bin/col/col.1 b/usr.bin/col/col.1
+index cceebfe..eb4cdd9 100644
+--- a/usr.bin/col/col.1
++++ b/usr.bin/col/col.1
+@@ -132,6 +132,12 @@ sure the character set is correct when they are output.
+ If the input attempts to back up to the last flushed line,
+ .Nm
+ will display a warning message.
++.Sh ENVIRONMENT
++.Bl -tag -width LC_CTYPE
++.It Ev LC_CTYPE
++The character encoding, which decides which bytes form a character.
++Those that form none are discarded, and in the C locale so are all above 0177.
++.El
+ .Sh SEE ALSO
+ .Xr expand 1
+ .Sh HISTORY
 diff --git a/usr.bin/col/col.c b/usr.bin/col/col.c
 index 76182d2..a7de7ff 100644
 --- a/usr.bin/col/col.c

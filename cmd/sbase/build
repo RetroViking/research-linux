@@ -16,7 +16,7 @@ build() {
 	mkdir -p $D/etc $D/usr/lib/build
 	cd $D/bin
 	mv mknod cron ../etc
-	# only builds run these: nl that of dash, the sums the kernel's and gcc's
+	# only builds run these: dash's nl, the kernel's and gcc's the sums
 	mv nl getconf md5sum sha1sum sha512sum ../usr/lib/build
 	mv xinstall ../usr/lib/build/install
 }
