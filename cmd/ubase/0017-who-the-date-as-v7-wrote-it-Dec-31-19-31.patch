@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 15:04:33 +0200
+Subject: [PATCH] who: the date as v7 wrote it, Dec 31 19:31
+
+Its columns too: a name of 8 letters, a line of 8, and then the date,
+which has no year, as whoever is logged in came this year.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ who.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/who.c b/who.c
+index 8251b8f..7e4a6c3 100644
+--- a/who.c
++++ b/who.c
+@@ -20,7 +20,7 @@ main(int argc, char *argv[])
+ {
+ 	struct utmp usr;
+ 	FILE *ufp;
+-	char timebuf[sizeof "yyyy-mm-dd hh:mm"];
++	char timebuf[sizeof "Mmm dd hh:mm"];
+ 	char *tty, *file = UTMP_PATH;
+ 	int mflag = 0, lflag = 0;
+ 	time_t t;
+@@ -68,8 +68,8 @@ main(int argc, char *argv[])
+ 		if (!!strcmp(usr.ut_name, "LOGIN") == lflag)
+ 			continue;
+ 		t = usr.ut_time;
+-		strftime(timebuf, sizeof timebuf, "%Y-%m-%d %H:%M", localtime(&t));
+-		printf("%-8s %-12s %-16s\n", usr.ut_name, usr.ut_line, timebuf);
++		strftime(timebuf, sizeof timebuf, "%b %e %H:%M", localtime(&t));
++		printf("%-8.8s %-8.8s%s\n", usr.ut_name, usr.ut_line, timebuf);
+ 	}
+ 	fclose(ufp);
+ 	return 0;
