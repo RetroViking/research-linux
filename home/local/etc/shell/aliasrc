@@ -36,7 +36,7 @@ alias \
 	t=tsp \
 	ffmpeg='ffmpeg -hide_banner'
 
-# claude as it has always looked here: truecolor changes its colors
+# claude as it has always looked here: st says truecolor, which changes it
 alias \
 	claude='COLORTERM= claude' \
 	ls='ls -h' \

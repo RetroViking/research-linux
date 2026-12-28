@@ -1,27 +1,24 @@
 # vim:ft=conf
-# pattern  icon  color
-# the color is the name's too, through LF_COLORS, made at login
-# with none, both have that of fi: amber, from Luke Smith's ranger
-# purple are pictures and devices, grey links, indigo what can go
+# pattern  icon, in the color of the name, which is in colors
 # types win over names, names over extensions
 # names match whole and by case, extensions in any case, NAME.* never (r42)
 # the icons need a Nerd Font
 
 # file types
-ln                       38;2;132;100;98
-or                       01;38;2;164;42;42
-di                       01;38;2;164;100;42
-tw                       01;38;2;164;100;42
-ow                       01;38;2;164;100;42
-st                       01;38;2;164;100;42
-pi                     󰟥  38;2;107;80;100
-so                       38;2;107;80;100
-bd                       38;2;107;80;100
-cd                       38;2;107;80;100
-su                       38;2;164;100;42
-sg                       38;2;164;100;42
-ex                       38;2;164;100;42
-fi                       38;2;164;100;42
+ln                     
+or                     
+di                     
+tw                     
+ow                     
+st                     
+pi                     󰟥
+so                     
+bd                     
+cd                     
+su                     
+sg                     
+ex                     
+fi                     
 
 # folders by name
 ~                      
@@ -130,46 +127,46 @@ node_modules/          
 *vimrc                 
 
 # images
-*.jpg                    38;2;107;80;100
-*.jpeg                   38;2;107;80;100
-*.jfif                   38;2;107;80;100
-*.mjpg                   38;2;107;80;100
-*.mjpeg                  38;2;107;80;100
-*.png                    38;2;107;80;100
-*.gif                    38;2;107;80;100
-*.webp                   38;2;107;80;100
-*.avif                   38;2;107;80;100
-*.heic                   38;2;107;80;100
-*.heif                   38;2;107;80;100
-*.jxl                    38;2;107;80;100
-*.bmp                    38;2;107;80;100
-*.ico                    38;2;107;80;100
-*.pbm                    38;2;107;80;100
-*.pgm                    38;2;107;80;100
-*.ppm                    38;2;107;80;100
-*.tga                    38;2;107;80;100
-*.xbm                    38;2;107;80;100
-*.xpm                    38;2;107;80;100
-*.tif                    38;2;107;80;100
-*.tiff                   38;2;107;80;100
-*.svg                    38;2;107;80;100
-*.svgz                   38;2;107;80;100
-*.mng                    38;2;107;80;100
-*.pcx                    38;2;107;80;100
-*.xwd                    38;2;107;80;100
-*.yuv                    38;2;107;80;100
-*.cgm                    38;2;107;80;100
-*.emf                    38;2;107;80;100
-*.flc                    38;2;107;80;100
-*.fli                    38;2;107;80;100
-*.gl                     38;2;107;80;100
-*.dl                     38;2;107;80;100
-*.dng                    38;2;107;80;100
-*.cr2                    38;2;107;80;100
-*.nef                    38;2;107;80;100
-*.arw                    38;2;107;80;100
-*.xcf                    38;2;107;80;100
-*.kra                    38;2;107;80;100
+*.jpg                  
+*.jpeg                 
+*.jfif                 
+*.mjpg                 
+*.mjpeg                
+*.png                  
+*.gif                  
+*.webp                 
+*.avif                 
+*.heic                 
+*.heif                 
+*.jxl                  
+*.bmp                  
+*.ico                  
+*.pbm                  
+*.pgm                  
+*.ppm                  
+*.tga                  
+*.xbm                  
+*.xpm                  
+*.tif                  
+*.tiff                 
+*.svg                  
+*.svgz                 
+*.mng                  
+*.pcx                  
+*.xwd                  
+*.yuv                  
+*.cgm                  
+*.emf                  
+*.flc                  
+*.fli                  
+*.gl                   
+*.dl                   
+*.dng                  
+*.cr2                  
+*.nef                  
+*.arw                  
+*.xcf                  
+*.kra                  
 *.psd                  
 *.psb                  
 *.ai                   
@@ -479,20 +476,20 @@ node_modules/          
 *.sfv                  
 
 # temporary and backup files
-*.bak                    38;2;75;60;107
-*.old                    38;2;75;60;107
-*.orig                   38;2;75;60;107
-*.rej                    38;2;75;60;107
-*.tmp                    38;2;75;60;107
-*.swp                    38;2;75;60;107
-*.pacnew                 38;2;75;60;107
-*.pacsave                38;2;75;60;107
-*.part                   38;2;75;60;107
-*.crdownload             38;2;75;60;107
-*.ytdl                   38;2;75;60;107
-*.!qb                    38;2;75;60;107
-*.lock                   38;2;75;60;107
-*.pid                    38;2;75;60;107
+*.bak                  
+*.old                  
+*.orig                 
+*.rej                  
+*.tmp                  
+*.swp                  
+*.pacnew               
+*.pacsave              
+*.part                 
+*.crdownload           
+*.ytdl                 
+*.!qb                  
+*.lock                 
+*.pid                  
 
 # binaries
 *.bin                  

@@ -1,5 +1,5 @@
 {{with .Message}}{{.}}{{else with .Stat -}}
-{{print "\033[38;2;132;100;98m" .Permissions "\033[38;2;164;100;42m" -}}
+{{print "\033[38;2;142;104;99m" .Permissions "\033[38;2;164;100;42m" -}}
 {{with .LinkCount}} {{.}}{{end -}}
 {{with .User}} {{.}}{{end -}}
 {{with .Group}} {{.}}{{end -}}
