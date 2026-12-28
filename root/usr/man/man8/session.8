@@ -1,31 +1,33 @@
-.TH VOL 8
+.TH SESSION 8
 .SH NAME
-vol \- the volume keys
+session \- run a command as who is at the screen
 .SH SYNOPSIS
-.B /etc/vol
-.B mute
-.br
-.B /etc/vol
-.I step
-.B +
-|
-.B \-
+.B /etc/session
+.I command
+[
+.I argument ...
+]
 .SH DESCRIPTION
-.IR Keyd (1)
-runs
-.I vol
-as root, when a volume key is pressed, as /etc/keyd/default.conf says.
-.I Vol
-runs
-.I ch vol
-with its arguments,
+Some things happen to the computer, and concern the person who sits at it:
+a volume key is pressed, or a screen is plugged in.
+The program that notices is root's, and has no display.
+.PP
+.I Session
+runs the
+.I command
 as the user that
 .IR who (1)
-has on the virtual terminal on screen,
-so that the sound changes, and the notification shows, in that user's session:
-through
+has on the virtual terminal on screen, through
 .IR doas (1),
-with that user's DISPLAY, XAUTHORITY, XDG_RUNTIME_DIR, XDG_CONFIG_HOME,
-XDG_STATE_HOME and PIX.
+with what a program needs to act there: DISPLAY, XAUTHORITY,
+the directories of XDG, PIX, and a PATH with the scripts of that user.
+If nobody is logged in there, it does nothing.
+.PP
+.IR Keyd (1)
+runs it for the volume keys, as /etc/keyd/default.conf says,
+because they must work in each program:
+/etc/session ch vol 3 +.
+.IR Hotplug (8)
+runs it when a screen is plugged in or out.
 .SH "SEE ALSO"
-keyd(1)
+keyd(1), hotplug(8)

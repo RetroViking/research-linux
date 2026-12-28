@@ -108,13 +108,13 @@ So go through what people ordinarily do with a laptop: plug in a screen, a proje
 
 This is no licence for the edge cases that STYLE.md's checklist hunts. The measure is whether an ordinary person would meet it in the first year. What the user has turned down is no gap either. Propose what takes a few lines, and put the rest in TODO.txt's LATER, with its cure: a gap that we know of and wrote down is a choice, and one that a stranger finds is not.
 
-The first two, of 2026-12-25. A cable did nothing, though the kernel had its driver and the bar a place for it: it works now. And dwm, dmenu and our `notify-send` know several screens, but nothing of ours calls `xrandr` to turn one on: that waits in LATER for a second screen.
+The first two, of 2026-12-25. A cable did nothing, though the kernel had its driver and the bar a place for it: it works now. And dwm, dmenu and our `notify-send` know several screens, but nothing of ours called `xrandr` to turn one on: `hotplug` does since 2026-12-28, by `menu screens`.
 
 Gone through on 2026-12-25, by reading the kernel's options and our scripts. What has a star was not tried on a real one.
 
 | What people do | Here |
 |---|---|
-| plug in a screen or a projector | nothing turns it on: LATER |
+| plug in a screen or a projector | the computer uses it alone; Super+F3 has the rest* |
 | plug in a cable | the computer uses it, before Wi-Fi* |
 | plug in a USB network card, or a phone as a modem | the computer uses it* |
 | plug in a mouse or a keyboard | works* |

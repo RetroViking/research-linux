@@ -36,17 +36,17 @@ And of our own:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- config.def.h | 219 ++++++++++++-----
+ config.def.h | 220 ++++++++++++-----
  drw.c        |   7 +-
  dwm.1        | 169 ++++++++-----
  dwm.c        | 653 ++++++++++++++++++++++++++++++++++++++++++++-------
- 4 files changed, 825 insertions(+), 223 deletions(-)
+ 4 files changed, 826 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..ac8301e 100644
+index d759236..994ae25 100644
 --- a/config.def.h
 +++ b/config.def.h
-@@ -1,117 +1,206 @@
+@@ -1,117 +1,207 @@
  /* See LICENSE file for copyright and license details. */
  
 +#define TERMINAL "st"
@@ -271,6 +271,7 @@ index d759236..ac8301e 100644
 +	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mountctl") },
 +	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "-u") },
 +	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
++	{ MODKEY,                       XK_F3,                    spawn,          RUN("menu", "screens") },
 +	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */
 +	{ MODKEY,                       XK_space,                 zoom,           {0} },
 +	{ MODKEY|ShiftMask,             XK_space,                 togglefloating, {0} },

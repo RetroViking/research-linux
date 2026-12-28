@@ -9,8 +9,11 @@ say() {
 : n what is turned, s signal for the bar, y already asked
 turn() {
 	test "${y:-`(echo No; echo Yes) |
-		dmenu -i -p "Turn $1 $n?"`}" = Yes && $3 &&
-	say $4 "$n $2" && sleep 1 && pkill -$s status
+		dmenu -i -p "Turn $1 $n?"`}" = Yes \
+	&& $3 \
+	&& say $4 "$n $2" \
+	&& sleep 1 \
+	&& pkill -$s status
 	exit
 }
 
@@ -74,6 +77,49 @@ sybil)
 	else	notify-send 'Script is missing'
 	fi;;
 
+screens)
+	: with auto, from hotplug, when a screen has come or gone
+	: l the panel of the laptop, o the other screen, f the last o
+	f=$XDG_RUNTIME_DIR/screens l=
+	: hotplug turns the panel off at boot, if another screen is there
+	for i in /sys/class/drm/*-eDP-* /sys/class/drm/*-LVDS-* \
+		/sys/class/drm/*-DSI-*
+	do	test -d $i && l=${i#*-} && echo detect >$i/status
+	done
+	test "$l" && x=`xrandr` || exit
+	o=`echo "$x" | sed -n "/^$l /d; s/ connected.*//p" | sed 1q`
+	: without f, what cat says is no name either
+	old=`cat $f 2>&1`
+	echo $o >$f
+	case $2,$o in
+	auto,$old)
+		exit;;
+	auto,)	c=None;;
+	auto,*)	c=Other;;
+	*,)	notify-send 'No other screen is connected'
+		exit;;
+	*)	c=`printf '%s\n' "Other screen alone ($o)" \
+			"This one alone ($l)" 'Both, side by side' \
+			'The same picture on both' | dmenu -i -p Screens`
+	esac
+	case $c in
+	None)	xrandr --auto;;
+	Other*)	xrandr --output $l --off \
+			--output $o --auto \
+			--scale 1x1;;
+	This*)	xrandr --output $o --off \
+			--output $l --auto;;
+	Both*)	xrandr --output $l --auto \
+			--output $o --auto \
+			--scale 1x1 --right-of $l;;
+	The*)	xrandr --output $l --auto
+		s=`xrandr | sed -n "/^$l /s/.* \([0-9]*x[0-9]*\)+.*/\1/p"`
+		xrandr --output $o --auto \
+			--scale-from $s --same-as $l;;
+	*)	exit
+	esac
+	setbg -s;;
+
 bt)
 	n=Bluetooth s=35
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/soft`" -ne 0 ]
@@ -102,13 +148,13 @@ bt)
 			exit
 		fi
 		x=`printf '%s\n' "$l" | cut -d' ' -f3- |
-			dmenu -i -l 10 -p 'Pair which device?'` &&
-		btdo pair "$x" &&
-		btdo connect "$x";;
+			dmenu -i -l 10 -p 'Pair which device?'` \
+		&& btdo pair "$x" \
+		&& btdo connect "$x";;
 	Forget*)
 		x=`printf '%s\n' "$l" | cut -d' ' -f3- |
-			dmenu -i -l 10 -p 'Forget which device?'` &&
-		btdo forget "$x" forgotten;;
+			dmenu -i -l 10 -p 'Forget which device?'` \
+		&& btdo forget "$x" forgotten;;
 	Turn*)	y=Yes
 		turn off disabled 'radio 2 1' bluetooth-off
 	esac;;

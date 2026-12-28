@@ -555,6 +555,9 @@ read first by every login shell,
 .IP rc
 shell program to bring the system up,
 .IR rc (8)
+.IP session
+runs a command as who is at the screen,
+.IR session (8)
 .IP shadow
 the passwords' hashes,
 .IR passwd (5);
@@ -577,9 +580,6 @@ who is logged in; written by
 .IR login (1),
 and emptied by
 .IR rc (8)
-.IP vol
-keyd's volume keys,
-.IR vol (8)
 .IP wpa_supplicant.conf
 the Wi-Fi networks,
 .IR wpa_supplicant.conf (5);
@@ -619,9 +619,6 @@ knows
 .IP libgcc_s
 .IP libgcc_s_asneeded
 GCC's own: what the processor cannot do in one instruction
-.IP libatomic
-.IP libatomic_asneeded
-GCC's, for memory that threads share
 .IP libstdc++
 the C++ library
 .IP liblua
@@ -635,8 +632,7 @@ a database in one file, for newsraft, Python and Firefox
 .IP libexpat
 reads XML
 .IP libz
-.IP libzstd
-make data smaller: gzip's way, bzip2's and xz's; and zstd's
+makes data smaller, in the ways of gzip, bzip2, xz and zstd
 .IP libtls
 LibreSSL: secret letters, for curl, Python and others
 .IP libcurl
@@ -840,6 +836,10 @@ mailboxes, written by
 .IP src/
 the system's source, a git repository
 .RS
+.IP .git/
+each version of it that there was
+.IP .gitignore
+what git leaves out: the sources of others, and what builds make
 .IP CLAUDE.md
 tells Claude Code to read README.md and STYLE.md
 .IP LICENSE

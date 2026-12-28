@@ -7,6 +7,27 @@ remove,net)
 	exec pkill -f "/(sdhcp|wpa_supplicant) .*$INTERFACE"
 esac
 
+case $SUBSYSTEM in
+drm)
+	# the laptop's panel: off at boot if another screen is there, so that
+	# the console and X take it for absent; on again once none is
+	s=detect p=
+	for i in /sys/class/drm/card*-*/status
+	do	read c <$i
+		case $i,$c in
+		*-eDP-*|*-LVDS-*|*-DSI-*)	p=$i;;
+		*,connected)	s=off
+		esac
+	done
+	case $ACTION,$s,$p in
+	add,off,?*|change,detect,?*)
+		echo $s >$p
+	esac
+	case $ACTION in
+	change)	/etc/session menu screens auto &
+	esac
+esac
+
 case $ACTION in
 add)	;;
 *)	exit
@@ -42,13 +63,20 @@ usb)
 		set -- *:*/driver
 		test -e $1 || echo auto >power/control
 	esac;;
+drm)
+	# for the menu of the screens
+	case $DEVPATH in
+	*-eDP-*|*-LVDS-*|*-DSI-*)
+		f=/sys$DEVPATH/status
+		own video 664
+	esac;;
 backlight)
 	f=/sys$DEVPATH/brightness
 	own video 664
 	# or 0 leaves the screen black until X
-	read b 2>/dev/null </etc/brightness &&
-	read m </sys$DEVPATH/max_brightness &&
-	echo $((b*20 > m ? b : m/20)) >$f
+	read b 2>/dev/null </etc/brightness \
+	&& read m </sys$DEVPATH/max_brightness \
+	&& echo $((b*20 > m ? b : m/20)) >$f
 esac
 
 case $DEVNAME in

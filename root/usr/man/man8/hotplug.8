@@ -23,7 +23,7 @@ As it starts, it has the kernel send an event for every device already there.
 .PP
 .I Hotplug
 gives the devices to the groups that use them:
-the GPU and the backlight to video,
+the GPU, the backlight and the laptop's own screen to video,
 input devices to input,
 sound cards to audio,
 the radios' switches to wheel.
@@ -40,10 +40,18 @@ when it gets one;
 for a Wi-Fi card, also
 .IR wpa_supplicant (8).
 When the card is unplugged, it stops them.
+If another screen is connected at boot, it turns off the laptop's own,
+so that the console and X start on the other alone, at its resolution.
+When a screen is plugged in or out later,
+it turns the laptop's on if there is no other,
+and has the session change over, by
+.IR session (8)
+and menu screens,
+.IR intro (1).
 It lets what is built in on USB, and has no driver here, as a webcam, sleep:
 awake, it would keep the whole bus awake.
 And it wakes the status bar
 when a Bluetooth controller comes,
 or a device connects or disconnects.
 .SH "SEE ALSO"
-rc(8)
+rc(8), session(8)

@@ -57,7 +57,7 @@ before it can come again. [06-qualityoflife](06-qualityoflife.md) says what to d
 
 `tidy` also names what is new in the home and begins with a dot. Such a directory comes from a program that ran
 without the variables of a login (`env -i`, `doas -u`, a chroot). Two did on 2026-12-27: Claude's tests, and
-`/etc/vol`, by which each press of a volume key made `~/.cache`. Deleting it is no cure: find who ran the program,
+`/etc/vol`, now `/etc/session`, by which each press of a volume key made `~/.cache`. Deleting it is no cure: find who ran the program,
 and give it the variables. The date of the directory says when.
 
 ## Comparing old and new
@@ -189,6 +189,12 @@ miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the co
 builds it for musl, 100 MB in 15 seconds: delete `~/local/var/cache/vm` after. It has no GPU: what mesa draws is seen on the
 real one alone.
 
+Two screens want a graphics card that our kernel does not know: QEMU's `virtio-vga`, with `max_outputs=2`, in the place of
+`-vga std`. So copy `sys/obj` to `sys/obj2`, add `CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the
+config, build there as `sys/build` does, some minutes, and name it in `KERNEL`. Then
+`echo on >/sys/class/drm/card0-Virtual-2/status` plugs the second one in, `off` pulls it out, and `video=Virtual-2:e` in
+`-append` has it there from the start. In the copies, `Virtual-1` stands for `eDP`, the laptop's own (2026-12-28).
+
 ## A copy of the system, to build in
 
 `root make` copies the system, but not the sources, into `~/local/var/cache/root`, a gigabyte in four minutes, and
@@ -300,8 +306,8 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
   of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
   `WAIT` is the seconds that an answer may take, 10 unless you say, and `DISK` another disk with v7.
   A command is typed at v7's terminal, where `#` erases a letter, and `@` the line.
-  With `-t in out` it takes a directory of files to v7 on a tape, and brings one back: for what is
-  too long to type.
+  With `-t in out` it takes the files of the directory `in` to v7 on a tape, and what the commands
+  leave in `out` there comes back into yours, which must exist: for what is too long to type.
   v7's own `learn` first wants `cd /usr/lib/learn; mkdir play log files; cd files; ar x ../files.a`.
   Then `learn files -` asks which lesson, some fifteen times: it closes no file, and v7 gives it 20.
   To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
