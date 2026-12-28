@@ -106,6 +106,9 @@ do	(
 	absent)
 		xdotool mousemove 10 700
 		z 1.6
+		$N -u low -t 300 a
+		z .9
+		is 'a low one, with nobody here' 0 `up`
 		$N -t 300 a
 		z .9
 		is 'nobody here' 1 `up`
@@ -180,4 +183,4 @@ done >$T/out 2>&1
 wait
 grep -v '^ok$' $T/out
 echo "`grep -c . $T/out` answers, `grep -vc '^ok$' $T/out` wrong"
-test `grep -c '^ok$' $T/out` = 18
+test `grep -c '^ok$' $T/out` = 19

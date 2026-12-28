@@ -51,7 +51,7 @@ static const char *colors[][2] = {
 	[CRITICAL] = { "#cdd6f4", "#181825" },
 };
 static const long long times[] = { 5000, 5000, 1000000 };
-static const unsigned long away = 120000;       /* then messages wait */
+static const unsigned long away = 120000;       /* then all wait but low ones */
 
 static Display *dpy;
 static Window root, win;
@@ -374,7 +374,8 @@ expire(void)
 			continue;
 		XScreenSaverQueryInfo(dpy, root, &s);
 		XQueryPointer(dpy, win, &w, &w, &x, &x, &x, &y, &mask);
-		if (s.idle >= away || (x >= 0 && x < width && y >= 0 &&
+		if ((s.idle >= away && q[i].urgency > LOW) ||
+		    (x >= 0 && x < width && y >= 0 &&
 		    y < q[n - 1].y + q[n - 1].h)) {
 			q[i].end = now() + q[i].ms;
 		} else {
