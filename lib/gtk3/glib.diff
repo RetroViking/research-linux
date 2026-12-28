@@ -1,0 +1,154 @@
+Without a bus, who owns a name listens at a socket of that name, and who
+calls it finds it there
+
+A second Firefox gives its address to the first by D-Bus alone, through GLib:
+without a bus it waited five seconds, and said that Firefox was not responding.
+GLib can speak to another program without a bus too, once both know where: that
+is $XDG_RUNTIME_DIR, by the name. tests/firefox tries it.
+
+diff --git a/gio/gdbusnameowning.c b/gio/gdbusnameowning.c
+index 277515f..ab74991 100644
+--- a/gio/gdbusnameowning.c
++++ b/gio/gdbusnameowning.c
+@@ -23,13 +23,16 @@
+ #include "config.h"
+ 
+ #include <stdlib.h>
++#include <string.h>
+ 
+ #include "gdbusutils.h"
+ #include "gdbusnameowning.h"
+ #include "gdbuserror.h"
+ #include "gdbusprivate.h"
+ #include "gdbusconnection.h"
++#include "gdbusserver.h"
+ #include "gioerror.h"
++#include "glib/gstdio.h"
+ 
+ #include "glibintl.h"
+ 
+@@ -67,6 +70,8 @@ typedef struct
+   gboolean                  cancelled; /* must hold lock when reading or modifying */
+ 
+   gboolean                  needs_release;
++
++  GDBusServer              *server; /* if there is no bus */
+ } Client;
+ 
+ static guint next_global_id = 1;
+@@ -95,6 +100,12 @@ client_unref (Client *client)
+             g_dbus_connection_signal_unsubscribe (client->connection, g_steal_handle_id (&client->name_lost_subscription_id));
+           g_object_unref (client->connection);
+         }
++      if (client->server != NULL)
++        {
++          g_signal_handlers_disconnect_by_data (client->server, client);
++          g_dbus_server_stop (client->server);
++          g_object_unref (client->server);
++        }
+       g_main_context_unref (client->main_context);
+       g_free (client->name);
+       if (client->user_data_free_func != NULL)
+@@ -456,6 +467,53 @@ has_connection (Client *client)
+ }
+ 
+ 
++/* Where the owner of a name listens if there is no bus, and who calls it
++ * (gdbusproxy.c) looks.  A hash, as the path of a socket has 107 bytes at most.
++ */
++gchar *
++_g_dbus_get_address_without_bus (const gchar *name)
++{
++  return g_strdup_printf ("unix:path=%s/%.19s-%x",
++                          g_get_user_runtime_dir (), name, g_str_hash (name));
++}
++
++static gboolean
++on_new_connection (GDBusServer     *server,
++                   GDBusConnection *connection,
++                   gpointer         user_data)
++{
++  Client *client = user_data;
++
++  /* the server does not keep it */
++  g_signal_connect (g_object_ref (connection), "closed",
++                    G_CALLBACK (g_object_unref), NULL);
++  client->bus_acquired_handler (connection, client->name, client->user_data);
++  return TRUE;
++}
++
++static void
++listen_without_bus (Client *client)
++{
++  gchar *address;
++  gchar *guid;
++
++  address = _g_dbus_get_address_without_bus (client->name);
++  guid = g_dbus_generate_guid ();
++  /* one that was killed leaves its socket */
++  g_unlink (address + strlen ("unix:path="));
++  client->server = g_dbus_server_new_sync (address,
++                                           G_DBUS_SERVER_FLAGS_AUTHENTICATION_REQUIRE_SAME_USER,
++                                           guid, NULL, NULL, NULL);
++  if (client->server != NULL)
++    {
++      g_signal_connect (client->server, "new-connection",
++                        G_CALLBACK (on_new_connection), client);
++      g_dbus_server_start (client->server);
++    }
++  g_free (guid);
++  g_free (address);
++}
++
+ static void
+ connection_get_cb (GObject      *source_object,
+                    GAsyncResult *res,
+@@ -475,6 +533,8 @@ connection_get_cb (GObject      *source_object,
+   client->connection = g_bus_get_finish (res, NULL);
+   if (client->connection == NULL)
+     {
++      if (client->bus_acquired_handler != NULL)
++        listen_without_bus (client);
+       call_lost_handler (client);
+       goto out;
+     }
+diff --git a/gio/gdbusprivate.h b/gio/gdbusprivate.h
+index aca9f22..33c6e27 100644
+--- a/gio/gdbusprivate.h
++++ b/gio/gdbusprivate.h
+@@ -170,6 +170,8 @@ gchar *_g_dbus_win32_get_session_address_dbus_launch (GError **error);
+ 
+ gchar *_g_dbus_get_machine_id (GError **error);
+ 
++gchar *_g_dbus_get_address_without_bus (const gchar *name);
++
+ gchar *_g_dbus_enum_to_string (GType enum_type, gint value);
+ 
+ /* ---------------------------------------------------------------------------------------------------- */
+diff --git a/gio/gdbusproxy.c b/gio/gdbusproxy.c
+index 1529aaa..00c98eb 100644
+--- a/gio/gdbusproxy.c
++++ b/gio/gdbusproxy.c
+@@ -1877,7 +1877,21 @@ initable_init (GInitable     *initable,
+       g_assert (proxy->priv->connection == NULL);
+       proxy->priv->connection = g_bus_get_sync (proxy->priv->bus_type,
+                                                 cancellable,
+-                                                error);
++                                                NULL);
++      if (proxy->priv->connection == NULL)
++        {
++          gchar *address = _g_dbus_get_address_without_bus (proxy->priv->name);
++
++          proxy->priv->connection =
++            g_dbus_connection_new_for_address_sync (address,
++                                                    G_DBUS_CONNECTION_FLAGS_AUTHENTICATION_CLIENT,
++                                                    NULL,
++                                                    cancellable,
++                                                    error);
++          g_free (address);
++          /* a name is for a bus alone */
++          g_clear_pointer (&proxy->priv->name, g_free);
++        }
+       if (proxy->priv->connection == NULL)
+         goto out;
+     }

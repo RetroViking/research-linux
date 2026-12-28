@@ -253,6 +253,13 @@ after a change to `menu`: `MENU` names another one to try.
 end of a message, many at once, odd text. It prints what is wrong, and a count. Run it after a
 change to that program, and look at a message too: it does not see letters that are missing.
 
+## Firefox
+
+`firefox` starts one on a hidden screen, with a profile of its own, and has others give it addresses, as Super+e does,
+and each script that opens a page: one, three at once, and one after a crash. It takes some six seconds, and prints what
+is wrong, and a count. Run it after a new Firefox, and after a change to GTK, whose GLib carries the address
+(`lib/gtk3/glib.diff`). It is here because the bus went on 2026-12-25, and this with it, and only the user saw it.
+
 ## Mail
 
 `mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders

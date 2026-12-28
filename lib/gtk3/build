@@ -62,6 +62,11 @@ build() {
 		unpack $g/$n/${t%.*}/$n-$t.tar.xz
 		mv $n-$t $n
 	done
+	patch -p1 -d glib <../../glib.diff
+	# copied before the build starts: GTK's jobs need them, and do not say so
+	sed -i -e 's/targets += fs.copyfile/files += configure_file/' \
+		-e 's/(f, f,/(copy : true, input : f, output : f,/' \
+		glib/gio/gdbus-2.0/codegen/meson.build
 	mv at-spi2-core atk
 	# only its tests use it
 	sed -i '/^libxml_dep = /d' atk/meson.build

@@ -181,6 +181,7 @@ way to build it.
   `login` do their work. libudev-zero answers the programs that ask for udev.
 - **D-Bus.** `sndiod`, `btd` and `notify-send` do the work of the programs that spoke on it. Firefox
   does not start without its library, so our recipe makes one that says that there is no bus.
+  A second Firefox gives its address to the first by a socket, which our GLib opens for it.
 - **autoconf, automake and libtool.** If the git repository of a package has only
   `configure.ac`, the package comes from its release, which has a finished `configure`.
 - **CMake.** A package that needs it is built without it by its recipe (transmission,

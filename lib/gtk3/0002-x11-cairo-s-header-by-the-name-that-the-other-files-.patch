@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 21:16:57 +0200
+Subject: [PATCH] x11: cairo's header by the name that the other files use
+
+cairo-xlib.h is where cairo's .pc file says, and <cairo/cairo-xlib.h> is only
+found beside it where cairo is installed in /usr/include. Here it is a part of
+this build.
+---
+ gdk/x11/gdkglcontext-x11.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/gdk/x11/gdkglcontext-x11.c b/gdk/x11/gdkglcontext-x11.c
+index 53c6a94..6b09215 100644
+--- a/gdk/x11/gdkglcontext-x11.c
++++ b/gdk/x11/gdkglcontext-x11.c
+@@ -37,7 +37,7 @@
+ 
+ #include "gdkintl.h"
+ 
+-#include <cairo/cairo-xlib.h>
++#include <cairo-xlib.h>
+ 
+ #include <epoxy/glx.h>
+ 
