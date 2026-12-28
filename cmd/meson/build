@@ -6,11 +6,10 @@ deps=python
 skip='test?cases docs'
 
 build() {
-	mkdir -p z $D/usr/lib/build $D/usr/man/man1
+	mkdir -p z $D/usr/lib/build
 	cp -R mesonbuild z
 	cp meson.py z/__main__.py
 	python3 -m compileall -q -b --invalidation-mode unchecked-hash z
 	python3 -m zipapp -c -p /bin/python3 -o $D/usr/lib/build/meson z
 	chmod 755 $D/usr/lib/build/meson
-	cp man/meson.1 $D/usr/man/man1
 }
