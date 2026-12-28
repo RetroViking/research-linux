@@ -25,7 +25,7 @@ do	case $i in
 		-o $T/$i -x c - -lImlib2 -lXft -lfreetype -lX11 -lm || exit
 done
 
-for t in clicks ends absent leaving crossing odd
+for t in clicks ends absent leaving crossing screens odd
 do	(
 	mkdir $T/$t
 	N=$T/$t/n
@@ -35,7 +35,12 @@ do	(
 	*)	cp $T/n $N
 	esac
 	mkfifo $T/$t/d
-	Xvfb -displayfd 3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset \
+	case $t in
+	screens)
+		s=3286x1080;;
+	*)	s=1366x768
+	esac
+	Xvfb -displayfd 3 -screen 0 ${s}x24 -crtcs 1@$s -noreset \
 		3>$T/$t/d 2>/dev/null &
 	x=$!
 	(sleep 40; kill $x) >/dev/null 2>&1 &
@@ -128,6 +133,19 @@ do	(
 		done
 		is crossing 160 $b;;
 
+	screens)
+		xrandr --setmonitor L 1366/361x768/203+0+0 screen >/dev/null
+		xrandr --setmonitor R 1920/500x1080/280+1366+0 none >/dev/null
+		xdotool mousemove 2000 900
+		$N -t 9000 -A yes a b >$T/s &
+		p=$!
+		z .5
+		xrandr --delmonitor R
+		z .2
+		xdotool mousemove 1100 70 click 1
+		wait $p
+		is 'when its screen goes' yes "`cat $T/s`";;
+
 	odd)
 		: letters cut in two, control characters, long words, no picture
 		$N -t 0 -u critical a
@@ -162,4 +180,4 @@ done >$T/out 2>&1
 wait
 grep -v '^ok$' $T/out
 echo "`grep -c . $T/out` answers, `grep -vc '^ok$' $T/out` wrong"
-test `grep -c '^ok$' $T/out` = 17
+test `grep -c '^ok$' $T/out` = 18

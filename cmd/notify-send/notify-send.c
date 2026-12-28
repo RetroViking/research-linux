@@ -408,6 +408,8 @@ serve(void)
 	screen = DefaultScreen(dpy);
 	root = RootWindow(dpy, screen);
 	prop = XInternAtom(dpy, "_NOTIFY_SEND", False);
+	/* a screen that goes takes its messages with it */
+	XSelectInput(dpy, root, StructureNotifyMask);
 	XGrabServer(dpy);
 	if (XGetSelectionOwner(dpy, prop) == None) {
 		win = XCreateWindow(dpy, root, 0, 0, 1, 1, 0, CopyFromParent,
@@ -428,6 +430,7 @@ serve(void)
 	for (;;) {
 		for (new = 0; XPending(dpy); ) {
 			XNextEvent(dpy, &e);
+			new |= e.type == ConfigureNotify;
 			/* the wheel is a button too */
 			if (e.type != ButtonPress || e.xbutton.button > Button3)
 				continue;
