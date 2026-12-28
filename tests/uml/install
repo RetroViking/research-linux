@@ -1,4 +1,4 @@
-#!/bin/python3
+#!/bin/python3 -u
 # stand-ins for what is not there: the firmware, the modules, the network
 # the kernel is not built, as it would take hours here
 import os, pty, re, select, shutil, signal, subprocess, sys, tempfile, time, tty
