@@ -724,14 +724,14 @@ do	# why it is built: its turn, its name, or what it needs that is new
 		case $s in ?*) doas chmod u+s $s; esac
 	fi
 
-	# what is there already, and the same: bsdtar has \040 for a blank
+	# what is there, and the same: bsdtar has \040 for a blank, \133 for [
 	o='!all,mode,uid,gid,type,link,size,cksum'
 	for i in $D /
 	do	sed s/.// files.new | bsdtar -cnf - --format=mtree \
 			--options "$o" -C $i -T - 2>/dev/null
 	done | sort | uniq -d | sed -n '/^\.\//{
 		s|^\.\([^ ]*\) .*|\1|
-		s/\\040/ /g
+		s/\\040/ /g; s/\\133/[/g
 		p
 	}' | sort >$N/.same
 	case $opt in
