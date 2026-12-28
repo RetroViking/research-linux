@@ -259,7 +259,8 @@ change to that program, and look at a message too: it does not see letters that 
 ## Firefox
 
 `firefox` starts one on a hidden screen, with a profile of its own, and has others give it addresses, as Super+e does,
-and each script that opens a page: one, three at once, and one after a crash. It takes some six seconds, and prints what
+and each script that opens a page: one, three at once, and one after a crash. It also downloads a file whose type the
+server does not name, as many do, and sees that it opens. It takes some ten seconds, and prints what
 is wrong, and a count. Run it after a new Firefox, and after a change to GTK, whose GLib carries the address
 (`lib/gtk3/glib.diff`). It is here because the bus went on 2026-12-25, and this with it, and only the user saw it.
 

@@ -1,7 +1,7 @@
 #!/bin/python3
 # a second firefox gives its address to the first, as every script that opens
-# a page needs; on a hidden screen, with a profile of its own
-import http.server, os, shutil, signal, subprocess, sys, tempfile
+# a page needs, and a download opens; on a hidden screen, with a profile of its own
+import http.server, json, os, shutil, signal, subprocess, sys, tempfile
 import threading, time
 
 asked = {}
@@ -9,7 +9,9 @@ class Page(http.server.BaseHTTPRequestHandler):
 	def do_GET(self):
 		asked.setdefault(self.path, time.time())
 		self.send_response(200)
-		self.send_header('Content-Type', 'text/html')
+		# many servers send each download so, without its type
+		self.send_header('Content-Type', 'text/html' if
+			self.path[-4:] != '.mkv' else 'application/octet-stream')
 		self.end_headers()
 		self.wfile.write(b'<title>a page</title>')
 	def log_message(self, *a):
@@ -43,8 +45,21 @@ try:
 	web = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Page)
 	threading.Thread(target=web.serve_forever, daemon=True).start()
 	site = 'http://127.0.0.1:%d/' % web.server_address[1]
-	for d in 'run', 'profile', 'cache':
+	for d in 'run', 'profile', 'cache', 'bin':
 		os.mkdir(T + '/' + d, 0o700)
+	# your list of what opens what, and a stand-in for the last of it
+	home = os.path.dirname(os.path.abspath(__file__)) + '/../home/local/'
+	shutil.copy(home + 'etc/mimeapps.list', T)
+	shutil.copytree(home + 'share/applications', T + '/applications')
+	with open(T + '/bin/xdg-open', 'w') as f:
+		f.write('#!/bin/sh\nprintf %%s "$1" >%s/opened\n' % T)
+	os.chmod(T + '/bin/xdg-open', 0o755)
+	# 4: once it is here, it opens without a click
+	with open(T + '/profile/handlers.json', 'w') as f:
+		json.dump({'defaultHandlersVersion': {}, 'mimeTypes':
+			{'application/octet-stream':
+				{'action': 4, 'extensions': ['mkv']}},
+			'isDownloadsImprovementsAlreadyMigrated': True}, f)
 	# nothing but our pages: the proxy for the rest is not there
 	with open(T + '/profile/user.js', 'w') as f:
 		for k, v in {'network.proxy.type': 1,
@@ -54,6 +69,8 @@ try:
 				'network.proxy.ssl_port': 9,
 				'browser.aboutwelcome.enabled': 'false',
 				'browser.shell.checkDefaultBrowser': 'false',
+				'browser.download.folderList': 2,
+				'browser.download.dir': '"%s"' % T,
 				'browser.sessionstore.resume_from_crash': 'false',
 				'datareporting.policy.dataSubmissionEnabled':
 					'false'}.items():
@@ -63,6 +80,7 @@ try:
 		'-crtcs', '1@1366x768', '-noreset', pass_fds=[w])
 	# TMPDIR has the lock by which one starts at a time
 	os.environ.update(HOME=T, TMPDIR=T, XDG_RUNTIME_DIR=T + '/run',
+		PATH=T + '/bin:/bin',
 		XDG_CONFIG_HOME=T, XDG_CACHE_HOME=T + '/cache',
 		XDG_DATA_HOME=T, XDG_STATE_HOME=T,
 		DISPLAY=':' + os.read(r, 9).decode().strip())
@@ -85,6 +103,10 @@ try:
 		{'/three', '/four', '/five'} <= asked.keys(), 20))
 	check('of three at once, one stays', until(lambda:
 		all(p.poll() == 0 for p in more), 20))
+	firefox("it's%20a%20film.mkv")
+	check('a download without a type did not open', until(lambda:
+		os.path.exists(T + '/opened') and
+		open(T + '/opened').read() == T + "/it's a film.mkv", 20))
 	# killed, it leaves its socket: the next one must not wait for it
 	os.killpg(one.pid, signal.SIGKILL)
 	one.wait()

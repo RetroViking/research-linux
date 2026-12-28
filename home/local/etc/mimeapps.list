@@ -1,10 +1,13 @@
 # any other type opens in $BROWSER, if that can show it
+# file is what Firefox asks for a download whose type it does not know
 [Default Applications]
 text/plain=text.desktop;
 text/x-shellscript=text.desktop;
 text/troff=text.desktop;
+inode/x-empty=text.desktop;
 inode/directory=file.desktop;
 x-scheme-handler/magnet=torrent.desktop;
+x-scheme-handler/file=any.desktop;
 application/x-bittorrent=torrent.desktop;
 application/pdf=pdf.desktop;
 application/postscript=pdf.desktop;

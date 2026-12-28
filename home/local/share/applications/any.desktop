@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=By its content
+Exec=xdg-open %f
