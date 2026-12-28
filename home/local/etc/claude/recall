@@ -18,6 +18,7 @@ BEGIN {
 			continue
 		}
 		# in a script, every grep is the system's
+		if (!hook && $1 ~ /^\\n/) continue
 		if (!hook) sub(/^\^\/bin\//, "^", $1)
 		gsub(/\[\^/, "[^\n", $1)
 		gsub(/[.][*]/, "[^\n]*", $1)
@@ -114,7 +115,8 @@ function walk(	c, dir, i, j, k, m, p, roots, s, w) {
 		if (w[1] == "cd" && k > 1)
 			dir = place(w[2], dir)
 		if (!(w[1] in walks) || c[i] !~ walks[w[1]] ||
-			c[i] ~ / -maxdepth [0-3]( |$)| ! -(name|path) .* -prune/)
+			c[i] ~ / -maxdepth [0-3]( |$)/ ||
+			c[i] ~ / ! -(name|path) .* -prune/)
 			continue
 		# the first word of grep is its pattern, but after -e or -f
 		s = w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[ef] /
