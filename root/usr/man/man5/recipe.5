@@ -97,16 +97,10 @@ finds what is in the \e(...\e) of the pattern, on any page.
 .TP
 tag \fIrepository\fP [ \fIprefix\fP ]
 finds the newest tag that is the prefix and a number.
-.TP
-packaged \fIname\fP
-finds the version of a package in Void Linux, which builds for musl.
 .SH "WHAT BUILD() CAN USE"
 .TP
 std
 is the standard build: configure of a release, or else meson, or else make.
-.TP
-pymod \fIname\fP ...
-gets Python modules from PyPI, for this build alone.
 .TP
 page \fIname.section\fP ...
 gets manual pages from Arch Linux, for a program whose own build
@@ -118,9 +112,10 @@ gets an archive, and unpacks it with the options of
 .IR bsdtar (1).
 .TP
 void \fIname\fP ...
-gets packages from Void Linux, checks them against its index,
-and unpacks them into $D/x.
+gets packages from Void Linux, which builds for musl,
+checks them against its index, and unpacks them into $D/x.
 Build() takes from there what it needs, and deletes the rest.
+Their address is $void, where Firefox's ver finds the newest version.
 .SH "ONE SUBJECT, ONE LIBRARY"
 A library is a bundle for one subject, as v7's libm held 16 files of mathematics.
 V7 had more than one for a subject only where a program must choose:
@@ -168,6 +163,7 @@ This is how nsxiv has libexif:
 .PP
 Then the program takes it with \-I$i/include and \-L$i/lib,
 or with PKG_CONFIG_PATH=$i/lib/pkgconfig.
+Python's modules that only a build reads go there too, as mesa's do.
 A part that must know where its own files will be, as libinput its list of touchpads,
 is built by std with D=$i: its .pc files then name /usr, and sed puts $i before that.
 .PP

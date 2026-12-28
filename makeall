@@ -122,12 +122,6 @@ tag() {
 	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
 }
 
-void=https://repo-default.voidlinux.org/current/musl
-packaged() {
-	curl -fsL $void/x86_64-musl-repodata | bsdtar -xOf - index.plist |
-		sed -n "s|.*>$1-\([0-9][0-9._]*\)</string>|\1|p" | head -1
-}
-
 # saved first, as bsdtar takes a failed download for an empty archive
 # UTF-8, as in C it fails on names in gcc that are not ASCII
 unpack() {
@@ -135,19 +129,6 @@ unpack() {
 	shift
 	LC_ALL=en_US.UTF-8 bsdtar -xf $D/a "$@"
 	rm $D/a
-}
-
-# a source has its module at the top, in src or in lib
-pymod() {
-	for m
-	do	w=`latest https://pypi.org/simple/$m/ $m`
-		d=$PWD/$m
-		mkdir $d
-		unpack https://files.pythonhosted.org/packages/source/`expr $m : '\(.\)'`/$m/$m-$w.tar.gz \
-			-C $d --strip-components 1
-		PYTHONPATH=$d:$d/src:$d/lib${PYTHONPATH:+:$PYTHONPATH}
-	done
-	export PYTHONPATH
 }
 
 # pages that only Perl or Python could make here, as Arch has them
@@ -161,6 +142,7 @@ page() {
 	done
 }
 
+void=https://repo-default.voidlinux.org/current/musl
 void() {
 	mkdir $D/x
 	curl -fsL $void/x86_64-musl-repodata |
