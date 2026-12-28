@@ -16,7 +16,7 @@ build() {
 		make install noinst_LTLIBRARIES= \
 			lib_LTLIBRARIES='lib/libnl-3.la lib/libnl-genl-3.la'
 	)
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+	export PKG_CONFIG_PATH=$i/lib/pkgconfig LDFLAGS="$LDFLAGS -L$i/lib"
 
 	cd wpa_supplicant
 	# internal: WPA2 needs no TLS library
