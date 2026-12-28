@@ -16,7 +16,9 @@ I'm terribly sorry...
 This is a memo.
 #create memo1
 Another memo.
+#copyin
 #user
+#uncopyin
 grep '^ls' .copy >/dev/null
 #bad "ls"
 Don't type the quotes, please. Try again.

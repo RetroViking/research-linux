@@ -16,7 +16,9 @@ got the right answer.  Then type "ready".
 #create stuff
 #create foo
 #create X1
+#copyin
 #user
+#uncopyin
 grep 'ls *| *wc' .copy >/dev/null
 #next
 5.1c

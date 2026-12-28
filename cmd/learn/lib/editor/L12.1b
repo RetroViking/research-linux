@@ -17,7 +17,9 @@ fathers brought forth on this continent
 a new nation, conceived in liberty and
 dedicated to the proposition that
 all men are created equal.
+#copyin
 #user
+#uncopyin
 grep diff .copy >/dev/null
 #next
 13.1a 10

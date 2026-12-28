@@ -31,7 +31,9 @@ aid
 of
 their
 party.
+#copyin
 #user
+#uncopyin
 grep 'cat word.*| *pr' <.copy >/dev/null
 #next
 5.1d 10

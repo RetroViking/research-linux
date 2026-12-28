@@ -15,6 +15,7 @@ trans='
 	/^#next/q
 	s/^#print/cat <<\\#/
 	s/^#create /cat <<\\# >/
+	s/^#copyin/>.copy/
 	s/^#copyout/o=1/
 	s/^#user/user/
 	s/^#match /test $? = 0 || is <<\\#\
@@ -56,7 +57,7 @@ user() {
 		cd|chdir)	echo cd not allowed;;
 		learn)		echo You are already in learn.;;
 		?*)		a="$c${r:+ $r}" c=$a
-				printf '%s\n' "$a" >>.copy
+				test -f .copy && printf '%s\n' "$a" >>.copy
 				eval "$run"
 		esac
 	done
@@ -99,7 +100,6 @@ do	w=
 	until	cd /
 		rm -rf $p
 		mkdir $p && cd $p || exit
-		>.copy
 		a= o=
 		eval "`sed "$trans" $d/L$l`"
 	do	echo

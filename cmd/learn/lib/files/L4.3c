@@ -7,7 +7,9 @@ Then type "ready".
 #create robert
 this is the contents of file
 robert which you had to print.
+#copyin
 #user
+#uncopyin
 grep 'cat rob' .copy >/dev/null
 #next
 5.1a  10
