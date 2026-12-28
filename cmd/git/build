@@ -1,5 +1,6 @@
 # 3.0 needs Rust, and 2.* gets fixes after it
 # rm: servers, what Perl, Python and Tcl run, and pages on git's insides
+# or that only name another page
 # http-fetch is for servers with packfile URIs, and git advises against ftp
 # none of mergetool's 23 programs is here
 # our patch gives the work of envsubst to the shell
@@ -13,6 +14,10 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man1/git-citool.1 usr/man/man1/gitweb.1
 	usr/man/man5/gitweb.conf.5
 	usr/man/man5/gitformat-* usr/man/man5/gitprotocol-*
+	usr/man/man1/git-*--* usr/man/man1/git-remote-*
+	usr/man/man1/git-stage.1 usr/man/man1/git-init-db.1
+	usr/man/man1/git-fsck-objects.1
+	usr/man/man7/gitpacking.7 usr/man/man7/gittutorial-2.7
 	usr/man/man7/gitcvs-migration.7 usr/lib/git-core/mergetools
 	usr/lib/git-core/git-mergetool* usr/lib/git-core/git-difftool--helper
 	usr/man/man1/git-difftool.1 usr/lib/git-core/git-http-fetch
