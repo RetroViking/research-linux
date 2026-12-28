@@ -1,0 +1,295 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 23:13:33 +0200
+Subject: [PATCH] libutf: a byte that is no letter comes out as it went in
+
+tr a A, expand, unexpand and strings wrote U+FFFD in the place of each
+byte that is no UTF-8, and lost the byte after it: a file in Latin-1, or
+a binary, was damaged by a tr that had nothing to do with those bytes.
+fold stopped at the first one, though with -b it counts bytes, and
+cut -c 1- lost one that began a line.
+
+Such a byte is a rune of its own now, among the surrogates, as in musl's
+C locale, and it is written back as that byte.  In the C locale every
+byte above 0177 is one, so LC_ALL=C tr -d '\200-\377' does what it says:
+without it, the range was one U+FFFD, and deleted nothing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cut.c                 |  9 ++++-----
+ fold.c                | 10 +++++-----
+ libutf/fgetrune.c     | 14 +++++++++++---
+ libutf/isprintrune.c  |  3 ++-
+ libutf/rune.c         | 35 +++++++++++++++++++++++++++--------
+ libutf/utftorunestr.c |  7 +++++--
+ printf.c              |  2 +-
+ sed.c                 |  2 +-
+ utf.h                 |  8 ++++++++
+ 9 files changed, 64 insertions(+), 26 deletions(-)
+
+diff --git a/cut.c b/cut.c
+index e768009..6f4b257 100644
+--- a/cut.c
++++ b/cut.c
+@@ -73,7 +73,7 @@ parselist(char *str)
+ static size_t
+ seek(struct line *s, size_t pos, size_t *prev, size_t count)
+ {
+-	size_t n = pos - *prev, i, j;
++	size_t n = pos - *prev, i;
+ 
+ 	if (mode == 'b') {
+ 		if (n >= s->len)
+@@ -84,8 +84,8 @@ seek(struct line *s, size_t pos, size_t *prev, size_t count)
+ 		*prev += n;
+ 		return n;
+ 	} else if (mode == 'c') {
+-		for (n++, i = 0; i < s->len; i++)
+-			if (UTF8_POINT(s->data[i]) && !--n)
++		for (i = 0; i < s->len; i++)
++			if ((!i || UTF8_POINT(s->data[i])) && !n--)
+ 				break;
+ 	} else {
+ 		for (i = (count < delimlen + 1) ? 0 : delimlen; n && i < s->len; ) {
+@@ -96,8 +96,7 @@ seek(struct line *s, size_t pos, size_t *prev, size_t count)
+ 				i += delimlen;
+ 				continue;
+ 			}
+-			for (j = 1; j + i <= s->len && !fullrune(s->data + i, j); j++);
+-			i += j;
++			i++;
+ 		}
+ 	}
+ 	*prev = pos;
+diff --git a/fold.c b/fold.c
+index 4b60f01..1c2d534 100644
+--- a/fold.c
++++ b/fold.c
+@@ -14,7 +14,7 @@ static int    sflag = 0;
+ static size_t width = 80;
+ 
+ static void
+-foldline(struct line *l, const char *fname) {
++foldline(struct line *l) {
+ 	size_t i, col, last, spacesect, len;
+ 	Rune r;
+ 	int runelen;
+@@ -34,9 +34,9 @@ foldline(struct line *l, const char *fname) {
+ 			col = 0;
+ 			spacesect = 0;
+ 		}
+-		runelen = charntorune(&r, l->data + i, l->len - i);
+-		if (!runelen || r == Runeerror)
+-			eprintf("charntorune: %s: invalid utf\n", fname);
++		/* 0 where the file ends inside a letter */
++		if (!(runelen = charntorune(&r, l->data + i, l->len - i)))
++			runelen = 1;
+ 		if (!bflag && iscntrl(l->data[i])) {
+ 			switch(l->data[i]) {
+ 			case '\b':
+@@ -73,7 +73,7 @@ fold(FILE *fp, const char *fname)
+ 
+ 	while ((len = getline(&line.data, &size, fp)) > 0) {
+ 		line.len = len;
+-		foldline(&line, fname);
++		foldline(&line);
+ 	}
+ 	if (ferror(fp))
+ 		eprintf("getline %s:", fname);
+diff --git a/libutf/fgetrune.c b/libutf/fgetrune.c
+index 8cd78c6..3c9a2ab 100644
+--- a/libutf/fgetrune.c
++++ b/libutf/fgetrune.c
+@@ -10,17 +10,25 @@ int
+ fgetrune(Rune *r, FILE *fp)
+ {
+ 	char buf[UTFmax];
+-	int  i = 0, c;
++	int  i = 0, n = 0, c;
+ 
+ 	while (i < UTFmax && (c = fgetc(fp)) != EOF) {
+ 		buf[i++] = c;
+-		if (charntorune(r, buf, i) > 0)
++		if ((n = charntorune(r, buf, i)) > 0)
+ 			break;
+ 	}
+ 	if (ferror(fp))
+ 		return -1;
++	/* the end of the file, inside a letter */
++	if (i && !n) {
++		*r = BYTERUNE(buf[0]);
++		n = 1;
++	}
++	/* what follows a byte that is no letter may be one */
++	while (i > n)
++		ungetc((unsigned char)buf[--i], fp);
+ 
+-	return i;
++	return n;
+ }
+ 
+ int
+diff --git a/libutf/isprintrune.c b/libutf/isprintrune.c
+index f6e2fa4..f44bc68 100644
+--- a/libutf/isprintrune.c
++++ b/libutf/isprintrune.c
+@@ -5,6 +5,7 @@
+ int
+ isprintrune(Rune r)
+ {
+-	return !iscntrlrune(r) && (r != 0x2028) && (r != 0x2029) &&
++	return !iscntrlrune(r) && !ISBYTERUNE(r) &&
++	       (r != 0x2028) && (r != 0x2029) &&
+ 	       ((r < 0xFFF9) || (r > 0xFFFB));
+ }
+diff --git a/libutf/rune.c b/libutf/rune.c
+index 1273f45..ac7a9ab 100644
+--- a/libutf/rune.c
++++ b/libutf/rune.c
+@@ -18,6 +18,9 @@
+  * FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+  * DEALINGS IN THE SOFTWARE.
+  */
++#include <locale.h>
++#include <stdlib.h>
++
+ #include "../utf.h"
+ 
+ #define MIN(x,y)  ((x) < (y) ? (x) : (y))
+@@ -36,6 +39,18 @@
+                 || ((x) >= 0xD800 && (x) <= 0xDFFF) \
+                 || ((x) >= 0xFDD0 && (x) <= 0xFDEF))
+ 
++static int
++clocale(void)
++{
++	static int c = -1;
++
++	if(c < 0) {
++		setlocale(LC_CTYPE, "");
++		c = MB_CUR_MAX == 1;
++	}
++	return c;
++}
++
+ int
+ runetochar(char *s, const Rune *p)
+ {
+@@ -79,6 +94,8 @@ charntorune(Rune *p, const char *s, size_t len)
+ 
+ 	if(len == 0) /* can't even look at s[0] */
+ 		return 0;
++	if(s[0] & 0x80 && clocale())
++		goto byte;
+ 
+ 	switch((n = UTFSEQ(s[0]))) {
+ 	case 1: r = s[0];        break; /* 0xxxxxxx */
+@@ -88,8 +105,7 @@ charntorune(Rune *p, const char *s, size_t len)
+ 	case 5: r = s[0] & 0x03; break; /* 111110xx */
+ 	case 6: r = s[0] & 0x01; break; /* 1111110x */
+ 	default: /* invalid sequence */
+-		*p = Runeerror;
+-		return 1;
++		goto byte;
+ 	}
+ 	/* add values from continuation bytes */
+ 	for(i = 1; i < MIN(n, len); i++)
+@@ -98,26 +114,29 @@ charntorune(Rune *p, const char *s, size_t len)
+ 			 * cannot overflow: 6 byte sequences contain 31 bits */
+ 			r = (r << 6) | (s[i] & 0x3F); /* 10xxxxxx */
+ 		}
+-		else { /* expected continuation */
+-			*p = Runeerror;
+-			return i;
+-		}
++		else /* expected continuation */
++			goto byte;
+ 
+ 	if(i < n) /* must have reached len limit */
+ 		return 0;
+ 
+ 	/* reject invalid or overlong sequences */
+ 	if(BADRUNE(r) || runelen(r) < (int)n)
+-		r = Runeerror;
++		goto byte;
+ 
+ 	*p = r;
+ 	return n;
++byte:
++	*p = BYTERUNE(s[0]);
++	return 1;
+ }
+ 
+ int
+ runelen(Rune r)
+ {
+-	if(BADRUNE(r))
++	if(ISBYTERUNE(r))
++		return 1;
++	else if(BADRUNE(r))
+ 		return 0; /* error */
+ 	else if(r <= 0x7F)
+ 		return 1;
+diff --git a/libutf/utftorunestr.c b/libutf/utftorunestr.c
+index e182bc1..6b54c79 100644
+--- a/libutf/utftorunestr.c
++++ b/libutf/utftorunestr.c
+@@ -20,8 +20,11 @@ utfntorunestr(const char *str, size_t len, Rune *r)
+ 	int n;
+ 	const char *end = str + len;
+ 
+-	for (i = 0; (n = charntorune(&r[i], str, end - str)); i++)
+-		str += n;
++	for (i = 0; str < end; i++, str += n)
++		if (!(n = charntorune(&r[i], str, end - str))) {
++			r[i] = BYTERUNE(*str);
++			n = 1;
++		}
+ 
+ 	return i;
+ }
+diff --git a/printf.c b/printf.c
+index 0c36027..840f94e 100644
+--- a/printf.c
++++ b/printf.c
+@@ -170,7 +170,7 @@ main(int argc, char *argv[])
+ 			break;
+ 		case 'd': case 'i': case 'o': case 'u': case 'x': case 'X':
+ 			if (quoted(arg, &r)) {
+-				num = r;
++				num = ISBYTERUNE(r) ? r & 0xFF : r;
+ 			} else if (arg != none) {
+ 				errno = 0;
+ 				if (format[i] == 'd' || format[i] == 'i')
+diff --git a/sed.c b/sed.c
+index 9962de0..ee46a0c 100644
+--- a/sed.c
++++ b/sed.c
+@@ -674,7 +674,7 @@ static size_t
+ echarntorune(Rune *r, char *s, size_t n)
+ {
+ 	size_t rlen = charntorune(r, s, n);
+-	if (!rlen || *r == Runeerror)
++	if (!rlen)
+ 		leprintf("invalid UTF-8");
+ 	return rlen;
+ }
+diff --git a/utf.h b/utf.h
+index 8e0707a..06e1ae0 100644
+--- a/utf.h
++++ b/utf.h
+@@ -29,6 +29,14 @@ enum {
+ 	Runemax   = 0x10FFFF /* maximum rune value */
+ };
+ 
++/*
++ * A byte that is no UTF-8, or any above 0177 in the C locale, is a rune
++ * of its own, so that it comes out as it went in.  It is among the
++ * surrogates, which no text has.
++ */
++#define BYTERUNE(c)   (0xDF00 | ((c) & 0xFF))
++#define ISBYTERUNE(r) ((r) >= 0xDF80 && (r) <= 0xDFFF)
++
+ int runetochar(char *, const Rune *);
+ int chartorune(Rune *, const char *);
+ int charntorune(Rune *, const char *, size_t);

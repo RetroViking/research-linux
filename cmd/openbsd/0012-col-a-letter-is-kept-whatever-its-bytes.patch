@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 23:16:43 +0200
+Subject: [PATCH] col: a letter is kept, whatever its bytes
+
+It dropped each byte above 0177, so man cat | col -b lost the dashes, the
+quotes and every accented letter.  It reads characters now, in the way of
+FreeBSD's.  A byte that is none is ignored, as other rubbish is.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ usr.bin/col/col.c | 20 +++++++++++++-------
+ 1 file changed, 13 insertions(+), 7 deletions(-)
+
+diff --git a/usr.bin/col/col.c b/usr.bin/col/col.c
+index 76182d2..a7de7ff 100644
+--- a/usr.bin/col/col.c
++++ b/usr.bin/col/col.c
+@@ -33,13 +33,16 @@
+  * SUCH DAMAGE.
+  */
+ 
+-#include <ctype.h>
+ #include <err.h>
++#include <errno.h>
++#include <locale.h>
+ #include <string.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <limits.h>
++#include <wchar.h>
++#include <wctype.h>
+ 
+ #define	BS	'\b'		/* backspace */
+ #define	TAB	'\t'		/* tab */
+@@ -61,7 +64,7 @@ typedef struct char_str {
+ #define	CS_ALTERNATE	2
+ 	size_t		c_column;	/* column character is in */
+ 	CSET		c_set;		/* character set (currently only 2) */
+-	char		c_char;		/* character in question */
++	wchar_t		c_char;		/* character in question */
+ } CHAR;
+ 
+ typedef struct line_str LINE;
+@@ -94,13 +97,13 @@ int	nblank_lines;		/* # blanks after last flushed line */
+ int	no_backspaces;		/* if not to output any backspaces */
+ 
+ #define	PUTC(ch) \
+-	if (putchar(ch) == EOF) \
++	if (putwchar(ch) == WEOF) \
+ 		err(1, "stdout");
+ 
+ int
+ main(int argc, char *argv[])
+ {
+-	int ch;
++	wint_t ch;
+ 	CHAR *c;
+ 	CSET cur_set;			/* current character set */
+ 	LINE *l;			/* current line */
+@@ -113,6 +116,8 @@ main(int argc, char *argv[])
+ 	int adjust, opt, warned;
+ 	const char *errstr;
+ 
++	setlocale(LC_CTYPE, "");
++
+ 	if (pledge("stdio", NULL) == -1)
+ 		err(1, "pledge");
+ 
+@@ -152,8 +157,9 @@ main(int argc, char *argv[])
+ 	cur_set = last_set = CS_NORMAL;
+ 	lines = l = alloc_line();
+ 
+-	while ((ch = getchar()) != EOF) {
+-		if (!isgraph(ch)) {
++	/* EILSEQ: a byte that is no character, ignored as other rubbish is */
++	while (errno = 0, (ch = getwchar()) != WEOF || errno == EILSEQ) {
++		if (!iswgraph(ch)) {
+ 			switch (ch) {
+ 			case BS:		/* can't go back further */
+ 				if (cur_col == 0)
+@@ -169,7 +175,7 @@ main(int argc, char *argv[])
+ 				 * XPG5 sequences ESC-digit and the
+ 				 * traditional BSD sequences ESC-ctrl.
+ 				 */
+-				switch(getchar()) {
++				switch(getwchar()) {
+ 				case '7':  /* reverse line feed */
+ 					/* FALLTHROUGH */
+ 				case '\007':

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 23:27:03 +0200
+Subject: [PATCH] mount: a disk does not take the options of what is mounted
+ there already
+
+With both names given, either was enough to match a line of the table of
+mounts, or of fstab: to mount something on /mnt, where a disk was, took
+that disk's options, and failed on its errors=remount-ro.  The disk
+decides now, and the directory only where it is the one name given.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ mount.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/mount.c b/mount.c
+index b42f0e2..c9c40cb 100644
+--- a/mount.c
++++ b/mount.c
+@@ -267,10 +267,10 @@ main(int argc, char *argv[])
+ 			continue;
+ 		}
+ 		while ((me = getmntent(fp))) {
+-			if (strcmp(me->mnt_dir, target) == 0 ||
+-			   strcmp(me->mnt_fsname, target) == 0 ||
+-			   (source && strcmp(me->mnt_dir, source) == 0) ||
+-			   (source && strcmp(me->mnt_fsname, source) == 0)) {
++			/* what is at target now says nothing of source */
++			if (source ? strcmp(me->mnt_fsname, source) == 0 :
++			   strcmp(me->mnt_dir, target) == 0 ||
++			   strcmp(me->mnt_fsname, target) == 0) {
+ 				if (!source) {
+ 					target = me->mnt_dir;
+ 					source = me->mnt_fsname;

@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 23:26:25 +0200
+Subject: [PATCH] mount: -r is read-only, and what it does not know is refused
+
+v7's mount had it last, mount special name -r, and this one took the
+line, passed over the -r without a word, and mounted the disk for
+writing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ mount.8 |  5 ++++-
+ mount.c | 13 ++++++++++++-
+ 2 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/mount.8 b/mount.8
+index b6fb5e5..eafed3d 100644
+--- a/mount.8
++++ b/mount.8
+@@ -6,11 +6,12 @@
+ .Nd mount a filesystem
+ .Sh SYNOPSIS
+ .Nm
+-.Op Fl BMRan
++.Op Fl BMRanr
+ .Op Fl o Ar options
+ .Op Fl t Ar fstype
+ .Op Ar source
+ .Op Ar target
++.Op Fl r
+ .Sh DESCRIPTION
+ .Nm
+ attaches the filesystem specified to the filesystem hierarchy. The
+@@ -35,6 +36,8 @@ Mount without writing in
+ This is the default action.
+ .It Fl o Ar options
+ Specify a comma separated string of filesystem specific options.
++.It Fl r
++Mount read-only.  It may come last, as in v7.
+ .It Fl t Ar fstype
+ Set the filesystem type. More than one type may be specified in a comma
+ separated list. The list of file system types can be prefixed with "no" to
+diff --git a/mount.c b/mount.c
+index e3d00b8..b42f0e2 100644
+--- a/mount.c
++++ b/mount.c
+@@ -184,7 +184,7 @@ mounted(const char *dir)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-BMRan] [-t fstype] [-o options] [source] [target]\n",
++	eprintf("usage: %s [-BMRanr] [-t fstype] [-o options] [source] [target] [-r]\n",
+ 	        argv0);
+ }
+ 
+@@ -221,10 +221,21 @@ main(int argc, char *argv[])
+ 		break;
+ 	case 'n':
+ 		break;
++	case 'r':
++		argflags |= MS_RDONLY;
++		break;
+ 	default:
+ 		usage();
+ 	} ARGEND;
+ 
++	/* v7's had it last */
++	if (argc > 1 && !strcmp(argv[argc - 1], "-r")) {
++		argflags |= MS_RDONLY;
++		argv[--argc] = NULL;
++	}
++	if (argc > 2)
++		usage();
++
+ 	if (argc < 1 && aflag == 0) {
+ 		if (!(fp = fopen(files[0], "r")))
+ 			eprintf("fopen %s:", files[0]);
