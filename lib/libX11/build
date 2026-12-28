@@ -63,8 +63,11 @@ build() {
 	do	rm xcb/$f.h
 	done
 
-	# the only locales here
+	# the only locales here; without its Compose, C takes no letter of ours,
+	# and mpv stays in C
 	cd $i/usr/lib/X11/locale
+	mv iso8859-1/Compose C
+	sed -i 's|^iso8859-1\(/Compose:*[[:space:]]*C\)$|C\1|' compose.dir
 	for f in */; do case $f in C/|en_US.UTF-8/) ;; *) rm -r $f; esac; done
 	mv $i/* $D
 }
