@@ -31,7 +31,10 @@ Raise one again only if its reason no longer holds:
 
 - The password hashes stay in /etc/shadow: in /etc/passwd, where v7 had them, any user could read them, daemon included.
 - /etc/fstab stays: v7's rc mounted /usr by name, but v8 had fstab.
-- accton, ddate, update, write and mesg don't come back: there is one user, and Linux syncs the disks itself. wall is back since 2026-12-28, as it is not only for other people: v8's shutdown spoke by it, and System III's, and so does ours. What shutdown v9 and v10 had is not known, as their archives have no /etc.
+- accton, ddate, update, write and mesg don't come back: there is one user, and Linux syncs the disks itself. wall is back since 2026-12-28, as it is not only for other people: each shutdown of the time spoke by it. There were three kinds, each with a wall of its own, all in TUHS's trees (`v7/tuhs shutdown`, `v7/tuhs wall`):
+  - PWB's (`PWB1/root/etc/shutdown`, in PWB's own shell) asks the operator one question after the other. System III's is the same in Bourne's shell, word for word in places, and System V kept it. System III has no wall in C any more, but a script, which makes its commands by `sed`, and then sleeps 30 seconds, until they must have ended.
+  - v8's asks nothing: it takes a time and a message, and kills by /proc. v9's (`V9/sys/construct/test/etc/shutdown`) is a shorter one, which goes down at once where no time is given, as ours does. v10 has v8's, in `V10/history/ix/root/etc`. Their wall is Berkeley's, in C, and ends each line in a carriage return too, as ours does.
+  - v7M's, of DEC (`V7M/src/cmd/shutdown.c`), is in C, with v7's wall inside. Its last words are ours: `System going down. Bye`.
 - look and spell, with /usr/dict, only if I say I'd use them (calendar came on 2026-12-25, with mail); so too man's -w, and egrep and fgrep as commands of their own. No /usr/adm, as the system keeps no log.
 - A static command can't go much below 18 KB: sbase's shared code brings musl's printf into each, and musl's recipe already does all a compiler can.
 - Libraries are in /usr/src/lib, as in 4.2BSD, not at the top as in v7: over a hundred of them would bury cmd. And a directory there is a package, not a command (sbase is one), as upstream ships it.

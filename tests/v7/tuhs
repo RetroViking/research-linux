@@ -1,0 +1,18 @@
+#!/bin/sh
+: tuhs name, each file called so in all the trees of TUHS
+: tuhs V8/etc/shutdown, that file, or the names in that directory
+u=https://www.tuhs.org/cgi-bin/utree.pl
+case $1 in
+*/*)	p=`curl -fsS "$u?file=$1"`;;
+?*)	p=`curl -fsS -d "filesearch=$1" -d submit=Go $u`;;
+*)	echo usage: tuhs name, or tuhs path 1>&2
+	exit 1
+esac
+: a file is between pre and /pre, the rest are links
+case $p in
+*'<pre>'*)
+	printf '%s\n' "$p" | sed '1,/^<pre>$/d; /^<\/pre>$/,$d';;
+*)	printf '%s\n' "$p" | sed -n 's/.*error occurred: //p
+		s/.*utree.pl?file=\([^"]*\)".*/\1/p'
+esac \
+| sed "s/&lt;/</g; s/&gt;/>/g; s/&quot;/\"/g; s/&#39;/'/g; s/&amp;/\&/g"

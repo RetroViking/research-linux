@@ -1,5 +1,5 @@
 #!/bin/sh
-: a carriage return, as X keeps its terminal raw
+: a carriage return, as in v8, since X keeps its terminal raw
 : each alone, as one that Ctrl+S has stopped takes nothing
 r=`printf '\r'`
 m=`sed "s/$/$r/" $1` || exit

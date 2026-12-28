@@ -34,8 +34,9 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
    meaning for an old one.
 2. **Do not guess: look.** The source of v7, its manual and its papers go in `tests/v7`, and v7
    itself runs there and answers ([how](tests/README.md#v7)). Where it has no answer, see what its
-   authors did next, in the 8th and 10th Editions. Then see how oasis, Morpheus, CRUX and KISS do
-   it. The aim is to be smaller than they are, and nearer to v7.
+   authors did next, in the 8th to 10th Editions: `tests/v7/tuhs` finds and prints their files. Then
+   see how oasis, Morpheus, CRUX and KISS do it. The aim is to be smaller than they are, and nearer
+   to v7.
 3. **Study v7 from inside.** The name of a file and its place are only the surface. Learn why
    they were so. A form whose reason is gone goes too: v7 had `/bin` and `/usr/bin` because it
    had two disks, and here there is one `/bin`. A form whose reason holds stays, also when it

@@ -323,4 +323,8 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
   Then `learn files -` asks which lesson, some fifteen times: it closes no file, and v7 gives it 20.
   To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
   and compare each backslash, `>>` and `"` with the source: `nroff` lost some.
+- `v7/tuhs name` names each file called so in all the trees that the Unix Heritage Society keeps, from the PDP-7's to
+  System V's, and `v7/tuhs V8/etc/shutdown` prints that file, or the names in that directory. So for what v7 did not have:
+  what its authors did next (V8, V9, V10), what the others did (PWB1, SysIII, V7M, 4BSD), and who copied whom. A name has
+  13 letters at most, and 1,000 answers. It does not look inside the files.
 - v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.

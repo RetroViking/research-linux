@@ -4,7 +4,7 @@ cat /sys/class/backlight/*/brightness >/etc/brightness 2>/dev/null
 
 kill -s TERM -- -1
 : after TERM, or that would end it too
-echo Research Linux going down | /etc/wall
+echo System going down. Bye | /etc/wall
 : at once, as a power button held down does not wait for umount
 sync &
 sleep 2
