@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 02:15:09 +0200
+Subject: [PATCH] view: scroll up to an empty first line
+
+view_viewport_up() moved by nothing there, and said that it had moved, so
+view_cursors_scroll_to() never ended: in a file that begins with an empty
+line, <C-e>b hung vis.
+---
+ view.c | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/view.c b/view.c
+index 2a8134e..6a45eef 100644
+--- a/view.c
++++ b/view.c
+@@ -694,8 +694,10 @@ static bool view_viewport_up(View *view, int n)
+ 		return false;
+ 	size_t off = 0;
+ 	/* skip newlines immediately before display area */
+-	if (c == '\n' && text_iterator_byte_prev(&it, &c))
++	if (c == '\n') {
+ 		off++;
++		text_iterator_byte_prev(&it, &c);
++	}
+ 	do {
+ 		if (c == '\n' && --n == 0)
+ 			break;
