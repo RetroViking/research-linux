@@ -1,15 +1,19 @@
 # 03: the bloat tour
 
+**First, see if there is anything to do.** Count the files, as below, and compare with the number in the last line of `log`. If it has not grown, and what `makeall` has named as `new:` since then is explained, say so and stop. That takes ten minutes. On 2026-12-29 it had not grown since the visit of the day before: 2,682 then, and 2,668 that morning.
+
+**Then weigh what a change costs to prove.** The fifth visit took a day, and more than five hours of it were builds: the compiler four times, and 78 packages once more. If what you found takes more than an hour to prove, tell the user first how long, and what it would save, and let them choose. Gather all the changes before the first long build, so that there is one round of them, and not four.
+
 Please walk the directory tree (bin, dev, etc... till everything is covered) and check for anything that the system doesn't use. v7's system was so coherent its hier(7) listed not only directories, but also libraries and other files! (Try doing that with Arch's 44.000 file-vomit from '/lib'...)
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
-Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-28 it was 2,784 files in the morning, and 2,682 in the evening, and 275 names in man1, 201 in /bin, 168 in /usr/include, 70 in /lib/pkgconfig, 44 in /etc, 43 in /lib and 25 in /usr/lib, where one screen has 36:
+Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-29 it was 2,668 files in the morning, and 2,005 in the evening, and 259 names in man1, 186 in /bin, 165 in /usr/include, 47 in /etc, 36 in /lib and 23 in /usr/lib, where one screen has 36:
 
 ```
 cat /usr/src/*/files /usr/src/*/*/files | sort -u | while read f; do test -d "$f" -a ! -h "$f" || echo; done | wc -l
 wc -l /usr/src/*/files /usr/src/*/*/files | sort -n | tail -20
-for d in /bin /etc /lib /lib/pkgconfig /usr/include /usr/lib /usr/man/man1; do echo `ls $d | wc -l` $d; done
+for d in /bin /etc /lib /usr/include /usr/lib /usr/man/man1; do echo `ls $d | wc -l` $d; done
 ```
 
 Megabytes count for nothing: the disk has a terabyte. Three visits counted them, and so passed by 28 small files that one large one could hold.
@@ -130,13 +134,12 @@ $
 
 ## `/lib`
 
-The README's goal of years: `ls /lib` on one screen, and until then fewer shared libraries. `./libs` says where it stands. On 2026-12-27 it had 135 names, 80 of them shared libraries, and on the day after 43 names, 24 of them shared.
+The README's goal of years: `ls /lib` on one screen, and fewer shared libraries, until most names end in `.a` and `.o`. `./libs` says where it stands. On 2026-12-27 it had 135 names, 80 of them shared libraries. Two days later it is one screen, 36 names, 22 of them shared.
 
 What is left, and why:
 
 - mesa's five (libGL, libEGL, libGLESv2, libgbm, libgallium) could be one. But its makers link them out of some eighty archives, so a link of our own would follow each release by hand, and Firefox opens three of them by name.
-- libgcc_s has two scripts beside it, which gcc's own list of options asks for, and libatomic two names, which go with gcc's next build.
-- imlib2/ and gbm/ are directories: Imlib2 opens its five loaders from there, one for each kind of picture, and mesa its one file, which an option and a `mv` could put into dri/, beside the others.
+- libgcc_s has a script beside it, for the few functions that only gcc's archive has: `g++ -shared` names no archive.
 - libXft is an archive, as it ties two subjects: in libX11 it would load the fonts for `xprop` too.
 
 What joining taught:
@@ -145,6 +148,7 @@ What joining taught:
 - Compare the names of the functions, all the old ones together with the one new library, before any program is built with it: `nm -D --defined-only`. Two of one name are a clash, and `ld` says so only if both are strong. Look at what is new there, too: an archive hides nothing, so LibreSSL showed 1,227 inner names, as `bn_add`, and a program's own function of that name would have been called in its place.
 - A new name for the file, if the old one still has users: libtls, and not libssl, holds LibreSSL. For some minutes `curl` would otherwise have had two copies of libcrypto, one in each library, and it is what fetches the cure.
 - `gone`, in /usr/src, keeps the old libraries until nothing links them. A build that has the name of a piece in its own makefile (imlib2, and the Qt in ScanTailor) finds the old file as long as it is there, so only once they are gone does it show.
+- A library that finds its own parts by their names (`dlsym`) opens itself by its name, and not the program (`dlopen(NULL)`): else a program that opens the library as it runs finds none of them. Python's ctypes showed it, with Imlib2 (2026-12-29).
 - A bundle of many packages is built and tried in a root of its own, a copy of the system: see "What found the most, the fourth time".
 
 ## What found the most, the first time (2026-12-22)
@@ -166,7 +170,7 @@ What joining taught:
 - What a recipe leaves out, again: PipeWire's deleted the program for AVB, and kept its plugins; libnl's deleted four libraries, and kept their 97 headers. And each .pc file, whose library should be there: ask `pkg-config --libs-only-l` of each, and look in /lib for .so and .a.
 - A copy of what the system has: 24 of libmupdf's 45 MB were a font for Chinese, Japanese and Korean, with its faces in the same order as the one in /usr/lib/font.
 - A trial without the suspects must fail once, to prove that it is without them. setxkbmap passed on a copy without its lists, as it falls back on the installed files, which had them; once these were gone too, no key changed the layout, for some minutes.
-- What has not been built since something left may not build any more: xkeyboard-config wanted Perl, days after Perl had gone. A package without a `time` file has never been built by this makeall.
+- What has not been built since something left may not build any more: xkeyboard-config wanted Perl, days after Perl had gone. gcc wanted `bzip2`, in a script of its makers' that fetches its libraries, a day after a search of the sources had found nobody (2026-12-29). A package without a `time` file has never been built by this makeall.
 - An old program can differ from itself: GIMP's pixels change in the last bit when the computer is busy, as babl picks its conversions by timing them. Run the old one twice first, or the new one gets the blame.
 
 ## What found the most, the third time (2026-12-27)
@@ -197,18 +201,38 @@ One measure, the number of files, and one more question: must it be a file of it
 - **What even the copy could not show**: Firefox's recipe took a library's name from `/lib`, where the real system still had the old link too. That name was one letter longer than its place in the file, so all behind it moved, and Firefox did not start. `ldd` had passed it. So a recipe that changes a program starts it before it is installed, as this one does now, and `/lib` holds the old names until the end of a run. And `sndiod`, which ran on, could not open the card any more once ALSA's file was gone, as ALSA opens its own library again by its name: `./boot` said so. The old file, put back into `/lib` and named in `gone`, helps until the next run deletes it.
 - Traps. A tag looked up from a server that does not answer is empty, and GitLab then gives the development. An unquoted pattern in a recipe's `rm` is expanded in /usr/src: `t[dehwx]*` met `tests`. A `version` file that is touched makes everything that holds a copy of the package be built again: musl's, 40 packages. A new assembler makes the store of objects forget all, even if its answers are the same, byte for byte. A file that takes the name of a directory is moved into it by `makeall`, not into its place: so give it another name, as vis's lexers.lua has, or delete the directory first, by `-r`.
 
+## What found the most, the fifth time (2026-12-29)
+
+The rules were all there. What was left was to ask, for each, what else it fits.
+
+- **A header that only one other asks for is a piece of that one.** gcc's recipe had learnt it the day before, for the processor's instructions, and nobody had asked who else was so: musl's `bits/`, which keeps the processors apart, where there is one here; C++'s own `bits/`; `lzma/`, `fribidi/` and `harfbuzz/`, whose makers forbid to ask for a part. `pieces`, in cmake, joins them, and `./headers` finds the next ones. No build was needed to prove it: the preprocessor gives the same text and the same macros for each header that is left, in C and in C++98 to C++26, 1,417 questions in three minutes. It found one fault, a name in quotes, which means the file beside, and is another once the piece has moved. It could not find the second: where a header asked 17 times for another, the text went in 17 times, and `hb.h` grew from 1.5 KB to 3.4 MB, the same to the preprocessor, and slower for each build. So look at the sizes too. And to put it in only at the first request would have been worse: `functional` asks for `mofunc_impl.h` six times on purpose, with other macros each time. What is asked for once is a piece, and nothing else.
+- **What the compiler never reads.** `cc -E -v - </dev/null` prints where it looks, and in which order: gcc's own `stdarg.h` and ten more stood behind musl's.
+- **What one program alone opens.** A path is a string in the program: search all of them for each directory of /usr/lib. The keyboards were 180 files for xkbcomp, the pointers 63 for libXcursor, ALSA's settings 658 lines by which sndio learnt what `hw:0` is, and Imlib2 kept five loaders in a directory. Each program was changed in some twenty lines, so that a file of one's own still comes first. vis needed no change: Lua's `package.preload` lets one file hold twelve.
+- **What seventy files say.** Each library had a `.pc` file, or several, for where it is, which version, and what it needs: here the answers are always /lib, the newest, and what the library names itself. So a script says it for all, with a table of the names that are a part of another. In the copy, the 31 packages whose builds ask such things asked both, it and pkgconf, side by side: 2,500 questions, and each answer that differed was written down. So the first table was seen to say yes to `libavif`, as it had `libav*` for FFmpeg's, and to say nothing to ScanTailor, whose helpers want `xcbproto_version` of libxcb. And pkgconf had been wrong too: see the first trap.
+- **Which tool no build calls.** In the copy, each name of /usr/lib/build was a script that wrote itself down, and ran the real tool. After fifty builds nobody had called `c99`, `egrep` or `md5sum`. Without them gcc's configure went on, with another answer, as an old helper of it calls `egrep`, and zstd's makefile warned that it has no `md5sum`: so only `c99` went. A search of the sources had not shown them, and a log of what was called says nothing of the builds still to come. Take the tool away in the copy, build all, and search the logs for `not found`. In the same way `cc` wrote down which headers the preprocessor had read, by one line of `sed` more. 83 of the libraries' were never among them, and no source names them: X's, for parts of it that ended long ago, FreeType's inner ones, FFmpeg's for Windows, Apple and Android, and those of GLES. A search of the sources had missed most, as mupdf brings a FreeType of its own, and asks for that; `./headers` knows it now. And GTK's cairo, which only its recipe fetches, asked for one that seemed free.
+- **What a program opens, and not only what it misses**: `strace -f -z -e trace=file`, with the strace that `./vain` gets. Nine of Firefox's files were never opened, or only for a picture that dwm does not show.
+- Traps:
+  - What a visit joins can tell others that it is gone. When the pictures became one library, libwebp's `.pc` file still named `libsharpyuv.pc`, which the recipe deleted: so pkgconf said that there is no WebP, Imlib2's configure left out its loader, and for a day no WebP picture opened. makeall had said so, in one line among hundreds: `imlib2: gone: /lib/imlib2/loaders/webp.so`. Read each `gone:`, and tell a configure what you need by its name, `--with-webp`: then it stops.
+  - What a recipe deletes, the program can still ask for. The first new gcc could link nothing: it wanted the script `libgcc_s_asneeded.so`, which `rm` had taken, as the option against it had gone to the outer configure, and not to gcc's own. Now the recipe asks the new compiler before it is installed, as the X server's makes a keyboard first, and Python's imports each module.
+  - makeall moves a new file into an old directory of the same name. What was a directory, and is a file now, needs another path, as /usr/lib/xkb.
+  - Of a new clone, `configure` may look older than its `configure.ac` by a millisecond, and make then calls autoconf: bash did not build in the copy of the system, and might not have on a new computer.
+  - What runs on still asks for the old files: sndiod for ALSA's settings, each time it opens the card, and X for the keyboards, when one is plugged in. So those two stay until the next start, whose check (`~/local/var/state/boot`) takes them away.
+  - A path that moves can be in other programs too, as the keyboards' is in ScanTailor. Hide the old one from the program alone, by a mount in `unshare -m`, and see if it does as before.
+  - A claim in this file can be old in a day. Read what it says of a part before you leave the part alone.
+
 ## Weighed, and left as they are
 
 Counted in files. Raise one again only if its reason no longer holds:
 
-- The pointers (35 pictures and 28 links): libXcursor opens a file for each name, and each name is one that a web page or an X program can ask for.
-- C++'s headers (374) and musl's (212): each is one that the standard names, or that one of those asks for.
-- LibreSSL's headers (53), FFmpeg's (97), libX11's: what a source here can reach. The others went.
+- C++'s headers and musl's: each is one that the standard names, or that is asked for more than once.
+- The libraries' headers: each is one that a build here reads, or a source names. Some are pieces of one other, as `va/va_dec_vp9.h`, but a program may ask for them by name one day.
+- cmus's three plugins, in /usr/lib/cmus: they have the same six names inside, so to have them in the program would take a patch of all of them.
+- Firefox's gmp-clearkey: some sites play films by it, which need no key of Google's.
 - mesa's libraries (5), and libdril_dri.so in /lib/dri, X's second way to OpenGL, if glamor fails: see "`/lib`" above.
 - git's helpers (15, in /usr/lib/git-core): shell that git itself runs, and links to one program.
 - NotoSansCJK-Bold: Firefox takes it for bold Chinese, Japanese and Korean. Libertinus Math: it alone has the letters of formulas, and without it Firefox draws boxes for them.
 - GNU's grep and sed, in /usr/lib/build: builds, and our recipes, use what POSIX's have not, as `sed -i`. bc is the kernel's and yours.
-- nasm (2 files): FFmpeg's recipe and mpv's both want it.
+- nasm: FFmpeg's recipe and mpv's both want it. egrep and md5sum, in /usr/lib/build: gcc's configure and zstd's makefile call them.
 - In the kernel: PROC_CHILDREN, though only checkpoint/restore had turned it on, as Claude Code reads those files; low-energy Bluetooth, as nobody else runs it without; the IOMMU, as Intel's interrupt remapping comes with it; and what `fit` cannot add for another computer, as Arch has it built in and not as a module: I2C touchpads, PCIe hotplug, Bluetooth on a serial line, and USB 1 on AMD (OHCI; UHCI ended before UEFI came).
 - mountctl still mounts a disc, though this kernel has no driver for a disc drive (3774a82e): a future laptop may have one. ISO 9660 and UDF stay too, as a USB stick can hold an ISO.
 - curl's 25 protocols, and FFmpeg's encoders and filters: they are no files, and the options that leave them out are long.

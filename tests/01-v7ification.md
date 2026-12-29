@@ -45,7 +45,7 @@ Raise one again only if its reason no longer holds:
 - `mount` guesses no type, where v7 had but one: a stick that was formatted anew can keep the mark of an ext4, so the order in which they are tried matters, and `mountctl` knows it (2026-12-28).
 - `pr` counts bytes in its columns, so an accented letter there takes two places, or is cut in half: OpenBSD's works on bytes throughout, and nobody here prints such columns (2026-12-28).
 - `gcc` and `g++` stay in /bin beside `cc`, though only builds call them so: they are the programs that `/usr/lib/build/cc` runs, and to try another place takes an hour of building (2026-12-28).
-- /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin until X is next built, as X has its path in it.
+- /lost+found stays, as e2fsck makes it again at each full check. /etc/motd would have no reader but its writer. xkbcomp stays in /bin, as `ch kb` runs it, and not X alone.
 
 ## How the second walk went (2026-12-23)
 
