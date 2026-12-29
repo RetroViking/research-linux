@@ -3,6 +3,7 @@
 # ^ is where a command starts; ^/bin/ is not for the shell tool, whose grep and find are its own,
 # \n is for that tool alone, and \001 a ( or | in quotes
 # after !~ comes what makes the command right
+# and so does a PATH with /etc, or /usr/lib/build, where what to type says it is there
 # the proof fails for as long as the line is true, beside a file f that has the lines a and b
 # tree is a directory, ~ your home, that grep -r, find and du take minutes for
 # no quotes " and no \ in the last: it goes into JSON
@@ -10,12 +11,12 @@
 ^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
-^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i: the Edit tool, ed -s, or another file and mv
+^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i, though /usr/lib/build/sed does: the Edit tool, ed -s, or another file and mv
 ^file -[^f]	! file -b f | grep -q 'cannot stat'	file has only -f: it prints the name, a tab and v7's words, and mime prints the MIME type alone
-^(nl|tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v nl || command -v column || command -v lsblk	not here: pr -tn for nl, /usr/games/fortune f for shuf -n1 f, tar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
+^(tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v column || command -v lsblk	not here: /usr/games/fortune f for shuf -n1 f, tar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
 ^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
 ^bsdtar( |$)	command -v bsdtar	it is tar here, that of libarchive, which opens every kind
-^(install|objcopy|getconf|md5sum|sha1sum|sha512sum|zstd)( |$)	command -v objcopy || command -v md5sum || command -v zstd	for builds alone, in /usr/lib/build; cksum and sha256sum are in /bin, and tar --zstd and zcat do zstd
+^(nl|install|objcopy|getconf|md5sum|sha1sum|sha512sum|zstd)( [^=]|$)	command -v nl || command -v objcopy || command -v md5sum || command -v zstd	for builds alone, in /usr/lib/build; pr -tn for nl, cksum and sha256sum are in /bin, and tar --zstd and zcat do zstd
 ^/etc/mount .*(rbind| --[a-z])	! /etc/mount -o rbind f f && strings /etc/mount | grep -qx rbind	mount has no rbind, and no long options: /etc/mount -B -R for all of a tree, and -o bind for one directory
 ^ps (-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time
@@ -37,11 +38,11 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^date .*%[0-9]*N	date +%N | grep -q [0-9]	date has no %N, and prints nothing for it: bash has EPOCHREALTIME
 ^unshare .*-([a-zA-Z]*[frCT]|-)	unshare -r true	unshare has only -m -u -i -n -p -U: no -f, -r or --
 ^sort (-[^ ]+ )*-[a-zA-Z]*[VhRz]	sort -V f	sort has no -V, -h, -R or -z: sort -t. -k1,1n -k2,2n
-^sed .*s/[^/]*/[^/]*\\t	test "$(printf a | sed 's/a/\t/')" != t	sed puts a t where the replacement has a backslash and t: type the tab itself
+^sed .*s/[^/]*/[^/]*\\t	test "$(printf a | sed 's/a/\t/')" != t	sed puts a t where the replacement has a backslash and t, though /usr/lib/build/sed does not: type the tab itself
 ^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
-^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's
+^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's, though /usr/lib/build/find does
 ^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound
 tree /|/usr	test `find /usr -print | head -9000 | grep -c .` -lt 9000	the sources too, 170,000 files: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
 tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd -print | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package

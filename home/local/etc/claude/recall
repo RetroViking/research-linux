@@ -84,7 +84,6 @@ hook {
 		$0 = $0 q
 	}
 	$0 = $0 text
-	gnu = /PATH=[^\n ]*\/usr\/lib\/build/
 }
 !hook {
 	sub(/^[ \t]+/, " ")
@@ -93,8 +92,9 @@ hook {
 	if (held) next
 }
 # a script with /etc in its PATH finds mount there, and the next one does not
-hook || FNR == 1 { etc = 0 }
+hook || FNR == 1 { etc = build = 0 }
 /PATH=[^\n ]*:\/etc/ { etc = 1 }
+/PATH=[^\n ]*\/usr\/lib\/build/ { build = 1 }
 
 {
 	gsub(/\\[();]/, " ")
@@ -109,9 +109,9 @@ hook || FNR == 1 { etc = 0 }
 	while (gsub("\n(/bin/)?(" b ")[ \t]+(-[^ \t\n]*[ \t]+)*", "\n/bin/"))
 		;
 	out = hook && json !~ /"run_in_background":true/ ? walk() : ""
-	# with GNU's tools first in PATH, nothing of this fails
-	for (i = 1; i <= n && !gnu; i++)
-		if (slip(i) && !(etc && say[i] ~ /^it is in \/etc/))
+	for (i = 1; i <= n; i++)
+		if (slip(i) && !(etc && say[i] ~ /^it is in \/etc/) &&
+			!(build && say[i] ~ /\/usr\/lib\/build/))
 			if (hook) out = out "\\n" say[i]
 			else print FILENAME ":" FNR ": " say[i]
 	if (out)

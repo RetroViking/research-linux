@@ -69,7 +69,7 @@ do	case $i in
 	done </usr/src/tests/muscle-memory
 	: these have the tools of GNU, or of Arch
 	case $i in
-	*/build|*makeall|*cmake|*install)	;;
+	*/build|*install)	;;
 	*)	awk -f ${0%/*}/recall "$i"
 	esac
 done
