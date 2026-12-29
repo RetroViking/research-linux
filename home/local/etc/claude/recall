@@ -6,6 +6,7 @@
 BEGIN {
 	hook = ARGC == 1
 	FS = "\t"
+	push = "\n(/bin/)?git([ \t]+-[Cc][ \t]+[^ \t\n]+)*[ \t]+push([ \t\n)]|$)"
 	# what walks a tree, and by which option
 	walks["find"] = walks["du"] = ""
 	walks["ls"] = " -[a-zA-Z]*R"
@@ -114,11 +115,26 @@ hook || FNR == 1 { etc = 0 }
 			if (hook) out = out "\\n" say[i]
 			else print FILENAME ":" FNR ": " say[i]
 	if (out)
+		out = "Not run, by /usr/src/tests/slips:" out
+	else if (hook && $0 ~ push)
+		out = question()
+	if (out)
 		print "{\"hookSpecificOutput\":{" \
 			"\"hookEventName\":\"PreToolUse\"," \
 			"\"permissionDecision\":\"deny\"," \
-			"\"permissionDecisionReason\":" \
-			"\"Not run, by /usr/src/tests/slips:" out "\"}}"
+			"\"permissionDecisionReason\":\"" out "\"}}"
+}
+
+# what tidy asks before a push, as a string of JSON, or nothing
+function question(	c, l, s) {
+	c = "sh /usr/src/home/local/etc/claude/tidy push <<\\!\n" json "\n!\n"
+	while ((c | getline l) > 0) s = s l "\n"
+	close(c)
+	gsub(/\\/, "&&", s)
+	gsub(/"/, "\\\\&", s)
+	gsub(/\t/, "\\t", s)
+	gsub(/\n/, "\\n", s)
+	return s
 }
 
 # in a script, grep and find are the system's

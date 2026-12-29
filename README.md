@@ -252,8 +252,9 @@ in a session, corrects what is wrong, asks you about what changes the design, an
 `tests/log`. [tests/README.md](tests/README.md) gives the procedure.
 
 Claude Code reads this file and `STYLE.md` without help, and `home/local/etc/claude` has its
-instructions for all projects. Two hooks there correct it: `tidy` says what in a changed script goes
-against `STYLE.md`, and `recall` refuses a command that does not work on this system.
+instructions for all projects. Two hooks there correct it: before a push, `tidy` says what in a
+changed script goes against `STYLE.md`, and `recall` refuses a command that does not work on this
+system.
 
 ## How we build it: makeall
 

@@ -16,12 +16,21 @@ sed -n '
 	read dir
 	read log
 	f=/tmp/claude-tidy-$id list= new= home=
+	# s what it noted the last time, to where it notes it now
+	to=$f s=$f-asked since='since the last question'
+	test -f $s || s=$f since='this turn'
 	case $1 in
-	stop)	list=`while read commit top
+	start)	# a job in the background that ends is a prompt too
+		test -f $f && exit 0;;
+	*)	list=`while read commit top
 			do	git -C "$top" diff --name-only $commit |
 				sed "s|^|$top/|"
-			done 2>/dev/null <$f`
-		new=`/usr/src/tests/reruns "$log" $f 2>/dev/null`
+			done 2>/dev/null <$s`
+	esac
+	case $1 in
+	push)	test "$list" || exit 0
+		to=$f-asked;;
+	stop)	new=`/usr/src/tests/reruns "$log" $f 2>/dev/null`
 		# what a program without the variables of a login leaves there
 		home=`cd
 			for i in .[!.]* .local/* .local/share/*
@@ -31,6 +40,8 @@ sed -n '
 				*)	test -h "$i" || echo "~/$i"
 				esac
 			done`
+		rm -f $f $f-asked
+		test $again = false -a "$list$new$home" || exit 0
 	esac
 	for r in /usr/src "$dir"
 	do	cd "$r" && top=`git rev-parse --show-toplevel` && cd "$top" ||
@@ -38,10 +49,13 @@ sed -n '
 		# what is not committed too, and it changes nothing
 		commit=`git stash create`
 		echo ${commit:-`git rev-parse HEAD`} "$top"
-	done 2>/dev/null | sort -uk2 >$f
-	test $again = false -a "$list$new$home" || exit 0
+	done 2>/dev/null | sort -uk2 >$to
 
-	exec 1>&2
+	case $1 in
+	start)	exit 0;;
+	# where Claude reads it, but what a push asks goes to recall
+	stop)	exec 1>&2
+	esac
 	if [ "$new" ]
 	then	echo Failed by habit, or searched too much, and not in
 		echo tests/slips yet. Add each there, with its proof:
@@ -56,11 +70,14 @@ sed -n '
 	case $list in
 	'')	exit 2
 	esac
-	echo These files changed this turn:
+	echo "These files changed $since:"
 	echo "$list" | sed 30q
 	echo -n 'If that was coding work, do the steps in the section of your '
 	echo -n 'global CLAUDE.md headed When a coding task is done, unless '
-	echo you already have. Otherwise stop.
+	case $1 in
+	push)	echo you already have. Then push again, as it was held back.;;
+	*)	echo you already have. Otherwise stop.
+	esac
 	# live scripts without the x they have here
 	git -C /usr/src ls-files -s home | sed -n 's/^100755.*	home//p' |
 	while read i
@@ -108,10 +125,13 @@ sed -n '
 	case $# in
 	0)	exit 2
 	esac
-	echo
-	echo -n 'Scripts and recipes keep to this, whole, '
-	echo not only in the lines you changed:
-	sed '/^### The four mantles/,/^### 1\. /!d; /^### /d' /usr/src/STYLE.md
+	case $since in
+	this*)	echo
+		echo -n 'Scripts and recipes keep to this, whole, '
+		echo not only in the lines you changed:
+		sed '/^### The four mantles/,/^### 1\. /!d; /^### /d' \
+			/usr/src/STYLE.md
+	esac
 	${0%/*}/style "$@" | sed 60q
 	exit 2
 }
