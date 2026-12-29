@@ -124,9 +124,9 @@ try:
 		# git's own half work, which it cannot tell from yours
 		if state() != want and not (disk and 'commit or undo' in said):
 			bad.append(i)
-	print('%s, %s, %d not mended%s' % (what, '%d full disks' % n if disk else
-		'%d ms: cut %d times' % (t, n), len(bad), ': at %s ' % ('KB' if disk
-		else 'ms') + ' '.join(map(str, bad)) if bad else ''))
+	how = '%d full disks' % n if disk else '%d ms: cut %d times' % (t, n)
+	at = ': at %s %s' % ('KB' if disk else 'ms', ' '.join(map(str, bad)))
+	print('%s, %s, %d not mended%s' % (what, how, len(bad), at if bad else ''))
 finally:
 	shutil.rmtree(T)
 sys.exit(bad != [])

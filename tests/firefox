@@ -80,8 +80,7 @@ try:
 		'-crtcs', '1@1366x768', '-noreset', pass_fds=[w])
 	# TMPDIR has the lock by which one starts at a time
 	os.environ.update(HOME=T, TMPDIR=T, XDG_RUNTIME_DIR=T + '/run',
-		PATH=T + '/bin:/bin',
-		XDG_CONFIG_HOME=T, XDG_CACHE_HOME=T + '/cache',
+		PATH=T + '/bin:/bin', XDG_CONFIG_HOME=T, XDG_CACHE_HOME=T + '/cache',
 		XDG_DATA_HOME=T, XDG_STATE_HOME=T,
 		DISPLAY=':' + os.read(r, 9).decode().strip())
 

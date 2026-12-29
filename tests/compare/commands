@@ -266,9 +266,8 @@ def same():
 		'comm -23 f /dev/null', 'pr -t f', 'split -b 5 f; cat x*',
 		"(echo w g; echo q) | ed -s f; cat g", 'tail -n +1 f', 'tee g <f'])
 
-# a program is a T for each action, and each letter of these becomes one of its
-#	line, after some steps the first ones alone; the first letter outside
-#	ASCII is there for the intervals, and a block within a block for its ;
+# a program grows: N a number, S a string, B a condition, E an expression and T
+#	an action become one of their line, and deep down one of its first six
 # not asked: index(s, ""), a zero by %c, [[:alpha:]] beyond ASCII, ^ and $ in the
 #	middle, RLENGTH in one expression with match(), NF after a sub in a field
 #	that is not there, split beside A[1] in one expression, or by one, which
@@ -293,7 +292,7 @@ AWK = {
 		'x = split(S, A)', 'x = split(S, A, "b")']}
 def awk():
 	def grow(t, d=0):
-		return re.sub(r'\b[NSBET]\b|(?<=[a*^+?}])E', lambda m: grow(C(AWK[m[0]][:
+		return re.sub(r'\b[NSBET]\b|(?<=a)E', lambda m: grow(C(AWK[m[0]][:
 			6 if d > 3 else None]), d + 1), t)
 	p = 'function f(a, b) { return a - b }\n' + C(['', '', 'BEGIN { FS = "a" }\n',
 		'BEGIN { OFS = "-"; ORS = "|\\n" }\n', 'BEGIN { RS = "" }\n'])

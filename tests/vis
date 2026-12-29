@@ -115,11 +115,10 @@ begin = time.time()
 def one(seed):
 	if time.time() - begin < SECS:
 		return seed, play(*session(seed))
-if __name__ == '__main__':
-	with get_context('fork').Pool(8) as e:
-		done = [r for r in e.imap_unordered(one, range(FIRST, FIRST + 9999)) if r]
-	bad = [r for r in done if r[1]]
-	for seed, wrong in bad[:2]:
-		print('%d: %s: %s' % (seed, wrong, shrink(session(seed))))
-	print('%d sessions, %d wrong' % (len(done), len(bad)))
-	sys.exit(bad != [])
+with get_context('fork').Pool(8) as e:
+	done = [r for r in e.imap_unordered(one, range(FIRST, FIRST + 9999)) if r]
+bad = [r for r in done if r[1]]
+for seed, wrong in bad[:2]:
+	print('%d: %s: %s' % (seed, wrong, shrink(session(seed))))
+print('%d sessions, %d wrong' % (len(done), len(bad)))
+sys.exit(bad != [])
