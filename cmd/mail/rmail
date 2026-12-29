@@ -1,0 +1,44 @@
+#!/bin/python3 -I
+# rmail person: gives them the letter on its input, from another computer, as text
+import email.policy, html, re, signal, subprocess, sys
+
+def read(raw):
+	letter = email.message_from_bytes(raw, policy=email.policy.default)
+	body = letter.get_body(('plain', 'html'))
+	text = ''.join('%s: %s\n' % (h, letter[h]) for h in
+		('From', 'To', 'Cc', 'Date', 'Subject', 'Message-ID') if letter[h])
+	for p in letter.walk():
+		kind = p.get_content_type()
+		# html is left out where the same is there as text
+		if p.is_multipart() or 'pgp' in kind or kind == 'text/html' and p is not body:
+			continue
+		if p is not body:
+			text += '\n[%s]' % (p.get_filename() or kind)
+		# a patch often says that it is no text
+		data = p.get_payload(decode=True)
+		try:
+			t = data.decode(p.get_content_charset('utf-8'))
+		except (LookupError, ValueError):
+			t = data.decode('utf-8', 'replace') if kind.startswith('text/') else ''
+		if kind == 'text/html':
+			t = html.unescape(re.sub(r'(?is)<(style|script).*?</\1>|<[^<>]*>', '', t))
+		text += '\n' + t
+	return text
+
+def late(*args):
+	raise TimeoutError
+
+raw = sys.stdin.buffer.read()
+# one that is built to hold up its reader, or to break it, comes as it is
+signal.signal(signal.SIGALRM, late)
+signal.alarm(9)
+try:
+	text = read(raw)
+except Exception:
+	text = raw.decode('utf-8', 'replace')
+signal.alarm(0)
+
+# a stranger's control characters would command the terminal
+text = re.sub(r'[\0-\x08\x0b-\x1f\x7f-\x9f]', '', text)
+sys.exit(subprocess.run(['mail', sys.argv[1]],
+	input=text.encode('utf-8', 'replace')).returncode)

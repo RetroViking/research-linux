@@ -327,8 +327,11 @@ own: they go by themselves, or by `git rebase --skip`. Each takes some 15 second
 ## Mail
 
 `mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders
-at once, a full disk, an interrupt at a bad moment, and letters to an address, by a pretend server of the internet. It prints what is wrong, and a count. Run it after a
-change to that program: it is setuid root, and your letters are in its hands.
+at once, a full disk, an interrupt at a bad moment, and letters to an address and from it, by two pretend servers of the
+internet. It prints what is wrong, and a count. Run it after a change to that program: it is setuid root, and your letters
+are in its hands. `rmail` reads what strangers send. On 2026-12-29 it took 10,325 letters of nine lists of GNU's
+(lists.gnu.org/archive/mbox/<list>/2026-12), and 14,000 damaged at random, without a failure or a control character left,
+and it read 2,140 as mblaze does (`try mshow`). A letter built to cost time holds it up for some 10 seconds, once.
 
 ## The phone
 

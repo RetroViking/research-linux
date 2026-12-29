@@ -77,7 +77,7 @@ When
 are named,
 .I mail
 takes the standard input up to an end-of-file
-(or a line with just `.')
+(or, on a terminal, a line with just `.')
 and adds it to each person's mailbox.
 The message is preceded by the sender's name and a postmark.
 Lines that look like postmarks are prepended with `>'.
@@ -89,18 +89,22 @@ An empty message is not sent.
 .PP
 A
 .I person
-with an `@' is an address in another computer, and
-.I post
-sends the letter there, by the server, the address and the password in ~/local/etc/mail,
-which
-.IR curl (1)
-reads:
+with an `@' is an address in another computer.
+The letter goes there from your own address, in ~/local/etc/mail, and each time that
+.I mail
+prints your mail, it first brings what has come to that address.
+.IR Curl (1)
+reads the file:
 .IP
 .nf
 url = "smtps://smtp.gmail.com"
 user = "you@gmail.com:the password"
 mail-from = "Your Name <you@gmail.com>"
 .fi
+.PP
+Take an address for this alone, as all that is in its inbox comes.
+The server keeps a copy, with a mark, so each comes once.
+It must have the same name for this, with imap in the place of smtp.
 .PP
 The password is one that the server makes for a program, and nobody else may read the file.
 Google makes it at myaccount.google.com/apppasswords, once 2-Step Verification is on,
@@ -109,11 +113,14 @@ It ends when you change the password of the account.
 .PP
 A first line `Subject: something', and others like it, up to an empty line,
 are the head of the letter.
-A patch has one already:
+`In-Reply-To: ' and the Message-ID of a letter that came make yours an answer to it.
+A patch has a head already:
 .IP
-git format-patch \-1 \-\-stdout | mail dev@suckless.org
+.nf
+git format-patch \-\-from \-1 \-\-stdout | mail dev@suckless.org
+.fi
 .PP
-If somebody else wrote it, their name goes to the top of the text, where git looks for it.
+By \-\-from, git names the author in the text, if somebody else wrote it.
 .PP
 The
 .B \-f
@@ -139,15 +146,18 @@ mbox	saved mail
 .br
 ~/local/etc/mail	your address, and its server
 .br
-/usr/lib/post	sends a letter to an address
+/usr/lib/post	sends letters afar, and brings yours
+.br
+/usr/lib/rmail	makes text of a letter that comes
 .br
 dead.letter	unmailable text
 .SH "SEE ALSO"
 calendar(1), environ(5)
 .SH BUGS
-What others write to your address stays at its server, on the web.
-v7's letters came in too, by
-.IR uucp .
+Until you type
+.IR mail ,
+nothing says that a letter waits at the server.
+What the server takes for spam stays there.
 .PP
 Gmail writes the internet address of your computer into the head of each letter,
 and a public list keeps it.

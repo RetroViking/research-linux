@@ -1,16 +1,20 @@
 #!/bin/python3 -I
 import fcntl, os, pty, re, select, shutil, subprocess, sys, tempfile, time
 
-src = os.path.dirname(os.path.abspath(__file__)) + "/../cmd/mail/mail.c"
+src = os.path.dirname(os.path.abspath(__file__)) + "/../cmd/mail/"
 T = tempfile.mkdtemp()
 os.chdir(T)
 os.mkdir("spool")
 os.mkdir("bin")
 os.environ["PATH"] = T + "/bin:/bin"
+# or it would bring the letters of whoever runs it
+os.environ["XDG_CONFIG_HOME"] = T + "/etc"
 subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-o", "bin/mail", "-x", "c", "-"],
-	input=open(src).read().replace("/usr/spool/mail", T + "/spool")
-		.replace("/usr/lib/post", os.path.dirname(src) + "/post"),
+	input=open(src + "mail.c").read().replace("/usr/spool/mail", T + "/spool")
+		.replace("/usr/lib/post", T + "/bin/post"),
 	text=True, check=True)
+open("bin/post", "w").write(open(src + "post").read().replace("/usr/lib/rmail", src + "rmail"))
+os.chmod("bin/post", 0o755)
 me = os.environ["USER"]
 box = T + "/spool/" + me
 tried = wrong = 0
@@ -37,10 +41,10 @@ def new(*texts):
 
 # on a terminal: say types, until reads up to a text
 class Tty:
-	def __init__(self):
+	def __init__(self, *args):
 		self.pid, self.fd = pty.fork()
 		if self.pid == 0:
-			os.execvp("mail", ["mail"])
+			os.execvp("mail", ["mail", *args])
 	def say(self, s):
 		os.write(self.fd, s.encode())
 	def until(self, w):
@@ -91,7 +95,7 @@ r = mail("text\n", me, "nobody_here")
 ok("one of two", "can't send to nobody_here" in r and "text" in letters() and
 	open("dead.letter").read() == "text\n")
 new("a\n.\nb\n", "a\0b\n", "x" * 100000 + "From \n")
-ok("a dot, a NUL and a long line", "\na\n\n" in letters() and "a\0b\n" in letters() and
+ok("a dot, a NUL and a long line", "\na\n.\nb\n\n" in letters() and "a\0b\n" in letters() and
 	letters().count("\nFrom ") == 2 and letters().count("x") == 100000)
 with open(box, "w") as f:
 	for i in range(400):
@@ -138,11 +142,6 @@ threading.Thread(target=server, args=(s, got), daemon=True).start()
 def afar(text, *args):
 	got.clear()
 	return mail(text, *args)
-# whom git am takes for the author
-def author():
-	return subprocess.run(["git", "mailinfo", "/dev/null", "/dev/null"], input=got[-2],
-		capture_output=True, text=True).stdout.split("Subject")[0]
-os.environ["XDG_CONFIG_HOME"] = T + "/etc"
 ok("no address of ours", "no address of yours" in afar("a\n", "a@b.c") and not got)
 os.mkdir("etc")
 open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:a word"\nmail-from = "My Self <me@b.c>"\n'
@@ -151,20 +150,101 @@ r = afar("héllo\n.x\nFrom here\n", "you@b.c")
 t = got[-2] if got else ""
 ok("a letter afar", not r and "MAIL FROM:<me@b.c>" in got[3] and "RCPT TO:<you@b.c>" in got[4] and
 	re.match("From: My Self <me@b.c>\r\nTo: you@b.c\r\nDate: \\w{3}, \\d\\d \\w{3} \\d{4} [\\d:]{8} [+-]\\d{4}\r\n", t) and
-	t.endswith("8bit\r\n\r\nhéllo\r\n..x\r\n>From here\r\n.\r\n"))
+	t.endswith("8bit\r\n\r\nhéllo\r\n..x\r\nFrom here\r\n.\r\n"))
 ok("its password", base64.b64decode(got[2]) == b"\0me@b.c\0a word")
-patch = "From 12ab Mon Sep 17 00:00:00 2001\nFrom: %s\nDate: x\nSubject: [PATCH] a\n b\n\nwhy\n---\n"
-afar(patch % "My Self <1+me@noreply>", "you@b.c")
-ok("a patch", "8bit\r\nSubject: [PATCH] a\r\n b\r\n\r\nwhy\r\n---\r\n" in got[-2])
-ok("its author, by the address that answers", author() == "Author: My Self\nEmail: me@b.c\n")
-for name in "An Other <a@o>", "An Other\n <a@o>", "My <a@o>":
-	afar(patch % name, "you@b.c")
-	ok("the patch of " + name, author() == "Author: %s\nEmail: a@o\n" % name.split(" <")[0].strip() and
-		"\nFrom: My Self <me@b.c>\r\n" in "\n" + got[-2])
+# a patch by the command of the page, and whom git am takes for its author
+def git(*args, **kw):
+	return subprocess.run(["git", "-c", "user.name=Me At Work", "-c", "user.email=1+me@noreply", *args],
+		capture_output=True, text=True, **kw).stdout
+git("init", "-q", ".")
+for who in "Me At Work <1+me@noreply>", "Än Other <a@o>":
+	open("f", "a").write("From here\n")
+	git("add", "f")
+	git("commit", "-q", "-m", "Mend f, whose subject is so long that git breaks it over two lines of the head",
+		"-m", "From the text.", "--author", who)
+	afar(git("format-patch", "--from", "-1", "--stdout"), "you@b.c")
+	got[-2] = got[-2].replace("\r\n", "\n")
+	sent = git("mailinfo", "text", "patch", input=got[-2])
+	ok("the patch of " + who, sent.startswith("Author: %s\nEmail: %s\nSubject: Mend f, whose subject is so long that git "
+		"breaks it over two lines of the head\n" % (("My Self", "me@b.c") if "Work" in who else ("Än Other", "a@o"))) and
+		open("text").read().startswith("From the text.\n") and git("diff", "HEAD~", "HEAD") in open("patch").read() and
+		got[-2].startswith("From: My Self <me@b.c>\n"))
 new()
 r = afar("two\n", "lost@b.c", me)
 ok("one afar that is refused", "can't send to lost@b.c" in r and "two" in letters())
 ok("a name that is a command", "can't send" in afar("x\n", "a@b';id>evil;'") and not os.path.exists("evil"))
+
+# a server that keeps letters, by their numbers, and marks what was fetched; it cuts off a letter once
+def keeper(s, kept, marked, cut):
+	while True:
+		c, _ = s.accept()
+		f = c.makefile("rwb")
+		say = lambda t: (f.write(t.encode() + b"\r\n"), f.flush())
+		say("* OK here")
+		for l in f:
+			tag, what, *w = l.decode().split()
+			if what == "CAPABILITY":
+				say("* CAPABILITY IMAP4rev1 AUTH=PLAIN")
+			elif what == "AUTHENTICATE":
+				say("+ ")
+				if base64.b64decode(f.readline()) != b"\0me@b.c\0a word":
+					say(tag + " NO wrong password")
+					continue
+			elif w == ["SEARCH", "UNKEYWORD", "fetched"]:
+				say("* SEARCH " + " ".join(str(n) for n in kept if n not in marked))
+			elif w[:1] == ["FETCH"] and w[2:] == ["BODY.PEEK[]"]:
+				t = kept[int(w[1])].encode()
+				f.write(b"* 1 FETCH (UID %s BODY[] {%d}\r\n" % (w[1].encode(), len(t)))
+				if cut and cut.pop():
+					f.write(t[:len(t) // 2])
+					break
+				f.write(t + b")\r\n")
+			elif w[:1] == ["STORE"] and w[2:] == ["+FLAGS", "(fetched)"]:
+				marked.add(int(w[1]))
+				say("* 1 FETCH (UID %s FLAGS (fetched))" % w[1])
+			say(tag + " OK")
+		f.close()
+		c.close()
+head = "Received: from there\r\nFrom: =?utf-8?q?=C3=84n?= Other <a@o>\r\nTo: me@b.c\r\nMessage-ID: <1@o>\r\nSubject: Re: a\r\n b%s\r\n"
+kept = {7: head % 1 + "\r\nThanks,\r\n.\r\nFrom here on \x1b]0;evil\x07it is in.\r\n",
+	9: head % 2 + "Content-Type: multipart/mixed; boundary=x\r\n\r\n--x\r\nContent-Type: multipart/alternative; boundary=y\r\n\r\n"
+	"--y\r\nContent-Type: text/plain; charset=iso-8859-2\r\nContent-Transfer-Encoding: quoted-printable\r\n\r\nDzi=EA=\r\nki\r\n"
+	"--y\r\nContent-Type: text/html\r\n\r\n<p>twice\r\n--y--\r\n--x\r\nContent-Disposition: attachment; filename=a.patch\r\n"
+	"Content-Type: application/octet-stream\r\nContent-Transfer-Encoding: base64\r\n\r\nK29uZQo=\r\n--x--\r\n"}
+marked, cut = set(), [True]
+s = socket.create_server(("127.0.0.1", 0))
+threading.Thread(target=keeper, args=(s, kept, marked, cut), daemon=True).start()
+def account(word):
+	open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:%s"\nmail-from = "me@b.c"\n'
+		% (s.getsockname()[1], word))
+account("a word")
+new("old\n")
+r = mail("", "-p")
+ok("one that is cut off is none", marked == {9} and "FETCH" not in r and "Thanks" not in r and "old" in r and "Re: a b2" in r)
+r = mail("", "-p")
+ok("and comes whole the next time", marked == {7, 9} and "\nFrom: Än Other <a@o>\nTo: me@b.c\nSubject: Re: a b1\n"
+	"Message-ID: <1@o>\n\nThanks,\n.\n>From here on ]0;evilit is in.\n\n" in r and "Received" not in r)
+ok("a letter in parts", "\nMessage-ID: <1@o>\n\nDzięki\n[a.patch]\n+one\n\n" in r and "twice" not in r)
+kept[10] = head % 3 + "\r\nthree\r\n"
+ok("not with -f", "three" not in mail("", "-p", "-f", box) and marked == {7, 9})
+r = mail("", "-p")
+ok("each comes once", r.count("three") == r.count("Thanks") == r.count("Dzi") == 1)
+kept[11] = head % 4 + "\r\nfour\r\n"
+os.rename(box, "f")
+os.chmod("spool", 0o500)
+mail("", "-p")
+ok("one that finds no mailbox waits", 11 not in marked)
+os.chmod("spool", 0o700)
+os.rename("f", box)
+account("wrong")
+r = mail("", "-p")
+ok("a wrong password", "curl: (67)" in r and "old" in r and "four" not in r)
+account("a word")
+kept[12] = "From: " + "(" * 5000 + "\r\n\r\nfi\x1bve\r\n"
+r = mail("", "-p")
+ok("then the right one", "four" in r)
+ok("one that breaks its reader comes as it is", "((((\n\nfive\n" in r and 12 in marked)
+os.remove("etc/mail")
 
 # others write meanwhile
 def reader():
@@ -216,6 +296,10 @@ ok("and asks again", t.until(b"? ").endswith(b"? "))
 t.say("d\nq\n")
 t.end()
 ok("and the rest works", "small" in letters() and "big" not in letters())
+t = Tty(me)
+t.say("typed\n.\n\4")
+t.end()
+ok("a dot ends what you type", letters().endswith("\ntyped\n\n"))
 # into a pipe that nobody empties for a while
 new("keep\n" + "line\n" * 60000)
 os.mkfifo("slow")

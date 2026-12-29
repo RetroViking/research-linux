@@ -1,7 +1,8 @@
 /* See LICENSE file for copyright and license details.
  *
  * v7's mail: shows your letters one by one, or adds one to somebody's
- * from its mail.c, but uux, which took a letter to another computer, is post
+ * from its mail.c, but uux, which took a letter to another computer, is post,
+ *	and the dot ends a letter on a terminal alone, as in the 8th Edition
  * setuid root, as the mailbox of somebody else is not yours to write
  */
 #include <sys/file.h>
@@ -351,13 +352,14 @@ compose(char *names[])
 	size_t size = 0;
 	ssize_t n;
 	Letter l = { NULL, 0, 0 };
-	int any = 0, ended = 0, ok = 1;
+	int any = 0, ended = 0, ok = 1, tty = isatty(0);
 	FILE *f;
 
 	if (!(f = open_memstream(&l.s, &l.len)))
 		die("no memory");
 	fprintf(f, "From %s %s", me, ctime(&now));
-	while ((n = getline(&line, &size, stdin)) > 0 && strcmp(line, ".\n")) {
+	while ((n = getline(&line, &size, stdin)) > 0 &&
+	    !(tty && !strcmp(line, ".\n"))) {
 		if (!strncmp(line, "From ", 5))
 			fputc('>', f);
 		fwrite(line, 1, n, f);
@@ -415,6 +417,8 @@ main(int argc, char *argv[])
 			return 1;
 		}
 	}
+	if (!file)
+		system("/usr/lib/post </dev/null");
 	snprintf(path, sizeof(path), SPOOL, me);
 	receive(file ? file : path, first, print, quit);
 	return 0;

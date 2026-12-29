@@ -168,7 +168,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM, which can also ask a server or a fingerprint reader |
 | **root.** The user who can do everything. You become root for one command. | `doas` and `su` | `su` | `sudo`, `su` and polkit |
 | **Jobs at set times.** | `cron` | `cron` | systemd's timers, and `cron` |
-| **Mail.** Letters between the users of one computer, and from its programs. | `mail`, and `calendar`, which reminds you of dates | `mail` and `calendar` | None: people read their mail on the web, or in Thunderbird, if they install it |
+| **Mail.** Letters between people, on this computer or another, and from the programs. | `mail`, by the internet too, and `calendar`, which reminds you of dates | `mail`, by telephone too, and `calendar` | None: people read their mail on the web, or in Thunderbird, if they install it |
 | **Log.** What the programs say when nobody looks. | None: errors go to the console, and are lost when you turn off the computer | `/usr/adm/messages`, for errors of the hardware | journald, a part of systemd, which keeps all; Ubuntu also has rsyslog |
 
 ## What is not here
@@ -207,7 +207,7 @@ goes.
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
-| **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libX11 run. |
+| **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
 | **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 252 lines, and its `cmake` 690, where v7's had 42 and 144, and it joins 98 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |

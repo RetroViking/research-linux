@@ -1,33 +1,47 @@
 #!/bin/sh
-: 'post address: sends the letter on its input, a text or a patch of git'
-: curl reads c too, but takes no name in mail-from
+# post address: sends the letter on its input, a text or a patch of git
+# post: brings what came to your address, and the server marks it
 c=${XDG_CONFIG_HOME-$HOME/local/etc}/mail
 from=`sed -n 's/^mail-from *= *"\(.*\)"/\1/p' $c 2>/dev/null`
-case $from in
-'')	echo "mail: no address of yours in $c" 1>&2
-	exit 1
+
+# c names the server for sending: the other has imap in the place of smtp
+imap() {
+	sed -n '/^user/p; s/smtp/imap/g; s/^url.*[^"]/&\/INBOX/p' $c |
+		curl -sS -K - --connect-timeout 9 -y 9 -X "UID $1"
+}
+
+case $#,$from in
+0,)	exit;;
+1,)	echo "mail: no address of yours in $c" 1>&2
+	exit 1;;
+0,*)	for i in `imap 'SEARCH UNKEYWORD fetched' | tr -cd '0-9 '`
+	do	l=`imap "FETCH $i BODY.PEEK[]"` &&
+		printf '%s\n' "$l" | sed 1d | /usr/lib/rmail $USER &&
+		imap "STORE $i +FLAGS (fetched)" >/dev/null
+	done
+	exit
 esac
+
 awk -v from="$from" -v to="$1" \
 	-v date="`date '+%a, %d %b %Y %H:%M:%S %z'`" '
 function head() {
 	print "From: " from "\nTo: " to "\nDate: " date
 	print "MIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8"
-	print "Content-Transfer-Encoding: 8bit"
-	print h["Subject:"] h["Cc:"] h["Reply-To:"] h["In-Reply-To:"] \
-		h["References:"]
-	# the author of a patch, if not you: git am looks for them there
-	split("From: " from, me, / *</)
-	split(h["From:"], by, /[ \n]*</)
-	if (h["From:"] && by[1] != me[1])
-		print h["From:"]
+	print "Content-Transfer-Encoding: 8bit\n" h
 	body = 1
 }
+# mail marks this line for its mailbox
+{ sub(/^>From /, "From ") }
 body { print; next }
 # the first line of a patch, which is no header
-NR == 1 && /^>?From / { next }
-/^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / ||
-/^(Subject|Cc|Reply-To|In-Reply-To|References): / { k = $1 }
-k && ($1 == k || /^[ \t]/) { h[k] = h[k] $0 "\n"; next }
+NR == 1 && /^From / { next }
+/^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / { ours = 1; next }
+/^(Subject|Cc|Reply-To|In-Reply-To|References): / {
+	h = h $0 "\n"
+	ours = 0
+	next
+}
+/^[ \t]/ && (h || ours) { if (!ours) h = h $0 "\n"; next }
 { head() }
 !/^$/ { print }
 END { if (!body) head() }' |
