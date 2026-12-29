@@ -380,7 +380,9 @@ def run(c, path):
 	code = 'latin-1' if c[2] == 'C' and c[0].get('f', '').isascii() else 'utf-8'
 	for f, t in c[0].items():
 		open(w + '/' + f, 'w', encoding=code, errors='surrogateescape').write(t)
-	p = subprocess.Popen(['/bin/sh', '-c', c[1]], cwd=w, start_new_session=True,
+	# or an awk that doubles a string in a loop takes all of the memory
+	p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v 1000000; ' + c[1]],
+		cwd=w, start_new_session=True,
 		env={'PATH': path + ':/bin', 'LC_ALL': c[2], 'POSIXLY_CORRECT': '1'},
 		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
 		stderr=subprocess.STDOUT if '| ed' in c[1] else subprocess.DEVNULL)
