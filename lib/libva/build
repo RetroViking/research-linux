@@ -6,7 +6,7 @@ deps='libdrm libX11 python'
 conf='-Dwith_wayland=no -Dwith_glx=no'
 # headers that no program here asks for
 v=usr/include/va/va_
-rm="$v*_prot.h $v[ct]*.h $v*dri[23].h $v*egl.h"
+rm="$v*_prot.h $v[ct]*.h $v*dri[23c]*.h $v*egl.h"
 
 build() {
 	sed -i 's/libva-x11\.so/libva.so/' va/drm/va_drm_auth_x11.c

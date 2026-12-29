@@ -4,8 +4,12 @@
 git=https://gitlab.freedesktop.org/freetype/freetype.git
 ref='tags/VER-2-*'
 deps='zlib libpng expat'
-rm='bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern bin/fc-query
-	bin/fc-scan bin/fc-validate bin/fribidi usr/lib/xml'
+# x: headers that no program here asks for
+x='ftbzip2 ftc[ahi]* ftdriver ftg[axz]* ftincrem ftl[io]* ftlzw ftmac ftotval
+	ftpfr ftrender fttrigon ftwinfnt'
+rm="bin/fc-cache bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern
+	bin/fc-query bin/fc-scan bin/fc-validate bin/fribidi usr/lib/xml
+	`for i in $x; do echo usr/include/freetype2/freetype/$i.h; done`"
 
 build() {
 	h=https://github.com i=$PWD/i

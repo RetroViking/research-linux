@@ -11,9 +11,9 @@ conf='
 	-Dxmlconfig=disabled -Dexpat=disabled
 	-Dgbm-backends-path=/lib/dri
 '
-rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES
-	usr/include/EGL/eglmesaext.h usr/include/GL/glcorearb.h
-	usr/include/GLES3/gl3[12e]*.h usr/include/gbm_backend_abi.h'
+rm='lib/libGLESv1_CM.so* usr/include/GLES*
+	usr/include/EGL/eglext_angle.h usr/include/EGL/eglmesaext.h
+	usr/include/GL/glcorearb.h usr/include/gbm_backend_abi.h'
 
 build() {
 	# g the driver of each card here, as mesa's loader finds it

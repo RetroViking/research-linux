@@ -42,8 +42,15 @@ build() {
 		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive
 	rm lib*.a
 
-	# of the protocol's headers those that a header or a program asks for
+	# headers that nothing here asks for
+	# -f, as a release that drops one should not stop at it
 	cd $i/usr/include
+	rm -f X11/ImUtil.h X11/Xcms.h X11/Xlocale.h X11/Xregion.h
+	for f in MITMisc XEVI XLbx Xag Xcup Xdbe multibuf panoramiXext \
+		security xtestext1
+	do	rm -f X11/extensions/$f.h
+	done
+	# of the protocol's those that a header or a program asks for
 	n='X11/XF86keysym.h X11/Xatom.h X11/Xfuncs.h X11/Xos.h'
 	for f in geproto presentproto recordproto renderproto shmproto \
 		xtestproto XIproto

@@ -5,11 +5,13 @@ ref='tags/n*'
 deps='libva libdrm libX11 nasm sndio zlib libressl python'
 skip=tests/ref
 # x, y: headers that no program here asks for
-x='ac3* adts* avdct d3d* di* dv* dx* qsv smpte* videotoolbox vorbis*'
-y='adler32 amb* audio_fifo avassert blowfish bprint camellia cast5 cont*
-	des det* dow* enc* fifo gain* hdr_dynamic_v* hmac hwcontext_[aoq]*
-	hwcontext_d3d12* iamf mot* murmur3 pixelutils raw* rc4 ref* spherical
-	td* tea th* tw* tx video_* xtea'
+x='ac3* adts* avdct d3d* di* dv* dx* exif jni mediacodec qsv smpte* vdpau
+	videotoolbox vorbis*'
+y='adler32 aes_ctr amb* audio_fifo avassert blowfish bprint camellia cast5
+	cont* crc des det* dow* enc* eval executor fifo file gain*
+	hdr_dynamic_v* hmac hwcontext_[acmoq]* hwcontext_d[!r]*
+	hwcontext_v[!a]* iamf mot* murmur3 parseutils pixelutils raw* rc4 ref*
+	ripemd sha512 spherical td* tea th* time tree tw* tx uuid video_* xtea'
 rm="usr/lib/ffmpeg
 	`for i in $x; do echo "usr/include/libavcodec/$i.h"; done`
 	`for i in $y; do echo "usr/include/libavutil/$i.h"; done`"
