@@ -98,7 +98,7 @@ do	otd=$td
 	done
 	read bs <$B/status
 	case $bs in
-	Full)	b=;;
+	Full|'')	b=;;
 	*)	read c <$B/capacity
 		test $c -le 25 && c="[ ! ] $c"
 		b="  BATT $c% ($bs)  ::"
