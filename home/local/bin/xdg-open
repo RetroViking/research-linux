@@ -1,27 +1,27 @@
 #!/bin/sh
 : a file, or an address, which can be the one that you copied
-set -- "${1-`xclip -o`}"
+u=${1-`xclip -o`}
 : 'file:///a%20b, or its line in mimeapps.list would run this again'
-case $1 in
-file:*)	f=`expr "$1" : 'file://[^/]*\(/.*\)' | sed 's/%/\\\\x/g'`
-	set -- "`printf %b "$f"`"
+case $u in
+file:*)	u=`expr "$u" : 'file://[^/]*\(/.*\)' | sed 's/%/\\\\x/g'`
+	u=`printf %b "$u"`
 esac
 
-if test -f "$1" || test -d "$1"
-then	t=`mime "$1"`
-else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
-	case $1 in
+if test -f "$u" || test -d "$u"
+then	t=`mime "$u"`
+else	t=x-scheme-handler/`expr "$u" : '\([^:]*\)'`
+	case $u in
 	*youtube.com/watch*|*youtube.com/shorts/*|*youtube.com/live/*|\
 	*youtu.be/*|*.mkv|*.webm|*.mp4)
 		t=video/mp4;;
 	*.torrent)
 		t=application/x-bittorrent;;
 	*.mp3|*.flac|*.opus|*.mp3?source*)
-		exec dl -o . -d "$1";;
+		exec dl -o . -d "$u";;
 	*.png|*.jpg|*.jpeg|*.gif|*.webp|*.pdf|*.cbz|*.cbr)
-		f=/tmp/`basename "$1"`
+		f=/tmp/`basename "$u"`
 		: or the browser, which can log in, or say what is wrong
-		case `curl -fsLo "$f" "$1" && mime "$f"` in
+		case `curl -fsLo "$f" "$u" && mime "$f"` in
 		''|text/*)	;;
 		*)	exec "$0" "$f"
 		esac
@@ -37,10 +37,10 @@ done
 if [ ! -f $f ]
 then	case $t in
 	x-scheme*|text/*|audio/*|video/*|*xml|*json|image/avif)
-		exec $BROWSER "$1"
+		exec $BROWSER "$u"
 	esac
-	exec notify-send "Nothing here opens ${1##*/}" "$t"
+	exec notify-send "Nothing here opens `basename "$u"`" "$t"
 fi
 
 : %f, %U and the like become the file, quoted for eval
-eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$1"/;s/%.//g;p;q;}' $f`"
+eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$u"/;s/%.//g;p;q;}' $f`"
