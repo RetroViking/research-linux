@@ -9,7 +9,8 @@ alias \
 
 mcd() { mkdir -p "$1" && cd "$1"; }
 se() {
-	c=`find $DOTS/bin -type f | sed 's|.*/||' | sort | vis-menu -l 20` &&
+	c=`find $DOTS/bin -type f -print | sed 's|.*/||' | sort |
+		vis-menu -l 20` &&
 	$EDITOR $DOTS/bin/$c
 }
 g() {

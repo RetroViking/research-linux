@@ -5,7 +5,7 @@ find \- find files
 .B find
 [
 .B \-HL
-] pathname-list [ expression ]
+] pathname-list  expression
 .SH DESCRIPTION
 .I Find
 recursively descends
@@ -30,10 +30,6 @@ and
 .I n
 means exactly
 .IR n .
-Without an
-.IR expression ,
-or with one that neither prints nor executes,
-the pathnames of the files that match are printed.
 .PP
 With
 .B \-L
@@ -151,6 +147,9 @@ and the command executed only upon response
 .B  \-print
 Always true;
 causes the current pathname to be printed.
+Without it none is, where the
+.I find
+of other systems prints by itself.
 .TP
 .B \-print0
 The same, with a null character after it, for

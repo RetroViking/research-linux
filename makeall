@@ -247,6 +247,6 @@ case $built in
 	?*)	echo makeall: the old still run, until started again: $l
 	esac
 esac
-l=`find $N -type f ! -name '.*' -size 0 | sed 's|.*/||' | sort`
+l=`find $N -type f ! -name '.*' -size 0 -print | sed 's|.*/||' | sort`
 case $l in ?*) echo makeall: no release found, ask again later: $l; esac
 case $failed in ?*) die "makeall: failed:$failed"; esac

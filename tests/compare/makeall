@@ -11,7 +11,7 @@ step() {
 	| grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$' \
 	| grep -v '^fatal: \|^Please make sure\|^and the repository'
 	cd $R
-	find . | sort | while read f
+	find . -print | sort | while read f
 	do	if [ -h $f ]
 		then	echo "$f -> `readlink $f`"
 		elif [ -f $f ]
@@ -37,7 +37,7 @@ step() {
 		echo 9999 >$f
 	done
 	echo tmp.*
-	find . -path './*/old/*' ! -type d | sort
+	find . -path './*/old/*' ! -type d -print | sort
 	cat */bad */*/bad gone 2>/dev/null
 	cat $T/sent 2>/dev/null
 	rm -f $T/sent

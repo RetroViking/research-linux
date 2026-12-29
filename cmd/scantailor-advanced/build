@@ -88,10 +88,10 @@ build() {
 	for f in `grep -rl --include='*.h' Q_OBJECT src`
 	do	qt/bin/moc -o $f.cpp $f
 	done
-	for f in `find src -name '*.ui'`
+	for f in `find src -name '*.ui' -print`
 	do	qt/bin/uic -o ${f%/*}/ui_`basename $f .ui`.h $f
 	done
-	for f in `find src -name '*.qrc'`
+	for f in `find src -name '*.qrc' -print`
 	do	qt/bin/rcc -name `basename $f .qrc` -o $f.cpp $f
 	done
 	{	echo '#include <QtPlugin>'
@@ -101,7 +101,7 @@ build() {
 		done
 	} >src/plugins.cpp
 
-	o=`find src -name '*.cpp' | sed 's/cpp$/o/'`
+	o=`find src -name '*.cpp' -print | sed 's/cpp$/o/'`
 	# not all of Qt's, as one has a zlib.h
 	q=`for m in Core Gui Svg Widgets Xml; do echo qt*/include/Qt$m; done`
 	set -- `for d in . src src/*/ src/core/zones src/core/interaction \

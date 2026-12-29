@@ -75,7 +75,7 @@ do	(
 	then	sleep 1
 		sort -o $RAN $RAN
 	fi
-	find . ! -type d | sort | while IFS= read f
+	find . ! -type d -print | sort | while IFS= read f
 	do	if [ -h "$f" ]
 		then	echo "$f -> `readlink "$f"`"
 		else	echo "$f `cksum <$f`"

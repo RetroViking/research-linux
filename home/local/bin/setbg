@@ -13,7 +13,7 @@ if [ "$f" ]
 then	case `mime "$f"` in
 	image/*)	;;
 	inode/dir*)
-		f=`find "$f" -type f | grep -iE '\.(jpe?g|png)$' |
+		f=`find "$f" -type f -print | grep -iE '\.(jpe?g|png)$' |
 			/usr/games/fortune /dev/fd/0`;;
 	*)	f=
 	esac

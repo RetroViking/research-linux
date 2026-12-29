@@ -493,7 +493,7 @@ then	cd $D
 		usr/man/man1/*-config.1 $rm
 	find . -name '*.la' -exec rm {} +
 	# what stays needs its names, not its debugging tables
-	for a in `find . -name 'lib*.a' ! -name libc.a`
+	for a in `find . -name 'lib*.a' ! -name libc.a -print`
 	do	if [ -f ${a%.a}.so ]
 		then	rm $a
 		else	strip -g $a
@@ -543,18 +543,18 @@ then	cd $D
 	done
 	cd $S/$P
 
-	(cd $D; find . ! -name . | sed s/.// | sort) >files.new
+	(cd $D; find . ! -name . -print | sed s/.// | sort) >files.new
 	grep -Ev -e '^/(bin|boot|etc|lib)(/|$)' \
 		-e '^/usr/(doc|games|include|lib|man|pub|spool)(/|$)' \
 		-e '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new &&
 	die "$p: these files break the layout"
-	c=`(cd $D; find . ! -type d) | sed s/.// | sort |
+	c=`(cd $D; find . ! -type d -print) | sed s/.// | sort |
 		comm -12 - $N/others`
 	case $c in
 	?*)	die "$p: other packages install these too:" $c
 	esac
 	# chown clears the setuid bit
-	s=`find $D -type f -perm -4000`
+	s=`find $D -type f -perm -4000 -print`
 	doas chown -R 0:0 $D
 	case $s in ?*) doas chmod u+s $s; esac
 fi

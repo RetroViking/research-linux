@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 18:33:37 +0200
+Subject: [PATCH] find prints only what -print names, as v7's
+
+Without -print, -exec or -ok it printed what matched, as POSIX says since
+1992. v7's prints nothing then, and without an expression it says how it is
+used. A build that was written for POSIX's wants the other one: -DPOSIX=1.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ find.c | 12 ++++++++----
+ 1 file changed, 8 insertions(+), 4 deletions(-)
+
+diff --git a/find.c b/find.c
+index 36b7db4..e47fcfd 100644
+--- a/find.c
++++ b/find.c
+@@ -18,6 +18,10 @@
+ 
+ #include "util.h"
+ 
++#ifndef POSIX
++#define POSIX 0 /* 1 prints what matches where nothing says -print, -exec or -ok */
++#endif
++
+ /* because putting integers in pointers is undefined by the standard */
+ union extra {
+ 	void    *p;
+@@ -819,7 +823,7 @@ parse(int argc, char **argv)
+ 	size_t ntok = 0;
+ 	struct tok and = { .u.oinfo = find_op("-a"), .type = AND };
+ 
+-	gflags.print = 1;
++	gflags.print = POSIX;
+ 
+ 	/* convert argv to infix expression of tok, inserting in *tok */
+ 	infix = ereallocarray(NULL, 2 * argc + 1, sizeof(*infix));
+@@ -1054,7 +1058,7 @@ find(char *path, struct findhist *hist)
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-H | -L] path ... [expression ...]\n", argv0);
++	eprintf("usage: %s [-H | -L] path ... expression\n", argv0);
+ }
+ 
+ int
+@@ -1084,8 +1088,8 @@ main(int argc, char **argv)
+ 	for (; *argv && **argv != '-' && strcmp(*argv, "!") && strcmp(*argv, "("); argv++)
+ 		;
+ 
+-	if (!(npaths = argv - paths))
+-		eprintf("must specify a path\n");
++	if (!(npaths = argv - paths) || (!*argv && !POSIX))
++		usage();
+ 
+ 	parse(argc - npaths, argv);
+ 

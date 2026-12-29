@@ -11,9 +11,13 @@ rm='share usr/man bin/bc bin/dc bin/ed bin/make bin/tar bin/true
 
 build() {
 	std
+	mkdir -p $D/etc $D/usr/lib/build
+	# gcc's makefile and libtool count on POSIX's, which prints unasked
+	rm find
+	make find CC="$CC -DPOSIX=1"
+	mv find $D/usr/lib/build
 	# for v7's shell, which has no [ of its own
 	ln -s test $D/bin/[
-	mkdir -p $D/etc $D/usr/lib/build
 	cd $D/bin
 	mv mknod cron ../etc
 	# only builds run these: dash's nl, the kernel's and gcc's the sums

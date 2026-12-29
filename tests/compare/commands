@@ -229,7 +229,7 @@ def files():
 			x, y = 'b', C(['a', 'd/a'])
 		return c % (x, y) + ' </dev/null 2>/dev/null; echo $?; '
 	return {}, 'mkdir d e; for i in a b d/a e/f; do echo $i >$i; done; ' + \
-		''.join(one() for _ in range(R.randint(1, 4))) + '''find . | sort |
+		''.join(one() for _ in range(R.randint(1, 4))) + '''find . -print | sort |
 		while read i
 		do	if test -h $i; then echo $i '->' `readlink $i`
 			elif test -d $i; then echo $i/
@@ -325,7 +325,7 @@ def wc():
 def tee():
 	return {'f': lines()}, C(['tee g h <f; cat g h', 'cat f >g; tee -a g <f; cat g',
 		'touch g; cat g; touch -c h; ls', 'touch f; cat f'])
-# not asked: a total, an owner, and what -print adds by itself
+# not asked: a total, and an owner
 def tree():
 	e = ['-name "*a*"', '-name "[ab]"', '-name "?"', '-type f', '-type d',
 		'-links 1', '-size 0', '-perm 755', '-perm -444', '! -name b', '-newer d/a']
@@ -335,7 +335,8 @@ def tree():
 		'cat /dev/null >d/ca; chmod %s d/a; ln d/b d/e/bb; ' % C(['644', '755', '4755', '2711',
 		'1755', '421']) + C(['ls d', 'ls -a d', 'ls -r d', 'ls d/e d/a', 'ls -d d d/a',
 		"ls -l d/a | sed 's/ .*//'", 'ls d/b d', 'ls -s d/ca',
-		'find d %s -print | sort' % x, 'find d %s -exec echo {} \\; | sort' % x])
+		'find d %s -print | sort' % x, 'find d %s -exec echo {} \\; | sort' % x,
+		'find d %s | sort' % x])
 
 # GNU's own names for these, and the ones that a judge needs beside them
 GNU = '''basename cat chmod cksum comm cp cut dd dirname env expand expr fold

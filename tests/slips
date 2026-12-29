@@ -2,6 +2,7 @@
 # most typed first: a pattern for awk, a proof, and what to type, with tabs between
 # ^ is where a command starts; ^/bin/ is not for the shell tool, whose grep and find are its own,
 # \n is for that tool alone, and \001 a ( or | in quotes
+# after !~ comes what makes the command right
 # the proof fails for as long as the line is true, beside a file f that has the lines a and b
 # tree is a directory, ~ your home, that grep -r, find and du take minutes for
 # no quotes " and no \ in the last: it goes into JSON
@@ -39,9 +40,10 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
+^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's
 ^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound
-tree /|/usr	test `find /usr | head -9000 | grep -c .` -lt 9000	the sources too, 170,000 files: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
-tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package
-tree /usr/src/sys(/src(/[a-z]+)?|/obj)?	test `find /usr/src/sys | head -9000 | grep -c .` -lt 9000	the kernel, 90,000 files: name one small directory of it, as kernel/sched
-tree ~(/local)?|~/local/(etc|etc/mozilla|share|var|var/cache)	test `find ~/local/etc | head -5000 | grep -c .` -lt 5000	45,000 files of Firefox and of caches: your settings and scripts are in the repository too: git grep, in /usr/src/home/local
-tree ~/(projects|projects/distro|[.]local|[.]claude|[.]claude/projects)	test `find ~/.claude | head -2000 | grep -c .` -lt 2000	hundreds of megabytes: name the directory or the files in it
+tree /|/usr	test `find /usr -print | head -9000 | grep -c .` -lt 9000	the sources too, 170,000 files: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
+tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd -print | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package
+tree /usr/src/sys(/src(/[a-z]+)?|/obj)?	test `find /usr/src/sys -print | head -9000 | grep -c .` -lt 9000	the kernel, 90,000 files: name one small directory of it, as kernel/sched
+tree ~(/local)?|~/local/(etc|etc/mozilla|share|var|var/cache)	test `find ~/local/etc -print | head -5000 | grep -c .` -lt 5000	45,000 files of Firefox and of caches: your settings and scripts are in the repository too: git grep, in /usr/src/home/local
+tree ~/(projects|projects/distro|[.]local|[.]claude|[.]claude/projects)	test `find ~/.claude -print | head -2000 | grep -c .` -lt 2000	hundreds of megabytes: name the directory or the files in it

@@ -9,7 +9,7 @@ build() {
 	# a change made in /etc itself would be lost
 	# newer than files: since makeall installed it
 	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files \
-		2>/dev/null | while read f
+		-print 2>/dev/null | while read f
 		do	cmp -s $f $D$f || echo $f
 		done`
 	case $e in
