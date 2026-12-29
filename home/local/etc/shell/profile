@@ -16,6 +16,12 @@ NOTES_DIR=$XDG_DATA_HOME/notes
 NOTES_FILE=$XDG_DATA_HOME/capture
 PYTHON_HISTORY=$XDG_STATE_HOME/python_history
 
+: at the first login, what programs and the aliases count on
+if [ ! -d $XDG_STATE_HOME ]
+then	mkdir -p -m 700 $XDG_STATE_HOME $XDG_CACHE_HOME
+	mkdir -p $XDG_DOWNLOAD_DIR $XDG_MUSIC_DIR $XDG_PICTURES_DIR $WL
+fi
+
 TS_SLOTS=3
 
 shortcuts 2>/dev/null

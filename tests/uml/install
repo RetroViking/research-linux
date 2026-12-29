@@ -145,13 +145,13 @@ for disk in 'whole', 'cut':
 	s = boot(2, ['mem=400M', 'root=/dev/ubdb2', 'ro', 'ubd1=' + disk],
 		[(b'login: ', user), (b'assword: ', pw), (b'% ', 'PS1=; stty -echo'),
 		(b'', 'id -un; doas id -un; df /boot | tail -1; cut -c1-9 /proc/swaps; ' +
-			'date +%Z; readlink /etc/localtime; ' +
+			'date +%Z; readlink /etc/localtime; ls -d local/var/state; ' +
 			'cat /etc/passwd /etc/group /etc/fstab; ' +
 			'cd /usr/src; git status --short; git branch; echo OVER')],
 		b'OVER\n', 60)
 	check('it boots, and lets %s in' % user, all(re.search(x, s, re.M) for x in
 		('^anna$', '^root$', '^/dev/ubdb1 .*/boot$', '^/swapfile$',
-		'^JST$', '^zoneinfo/Asia/Tokyo$',
+		'^JST$', '^zoneinfo/Asia/Tokyo$', '^local/var/state$',
 		'^anna:x:1000:', '^wheel:x:998:anna$', r'^\* master$')) and
 		not re.search(r'^ M |/usr/m\b|:m$|/mnt', s, re.M), s)
 	os.remove(disk)
