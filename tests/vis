@@ -1,0 +1,125 @@
+#!/bin/python3 -I
+# random keys for vis, each session in a terminal of its own, on copies of our
+# own files: it may not die, nor hang, and undoing all must give the file back
+import ctypes, fcntl, glob, os, pty, random, re, select, shutil, struct, sys
+import tempfile, termios, time
+from multiprocessing import get_context
+
+env = os.environ.get
+PROG, SECS, FIRST = env('VIS', '/bin/vis'), int(env('SECS', 50)), int(env('SEED', 1)) * 10000
+os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
+FILES = [f for g in ('home/local/bin/*', 'tests/*.md', 'cmd/*/build', 'root/etc/*')
+	for f in glob.glob(g) if os.path.isfile(f)]
+WORDS = ['foo', 'bar', 'ă', '漢', '10', '-', '"q"', '(a)', '{', '}', "it's", '\t', ' ',
+	'\r', '\x7f', '\x17', '😀']
+MOVES = 'h j k l w b e W B E 0 ^ $ G { } ( ) H M L n N % ; , gg ge fa Fb tx 3j 5l 10G 99b ' \
+	"'a `a g_ * # /a\r ?b\r /[ab]+x*\r /ă\r \x06 \x02 \x04 \x15 \x05 \x19 zz zt zb gj gk".split(' ')
+THINGS = 'iw aw iW is as ip ap i( a( i{ a[ i" il al'.split()
+# none runs a command: there is no ! and no |, nor < and > where one would
+def key(R):
+	C, word = R.choice, lambda: ''.join(R.choices(WORDS, k=R.randint(1, 4))) + '\x1b'
+	n = C(['', '', '', '2', '12'])
+	return C([lambda: n + C(MOVES), lambda: n + C(MOVES), lambda: C('iIaAoOsSC') + word(),
+		lambda: n + C('dcy') + C(MOVES[:20] + THINGS) + '\x1b',
+		lambda: C(['dd', 'yy', 'D', 'x', 'X', 'J', '~', 'g~w', 'gUw', '>>', '<<', '>j', 'ră',
+			'p', 'P', '3p', '.', 'ma', 'u', 'u', '\x12', 'g-', 'R' + word()]),
+		lambda: C('vV') + C(MOVES + THINGS) + C(MOVES) + C(['d', 'y', '>', '~', 'J', 'p',
+			'r-', 'c' + word()]) + '\x1b',
+		lambda: 'qa' + C(MOVES) + C(['x', 'ia\x1b', 'dd']) + 'q3@a', lambda: '"a' + C(['yy', 'dd', 'p']),
+		lambda: ':' + C(['x/a/ c/b/', ',x/[ab]+/ d', '1,3d', '$', ',s/a/b/g', 's/o*/_/', 'g/a/ d',
+			',x/\\w+/ { i/(/ a/)/ }', '1,2m0', '1t$', ',x/ă/ c/a/', '0a/top\\n/', '$i/x/', 'split',
+			'set cursorline', 'w', 'earlier 2', 'later 1', '/a/,/b/ d', ',x/^/ i/  /']) + '\r\x1b'])()
+def session(seed):
+	R = random.Random(seed)
+	b = open(R.choice(FILES), 'rb').read()
+	# as they come: an empty first line, Latin-1, a download that broke off
+	b = R.choice([b, b, b, b'\n' + b, b.replace(b'e', b'\xe9'), b[:R.randrange(len(b) + 1)],
+		'ă'.encode()[:1], b''])
+	return b, R.choice(['', '.c', '.sh', '.md']), R.choice([(24, 80), (40, 170), (12, 84)]), \
+		[key(R) for _ in range(40)]
+
+def play(b, end, size, keys):
+	T = tempfile.mkdtemp()
+	f = T + '/f' + end
+	open(f, 'wb').write(b)
+	pid, fd = pty.fork()
+	if not pid:
+		# it ends with the test, as one that hangs hears no other signal
+		ctypes.CDLL(None).prctl(1, 9)
+		os.execve(PROG, ['vis', f], {'TERM': 'st-256color', 'HOME': T, 'PATH': '/none',
+			'SHELL': '/bin/false', 'LANG': 'en_US.UTF-8', 'XDG_CONFIG_HOME': T})
+	fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('HHHH', *size, 0, 0))
+	state = 'S'
+	def read(secs):
+		try:
+			while select.select([fd], [], [], secs)[0]:
+				if not os.read(fd, 65536):
+					return
+				secs = 0
+		except OSError:
+			pass
+	# until it sleeps, having read all, for a second or more if it works
+	def rest():
+		nonlocal state
+		until, still = time.time() + 6, 0
+		while still < 2 and time.time() < until and state != 'Z':
+			read(.002)
+			state = open('/proc/%d/stat' % pid).read().rsplit(')', 1)[1].split()[0]
+			still = still + 1 if state == 'S' else 0
+	# an Escape has 50 ms to be an Alt, from when it is read
+	def say(s):
+		for part in re.findall('[^\x1b]*\x1b|[^\x1b]+', s):
+			if state != 'S':
+				return
+			os.write(fd, part.encode())
+			rest()
+			if part[-1] == '\x1b':
+				time.sleep(.06)
+	read(.05)
+	rest()
+	for k in keys:
+		say(k)
+	say('\x1b\x1b\x1b' + 'u' * 300 + '\x1b:w! %s/undone\r\x1b' % T)
+	wrong = {'S': '', 'Z': 'it died'}.get(state, 'it hangs')
+	if not wrong:
+		try:
+			if open(T + '/undone', 'rb').read() != b:
+				wrong = 'undoing all does not give the file back'
+		except OSError:
+			wrong = 'it does not write the file'
+	if state != 'Z':
+		os.kill(pid, 9)
+	os.waitpid(pid, 0)
+	os.close(fd)
+	shutil.rmtree(T)
+	return wrong
+
+# the fewest keys that go wrong, as far as it gets in 40 seconds
+def shrink(s):
+	s, until = list(s), time.time() + 40
+	for i in 3, 0, 3:
+		n = max(1, len(s[i]) // 2)
+		while n:
+			at = 0
+			while at < len(s[i]) and time.time() < until:
+				less = s[:]
+				less[i] = s[i][:at] + s[i][at + n:]
+				if play(*less):
+					s = less
+				else:
+					at += n
+			n //= 2
+	return 'a file of %d bytes, %r, in %d lines, and %r' % (len(s[0]), s[0][-40:], s[2][0], s[3])
+
+begin = time.time()
+def one(seed):
+	if time.time() - begin < SECS:
+		return seed, play(*session(seed))
+if __name__ == '__main__':
+	with get_context('fork').Pool(8) as e:
+		done = [r for r in e.imap_unordered(one, range(FIRST, FIRST + 9999)) if r]
+	bad = [r for r in done if r[1]]
+	for seed, wrong in bad[:2]:
+		print('%d: %s: %s' % (seed, wrong, shrink(session(seed))))
+	print('%d sessions, %d wrong' % (len(done), len(bad)))
+	sys.exit(bad != [])

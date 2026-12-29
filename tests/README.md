@@ -266,6 +266,14 @@ server does not name, as many do, and sees that it opens. It takes some ten seco
 is wrong, and a count. Run it after a new Firefox, and after a change to GTK, whose GLib carries the address
 (`lib/gtk3/glib.diff`). It is here because the bus went on 2026-12-25, and this with it, and only the user saw it.
 
+## The editor
+
+`vis` types random keys to `vis`, each session in a terminal of its own, on copies of our own files, some of them with an
+empty first line, in Latin-1, or cut short. It may not die, nor hang, and undoing all must give the file back. It takes 50
+seconds, or `SECS`, and prints the fewest keys of what goes wrong, and a count. `SEED` types others, and `VIS` names another
+editor. Run it after each build of `vis`, which follows its makers' development branch: where it hangs it hears no signal,
+and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sessions of 81, by two faults.
+
 ## Mail
 
 `mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders
