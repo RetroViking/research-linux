@@ -62,6 +62,8 @@ Then the files: `/etc`, and the form of what is in it. For each difference, say 
    - Many makers don't like the work of an AI. Don't make it a subject: the patch and its proof speak for themselves, and the user has read both, and signs. But look first if the project has a rule about it, in its README or its CONTRIBUTING. Where it asks to be told, tell it, in one line. Where it takes no such patch, send only the fault, and how to see it, and leave the cure to them: a patch that hides where it comes from costs the user their good name once it is found out.
 5. **Then send it.** To an address, by `mail`: the head of bugreports.md has the command. Send it to the project's own address first: what `mail` then brings is what they will see. For a project on GitHub or GitLab, the user is there to press what Claude cannot. An entry that is sent goes under "Already with upstream", with its date, and the next visit begins with the answers.
 
+   suckless wants you subscribed, so write a word to `hackers+subscribe@suckless.org`, for patches, and to `dev+subscribe@suckless.org`, for faults without one, and answer the letter that comes back. An answer can go to the list alone, so take all its letters: the two had 24 together in December 2026. A title begins with the project there: `git format-patch --subject-prefix='sbase][PATCH' ...` gives `[sbase][PATCH]`. For another list, look first at who may write to it.
+
 ## With the device in hand
 
 Some things nobody can prove without the device, so they wait here, and not in TODO. Go through them with the user, one by one. What passes leaves the list, and a change to a program that talks to a device brings its line back.
