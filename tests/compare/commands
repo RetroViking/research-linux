@@ -364,16 +364,13 @@ def make():
 		sys.exit(open(d + '/log').read()[-2000:])
 	shutil.rmtree(d + '/src')
 
-# Alpine has it for musl, in one file
+# Alpine's, which needs none of its libraries
 def gawk():
 	subprocess.run(['/bin/sh', '-ec', '''
-		u=https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64
-		v=`curl -fsS $u/APKINDEX.tar.gz | tar -xOf - APKINDEX |
-			sed -n '/^P:gawk$/{n;s/^V://p;}'`
-		curl -fsS $u/gawk-$v.apk | tar -xf - -C $1 usr/bin/gawk
-		mv $1/usr/bin/gawk $2
-		printf '#!/bin/sh\\nexec gawk --posix "$@"\\n' >$2/awk
-		chmod 755 $2/awk''', 'sh', d, G], check=True)
+		try gawk --version >/dev/null
+		cp $XDG_CACHE_HOME/try/gawk/usr/bin/gawk $1
+		printf '#!/bin/sh\\nexec gawk --posix "$@"\\n' >$1/awk
+		chmod 755 $1/awk''', 'sh', G], check=True)
 
 # what case c prints, if it succeeds, and what it leaves in its files
 def run(c, path):

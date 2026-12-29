@@ -335,8 +335,9 @@ There are three kinds of programs:
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.
 
-To try a program that is written in Python, you need no recipe: `pypi <name>` gets it into your
-home, and `pypi -d <name>` deletes it.
+To try a program, you need no recipe: `try <command>` gets it from Alpine, with all that it needs,
+and runs it. If it is written in Python, `pypi <name>` gets it into your home. Both delete it with
+`-d <name>`.
 
 ### To remove a package
 

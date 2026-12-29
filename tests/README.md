@@ -147,7 +147,7 @@ to see the difference show.
   boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
   filters that have nothing to do, and must give back each byte. For the others it is GNU's commands,
   whose source it gets, and makes once, in four
-  minutes, and for `awk` GNU's from Alpine. Run it after each change to sbase, to OpenBSD's programs or to musl, and
+  minutes, and for `awk` GNU's, by `try`. Run it after each change to sbase, to OpenBSD's programs or to musl, and
   after a release of theirs or of `awk`. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
   `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
   them wrongly, and some lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
@@ -172,12 +172,12 @@ If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
 ## What a program looks for in vain
 
 `vain command ...` runs a command, and then says each file, program and socket that it asked for and did not get, the most
-asked for first. The first time it gets `strace` from Alpine, 5 MB, into `~/local/var/cache/strace`: delete that after.
-Most lines are places where a thing could also be, such as `~/.icons`. Look for what has nothing in its place. On its first
-day, 2026-12-29, it showed that `mpv` had heard no letter outside ASCII for five days, as X's `Compose` for it had gone with
-the languages that nobody here speaks. Run it on what loads a library, after a visit that made libraries smaller.
+asked for first. The first time, `try` gets it `strace`. Most lines are places where a thing could also be, such as
+`~/.icons`. Look for what has nothing in its place. On its first day, 2026-12-29, it showed that `mpv` had heard no letter
+outside ASCII for five days, as X's `Compose` for it had gone with the languages that nobody here speaks. Run it on what
+loads a library, after a visit that made libraries smaller.
 
-With the strace that it gets, `strace -f -z -e trace=file command` says the opposite: what a program does open. So what is
+`try strace -f -z -e trace=file command` says the opposite: what a program does open. So what is
 installed beside it, and never opened, has no reader (2026-12-29: nine files of Firefox).
 
 ## Who asks for a header
@@ -224,12 +224,11 @@ takes their login from them. It needs two minutes, best in the background, and l
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
 `boot`, in that home, is `tests/boot`, which misses the Wi-Fi, Bluetooth, a swap file and a driver for GLX there, and should
-miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root and
-`$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than `/boot/linux`, and
-`MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, it gets QEMU from Alpine, which
-builds it for musl, 100 MB in 15 seconds: delete `~/local/var/cache/vm` after. It has no GPU: what mesa draws is seen on the
-real one alone. Do not run it beside `uml/install`: there its kernel found no `init`, and alone it did (2026-12-28). It is
-probably the disk, on which the other writes gigabytes.
+miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root
+and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than
+`/boot/linux`, and `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, `try` gets it
+QEMU. It has no GPU: what mesa draws is seen on the real one alone. Do not run it beside `uml/install`: there its kernel
+found no `init`, and alone it did (2026-12-28). It is probably the disk, on which the other writes gigabytes.
 
 Two screens want a graphics card that our kernel does not know: QEMU's `virtio-vga`, with `max_outputs=2`, in the place of
 `-vga std`. So copy `sys/obj` to `sys/obj2`, add `CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the

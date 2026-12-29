@@ -82,6 +82,14 @@ an emoji, by its name
 .TP
 Super+Shift+BackSpace
 ends a program that does not answer
+.TP
+the right button of the mouse, in a terminal
+opens what is under it, as in Plan 9: an address, a file, the line of a file, as in st.c:12,
+or a page of the manual, as in ls(1).
+A name with blanks is selected first.
+In a program that uses the mouse, hold Shift.
+.IR St (1)
+has the other keys of the terminal.
 .SH MENUS
 They open with a key too.
 .TP
@@ -293,6 +301,17 @@ pypi gallery\-dl.
 So you can try one without a recipe.
 Each has a directory of its own in ~/local/share/pypi, with the libraries that it needs.
 \-d deletes the programs that you name, and no name updates all that you have.
+.TP
+try
+runs a program that is not here: try tmux.
+It is Alpine's, which are built for musl, as ours are.
+The first time, it comes with all that it needs, into a root of its own in ~/local/var/cache/try.
+There it finds your files, and our commands, and changes nothing in the system;
+but what it writes in your home stays.
+So you can see what a program is before you write its recipe.
+Packages that should come with it follow a comma: try zathura,zathura\-pdf\-mupdf book.pdf.
+\-d deletes the programs that you name, and no name lists those that you have.
+What you do not run for a month goes by itself.
 .TP
 python3
 has no pip.
