@@ -271,11 +271,12 @@ def same():
 #	ASCII is there for the intervals, and a block within a block for its ;
 # not asked: index(s, ""), a zero by %c, [[:alpha:]] beyond ASCII, ^ and $ in the
 #	middle, RLENGTH in one expression with match(), NF after a sub in a field
-#	that is not there, and split by an expression, which GNU's does its own way
+#	that is not there, split beside A[1] in one expression, or by one, which
+#	GNU's does its own way
 AWK = {
 	'N': ['1', '2', 'NR', 'NF', 'x', '$1', '10', '(N + N)', '(N - N)', '(N * 2)',
 		'(NR % 3)', '(N / 4)', 'int(N)', 'length(S)', 'index(S, "b")',
-		'split(S, A)', 'split(S, A, "b")', '(B ? N : N)', 'f(N, N)'],
+		'(B ? N : N)', 'f(N, N)'],
 	'S': ['$0', '$1', '$2', '"ab"', '"aăb"', '""', 'y', '(S S)', 'A[1]', 'A[$1]',
 		'substr(S, N)', 'substr(S, N, 2)', 'toupper(S)', '(B ? S : S)',
 		'sprintf("%.2s|%3d|%g", S, N, N)'],
@@ -288,7 +289,8 @@ AWK = {
 		'if (B) { T } else { T }', '{ T; { T; T }; T }', 'delete A[1]', 'if (B) T',
 		'k = 0; while (k++ < 2) { T; T }', 'if (NR > 2) next',
 		'for (i = 0; i < 3; i++) { T; if (B) continue; T }',
-		'match(S, /E/); print RSTART, RLENGTH']}
+		'match(S, /E/); print RSTART, RLENGTH',
+		'x = split(S, A)', 'x = split(S, A, "b")']}
 def awk():
 	def grow(t, d=0):
 		return re.sub(r'\b[NSBET]\b|(?<=[a*^+?}])E', lambda m: grow(C(AWK[m[0]][:
