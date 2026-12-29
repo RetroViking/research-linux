@@ -30,3 +30,7 @@ https://audiobookbay.lu/audio-books/tag/economist-audio-edition/rss
 
 @ Ylyl
 https://www.youtube.com/feeds/videos.xml?channel_id=UCzC-UXOUfSMTA0k6UeQD8dQ
+
+@ Dramas
+https://dramabeans.com/tag/rom-com/feed "Dramabeans: rom-coms"
+$(~/local/etc/newsraft/mdlrss "https://mydramalist.com/search?adv=titles&ty=68&co=3&ge=19&re=2026,2026&rt=8,10&st=3&so=top") "MyDramaList: the best rom-coms of 2026"

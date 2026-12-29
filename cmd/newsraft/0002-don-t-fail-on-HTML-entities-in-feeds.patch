@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 18:57:57 +0200
+Subject: [PATCH] don't fail on HTML entities in feeds
+
+Expat stops with "undefined entity" at names that XML doesn't define, such
+as the &raquo; that WordPress writes into the titles of tag feeds. The whole
+feed fails then, though everything else in it is fine.
+
+Tell expat that there may be a DTD which it hasn't seen. It reports unknown
+entities to a handler in that case, which puts them back into the text, so
+they are shown like the ones in any other HTML title.
+
+To see it: https://dramabeans.com/tag/rom-com/feed
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/parse_xml/setup-xml-parser.c | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+
+diff --git a/src/parse_xml/setup-xml-parser.c b/src/parse_xml/setup-xml-parser.c
+index d89a71e..f2805f0 100644
+--- a/src/parse_xml/setup-xml-parser.c
++++ b/src/parse_xml/setup-xml-parser.c
+@@ -62,6 +62,18 @@ xml_default_handler(void *userData, const XML_Char *s, int len)
+ 	}
+ }
+ 
++// XML knows five entities, but many feeds have those of HTML too, such as
++// &raquo; in their title. Keep them in the text, where HTML is read later.
++static void
++skipped_entity_handler(void *userData, const XML_Char *name, int is_parameter_entity)
++{
++	if (is_parameter_entity == 0) {
++		character_data_handler(userData, "&", 1);
++		character_data_handler(userData, name, strlen(name));
++		character_data_handler(userData, ";", 1);
++	}
++}
++
+ bool
+ setup_xml_parser(struct feed_update_state *data)
+ {
+@@ -76,5 +88,8 @@ setup_xml_parser(struct feed_update_state *data)
+ 	XML_SetElementHandler(data->xml_parser, &start_element_handler, &end_element_handler);
+ 	XML_SetCharacterDataHandler(data->xml_parser, &character_data_handler);
+ 	XML_SetDefaultHandler(data->xml_parser, &xml_default_handler);
++	XML_SetSkippedEntityHandler(data->xml_parser, &skipped_entity_handler);
++	// An unknown entity is an error, unless a DTD might define it.
++	XML_UseForeignDTD(data->xml_parser, XML_TRUE);
+ 	return true;
+ }

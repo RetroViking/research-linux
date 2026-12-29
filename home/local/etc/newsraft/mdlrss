@@ -1,0 +1,33 @@
+#!/bin/sh
+: a search of mydramalist.com as a feed, 5 pages of 20 at most
+: as newsraft, since Cloudflare refuses curl, and a bare Mozilla
+t=/tmp/mdlrss$$ n=20 p=1
+trap 'rm -f $t' 0
+while	test $n = 20 -a $p -le 5
+do	curl -fsLA newsraft "$1&page=$p" >$t
+	cat $t
+	n=`grep -c '"mdl-[0-9]*" class="box"' $t`
+	p=`expr $p + 1`
+done | awk '
+function item() {
+	if (l) {
+		print "<item><title>" t "</title><link>" l "</link>"
+		print "<guid>" l "</guid><description><![CDATA[" k "<p>"
+		print d "]]></description></item>"
+	} else {
+		print "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
+		print "<rss version=\"2.0\"><channel>"
+		print "<title>MyDramaList</title>"
+	}
+	k = d = ""
+}
+/"mdl-[0-9]*" class="box"/ { item() }
+/"text-primary title"/ {
+	split($0, a, "\"")
+	l = "https://mydramalist.com" a[4]
+	t = substr(a[5], 2, index(a[5], "</a>") - 2)
+}
+/class="text-muted"/ && !k { getline k; sub(/<.*/, "", k) }
+/ score">/ { t = t " (" substr($0, index($0, "score\">") + 7, 3) ")" }
+/^<p>[^<]/ { d = substr($0, 4) }
+END { if (l) { item(); print "</channel></rss>" } else exit 1 }'
