@@ -3,15 +3,17 @@
 d=$XDG_CACHE_HOME/try
 case $1 in
 -d)	shift
-	cd $d && exec rm -rf "$@";;
-'')	cd $d && exec ls
+	cd $d && rm -rf "$@"
+	exit;;
+'')	cd $d && ls
+	exit
 esac
 w=$1 c=${1%%,*}
 shift
 
 test -d $d/$w || (
 	mkdir -p $d
-	t=`mktemp -d -p $d`
+	t=`mktemp -d -p $d` || exit
 	trap 'rm -rf $t' 0
 	trap 'exit 1' 1 2 15
 	cd $t
@@ -24,7 +26,7 @@ test -d $d/$w || (
 	apk='sbin/apk.static --root r --allow-untrusted'
 	SSL_CERT_FILE=/usr/lib/ssl/cert.pem
 	export SSL_CERT_FILE
-	$apk --usermode --initdb add 1>&2
+	$apk -q --usermode --initdb add 1>&2
 	if ! $apk --usermode add cmd:$c \
 		`echo ${w#$c} | tr , ' '` 1>&2
 	then	$apk query --available --fields provides $c \
@@ -33,32 +35,50 @@ test -d $d/$w || (
 		exit 1
 	fi
 
-	cd r
-	rm -rf bin dev lib proc sys tmp
-	mkdir -p .$HOME etc ours usr/lib
-	for f in /etc/* /usr/lib/*
-	do	rm -rf .$f
-		ln -s /ours$f .$f
-	done
-	: but here what Alpine has stays
-	for f in /* /usr/*
-	do	ln -s /ours$f .${f%/*}/
+	r=$t/r
+	mkdir -p $r$HOME $r/ours $r/usr/bin $r/usr/lib
+	: one directory of commands, as here
+	: busybox only stands in for those that we have
+	for f in $r/bin/* $r/sbin/* $r/usr/bin/* $r/usr/sbin/*
+	do	case ${f##*/},`readlink $f` in
+		$c,*)	;;
+		*/busybox|*/bbsuid)
+			rm $f
+		esac
 	done 2>/dev/null
-	mv $t/r $d/$w
+	mv $r/bin/* $r/sbin/* $r/usr/sbin/* $r/usr/bin 2>/dev/null
+	mv $r/lib/* $r/usr/lib 2>/dev/null
+	for i in bin sbin usr/sbin
+	do	rm -rf $r/$i
+		ln -s /usr/bin $r/$i
+	done
+
+	: from inside of another, our root is /ours
+	cd /ours 2>/dev/null || cd /
+	: ours first, as Alpine libraries lack names that ours have
+	for f in dev lib mnt proc sys tmp etc/* usr/lib/*
+	do	rm -rf $r/$f
+		ln -s /ours/$f $r/$f
+	done
+	: here what Alpine has stays
+	for f in usr/* usr/bin/*
+	do	ln -s /ours/$f $r/${f%/*}
+	done 2>/dev/null
+	mv $r $d/$w
 ) || exit
 
 touch $d/$w
 find $d/* -prune -mtime +30 -exec rm -rf {} +
 
-PATH=/usr/bin:/usr/sbin:$PATH XDG_DATA_DIRS=/usr/share:$XDG_DATA_DIRS
+XDG_DATA_DIRS=/usr/share:$XDG_DATA_DIRS
 FONTCONFIG_FILE=/usr/lib/font/fonts.conf
-export FONTCONFIG_FILE PATH XDG_DATA_DIRS
+export FONTCONFIG_FILE XDG_DATA_DIRS
 exec doas unshare -m sh -ec '
 	cd $1
-	/etc/mount -B -R / ours
+	/etc/mount -B -R /ours ours 2>/dev/null || /etc/mount -B -R / ours
 	/etc/mount -B $2 .$2
 	u=$3
 	shift 3
-	exec chroot . /bin/doas -u $u /bin/sh -c "$@"
+	exec chroot . /ours/bin/doas -u $u /ours/bin/sh -c "$@"
 ' sh $d/$w $HOME $USER 'eval "$1"; shift; cd "$PWD"; exec "$@"' sh \
 	"`export -p`" $c "$@"

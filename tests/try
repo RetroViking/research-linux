@@ -1,0 +1,86 @@
+#!/bin/sh
+T=`readlink -f ${1:-/usr/src/home/local/bin/try}`
+# on the disk, as /tmp is memory
+t=`mktemp -d -p $XDG_CACHE_HOME` || exit
+trap 'rm -rf $t' 0
+trap 'exit 1' 1 2 15
+cd $t
+XDG_CACHE_HOME=$t XDG_CONFIG_HOME=$t/etc XDG_DATA_HOME=$t/share n=0 bad=0
+export T XDG_CACHE_HOME XDG_CONFIG_HOME XDG_DATA_HOME
+mkdir etc share net
+# without a network, and it says that it was asked
+cat >net/curl <<\!
+#!/bin/sh
+echo asked
+exit 6
+!
+printf '#!/usr/bin/env sh\necho by env\n' >e
+chmod 755 net/curl e
+printf '1\n2\n' >two
+
+# which kind, what it should print, and a command
+is() {
+	kind=$1 want=$2
+	shift 2
+	n=`expr $n + 1`
+	got=`"$@" 2>err </dev/null`
+	case $got in
+	$want)	;;
+	*)	bad=`expr $bad + 1`
+		echo "$kind: $got `tail -2 err`"
+	esac
+}
+
+is '-d, where nothing was tried' '' \
+	sh -c 'PATH=$PWD/net:$PATH $T -d zsh'
+is 'no name, where nothing was tried' '' \
+	sh -c 'PATH=$PWD/net:$PATH $T'
+is 'no network' '' \
+	sh -c 'PATH=$PWD/net:$PATH $T zsh >/dev/null && echo ran; ls -A try'
+
+is 'a command of /bin' /usr/bin/zsh \
+	$T zsh -c 'echo `readlink /proc/$$/exe`'
+is 'one that we have too' /usr/bin/bash \
+	$T bash -c 'echo `readlink /proc/$$/exe`'
+is 'one of /sbin' 'ip utility*' $T ip -V
+is 'a link to /usr/bin' 'bsdtar *' $T tar --version
+is 'a link by ..' 2?1 $T tac two
+is 'the first run, in a pipe' 1 sh -c 'echo "{\"a\": 1}" | $T jq .a'
+is 'its exit status' 7 sh -c '$T zsh -c "exit 7"; echo $?'
+is 'a script by /usr/bin/env, from here' 'by env' $T zsh -c ./e
+is 'our programs and libraries' LibreSSL* \
+	$T zsh -c 'python3 -c "import ssl; print(ssl.OPENSSL_VERSION)"'
+is 'one inside another' 2?1 $T zsh -c '$T tac two'
+is 'a package that has another name' '*neovim has the command nvim' \
+	sh -c '$T neovim 2>&1'
+is 'a package beside it' 'jq*onig*' sh -c '$T jq,oniguruma-dev --version
+	ls try/jq,oniguruma-dev/usr/include'
+
+# a script of its packages compiles its settings
+is 'a window of GTK' '*pypi - Mousepad*' sh -c 'mkfifo d
+	Xvfb -displayfd 3 -screen 0 800x600x24 3>d 2>/dev/null &
+	x=$!
+	read n <d
+	DISPLAY=:$n i=0
+	export DISPLAY
+	$T mousepad /usr/src/home/local/bin/pypi &
+	until	w=`xdotool search --onlyvisible --class mousepad` ||
+		test $i = 40
+	do	sleep 1
+		i=`expr $i + 1`
+	done
+	xdotool getwindowname `echo $w | sed "s/ .*//"`
+	kill $! $x'
+
+is 'what nobody ran for a month' try/zsh sh -c 'mkdir try/old
+	touch -t 202001010000 try/old
+	$T zsh -c :
+	ls -d try/old try/zsh'
+is 'one cut short' '' sh -c 'setsid $T gimp --version &
+	sleep 1
+	kill -- -$!
+	sleep 1
+	ls -d try/tmp*'
+is -d '' sh -c '$T -d zsh; ls -d try/zsh'
+echo "$n tried, $bad wrong"
+test $bad = 0

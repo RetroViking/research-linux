@@ -299,6 +299,14 @@ server does not name, as many do, and sees that it opens. It takes some ten seco
 is wrong, and a count. Run it after a new Firefox, and after a change to GTK, whose GLib carries the address
 (`lib/gtk3/glib.diff`). It is here because the bus went on 2026-12-25, and this with it, and only the user saw it.
 
+## Programs that are not here
+
+`try` has the script of that name run a program of each kind: one that Alpine keeps in `/bin`, one that we have too, a link,
+a script, a window of GTK, one inside another; and none, where there is no network. It prints what is wrong, and a count, in
+a minute. A path names another version to try. Run it after a change to that script, and when something does not start by
+it, as Alpine moves its files now and then. It is here because the first version had been tried by hand on a dozen programs,
+and was wrong on 8 of these 19 (2026-12-29).
+
 ## The editor
 
 `vis` types random keys to `vis`, each session in a terminal of its own, on copies of our own files, some of them with an
