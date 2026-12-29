@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:19:14 +0200
+Subject: [PATCH] tbl: save the font in every row that changes it
+
+A row whose columns have a font of their own ends each one with \f\n(31,
+and register 31 gets the font to return to at the start of the row. Since
+tbl was converted to ANSI C, that happens only in the first two rows. From
+the third row on, nroff prints a number after each bold or italic column,
+if a text block has used the register in between. In Seventh Edition Unix,
+the test was
+
+	chfont |= (font[stynum[nl]][c]);
+
+To see it:
+
+	.TS
+	Lb L.
+	a	T{
+	text
+	T}
+	(three times more)
+	.TE
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/cmd/tbl/t8.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/cmd/tbl/t8.c b/src/cmd/tbl/t8.c
+index f3d7277..d014b78 100644
+--- a/src/cmd/tbl/t8.c
++++ b/src/cmd/tbl/t8.c
+@@ -71,7 +71,7 @@ putline(int i, int nl)
+ 		ss = table[nl][c].col;
+ 		if (ss == 0)
+ 			continue;
+-		if(c < MAXHEAD && 0 <= nl && nl < 2)
++		if (*font[c][stynum[nl]])
+ 			chfont = 1;
+ 		if (point(ss) )
+ 			continue;

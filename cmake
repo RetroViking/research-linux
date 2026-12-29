@@ -541,6 +541,12 @@ then	cd $D
 		*)	rm -r $m
 		esac
 	done
+	# BSD's language for a page, and groff's, become that of man(7)
+	for m in usr/man/man?/*
+	do	test -f $m -a ! -h $m || continue
+		$S/cmd/troff/toman $m >$N/page
+		cmp -s $N/page $m || cp -f $N/page $m
+	done
 	cd $S/$P
 
 	(cd $D; find . ! -name . -print | sed s/.// | sort) >files.new

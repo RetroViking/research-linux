@@ -53,6 +53,9 @@ setup() {
 	mkdir -p $T/bin $T/has $U/ga $S/home $S/tests $R/bin $R/etc $R/lib \
 		$R/usr/lib $R/usr/man
 	ln -s $S $R/usr/src
+	# cmake sends each page through it
+	mkdir -p $S/cmd/troff
+	cp /usr/src/cmd/troff/toman $S/cmd/troff
 	cat >$T/bin/doas <<-\!
 	#!/bin/sh
 	case $1 in

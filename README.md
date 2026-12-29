@@ -121,7 +121,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **awk.** A small language for text in columns. | `awk` of its authors | `awk` | `gawk` or `mawk` |
 | **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano` or `vim`, and a graphical one |
 | **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |
-| **Manual.** The pages that explain each program. | `man`, a short script, with `mandoc`; the pages of the core commands are v7's, with what ours add; v7's papers, in `/usr/doc`; and `learn`, which gives lessons | `man`, a short script, with `nroff`; papers, in `/usr/doc`; and `learn` | man-db, with groff. It can also search all the pages |
+| **Manual.** The pages that explain each program. | `man`, a short script, with `nroff`, which Kernighan wrote again for Plan 9, and v7's macros; the pages of the core commands are v7's, with what ours add; v7's papers, in `/usr/doc`; and `learn`, which gives lessons | `man`, a short script, with `nroff`; papers, in `/usr/doc`; and `learn` | man-db, with groff. It can also search all the pages |
 | **Character table.** The computer keeps numbers, not letters. The table gives each letter its number. | `/usr/pub/ascii`, and UTF-8 for the letters of all languages | `/usr/pub/ascii` | `man ascii`, and UTF-8 |
 | **Archives.** Many files in one, made smaller. | `tar` and `zcat` (of libarchive), which open every kind; `gzip` | `tar`, for tapes, which made nothing smaller | GNU `tar`, `gzip`, `bzip2`, `xz`, `zstd` |
 
@@ -190,6 +190,8 @@ way to build it.
 - **glibc.** musl does its work, in one file of 0.6 MB.
 - **DRM.** The films of Netflix and similar sites need Widevine, which Google makes for glibc
   only. They do not play here.
+- **mdoc**, BSD's language for pages, and what groff added to v7's. A page that comes in one of them is
+  put into v7's as it is installed, so that one `nroff` reads all of them.
 - **PAM.** `login`, `su` and `doas` read `/etc/passwd` and `/etc/shadow` themselves.
 - **Perl.** No package needs it to build or to run. Only the manual pages of some programs
   need it, and those pages are not here.
@@ -201,14 +203,14 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (42 of the 186 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (42 of the 187 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, and `films`, which shows your films to a television, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
 | **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 252 lines, and its `cmake` 684, where v7's had 42 and 144, and it joins 98 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 252 lines, and its `cmake` 690, where v7's had 42 and 144, and it joins 98 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 

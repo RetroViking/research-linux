@@ -17,8 +17,12 @@ number is given, from that section only.
 A number that comes last is a
 .IR title ,
 as in man 1.
-.IR Mandoc (1)
-formats them, and
+.IR Nroff (1)
+formats them, by the macros of
+.IR man (7),
+after
+.IR tbl (1)
+has laid out their tables, and
 .IR less (1)
 pages them.
 .PP
@@ -29,6 +33,6 @@ to see how it works.
 .SH FILES
 /usr/man/man?*/*
 .SH SEE ALSO
-mandoc(1), less(1)
+nroff(1), tbl(1), less(1), man(7)
 .SH DIAGNOSTICS
 `title not found'

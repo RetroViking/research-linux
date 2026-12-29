@@ -49,8 +49,9 @@ video/*)
 text/troff)
 	# awk drops the backspaces of bold and underline (X^HX, _^HX)
 	# not sbase's sed, which splits UTF-8, nor man, which takes no path
-	mandoc -O width=$((w - 2)) "$f" |
-		awk '{ gsub(/.\b/, ""); print "  " $0 }'
+	{	echo .ll $((w - 2))n
+		/usr/src/cmd/troff/toman "$f"
+	} | tbl | nroff -man | awk '{ gsub(/.\b/, ""); print "  " $0 }'
 	exit;;
 text/*|*/xml|application/*json)
 	pad <$f

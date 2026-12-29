@@ -1,0 +1,28 @@
+# Ossanna's of v7, as Kernighan wrote it again, and plan9port keeps it
+# its release is the last change of troff, not of the whole tree
+url='https://github.com/9fans/plan9port/archive/$v.tar.gz'
+ver='curl -fsS "https://api.github.com/repos/9fans/plan9port/commits?path=src/cmd/troff&per_page=1" |
+	sed -n "s/^    \"sha\": \"\(.*\)\",/\1/p"'
+tar='--strip-components 1 */src/cmd/troff */src/cmd/tbl \
+	*/troff/term/tab.utf */LICENSE'
+static=musl
+
+build() {
+	mkdir -p $D/bin $D/usr/lib/term $D/usr/lib/tmac \
+		$D/usr/man/man1 $D/usr/man/man7
+	cp ../plan9.h .
+	>u.h >libc.h >bio.h
+	$CC $CFLAGS $LDFLAGS -std=gnu89 -I. -include plan9.h -DUNICODE \
+		-DDWBHOME='"/"' -DFONTDIR='"usr/lib/font"' \
+		-DTMACDIR='"usr/lib/tmac/tmac."' \
+		-DNTERMDIR='"usr/lib/term/tab."' \
+		-DNDEVNAME='"utf"' -DTDEVNAME='"utf"' \
+		-DTEXHYPHENS='""' -DALTHYPHENS='""' \
+		-o $D/bin/nroff src/cmd/troff/*.c
+	$CC $CFLAGS $LDFLAGS -I. -include plan9.h \
+		-o $D/bin/tbl src/cmd/tbl/*.c
+	cat troff/term/tab.utf ../tab >$D/usr/lib/term/tab.utf
+	cp ../tmac.* $D/usr/lib/tmac
+	cp ../*.1 $D/usr/man/man1
+	cp ../*.7 $D/usr/man/man7
+}

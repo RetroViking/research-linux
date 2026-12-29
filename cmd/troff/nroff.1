@@ -1,0 +1,138 @@
+.TH NROFF 1
+.SH NAME
+nroff \- text formatting
+.SH SYNOPSIS
+.B nroff
+[ option ] ...
+[ file ] ...
+.SH DESCRIPTION
+.I Nroff
+formats text in the named
+.I files
+for a terminal.
+What stands on a line of its own after a dot is a request to it,
+as .sp 2, which leaves two lines empty;
+with
+.B \-man
+and
+.B \-ms
+come the larger ones, of
+.IR man (7)
+and
+.IR ms (7).
+.PP
+The bold letters, and the lines under the italic ones,
+are written over each other with backspaces:
+.IR less (1)
+shows them so, and
+.I col \-b
+takes them out.
+.PP
+If no
+.I file
+argument is present, the standard input is read.
+An argument consisting of a single minus
+.RB ( \- )
+is taken to be
+a file name corresponding to the standard input.
+The options, which may appear in any order so long as they appear
+before the files, are:
+.TP "\w'\f3\-m\f1name 'u"
+.BI \-o list
+Print only pages whose page numbers appear in
+the comma-separated
+.I list
+of numbers and ranges.
+A range
+.IB N \- M
+means pages
+.I N
+through
+.IR M ;
+an initial
+.I \-N
+means
+from the beginning to page
+.IR N ;
+and a final
+.IR N \-
+means
+from
+.I N
+to the end.
+.TP
+.BI \-n N
+Number first generated page
+.IR N .
+.TP
+.BI \-s N
+Stop every
+.I N
+pages.
+.I Nroff
+will halt prior to every
+.I N
+pages (default
+.IR N =1)
+to allow paper loading or
+changing, and will resume upon receipt of a newline.
+.TP
+.BI \-m name
+Prepend the macro file
+.BI /usr/lib/tmac/tmac. name
+to the input
+.IR files .
+.TP
+.BI \-r aN
+Set register
+.I a
+(one-character) to
+.IR N .
+.TP
+.B \-i
+Read standard input after the input files are exhausted.
+.TP
+.B \-q
+Invoke the simultaneous input-output mode of the
+.B rd
+request.
+.TP
+.BI \-T name
+Prepare output for another terminal, by
+.BI /usr/lib/term/tab. name\fR.
+.B Utf
+is the only one here.
+.TP
+.B \-e
+Produce equally-spaced words in adjusted
+lines, using full terminal resolution.
+.TP
+.B \-h
+Use output tabs during horizontal spacing
+to speed output and reduce output character count.
+Tab settings are assumed to be every
+8 nominal character widths.
+.SH FILES
+.ta \w'/usr/src/cmd/troff/toman  'u
+/usr/lib/tmac/tmac.*	standard macro files
+.br
+/usr/lib/term/tab.utf	the characters of the terminal
+.br
+/usr/src/cmd/troff/toman	puts the pages of others into the language of
+.IR man (7)
+.SH "SEE ALSO"
+J. F. Ossanna,
+.I Nroff/Troff user's manual
+.br
+B. W. Kernighan,
+.I A TROFF Tutorial
+.br
+tbl(1), col(1), man(7), ms(7)
+.SH BUGS
+A request that it does not know is passed over without a word.
+.br
+It is Kernighan's
+.I troff
+of the later editions, as Plan 9 has it, which typesets too.
+But that needs a program for the printer, and the widths of its fonts,
+and neither is here.

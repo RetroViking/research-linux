@@ -25,7 +25,7 @@ licence. home/local/share/chars/emoji and home/local/share/chars/font-awesome co
 Smith's voidrice, and are under its licence, the GNU GPL 3.
 
 root/usr/doc and root/usr/pub/ascii, and parts of games, cmd/file, cmd/learn, cmd/mail,
-cmd/random, root/bin and root/usr/man, come from Unix v7, and are under the licence that
+cmd/random, cmd/troff, root/bin and root/usr/man, come from Unix v7, and are under the licence that
 Caldera gave it (https://www.tuhs.org/Archive/Caldera-license.pdf):
 
 Copyright(C) Caldera International Inc. 2001-2002. All rights reserved.

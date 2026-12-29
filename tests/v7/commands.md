@@ -125,7 +125,7 @@ done
 
 | Programs | Why not |
 |---|---|
-| `nroff` `troff` `roff` `tbl` `eqn` `neqn` `checkeq` `deroff` `refer` `lookbib` `ptx` `prep` `tc` `tk` | they made pages for a typesetter: here `mandoc` prints the manual |
+| `troff` `roff` `eqn` `neqn` `checkeq` `deroff` `refer` `lookbib` `ptx` `prep` `tc` `tk` | they made pages for a typesetter, which is not here, and `roff` is older than `nroff`. `nroff` and `tbl` are here since 2026-12-29, and print v7's papers line for line as v7's did. The same source has `troff` and `eqn` |
 | `plot` `graph` `spline` `t300` `t300s` `t450` `tek` `vplot` `vpr` | for plotters and terminals of the time |
 | `bas` `f77` `ratfor` `struct` `pcc` `lint` `cb` `lorder` `prof` | other languages, and what `cc -Wall`, `ar` and `ld` do. `lex`, `yacc` and `m4` are in `/usr/lib/build`, for builds alone. For `adb`, its debugger: `/etc/dmesg` says at which address a program crashed, and `objdump -d` what is there |
 | `mkfs` `icheck` `dcheck` `ncheck` `clri` `quot` `update` | v7's file system: `e2fsck` mends ours, and the kernel writes it by itself |

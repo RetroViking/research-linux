@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 19:12:25 +0200
+Subject: [PATCH] tbl: larger tables, wider columns
+
+DocBook gives its columns a width like (\n(.lu*75u/100u), and the tables of
+newsraft's and git's manuals have more lines than fit.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/cmd/tbl/t.h | 10 +++++-----
+ 1 file changed, 5 insertions(+), 5 deletions(-)
+
+diff --git a/src/cmd/tbl/t.h b/src/cmd/tbl/t.h
+index 9171287..b5bba9a 100644
+--- a/src/cmd/tbl/t.h
++++ b/src/cmd/tbl/t.h
+@@ -5,14 +5,14 @@
+ #include <bio.h>
+ # include <ctype.h>
+ 
+-# define MAXLIN 250
+-# define MAXHEAD 44
++# define MAXLIN 1000
++# define MAXHEAD 200
+ # define MAXCOL 30
+  /* Do NOT make MAXCOL bigger with adjusting nregs[] in tr.c */
+-# define MAXCHS 2000
+-#define MAXLINLEN 300
++# define MAXCHS 20000
++#define MAXLINLEN 4096
+ # define MAXRPT 100
+-# define CLLEN 10
++# define CLLEN 100
+ # define SHORTLINE 4
+ extern int nlin, ncol, iline, nclin, nslin;
+ 

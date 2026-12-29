@@ -13,5 +13,5 @@ do	shift
 	esac
 done
 case $all in
-?*)	mandoc $all | less
+?*)	tbl $all | nroff -man | less
 esac

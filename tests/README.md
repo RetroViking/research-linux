@@ -318,7 +318,7 @@ own: they go by themselves, or by `git rebase --skip`. Each takes some 15 second
 ## Mail
 
 `mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders
-at once, a full disk, an interrupt at a bad moment. It prints what is wrong, and a count. Run it after a
+at once, a full disk, an interrupt at a bad moment, and letters to an address, by a pretend server of the internet. It prints what is wrong, and a count. Run it after a
 change to that program: it is setuid root, and your letters are in its hands.
 
 ## The phone
@@ -357,6 +357,11 @@ its page, and each reference, as ls(1), must lead to a page that is here. Our pa
 `../root/usr/man`, as the makers' own are lists of options: on 2026-12-28 the page of `rm` did not name its `-i`, and 74
 references led nowhere. When a release brings an option, write it there. It does not see if a sentence is true: for that,
 run what the sentence says.
+
+It reads the pages of others too, and names each request and letter in them that `nroff` does not know, as `nroff` passes over
+those without a word. `../cmd/troff/toman` puts each page into v7's language as it is installed: teach it what is new, or add
+the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`. On its first day, 2026-12-29, 363 pages of
+`nroff` were held against mandoc's: of two million words 1,845 differed, by a hyphen or a foot.
 
 ## v7
 

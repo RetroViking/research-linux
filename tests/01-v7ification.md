@@ -18,9 +18,14 @@ Four walks passed by `find`, until the user said it on 2026-12-29: v7's prints n
 
 So begin with what waits in that list, and then go on.
 
+`nroff` came back on the same day, in the place of BSD's mandoc. It had been turned down on 2026-12-21, as a third of the pages lost most of their text in it. That was true then: 148 of 526 were in BSD's language. A week later 36 of 363 were, and nobody had looked again: a reason has a date, and what it says can be counted anew in a minute. What its return makes possible, and nobody has tried:
+
+- `learn`'s lessons on `-ms`, of which v7 had a course; and `/usr/doc`, printed by our own `nroff` and not by v7's in SIMH: `sed` differs in 1 line of 730, `bc` in 3 of 977. Three of the papers want `eqn` first, which is in the same source, or `refer`, which is in v7's alone.
+- Two papers more: Kernighan's tutorial on troff, which teaches the language of these pages (`usr/doc/trofftut`), and Lesk's on `tbl`, if it is anywhere: v7's archive has it not.
+
 ## The how
 
-Consult the hier(7) page of unix v7. It's in v7/v7.tar.gz (`tar -xOf v7/v7.tar.gz usr/man/man7/hier.7 | mandoc`), and on <https://www.unix.com/man-page/v7/7/hier/>. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md
+Consult the hier(7) page of unix v7. It's in v7/v7.tar.gz (`tar -xOf v7/v7.tar.gz usr/man/man7/hier.7 | nroff -man`), and on <https://www.unix.com/man-page/v7/7/hier/>. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md
 
 - If the directory does exist in RL, diff RL's against the unix v7 equivalent. Then write down ways in which the two directories can match better. For example: if `cron` from v7 is called `scron` in RL, suggest a rename of the latter to cron. If cat and ls are 1kb in v7, but 20+ kb in RL, suggest better optimization, and a switch to static linking if RL is dynamic but v7 is statically linked. So on and so forth, meaning: multifaceted, diverse thinking, not a surface-level defaulting to one or two preconceptions.
 - If the directory is present in v7 but missing in RL, consider adding it and its contents to RL. If the reverse is true, consider modifying RL to better match v7, whatever that means for that context.

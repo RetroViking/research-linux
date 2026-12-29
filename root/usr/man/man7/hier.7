@@ -194,8 +194,7 @@ builds and installs the system,
 .IR makeall (8):
 a link to /usr/src/makeall
 .IP man
-.IP mandoc
-the manual: v7's script, and what formats a page
+the manual: v7's script, which has nroff format a page
 .IP mime
 the same, but as its MIME type, for lf and xdg-open
 .IP mkdir
@@ -223,6 +222,9 @@ the names in an object file
 JavaScript without a browser, for yt-dlp
 .IP nohup
 keeps a program running after you leave: a shell script, as in v7
+.IP nroff
+.IP tbl
+lay out text for a terminal, and the tables in it: this manual
 .IP notify-send
 shows a message in the corner of the screen
 .IP nsxiv
@@ -753,6 +755,9 @@ helpers of
 open a link, and quote a name
 .IP libinput/
 the faults of each touchpad
+.IP post
+sends a letter to an address, for
+.IR mail (1)
 .IP python*.zip
 its modules, in one file
 .IP ssl/
@@ -762,10 +767,14 @@ the CA certificates: whom to believe on the web
 helpers of
 .IR st (1):
 copy the output of a command, and open a link
+.IP term/
+how nroff writes each letter to a terminal
 .IP terminfo/
 what each terminal can do
 .IP tessdata/
 how English and Italian letters look, for tesseract
+.IP tmac/
+nroff's macros, v7's: tmac.an for this manual, tmac.s for papers
 .IP transmission/
 its web page
 .IP vis/
