@@ -2,16 +2,17 @@
 # Xvfb is for Claude's tests
 # no setuid wrapper: it drops root anyway where the GPU has a kernel driver
 # built-ins, as there are no X fonts
+# rm: the quirks are of the driver evdev, of Xen and of Apple's ARM
 # static: or its parts would want what they need themselves named again
 git=https://gitlab.freedesktop.org/xorg/xserver.git
 ref=heads/main
-deps='libdrm mesa libX11 libressl zlib python yacc xkeyboard-config'
+deps='libdrm mesa libX11 libressl zlib python yacc'
 conf='
 	-Dprefer_static=true
 	-Dxorg=true -Dxnest=false
 	-Dglamor=true -Dsystemd_logind=false
 	-Dxwayland=false
-	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp
+	-Dxkb_dir=/usr/lib/xkb -Dxkb_output_dir=/tmp
 	-Dxkb_bin_dir=/bin
 	-Dlog_dir=/tmp -Ddefault_font_path=built-ins
 	-Dlinux_apm=false -Dlinux_acpi=false
@@ -20,9 +21,10 @@ conf='
 	-Dxvmc=false -Dint10=false
 	-Dvgahw=false -Dxf86-input-inputtest=false
 '
-rm='bin/gtf lib/pkgconfig lib/xorg/protocol.txt usr/include
+rm='bin/gtf lib/xorg/protocol.txt usr/include
 	lib/xorg/modules/libexa.so lib/xorg/modules/libfbdevhw.so
 	lib/xorg/modules/libshadowfb.so lib/xorg/modules/libwfb.so
+	usr/lib/X11/xorg.conf.d/10-quirks.conf
 	usr/man/man4/exa.4 usr/man/man4/fbdevhw.4'
 
 build() {
@@ -39,7 +41,8 @@ build() {
 	# 1.32.901 is a release candidate
 	g=https://gitlab.freedesktop.org
 	for p in 'libinput/libinput 1.[0-9]*.[0-9]' \
-		'xorg/driver/xf86-input-libinput xf86-input-libinput-1.*'
+		'xorg/driver/xf86-input-libinput xf86-input-libinput-1.*' \
+		'xkeyboard-config/xkeyboard-config xkeyboard-config-2.*'
 	do	t=`release $g/${p% *}.git "tags/${p#* }"` t=${t% *} t=${t##*/}
 		unpack $g/${p% *}/-/archive/${t:?}/a.tar.gz
 	done
@@ -49,6 +52,9 @@ build() {
 	# both make a shared one, whatever they are told
 	sed -i "s/shared_library('/library('/" libxcvt-*/lib/meson.build \
 		libinput-*/meson.build
+	patch -p1 -d xkbcomp-* <../xkbcomp.diff
+	# Perl, for lists that nothing here reads
+	echo '#!/bin/sh' >`echo xkeyboard-config-*`/rules/xml2lst.pl
 
 	export PKG_CONFIG_PATH=$i/lib/pkgconfig:$i/usr/lib/pkgconfig
 	(	cd libudev-zero-*
@@ -57,7 +63,7 @@ build() {
 	)
 	for p in xorgproto xtrans libpciaccess libfontenc libXfont2 libxcvt \
 		libxkbfile libxshmfence pixman libepoxy libevdev libinput \
-		xkbcomp
+		xkbcomp xkeyboard-config
 	do	case $p in
 		libXfont2)	conf='--disable-devel-docs --disable-freetype';;
 		pixman)	conf='
@@ -70,6 +76,7 @@ build() {
 				-Dlua-plugins=disabled
 				-Ddebug-gui=false -Dtests=false
 			';;
+		xkbcomp)	conf=--with-xkb-config-root=/usr/lib/xkb;;
 		*)	conf=
 		esac
 		(	cd $p-*
@@ -98,6 +105,32 @@ build() {
 	# the faults of each touchpad: libinput reads them in this order
 	mkdir -p $D/usr/lib/libinput
 	cat $i/usr/lib/libinput/*.quirks >$D/usr/lib/libinput/all.quirks
+	# the keyboards: a file for each kind, as xkbcomp alone reads them
+	# m: those of single makers, which X takes only if a setting names them
+	m='amiga ataritt fujitsu hp ibm jolla nec northgate olpc pc98 sanwa
+		sony sun winbook everex xfree98 *_vndr README'
+	k=$D/usr/lib/xkb
+	mkdir -p $k/rules
+	(	cd $i/usr/lib/xkeyboard-config-2
+		for f in $m; do rm -rf */$f; done
+		cp rules/evdev $k/rules
+		for p in compat geometry keycodes symbols types
+		do	for f in $p/*
+			do	printf '\f%s\n' ${f#*/}
+				cat $f
+			done >$k/$p
+		done
+	)
+	# X does not start without one: if this fails, the old ones stay
+	# -I alone forgets where the installed ones are
+	$D/bin/xkbcomp -w 0 -I -I$k -xkm - x.xkm <<-!
+	xkb_keymap {
+	xkb_keycodes { include "evdev+aliases(qwerty)" };
+	xkb_types { include "complete" };
+	xkb_compat { include "complete" };
+	xkb_symbols { include "pc+us+inet(evdev)" };
+	};
+	!
 
 	# the driver finds the server's headers in $D
 	sed -i "s|^prefix=|&$D|" $D/lib/pkgconfig/xorg-server.pc

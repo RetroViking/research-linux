@@ -70,4 +70,22 @@ build() {
 	sed -i 's|^iso8859-1\(/Compose:*[[:space:]]*C\)$|C\1|' compose.dir
 	for f in */; do case $f in C/|en_US.UTF-8/) ;; *) rm -r $f; esac; done
 	mv $i/* $D
+	cd $i/..
+
+	# the pointers, in one file, as our libXcursor alone looks inside
+	# without them Firefox's stays an arrow over a link
+	a=https://github.com/GNOME/adwaita-icon-theme
+	unpack $a/archive/`tag $a`.tar.gz
+	cd adwaita-*
+	mv meson.build Adwaita/cursors
+	cd Adwaita/cursors
+	rm *.cur *.ani
+	# X's names for them, as st's xterm and dwm's left_ptr
+	sed -n "s/^ *'\([^']*\)': \[\(.*\)\],\$/\1 \2/p" meson.build |
+		tr -d ",'" | while read c l
+	do	for x in $l; do ln -s $c $x; done
+	done
+	rm meson.build
+	mkdir -p $D/usr/lib/icons/default
+	tar --format ustar -cLf $D/usr/lib/icons/default/cursors.tar *
 }

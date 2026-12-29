@@ -1,0 +1,67 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Tue, 29 Dec 2026 11:12:01 +0200
+Subject: [PATCH] libXcursor: a theme can have its pictures in one file,
+ cursors.tar
+
+They are 63 files, of which 28 are links, and only this library looks inside.
+A picture of its own still comes first, as in a theme in the home.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ libXcursor/src/library.c | 35 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 35 insertions(+)
+
+diff --git a/libXcursor/src/library.c b/libXcursor/src/library.c
+index 85c5006..41236a2 100644
+--- a/libXcursor/src/library.c
++++ b/libXcursor/src/library.c
+@@ -217,6 +217,39 @@ _XcursorThemeInherits (const char *full)
+     return result;
+ }
+ 
++/*
++ * A theme can have its pictures in one file, cursors.tar
++ */
++static FILE *
++_XcursorOpenMember (const char *dir, const char *name)
++{
++    char    *full = _XcursorBuildFullname (dir, "", "cursors.tar");
++    char    b[512];
++    FILE    *f = full ? fopen (full, "r" FOPEN_CLOEXEC) : NULL;
++    FILE    *m = NULL;
++    long    n;
++
++    free (full);
++    if (!f)
++	return NULL;
++    while (fread (b, sizeof (b), 1, f) == 1)
++    {
++	n = strtol (b + 124, NULL, 8);
++	if (!strncmp (b, name, 100))
++	{
++	    m = fmemopen (NULL, (size_t) n, "w+");
++	    for (; m && n > 0 && fread (b, sizeof (b), 1, f) == 1; n -= 512)
++		fwrite (b, n < 512 ? (size_t) n : 512, 1, m);
++	    if (m)
++		rewind (m);
++	    break;
++	}
++	fseek (f, (n + 511) & ~511L, SEEK_CUR);
++    }
++    fclose (f);
++    return m;
++}
++
+ #define XCURSOR_SCAN_CORE   ((FILE *) 1)
+ #define MAX_INHERITS_DEPTH  32
+ 
+@@ -265,6 +298,8 @@ XcursorScanTheme (const char *theme, const char *name)
+ 		    f = fopen (full, "r" FOPEN_CLOEXEC);
+ 		    free (full);
+ 		}
++		if (!f)
++		    f = _XcursorOpenMember (dir, name);
+ 		if (!f && inherits[d + 1].line == NULL)
+ 		{
+ 		    if (d + 1 >= MAX_INHERITS_DEPTH)

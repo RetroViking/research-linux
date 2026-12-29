@@ -1,0 +1,55 @@
+All of a kind of keyboard map can be one file, and xkbcomp finds a part in it
+
+They are 170 files that only xkbcomp opens, and here they are five. A file of
+that name still comes first, as in a directory of one's own, given with -I.
+
+--- a/xkbpath.c
++++ b/xkbpath.c
+@@ -367,6 +367,24 @@
+ /***====================================================================***/
+ 
+ /**
++ * Open the file at path at the part called name: each part follows a line that
++ * has a form feed and its name, and for the scanner the next one is the end.
++ */
++static FILE *
++XkbOpenPart(const char *path, const char *name)
++{
++    char line[1024];
++    FILE *file = fopen(path, "r");
++
++    while (file != NULL && fgets(line, sizeof(line), file) != NULL)
++        if (line[0] == '\f' && strcmp(strtok(line + 1, "\n"), name) == 0)
++            return file;
++    if (file != NULL)
++        fclose(file);
++    return NULL;
++}
++
++/**
+  * Search for the given file name in the include directories.
+  *
+  * @param type one of XkbTypesIndex, XkbCompatMapIndex, ..., or
+@@ -402,6 +420,11 @@
+         }
+         snprintf(buf, sizeof(buf), "%s/%s/%s", includePath[i], typeDir, name);
+         file = fopen(buf, "r");
++        if (file == NULL)
++        {
++            snprintf(buf, sizeof(buf), "%s/%s", includePath[i], typeDir);
++            file = XkbOpenPart(buf, name);
++        }
+         if (file != NULL)
+             break;
+     }
+--- a/xkbscan.c
++++ b/xkbscan.c
+@@ -295,6 +295,8 @@
+         if (feof(yyin))
+             readBuf[readBufLen] = EOF;
+     }
++    if (readBuf[readBufPos] == '\f')
++        return EOF;
+ 
+     return readBuf[readBufPos++];
+ }

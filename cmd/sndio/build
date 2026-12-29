@@ -18,10 +18,6 @@ build() {
 		'
 		std
 	)
-	# without the names of the outputs of 58 cards, as sndio wants numbers
-	mkdir -p $D/usr/lib/alsa/cards
-	cp $i/usr/lib/alsa/alsa.conf $D/usr/lib/alsa
-	cp $i/usr/lib/alsa/cards/aliases.conf $D/usr/lib/alsa/cards
 	# all of it, and what is public in both
 	echo '{ global: mio_*; sio*; *snd_*; local: *; };' >names
 	l=-Wl,--version-script=../names,--whole-archive

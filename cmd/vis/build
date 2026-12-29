@@ -29,7 +29,16 @@ build() {
 	do	printf '\f%s\n' `basename $f .lua`
 		cat $f
 	done >lexers.lua
-	rm -r lexers
+	# and what it loads as it starts, in another
+	{	for f in lexer.lua vis-std.lua plugins/*.lua themes/*.lua
+		do	echo "package.preload['${f%.lua}'] = function(...)"
+			cat $f
+			echo end
+		done
+		cat vis.lua
+	} >x
+	mv x vis.lua
+	rm -r lexers lexer.lua vis-std.lua plugins themes
 	# only vis runs them, but vis-menu, for se and np
 	mv $D/bin/vis-* $D/usr/lib/vis
 	mv $D/usr/lib/vis/vis-menu $D/bin

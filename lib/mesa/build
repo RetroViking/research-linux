@@ -9,6 +9,7 @@ conf='
 	-Dvalgrind=disabled -Dlibunwind=disabled
 	-Dlmsensors=disabled -Dglx=dri
 	-Dxmlconfig=disabled -Dexpat=disabled
+	-Dgbm-backends-path=/lib/dri
 '
 rm='lib/libGLESv1_CM.so* lib/pkgconfig/glesv1_cm.pc usr/include/GLES
 	usr/include/EGL/eglmesaext.h usr/include/GL/glcorearb.h
@@ -57,5 +58,5 @@ build() {
 		)
 	done
 	std
-	sed -i 's/xxf86vm, //' $D/lib/pkgconfig/*.pc
+	mv $D/lib/gbm/* $D/lib/dri
 }

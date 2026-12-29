@@ -583,16 +583,11 @@ every library, and what programs load as they run. The version is left out here:
 .IP cpp
 the C preprocessor, as in v7; cc \-E does the same
 .IP dri/
-.IP gbm/
 mesa's GPU drivers, and the one that decodes films
 .IP gcc/
 passes of
 .IR cc (1):
 cc1, cc1plus and collect2; and the libraries it links into every program
-.IP imlib2/
-its loaders, one for each kind of picture
-.IP pkgconfig/
-how to link each library, for builds
 .IP xorg/
 X's drivers and extensions
 .IP *.o
@@ -728,9 +723,7 @@ The kernel's, as linux and asm, are links to where its build makes them,
 what programs keep for themselves: data, helpers, and their defaults (/etc has only what you edit)
 .RS
 .IP X11/
-its error messages, colours and keyboards
-.IP alsa/
-how libsndio opens a sound card
+its error messages, and the letters that two keys make together
 .IP applications/
 which files a program opens, for GTK's menus
 .IP build/
@@ -750,9 +743,7 @@ GTK's settings, compiled
 tells X of the devices at boot, and a disk's name,
 .IR hotplugd (8)
 .IP icons/
-the pointer
-.IP imlib2/
-the colours' names
+the pointers, all in one file
 .IP learn/
 its lessons, a directory for each subject
 .IP less-osc8-open
@@ -779,8 +770,8 @@ how English and Italian letters look, for tesseract
 its web page
 .IP vis/
 its settings, in Lua, its helpers, and lexers.lua, which says how to colour each language
-.IP xkeyboard-config/
-the keyboards' layouts
+.IP xkb/
+the keyboards: symbols has their layouts, one after the other, each after its name
 .RE
 .IP man/
 this manual,

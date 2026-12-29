@@ -1,7 +1,7 @@
 # Qt 5's last release goes inside: Qt 6 needs CMake, and nothing else uses Qt
 git=https://github.com/ScanTailor-Advanced/scantailor-advanced
 ref='tags/v*'
-deps='freetype libpng libX11 xkeyboard-config yacc zlib python'
+deps='freetype libpng libX11 yacc zlib python'
 skip='src/*/tests src/qt_tests'
 
 build() {
@@ -44,7 +44,7 @@ build() {
 			--libdir=lib -Ddefault_library=static \
 			-Denable-wayland=false -Denable-tools=false \
 			-Denable-xkbregistry=false \
-			-Dxkb-config-root=/usr/lib/X11/xkb \
+			-Dxkb-config-root=/usr/lib/xkb \
 			-Dx-locale-root=/usr/lib/X11/locale
 		meson install -C b
 	)
