@@ -6,6 +6,7 @@
 # the proof fails for as long as the line is true, beside a file f that has the lines a and b
 # tree is a directory, ~ your home, that grep -r, find and du take minutes for
 # no quotes " and no \ in the last: it goes into JSON
+^dash( |$)	command -v dash	dash is sh here: sh -n f, sh f
 ^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
