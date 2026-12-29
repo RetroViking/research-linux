@@ -324,10 +324,13 @@ There are three kinds of programs:
    [Void](https://github.com/void-linux/void-packages/tree/master/srcpkgs) and
    [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package.
    [Repology](https://repology.org) names all the systems that have it.
-2. Run `makeall <name>`. It names each new file that [hier(7)](root/usr/man/man7/hier.7) does
-   not explain. Say there what the file is for. If you cannot, delete it with `rm` in the
-   recipe.
-3. Commit.
+2. Build an older release: `./cmake cmd/<name> <version>`. `./cmake -n cmd/<name>` prints the
+   newest one, and shows how to write it, as `2.5.2` or `refs/tags/v34`.
+3. Run `makeall <name>`, which updates it to the newest. Only then is the recipe finished: that of
+   `nroff` built its first release well, and failed at the next one. `makeall` names each new file
+   that [hier(7)](root/usr/man/man7/hier.7) does not explain. Say there what the file is for. If you
+   cannot, delete it with `rm` in the recipe.
+4. Commit.
 
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.
