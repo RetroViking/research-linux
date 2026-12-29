@@ -1,4 +1,6 @@
 #!/bin/sh
+: a file, or an address, which can be the one that you copied
+set -- "${1-`xclip -o`}"
 : 'file:///a%20b, or its line in mimeapps.list would run this again'
 case $1 in
 file:*)	f=`expr "$1" : 'file://[^/]*\(/.*\)' | sed 's/%/\\\\x/g'`
@@ -8,6 +10,22 @@ esac
 if test -f "$1" || test -d "$1"
 then	t=`mime "$1"`
 else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
+	case $1 in
+	*youtube.com/watch*|*youtube.com/shorts/*|*youtube.com/live/*|\
+	*youtu.be/*|*.mkv|*.webm|*.mp4)
+		t=video/mp4;;
+	*.torrent)
+		t=application/x-bittorrent;;
+	*.mp3|*.flac|*.opus|*.mp3?source*)
+		exec dl -o . -d "$1";;
+	*.png|*.jpg|*.jpeg|*.gif|*.webp|*.pdf|*.cbz|*.cbr)
+		f=/tmp/`basename "$1"`
+		: or the browser, which can log in, or say what is wrong
+		case `curl -fsLo "$f" "$1" && mime "$f"` in
+		''|text/*)	;;
+		*)	exec "$0" "$f"
+		esac
+	esac
 fi
 
 d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" $XDG_CONFIG_HOME/mimeapps.list`

@@ -2,7 +2,7 @@
 item-limit 20
 scrolloff 10
 reload-period 60
-open-in-browser-command linkhandler "%l"
+open-in-browser-command setsid -f xdg-open "%l" >/dev/null 2>&1
 notification-command ""
 bind d select-next-page
 bind u select-prev-page

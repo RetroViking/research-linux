@@ -88,8 +88,8 @@ to see the difference show.
   stand-ins for the programs it calls, and says what differs in what they ran, printed and left:
 
   ```
-  git show HEAD:home/local/bin/linkhandler >/tmp/old
-  STUBS='setsid curl xdg-open dl transadd' compare/script /tmp/old ../home/local/bin/linkhandler https://a/b.png
+  git show HEAD:home/local/bin/xdg-open >/tmp/old
+  STUBS='mpv curl firefox dl transadd' compare/script /tmp/old ../home/local/bin/xdg-open https://a/b.png
   ```
   With `WITH`, the second runs in another shell, and may be the same script:
 
