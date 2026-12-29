@@ -3,7 +3,7 @@
 
 BEGIN {
 	# the font of a macro's words, the text around the rest of its line, and
-	# the same over many lines: what opens it, and what closes it
+	# the same over many lines, with the macro that closes it
 	n = split("Fl B Cm B Ic B Sy B Nm B Ar I Em I Pa I Va I Fa I Vt I Ft I" \
 		" Ev R Dv R Er R Li R No R Tn R Ad R An R Cd R Sx R Mt R Ms R", a)
 	for (i = 1; i < n; i += 2)
@@ -11,7 +11,7 @@ BEGIN {
 	n = split("Op [ ] Pq ( ) Aq < > Bq [ ] Brq { } Dq `` '' Sq ` '" \
 		" Qq \" \" Ql ` '", a)
 	for (i = 1; i < n; i += 3) {
-		open[a[i]] = a[i + 1]
+		begin[a[i]] = a[i + 1]
 		shut[a[i]] = a[i + 2]
 	}
 	n = split("Oo Oc [ ] Po Pc ( ) Ao Ac < > Bo Bc [ ] Bro Brc { }" \
@@ -25,7 +25,7 @@ BEGIN {
 		os[a[i]] = a[i + 1]
 	split("Xr Ns Pf Ap Xo Xc Bx At St Ta", a)
 	for (i in a) other[a[i]]
-	split("Bk Ek Tg Lb Ud Hf", a)
+	split("Bk Ek Tg Lb Ud Hf Os", a)
 	for (i in a) nothing[a[i]]
 }
 
@@ -111,12 +111,10 @@ function man(	i, k, n, o, p) {
 }
 
 # the words of s, with what stands in quotes as one
-function words(s,	c, i, n, in_q, v) {
+function words(s,	i, n, v) {
 	delete w
 	delete quoted
-	n = 0
-	while (sub(/^[ \t]+/, "", s) || s != "") {
-		if (s == "") break
+	for (sub(/^[ \t]+/, "", s); s != ""; sub(/^[ \t]+/, "", s)) {
 		n++
 		v = ""
 		if (substr(s, 1, 1) == "\"") {
@@ -141,7 +139,7 @@ function words(s,	c, i, n, in_q, v) {
 		}
 		w[n] = v
 	}
-	return n
+	return n + 0
 }
 
 # a line that would begin with a dot or a quote is no request
@@ -154,9 +152,14 @@ function add(s) {
 	tight = 0
 }
 
-function flush(	s) {
-	if (out == "") return
-	if (hold) return
+# without a blank before it
+function glue(s) {
+	tight = 1
+	add(s)
+}
+
+function flush() {
+	if (out == "" || hold) return
 	print guard(out)
 	out = ""
 	tight = 0
@@ -165,26 +168,24 @@ function flush(	s) {
 function put(s) { flush(); print s }
 
 function macro(i) {
-	return !(i in quoted) && (w[i] in font || w[i] in open || \
-		w[i] in begin || w[i] in end || w[i] in os || w[i] in other)
+	return !(i in quoted) && (w[i] in font || w[i] in begin || \
+		w[i] in end || w[i] in os || w[i] in other)
 }
 
 function closes(s) { return s ~ /^(\.|,|:|;|\)|]|\?|!)$/ }
 
 # words i to n of a line, each macro among them called
-function call(i, n,	b, e, f, m, tail, said) {
+function call(i, n,	b, e, f, m, s, tail, said) {
 	# what ends the sentence stands outside of what the line opened
 	for (e = n; e >= i && closes(w[e]) && !(e in quoted); e--)
 		;
 	f = "R"
-	m = ""
 	said = 1
 	for (; i <= e; i++) {
 		if (!macro(i)) {
 			if (closes(w[i])) {
 				alone(m, said)
-				tight = 1
-				add(w[i])
+				glue(w[i])
 				said = 1
 				continue
 			}
@@ -200,28 +201,20 @@ function call(i, n,	b, e, f, m, tail, said) {
 			if (w[i] ~ /^[[(]$/) tight = 1
 			continue
 		}
-		b = w[i]
-		if (!said && m == "Fl") {
-			add("\\fB\\-\\fR")
-			tight = 1
-		} else
-			alone(m, said)
-		m = b
+		alone(m, said)
+		if (m == "Fl" && !said) tight = 1
+		m = b = w[i]
 		f = "R"
 		said = 1
 		if (b in font) {
 			f = font[b]
 			said = 0
-		} else if (b in open) {
-			add(open[b])
-			tight = 1
-			tail = shut[b] tail
 		} else if (b in begin) {
 			add(begin[b])
 			tight = 1
+			tail = shut[b] tail
 		} else if (b in end) {
-			tight = 1
-			add(end[b])
+			glue(end[b])
 		} else if (b in os) {
 			if (b != "Ux" && i < e && !macro(i + 1) && !closes(w[i + 1]))
 				add(os[b] " " w[++i])
@@ -239,8 +232,7 @@ function call(i, n,	b, e, f, m, tail, said) {
 			add(w[++i])
 			tight = 1
 		} else if (b == "Ap") {
-			tight = 1
-			add("'")
+			glue("'")
 			tight = 1
 		} else if (b == "Ta") {
 			out = out "\t"
@@ -267,14 +259,8 @@ function call(i, n,	b, e, f, m, tail, said) {
 			hold = 0
 	}
 	alone(m, said)
-	if (tail) {
-		tight = 1
-		add(tail)
-	}
-	for (; e < n; e++) {
-		tight = 1
-		add(w[e + 1])
-	}
+	if (tail) glue(tail)
+	while (e < n) glue(w[++e])
 }
 
 # a macro without words has its own
@@ -287,7 +273,7 @@ function alone(m, said) {
 }
 
 # how wide -width and -offset are, in letters
-function wide(s,	k) {
+function wide(s) {
 	if (s ~ /^-?[0-9.]+n?$/) return s + 0
 	if (s ~ /^[0-9.]+i$/) return s * 10
 	if (s == "Ds" || s ~ /^indent/ || s == "") return 6
@@ -321,9 +307,9 @@ function resume() {
 	sub(/^.[ \t]*/, "")
 	n = words($0)
 	m = w[1]
-	if (m !~ /^(It|El|Ek|Bk|Pp|Bl|Bd|Ed|Sh|Ss)$/ && !(m in nothing)) resume()
 }
 m in nothing { next }
+m !~ /^(It|El|Pp|Bl|Bd|Ed|Sh|Ss)$/ { resume() }
 m == "Dd" {
 	date = $0
 	sub(/^Dd +/, "", date)
@@ -331,7 +317,6 @@ m == "Dd" {
 	next
 }
 m == "Dt" { title = w[2] " " w[3]; next }
-m == "Os" { next }
 m == "Sh" || m == "Ss" {
 	if (title) print ".TH " title " \"" date "\""
 	title = ""
@@ -339,8 +324,6 @@ m == "Sh" || m == "Ss" {
 	depth = back = 0
 	section = $0
 	sub(/^S. */, "", section)
-	k = out
-	out = ""
 	call(2, n)
 	k = out
 	out = ""
@@ -360,7 +343,7 @@ m == "Sm" { tightall = w[2] == "off"; next }
 m == "Bl" {
 	flush()
 	if (depth++) put(".RS")
-	kind[depth] = width[depth] = tag[depth] = ""
+	kind[depth] = width[depth] = ""
 	compact[depth] = moved[depth] = 0
 	for (i = 2; i <= n; i++) {
 		if (w[i] == "-compact") compact[depth] = 1
@@ -414,7 +397,7 @@ m == "Bd" {
 		} else if (w[i] == "-literal" || w[i] == "-unfilled")
 			literal = 1
 	}
-	if (!compacted) put(".sp")
+	put(".sp")
 	if (literal) put(".nf")
 	next
 }
@@ -464,7 +447,7 @@ m == "Fn" {
 	for (i = 3; i <= n && !closes(w[i]); i++)
 		k = k (i > 3 ? ", " : "") "\\fI" w[i] "\\fR"
 	add(k ")")
-	for (; i <= n; i++) { tight = 1; add(w[i]) }
+	for (; i <= n; i++) glue(w[i])
 	flush()
 	next
 }

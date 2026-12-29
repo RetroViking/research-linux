@@ -1,6 +1,5 @@
 /* what troff and tbl use of Plan 9's libraries, by stdio */
 #include <assert.h>
-#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -10,12 +9,10 @@
 #define nil NULL
 #define OREAD 0
 #define OWRITE 1
-#define USED(x)
 #define exits(s) exit((s) != NULL)
 #define fprint dprintf
 #define snprint snprintf
 #define sprint sprintf
-#define seprint(p, e, ...) ((p) + snprintf(p, (e) - (p), __VA_ARGS__))
 
 #define Binit(b, fd, mode) ((b)->f = (fd) ? stdout : stdin)
 #define Bgetc(b) getc((b)->f)

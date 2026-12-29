@@ -12,7 +12,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  1 file changed, 5 insertions(+), 5 deletions(-)
 
 diff --git a/src/cmd/tbl/t.h b/src/cmd/tbl/t.h
-index 9171287..b5bba9a 100644
+index aaaeb47..2623432 100644
 --- a/src/cmd/tbl/t.h
 +++ b/src/cmd/tbl/t.h
 @@ -5,14 +5,14 @@
