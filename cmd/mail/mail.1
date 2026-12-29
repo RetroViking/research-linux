@@ -99,15 +99,21 @@ reads:
 .nf
 url = "smtps://smtp.gmail.com"
 user = "you@gmail.com:the password"
-mail-from = "you@gmail.com"
+mail-from = "Your Name <you@gmail.com>"
 .fi
 .PP
 The password is one that the server makes for a program, and nobody else may read the file.
+Google makes it at myaccount.google.com/apppasswords, once 2-Step Verification is on,
+and shows it once.
+It ends when you change the password of the account.
+.PP
 A first line `Subject: something', and others like it, up to an empty line,
 are the head of the letter.
 A patch has one already:
 .IP
 git format-patch \-1 \-\-stdout | mail dev@suckless.org
+.PP
+If somebody else wrote it, their name goes to the top of the text, where git looks for it.
 .PP
 The
 .B \-f
@@ -139,6 +145,9 @@ dead.letter	unmailable text
 .SH "SEE ALSO"
 calendar(1), environ(5)
 .SH BUGS
-It knows only the users of this computer.
-v7's could send to another, by
+What others write to your address stays at its server, on the web.
+v7's letters came in too, by
 .IR uucp .
+.PP
+Gmail writes the internet address of your computer into the head of each letter,
+and a public list keeps it.
