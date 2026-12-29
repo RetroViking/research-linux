@@ -88,13 +88,18 @@ and sdhcp asks for an address again each time.
 The Wi-Fi menu,
 .IR intro (1),
 adds a network, or forgets one.
-Without X:
+Without X, write it at the end of that file, as root:
 .PP
 .nf
-	wpa_passphrase '\fInetwork\fP' '\fIpassword\fP' |
-		doas sh \-c 'cat >>/etc/wpa_supplicant.conf'
-	wpa_cli reconfigure
+	network={
+		ssid="\fInetwork\fP"
+		psk="\fIpassword\fP"
+	}
 .fi
+.PP
+Then
+.I wpa_cli reconfigure
+has it read again.
 .SH FILES
 /etc/fstab, /etc/utmp, /etc/brightness, /dev/swap, /etc/wpa_supplicant.conf
 .SH "SEE ALSO"

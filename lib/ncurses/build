@@ -10,6 +10,7 @@ rm='bin/clear bin/tabs bin/toe bin/infocmp bin/captoinfo bin/infotocap
 	bin/ncursesw6-config usr/lib/tabset
 	lib/libformw.a lib/libmenuw.a usr/include/form.h usr/include/menu.h
 	usr/include/eti.h usr/include/term_entry.h
+	usr/man/man1/tic.1m
 	usr/man/man5/scr_dump.5 usr/man/man5/user_caps.5'
 
 build() {

@@ -1,9 +1,12 @@
-# rm: reports to Mozilla, the updater's list, the AI, a second emoji font
+# rm: reports to Mozilla, the updater's list, the AI, a second emoji font,
+# icons for a window, which dwm does not show, and three that nothing opens
 ver='curl -fsL $void/x86_64-musl-repodata | tar -xOf - index.plist |
 	sed -n "s|.*>firefox-\([0-9][0-9._]*\)</string>|\1|p" | head -1'
 deps='gtk3 ffmpeg freetype libpng libX11 libva sndio python'
 rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
-	usr/lib/firefox/libmozinference.so usr/lib/firefox/fonts'
+	usr/lib/firefox/libmozinference.so usr/lib/firefox/fonts
+	usr/lib/firefox/browser/chrome usr/lib/firefox/firefox-bin
+	usr/lib/firefox/application.ini usr/lib/firefox/platform.ini'
 
 build() {
 	l=$D/usr/lib/firefox
@@ -13,7 +16,7 @@ build() {
 	# where it looks first, the libraries that are not here
 	(cd $D/x/usr/lib
 	for f in libnss3 libnssutil3 libsmime3 libssl3 libsoftokn3 \
-		libfreebl3 libfreeblpriv3 libnssckbi libnspr4 libplc4 libplds4
+		libfreeblpriv3 libnssckbi libnspr4 libplc4 libplds4
 	do	mv $f.so $l
 	done
 	for f in libffi.so.7 libjpeg.so.8 libevent-2.1.so.7

@@ -75,6 +75,8 @@ build() {
 	mv iso8859-1/Compose C
 	sed -i 's|^iso8859-1\(/Compose:*[[:space:]]*C\)$|C\1|' compose.dir
 	for f in */; do case $f in C/|en_US.UTF-8/) ;; *) rm -r $f; esac; done
+	# nothing reads the one, and the other names three colours of its own
+	rm -f */XI18N_OBJS ../Xcms.txt
 	mv $i/* $D
 	cd $i/..
 
