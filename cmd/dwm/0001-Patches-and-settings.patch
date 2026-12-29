@@ -30,20 +30,21 @@ And of our own:
   it opens or when it asks to grow: GTK's file chooser asks for 45 lines of
   its font, more than 768 pixels.
 - Programs start with posix_spawn, not fork.
-- Each font sits on the first one's baseline, and a character that the fonts
+- Each font sits on the first one's baseline, but the emoji, which are smaller
+  than the text, in the middle of its capitals; and a character that the fonts
   lack is looked up once: dmenu's patch says why. Font Awesome comes after the
   emoji in the settings, so that its icons are its own.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  config.def.h | 220 ++++++++++++-----
- drw.c        |   7 +-
+ drw.c        |  15 +-
  dwm.1        | 169 ++++++++-----
  dwm.c        | 653 ++++++++++++++++++++++++++++++++++++++++++++-------
- 4 files changed, 826 insertions(+), 223 deletions(-)
+ 4 files changed, 834 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..994ae25 100644
+index d759236..9df72e9 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -216,7 +217,7 @@ index d759236..994ae25 100644
 +	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no `xclip -o`") },
 +	{ MODKEY,                       XK_BackSpace,             spawn,          RUN("dl", "-d") },
 +	{ MODKEY,                       XK_o,                     spawn,          RUN("watchlater") },
-+	{ MODKEY|ShiftMask,             XK_o,                     spawn,          SHCMD("mpv --profile=normalize --terminal=no $WL") },
++	{ MODKEY|ShiftMask,             XK_o,                     spawn,          SHCMD("ls -td $WL/* | mpv --profile=normalize --terminal=no --playlist=-") },
 +	{ MODKEY,                       XK_u,                     spawn,          RUN("ch", "kb") },
 +	{ MODKEY,                       XK_e,                     spawn,          RUN(BROWSER, "http://localhost:9091") },
 +	{ MODKEY,                       XK_q,                     killclient,     {0} },
@@ -320,7 +321,7 @@ index d759236..994ae25 100644
  };
 -
 diff --git a/drw.c b/drw.c
-index 9fdd1a4..439db13 100644
+index 9fdd1a4..4734212 100644
 --- a/drw.c
 +++ b/drw.c
 @@ -176,6 +176,8 @@ drw_clr_create(Drw *drw, Clr *dest, const char *clrname)
@@ -332,16 +333,31 @@ index 9fdd1a4..439db13 100644
  }
  
  /* Create color schemes. */
-@@ -330,7 +332,7 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
+@@ -258,6 +260,8 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
+ 	FcPattern *fcpattern;
+ 	FcPattern *match;
+ 	XftResult result;
++	XGlyphInfo cap, ext;
++	FcBool color;
+ 	int charexists = 0, overflow = 0;
+ 	/* keep track of a couple codepoints for which we have no match. */
+ 	static unsigned int nomatches[128], ellipsis_width, invalid_width;
+@@ -330,7 +334,13 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
  
  		if (utf8strlen) {
  			if (render) {
 -				ty = y + (h - usedfont->h) / 2 + usedfont->xfont->ascent;
 +				ty = y + (h - drw->fonts->h) / 2 + drw->fonts->xfont->ascent;
++				/* emoji are smaller than the text: middle to middle of a capital */
++				if (FcPatternGetBool(usedfont->xfont->pattern, FC_COLOR, 0, &color) == FcResultMatch && color) {
++					XftTextExtentsUtf8(drw->dpy, drw->fonts->xfont, (XftChar8 *)"H", 1, &cap);
++					XftTextExtentsUtf8(drw->dpy, usedfont->xfont, (XftChar8 *)utf8str, utf8strlen, &ext);
++					ty += ext.y - (cap.height + ext.height) / 2;
++				}
  				XftDrawStringUtf8(d, &drw->scheme[invert ? ColBg : ColFg],
  				                  usedfont->xfont, x, ty, (XftChar8 *)utf8str, utf8strlen);
  			}
-@@ -376,9 +378,6 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
+@@ -376,9 +386,6 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
  			fcpattern = FcPatternDuplicate(drw->fonts->pattern);
  			FcPatternAddCharSet(fcpattern, FC_CHARSET, fccharset);
  			FcPatternAddBool(fcpattern, FC_SCALABLE, FcTrue);

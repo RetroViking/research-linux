@@ -11,10 +11,11 @@ Subject: [PATCH] Patches and settings
 - dmenu_run lists the programs itself, without dmenu_path, stest and a cache.
 - The menu is drawn before its window shows, or it flashes empty while the
   fonts load, nearly the whole screen for the emoji.
-- Each font sits on the first one's baseline, so that icons and emoji line up
-  with the text; and a character that the fonts lack is looked up once, as the
-  second look let a fonts.conf that names Noto Color Emoji for sans-serif give
-  it every icon, as a box. dwm's drw.c has the same.
+- Each font sits on the first one's baseline, so that icons line up with the
+  text. The emoji are smaller than it, and would hang below: their middle is
+  where that of a capital is. And a character that the fonts lack is looked up
+  once, as the second look let a fonts.conf that names Noto Color Emoji for
+  sans-serif give it every icon, as a box. dwm's drw.c has the same.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
@@ -23,8 +24,8 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  dmenu.1      |  3 +--
  dmenu.c      | 63 +++++++++++++++++++++++++++++++++++++++++++++++++---
  dmenu_run    |  9 +++++++-
- drw.c        |  5 +----
- 6 files changed, 76 insertions(+), 12 deletions(-)
+ drw.c        | 13 +++++++----
+ 6 files changed, 84 insertions(+), 12 deletions(-)
 
 diff --git a/Makefile b/Makefile
 index 458c524..f3d81ea 100644
@@ -190,19 +191,34 @@ index 834ede5..0a20dd4 100755
 +	done
 +done | sort -u | dmenu "$@" | ${SHELL:-/bin/sh} &
 diff --git a/drw.c b/drw.c
-index 9fdd1a4..2a6b79a 100644
+index 9fdd1a4..34cb251 100644
 --- a/drw.c
 +++ b/drw.c
-@@ -330,7 +330,7 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
+@@ -258,6 +258,8 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
+ 	FcPattern *fcpattern;
+ 	FcPattern *match;
+ 	XftResult result;
++	XGlyphInfo cap, ext;
++	FcBool color;
+ 	int charexists = 0, overflow = 0;
+ 	/* keep track of a couple codepoints for which we have no match. */
+ 	static unsigned int nomatches[128], ellipsis_width, invalid_width;
+@@ -330,7 +332,13 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
  
  		if (utf8strlen) {
  			if (render) {
 -				ty = y + (h - usedfont->h) / 2 + usedfont->xfont->ascent;
 +				ty = y + (h - drw->fonts->h) / 2 + drw->fonts->xfont->ascent;
++				/* emoji are smaller than the text: middle to middle of a capital */
++				if (FcPatternGetBool(usedfont->xfont->pattern, FC_COLOR, 0, &color) == FcResultMatch && color) {
++					XftTextExtentsUtf8(drw->dpy, drw->fonts->xfont, (XftChar8 *)"H", 1, &cap);
++					XftTextExtentsUtf8(drw->dpy, usedfont->xfont, (XftChar8 *)utf8str, utf8strlen, &ext);
++					ty += ext.y - (cap.height + ext.height) / 2;
++				}
  				XftDrawStringUtf8(d, &drw->scheme[invert ? ColBg : ColFg],
  				                  usedfont->xfont, x, ty, (XftChar8 *)utf8str, utf8strlen);
  			}
-@@ -376,9 +376,6 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
+@@ -376,9 +384,6 @@ drw_text(Drw *drw, int x, int y, unsigned int w, unsigned int h, unsigned int lp
  			fcpattern = FcPatternDuplicate(drw->fonts->pattern);
  			FcPatternAddCharSet(fcpattern, FC_CHARSET, fccharset);
  			FcPatternAddBool(fcpattern, FC_SCALABLE, FcTrue);

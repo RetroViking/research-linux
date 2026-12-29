@@ -1,5 +1,11 @@
 #!/bin/sh
 : ${WL?} ${XDG_MUSIC_DIR?}
+: what transmission still has there is not finished
+case `pidof transmission-daemon
+	ls $XDG_CONFIG_HOME/transmission-daemon/torrents` in
+?*)	notify-send 'transmission has not finished'
+	exit 1
+esac
 chdir "${1-$HOME/srv/media/torrents}" || exit
 empty . && exit
 mkdir -p $WL $XDG_MUSIC_DIR
@@ -7,12 +13,12 @@ mkdir -p $WL $XDG_MUSIC_DIR
 find . -type f \( -name '*.[mM][pP]4' -o -name '*.[mM][kK][vV]' \) \
 	-exec sh -c 'safe mv "$@" $WL' sh {} +
 find . ! -name . -prune -type d -exec sh -c 'for d
-do	find "$d" -type f | grep -qiE "\.(mp3|m4b|flac|m4a|opus)$" &&
+do	find "$d" -type f -print | grep -qiE "\.(mp3|m4b|flac|m4a|opus)$" &&
 	safe mv "$d" $XDG_MUSIC_DIR
 done' sh {} +
 find . ! -name . -prune -type d -exec sh -c 'for d
-do	if	find "$d" -type f | grep -qviE "\.(txt|url|nfo|srt|ass|vtt|\
-html?|mht|lnk|jpe?g|png|gif|webp|ini|db|sfv|md5)$"
+do	if	find "$d" -type f -print | grep -qviE "\.(txt|url|nfo|srt|ass|\
+vtt|html?|mht|lnk|jpe?g|png|gif|webp|ini|db|sfv|md5)$"
 	then	:
 	elif	test `du -sk "$d" | cut -f1` -lt 10000
 	then	rm -rf "$d"
