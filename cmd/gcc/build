@@ -26,6 +26,8 @@ rm="lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-musl-* bin/gcov*
 	`for i in $h; do echo "usr/include/c++/*/$i"; done`"
 
 build() {
+	# zcat opens what bzip2 made too
+	sed -i "s/'bzip2 -d'/zcat/" contrib/download_prerequisites
 	contrib/download_prerequisites --no-graphite
 	mkdir build
 	cd build

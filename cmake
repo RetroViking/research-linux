@@ -27,13 +27,15 @@ MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
 SAMUFLAGS=$MAKEFLAGS
 # or a silent server, or a repository that is gone, stops a night's run
 GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
+# or git packs each source in the background too, beside our own git gc
+GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false
 # where /usr/lib/build/cc keeps what it compiled
 # not OBJ, as make passes it on to a makefile that has its own
 CCOBJ=$S/obj
 mkdir -p obj
 export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
 	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
-	GIT_TERMINAL_PROMPT
+	GIT_TERMINAL_PROMPT GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
 
 die() {
 	echo "$*" 1>&2
@@ -358,6 +360,7 @@ then	test -d src || git init -q src
 			new=`git rev-parse FETCH_HEAD^{commit}`
 		else	# in $D, as a large source overfills /tmp
 			# --sparse, as skip's are outside the checkout
+			# 1: into one pack at once, not a file for each
 			mkdir $D/s
 			for i in $v
 			do	eval "unpack \"$url\" -C $D/s \
@@ -365,7 +368,8 @@ then	test -d src || git init -q src
 			done
 			new=`export GIT_INDEX_FILE=$D/i \
 					GIT_WORK_TREE=$D/s
-				git add --sparse -Af \
+				git -c core.bigFileThreshold=1 \
+					add --sparse -Af \
 				&& git write-tree \
 				| xargs git commit-tree -m "$v"`
 			rm -rf $D/s $D/i
@@ -412,7 +416,8 @@ then	test -d src || git init -q src
 	esac
 	git clean -ffdxq
 	# one time for all, or made files look older than their sources
-	if [ "$url" ]
+	# in git, a finished configure than its configure.ac
+	if [ "$url" -o -f configure ]
 	then	find . -exec touch -r . {} +
 	fi
 	trap 'doas rm -rf $D $N
