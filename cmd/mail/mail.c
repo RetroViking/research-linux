@@ -1,11 +1,12 @@
 /* See LICENSE file for copyright and license details.
  *
  * v7's mail: shows your letters one by one, or adds one to somebody's
- * from its mail.c, without the mail to other computers
+ * from its mail.c, but uux, which took a letter to another computer, is post
  * setuid root, as the mailbox of somebody else is not yours to write
  */
 #include <sys/file.h>
 #include <sys/stat.h>
+#include <sys/wait.h>
 
 #include <errno.h>
 #include <limits.h>
@@ -38,7 +39,7 @@ static const char help[] =
 	"-\tprint previous\n"
 	"d\tdelete\n"
 	"+\tnext (no delete)\n"
-	"m user\tmail to user\n"
+	"m user\tmail to user, or address\n"
 	"! cmd\texecute cmd\n";
 
 static const char *me;
@@ -319,6 +320,29 @@ deliver(const Letter *l, const char *name)
 	return 0;
 }
 
+/* to an address, as whoever sends it, with their password */
+static int
+post(const Letter *l, const char *name)
+{
+	char cmd[LINE_MAX];
+	int status;
+	FILE *f;
+	pid_t pid = fork();
+
+	if (!pid) {
+		drop();
+		snprintf(cmd, sizeof(cmd), "/usr/lib/post '%s'", name);
+		if (strchr(name, '\'') || !(f = popen(cmd, "w")))
+			_exit(1);
+		put(l, BODY, f);
+		_exit(pclose(f) != 0);
+	}
+	if (pid > 0 && waitpid(pid, &status, 0) == pid && !status)
+		return 1;
+	printf("mail: can't send to %s\n", name);
+	return 0;
+}
+
 static int
 compose(char *names[])
 {
@@ -346,7 +370,8 @@ compose(char *names[])
 	if (!any)
 		return 0;
 	for (; *names; names++)
-		ok &= deliver(&l, *names);
+		ok &= strchr(*names, '@') ? post(&l, *names) :
+			deliver(&l, *names);
 	if (ok)
 		return 0;
 	drop();

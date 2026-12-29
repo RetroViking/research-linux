@@ -1,9 +1,10 @@
 static=musl
 
 build() {
-	mkdir -p $D/bin $D/usr/man/man1 $D/usr/spool/mail
+	mkdir -p $D/bin $D/usr/lib $D/usr/man/man1 $D/usr/spool/mail
 	$CC $CFLAGS $LDFLAGS -o $D/bin/mail mail.c
 	# to write in the mailbox of another
 	chmod u+s $D/bin/mail
+	cp post $D/usr/lib
 	cp mail.1 $D/usr/man/man1
 }

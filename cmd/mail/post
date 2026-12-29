@@ -1,0 +1,31 @@
+#!/bin/sh
+: 'post address: sends the letter on its input, a text or a patch of git'
+: curl reads the server, your address and its password from c
+c=${XDG_CONFIG_HOME-$HOME/local/etc}/mail
+from=`sed -n 's/^mail-from *= *"\(.*\)"/\1/p' $c 2>/dev/null`
+case $from in
+'')	echo "mail: no address of yours in $c" 1>&2
+	exit 1
+esac
+awk -v from="$from" -v to="$1" \
+	-v date="`date '+%a, %d %b %Y %H:%M:%S %z'`" '
+function head() {
+	print "From: " from "\nTo: " to "\nDate: " date
+	print "MIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8"
+	print "Content-Transfer-Encoding: 8bit\n" h
+	body = 1
+}
+body { print; next }
+# the first line of a patch, which is no header
+NR == 1 && /^>?From / { next }
+/^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / { ours = 1; next }
+/^(Subject|Cc|Reply-To|In-Reply-To|References): / {
+	h = h $0 "\n"
+	ours = 0
+	next
+}
+/^[ \t]/ && (h || ours) { if (!ours) h = h $0 "\n"; next }
+{ head() }
+!/^$/ { print }
+END { if (!body) head() }' |
+	curl -sS -K $c --crlf --mail-rcpt "$1" -T -

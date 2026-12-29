@@ -1,6 +1,6 @@
 .TH MAIL 1
 .SH NAME
-mail \- send or receive mail among users
+mail \- send or receive mail
 .SH SYNOPSIS
 .B mail
 person ...
@@ -87,6 +87,28 @@ is a user name recognized by
 .IR login (1).
 An empty message is not sent.
 .PP
+A
+.I person
+with an `@' is an address in another computer, and
+.I post
+sends the letter there, by the server, the address and the password in ~/local/etc/mail,
+which
+.IR curl (1)
+reads:
+.IP
+.nf
+url = "smtps://smtp.gmail.com"
+user = "you@gmail.com:the password"
+mail-from = "you@gmail.com"
+.fi
+.PP
+The password is one that the server makes for a program, and nobody else may read the file.
+A first line `Subject: something', and others like it, up to an empty line,
+are the head of the letter.
+A patch has one already:
+.IP
+git format-patch \-1 \-\-stdout | mail dev@suckless.org
+.PP
 The
 .B \-f
 option causes the named file, e.g. `mbox',
@@ -108,6 +130,10 @@ looks at $MAIL.
 /etc/passwd	to identify sender and locate persons
 .br
 mbox	saved mail
+.br
+~/local/etc/mail	your address, and its server
+.br
+/usr/lib/post	sends a letter to an address
 .br
 dead.letter	unmailable text
 .SH "SEE ALSO"

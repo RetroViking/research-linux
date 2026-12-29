@@ -8,7 +8,8 @@ os.mkdir("spool")
 os.mkdir("bin")
 os.environ["PATH"] = T + "/bin:/bin"
 subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-o", "bin/mail", "-x", "c", "-"],
-	input=open(src).read().replace("/usr/spool/mail", T + "/spool"),
+	input=open(src).read().replace("/usr/spool/mail", T + "/spool")
+		.replace("/usr/lib/post", os.path.dirname(src) + "/post"),
 	text=True, check=True)
 me = os.environ["USER"]
 box = T + "/spool/" + me
@@ -101,6 +102,59 @@ ok("-f, and a text before the first postmark", "no postmark" in mail("+\nd\n", "
 	open("f").read() == "From x\nb\n\n")
 new("big\n" + "z" * 3000 + "\n")
 ok("a save on a full disk", "No space" in mail("s /dev/full\nq\n") and "big" in letters())
+
+# a server of the internet, which takes one letter a call, and all but lost@
+import base64, socket, threading
+def server(s, got):
+	while True:
+		c, _ = s.accept()
+		f = c.makefile("rwb")
+		say = lambda t: (f.write(t.encode() + b"\r\n"), f.flush())
+		say("220 here")
+		for l in f:
+			w = l.split()[0].upper()
+			got.append(l.decode().rstrip())
+			if w == b"EHLO":
+				say("250-here\r\n250 AUTH PLAIN")
+			elif w == b"DATA":
+				say("354 go on")
+				t = b""
+				while not t.endswith(b"\r\n.\r\n"):
+					t += f.readline()
+				got.append(t.decode())
+				say("250 taken")
+			elif w == b"AUTH":
+				say("334 ")
+				got.append(f.readline().decode())
+				say("235 yes")
+			elif w == b"QUIT":
+				say("221 bye")
+				break
+			else:
+				say("550 nobody" if b"<lost@" in l else "250 yes")
+s = socket.create_server(("127.0.0.1", 0))
+got = []
+threading.Thread(target=server, args=(s, got), daemon=True).start()
+def afar(text, *args):
+	got.clear()
+	return mail(text, *args)
+os.environ["XDG_CONFIG_HOME"] = T + "/etc"
+ok("no address of ours", "no address of yours" in afar("a\n", "a@b.c") and not got)
+os.mkdir("etc")
+open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:a word"\nmail-from = "me@b.c"\n'
+	% s.getsockname()[1])
+r = afar("héllo\n.x\nFrom here\n", "you@b.c")
+t = got[-2] if got else ""
+ok("a letter afar", not r and "MAIL FROM:<me@b.c>" in got[3] and "RCPT TO:<you@b.c>" in got[4] and
+	re.match("From: me@b.c\r\nTo: you@b.c\r\nDate: \\w{3}, \\d\\d \\w{3} \\d{4} [\\d:]{8} [+-]\\d{4}\r\n", t) and
+	t.endswith("8bit\r\n\r\nhéllo\r\n..x\r\n>From here\r\n.\r\n"))
+ok("its password", base64.b64decode(got[2]) == b"\0me@b.c\0a word")
+afar("From 12ab Mon Sep 17 00:00:00 2001\nFrom: An Other <a@o>\nDate: x\nSubject: [PATCH] a\n b\n\nwhy\n---\n", "you@b.c")
+ok("a patch", "8bit\r\nSubject: [PATCH] a\r\n b\r\n\r\nwhy\r\n---\r\n" in got[-2] and "Other" not in got[-2])
+new()
+r = afar("two\n", "lost@b.c", me)
+ok("one afar that is refused", "can't send to lost@b.c" in r and "two" in letters())
+ok("a name that is a command", "can't send" in afar("x\n", "a@b';id>evil;'") and not os.path.exists("evil"))
 
 # others write meanwhile
 def reader():
