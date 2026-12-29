@@ -88,12 +88,14 @@ static const struct {
 	AT(0, "'\\\"", ROFF, "text/troff"),
 };
 
-/* Microsoft's documents are zip files too, known by a directory in them */
+/* Microsoft's documents are zip files too, known by a directory in them
+ * a zero is the end of what comes before its name, or password/ is a word/
+ */
 static const char *docs[][3] = {
 #define DOC	"application/vnd.openxmlformats-officedocument."
-	{ "word/", "word document", DOC "wordprocessingml.document" },
-	{ "xl/", "excel document", DOC "spreadsheetml.sheet" },
-	{ "ppt/", "powerpoint document", DOC "presentationml.presentation" },
+	{ "\0word/", "word document", DOC "wordprocessingml.document" },
+	{ "\0xl/", "excel document", DOC "spreadsheetml.sheet" },
+	{ "\0ppt/", "powerpoint document", DOC "presentationml.presentation" },
 };
 
 /* the words by which v7 knew a language; pre is what C's preprocessor reads */
@@ -279,7 +281,7 @@ kind(const char *name)
 	struct stat st;
 	const char *exec;
 	char *b;
-	int fd, i, j, n;
+	int fd, i, j, n, plain;
 
 	if (stat(name, &st) < 0)
 		return "cannot stat";
@@ -305,8 +307,17 @@ kind(const char *name)
 	if (exec)
 		return either(exec, "application/x-executable");
 
+	/* text has no control characters but blanks, bells and escapes */
+	for (i = 0; i < n; i++)
+		if ((unsigned char)buf[i] < 7 || buf[i] == 127 ||
+		    (buf[i] > 13 && buf[i] < 27))
+			break;
+	plain = i == n;
 	for (i = 0; i < LEN(kinds); i++) {
 		if (memcmp(buf + kinds[i].off, kinds[i].sig, kinds[i].len))
+			continue;
+		/* or a note that begins with BMW would be a picture */
+		if (plain && !strchr("%!#.'", *kinds[i].sig))
 			continue;
 		if (!strcmp(kinds[i].word, "matroska video") &&
 		    memmem(buf, n < 64 ? n : 64, "webm", 4))
@@ -314,7 +325,7 @@ kind(const char *name)
 		if (!strcmp(kinds[i].word, "zip archive"))
 			for (j = 0; j < LEN(docs); j++)
 				if (memmem(buf, n, docs[j][0],
-				    strlen(docs[j][0])))
+				    1 + strlen(docs[j][0] + 1)))
 					return either(docs[j][1], docs[j][2]);
 		return either(kinds[i].word, kinds[i].type);
 	}
@@ -324,11 +335,8 @@ kind(const char *name)
 	if (*buf == 'G' && buf[188] == 'G' && buf[376] == 'G')
 		return either("mpeg video", "video/mp2t");
 
-	/* text has no control characters but blanks, bells and escapes */
-	for (i = 0; i < n; i++)
-		if ((unsigned char)buf[i] < 7 || buf[i] == 127 ||
-		    (buf[i] > 13 && buf[i] < 27))
-			return either("data", "application/octet-stream");
+	if (!plain)
+		return either("data", "application/octet-stream");
 	b = buf + strspn(buf, "\357\273\277 \t\r\n");
 	if (*b == '.' && isalpha(b[1]) && isalpha(b[2]) && isspace(b[3]))
 		return either(ROFF, "text/troff");
