@@ -1,4 +1,10 @@
 #!/bin/sh
+: 'file:///a%20b, or its line in mimeapps.list would run this again'
+case $1 in
+file:*)	f=`expr "$1" : 'file://[^/]*\(/.*\)' | sed 's/%/\\\\x/g'`
+	set -- "`printf %b "$f"`"
+esac
+
 if test -f "$1" || test -d "$1"
 then	t=`mime "$1"`
 else	t=x-scheme-handler/`expr "$1" : '\([^:]*\)'`
