@@ -36,6 +36,7 @@ build() {
 		'
 		std
 	)
+	(cd $D/usr/include; pieces lzma/*)
 	set -- PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include \
 		MAN1DIR=/usr/man/man1 PKGCONFIGDIR=/lib/pkgconfig DESTDIR=$D
 	# as its own shared one is: with threads, and only what is public to see

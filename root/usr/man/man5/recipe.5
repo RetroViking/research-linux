@@ -121,6 +121,16 @@ gets packages from Void Linux, which builds for musl,
 checks them against its index, and unpacks them into $D/x.
 Build() takes from there what it needs, and deletes the rest.
 Their address is $void, where Firefox's ver finds the newest version.
+.TP
+pieces \fIheader\fP ...
+puts each of these headers that is asked for only once into the one that asks for it.
+What is asked for again can be meant so:
+functional asks for bits/mofunc_impl.h six times, with other macros each time.
+They are named as programs would ask for them, from the directory where the compiler looks.
+Many are apart for their makers' sake, as musl's bits/stat.h, which sys/stat.h alone asks for,
+because it is not the same for each processor.
+Name only those that no program should ask for.
+/usr/src/tests/headers finds them.
 .SH "WHAT ONE PACKAGE ALONE NEEDS"
 is in its recipe, and
 .I makeall

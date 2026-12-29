@@ -162,6 +162,17 @@ Most lines are places where a thing could also be, such as `~/.icons`. Look for 
 day, 2026-12-29, it showed that `mpv` had heard no letter outside ASCII for five days, as X's `Compose` for it had gone with
 the languages that nobody here speaks. Run it on what loads a library, after a visit that made libraries smaller.
 
+With the strace that it gets, `strace -f -z -e trace=file command` says the opposite: what a program does open. So what is
+installed beside it, and never opened, has no reader (2026-12-29: nine files of Firefox).
+
+## Who asks for a header
+
+`headers` reads each `#include` of the sources here, and names the headers in /usr/include that none of them asks for, and
+those that one other header alone asks for, which `pieces` in a recipe can put into that one, if it asks only once: see
+recipe(5). It takes two minutes. It does not see what a recipe fetches by itself, as GTK's cairo and ScanTailor's Qt: `grep
+unpack */*/build` names those. So a header that it names is out only once its users are built without it, and come out the
+same.
+
 ## Our system, booted without a reboot
 
 `uml/ask command ...` boots this system in User Mode Linux, a kernel that runs as a program,

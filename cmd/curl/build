@@ -13,5 +13,6 @@ conf='
 build() {
 	sed -i 's/-lcrypto/-ltls/g; s/-lssl/-ltls/g; s/-lzstd/-lz/g' configure
 	std
+	(cd $D/usr/include/curl; pieces curlver.h mprintf.h [!cem]*)
 	page curl.1
 }

@@ -16,6 +16,8 @@ build() {
 	make lib/libc.a CFLAGS=-Os
 	make
 	make install DESTDIR=$D
+	# apart for the sake of other processors
+	(cd $D/usr/include; pieces bits/*)
 	mkdir -p $D/bin $D/usr/lib/build
 	# its loader is ldd too, by that name
 	ln -s ../lib/libc.so $D/bin/ldd

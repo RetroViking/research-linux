@@ -79,5 +79,10 @@ build() {
 	}' fonts.conf
 	rm -r c conf.d ../fontconfig
 	mv $i/* $D
-	page fc-cache.1 fc-list.1 fc-match.1
+	# those that their makers say not to ask for
+	(cd $D/usr/include/fribidi; pieces *-*)
+	cd $D/usr/include/harfbuzz
+	rm -f hb-aat* hb-cplusplus.hh hb-features.h
+	pieces `grep -l 'error "Include <hb' *.h`
+	page fc-list.1 fc-match.1
 }

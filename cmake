@@ -147,6 +147,32 @@ void() {
 	rm $D/i $D/a
 }
 
+# a header that is asked for only once is a piece of what asks for it
+# more often can be on purpose, with other macros each time
+# $@: their names, from where the compiler looks
+pieces() (
+	i='^[ 	]*#[ 	]*include[ 	]*[<"]'
+	while	n=$#
+		for f
+		do	shift
+			u=`grep -r "$i$f[>\"]" . | sed 's/:.*//'`
+			case `echo $u` in
+			''|*' '*)
+				set -- "$@" $f;;
+			*)	# nor does a piece ask for what it is in
+				sed -i "\%$i${u#./}[>\"]%d" $f &&
+				sed -i "\%$i$f[>\"]%{
+					r $f
+					d
+				}" $u &&
+				rm $f
+			esac
+		done
+		test $# != $n
+	do	:
+	done
+)
+
 std() {
 	eval set -- $conf
 	# configure first, as the makers of a release test it
