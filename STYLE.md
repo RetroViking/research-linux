@@ -96,7 +96,7 @@ An edge case that real input hits is not bloat: keep it, and say so if it looks 
 1. **Special cases instead of one rule:** branches that differ only in data (a table plus one code path would do), or that each repeat the same bookkeeping.
 2. **Repetition:** the same few lines in several places, each one more place a fix must be remembered. In the shell, a function is the cure from the third use on, and only if its code has to be the same in all of them. The first shells had none, and a phase that runs once needs a blank line before it, not a name. What stops a script from two places is a variable, as `USAGE` in System III's [install](https://www.tuhs.org/cgi-bin/utree.pl?file=SysIII/etc/install): `conflict="eval notify-send 'conflicting options'; exit 1"`, then `test "$flag" && $conflict`. So is a command, as cmake's `on='git merge-base --is-ancestor upstream HEAD'`, then `if $on`, or a formula, as ch's `f='((p+16)*...'`, then `$(($f))`. What runs for two things in turn is a loop of two rounds: `for v in old new`. Across scripts, put shared boilerplate in one script and source it.
 3. **Dead code:** code that never runs: empty branches, unreachable cases, unused variables, options, classes or styles. Also features that no longer serve a purpose, e.g. a converter for a data-format change that has already converted everything.
-4. **Code with no effect:** `cat file | wc -l` is `wc -l <file`. `var=$1` followed by never using `$var` does nothing, and using it only once is no better: refer to `$1` directly. Most of it is muscle memory: ask of each wait, guard, quote and option what happens without it, and look the answer up. `tests/muscle-memory` has those found so far.
+4. **Code with no effect:** `cat file | wc -l` is `wc -l <file`. `var=$1` followed by never using `$var` does nothing, and using it only once is no better: refer to `$1` directly, but in [a row of like things](#6-readability-is-king). Most of it is muscle memory: ask of each wait, guard, quote and option what happens without it, and look the answer up. `tests/muscle-memory` has those found so far.
 5. **Verbosity:** it slows down reading and grows the file.
    ```sh
    if [ "$1" ]; then
@@ -293,6 +293,16 @@ mv|cp)	cmd=$1;;
 *)	exit 1
 esac
 ```
+
+Like things look alike. This was the bar's line:
+```
+m="DISK $disk  |  RAM $(((a-f)*100/a))%  |  TEMP $cpu"
+```
+The eye reads the first part, and stops at the second, to ask what is special about it. Nothing is: a rule had been followed, that a variable used once is one too many, and nobody had looked at its neighbours. In a row, the row decides. So the sum has a name too, and each name is that of its label:
+```
+m="DISK $disk  |  RAM $ram  |  TEMP $temp"
+```
+The same holds for the branches of a `case`, the lines of a table, and the recipes. It is so with each rule here: it names what to suspect, and what stands around the line says if it is a fault.
 
 Nor say no twice. `empty` had this line, which is golf without a principle:
 ```
