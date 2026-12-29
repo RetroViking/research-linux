@@ -107,12 +107,14 @@ to see the difference show.
 
 - `compare/cuts [directory]` stops `makeall` at some 40 moments of a new release, of the same by the package's name,
   of `-r`, of `-b`, of two turns and of a patch that a `git pull` changed, as a power cut would, runs it again, and names
-  the moments whose end is not that of a run that nobody cut. It takes some 40 seconds, the six side by side, each in
+  the moments whose end is not that of a run that nobody cut. Then it fills the disk instead, but for 0, 12, 24 ... 228 KB,
+  and gives the room back before the second run. It takes some 70 seconds, the six side by side, each in
   the same small `/usr/src`, which `compare/sandbox` makes. Run it after each change to `makeall` or `cmake`. `STEP` is
   the milliseconds between two cuts, where you want others.
   On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
   `/bin/sh` is one. On 2026-12-28 two faults made on purpose passed both of these tools: nothing had cut a release that
-  nobody named, and the stand-in for `chown` left the setuid bit, which the real one clears.
+  nobody named, and the stand-in for `chown` left the setuid bit, which the real one clears. On 2026-12-29 the first full
+  disk had `-b` forget which release it had left, so that the next `makeall` would have installed that one again.
 
 - `compare/screen old new steps` runs two builds of an X program, each on a server of its own,
   through the same steps, a line of commands each, and says after which of them the screens

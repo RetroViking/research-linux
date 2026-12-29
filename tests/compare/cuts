@@ -6,14 +6,22 @@ new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else here + '../..'
 # what is cut, and how makeall is told of it
 OPS = {'a release': '', 'its name': 'ga', 'a trim': '-r ga', 'back': '-b ga',
 	'two turns': '', 'a git pull': 'ga'}
-# side by side, each with a root of its own
+# side by side, each with a root of its own; and then on a small disk that is
+# filled, which root mounts where nobody else sees it
 if not sys.argv[2:]:
-	ps = [subprocess.Popen([sys.executable, '-I', __file__, new, what])
-		for what in OPS]
-	sys.exit(any([p.wait() for p in ps]))
-what = sys.argv[2]
+	me = [sys.executable, '-I', os.path.abspath(__file__), new]
+	ps = [subprocess.Popen(me + [what]) for what in OPS]
+	ends = [p.wait() for p in ps]
+	d = tempfile.mkdtemp()
+	ps = [subprocess.Popen(['doas', 'unshare', '-m', 'sh', '-c',
+		'/etc/mount -t tmpfs -o size=80m,mode=1777 tmpfs $0 && exec doas -u ' +
+		os.environ['USER'] + ' "$@"', d] + me + [what, d]) for what in OPS]
+	ends += [p.wait() for p in ps]
+	os.rmdir(d)
+	sys.exit(any(ends))
+what, disk = sys.argv[2], sys.argv[3:]
 args = OPS[what]
-T = tempfile.mkdtemp(prefix='cuts', dir='/tmp') + '/'
+T = tempfile.mkdtemp(prefix='cuts', dir=(disk or ['/tmp'])[0]) + '/'
 G = T + 'src/cmd/ga/'
 PARTS = ['root', 'src', 'has', 'up']
 
@@ -54,6 +62,22 @@ def state():
 			if f.startswith('tmp.') or f in ('back', 'files.new')), \
 		what == 'back' and dict(tree(G + 'old'))
 
+# all but so many KB are taken, and given back after
+def full(kb):
+	v = os.statvfs(T)
+	with open(T + 'filler', 'wb') as f:
+		f.write(bytes(max(0, v.f_bavail * v.f_frsize - (kb << 10))))
+	run(args).communicate()
+	os.remove(T + 'filler')
+def cut(ms):
+	p = run(args)
+	time.sleep(ms / 1000)
+	try:
+		os.killpg(p.pid, signal.SIGKILL)
+	except ProcessLookupError:
+		pass
+	p.communicate()
+
 # two releases of ga, whose files grow, one after the other
 def release(n, change):
 	ok(sh('''cd $U/ga && echo 'int main(void) { return %d; }' >ga.c && %s &&
@@ -88,25 +112,21 @@ try:
 	t, want = (time.time() - t) * 1000, state()
 	step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
 	n, bad = 0, []
-	for ms in range(0, int(t + step), int(step)):
+	for i in range(0, 240, 12) if disk else range(0, int(t + step), int(step)):
 		copy(T + '1/', T)
-		p = run(args)
-		time.sleep(ms / 1000)
-		try:
-			os.killpg(p.pid, signal.SIGKILL)
-		except ProcessLookupError:
-			pass
-		p.communicate()
+		(full if disk else cut)(i)
 		n += 1
 		# -b, once through, would go forth again
 		if what == 'back' and state()[:2] == want[:2] and \
 				not os.path.exists(G + 'back'):
 			continue
-		run(args).communicate()
-		if state() != want:
-			bad.append(ms)
-	print('%s, %d ms: cut %d times, %d not mended%s' % (what, t, n, len(bad),
-		': at ms ' + ' '.join(map(str, bad)) if bad else ''))
+		said = run(args).communicate()[0]
+		# git's own half work, which it cannot tell from yours
+		if state() != want and not (disk and 'commit or undo' in said):
+			bad.append(i)
+	print('%s, %s, %d not mended%s' % (what, '%d full disks' % n if disk else
+		'%d ms: cut %d times' % (t, n), len(bad), ': at %s ' % ('KB' if disk
+		else 'ms') + ' '.join(map(str, bad)) if bad else ''))
 finally:
 	shutil.rmtree(T)
 sys.exit(bad != [])

@@ -552,7 +552,7 @@ esac
 # a -b that was cut short has it in old already
 # and a turn leaves there the release before
 test -f files && doas sh -ec 'case $1 in
-	-[bt])	if [ -f old/.files ]
+	-[bt])	if [ -s old/.files ]
 		then	exit
 		fi;;
 	*)	rm -rf back
@@ -567,8 +567,10 @@ test -f files && doas sh -ec 'case $1 in
 			cp -P "$f" "old$f"
 		fi
 	done
-	cat version 2>/dev/null >old/.version || :
-	cp files old/.files' sh $opt <files
+	cat version 2>/dev/null >old/.version || test ! -f version
+	# last, and whole: it says that all is there
+	cp files old/.new
+	mv old/.new old/.files' sh $opt <files
 # a new directory moves whole, with its files
 # what is the same stays: no cut may find /bin/sh, a link, not there
 # and no program that runs it seems to need a new start
@@ -597,11 +599,12 @@ if [ -f files ]
 then	comm -13 files files.new | comm -23 - $N/others >$N/new
 	comm -23 files files.new | comm -23 - $N/others >$N/gone
 	l='^/lib/lib[^/]*\.so\.'
-	grep $l $N/gone >>$S/gone || :
+	# 1 is none found, 2 a disk with no room for the list
+	grep $l $N/gone >>$S/gone || test $? = 1
 	sort -u $S/gone | comm -23 - files.new >$N/libs
 	cat $N/libs >$S/gone
 	case $opt in -b) l='^$'; esac
-	grep -v $l $N/gone >$N/libs || :
+	grep -v $l $N/gone >$N/libs || test $? = 1
 	mv $N/libs $N/gone
 	sort -r $N/gone | doas sh -c "$del"
 	for k in new gone
