@@ -12,6 +12,13 @@ Many others have asked what a minimalist distro is, and have put real work into 
 
 ## The other systems
 
+- Plan 9 comes first: with it, the group that had made v7 at Bell Labs began again, Ken Thompson among them. "Graphics and networking were added to UNIX well into its lifetime and remain poorly integrated and difficult to administer", says the paper that presents it (`sys/doc/9.ms`), and those are the parts that we add too. So where v7 is silent, ask how they did it. Where v7 has an answer, v7's stays: neither `rc` for `sh`, nor `mk` for `make`.
+  - The system: <https://github.com/plan9foundation/plan9>. The commands are in `sys/src/cmd`, the scripts in `rc/bin`, the pages in `sys/man`, and the papers, which give the reasons, in `sys/doc`. Its history goes from 1992 to 2015, in a clone of 181 MB: `git log -p` on one program shows what changed, and when, but never says why.
+  - Its programs, on Linux: <https://github.com/9fans/plan9port>, which still lives. Our `nroff` and `tbl` come from it.
+  - 56 of these alone, whose C STYLE.md praises: <https://git.suckless.org/9base>, unchanged since 2019.
+  - 9front, by others, who have carried Plan 9 on since 2011, with today's sound cards and Wi-Fi: <http://9front.org>. Not read yet. Its server gives no shallow clone, and on 2026-12-29 it broke off a whole one after 55 seconds, and its snapshot (`HEAD/snap.tar.gz`), without an error from `curl`.
+
+  A first look, on 2026-12-29, left three leads. 61 of our 187 commands in `/bin` have a namesake there: hold each against ours, and ask of the other 126 who does their job there. All their computers follow one tree: the start script, the same for all, reads `/cfg/<name>/termrc` for what is of one alone, and each kind of kernel is one list of some 140 lines (`sys/src/9/pc/pcf`), which is an answer to "The hardware of one computer", in the README. And one program, `factotum`, keeps the keys and passwords of all the others (`sys/doc/auth.ms` says why, and why not a shared library), where here git, `mail` and `wpa_supplicant` keep each its own.
 - oasis, static throughout: <https://github.com/oasislinux/oasis>, and its start scripts, in Plan 9's rc: <https://github.com/oasislinux/etc>
 - KISS: <https://codeberg.org/kiss-community>, where `repo` and `community` hold the recipes, `kiss` is its `makeall`, and `init` what runs at boot. The first ones, at <https://github.com/kisslinux/>, are archived, with nothing new since April 2024. Its Firefox is built without D-Bus.
 - CRUX, whose recipes are the most like ours: <https://git.crux.nu/ports/core>, with `opt` and `xorg` beside it, and <https://git.crux.nu/tools/pkgutils.git> the tools. Read whole on 2026-12-28: `pkgmk` makes one package, in 1,008 lines of bash, begun in 2000, and knows none by its name. What is odd about one is beside its recipe, in a file `.nostrip` (6 of 602), `pre-install` or `post-install` (27), and each recipe spells out its own `configure` and `rm`, 28 lines on average, where ours have 24. A person writes each new version into it, looks with `revdep` for what a new library broke, and builds that again, where `makeall` does all three.
@@ -23,10 +30,10 @@ Many others have asked what a minimalist distro is, and have put real work into 
 - FreeBSD, for what Linux has only large: its `virtual_oss` plays on Bluetooth headphones in 1,800 lines of C and an encoder, without BlueZ or D-Bus: <https://github.com/freebsd/freebsd-src/tree/main/lib/virtual_oss/bt>.
 - sinit with daemontools, from nothing: <https://troubleshooters.com/linux/diy/suckless_init_on_plop.htm> (random info I found while googling)
 
-Their trees come whole, in two seconds for six of them. Asking git for one file at a time takes longer:
+Their trees come whole, in two seconds for six of them, and in 7 and 17 for the two of Plan 9. These two hold 520 MB, so not in `/tmp`, which is memory. Asking git for one file at a time takes longer:
 
 ```
-for r in chimera-linux/cports stal-ix/ix oasislinux/oasis iglunix/iglunix
+for r in plan9foundation/plan9 9fans/plan9port chimera-linux/cports stal-ix/ix oasislinux/oasis iglunix/iglunix
 do	mkdir -p $r
 	curl -L https://codeload.github.com/$r/tar.gz/HEAD | tar -xzf - -C $r --strip-components 1
 done
