@@ -48,10 +48,16 @@ do	case $i in
 	magnet:\?*)	i=$i`sed 's/^/\&tr=/' $T | tr -d '\012'`
 	esac
 	if [ "$i" ]
-	then	n=`transmission-remote -a -j "$i"`
-		n=`expr "$n" : '.*"name":"\([^"]*\)'`
-		notify-send -i $I 'Torrent added' "$n"
-		pkill -12 status
+	then	r=`transmission-remote -a -j "$i"`
+		: it ends with 0 also when it refuses
+		case $r in
+		*'"name":"'*)
+			notify-send -i $I 'Torrent added' \
+				"`expr "$r" : '.*"name":"\([^"]*\)'`"
+			pkill -12 status;;
+		*)	notify-send -i $I 'Torrent not added' \
+				"`expr "$r" : '.*"message":"\([^"]*\)'`"
+		esac
 	else	$BROWSER "$S/$s"
 	fi
 done
