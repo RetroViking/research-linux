@@ -52,7 +52,11 @@ chmod 755 $T/n/etc/stub/*
 cat >$T/n/etc/try <<\!
 w='wpa_cli -i wlan0' PIX=/x PATH=/etc/stub:$PATH
 export PIX PATH
-: hotplug gave wlan1 to the system, and here it is the access point
+: hotplug gives both to the system, some seconds after the login
+: and wlan1 is the access point here
+until	pgrep -f 'sdhcp .*wlan1' && $w status
+do	sleep 1
+done >/dev/null 2>&1
 doas pkill -f wlan1
 sleep 1
 doas /etc/ap -B -i wlan1 -c /etc/ap.conf >/dev/null
