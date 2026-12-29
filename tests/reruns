@@ -6,9 +6,10 @@ os.chdir("/usr/src/tests")
 
 # how a program refuses an option, and a shell a program that is not there
 # its name is in one of the three groups
+# 200, as a page printed on one line is no refusal
 odd = re.compile(r"""^(?:.*:\ )?usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
-	| ^(?:\S*/)?([\w.+-]+):\ .*(?:strtonum|\bbad\b|illegal|invalid(?!\ argument$)|unknown|unrecogni[sz]ed)
+	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|invalid(?!\ argument$)|unknown|unrecogni[sz]ed)
 	""", re.M | re.I | re.X)
 
 def notes(*commands):
