@@ -175,7 +175,8 @@ and not each program that needs it.
 An archive shows the inner names that its makers hide in a shared library,
 and a program's own function of such a name would be called in its place.
 So \-Wl,\-\-version-script says which are public, as in GTK's recipe.
-In the .pc files of the parts, \-l gets the name of the whole.
+Configure and meson ask /usr/lib/build/pkg-config how to link a part, by its old name:
+write it in the table there.
 A configure that has the old name in itself gets the new one by sed, before std runs.
 .PP
 A program that comes already built asks for each part by its name:

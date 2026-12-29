@@ -38,17 +38,16 @@ build() {
 	)
 	(cd $D/usr/include; pieces lzma/*)
 	set -- PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include \
-		MAN1DIR=/usr/man/man1 PKGCONFIGDIR=/lib/pkgconfig DESTDIR=$D
+		MAN1DIR=/usr/man/man1 DESTDIR=$D
 	# as its own shared one is: with threads, and only what is public to see
 	CFLAGS="$CFLAGS -fvisibility=hidden" \
 		make -C $z/lib "$@" CPPFLAGS_STATICLIB=-DZSTD_MULTITHREAD \
-		install-static install-includes install-pc
+		install-static install-includes
 
 	cd $D/lib
 	$CC -shared -Wl,-z,defs -Wl,-soname,libz.so.1 -o libz.so.1 \
 		-Wl,--whole-archive *.a -Wl,--no-whole-archive
 	rm *.a
-	sed -i '/^Libs:/s/-l.*/-lz/; /^Libs.private/d' pkgconfig/*.pc
 	# it opens the kinds of gzip and xz too, by the library
 	CPPFLAGS=-I$D/usr/include LDFLAGS=-L$D/lib \
 		make -C $z/programs "$@" BINDIR=/usr/lib/build HAVE_LZMA=1 \

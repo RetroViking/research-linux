@@ -9,5 +9,5 @@ build() {
 	./configure \
 		--prefix=/usr --libdir=/lib \
 		--soname=legacy
-	make install-dll install-headers install-pc DESTDIR=$D
+	make install-dll install-headers DESTDIR=$D
 }

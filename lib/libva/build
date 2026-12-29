@@ -49,5 +49,4 @@ build() {
 		conf=-Dprefer_static=true
 		std
 	)
-	sed -i "s|=$D/|=/|" $D/lib/pkgconfig/*.pc
 }

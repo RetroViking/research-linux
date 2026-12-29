@@ -20,7 +20,7 @@
 ^ls (-[^ ]+ )*-[a-zA-Z]*[CGmwxX]	ls -C f	ls has no columns: ls | pr -t -5
 v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf /usr/src/tests/v7/v7.tar.gz bin/head # v7/ask 'ls | head'	v7 has no head (sed 10q), nor cut, xargs, printf, env, id, seq: tests/v7/commands.md says what it has
 ,[+][0-9]+[pd]	sed -n '1,+1p' f	sed has no ,+N: grep -A N, or /usr/lib/build/sed, which is GNU's
-^(meson|ninja|samu|pkg-config|pkgconf|m4|b?yacc|flex|nasm|gperf|tic|musl-gcc|[ef]grep)( [^=]|$)	command -v meson || command -v pkg-config || command -v egrep	the tools of builds are out of PATH: /usr/lib/build/meson; and grep -E for egrep
+^(meson|ninja|samu|pkg-config|m4|b?yacc|flex|nasm|gperf|tic|musl-gcc|[ef]grep)( [^=]|$)	command -v meson || command -v pkg-config || command -v egrep	the tools of builds are out of PATH: /usr/lib/build/meson; and grep -E for egrep
 ^timeout [-0-9$]	timeout 1 true	no timeout: the shell tool has its own; or cmd & p=$!; sleep N; kill $p
 /dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
 ^du -[a-zA-Z]*[mcb]	du -m f	du has no -m, -c or -b: du -sk, du -sh

@@ -488,7 +488,7 @@ then	cd $D
 		usr/lib/tmpfiles.d etc/bash_completion.d \
 		usr/lib/bash-completion usr/lib/fish usr/lib/zsh \
 		etc/profile.d usr/lib/metainfo usr/lib/gdb \
-		usr/lib/gettext usr/lib/vala lib/cmake \
+		usr/lib/gettext usr/lib/vala lib/cmake lib/pkgconfig \
 		usr/lib/aclocal tmp/* bin/*-config \
 		usr/man/man1/*-config.1 $rm
 	find . -name '*.la' -exec rm {} +

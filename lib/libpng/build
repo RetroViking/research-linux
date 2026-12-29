@@ -7,8 +7,7 @@ deps=zlib
 rm='bin/pngfix bin/png-fix-itxt bin/libpng*-config
 	bin/cjpeg bin/djpeg bin/rdjpgcom bin/wrjpgcom
 	bin/cwebp bin/dwebp
-	lib/pkgconfig/libpng16.pc lib/pkgconfig/libsharpyuv.pc
-	usr/include/webp/sharpyuv'
+	usr/include/webp/sharpyuv usr/man/man5'
 
 build() {
 	j=https://www.ijg.org/files
@@ -44,10 +43,6 @@ build() {
 		-Wl,--whole-archive *.a -Wl,--no-whole-archive -lz -lm
 	rm *.a
 	# its headers were there twice
-	cd pkgconfig
-	rm libpng.pc
-	sed 's|/libpng16$||' libpng16.pc >libpng.pc
-	sed -i '/^Libs:/s/-l.*/-lpng/' *.pc
 	cd $D/usr/include
 	rm png*.h
 	mv libpng16/* .

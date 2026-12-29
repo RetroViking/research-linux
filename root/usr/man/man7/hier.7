@@ -727,7 +727,9 @@ its error messages, and the letters that two keys make together
 .IP applications/
 which files a program opens, for GTK's menus
 .IP build/
-the tools only builds run: cc, which copies what it compiled before; install, yacc, m4 and flex, GNU's grep and sed, meson, ...
+the tools only builds run: cc, which copies what it compiled before;
+pkg-config, which tells how to link each library;
+install, yacc, m4 and flex, GNU's grep and sed, meson, ...
 .IP cmus/
 its plugins and colours
 .IP firefox/
@@ -958,9 +960,9 @@ to choose between versions installed side by side.
 Here there is one version of each library, so there is nothing to choose:
 .IR ld (1),
 patched, takes \-lX11 to the newest libX11.so.N itself.
-A link to another name stays, as it says more than the version:
-libpng.so means libpng16.
 OpenBSD does the same.
+Nor does a library have a .pc file, which says in which directory it is, and in which version:
+here it is in /lib, and the newest, and pkg-config, in /usr/lib/build, says so for all of them.
 v7 had no shared libraries: each program had its own copy of what it needed.
 .SH SEE ALSO
 ls(1), find(1), grep(1), makeall(8), /usr/src/README.md

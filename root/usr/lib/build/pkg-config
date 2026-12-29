@@ -1,0 +1,133 @@
+#!/bin/sh
+# tells configure and meson how to use a library, by the name its makers gave
+# here it is in /lib, once, and the newest: so its version is 999
+# what a recipe has built for itself has a .pc file, in PKG_CONFIG_PATH
+
+# k the kinds of words asked for: I and c to compile, L, l and x to link
+# s if all is static, v the variable asked for
+k= s= v= ask=
+for a
+do	shift
+	case $a in
+	--version)
+		echo 2.5.1
+		exit;;
+	--help|--atleast-pkgconfig-version*)
+		exit;;
+	--static)	s=$a;;
+	--variable=*)	v=${a#*=};;
+	--modversion)	v=Version;;
+	--atleast-version=*)	ask=">=${a#*=}";;
+	--cflags)	k="$k I c ";;
+	--libs)	k="$k L l x ";;
+	--cflags-only-other)	k="$k c ";;
+	--libs-only-other)	k="$k x ";;
+	--*-only-?)	k="$k ${a##*-} ";;
+	-*)	;;
+	*)	set -- "$@" "$a"
+	esac
+done
+set -- `echo "$@" "$ask" | sed 's/,/ /g; s/[<>=!]\{1,2\}/ & /g'`
+
+cc= ld=
+while [ $# != 0 ]
+do	n=$1 f= l=
+	shift
+	Version=999 Cflags= Libs= Libs_= Requires= Requires_=
+	prefix=/usr exec_prefix=/usr libdir=/lib includedir=/usr/include
+	for d in `echo $PKG_CONFIG_PATH | tr : ' '`
+	do	test -z "$f" -a -f $d/$n.pc && f=$d/$n.pc
+	done
+	case $f,$n in
+	?*,*)	# it is nearly shell
+		x=`sed -n 's/[\\"\`]/\\\\&/g
+		s/\.private:/_:/
+		s/^\([A-Za-z_]*\)[ 	]*[:=][ 	]*\(.*\)/\1="\2"/p' $f`
+		eval "$x";;
+	# what is a part of another here, or has another name, or more to say
+	,x11|,x11-xcb|,xau|,xcb|,xcb-dri3|,xcb-glx|,xcb-present|\
+	,xcb-randr|,xcb-render|,xcb-res|,xcb-shape|,xcb-shm|,xcb-sync|\
+	,xcb-xfixes|,xcb-xinerama|,xcb-xkb|,xcomposite|,xcursor|,xdamage|\
+	,xext|,xfixes|,xi|,xinerama|,xproto|,xrandr|,xrender|,xscrnsaver)
+		l=X11 xcbproto_version=$Version;;
+	,xft)	l=Xft Requires='freetype2 x11';;
+	,freetype2|,fontconfig|,harfbuzz|,fribidi)
+		l=freetype i=-I/usr/include
+		Cflags="$i/freetype2 $i/harfbuzz $i/fribidi";;
+	,libavcodec|,libavdevice|,libavfilter|,libavformat|,libavutil|\
+	,libswresample|,libswscale)
+		l=avcodec;;
+	,openssl|,libssl|,libcrypto)
+		l=tls;;
+	,libjpeg|,libwebp|,libwebpdemux)
+		l=png;;
+	,zlib|,liblzma|,libzstd)
+		l=z;;
+	,libva|,libva-drm|,libva-x11)
+		l=va driverdir=/lib/dri;;
+	,libdrm)
+		l=drm Cflags=-I/usr/include/libdrm;;
+	,gl|,glx)
+		l=GL;;
+	,egl)	l=EGL;;
+	,dri)	dridriverdir=/lib/dri;;
+	,imlib2)
+		l=Imlib2;;
+	,lua)	l=lua Version=5.2;;
+	,pkg-config)
+		pc_path=/lib/pkgconfig;;
+	,ncursesw|,panelw)
+		l=ncursesw Cflags='-D_BSD_SOURCE -DNCURSES_WIDECHAR';;
+	*)	l=${n#lib}
+		for f in /lib/lib$l.a /lib/lib$l.so.*
+		do	test -f $f && break
+		done || {
+			echo "Package $n not found" 1>&2
+			exit 1
+		}
+	esac
+
+	case $1 in
+	[\<\>=!]*)
+		# o the older of the two, e whether they are one
+		o=`printf '%s\n' $Version $2 |
+			sort -t. -k1,1n -k2,2n -k3,3n | sed 1q` e=
+		test $Version = $2 && e==
+		case $e$1,$o in
+		=[\<\>=]=,*|==,*|\>*,$2|\<*,$Version|!=,*)
+			;;
+		*)	echo "Package $n is $Version, not $1 $2" 1>&2
+			exit 1
+		esac
+		shift 2
+	esac
+
+	test "$v" && eval echo \"\$$v\"
+	# what it needs is asked for in the same way: its headers, always
+	c="$Requires $Requires_"
+	case $s in ?*) Libs="$Libs $Libs_" Requires=$c; esac
+	Cflags="$Cflags `$0 --cflags $c`" &&
+	Libs="${l:+-l$l} $Libs `$0 $s --libs $Requires`" || exit
+	cc="$cc $Cflags" ld="$ld $Libs"
+done
+
+# each once, the last, as an archive goes after what asks for it
+c=c all=
+for w in $cc -- $ld
+do	case $w in
+	--)	c=x
+		continue;;
+	-I/usr/include|-L/lib|-L/usr/lib)
+		continue;;
+	-[ILl]*)
+		t=${w#-} t=${t%"${t#?}"};;
+	*)	t=$c
+	esac
+	case $k in *" $t "*) ;; *) continue; esac
+	all="$all "
+	case $all in *" $w "*) all="${all%% "$w" *} ${all#* "$w" }"; esac
+	all="${all% } $w"
+done
+case $k in
+?*)	printf '%s\n' "${all# }"
+esac

@@ -10,13 +10,13 @@ ver='curl -fsL https://www.x.org/releases/individual/lib/ >$N/x &&
 tar="-s '/-[0-9.]*//'"
 deps=python
 # Xinerama and XKB of libxcb are for ScanTailor's Qt
-# DRI2 stays, though nothing uses it, as mesa's gl.pc names it
 conf='
 	--disable-shared --with-pic
 	--disable-specs --disable-composite
 	--disable-damage --disable-dbe
-	--disable-dpms --disable-record
-	--disable-screensaver --disable-xfree86-dri
+	--disable-dpms --disable-dri2
+	--disable-record --disable-screensaver
+	--disable-xfree86-dri
 	--disable-xtest --disable-xv
 	--disable-xvmc --disable-xinput
 '
@@ -41,9 +41,6 @@ build() {
 	$CC -shared -Wl,-z,defs -Wl,-soname,libX11.so.6 -o libX11.so.6 \
 		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive
 	rm lib*.a
-	cp $p/share/pkgconfig/xproto.pc pkgconfig
-	sed -i "s|=$p|=/usr|; /^Requires/d; /^Libs:/s/-l.*/-lX11/" \
-		pkgconfig/*.pc
 
 	# of the protocol's headers those that a header or a program asks for
 	cd $i/usr/include
@@ -57,10 +54,12 @@ build() {
 		n=`grep -rhoE '<X11/[^>]*>' X11 xcb | tr -d '<>' | sort -u |
 			while read f; do test -f $f || echo $f; done`
 	done
-	# what libxcb was told to leave out: its headers come all the same
-	for f in composite damage dbe dpms ge record screensaver xevie xf86dri \
-		xinput xprint xselinux xtest xv xvmc
-	do	rm xcb/$f.h
+	# for Windows
+	rm -f X11/Xw*.h
+	# what libxcb was told to leave out, or it alone asks for
+	for f in composite damage dbe dpms dri2 ge record screensaver xc_misc \
+		xevie xf86dri xinput xprint xselinux xtest xv xvmc
+	do	rm -f xcb/$f.h
 	done
 
 	# the only locales here; without its Compose, C takes no letter of ours,

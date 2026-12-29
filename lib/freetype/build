@@ -60,7 +60,6 @@ build() {
 	done
 
 	cd $i/lib
-	sed -i "s|=$i/|=/|; /^Libs:/s/-l.*/-lfreetype/" pkgconfig/*.pc
 	$CC -shared -Wl,-z,defs -Wl,-soname,libfreetype.so.6 \
 		-o libfreetype.so.6 -Wl,--whole-archive lib*.a \
 		-Wl,--no-whole-archive -lpng -lz -lexpat -lm
