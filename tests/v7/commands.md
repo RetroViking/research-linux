@@ -92,11 +92,14 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | at | `time [day] [file]` | |
 | cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here. In ours a `%` is a character like any other | `*/5`, names, `#` |
 
-**What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. And since 2026-12-26 thousands of random calls were too, which found what the forms had not: `../compare/commands` asks them again. But:
+**What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. And since 2026-12-26 thousands of random calls were too, which found what the forms had not: `../compare/commands` asks them again. But for what follows. Nobody has decided on these: Claude left them, most of them because POSIX has them so, which is no reason ([01](../01-v7ification.md)). The next walk takes v7's way, or puts them to the user:
 
 - the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
 - `ed`, OpenBSD's since 2026-12-26, does what POSIX changed: `4j`, of one line, does nothing; `0i` works; `u` undoes the last command, and not only a substitution; `l` ends a line with `$`; `P` turns a prompt on; and a line that `s` changes loses its mark. As v7's, it ends a script at its first error;
+- `sed`'s `l` ends each line with `$`, and writes `\v` and `\033` where v7's wrote `\13` and `\33`;
+- `ps` gives the name of the program alone, where v7's gave its arguments too: here they want `-f`;
+- `size` prints binutils' table, where v7's printed `3392+340+1572 = 5304b = 012270b`;
 - `wc -cl` prints in the order of its letters, and ours in its own; and `uniq -c` has four places for its number, and ours seven;
 - `pr -h x f -h y g` gives each file its own title; ours takes `-h` after a file for a name;
 - only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;

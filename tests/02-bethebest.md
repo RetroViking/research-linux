@@ -1,4 +1,4 @@
-# 05: be the best
+# 02: be the best
 
 Do your best to beat absolutely everything else available (a core goal of the project), but also be aware of how other people do it in case you're missing something.
 
@@ -8,7 +8,7 @@ Many others have asked what a minimalist distro is, and have put real work into 
 - better software than ours, which would end some dependency hell and library-vomit;
 - simpler ways to do what we do, easier to maintain and to use, that put our overengineered workflows to shame;
 - packages already built, as Void's Firefox for musl, which took us way too long to think of;
-- where we have the upper hand: useful to know too, and not to take for granted, but to take further.
+- where we have the upper hand: useful to know too, and not to take for granted, but to take further. It boots in 4 seconds, where Arch took 10: how fast are the others, and can it go below?
 
 ## The other systems
 

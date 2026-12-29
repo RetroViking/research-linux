@@ -6,11 +6,11 @@ The goal: adding, removing, patching and updating a program, going back when an 
 
 There is no limit to how simple and easy something can be. Even when we think we're doing it the easy way, it's probably still wayward and complicated. So the goal above is not where to stop: if something already takes one command, ask why it needs that one. The same goes for what this test has made easier before.
 
-Test 02 looks for what is broken. This one looks for what works, but only because one of us remembers it, watches it, waits for it or mends it again and again. Two examples of what it's for: the kernel took 45 minutes to build each week, until its objects were kept in sys/obj (dfbcb939); and "do the next test" replaced long explanations of what to check.
+Test 05 looks for what is broken. This one looks for what works, but only because one of us remembers it, watches it, waits for it or mends it again and again. Two examples of what it's for: the kernel took 45 minutes to build each week, until its objects were kept in sys/obj (dfbcb939); and "do the next test" replaced long explanations of what to check.
 
 ## How to look
 
-1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt (WATCH above all, as each item there is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first. Most of all, read what the user typed: their messages to Claude since then (`~/.claude/projects/*/*.jsonl`), and the history of their shell. What they ask each time is a cost, and so is what they never do. The third visit found there that nearly each session began with `/effort` and its slider, as `max` holds for one alone. Then count what the system itself says again and again: `makeall` said 79 times in three days that a program must start again, mostly of files that had not changed.
+1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, TODO.txt, [07](07-cleanup.md) (what it lists as waiting for a device is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first. Most of all, read what the user typed: their messages to Claude since then (`~/.claude/projects/*/*.jsonl`), and the history of their shell. What they ask each time is a cost, and so is what they never do. The third visit found there that nearly each session began with `/effort` and its slider, as `max` holds for one alone. Then count what the system itself says again and again: `makeall` said 79 times in three days that a program must start again, mostly of files that had not changed.
 2. Then do each job below as a stranger would, with only the README. Count the commands, the decisions, and the waits.
 3. Then leave the list. It holds what we know already, and the best find is a cost so familiar that nobody sees it as one. What do we do every week? What do we wait for? What must we remember? What do we explain to each other again and again? What needs no thought at all on Arch, Alpine, KISS, oasis or OpenBSD, but does here?
 
@@ -120,7 +120,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 | plug in a mouse or a keyboard | works* |
 | join them by Bluetooth | not possible, and the menu and `man btd` say so |
 | plug in headphones | the speakers go quiet* |
-| plug in a USB headset | nothing happens: TODO has the cure |
+| plug in a USB headset | nothing happens: see "Known" |
 | plug in a disk, a stick, a card, a phone | Super+Shift+Z mounts FAT, exFAT, NTFS, ext4 and Android, and says when it can't |
 | open a file from someone | `mupdf` shows PDF, EPUB and Word's; that nothing opens the rest is said, since that day |
 | read a page in another script | letters, since that day, but for Tibetan; they were boxes |
@@ -170,9 +170,15 @@ Until 2026-12-25 a desktop with a cable installed, and then had no network. The 
 Check that each still holds, and delete it once it's mended or decided against. They're a start, not the list.
 
 - Nobody ran `makeall` by habit, so updates, those of security too, came only when a session of Claude's named a package. Super+Shift+Q has an entry for bedtime since 2026-12-25, which updates and then shuts down. Two nights later it had not been used: see whether it is, and what it leaves for the morning.
-- bugreports.md: 38 reports wait to be sent, when the user says so. Each patch upstream takes is one we never mend again. Look first whether others have reported it: that was so of three.
+- Each patch that upstream takes is one that we never mend again: [07](07-cleanup.md) sends them.
 - Of what makes a computer itself, one file is left that all of them share: `sys/config`. The people and the disks are in the `/etc` of each, where `root/build` keeps them, and mesa's recipe finds the card, since 2026-12-27. `git pull --rebase` brings an installed computer the repo's later changes, patches too, but `makeall` then builds a package whose recipe or patch changed only when it is named, and the README doesn't say how to follow.
 - Two of ours stand on what moves. `films` is built on Python's `http.server`, and Python takes parts out of its library: `cgi` is gone, and so is a class of `http.server` itself, though not the one we use. `install` learns which firmware a computer needs from the kernel's log.
+- An installed disk is tied to its computer. `install` names it as the ISO sees it, where the stick may be `sda` and the disk `sdb`, so without the stick the kernel waits for `sdb` for ever: `root=PARTUUID=` mends that, but `rc` and fstab name the disk too, and ubase's `mount` knows only names. And it starts only through the entry in the firmware of that computer, which holds the `root=` too. The kernel as `/boot/efi/boot/bootx64.efi`, which any firmware starts unasked, with its `root=` in `CONFIG_CMDLINE`, would need none (2026-12-23).
+- The Wi-Fi menu gives a card 3 seconds to look around, enough for this one, with one band. One with three needs some 8, so the list would miss networks until it is opened again (seen on a pretend card, 2026-12-27).
+- A network with WPA3 alone cannot be joined, and the menu says so. Most routers and phones still take WPA2 beside it. Probably the cure, not tried: `wpa_supplicant` with LibreSSL (`CONFIG_TLS=openssl`, `CONFIG_SAE=y`) in the place of its own cryptography, SAE in the menu, and a case in `wifi`.
+- A USB headset does nothing: it needs `-F rsnd/2` before `-F snd,1/0` in xinitrc, and `pkill -HUP -x sndiod` in `hotplug`, at `snd/controlC*`.
+- A card other than this one wants `makeall mesa` after the install, and one of Intel's newer than Haswell wants LLVM; `intel-vaapi-driver` decodes only video of that age.
+- Python 3.16 comes in October 2027, and does not see what 3.15 had: type `pypi`, alone, for the programs that it got. pip can compile no module in C since Python's headers went (2026-12-28), so `cffi`, which `yt-dlp`'s `curl_cffi` needs, must have a wheel for 3.16 by then: `python3 -m ensurepip --user`, then `pip3 install --user curl_cffi`.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
 
 Weighed, and left as they are:

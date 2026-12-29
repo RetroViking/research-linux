@@ -1,6 +1,6 @@
 # 07: cleanup
 
-Your task: clear up what the other six pass by, because it breaks nothing today: a server that will fail one day, a page that says what is no longer so, and a thing that has v7's name, but not its taste.
+Your task: look again at the work of the other six, and clear up what they pass by, because it breaks nothing today: a server that will fail one day, a page that says what is no longer so, a thing that has v7's name, but not its taste, and a fault that we mended here alone. It comes last, and the user is there for it, so what needs them waits for this test.
 
 ## The servers
 
@@ -23,6 +23,7 @@ Read each page as somebody who has never seen this system, and then as somebody 
 - **Does it raise a question, and leave it?** "Commit the patches" did not say how, nor why `makeall` doesn't.
 - **Does it work?** Type each command, with nothing but the page.
 - **Is something missing?** What is here and in no page, such as a test that no list names; and what a page names that is no longer here.
+- **Is it enough?** Once, still to be done: the user names a small program, and a Claude that has no memories adds it, by the README alone.
 
 A detail of history that makes a thing easy to remember is welcome, once you have proved it.
 
@@ -42,6 +43,50 @@ Then the files: `/etc`, and the form of what is in it. For each difference, say 
 - **Ours says more, and loses nothing.** It stays: `cat: open /nothere: No such file or directory` says why, where v7 had `cat: can't open /nothere`.
 - **The name is v7's, and the thing is another.** This is the knock-off. It takes v7's meaning back, or it goes by a name of its own: the README's first rule.
 - **It was weighed before.** [01](01-v7ification.md) and [v7/commands.md](v7/commands.md) say what stays, and why.
+
+## The bug reports
+
+`~/projects/distro/bugreports.md` has the faults that we mended here, and that their makers still have. Each one that they take is a patch less to carry. Go through it from the top:
+
+1. **What is out of date goes.** `./patches` names the commits that upstream has already. Look on their tracker and in their development branch too: somebody else may have reported it. And the program may be gone from here.
+2. **Would a small one of ours be better?** The README's rule 11 says when: it must be minimal, and evergreen. A program that wants one patch after the other is a candidate. If ours is better, propose it, and leave the report.
+3. **The rest is made ready, so that it is taken.** It goes to people who owe us nothing, and who get many such mails:
+   - One fault, one patch, one mail. The patch is as long as the fault wants, and no longer.
+   - The text is plain English, in whole sentences, as one person writes to another: what goes wrong, one command that shows it, the cause, and what the patch does. The short manner of this repo leaves out what a stranger expects to find, and reads as broken English there. No story of how it was found.
+   - The title is like theirs: `git log --oneline` in their source shows it. Ours are too long.
+   - The patch is in their style, and changes nothing that it need not. What we would write otherwise is no fault of theirs.
+   - Many makers don't like the work of an AI. Don't make it a subject: the patch and its proof speak for themselves, and the user has read both, and signs. But look first if the project has a rule about it, in its README or its CONTRIBUTING. Where it asks to be told, tell it, in one line. Where it takes no such patch, send only the fault, and how to see it, and leave the cure to them: a patch that hides where it comes from costs the user their good name once it is found out.
+4. **Then send it.** To an address, by `mail`, once ours can (TODO). For a project on GitHub or GitLab, the user is there to press what Claude cannot. An entry that is sent goes under "Already with upstream", with its date, and the next visit looks for the answer.
+
+## With the device in hand
+
+Some things nobody can prove without the device, so they wait here, and not in TODO. Go through them with the user, one by one. What passes leaves the list, and a change to a program that talks to a device brings its line back.
+
+| What to do | What should happen |
+|---|---|
+| Play anything on the laptop's speakers | You hear it. Since 2026-12-29 `sndiod` knows the sound card without ALSA's settings: that it runs is proved, that it sounds is not |
+| Turn on the headphones, then the soundcore | They connect by themselves, with the kernel of 2026-12-27 too |
+| Watch a film on the soundcore | The sound comes 61 ms after the picture, and people notice from some 125. `sndiod -b 11040` cures it, but then the volume keys answer after 230 ms, not 160: only if you see it |
+| Listen while the computer swaps | No click. `btd` allows `sndiod` some 20 ms for each answer. The cure: `rc` starts `sndiod`, which as root takes priority. The bench for `btd` is in `~/projects/distro/bt-trial/bench` |
+| Super+Shift+Z with a USB disk or stick, and again to take it out | It is there; and it stops turning as you unmount it |
+| Copy a picture to the phone, and one from it | It shows in the phone's Gallery |
+| Plug in a cable, or the phone with USB tethering, and pull it out | The bar says ETH on; then Wi-Fi carries on |
+| Look at a folder of pictures and films in `lf` | They show beside the list, and leave nothing behind as you go on (sixel) |
+| Plug in the big screen before you turn the computer on | The laptop's own goes dark some seconds after the logo, and the login comes on the big one alone. Tried only with a pretend one, in QEMU (2026-12-28) |
+| Pull that cable with your windows open, and plug it in again | They are on the laptop's screen within two seconds, and then on the big one. Super+F3 has the rest: the laptop's alone, both side by side, the same picture on both |
+
+## The language
+
+Each program written here stands in one language. Is it the right one? Four questions, which can disagree: is the program shortest in it, is it easy to change, is it fast where somebody waits for it, and does its ground stay still for decades? If the answer is yes, it stays, and the table says why. If not, choose again with care: a program that works is worth more than one in a better language.
+
+| Program | Language | Lines | Weighed |
+|---|---|---|---|
+| `btd`, `mtpfs`, `notify-send`, `mail`, `file`, `clipkeep`, `unmute`, `random`, `fortune` | C | 4,500 | not yet; they stand on musl and the kernel, which do not move |
+| `films` | Python | 96 | not yet. For it: the server for files, the threads and the quoting are Python's own. Against it: `http.server` is what Python changes most readily, and it holds 19 MB of memory from each login on. In C it would be a small web server, perhaps 300 lines |
+| `menu`, `makeall`, `learn` and the other scripts | shell | 2,600 | not yet |
+| the tests | shell, and Python where they play a terminal, a phone or a network | | not yet; nothing but this directory needs them |
+
+Begin with `films`, which the user named.
 
 ## The first visit (2026-12-28)
 

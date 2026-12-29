@@ -8,6 +8,16 @@ v7 is an answer: look for the question. Why is a directory there, or a file in i
 
 [v7/layout.md](v7/layout.md) does this for the whole tree, with the evidence: read it first, and correct it where you learn better. The evidence is in v7's papers (`usr/doc/setup` and `usr/doc/regen` above all) and in the manuals of the editions before it, more than in hier(7), which says what and not why. Don't lean on your memory, or on a famous account, where there is a source: [the one that everybody quotes](https://lists.busybox.net/pipermail/busybox/2010-December/074114.html) has the wrong disks, and gives Thompson and Ritchie a `/sbin` and a `/home` that no edition up to v7 had.
 
+## Why it was missed, time and again
+
+Four walks passed by `find`, until the user said it on 2026-12-29: v7's prints nothing unless `-print` says so, and ours printed by itself. It had been seen. The random questions asked v7 about `find` since 2026-12-28, and the session that wrote them put `-print` into each one, with a comment in the tool: "not asked: what -print adds by itself". So the difference was known, and kept from the only two who could judge it, the user and the next visit. Three habits did it:
+
+- **POSIX was taken for a reason.** It is none. What a command of v7 did, it does here, says the README: so v7's way is taken, without a question, unless something here breaks by it. Builds are no reason either, as they have tools of their own in `/usr/lib/build`: `find` is there twice since that day.
+- **What was left as it is was written where nobody reads it**: in a comment, in the middle of a page, or in this file under "stays". Now it goes into [v7/commands.md](v7/commands.md), under "What v7 took, and ours takes otherwise", and says who decided it: the user, or nobody yet. The last thing that a walk does is to put nobody's to them, as one question, with what each would cost.
+- **The judge was GNU's**, for 22 of the 29 kinds of question of `compare/commands`. What GNU changed since v7 cannot show there. v7 can judge those too, which was tried for an hour on 2026-12-29, and not finished: each question must write a file of its own, with an empty input, or one odd answer shifts all that follow; and it must be asked in v7's forms (`sort -t:` in one word, `+1 -2` and not `-k`, no `\(` for `expr`), or v7 only refuses it. What it showed at once is in the list: `sed`'s `l`.
+
+So begin with what waits in that list, and then go on.
+
 ## The how
 
 Consult the hier(7) page of unix v7. It's in v7/v7.tar.gz (`tar -xOf v7/v7.tar.gz usr/man/man7/hier.7 | mandoc`), and on <https://www.unix.com/man-page/v7/7/hier/>. From the hier(7) man page, pick the first listed directory, read its info, then check if it also exists in Research Linux (referred to as RL from now on). Then write your observations to PLAN.md

@@ -238,10 +238,10 @@ in `.a` and `.o`. There are three ways, the best first:
 `tests/` holds one file for each kind of inspection. There are seven:
 
 1. Is the system near to v7?
-2. Is it healthy?
+2. Do others do something better, such as the other small systems?
 3. Does it hold files that nothing uses?
 4. Is its code clean?
-5. Do others do something better, such as the other small systems?
+5. Is it healthy?
 6. Do we make our own lives hard?
 7. Is what its pages say true, and is what it took from v7 the real thing?
 

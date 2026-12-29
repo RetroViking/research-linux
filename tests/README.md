@@ -27,6 +27,21 @@ To run one, tell Claude "do the next test", or name it: "do test 03".
 
 A new test is a new file, with the next number.
 
+What another visit of a test should do goes into that test's file, and not into `TODO.txt`, which holds only what belongs to
+no test. Until 2026-12-29 it went to both, so each test left a tail there that nobody pulled.
+
+## The order
+
+What is here comes first: by v7 (01), and by what others have found (02). Then how much of it (03), how it is written (04),
+whether it works (05), how we work on it (06), and what is said of it (07). So no test spoils what the one before it has done.
+
+Until 2026-12-29 the doctor was 02, and "be the best" 05: the lines of `log` before that day mean them. The log gave the
+reasons. What the bloat tour broke, the doctor found only on its next turn: `mpv` heard no letter outside ASCII for five days.
+And PipeWire, BlueZ and D-Bus were trimmed by 03, and cleaned by 04, a day before "be the best" replaced all three.
+
+02 and 03 both build much anew. What 02 decides, and only a round of builds can prove, waits for the round of 03, which comes
+next, so that there is one and not two.
+
 ## Lines that habit writes
 
 `muscle-memory` holds the ones found to do nothing, each as a pattern and the reason.
@@ -292,6 +307,13 @@ empty first line, in Latin-1, or cut short. It may not die, nor hang, and undoin
 seconds, or `SECS`, and prints the fewest keys of what goes wrong, and a count. `SEED` types others, and `VIS` names another
 editor. Run it after each build of `vis`, which follows its makers' development branch: where it hangs it hears no signal,
 and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sessions of 81, by two faults.
+
+## The shell that you type to
+
+`ksh/` types keys to `ksh`, and holds the screen that they leave against a model of `st`'s: `t.py ksh` has 24 cases, with
+letters of two columns and of none, `fuzz.py ksh 40` random ones, `crash.py ksh` those that killed it once, and `diff.py old
+new 200` compares two of them, colours too. Run all four after each release of oksh, whose patches 0001 to 0003 are OpenBSD's
+own: they go by themselves, or by `git rebase --skip`. Each takes some 15 seconds.
 
 ## Mail
 
