@@ -136,12 +136,14 @@ The command does not delete an empty mailbox nor change its mode,
 but for the x of its owner, which is there while something in it is new,
 so a user may make it unreadable if desired.
 .PP
-While there is mail for you, each new terminal says so.
+A letter stays in the mailbox until you delete or save it,
+and while there is one, read or not, each new terminal says `You have mail.'
 One that is open says when a letter comes:
 .IR ksh (1)
 looks at $MAIL.
 The bar shows an envelope from then until you type
-.IR mail .
+.IR mail :
+one look counts for all the letters that are there.
 .SH FILES
 .ta 2i
 /usr/spool/mail/*	mailboxes

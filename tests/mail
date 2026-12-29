@@ -17,6 +17,9 @@ open("bin/post", "w").write(open(src + "post").read().replace("/usr/lib/rmail", 
 os.chmod("bin/post", 0o755)
 me = os.environ["USER"]
 box = T + "/spool/" + me
+# in the place of the one that wakes the bar: it notes what is there to see by then
+open("bin/pkill", "w").write('#!/bin/sh\ntest -x %s && echo x || echo "$*" >>%s/told\n' % (box, T))
+os.chmod("bin/pkill", 0o755)
 tried = wrong = 0
 
 def ok(what, right):
@@ -288,8 +291,10 @@ def x():
 	return os.access(box, os.X_OK)
 new("seen\n")
 os.chmod(box, 0o700)
+open("told", "w").close()
 mail("x\n")
 ok("no x once you look", not x() and os.stat(box).st_mode & 0o777 == 0o600)
+ok("and the bar is told, after that", open("told").read() == "-35 status\n")
 mail("more\n", me)
 ok("x for a new letter", x() and os.stat(box).st_mode & 0o777 == 0o700)
 mail("x\n", "-f", box)

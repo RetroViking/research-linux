@@ -427,6 +427,8 @@ main(int argc, char *argv[])
 		/* before it is read, as what comes meanwhile is new */
 		if (!stat(file, &st))
 			chmod(file, st.st_mode & ~S_IXUSR);
+		/* or the bar, which looks each 10 s, calls it new still */
+		system("pkill -35 status");
 	}
 	receive(file, first, print, quit);
 	return 0;
