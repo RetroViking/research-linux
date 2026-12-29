@@ -105,8 +105,10 @@ do	otd=$td
 		test $c -le 25 && c="[ ! ] $c"
 		b="  BATT $c% ($bs)  ::"
 	esac
+	# mail puts an x on the mailbox as a letter comes, until you look
+	test -x $MAIL && mail='  ✉  ::' || mail=
 
-	m="$b$ts$t  DISK $disk  |  RAM $ram  |  TEMP $temp"
+	m="$mail$b$ts$t  DISK $disk  |  RAM $ram  |  TEMP $temp"
 	xprop -root -f WM_NAME 8s -set WM_NAME \
 		"$m  |  BT $bt  |  WIFI $wifi  |  $td  $eth$vpn"
 	case $tsp$torr in

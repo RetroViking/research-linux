@@ -93,6 +93,8 @@ with an `@' is an address in another computer.
 The letter goes there from your own address, in ~/local/etc/mail, and each time that
 .I mail
 prints your mail, it first brings what has come to that address.
+.IR Cron (8)
+does so too, each hour, while you are logged in.
 .IR Curl (1)
 reads the file:
 .IP
@@ -109,7 +111,8 @@ It must have the same name for this, with imap in the place of smtp.
 The password is one that the server makes for a program, and nobody else may read the file.
 Google makes it at myaccount.google.com/apppasswords, once 2-Step Verification is on,
 and shows it once.
-It ends when you change the password of the account.
+It ends when you change the password of the account:
+a letter, `curl: (67) Login denied', tells you.
 .PP
 A first line `Subject: something', and others like it, up to an empty line,
 are the head of the letter.
@@ -130,12 +133,15 @@ to be printed as if it were the mail file.
 Each user owns his own mailbox,
 which is by default generally readable but not writable.
 The command does not delete an empty mailbox nor change its mode,
+but for the x of its owner, which is there while something in it is new,
 so a user may make it unreadable if desired.
 .PP
 While there is mail for you, each new terminal says so.
 One that is open says when a letter comes:
 .IR ksh (1)
 looks at $MAIL.
+The bar shows an envelope from then until you type
+.IR mail .
 .SH FILES
 .ta 2i
 /usr/spool/mail/*	mailboxes
@@ -152,11 +158,8 @@ mbox	saved mail
 .br
 dead.letter	unmailable text
 .SH "SEE ALSO"
-calendar(1), environ(5)
+calendar(1), environ(5), cron(8)
 .SH BUGS
-Until you type
-.IR mail ,
-nothing says that a letter waits at the server.
 What the server takes for spam stays there.
 .PP
 Gmail writes the internet address of your computer into the head of each letter,

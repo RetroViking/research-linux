@@ -283,6 +283,27 @@ p.wait(9)
 q.wait(9)
 ok("after the lock", "late" in letters())
 
+# the envelope of the bar: x on the mailbox, from when a letter comes until you look
+def x():
+	return os.access(box, os.X_OK)
+new("seen\n")
+os.chmod(box, 0o700)
+mail("x\n")
+ok("no x once you look", not x() and os.stat(box).st_mode & 0o777 == 0o600)
+mail("more\n", me)
+ok("x for a new letter", x() and os.stat(box).st_mode & 0o777 == 0o700)
+mail("x\n", "-f", box)
+ok("-f leaves it", x())
+p = reader()
+mail("meanwhile\n", me)
+p.communicate("d\n")
+ok("x for one that comes as you read", x() and "meanwhile" in letters())
+mail("", "-p")
+ok("none after -p", not x())
+mail("d\n" * 9)
+mail("", me)
+ok("nor for an empty letter", letters() == "" and not x())
+
 # interrupts
 new("big\n" + "line\n" * 200000, "small\n")
 t = Tty()

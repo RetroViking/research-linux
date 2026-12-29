@@ -311,6 +311,8 @@ deliver(const Letter *l, const char *name)
 	}
 	fwrite(l->s, 1, l->len, f);
 	if (!fflush(f)) {
+		/* x: something in it is new. v7 had its lock in such a bit */
+		fchmod(fileno(f), st.st_mode | S_IXUSR);
 		fclose(f);
 		return 1;
 	}
@@ -387,6 +389,7 @@ int
 main(int argc, char *argv[])
 {
 	struct passwd *pw = getpwuid(getuid());
+	struct stat st;
 	char path[PATH_MAX], *file = NULL;
 	int c, first = 0, print = 0, quit = 0;
 
@@ -417,9 +420,14 @@ main(int argc, char *argv[])
 			return 1;
 		}
 	}
-	if (!file)
+	if (!file) {
 		system("/usr/lib/post </dev/null");
-	snprintf(path, sizeof(path), SPOOL, me);
-	receive(file ? file : path, first, print, quit);
+		snprintf(path, sizeof(path), SPOOL, me);
+		file = path;
+		/* before it is read, as what comes meanwhile is new */
+		if (!stat(file, &st))
+			chmod(file, st.st_mode & ~S_IXUSR);
+	}
+	receive(file, first, print, quit);
 	return 0;
 }
