@@ -1,0 +1,25 @@
+#!/bin/sh
+# each file, program and socket that a command asks for and does not get
+d=$HOME/local/var/cache/strace
+if [ ! -x $d/usr/bin/strace ]
+then	mkdir -p $d
+	u=https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64
+	curl -fsS $u/APKINDEX.tar.gz | tar -xOf - APKINDEX >$d/list
+	# with the libraries that it was built with, which are not ours
+	for p in strace libdw libelf musl-fts zstd-libs xz-libs libbz2 zlib
+	do	v=`sed -n "/^P:$p\$/{n;s/^V://p;}" $d/list`
+		curl -fsS $u/$p-$v.apk | tar -xf - -C $d 2>/dev/null || exit
+	done
+fi
+t=`mktemp`
+trap 'rm $t' 0
+trap : 2
+LD_LIBRARY_PATH=$d/usr/lib $d/usr/bin/strace -E LD_LIBRARY_PATH \
+	-f -Z -e trace=file,connect -o $t "$@"
+# the error, the call and the last name in it, the most asked for first
+sed -nE 's/^[0-9]* *(\w+)\(.*"(.*)".* = -1 (E[A-Z]*).*/\3	\1	\2/p' \
+	$t \
+| grep -v '^EINVAL	readlink\|^EEXIST' \
+| sort \
+| uniq -c \
+| sort -rn

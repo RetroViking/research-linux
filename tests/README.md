@@ -154,6 +154,14 @@ It does not see what `make` passes on, which on 2026-12-27 stopped eleven packag
 change, `makeall -cmp ubase less libdrm` too: a makefile with variables of its own, a `configure`, and Meson.
 If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
 
+## What a program looks for in vain
+
+`vain command ...` runs a command, and then says each file, program and socket that it asked for and did not get, the most
+asked for first. The first time it gets `strace` from Alpine, 5 MB, into `~/local/var/cache/strace`: delete that after.
+Most lines are places where a thing could also be, such as `~/.icons`. Look for what has nothing in its place. On its first
+day, 2026-12-29, it showed that `mpv` had heard no letter outside ASCII for five days, as X's `Compose` for it had gone with
+the languages that nobody here speaks. Run it on what loads a library, after a visit that made libraries smaller.
+
 ## Our system, booted without a reboot
 
 `uml/ask command ...` boots this system in User Mode Linux, a kernel that runs as a program,
