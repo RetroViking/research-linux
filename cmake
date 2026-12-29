@@ -647,7 +647,7 @@ then	comm -13 files files.new | comm -23 - $N/others >$N/new
 				d=$f
 			esac
 		done <$N/$k
-	done
+	done >>${NEWS-/dev/fd/1}
 fi
 mv files.new files
 

@@ -35,6 +35,9 @@ case $opt in
 	doas rm -rf tmp.*
 esac
 N=`mktemp -d`
+# where cmake writes the files that came and went
+NEWS=$N/.news
+export NEWS
 trap 'rm -r $N' 0
 trap 'exit 1' 1 2 15
 # as comm needs one order everywhere
@@ -207,6 +210,8 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	1)	failed="$failed $p"
 	esac
 done
+# here, or the thousands of lines of the builds would hide them
+cat $NEWS 2>/dev/null
 
 # not if readelf cannot run, as nothing would seem to need them
 if test x$opt != x-n -a x$opt != x-cmp -a -s gone && readelf -v >/dev/null 2>&1

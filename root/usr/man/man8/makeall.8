@@ -303,9 +303,10 @@ Write the name of your copy in r= of /usr/src/install.
 .SH "WHAT IT TELLS YOU"
 Before each build, how many minutes the last one took, and if it is only the package's turn.
 .PP
-Of a package that was there before, each file that this build added or dropped,
+Once all are built, of each package that was there before, the files that this build added or dropped,
 as new: or gone:. A directory stands for what is in it.
-Name in the recipe's rm what nothing here needs.
+Name in the recipe's rm what nothing here needs, and see that what is gone was meant to go:
+a configure that does not find a library leaves out what wants it, and says no more.
 .PP
 The packages whose server did not say what its newest release is.
 One that is named for weeks has moved: correct its recipe.
