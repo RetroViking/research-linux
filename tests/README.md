@@ -132,10 +132,10 @@ to see the difference show.
   boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
   filters that have nothing to do, and must give back each byte. For the others it is GNU's commands,
   whose source it gets, and makes once, in four
-  minutes. Run it after each change to sbase, to OpenBSD's programs or to musl, and
-  after a release of theirs. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
+  minutes, and for `awk` GNU's from Alpine. Run it after each change to sbase, to OpenBSD's programs or to musl, and
+  after a release of theirs or of `awk`. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
   `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
-  them wrongly, and some lost data.
+  them wrongly, and some lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
 
 - `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15 seconds,
   and prints those in which `dash`, or the shell you name, stands alone, made as small as they can be.

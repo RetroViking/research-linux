@@ -1,6 +1,6 @@
 #!/bin/python3 -I
 # what POSIX leaves open is not asked: each generator says what it avoids
-import os, random, shutil, signal, subprocess, sys, tempfile
+import os, random, re, shutil, signal, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 here = os.path.dirname(os.path.realpath(__file__))
@@ -266,6 +266,41 @@ def same():
 		'comm -23 f /dev/null', 'pr -t f', 'split -b 5 f; cat x*',
 		"(echo w g; echo q) | ed -s f; cat g", 'tail -n +1 f', 'tee g <f'])
 
+# a program is a T for each action, and each letter of these becomes one of its
+#	line, after some steps the first ones alone; the first letter outside
+#	ASCII is there for the intervals, and a block within a block for its ;
+# not asked: index(s, ""), a zero by %c, [[:alpha:]] beyond ASCII, ^ and $ in the
+#	middle, RLENGTH in one expression with match(), NF after a sub in a field
+#	that is not there, and split by an expression, which GNU's does its own way
+AWK = {
+	'N': ['1', '2', 'NR', 'NF', 'x', '$1', '10', '(N + N)', '(N - N)', '(N * 2)',
+		'(NR % 3)', '(N / 4)', 'int(N)', 'length(S)', 'index(S, "b")',
+		'split(S, A)', 'split(S, A, "b")', '(B ? N : N)', 'f(N, N)'],
+	'S': ['$0', '$1', '$2', '"ab"', '"aăb"', '""', 'y', '(S S)', 'A[1]', 'A[$1]',
+		'substr(S, N)', 'substr(S, N, 2)', 'toupper(S)', '(B ? S : S)',
+		'sprintf("%.2s|%3d|%g", S, N, N)'],
+	'B': ['1', '0', 'NR == 2', '$1 < $2', '$1 == 10', '(1 in A)', '(N < N)',
+		'(N == N)', '(S < S)', 'S ~ /E/', 'S !~ /E$/', '(B && B)', '!(B)'],
+	'E': ['a', 'b', 'o', '.', 'ă', '[ab]', '[^ă]', '(a|ăb)', 'aE',
+		'ă*E', 'ă{2}', 'ă{1,2}E', 'a{1,2}', 'b+E', '[0-9]?E'],
+	'T': ['print S', 'print N, S', 'x += N', 'y = S', '$2 = S', 'A[1] = S', '{ T; T }',
+		'sub(/E/, "<&>")', 'gsub(/E/, "X", y)', 'gsub(/E$/, "")', '$4 = N', 'NF = 2',
+		'if (B) { T } else { T }', '{ T; { T; T }; T }', 'delete A[1]', 'if (B) T',
+		'k = 0; while (k++ < 2) { T; T }', 'if (NR > 2) next',
+		'for (i = 0; i < 3; i++) { T; if (B) continue; T }',
+		'match(S, /E/); print RSTART, RLENGTH']}
+def awk():
+	def grow(t, d=0):
+		return re.sub(r'\b[NSBET]\b|(?<=[a*^+?}])E', lambda m: grow(C(AWK[m[0]][:
+			6 if d > 3 else None]), d + 1), t)
+	p = 'function f(a, b) { return a - b }\n' + C(['', '', 'BEGIN { FS = "a" }\n',
+		'BEGIN { OFS = "-"; ORS = "|\\n" }\n', 'BEGIN { RS = "" }\n'])
+	for _ in range(R.randint(1, 3)):
+		p += grow(C(['', '', '/E/', '/^E/', 'B', 'NR == 1, /E/', 'NR % 2']) +
+			' { T; T }\n')
+	p += 'END { %s; print NR, NF, $0 }\n' % grow('T; T').replace('next', 'exit')
+	return {'f': lines().replace('foo', 'ăb'), 'p': p}, 'awk -f p f'
+
 # of these v7 is the judge
 def rev():
 	return {'f': lines(), 'g': lines()}, C(['rev f', 'rev f g', 'rev <f'])
@@ -327,6 +362,17 @@ def make():
 		sys.exit(open(d + '/log').read()[-2000:])
 	shutil.rmtree(d + '/src')
 
+# Alpine has it for musl, in one file
+def gawk():
+	subprocess.run(['/bin/sh', '-ec', '''
+		u=https://dl-cdn.alpinelinux.org/alpine/edge/main/x86_64
+		v=`curl -fsS $u/APKINDEX.tar.gz | tar -xOf - APKINDEX |
+			sed -n '/^P:gawk$/{n;s/^V://p;}'`
+		curl -fsS $u/gawk-$v.apk | tar -xf - -C $1 usr/bin/gawk
+		mv $1/usr/bin/gawk $2
+		printf '#!/bin/sh\\nexec gawk --posix "$@"\\n' >$2/awk
+		chmod 755 $2/awk''', 'sh', d, G], check=True)
+
 # what case c prints, if it succeeds, and what it leaves in its files
 def run(c, path):
 	w = tempfile.mkdtemp(dir=d)
@@ -375,7 +421,7 @@ def upto(s):
 
 V7 = [ed, rev, col, cmp, wc, tee, tree]
 ALL = [sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
-	od, printf, test, chmod, dd, names, files, rounds, same]
+	od, printf, test, chmod, dd, names, files, rounds, same, awk]
 LETTERS = str.maketrans({'o': '€', 'f': 'ф'})
 d = tempfile.mkdtemp()
 # stopped, it still removes d, which is in memory
@@ -390,6 +436,8 @@ def verdict(c, x, y):
 try:
 	if not os.path.isdir(G):
 		make()
+	if not os.path.isfile(G + '/awk'):
+		gawk()
 	want = [g for g in V7 + ALL if not sys.argv[1:] or g.__name__ in sys.argv[1:]]
 	# all of v7's in one boot, beside the others
 	old = [g() + ('C',) for g in V7 if g in want
@@ -402,8 +450,8 @@ try:
 				lc = 'C'
 				# letters of several bytes, in the text and the patterns alone
 				# not for sed's l, as GNU's hides them too
-				if g is same:
-					lc = C(['C', 'en_US.UTF-8'])
+				if g in (same, awk):
+					lc = 'en_US.UTF-8' if g is awk else C(['C', 'en_US.UTF-8'])
 				elif g in (sed, grep) and R.random() < .3 and \
 						'l\n' not in f.get('s', ''):
 					lc = 'en_US.UTF-8'
