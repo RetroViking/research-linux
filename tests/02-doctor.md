@@ -22,7 +22,7 @@ Don't only read the programs: try to break them, on purpose. Put each one in a s
 
 Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), on a small disk image that is easy to fill, in a namespace for rc and shutdown. Never do it on the real disk or home, and never fill this laptop's RAM, which freezes it for hours.
 
-Begin with what asks by itself, two at a time, some three minutes in all: `compare/commands` (our core commands, and v7's or GNU's, the same 6,000 random questions), `compare/shells` (random scripts), `compare/cuts` (`makeall`, stopped at each moment), and `uml/install`, if `install`, `init` or `rc` changed. The first found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `pr`, `col`, `bc`, `dc` and `tar` were asked by hand. `awk`, `make`, `less`, `vis` and `find` have been asked by nobody yet.
+Begin with what asks by itself, two at a time, some five minutes in all: `compare/commands` (our core commands, and v7's or GNU's, the same 7,000 random questions), `compare/shells` (random scripts), `compare/cuts` (`makeall`, stopped at each moment, and on full disks), `vis` (random keys for the editor), and `uml/install`, if `install`, `init`, `rc` or the home changed. Then the tests of our own programs, all of them, if a library or a command under them changed: one that is itself broken says nothing of the program. The first found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `pr`, `col`, `bc`, `dc`, `tar`, `less` and `newsraft` were asked by hand. `make` has been asked by nobody yet.
 
 What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing.
 
@@ -77,6 +77,19 @@ Do at once what can be done at once, mend what is wrong, and delete what serves 
 
 It is sound, as tried, so look elsewhere first: `btd` (18 million turns of headphones that lie), `sdhcp`, `mail`, `mtpfs`, `file` (240,000 files), `notify-send`, `tar`, `mountctl` with odd names and a disk pulled out; and, of the visits before, rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu.
 
+## What found the most, the fourth time (2026-12-29)
+
+- What a program asks for in vain (`vain`): a library or a list that went with others, on an earlier visit, leaves one line that nobody reads. X had lost the `Compose` of the C locale, and `mpv` every letter outside ASCII.
+- A new release of what was sound: `awk`'s of November loses statements, and says nothing. So what asks at random stays, for each release to answer.
+- The road that a person takes, and not the one beside it: Firefox knew which program opens a film, but a click on a finished download asked something else. Its own code answers, by Marionette, with `MOZ_REMOTE_ALLOW_SYSTEM_ACCESS=1`: `ChromeUtils.importESModule`, and then what the button calls.
+- A home as a new user has it. `~/local/var` had been made by hand here, once, and nobody made it elsewhere. A test that makes itself what the system should make hides that it does not (`uml/vm` made `~/pictures`).
+- A disk with 0, 12, 24 KB left, at each step: what says "all is there" must be written last, and whole, and "nothing found" is not "no room to write" (`grep`'s 1 and 2).
+- The day after names change: `uml/install` still called `bsdtar`. Look for an old name in the tests too, and in what Python hands to the shell.
+- An answer that is not looked at, once more: `transmission-remote` ends with 0 when it refuses, so `transadd` said that it had added nothing.
+- Random keys want patience: an Escape is an Alt for 50 ms after it is read, not after it is typed; a program waits only if the kernel says that it sleeps; and what hangs outlives the test that is stopped, and slows the next ones until they fail too.
+
+Sound too, as tried: `less` (1,000 sessions, odd files), `newsraft` (290 sets of damaged feeds), Firefox's films, sounds, letters, printing to a file, messages and clipboard, the screen that stays lit while a film plays, a clock that is sixteen years late (`cron`, `e2fsck`), the player's cuts, the pictures of the screen, and the release, which holds what is installed.
+
 ## Weighed then, and left as they are
 
 Raise one again only if its reason no longer holds:
@@ -92,3 +105,7 @@ Raise one again only if its reason no longer holds:
 - cp leaves half a file on a full disk, as v7's, GNU's and the BSDs' do, for the target may be a device, or have been there before. mv and safe do not.
 - A disk that fills in the middle of git's own checkout leaves a src that makeall asks you to undo: it cannot tell git's half work from yours.
 - st puts the cursor on the wrong line after ESC[2147483647B, and nothing worse: upstream's sum overflows, and is then kept on the screen.
+- At the critical temperature, 127 degrees here, the kernel runs `/sbin/poweroff`, which is not here, and so writes the disks and cuts the power at once: at that heat, the better way.
+- `less` 710 reads two places past a table where a file is empty: its makers have mended it for the next release.
+- `vis` draws the whole screen for each of a thousand cursors, and hears no signal meanwhile. The report of its other faults says so.
+- `awk` takes `[[:alpha:]]` for ASCII's letters alone, and refuses a `^` in the middle of an expression, as its authors have it.
