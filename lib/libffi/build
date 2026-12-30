@@ -1,3 +1,2 @@
-url='https://github.com/libffi/libffi/releases/download/v$v/libffi-$v.tar.gz'
-ver='tag https://github.com/libffi/libffi v'
+url=https://github.com/libffi/libffi/releases/download/v*/libffi-*.tar.gz
 conf=--disable-docs

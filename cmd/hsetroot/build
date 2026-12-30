@@ -5,7 +5,6 @@ deps='imlib2 libX11'
 
 build() {
 	make hsetroot
-	mkdir -p $D/bin $D/usr/man/man1
 	cp hsetroot $D/bin
 	cp hsetroot.1 $D/usr/man/man1
 }

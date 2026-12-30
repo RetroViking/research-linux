@@ -29,15 +29,12 @@ rm='bin/gtf lib/xorg/protocol.txt usr/include
 
 build() {
 	# what only the server and its driver for keyboards and touchpads use
-	c=$conf i=$PWD/i
-	x=https://www.x.org/releases/individual
 	for p in proto/xorgproto lib/xtrans lib/libpciaccess lib/libfontenc \
 		lib/libXfont2 lib/libxcvt lib/libxkbfile lib/libxshmfence \
 		lib/pixman app/xkbcomp
-	do	unpack $x/$p-`latest $x/${p%/*}/ ${p#*/}`.tar.xz
+	do	unpack https://www.x.org/releases/individual/$p-*.tar.xz
 	done
-	e=https://www.freedesktop.org/software/libevdev
-	unpack $e/libevdev-`latest $e/ libevdev`.tar.xz
+	unpack https://www.freedesktop.org/software/libevdev/libevdev-*.tar.xz
 	# 1.32.901 is a release candidate
 	g=https://gitlab.freedesktop.org
 	for p in 'libinput/libinput 1.[0-9]*.[0-9]' \
@@ -47,7 +44,7 @@ build() {
 		unpack $g/${p% *}/-/archive/${t:?}/a.tar.gz
 	done
 	for p in illiliti/libudev-zero anholt/libepoxy
-	do	unpack https://github.com/$p/archive/`tag https://github.com/$p`.tar.gz
+	do	unpack https://github.com/$p/archive/*.tar.gz
 	done
 	# both make a shared one, whatever they are told
 	sed -i "s/shared_library('/library('/" libxcvt-*/lib/meson.build \
@@ -56,62 +53,44 @@ build() {
 	# Perl, for lists that nothing here reads
 	echo '#!/bin/sh' >`echo xkeyboard-config-*`/rules/xml2lst.pl
 
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig:$i/usr/lib/pkgconfig
 	(	cd libudev-zero-*
-		make install PREFIX=/usr LIBDIR=/lib DESTDIR=$i
-		rm $i/lib/libudev.so*
+		make install PREFIX=/usr LIBDIR=/lib DESTDIR=$I
+		rm $I/lib/libudev.so*
 	)
-	for p in xorgproto xtrans libpciaccess libfontenc libXfont2 libxcvt \
-		libxkbfile libxshmfence pixman libepoxy libevdev libinput \
-		xkbcomp xkeyboard-config
-	do	case $p in
-		libXfont2)	conf='--disable-devel-docs --disable-freetype';;
-		pixman)	conf='
-				-Dgtk=disabled -Dlibpng=disabled
-				-Dtests=disabled -Ddemos=disabled
-			';;
-		libepoxy)	conf=-Dtests=false;;
-		libinput)	conf='
-				-Dmtdev=false -Dlibwacom=false
-				-Dlua-plugins=disabled
-				-Ddebug-gui=false -Dtests=false
-			';;
-		xkbcomp)	conf=--with-xkb-config-root=/usr/lib/xkb;;
-		*)	conf=
-		esac
-		(	cd $p-*
-			D=$i
-			if [ -f configure ]
-			then	conf="$conf --disable-shared --with-pic"
-			else	conf="$conf -Ddefault_library=static
-					-Dprefer_static=true"
-			fi
-			std
-		)
-		sed -i "s|=$i/|=/|; s|=/|=$i/|" $i/lib/pkgconfig/*.pc \
-			$i/usr/lib/pkgconfig/*.pc
+	for p in xorgproto xtrans libpciaccess libfontenc libxkbfile \
+		libxshmfence libxcvt libevdev xkeyboard-config
+	do	part $p-*
 	done
-	(	cd $i/lib
+	part libXfont2-* --disable-devel-docs --disable-freetype
+	part pixman-* \
+		-Dgtk=disabled -Dlibpng=disabled \
+		-Dtests=disabled -Ddemos=disabled
+	part libepoxy-* -Dprefer_static=true -Dtests=false
+	part libinput-* \
+		-Dprefer_static=true -Dmtdev=false \
+		-Dlibwacom=false -Dlua-plugins=disabled \
+		-Ddebug-gui=false -Dtests=false
+	part xkbcomp-* --with-xkb-config-root=/usr/lib/xkb
+	(	cd $I/lib
 		ld -r -o input.o --whole-archive libinput.a libevdev.a libudev.a
 		objcopy --localize-hidden input.o
 		rm libinput.a
 		ar rc libinput.a input.o
 	)
 
-	conf=$c
 	std
-	cp $i/bin/xkbcomp $D/bin
-	cp $i/usr/man/man1/xkbcomp.1 $D/usr/man/man1
+	cp $I/bin/xkbcomp $D/bin
+	cp $I/usr/man/man1/xkbcomp.1 $D/usr/man/man1
 	# the faults of each touchpad: libinput reads them in this order
 	mkdir -p $D/usr/lib/libinput
-	cat $i/usr/lib/libinput/*.quirks >$D/usr/lib/libinput/all.quirks
+	cat $I/usr/lib/libinput/*.quirks >$D/usr/lib/libinput/all.quirks
 	# the keyboards: a file for each kind, as xkbcomp alone reads them
 	# m: those of single makers, which X takes only if a setting names them
 	m='amiga ataritt fujitsu hp ibm jolla nec northgate olpc pc98 sanwa
 		sony sun winbook everex xfree98 *_vndr README'
 	k=$D/usr/lib/xkb
 	mkdir -p $k/rules
-	(	cd $i/usr/lib/xkeyboard-config-2
+	(	cd $I/usr/lib/xkeyboard-config-2
 		for f in $m; do rm -rf */$f; done
 		cp rules/evdev $k/rules
 		for p in compat geometry keycodes symbols types
@@ -132,14 +111,7 @@ build() {
 	};
 	!
 
-	# the driver finds the server's headers in $D
-	sed -i "s|^prefix=|&$D|" $D/lib/pkgconfig/xorg-server.pc
-	PKG_CONFIG_PATH=$PKG_CONFIG_PATH:$D/lib/pkgconfig
 	cd xf86-input-libinput-*
-	conf='
-		-Dxorg-module-dir=/lib/xorg/modules/input
-		-Dxorg-conf-dir=/usr/lib/X11/xorg.conf.d
-		-Dsdkdir=/usr/include/xorg
-	'
+	conf=
 	std
 }

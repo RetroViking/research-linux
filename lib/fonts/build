@@ -36,9 +36,7 @@ build() {
 	do	curl -fsSLo "$d/Font Awesome 7 $f.otf" \
 			"$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
 	done
-	# not v, which makeall records
-	n=`tag $g/alerque/libertinus v`
-	unpack $g/alerque/libertinus/releases/download/v$n/Libertinus-$n.zip \
+	unpack $g/alerque/libertinus/releases/download/v*/Libertinus-*.zip \
 		-C $d --strip-components 3 '*/static/OTF/LibertinusSans-*' \
 		'*/static/OTF/LibertinusSerif-*' '*/static/OTF/LibertinusMath-*'
 }

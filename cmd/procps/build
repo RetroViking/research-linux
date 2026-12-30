@@ -8,7 +8,6 @@ build() {
 		--without-ncurses --disable-nls \
 		--disable-shared
 	make LDFLAGS="$LDFLAGS -all-static" src/pgrep
-	mkdir -p $D/bin $D/usr/man/man1
 	cp src/pgrep $D/bin
 	ln -s pgrep $D/bin/pkill
 	cp man/pgrep.1 man/pkill.1 $D/usr/man/man1

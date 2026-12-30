@@ -15,42 +15,23 @@ rm='usr/lib/icons usr/lib/applications'
 build() {
 	# libass draws the subtitles, libplacebo the colours, and libXpresent
 	# says when a frame was seen: nothing else wants them
-	i=$PWD/i
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig
-	a=https://github.com/libass/libass
-	unpack $a/archive/`tag $a`.tar.gz
-	x=https://www.x.org/releases/individual/lib
-	unpack $x/libXpresent-`latest $x/ libXpresent`.tar.xz
+	unpack https://www.x.org/releases/individual/lib/libXpresent-*.tar.xz
+	part libXpresent-* \
+		PRESENTEXT_CFLAGS=-I/usr/include PRESENTEXT_LIBS=-lX11
+	# it names files of the protocol, which nothing else wants
+	sed -i '/^Requires/d; /^Libs:/s/$/ -lX11/' $I/lib/pkgconfig/xpresent.pc
+	unpack https://github.com/libass/libass/archive/*.tar.gz
+	part libass-*
 	# with the submodules that write its table of OpenGL's functions
 	p=https://github.com/haasn/libplacebo
 	git clone -q -b v`tag $p v` \
 		--depth 1 --recurse-submodules \
 		--shallow-submodules $p placebo
-
-	(	cd libXpresent-*
-		PRESENTEXT_CFLAGS=-I/usr/include PRESENTEXT_LIBS=-lX11 \
-			./configure \
-			--prefix=$i --disable-shared
-		make install
-		# it names files of the protocol, which nothing else wants
-		sed -i '/^Requires/d; /^Libs:/s/$/ -lX11/' \
-			$i/lib/pkgconfig/xpresent.pc
-	)
-	(	cd libass-*
-		meson setup b \
-			--buildtype=release --prefix=$i \
-			--libdir=lib -Ddefault_library=static
-		meson install -C b
-	)
-	(	cd placebo
-		meson setup b \
-			--buildtype=release --prefix=$i \
-			--libdir=lib -Ddefault_library=static \
-			-Dvulkan=disabled -Dopengl=enabled \
-			-Dglslang=disabled -Dshaderc=disabled \
-			-Dlcms=disabled -Ddemos=false
-		meson install -C b
-		cd $i/lib
+	part placebo \
+		-Dvulkan=disabled -Dopengl=enabled \
+		-Dglslang=disabled -Dshaderc=disabled \
+		-Dlcms=disabled -Ddemos=false
+	(	cd $I/lib
 		ld -r -o p.o --whole-archive libplacebo.a
 		objcopy --localize-hidden p.o
 		rm libplacebo.a

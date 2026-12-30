@@ -6,7 +6,6 @@ build() {
 	# its make has no LDFLAGS; in CFLAGS, HOSTCC's program is static too
 	make CC=$CC HOSTCC=$CC CFLAGS="$CFLAGS $LDFLAGS" \
 		YACC='yacc -d -b awkgram'
-	mkdir -p $D/bin $D/usr/man/man1
 	cp a.out $D/bin/awk
 	cp awk.1 $D/usr/man/man1
 }

@@ -23,7 +23,7 @@ build() {
 	cd $D/usr/lib/terminfo
 	mv l/linux ..
 	rm -rf *
-	mkdir l ../build
+	mkdir l
 	mv ../linux l
 	# only st's build runs it
 	mv $D/bin/tic ../build

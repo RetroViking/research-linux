@@ -2,10 +2,6 @@
 # rm: usr/lib/ssl is cacert's
 url='https://cdn.openbsd.org/pub/OpenBSD/LibreSSL/libressl-$v.tar.gz'
 ver='tag https://github.com/libressl/portable v'
-conf='
-	--with-openssldir=/usr/lib/ssl
-	--disable-shared --with-pic
-'
 # x: headers that no program here asks for
 x='chacha cms comp ct curve25519 ecdh ecdsa hkdf idea kdf md4 mlkem modes
 	poly1305 posix_time rc2 sm[34] ts txt_db'
@@ -13,15 +9,15 @@ rm="bin/* usr/lib/ssl usr/man/man5
 	`for i in $x; do echo usr/include/openssl/$i.h; done`"
 
 build() {
-	std
+	I=$D
+	part . --with-openssldir=/usr/lib/ssl
 	n=libtls.so.`sed 's/:.*//' tls/VERSION`
 	{	echo '{ global:'
 		sed 's/$/;/' crypto/crypto_portable.sym ssl/ssl.sym tls/tls.sym
 		echo 'local: *; };'
-	} >names
+	} >$D/lib/names
+	cd $D/lib
 	# muldefs: each of the three has the same few helpers
-	$CC -shared -Wl,-z,defs,-z,muldefs,--version-script=names \
-		-Wl,-soname,$n -o $D/lib/$n -Wl,--whole-archive $D/lib/*.a \
-		-Wl,--no-whole-archive
-	rm $D/lib/*.a
+	whole $n -Wl,-z,muldefs,--version-script=names
+	rm names
 }

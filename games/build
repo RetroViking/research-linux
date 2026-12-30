@@ -1,8 +1,7 @@
 static=musl
 
 build() {
-	mkdir -p $D/usr/games/lib $D/usr/man/man6
-	$CC $CFLAGS $LDFLAGS -o $D/usr/games/fortune fortune.c
+	std
+	mkdir $D/usr/games/lib
 	cp fortunes $D/usr/games/lib
-	cp fortune.6 $D/usr/man/man6
 }

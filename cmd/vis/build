@@ -13,8 +13,7 @@ conf='
 
 build() {
 	# Lua's patterns, for the colours: their makefile makes a module for lua
-	u=https://www.inf.puc-rio.br/~roberto/lpeg
-	unpack $u/lpeg-`latest $u/ lpeg`.tar.gz
+	unpack https://www.inf.puc-rio.br/~roberto/lpeg/lpeg-*.tar.gz
 	(	cd lpeg-*
 		$CC $CFLAGS -c lp*.c
 		ar rc ../liblpeg.a lp*.o

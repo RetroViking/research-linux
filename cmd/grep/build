@@ -1,5 +1,4 @@
 # for builds: sbase's reads no object files, and has no egrep
-url='https://ftp.gnu.org/gnu/grep/grep-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/grep/ grep'
+url=https://ftp.gnu.org/gnu/grep/grep-*.tar.xz
 conf='--bindir=/usr/lib/build --disable-perl-regexp'
 rm=usr/man/man1/grep.1

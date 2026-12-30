@@ -6,7 +6,7 @@ deps=python
 skip='test?cases docs'
 
 build() {
-	mkdir -p z $D/usr/lib/build
+	mkdir z
 	cp -R mesonbuild z
 	cp meson.py z/__main__.py
 	python3 -m compileall -q -b --invalidation-mode unchecked-hash z

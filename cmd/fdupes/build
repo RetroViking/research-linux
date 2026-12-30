@@ -1,5 +1,4 @@
 # no full-screen prompt, no cache: so it is static
-url='https://github.com/adrianlopezroche/fdupes/releases/download/v$v/fdupes-$v.tar.gz'
-ver='tag https://github.com/adrianlopezroche/fdupes v'
+url=https://github.com/adrianlopezroche/fdupes/releases/download/v*/fdupes-*.tar.gz
 static=musl
 conf='--without-ncurses --without-sqlite'

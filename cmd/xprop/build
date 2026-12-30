@@ -1,3 +1,2 @@
-url='https://www.x.org/releases/individual/app/xprop-$v.tar.xz'
-ver='latest https://www.x.org/releases/individual/app/ xprop'
+url=https://www.x.org/releases/individual/app/xprop-*.tar.xz
 deps=libX11

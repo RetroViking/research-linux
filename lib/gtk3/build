@@ -39,16 +39,8 @@ conf='
 
 build() {
 	# PCRE has no build by meson
-	p=https://github.com/PCRE2Project/pcre2/releases/download
-	t=pcre2-`tag https://github.com/PCRE2Project/pcre2 pcre2-`
-	unpack $p/$t/$t.tar.bz2
-	(	cd $t
-		./configure \
-			--prefix=$PWD/../i --disable-shared \
-			--with-pic
-		make install
-	)
-	export PKG_CONFIG_PATH=$PWD/i/lib/pkgconfig
+	unpack https://github.com/PCRE2Project/pcre2/releases/download/pcre2-*/pcre2-*.tar.bz2
+	part pcre2-*
 
 	# the rest are parts of one build, by the names that GTK gives them
 	# an odd minor version is no release, nor are Pango 1.90 and pixbuf 2.90
@@ -71,10 +63,9 @@ build() {
 	# only its tests use it
 	sed -i '/^libxml_dep = /d' atk/meson.build
 	c=https://www.cairographics.org/releases
-	unpack $c/cairo-`latest $c/ cairo`.tar.xz
-	unpack $c/pixman-`latest $c/ pixman`.tar.xz
-	e=https://github.com/anholt/libepoxy
-	unpack $e/archive/`tag $e`.tar.gz
+	unpack $c/cairo-*.tar.xz
+	unpack $c/pixman-*.tar.xz
+	unpack https://github.com/anholt/libepoxy/archive/*.tar.gz
 	for i in cairo pixman libepoxy; do mv $i-* $i; done
 	printf '%s\n' '[provide]' 'dependency_names = cairo, cairo-gobject' \
 		>>cairo.wrap
@@ -93,12 +84,10 @@ build() {
 	ar d libgtk-3.a $p
 	echo '{ global: atk_*; cairo_*; epoxy_*; g_*; gdk_*; glib_*; gtk_*;
 		pango_*; pixman_*; local: *; };' >names
-	$CC -shared -Wl,-z,defs,-Bsymbolic-functions,--version-script=names \
-		-Wl,-soname,libgtk-3.so.0 -o libgtk-3.so.0 \
-		-Wl,--whole-archive *.a -Wl,--no-whole-archive \
+	whole libgtk-3.so.0 -Wl,-Bsymbolic-functions,--version-script=names \
 		`pkg-config --libs libpcre2-8` \
 		-lX11 -lfreetype -lpng -lffi -lz -lm
-	rm *.a names
+	rm names
 	# it had a copy of all of GTK in it
 	$CC -shared -Wl,-z,defs \
 		-o gtk-3.0/3.0.0/printbackends/libprintbackend-file.so \

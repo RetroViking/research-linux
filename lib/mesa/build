@@ -36,26 +36,18 @@ build() {
 		done
 		echo $d
 	done | sort -u | paste -sd , -`
-	i=$PWD/i
-	mkdir $i
+	mkdir $I
 	# a module is in src, in lib or at the top of its source
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig:$i/share/pkgconfig \
-		PYTHONPATH=$i/src:$i/lib:$i
+	export PYTHONPATH=$I/src:$I/lib:$I
 	x=https://files.pythonhosted.org/packages/source
 	for p in m/mako m/markupsafe p/pyyaml p/packaging
 	do	n=${p#*/}
 		unpack $x/$p/$n-`latest https://pypi.org/simple/$n/ $n`.tar.gz \
-			-C $i --strip-components 1
+			-C $I --strip-components 1
 	done
-	x=https://www.x.org/releases/individual
 	for p in proto/xorgproto lib/libXxf86vm lib/libxshmfence
-	do	unpack $x/$p-`latest $x/${p%/*}/ ${p#*/}`.tar.xz
-		(	cd ${p#*/}-*
-			./configure \
-				--prefix=$i --disable-shared \
-				--with-pic
-			make install
-		)
+	do	unpack https://www.x.org/releases/individual/$p-*.tar.xz
+		part ${p#*/}-*
 	done
 	std
 	mv $D/lib/gbm/* $D/lib/dri

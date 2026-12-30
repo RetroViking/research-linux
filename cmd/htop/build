@@ -1,5 +1,4 @@
-url='https://github.com/htop-dev/htop/releases/download/$v/htop-$v.tar.xz'
-ver='tag https://github.com/htop-dev/htop'
+url=https://github.com/htop-dev/htop/releases/download/*/htop-*.tar.xz
 deps=ncurses
 static=musl
 # delays, which this kernel does not measure

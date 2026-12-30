@@ -8,6 +8,5 @@ build() {
 	# LIBEXT=a, or it takes libpng, for a screen that it has not here
 	make pdp11 GCC="$CC $LDFLAGS -D_LARGEFILE64_SOURCE" LIBEXT=a \
 		NOVIDEO=1 NONETWORK=1
-	mkdir $D/bin
 	cp BIN/pdp11 $D/bin
 }

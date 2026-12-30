@@ -4,7 +4,6 @@ static=musl
 
 build() {
 	make CC=$CC
-	mkdir $D/etc $D/bin
 	cp sinit $D/etc/init
 	printf '%s\n' '#!/bin/sh' 'exec kill -USR1 1' >$D/bin/poweroff
 	printf '%s\n' '#!/bin/sh' 'exec kill -INT 1' >$D/bin/reboot

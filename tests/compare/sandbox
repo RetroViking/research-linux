@@ -70,6 +70,8 @@ setup() {
 	#!/bin/sh
 	for u do :; done
 	case $u in
+	# as a server does with a directory
+	file:*/)	exec /bin/curl "$@"index.html;;
 	file:*)	exec /bin/curl "$@"
 	esac
 	cat >/dev/null
@@ -150,7 +152,7 @@ install: ga
 		w=/x p=x t=x
 		git init -q part
 		>part/x
-		mkdir \$D/bin
+		mkdir -p \$D/bin
 		echo 'int lb(void); int main(void) { return lb(); }' >u.c
 		\$CC -o \$D/bin/uses u.c -L$R/lib -llb
 	}
@@ -158,7 +160,7 @@ install: ga
 	recipe cmd/mu <<-!
 	static=musl url=file://$U/lb-1.0.tar.gz ver='echo 3'
 	build() {
-		mkdir \$D/bin
+		mkdir -p \$D/bin
 		echo 'int main(void) { return 0; }' >m.c
 		\$CC \$CFLAGS \$LDFLAGS -o \$D/bin/mu m.c
 	}
@@ -166,7 +168,7 @@ install: ga
 	recipe lib/musl <<-\!
 	ver='echo 1'
 	build() {
-		mkdir $D/lib
+		mkdir -p $D/lib
 		echo >$D/lib/libc.a
 		cp /lib/libc.so $D/lib
 	}
@@ -177,10 +179,10 @@ install: ga
 	build() { mkdir $D/boot; echo >$D/boot/linux; }
 	!
 	recipe root <<-\!
-	build() { mkdir $D/etc $D/dev; echo >$D/etc/rc; }
+	build() { mkdir -p $D/etc $D/dev; echo >$D/etc/rc; }
 	!
 	recipe cmd/own <<-\!
-	build() { mkdir $D/bin; cp own.sh $D/bin/own; cp own.sh $D/bin/mine; }
+	build() { mkdir -p $D/bin; cp own.sh $D/bin/own; cp own.sh $D/bin/mine; }
 	!
 	echo '#!/bin/sh' >$S/cmd/own/own.sh
 	echo own >$S/home/x

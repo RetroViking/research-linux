@@ -10,6 +10,7 @@ rm='bin/pngfix bin/png-fix-itxt bin/libpng*-config
 	usr/include/webp/sharpyuv usr/man/man5'
 
 build() {
+	I=$D
 	j=https://www.ijg.org/files
 	t=`listed $j/ "jpegsrc\.v\([0-9][0-9a-z]*\)\.tar\.gz"`
 	unpack $j/jpegsrc.v$t.tar.gz
@@ -19,17 +20,12 @@ build() {
 	# libjpeg-turbo, would get this one's
 	sed -i 's/#undef NEED_SHORT_EXTERNAL/#define NEED_SHORT_EXTERNAL/' \
 		jpeg-*/jconfig.cfg
-	for i in . jpeg-* libwebp-*
-	do	(	cd $i
-			conf='--disable-shared --with-pic'
-			case $i in
-			lib*)	conf="$conf --disable-png --disable-jpeg
-					--disable-tiff --disable-gif
-					--disable-gl --disable-libwebpmux"
-			esac
-			std
-		)
-	done
+	part .
+	part jpeg-*
+	part libwebp-* \
+		--disable-png --disable-jpeg \
+		--disable-tiff --disable-gif \
+		--disable-gl --disable-libwebpmux
 	# a whole make builds HTML, with xmlto
 	git clone -q --depth 1 -b `tag https://git.code.sf.net/p/giflib/code` \
 		https://git.code.sf.net/p/giflib/code gif
@@ -39,9 +35,7 @@ build() {
 
 	cd $D/lib
 	rm libpng.a
-	$CC -shared -Wl,-z,defs -Wl,-soname,libpng.so.16 -o libpng.so.16 \
-		-Wl,--whole-archive *.a -Wl,--no-whole-archive -lz -lm
-	rm *.a
+	whole libpng.so.16 -lz -lm
 	# its headers were there twice
 	cd $D/usr/include
 	rm png*.h

@@ -15,8 +15,7 @@ tar='--strip-components 1 */src/cmd/troff */src/cmd/tbl \
 static=musl
 
 build() {
-	mkdir -p $D/bin $D/usr/lib/term $D/usr/lib/tmac \
-		$D/usr/man/man1 $D/usr/man/man7
+	mkdir -p $D/usr/lib/term $D/usr/lib/tmac
 	cp ../plan9.h .
 	>u.h >libc.h >bio.h
 	$CC $CFLAGS $LDFLAGS -std=gnu89 -I. -include plan9.h -DUNICODE \

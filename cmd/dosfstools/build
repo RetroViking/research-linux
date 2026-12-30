@@ -1,5 +1,4 @@
-url='https://github.com/dosfstools/dosfstools/releases/download/v$v/dosfstools-$v.tar.gz'
-ver='tag https://github.com/dosfstools/dosfstools v'
+url=https://github.com/dosfstools/dosfstools/releases/download/v*/dosfstools-*.tar.gz
 static=musl
 conf='--sbindir=/etc'
 rm=etc/fatlabel

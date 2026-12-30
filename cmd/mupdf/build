@@ -11,7 +11,6 @@ build() {
 	make build=release HAVE_GLUT=no USE_SYSTEM_ZLIB=yes \
 		USE_SYSTEM_LIBJPEG=yes XLIB_LDFLAGS=-Wl,--gc-sections \
 		build/release/mupdf-x11 build/release/mutool
-	mkdir -p $D/bin $D/usr/man/man1
 	cp build/release/mupdf-x11 $D/bin/mupdf
 	cp build/release/mutool $D/bin
 	cp docs/man/mupdf.1 docs/man/mutool.1 $D/usr/man/man1

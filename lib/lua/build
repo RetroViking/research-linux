@@ -6,7 +6,7 @@ static=musl
 
 build() {
 	make -C src liblua.a CC=$CC SYSCFLAGS=-DLUA_USE_POSIX MYCFLAGS=-fPIC
-	mkdir -p $D/lib $D/usr/include
+	mkdir -p $D/usr/include
 	cp src/liblua.a $D/lib
 	cp src/lua.h src/luaconf.h src/lualib.h src/lauxlib.h $D/usr/include
 }

@@ -2,8 +2,6 @@
 static=musl
 
 build() {
-	mkdir -p $D/bin $D/usr/man/man1
-	$CC $CFLAGS $LDFLAGS -o $D/bin/file file.c
+	std
 	ln -s file $D/bin/mime
-	cp file.1 $D/usr/man/man1
 }

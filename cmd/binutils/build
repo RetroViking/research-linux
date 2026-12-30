@@ -1,7 +1,6 @@
 # rm: the tooldir's copies; ld.bfd is ld, and strings sbase's
 # addr2line reads debugging tables, which are not here, and nm -C does c++filt
-url='https://ftp.gnu.org/gnu/binutils/binutils-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/binutils/ binutils'
+url=https://ftp.gnu.org/gnu/binutils/binutils-*.tar.xz
 deps=flex
 static=musl
 skip='gas/testsuite ld/testsuite gprofng'
@@ -32,6 +31,5 @@ build() {
 	make MAKEINFO=true
 	make install MAKEINFO=true DESTDIR=$D
 	# only builds run it
-	mkdir -p $D/usr/lib/build
 	mv $D/bin/objcopy $D/usr/lib/build
 }

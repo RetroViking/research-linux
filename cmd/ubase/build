@@ -14,7 +14,6 @@ rm='usr/man bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd
-	mkdir $D/etc
 	cd $D/bin
 	mv mount umount getty dmesg halt swapon swapoff hwclock ../etc
 }

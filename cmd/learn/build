@@ -1,6 +1,5 @@
 build() {
-	mkdir -p $D/bin $D/usr/lib/learn $D/usr/man/man1
-	cp learn $D/bin
+	std
+	mkdir $D/usr/lib/learn
 	cp -R lib/* $D/usr/lib/learn
-	cp learn.1 $D/usr/man/man1
 }

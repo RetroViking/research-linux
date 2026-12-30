@@ -1,10 +1,8 @@
-url='https://viric.name/soft/ts/ts-$v.tar.gz'
-ver='latest https://viric.name/soft/ts/ ts'
+url=https://viric.name/soft/ts/ts-*.tar.gz
 static=musl
 
 build() {
 	make CC=$CC
-	mkdir -p $D/bin $D/usr/man/man1
 	# the name in your scripts
 	cp ts $D/bin/tsp
 	cp ts.1 $D/usr/man/man1/tsp.1

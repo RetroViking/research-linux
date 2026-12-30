@@ -1,23 +1,21 @@
-url='https://w1.fi/releases/wpa_supplicant-$v.tar.gz'
-ver='latest https://w1.fi/releases/ wpa_supplicant'
+url=https://w1.fi/releases/wpa_supplicant-*.tar.gz
 static=musl
 rm=bin/wpa_passphrase
 
 build() {
 	# libnl, which speaks to the kernel about the network: two of its parts
 	# YACC: only asked for, as the part with a grammar is not built
-	i=$PWD/i
 	n=https://github.com/thom311/libnl
 	t=`tag $n libnl`
 	unpack $n/releases/download/libnl$t/libnl-`echo $t | tr _ .`.tar.gz
 	(	cd libnl-*
 		./configure \
-			--prefix=$i --disable-shared \
+			--prefix=$I --disable-shared \
 			--disable-cli YACC=yacc
 		make install noinst_LTLIBRARIES= \
 			lib_LTLIBRARIES='lib/libnl-3.la lib/libnl-genl-3.la'
 	)
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig LDFLAGS="$LDFLAGS -L$i/lib"
+	export LDFLAGS="$LDFLAGS -L$I/lib"
 
 	cd wpa_supplicant
 	# internal: WPA2 needs no TLS library
@@ -32,7 +30,6 @@ build() {
 	EOF
 	make
 	make install DESTDIR=$D BINDIR=/bin
-	mkdir -p $D/etc $D/usr/man/man5 $D/usr/man/man8
 	mv $D/bin/wpa_supplicant $D/etc
 	cp doc/docbook/*.5 $D/usr/man/man5
 	cp doc/docbook/wpa_supplicant.8 doc/docbook/wpa_cli.8 $D/usr/man/man8

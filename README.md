@@ -209,7 +209,7 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 252 lines, and its `cmake` 695, where v7's had 42 and 144, and it joins 98 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 252 lines, and its `cmake` 755, where v7's had 42 and 144, and it joins 98 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 
@@ -334,6 +334,9 @@ There are three kinds of programs:
 
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.
+
+A command that you write yourself needs less: its source, `cmd/<name>/<name>.c` or a script without the
+`.c`, its page, `<name>.1`, and a recipe of one line, `static=musl`. A page in section 8 puts it in `/etc`.
 
 To try a program, you need no recipe: `try <command>` gets it from Alpine, with all that it needs,
 and runs it. If it is written in Python, `pypi <name>` gets it into your home. Both delete it with

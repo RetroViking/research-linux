@@ -5,5 +5,5 @@ conf='LDFLAGS="$LDFLAGS"'
 
 build() {
 	std
-	mv $D/sbin $D/etc
+	mv $D/sbin/* $D/etc
 }

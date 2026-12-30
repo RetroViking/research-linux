@@ -12,62 +12,45 @@ rm="bin/fc-cache bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern
 	`for i in $x; do echo usr/include/freetype2/freetype/$i.h; done`"
 
 build() {
-	h=https://github.com i=$PWD/i
+	I=$D
+	h=https://github.com
 	f=https://gitlab.freedesktop.org/fontconfig/fontconfig
 	# 2.16.92 is a snapshot
 	t=`release $f.git 'tags/2.[0-9]*.[0-9]'` t=${t% *} t=${t##*/}
 	unpack $f/-/archive/${t:?}/fontconfig-$t.tar.gz
-	unpack $h/harfbuzz/harfbuzz/archive/`tag $h/harfbuzz/harfbuzz`.tar.gz
-	unpack $h/fribidi/fribidi/archive/v`tag $h/fribidi/fribidi v`.tar.gz
+	unpack $h/harfbuzz/harfbuzz/archive/*.tar.gz
+	unpack $h/fribidi/fribidi/archive/v*.tar.gz
 	# fontconfig alone runs gperf
-	g=https://ftp.gnu.org/gnu/gperf
-	unpack $g/gperf-`latest $g/ gperf`.tar.gz
+	unpack https://ftp.gnu.org/gnu/gperf/gperf-*.tar.gz
 	(	cd gperf-*
 		./configure
 		make
 	)
 	PATH=`echo $PWD/gperf-*/src`:$PATH
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig
 
 	# it calls autoconf's, which git has not, so meson
 	rm configure
-	for p in . fontconfig-* harfbuzz-* fribidi-*
-	do	case $p in
-		.)	conf='
-				-Dharfbuzz=disabled -Dbrotli=disabled
-				-Dpng=enabled -Dbzip2=disabled
-				-Dzlib=enabled
-			';;
-		fon*)	conf='
-				-Dbaseconfig-dir=/usr/lib/font
-				-Ddefault-fonts-dirs=/usr/lib/font
-				-Dadditional-fonts-dirs= -Ddoc=disabled
-				-Dtests=disabled -Dnls=disabled
-				-Dcache-build=disabled
-			';;
-		h*)	conf='
-				-Dtests=disabled -Ddocs=disabled
-				-Dglib=disabled -Dgobject=disabled
-				-Dcairo=disabled -Dicu=disabled
-				-Dsubset=disabled -Draster=disabled
-				-Dvector=disabled -Dgpu=disabled
-				-Dutilities=disabled
-			';;
-		fri*)	conf='-Ddocs=false -Dtests=false'
-		esac
-		(	cd $p
-			D=$i conf="$conf -Ddefault_library=static"
-			std
-		)
-		# where the next one finds it
-		sed -i "s|=$i/|=/|; s|=/|=$i/|" $i/lib/pkgconfig/*.pc
-	done
+	part . \
+		-Dharfbuzz=disabled -Dbrotli=disabled \
+		-Dpng=enabled -Dbzip2=disabled \
+		-Dzlib=enabled
+	part fontconfig-* \
+		-Dbaseconfig-dir=/usr/lib/font \
+		-Ddefault-fonts-dirs=/usr/lib/font \
+		-Dadditional-fonts-dirs= -Ddoc=disabled \
+		-Dtests=disabled -Dnls=disabled \
+		-Dcache-build=disabled
+	part harfbuzz-* \
+		-Dtests=disabled -Ddocs=disabled \
+		-Dglib=disabled -Dgobject=disabled \
+		-Dcairo=disabled -Dicu=disabled \
+		-Dsubset=disabled -Draster=disabled \
+		-Dvector=disabled -Dgpu=disabled \
+		-Dutilities=disabled
+	part fribidi-* -Ddocs=false -Dtests=false
 
-	cd $i/lib
-	$CC -shared -Wl,-z,defs -Wl,-soname,libfreetype.so.6 \
-		-o libfreetype.so.6 -Wl,--whole-archive lib*.a \
-		-Wl,--no-whole-archive -lpng -lz -lexpat -lm
-	rm lib*.a
+	cd $D/lib
+	whole libfreetype.so.6 -lpng -lz -lexpat -lm
 
 	# its settings are one file, not 24
 	# in /tmp, each boot would read every font again
@@ -81,7 +64,6 @@ build() {
 		d
 	}' fonts.conf
 	rm -r c conf.d ../fontconfig
-	mv $i/* $D
 	# those that their makers say not to ask for
 	(cd $D/usr/include/fribidi; pieces *-*)
 	cd $D/usr/include/harfbuzz

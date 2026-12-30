@@ -1,7 +1,1 @@
 static=musl
-
-build() {
-	mkdir -p $D/bin $D/usr/man/man1
-	$CC $CFLAGS $LDFLAGS -o $D/bin/random random.c
-	cp random.1 $D/usr/man/man1
-}

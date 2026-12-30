@@ -1,6 +1,5 @@
 # rm: a header for C++, and a library for scanners without a yywrap
-url='https://github.com/westes/flex/releases/download/v$v/flex-$v.tar.gz'
-ver='tag https://github.com/westes/flex v'
+url=https://github.com/westes/flex/releases/download/v*/flex-*.tar.gz
 deps=openbsd
 conf=--bindir=/usr/lib/build
 rm='lib/libfl.* usr/include usr/man usr/lib/build/flex++'

@@ -6,15 +6,12 @@ rm='usr/man/man1/zstd.1 usr/lib/build/unzstd usr/lib/build/zstdcat
 	usr/lib/build/zstdgrep usr/lib/build/zstdless usr/lib/build/zstdmt'
 
 build() {
-	b=https://sourceware.org/pub/bzip2
-	unpack $b/bzip2-`latest $b/ bzip2`.tar.gz
-	x=https://github.com/tukaani-project/xz
-	t=`tag $x v`
-	unpack $x/releases/download/v$t/xz-$t.tar.xz
-	x=https://github.com/facebook/zstd
-	t=`tag $x v`
-	unpack $x/releases/download/v$t/zstd-$t.tar.gz
-	z=$PWD/zstd-$t
+	I=$D
+	unpack https://sourceware.org/pub/bzip2/bzip2-*.tar.gz
+	g=https://github.com
+	unpack $g/tukaani-project/xz/releases/download/v*/xz-*.tar.xz
+	unpack $g/facebook/zstd/releases/download/v*/zstd-*.tar.gz
+	z=`echo $PWD/zstd-*`
 	export CFLAGS="$CFLAGS -fPIC"
 
 	./configure \
@@ -27,15 +24,11 @@ build() {
 		cp libbz2.a $D/lib
 		cp bzlib.h $D/usr/include
 	)
-	(	cd xz-*
-		conf='
-			--disable-shared --disable-doc
-			--disable-scripts --disable-xz
-			--disable-xzdec --disable-lzmadec
-			--disable-lzmainfo --disable-lzma-links
-		'
-		std
-	)
+	part xz-* \
+		--disable-doc --disable-scripts \
+		--disable-xz --disable-xzdec \
+		--disable-lzmadec --disable-lzmainfo \
+		--disable-lzma-links
 	(cd $D/usr/include; pieces lzma/*)
 	set -- PREFIX=/usr BINDIR=/bin LIBDIR=/lib INCLUDEDIR=/usr/include \
 		MAN1DIR=/usr/man/man1 DESTDIR=$D
@@ -45,9 +38,7 @@ build() {
 		install-static install-includes
 
 	cd $D/lib
-	$CC -shared -Wl,-z,defs -Wl,-soname,libz.so.1 -o libz.so.1 \
-		-Wl,--whole-archive *.a -Wl,--no-whole-archive
-	rm *.a
+	whole libz.so.1
 	# it opens the kinds of gzip and xz too, by the library
 	CPPFLAGS=-I$D/usr/include LDFLAGS=-L$D/lib \
 		make -C $z/programs "$@" BINDIR=/usr/lib/build HAVE_LZMA=1 \

@@ -1,6 +1,7 @@
 #!/bin/sh
 # S the sources, P the directory of package p there, N lists
-# D what it installs, v its version, b the one that is here
+# D what it installs, I what it alone needs, for its build
+# v its version, b the one that is here
 S=/usr/src
 cd $S || exit
 
@@ -20,6 +21,7 @@ N=`mktemp -d`
 trap 'rm -r $N' 0
 trap 'exit 1' 1 2 15
 
+set -a
 # C, as comm needs one order everywhere
 LC_ALL=C CC=cc CFLAGS=-O2 CXXFLAGS=-O2 CPPFLAGS= LDFLAGS=
 MAKEFLAGS=-j`grep -c ^processor /proc/cpuinfo` PATH=/usr/lib/build:$PATH
@@ -34,11 +36,8 @@ GIT_CEILING_DIRECTORIES=$S
 # where /usr/lib/build/cc keeps what it compiled
 # not OBJ, as make passes it on to a makefile that has its own
 CCOBJ=$S/obj
+set +a
 mkdir -p obj
-export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
-	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
-	GIT_TERMINAL_PROMPT GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 \
-	GIT_CONFIG_VALUE_0 GIT_CEILING_DIRECTORIES
 
 die() {
 	echo "$*" 1>&2
@@ -93,8 +92,17 @@ listed() {
 		sort -t. -k1,1n -k2,2n -k3,3n | tail -1
 }
 
+# a page and a name, or the address of a file with a * for its version
+# on GitHub that is the last tag, and elsewhere the last name in the directory
 latest() {
-	listed $1 "$2-\([0-9][0-9a-z.]*\)\.tar\."
+	case $1 in
+	https://github.com/*\**)
+		set -- ${1%%\**}
+		tag `echo $1 | cut -d/ -f-5` ${1##*/};;
+	*\**)	set -- ${1%%\**}
+		latest ${1%/*}/ `basename $1 -`;;
+	*)	listed $1 "$2-\([0-9][0-9a-z.]*\)\.tar\."
+	esac
 }
 
 # "ref commit"; 3.8a is a release, 2.0-rc1, 3.15.0a3, 2_46-branchpoint are not
@@ -116,12 +124,16 @@ tag() {
 
 # saved first, as tar takes a failed download for an empty archive
 # UTF-8, as in C it fails on names that are not ASCII
-unpack() {
-	curl -fLo $D/a $1
+unpack() (
+	u=$1
 	shift
+	case $u in
+	*\**)	u=`echo $u | sed "s|\*|\`latest $u\`|g"`
+	esac
+	curl -fLo $D/a $u
 	LC_ALL=en_US.UTF-8 tar -xf $D/a "$@"
 	rm $D/a
-}
+)
 
 # pages that only Perl or Python could make here, as Arch has them
 # or the last one, as no release should wait for its page
@@ -210,10 +222,47 @@ std() {
 		else	make
 		fi
 		make install DESTDIR=$D
-	else	make PREFIX= MANPREFIX=/usr/man CC=$CC "$@"
+	elif test "$git$url"
+	then	make PREFIX= MANPREFIX=/usr/man CC=$CC "$@"
 		make install PREFIX= MANPREFIX=/usr/man DESTDIR=$D CC=$CC "$@"
+	else	# written here: a page names a program, its section the place
+		for m in *.[1-8]
+		do	n=${m%.*}
+			case $m in
+			*.6)	d=usr/games;;
+			*.8)	d=etc;;
+			*)	d=bin
+			esac
+			if test -f $n.c
+			then	$CC $CFLAGS $LDFLAGS -o $D/$d/$n $n.c "$@"
+			else	cp $n $D/$d
+			fi
+			cp $m $D/usr/man/man${m##*.}
+		done
 	fi
 }
+
+# $1 is the directory of a library, the rest its options: an archive, in I
+# -fPIC, as a shared one may take it in
+part() (
+	cd $1
+	shift
+	if test -f configure
+	then	conf="$* --disable-shared"
+	else	conf="$* -Ddefault_library=static"
+	fi
+	D=$I CFLAGS="$CFLAGS -fPIC"
+	std
+)
+
+# the archives here become one library, whose soname is $1
+whole() (
+	n=$1
+	shift
+	$CC -shared -Wl,-z,defs -Wl,-soname,$n -o $n \
+		-Wl,--whole-archive *.a -Wl,--no-whole-archive "$@"
+	rm *.a
+)
 
 # in src: your commits, as patches
 # makeall.saved: HEAD and the sum of the patches, when both are right
@@ -240,6 +289,8 @@ case $opt in
 		then	release $git "$ref"
 		elif test "$ver"
 		then	eval "$ver"
+		elif test "$url"
+		then	latest $url
 		else	git ls-files -co --exclude-standard $P | sort |
 				xargs cksum | cksum
 		fi | grep . && break
@@ -306,9 +357,11 @@ case $opt in
 	v=`doas cat back/.version`
 	doas cat back/.files >files.new
 	D=$S/$P/back;;
-*)	D=`mktemp -d -p $S`
+*)	# one name, so that obj has what was compiled with it
+	D=$S/tmp.$p
 	trap 'doas rm -rf $D $N' 0
-	chmod 755 $D
+	doas rm -rf $D
+	mkdir $D
 esac
 
 case $opt in
@@ -386,6 +439,7 @@ then	# init each time, as a cut or a full disk can leave half of it
 			# --sparse, as skip's are outside the checkout
 			# 1: into one pack at once, not a file for each
 			mkdir $D/s
+			url=`echo "$url" | sed 's/\*/$i/g'`
 			for i in $v
 			do	eval "unpack \"$url\" -C $D/s \
 					${tar:---strip-components 1}"
@@ -460,9 +514,17 @@ case $opt in
 	esac
 	# a new compiler, perhaps of this run, is a new file
 	CCID=`ls -i /bin/gcc /lib/gcc/*/*/cc1* /bin/as`
-	export CCID
+	I=$PWD/i
+	PKG_CONFIG_PATH=$I/lib/pkgconfig:$I/usr/lib/pkgconfig:$D/lib/pkgconfig
+	export CCID PKG_CONFIG_PATH
+	# those of / that a recipe copies to
+	l='bin etc lib usr/games usr/lib/build usr/man/man1 usr/man/man5
+		usr/man/man6 usr/man/man7 usr/man/man8'
+	(cd $D; mkdir -p $l)
 	# apart, as a recipe may use these names
 	(build)
+	# where it copied nothing
+	(cd $D; rmdir -p $l 2>/dev/null) || :
 	cd $S/$P
 	if test "$git$url"
 	then	git -C src checkout -qf
@@ -531,11 +593,9 @@ then	cd $D
 			test -f $m -a ! -f $n && ln -s ${m##*/} $n
 		done
 	done
-	# but the layout's, at the top
 	# what is written here has none without a reason
 	case $git$url in
-	?*)	find ./*/* -depth -type d -exec rmdir {} + \
-			2>/dev/null || :
+	?*)	find . -depth -type d -exec rmdir {} + 2>/dev/null || :
 	esac
 	for m in usr/man/*
 	do	case $m in

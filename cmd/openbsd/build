@@ -11,8 +11,6 @@ deps=yacc
 static=musl
 
 build() {
-	mkdir -p $D/bin $D/etc $D/usr/lib/build $D/usr/man/man1 \
-		$D/usr/man/man8
 	# compat, our patches, has what its libc has and musl has not
 	for p in bin/ed usr.bin/diff usr.bin/patch usr.bin/pr usr.bin/col
 	do	$CC $CFLAGS $LDFLAGS -Icompat -include compat.h \

@@ -15,7 +15,7 @@ do	p=${f##*/}
 	l="$l $f/*.patch"
 	n=`expr $n + 1`
 	(
-	# ver often names the git, as it asks it for its tags
+	# url can name the git, and so can ver, as it asks it for its tags
 	h=HEAD
 	case $p in
 	binutils)	u=https://sourceware.org/git/binutils-gdb.git;;
@@ -26,9 +26,12 @@ do	p=${f##*/}
 	openbsd)	u=https://github.com/openbsd/src;;
 	sndio)	u=https://github.com/ratchov/sndio;;
 	sys)	u=https://github.com/torvalds/linux;;
-	*)	git= ver=
+	*)	git= url= ver=
 		. ./$f/build
 		u=$git
+		case $url in
+		https://github.com/*)	u=`echo $url | cut -d/ -f-5`
+		esac
 		set -- $ver
 		case $1 in
 		tag)	u=$2

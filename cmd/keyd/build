@@ -6,7 +6,6 @@ static=musl
 build() {
 	make SOCKET_PATH=/tmp/keyd.socket CONFIG_DIR=/etc/keyd
 	# make install would put its data in share
-	mkdir -p $D/bin $D/usr/man/man1
 	cp bin/keyd $D/bin
 	gzip -dc data/keyd.1.gz >$D/usr/man/man1/keyd.1
 }

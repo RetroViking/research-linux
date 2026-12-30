@@ -10,7 +10,7 @@ rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
 
 build() {
 	l=$D/usr/lib/firefox
-	mkdir -p $D/bin $D/usr/lib/applications
+	mkdir -p $D/usr/lib/applications
 	void firefox nss nspr libffi libjpeg-turbo libevent
 	mv $D/x/usr/lib/firefox $l
 	# where it looks first, the libraries that are not here

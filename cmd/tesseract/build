@@ -6,18 +6,9 @@ deps='zlib libpng'
 
 build() {
 	# leptonica, which finds the text in a picture
-	i=$PWD/i
-	p=https://github.com/DanBloomberg/leptonica
-	t=`tag $p`
-	unpack $p/releases/download/$t/leptonica-$t.tar.gz
-	(	cd leptonica-*
-		sed -i 's/-lgif/-lpng/g' configure
-		./configure \
-			--prefix=$i --disable-shared \
-			--disable-programs
-		make install
-	)
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+	unpack https://github.com/DanBloomberg/leptonica/releases/download/*/leptonica-*.tar.gz
+	sed -i 's/-lgif/-lpng/g' leptonica-*/configure
+	part leptonica-* --disable-programs
 
 	IFS=. read a b c <VERSION
 	sed "s/@GENERIC_MAJOR_VERSION@/$a/; s/@GENERIC_MINOR_VERSION@/$b/
@@ -41,10 +32,9 @@ build() {
 	%fma.o: CXXFLAGS += -mfma
 	%/dotproduct.o: CXXFLAGS += -O3 -ffast-math -fopenmp-simd -DOPENMP_SIMD
 	EOF
-	c++ $LDFLAGS -o tesseract $o `pkg-config --static --libs lept`
+	c++ $LDFLAGS -o $D/bin/tesseract $o `pkg-config --static --libs lept`
 	t=$D/usr/lib/tessdata
-	mkdir -p $D/bin $t/configs $D/usr/man/man1
-	cp tesseract $D/bin
+	mkdir -p $t/configs
 	cp ../tesseract.1 $D/usr/man/man1
 	cp tessdata/pdf.ttf $t
 	cp tessdata/configs/pdf tessdata/configs/txt $t/configs

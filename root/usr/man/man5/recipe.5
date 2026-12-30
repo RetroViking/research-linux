@@ -27,6 +27,16 @@ its source is beside its recipe, and its version is the sum of its files,
 so that
 .I makeall
 builds it when one of them changes.
+The section of its page says where it goes:
+\fIname\fP.c with \fIname\fP.1 is /bin/\fIname\fP,
+with \fIname\fP.8 /etc/\fIname\fP, and with \fIname\fP.6 /usr/games/\fIname\fP;
+without a .c, \fIname\fP is a script.
+So this is all of random's:
+.PP
+.nf
+	static=musl
+.fi
+.PP
 What we add whole to another package, as st's helpers, is beside its recipe too.
 So is what we change in a piece that the recipe unpacks, as in GTK's GLib:
 a diff, which build() gives to
@@ -49,12 +59,14 @@ url, ver
 for a package that comes as a file, and not from git:
 because its makers have no git, or because git's copy wants a tool that is not here,
 as autoconf, Perl, gettext or docbook, to make what the release has ready.
-Url is its address, with $v for the version.
+Url is its address, with a * for the version, which is the newest:
+on GitHub the last tag of the repository, and elsewhere the last name in the directory of the file.
 It starts with https:
 .I makeall
 refuses http, because what it gets runs as root in the end.
-Ver is a command that prints the newest version.
-If a package comes in several files, it prints a word for each,
+Ver is a command that prints the newest version, where it cannot be found so,
+and url then has $v for it.
+If a package comes in several files, ver prints a word for each,
 and url has $i for the word, as in libX11's recipe.
 With ver and no url, the package comes already built, and build() gets it.
 .TP
@@ -67,7 +79,8 @@ deps
 the packages that the build needs
 .TP
 conf
-options for configure, meson or make, on as many lines as you like.
+options for configure, meson or make, or for the compiler where a program is written here,
+on as many lines as you like.
 The build expands it when it starts, so 'LDFLAGS="$LDFLAGS"' works.
 .TP
 static
@@ -91,11 +104,15 @@ Makeall \-r \fIname\fP does it at once, without one.
 .TP
 build()
 a build of its own, where the standard one is not correct for the package.
-It installs into $D.
+It installs into $D, where the directories of
+.IR hier (7)
+for commands, libraries, the tools of builds and pages are there already:
+cp xclip $D/bin
 .SH "WHAT VER CAN USE"
 .TP
 latest \fIpage name\fP
 finds the newest file of that name on a download page.
+With the address of a file alone, and a * in it, it is what makeall asks for url.
 .TP
 listed \fIpage pattern\fP
 finds what is in the \e(...\e) of the pattern, on any page.
@@ -105,7 +122,8 @@ finds the newest tag that is the prefix and a number.
 .SH "WHAT BUILD() CAN USE"
 .TP
 std
-is the standard build: configure of a release, or else meson, or else make.
+is the standard build: configure of a release, or else meson, or else make,
+or else, for what is written here, by its pages.
 .TP
 page \fIname.section\fP ...
 gets manual pages from Arch Linux, for a program whose own build
@@ -115,6 +133,15 @@ Where the site is silent, the page that is here already stays.
 unpack \fIaddress option\fP ...
 gets an archive, and unpacks it with the options of
 .IR tar (1).
+A * in its address is the newest version, as in url.
+.TP
+part \fIdirectory option\fP ...
+builds the library in a directory by std, with these options, as an archive, into $I.
+.TP
+whole \fIsoname option\fP ...
+makes one shared library of all the archives in the directory where it runs, and deletes them.
+The options are for the linker: the libraries that they need, for the most part.
+If one is missing, it stops there, and not each program that needs it.
 .TP
 void \fIname\fP ...
 gets packages from Void Linux, which builds for musl,
@@ -168,10 +195,7 @@ libsndio the sound card,
 and libtls secret letters.
 Each keeps the name that most programs know it by.
 .PP
-Its recipe builds the parts as archives, into a directory i of its own,
-and links them into one with \-Wl,\-\-whole\-archive,
-and \-Wl,\-z,defs, so that a missing function stops the build,
-and not each program that needs it.
+Its recipe says I=$D, as all of it is installed, builds each with part, and joins them by whole.
 An archive shows the inner names that its makers hide in a shared library,
 and a program's own function of such a name would be called in its place.
 So \-Wl,\-\-version-script says which are public, as in GTK's recipe.
@@ -184,27 +208,21 @@ so Firefox's recipe changes those names in its files.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is no package:
-the build() of that program gets it, and builds it into i as an archive.
+the build() of that program gets it, and part builds it into $I, a directory of its own.
 So its headers, its .pc and its pages are nowhere, and it needs no place in
 .IR hier (7).
 This is how nsxiv has libexif:
 .PP
 .nf
-	i=$PWD/i
-	e=https://github.com/libexif/libexif
-	t=`tag $e v`
-	unpack $e/releases/download/v$t/libexif-$t.tar.bz2
-	(	cd libexif-*
-		./configure \-\-prefix=$i \-\-disable\-shared
-		make install
-	)
+	unpack https://github.com/libexif/libexif/releases/download/v*/libexif-*.tar.bz2
+	part libexif-* \-\-disable\-docs
 .fi
 .PP
-Then the program takes it with \-I$i/include and \-L$i/lib,
-or with PKG_CONFIG_PATH=$i/lib/pkgconfig.
-Python's modules that only a build reads go there too, as mesa's do.
-A part that must know where its own files will be, as libinput its list of touchpads,
-is built by std with D=$i: its .pc files then name /usr, and sed puts $i before that.
+Then the program finds it by itself, if it asks pkg-config,
+or takes it with \-I$I/usr/include and \-L$I/lib.
+What it says of its own places is as if it were installed in /,
+as libinput must know where its list of touchpads will be.
+Python's modules that only a build reads go into $I too, as mesa's do.
 .PP
 A new release of such a part comes with the next build of the program,
 at the latest in its turn,
@@ -228,7 +246,6 @@ Nm \-g on the archive and on the program's object files shows such names.
 .PP
 An archive does not bring the libraries that it needs itself:
 pkg-config \-\-static names them.
-What goes into a shared library needs \-\-with-pic, which meson does by itself.
 .SH "SEE ALSO"
 makeall(8), hier(7)
 .SH BUGS

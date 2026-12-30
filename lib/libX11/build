@@ -11,7 +11,6 @@ tar="-s '/-[0-9.]*//'"
 deps=python
 # Xinerama and XKB of libxcb are for ScanTailor's Qt
 conf='
-	--disable-shared --with-pic
 	--disable-specs --disable-composite
 	--disable-damage --disable-dbe
 	--disable-dpms --disable-dri2
@@ -22,29 +21,22 @@ conf='
 '
 
 build() {
-	i=$PWD/i p=$PWD/p
-	x=https://www.x.org/releases/individual
 	for f in proto/xcb-proto proto/xorgproto lib/xtrans
-	do	unpack $x/$f-`latest $x/${f%/*}/ ${f#*/}`.tar.xz
-		(	cd ${f#*/}-*
-			./configure --prefix=$p
-			make install
-		)
+	do	unpack https://www.x.org/releases/individual/$f-*.tar.xz
+		part ${f#*/}-*
 	done
+	p=$I/usr/include
 	# the name by which libX11 opens libXcursor, for the pointers' theme
-	export CPPFLAGS="-I$i/usr/include -I$p/include \
-			-DLIBXCURSOR=\\\"libX11.so.6\\\"" \
-		PKG_CONFIG_PATH=$i/lib/pkgconfig:$p/share/pkgconfig
-	for f in $v; do (cd ${f%-*}; D=$i std); done
-
-	cd $i/lib
-	$CC -shared -Wl,-z,defs -Wl,-soname,libX11.so.6 -o libX11.so.6 \
-		-Wl,--whole-archive lib*.a -Wl,--no-whole-archive
-	rm lib*.a
+	export CPPFLAGS="-I$D/usr/include -I$p \
+			-DLIBXCURSOR=\\\"libX11.so.6\\\""
+	I=$D
+	for f in $v; do part ${f%-*} $conf; done
+	cd $D/lib
+	whole libX11.so.6
 
 	# headers that nothing here asks for
 	# -f, as a release that drops one should not stop at it
-	cd $i/usr/include
+	cd $D/usr/include
 	rm -f X11/ImUtil.h X11/Xcms.h X11/Xlocale.h X11/Xregion.h
 	for f in MITMisc XEVI XLbx Xag Xcup Xdbe multibuf panoramiXext \
 		security xtestext1
@@ -57,7 +49,7 @@ build() {
 	do	n="$n X11/extensions/$f.h"
 	done
 	while [ "$n" ]
-	do	(cd $p/include; tar -cf - $n) | tar -xf -
+	do	(cd $p; tar -cf - $n) | tar -xf -
 		n=`grep -rhoE '<X11/[^>]*>' X11 xcb | tr -d '<>' | sort -u |
 			while read f; do test -f $f || echo $f; done`
 	done
@@ -71,19 +63,17 @@ build() {
 
 	# the only locales here; without its Compose, C takes no letter of ours,
 	# and mpv stays in C
-	cd $i/usr/lib/X11/locale
+	cd $D/usr/lib/X11/locale
 	mv iso8859-1/Compose C
 	sed -i 's|^iso8859-1\(/Compose:*[[:space:]]*C\)$|C\1|' compose.dir
 	for f in */; do case $f in C/|en_US.UTF-8/) ;; *) rm -r $f; esac; done
 	# nothing reads the one, and the other names three colours of its own
 	rm -f */XI18N_OBJS ../Xcms.txt
-	mv $i/* $D
-	cd $i/..
+	cd $S/$P/src
 
 	# the pointers, in one file, as our libXcursor alone looks inside
 	# without them Firefox's stays an arrow over a link
-	a=https://github.com/GNOME/adwaita-icon-theme
-	unpack $a/archive/`tag $a`.tar.gz
+	unpack https://github.com/GNOME/adwaita-icon-theme/archive/*.tar.gz
 	cd adwaita-*
 	mv meson.build Adwaita/cursors
 	cd Adwaita/cursors

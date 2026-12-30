@@ -1,7 +1,6 @@
 # sbase's tar reads nothing but tar
 # rm: tar holds the library
-url='https://github.com/libarchive/libarchive/releases/download/v$v/libarchive-$v.tar.xz'
-ver='tag https://github.com/libarchive/libarchive v'
+url=https://github.com/libarchive/libarchive/releases/download/v*/libarchive-*.tar.xz
 deps=zlib
 conf='
 	--without-xml2 --without-expat

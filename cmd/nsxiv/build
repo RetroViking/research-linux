@@ -4,17 +4,9 @@ deps='imlib2 libXft'
 
 build() {
 	# libexif, which nothing else reads photographs with
-	i=$PWD/i
-	e=https://github.com/libexif/libexif
-	t=`tag $e v`
-	unpack $e/releases/download/v$t/libexif-$t.tar.bz2
-	(	cd libexif-*
-		./configure \
-			--prefix=$i --disable-shared \
-			--disable-docs --disable-nls
-		make install
-	)
+	unpack https://github.com/libexif/libexif/releases/download/v*/libexif-*.tar.bz2
+	part libexif-* --disable-docs
 	conf="EGPREFIX=/usr/lib/doc/nsxiv LDLIBS=-lfreetype lib_fonts_1=-lXft
-		CPPFLAGS=-I$i/include LDFLAGS=-L$i/lib"
+		CPPFLAGS=-I$I/usr/include LDFLAGS=-L$I/lib"
 	std
 }

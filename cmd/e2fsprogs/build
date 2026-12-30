@@ -8,7 +8,6 @@ build() {
 		--disable-fsck --disable-fuse2fs
 	make libs
 	make -C e2fsck e2fsck e2fsck.8
-	mkdir -p $D/etc $D/usr/man/man8
 	cp e2fsck/e2fsck $D/etc
 	cp e2fsck/e2fsck.8 $D/usr/man/man8
 }

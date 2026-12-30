@@ -4,8 +4,7 @@ deps='curl expat sqlite'
 
 build() {
 	# gumbo, which reads HTML
-	g=https://github.com/gumbo-parser/gumbo-parser
-	unpack $g/archive/`tag $g`.tar.gz
+	unpack https://github.com/gumbo-parser/gumbo-parser/archive/*.tar.gz
 	(	cd gumbo-parser-*/src
 		$CC $CFLAGS -c *.c
 		ar rc libgumbo.a *.o

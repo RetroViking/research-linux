@@ -5,7 +5,6 @@ ver='tag https://github.com/nodejs/node v'
 build() {
 	unpack https://unofficial-builds.nodejs.org/download/release/v$v/node-v$v-linux-x64-musl.tar.xz -C $D \
 		--strip-components 1 '*/bin/node' '*/node.1'
-	mkdir -p $D/usr/man/man1
 	mv $D/share/man/man1/node.1 $D/usr/man/man1
 	rm -r $D/share
 }

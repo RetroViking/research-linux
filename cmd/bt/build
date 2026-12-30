@@ -1,10 +1,10 @@
 static=musl
 
 build() {
-	mkdir -p $D/bin $D/etc $D/s $D/usr/man/man1 $D/usr/man/man8
 	# sbc, which packs sound as headphones take it
-	k=https://www.kernel.org/pub/linux/bluetooth
-	unpack $k/sbc-`latest $k/ sbc`.tar.xz -C $D/s --strip-components 1
+	mkdir $D/s
+	unpack https://www.kernel.org/pub/linux/bluetooth/sbc-*.tar.xz \
+		-C $D/s --strip-components 1
 	s='-DBTSOCK="/tmp/bt.socket"'
 	$CC $CFLAGS $LDFLAGS "$s" -I$D/s -o $D/etc/btd btd.c $D/s/sbc/*.c
 	$CC $CFLAGS $LDFLAGS "$s" -o $D/bin/bt bt.c

@@ -21,33 +21,21 @@ build() {
 		--strip-components 1
 
 	# five small helpers of libxcb, and what each key means
-	i=$PWD/i
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig
-	x=https://xcb.freedesktop.org/dist
 	for p in util util-image util-keysyms util-renderutil util-wm
-	do	unpack $x/xcb-$p-`latest $x/ xcb-$p`.tar.xz
-		(	cd xcb-$p-[0-9]*
-			./configure --prefix=$i --disable-shared
-			make install
-		)
+	do	unpack https://xcb.freedesktop.org/dist/xcb-$p-*.tar.xz
+		part xcb-$p-[0-9]*
 	done
-	k=https://github.com/xkbcommon/libxkbcommon
-	unpack $k/archive/xkbcommon-`tag $k xkbcommon-`.tar.gz
-	(	cd libxkbcommon-*
-		# yacc is Berkeley's here, and not bison
-		sed -i "s/^bison = .*/bison = find_program('yacc')/
-			s/\['--defines/['-s', '--defines/" meson.build
-		sed -i 's/^%define parse.error detailed/%error-verbose/' \
-			src/xkbcomp/parser.y
-		meson setup b \
-			--buildtype=release --prefix=$i \
-			--libdir=lib -Ddefault_library=static \
-			-Denable-wayland=false -Denable-tools=false \
-			-Denable-xkbregistry=false \
-			-Dxkb-config-root=/usr/lib/xkb \
-			-Dx-locale-root=/usr/lib/X11/locale
-		meson install -C b
-	)
+	unpack https://github.com/xkbcommon/libxkbcommon/archive/xkbcommon-*.tar.gz
+	# yacc is Berkeley's here, and not bison
+	sed -i "s/^bison = .*/bison = find_program('yacc')/
+		s/\['--defines/['-s', '--defines/" libxkbcommon-*/meson.build
+	sed -i 's/^%define parse.error detailed/%error-verbose/' \
+		libxkbcommon-*/src/xkbcomp/parser.y
+	part libxkbcommon-* \
+		-Denable-wayland=false -Denable-tools=false \
+		-Denable-xkbregistry=false \
+		-Dxkb-config-root=/usr/lib/xkb \
+		-Dx-locale-root=/usr/lib/X11/locale
 	void boost-headers
 	mv $D/x/usr/include/boost .
 	rm -r $D/x
@@ -112,7 +100,6 @@ build() {
 	CPPFLAGS += -DNDEBUG $*
 	CXXFLAGS += -O3 -std=gnu++17 -fPIC
 	EOF
-	mkdir $D/bin
 	rm qt/lib/libQt5Bootstrap.a
 	c++ $LDFLAGS -o $D/bin/scantailor-advanced $o -Wl,--start-group \
 		qt/lib/*.a qt/plugins/*/*.a -Wl,--end-group \

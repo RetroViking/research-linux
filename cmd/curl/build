@@ -1,5 +1,4 @@
-url='https://curl.se/download/curl-$v.tar.xz'
-ver='latest https://curl.se/download/ curl'
+url=https://curl.se/download/curl-*.tar.xz
 deps='libressl zlib'
 rm='bin/wcurl usr/include/curl/stdcheaders.h'
 conf='

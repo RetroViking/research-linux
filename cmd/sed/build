@@ -1,5 +1,4 @@
 # for the kernel's build, which uses commands that POSIX's sed lacks
-url='https://ftp.gnu.org/gnu/sed/sed-$v.tar.xz'
-ver='latest https://ftp.gnu.org/gnu/sed/ sed'
+url=https://ftp.gnu.org/gnu/sed/sed-*.tar.xz
 conf=--bindir=/usr/lib/build
 rm=usr/man/man1/sed.1

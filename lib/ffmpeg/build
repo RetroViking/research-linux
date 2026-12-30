@@ -18,17 +18,8 @@ rm="usr/lib/ffmpeg
 
 build() {
 	# dav1d decodes AV1, for this library alone
-	i=$PWD/i
-	d=https://github.com/videolan/dav1d
-	unpack $d/archive/`tag $d`.tar.gz
-	(	cd dav1d-*
-		meson setup b \
-			--buildtype=release --prefix=$i \
-			--libdir=lib -Ddefault_library=static \
-			-Denable_tests=false -Denable_tools=false
-		meson install -C b
-	)
-	export PKG_CONFIG_PATH=$i/lib/pkgconfig
+	unpack https://github.com/videolan/dav1d/archive/*.tar.gz
+	part dav1d-* -Denable_tests=false -Denable_tools=false
 
 	sed -i '/^enabled/s/-lbz2$/-lz/; /^enabled/s/-llzma$/-lz/' configure
 	./configure \
@@ -42,16 +33,14 @@ build() {
 	make
 	make install DESTDIR=$D
 
-	PKG_CONFIG_PATH=$D/lib/pkgconfig:$PKG_CONFIG_PATH
 	l=`pkg-config --static --libs libavdevice libavfilter |
 		sed 's/-l\(av\|sw\)[a-z]*//g'`
 	n=libavcodec.so.`sed -n 's/^#define LIBAVCODEC_VERSION_MAJOR *//p' \
 		libavcodec/version_major.h`
+	cd $D/lib
 	echo '{ global: av*; sw*; local: *; };' >names
-	$CC -shared -Wl,-z,defs,-Bsymbolic,--version-script=names \
-		-Wl,-soname,$n -o $D/lib/$n -Wl,--whole-archive $D/lib/*.a \
-		-Wl,--no-whole-archive $l
-	rm $D/lib/*.a
+	whole $n -Wl,-Bsymbolic,--version-script=names $l
+	rm names
 	# with the pages on its filters, codecs and formats inside
 	page ffmpeg-all.1 ffprobe.1
 	ln -s ffmpeg-all.1 $D/usr/man/man1/ffmpeg.1
