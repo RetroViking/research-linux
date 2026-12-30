@@ -136,7 +136,8 @@ mount -t proc proc /mnt/proc
 mount -t tmpfs tmpfs /mnt/tmp
 # the two parts by their numbers: here the stick can have the name
 # that the disk has once the stick is gone
-set -- `lsblk -nro PARTUUID $disk`
+set -- `blkid -s PARTUUID -o value ${p}1 ${p}2`
+test $# = 2 || die "blkid does not know the parts of $disk"
 # a committer, for git am, as you have none yet
 chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/$user USER=$user \
 	PATH=/usr/lib/build:/bin TERM=$TERM \
@@ -174,6 +175,18 @@ n=`grep -c ^processor /proc/cpuinfo`
 n=`expr 140 / $n + 1`
 echo "install: 3 of 3: the kernel, some $n minutes"
 ./makeall sys
+# whoever packed mesa can have another card: does it know the one here?
+cat >/tmp/g.c <<\!
+#include <fcntl.h>
+#include <gbm.h>
+int main(void) { return !gbm_create_device(open("/dev/dri/card0", O_RDWR)); }
+!
+cc -o /tmp/g /tmp/g.c -lgbm
+# HOME, or mesa makes /.cache
+if [ -c /dev/dri/card0 ] && ! doas env HOME=/tmp /tmp/g 2>/dev/null
+then	echo 'install: and the driver of your graphics card, some 15 minutes'
+	./makeall mesa || :
+fi
 EOF
 umount -R /mnt/dev /mnt/sys /mnt/proc /mnt/tmp
 rm -r $i

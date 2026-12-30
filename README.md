@@ -422,8 +422,8 @@ there. Two packages can stop the computer itself:
 
 `install` puts the system on a full disk. It gets the packages, already built, from the
 release named `packages` of this repository. It builds only the kernel, because a kernel has
-the drivers of one computer. It runs on the installation disk of Arch Linux, which knows the
-hardware.
+the drivers of one computer, and mesa, if the packed one has no driver for your graphics card.
+It runs on the installation disk of Arch Linux, which knows the hardware.
 
 1. **Get the ISO of Arch**, the current one, from
    [archlinux.org/download](https://archlinux.org/download/), or with
@@ -471,14 +471,23 @@ After the installation:
 - **Type `learn`**, if these commands are new to you. It teaches files, the editor `ed` and pipes,
   a small step at a time: it explains, you do it, and it checks.
 - **Read what `install` said.** It names on the screen each package that failed: run
-  `makeall <name>`. It also names each firmware file and driver that it could not add.
+  `makeall <name>`. If it was mesa, X works, but slowly, as your graphics card has no driver.
+  AMD's (radeonsi) and Nvidia's (nouveau) build without LLVM, and newer Intel's (iris) needs it
+  to build. `install` also names each firmware file and driver that it could not add.
   linux-firmware does not have the sound firmware of Intel laptops since about 2019, for
   example.
 - **Correct** the lines of `hier(7)` that are not true on your computer: `makeall` names them.
-- **Run `makeall mesa`**, if your graphics are not those of Intel's Haswell. Mesa then has the
-  driver of your card, which its recipe finds, where `install` got the one of the computer that
-  built it. Without its driver, X works, but slowly. AMD's (radeonsi) and Nvidia's (nouveau)
-  build without LLVM, and newer Intel's (iris) needs it to build.
+- **Name your keyboard**, if it is not American. Add this to `/usr/src/root/etc/xorg.conf`, with the
+  letters of your country, commit, run `makeall root`, and log in again. The console, where you
+  log in, stays American, as that of the ISO is.
+
+  ```
+  Section "InputClass"
+  	Identifier "keyboard"
+  	MatchIsKeyboard "on"
+  	Option "XkbLayout" "de"
+  EndSection
+  ```
 - **Run `setmail`**, if you want to write to people elsewhere, or to send them patches. It asks
   for your address, its password and your name: `man mail` says where to get the password.
 - **Make your own copy of this repository**, if you want to keep your changes on GitHub, and
@@ -489,7 +498,8 @@ After the installation:
 It makes two parts on the disk: `/boot` (512 MB), which the firmware reads, and the root, with
 a swap file of 8 GB. It unpacks the packages, clones this repository into `/usr/src`, and
 writes your name, your disk, your time zone, your passwords and your Wi-Fi networks in `/etc`.
-Then it builds a kernel with the drivers and the firmware that the ISO used on your computer.
+Then it builds a kernel with the drivers and the firmware that the ISO used on your computer. It
+also asks the packed mesa for your graphics card, and builds another if that one does not know it.
 
 Last, it puts two entries first in the boot menu of the firmware: `Research Linux`, and
 `Research Linux, old kernel`. There is no boot loader. If the disk of another system is in the
