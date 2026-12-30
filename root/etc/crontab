@@ -2,8 +2,9 @@
 # the clock, then the hardware clock, which the kernel reads at boot
 # quiet: the bar shows that the network is out, and hwclock warns each time
 0 * * * * (/etc/rdate -n pool.ntp.org && /etc/hwclock -w) 2>/dev/null
-# the letters of whoever is at the screen, and a refused password as one
-0 * * * * /etc/session /usr/lib/post 2>&1 | grep '(67)' | /etc/session sh -c 'mail $USER'
+# the letters of whoever is at the screen
+# quiet too: if the server refuses, post writes one itself
+0 * * * * /etc/session /usr/lib/post 2>/dev/null
 0,10,20,30,40,50 * * * * calendar -
 # off below 5%, or the battery cuts the power with the disk spinning
 * * * * * cd /sys/class/power_supply/BAT* 2>/dev/null && read s _ <status && read c <capacity && test $s = Discharging -a $c -lt 5 && poweroff

@@ -217,9 +217,9 @@ kept = {7: head % 1 + "\r\nThanks,\r\n.\r\nFrom here on \x1b]0;evil\x07it is in.
 marked, cut = set(), [True]
 s = socket.create_server(("127.0.0.1", 0))
 threading.Thread(target=keeper, args=(s, kept, marked, cut), daemon=True).start()
-def account(word):
+def account(word, port=s.getsockname()[1]):
 	open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:%s"\nmail-from = "me@b.c"\n'
-		% (s.getsockname()[1], word))
+		% (port, word))
 account("a word")
 new("old\n")
 r = mail("", "-p")
@@ -239,14 +239,24 @@ mail("", "-p")
 ok("one that finds no mailbox waits", 11 not in marked)
 os.chmod("spool", 0o700)
 os.rename("f", box)
+account("a word", 1)
+r = mail("", "-p")
+ok("a server that is away", "curl: (7)" in r and "Your mail server" not in r)
 account("wrong")
 r = mail("", "-p")
-ok("a wrong password", "curl: (67)" in r and "old" in r and "four" not in r)
+ok("a wrong password", "curl: (67)" in r and "Your mail server" in r and "old" in r and "four" not in r)
+account("wrong", 1)
+mail("", "-p")
+account("wrong")
+r = mail("", "-p")
+ok("which one letter says", "curl: (67)" in r and r.count("Your mail server") == 1)
 account("a word")
 kept[12] = "From: " + "(" * 5000 + "\r\n\r\nfi\x1bve\r\n"
 r = mail("", "-p")
 ok("then the right one", "four" in r)
 ok("one that breaks its reader comes as it is", "((((\n\nfive\n" in r and 12 in marked)
+account("wrong")
+ok("and another, once it is refused anew", mail("", "-p").count("Your mail server") == 2)
 os.remove("etc/mail")
 
 # others write meanwhile

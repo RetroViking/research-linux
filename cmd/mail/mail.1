@@ -111,8 +111,14 @@ It must have the same name for this, with imap in the place of smtp.
 The password is one that the server makes for a program, and nobody else may read the file.
 Google makes it at myaccount.google.com/apppasswords, once 2-Step Verification is on,
 and shows it once.
-It ends when you change the password of the account:
-a letter, `curl: (67) Login denied', tells you.
+It ends when you change the password of the account.
+.PP
+If the server refuses it, one letter tells you, and
+.I mail
+says `curl: (67) Login denied' each time, until it works again.
+Log in on the web first: Google at times refuses a good password until you do.
+If it does not help, make a new one.
+An x of the file, for its owner, means that the letter was sent.
 .PP
 A first line `Subject: something', and others like it, up to an empty line,
 are the head of the letter.

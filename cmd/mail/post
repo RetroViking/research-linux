@@ -14,7 +14,16 @@ case $#,$from in
 0,)	exit;;
 1,)	echo "mail: no address of yours in $c" 1>&2
 	exit 1;;
-0,*)	for i in `imap 'SEARCH UNKEYWORD fetched' | tr -cd '0-9 '`
+0,*)	l=`imap 'SEARCH UNKEYWORD fetched'`
+	# x: refused, and a letter has said so
+	case $? in
+	0)	chmod u-x $c;;
+	67)	test -x $c || (
+			echo 'Your mail server refuses your password.'
+			echo 'Log in on the web. If it still refuses: man mail'
+		) | mail $USER && chmod u+x $c
+	esac
+	for i in `echo "$l" | tr -cd '0-9 '`
 	do	l=`imap "FETCH $i BODY.PEEK[]"` &&
 		printf '%s\n' "$l" | sed 1d | /usr/lib/rmail $USER &&
 		imap "STORE $i +FLAGS (fetched)" >/dev/null
