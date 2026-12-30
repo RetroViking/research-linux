@@ -29,13 +29,16 @@ SAMUFLAGS=$MAKEFLAGS
 GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
 # or git packs each source in the background too, beside our own git gc
 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false
+# or git takes this repository for that of a damaged src, and overwrites it
+GIT_CEILING_DIRECTORIES=$S
 # where /usr/lib/build/cc keeps what it compiled
 # not OBJ, as make passes it on to a makefile that has its own
 CCOBJ=$S/obj
 mkdir -p obj
 export LC_ALL CC CCOBJ CFLAGS CXXFLAGS CPPFLAGS LDFLAGS MAKEFLAGS PATH \
 	SAMUFLAGS GIT_HTTP_LOW_SPEED_LIMIT GIT_HTTP_LOW_SPEED_TIME \
-	GIT_TERMINAL_PROMPT GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+	GIT_TERMINAL_PROMPT GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 \
+	GIT_CONFIG_VALUE_0 GIT_CEILING_DIRECTORIES
 
 die() {
 	echo "$*" 1>&2
@@ -322,26 +325,22 @@ case $opt in
 esac
 
 if test "$git$url" -a "$opt" != -b -a "$opt" != -r
-then	test -d src || git init -q src
+then	# init each time, as a cut or a full disk can leave half of it
+	mkdir -p src/.git
+	find src/.git -name '*.lock' -exec rm -f {} +
+	git init -q src
 	cd src
-	# what a run cut short leaves: locks, a rebase not stopped
-	# patches that went in halfway
-	# and what a build made or cloned (-ff), or it passes for yours
-	# after one that failed, a change is yours
-	find .git -name '*.lock' -exec rm -f {} +
+	# reset, as checkout fails before the first commit
+	undo='test -d .git/rebase-merge &&
+		git symbolic-ref HEAD refs/heads/master
+		git reset -q --hard &&
+		rm -rf .git/rebase-merge .git/rebase-apply'
+	# building: empty, what lies here is of a run cut short, and not yours
+	# or it says failed, and what you changed since then is
 	if [ -f .git/building ]
-	then	test -s .git/building || git checkout -qf
+	then	test -s .git/building || eval "$undo"
 		git clean -ffdxq
 		rm .git/building
-	fi
-	if test -d .git/rebase-merge -a \
-		! -f .git/rebase-merge/stopped-sha
-	then	rm -r .git/rebase-merge
-		git checkout -qf master
-	fi
-	if [ "`git config makeall.saved`" = patches ]
-	then	rm -rf .git/rebase-apply
-		git checkout -qf 2>/dev/null || :
 	fi
 	# uncommitted, a change would be built, then lost
 	s=`git status --porcelain | sed 3q`
@@ -362,7 +361,6 @@ then	test -d src || git init -q src
 	,|*,`cat ../*.patch 2>/dev/null | git hash-object --stdin`)
 		;;
 	patches,|`git rev-parse HEAD`,*)
-		git config makeall.saved patches
 		on=false;;
 	*)	die "$p: its patches changed, and so did $P/src:" \
 			'undo one of the two'
@@ -405,6 +403,10 @@ then	test -d src || git init -q src
 		# not before: cut short, the old source would pass for v
 		git config makeall.version "$v"
 	fi
+	>.git/building
+	trap 'doas rm -rf $D $N
+		cd $S/$P/src && test -f .git/building &&
+		eval "$undo" && echo failed >.git/building' 0
 	if ! $on 2>/dev/null
 	then	# o: the release they are on, the first commit there is
 		o=`git rev-list --max-parents=0 master 2>/dev/null` || :
@@ -412,6 +414,7 @@ then	test -d src || git init -q src
 		then	git rebase -q --onto upstream $o master || {
 				# which may say that its time is over
 				git show -s REBASE_HEAD
+				rm .git/building
 				die "$p: fix the conflict in $P/src," \
 					'then git rebase --continue'
 			}
@@ -420,12 +423,14 @@ then	test -d src || git init -q src
 			set -- ../*.patch
 			if [ -f "$1" ] && ! git am -q "$@"
 			then	git config makeall.saved ''
+				rm .git/building
 				die "$p: fix the conflict in $P/src," \
 					'then git am --continue'
 			fi
 			save
 		fi
-		git gc -q
+		# force: a cut leaves its number, which another may have now
+		git gc -q --force
 	fi
 
 	# git's patterns, not the shell's
@@ -446,10 +451,6 @@ then	test -d src || git init -q src
 	if [ "$url" -o -f configure ]
 	then	find . -exec touch -r . {} +
 	fi
-	trap 'doas rm -rf $D $N
-		cd $S/$P/src && test -f .git/building &&
-		git checkout -qf && echo failed >.git/building' 0
-	>.git/building
 fi
 
 case $opt in

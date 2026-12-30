@@ -5,7 +5,7 @@ here = os.path.dirname(os.path.realpath(__file__)) + '/'
 new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else here + '../..'
 # what is cut, and how makeall is told of it
 OPS = {'a release': '', 'its name': 'ga', 'a trim': '-r ga', 'back': '-b ga',
-	'two turns': '', 'a git pull': 'ga'}
+	'two turns': '', 'a git pull': 'ga', 'a new clone': 'ga'}
 # side by side, each with a root of its own; and then on a small disk that is
 # filled, which root mounts where nobody else sees it
 if not sys.argv[2:]:
@@ -61,22 +61,37 @@ def state():
 		sorted(f for f in os.listdir(T + 'src') + os.listdir(G)
 			if f.startswith('tmp.') or f in ('back', 'files.new')), \
 		what == 'back' and dict(tree(G + 'old'))
+def differ(a, b):
+	return [k for k in {**a, **b} if a.get(k) != b.get(k)] \
+		if isinstance(a, dict) else b
+def last(said):
+	return ' / '.join(said.split('\n')[-4:-1])
 
 # all but so many KB are taken, and given back after
 def full(kb):
 	v = os.statvfs(T)
 	with open(T + 'filler', 'wb') as f:
 		f.write(bytes(max(0, v.f_bavail * v.f_frsize - (kb << 10))))
-	run(args).communicate()
+	said = run(args).communicate()[0]
 	os.remove(T + 'filler')
+	return last(said)
+# and what it cut: the youngest process
 def cut(ms):
 	p = run(args)
 	time.sleep(ms / 1000)
+	ran = []
+	for n in sorted(int(d) for d in os.listdir('/proc') if d.isdigit()):
+		try:
+			if os.getpgid(n) == p.pid:
+				ran = open('/proc/%d/cmdline' % n).read().split('\0')
+		except OSError:
+			pass
 	try:
 		os.killpg(p.pid, signal.SIGKILL)
 	except ProcessLookupError:
 		pass
 	p.communicate()
+	return ' '.join(ran)[:90]
 
 # two releases of ga, whose files grow, one after the other
 def release(n, change):
@@ -84,7 +99,7 @@ def release(n, change):
 		commit %d && git tag v1.%d''' % (n, change, n, n)))
 
 try:
-	ok(sh('setup; box ' + new))
+	ok(sh('setup; box %s; cd $S; commit box' % new))
 	ok(run(''))
 	release(2, r"for i in 1 2 3 4 5 6 7 8 9; do printf '\techo %s >$B/f%s\n' "
 		'$i $i; done >>Makefile')
@@ -93,7 +108,7 @@ try:
 	for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
 		aged(f, 999)
 	if what in ('a release', 'its name'):
-		release(3, "sed '/f7$/d' Makefile >m && mv m Makefile")
+		release(3, "sed '/f7$/d' Makefile >m && mv m Makefile && echo >new.c")
 	elif what == 'a trim':
 		ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
 			'>$T/b && mv $T/b $S/cmd/ga/build'))
@@ -105,28 +120,36 @@ try:
 		ok(run('ga'))
 		ok(sh('cd $S/cmd/ga && sed "s/int a;/int a = 5;/" *.patch >$T/p && '
 			'mv $T/p `echo *.patch`'))
+	elif what == 'a new clone':
+		# many to skip, or git would be done between two cuts
+		for i in range(1000):
+			open(T + 'up/ga/tests/%d' % i, 'w').write('%d' % i)
+		release(3, 'true')
+		shutil.rmtree(G + 'src')
 	os.mkdir(T + '1')
 	copy(T, T + '1/')
 	t = time.time()
 	ok(run(args))
 	t, want = (time.time() - t) * 1000, state()
 	step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
-	n, bad = 0, []
+	n, bad = 0, {}
 	for i in range(0, 240, 12) if disk else range(0, int(t + step), int(step)):
 		copy(T + '1/', T)
-		(full if disk else cut)(i)
+		ran = (full if disk else cut)(i)
 		n += 1
 		# -b, once through, would go forth again
 		if what == 'back' and state()[:2] == want[:2] and \
 				not os.path.exists(G + 'back'):
 			continue
-		said = run(args).communicate()[0]
-		# git's own half work, which it cannot tell from yours
-		if state() != want and not (disk and 'commit or undo' in said):
-			bad.append(i)
+		said, now = run(args).communicate()[0], state()
+		if now != want or 'failed' in said:
+			bad[i] = '%s; then: %s %s' % (ran, last(said),
+				[differ(a, b) for a, b in zip(want, now) if a != b])
 	how = '%d full disks' % n if disk else '%d ms: cut %d times' % (t, n)
 	at = ': at %s %s' % ('KB' if disk else 'ms', ' '.join(map(str, bad)))
 	print('%s, %s, %d not mended%s' % (what, how, len(bad), at if bad else ''))
+	for i in list(bad)[:3]:
+		print('\t%d: %s' % (i, bad[i][:500]))
 finally:
 	shutil.rmtree(T)
-sys.exit(bad != [])
+sys.exit(bad != {})

@@ -90,6 +90,13 @@ do	(
 	step 'trim nothing' -r
 	rm -rf $S/cmd/ga/src
 	step 'a fresh clone' ga
+	# git would take the repository around it for that of ga
+	(cd $S && commit ga)
+	>$S/cmd/ga/src/.git/HEAD
+	step 'a clone that is damaged' ga
+	git -C $S log --format=%s
+	rm -rf $S/cmd/ga/src
+	step 'cloned again' ga
 	i=`cd $R/bin; ls -i ga gset`
 	step 'built again, and the same' ga
 	test "$i" = "`cd $R/bin; ls -i ga gset`" ||
@@ -192,6 +199,9 @@ do	(
 	chmod 755 $T/bin/git
 	step 'stopped in git gc' lb
 	rm $T/bin/git
+	echo >>$S/lib/lb/src/lb.c
+	step 'a change of yours after that' lb
+	git -C $S/lib/lb/src checkout -q .
 	sed 's/^build() {/&\
 echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	mv $T/uses $S/cmd/uses/build
