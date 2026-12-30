@@ -43,6 +43,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
 ^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's, though /usr/lib/build/find does
+^sh (-[a-z]+ )*[^ ]*tests/(compare/(commands|cuts|shells)|uml/(ask|install|vm)|v7/ask|learn/try|firefox|headers|libs|mail|mtpfs|pages|reruns|vis)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
 ^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound
 tree /|/usr	test `find /usr -print | head -9000 | grep -c .` -lt 9000	the sources too, 170,000 files: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
 tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd -print | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package
