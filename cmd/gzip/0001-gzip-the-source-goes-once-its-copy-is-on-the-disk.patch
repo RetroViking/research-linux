@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 09:35:39 +0200
+Subject: [PATCH] gzip: the source goes once its copy is on the disk
+
+As with --synchronous, which is off for speed: a power cut within half a minute
+lost both.
+---
+ gzip.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/gzip.c b/gzip.c
+index 220f6fc..f333e8e 100644
+--- a/gzip.c
++++ b/gzip.c
+@@ -199,7 +199,7 @@ static bool presume_input_tty;
+    Pillai TS et al.  All file systems are not created equal: on the
+    complexity of crafting crash-consistent applications. OSDI'14. 2014:433-48.
+    https://www.usenix.org/conference/osdi14/technical-sessions/presentation/pillai */
+-static bool synchronous;
++static bool synchronous = true;
+ 
+ static int ascii = 0;        /* convert end-of-lines to local OS conventions */
+        int to_stdout = 0;    /* output to stdout (-c) */
