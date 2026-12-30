@@ -2,6 +2,8 @@
 # S the sources, P the directory of package p there, N lists
 # D what it installs, I what it alone needs, for its build
 # v its version, b the one that is here
+# in braces, as makeall is
+{
 S=/usr/src
 cd $S || exit
 
@@ -758,3 +760,5 @@ case $opt in
 esac
 cd $S
 up || :
+exit
+}

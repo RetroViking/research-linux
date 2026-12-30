@@ -1,5 +1,7 @@
 #!/bin/sh
 # N lists; cmake, beside it, makes one package
+# braces, or sh would read on in the middle of a change made while it runs
+{
 cd /usr/src || exit
 
 opt=
@@ -252,3 +254,5 @@ esac
 l=`find $N -type f ! -name '.*' -size 0 -print | sed 's|.*/||' | sort`
 case $l in ?*) echo makeall: no release found, ask again later: $l; esac
 case $failed in ?*) die "makeall: failed:$failed"; esac
+exit
+}
