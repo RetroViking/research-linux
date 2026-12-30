@@ -54,7 +54,7 @@ and
 .I file2
 lie on different file systems,
 .I mv
-must copy the file and delete the original.
+must copy the file, wait until its disk has the copy, and delete the original.
 In this case any linking relationship with other files is lost,
 and the owner name becomes that of the copying process,
 unless that is the super-user's.

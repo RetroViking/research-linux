@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 09:13:47 +0200
+Subject: [PATCH] mv: between two disks, the original goes once the copy is on
+ its disk
+
+---
+ mv.c | 24 +++++++++++++++++++++++-
+ 1 file changed, 23 insertions(+), 1 deletion(-)
+
+diff --git a/mv.c b/mv.c
+index f093aca..8a4375c 100644
+--- a/mv.c
++++ b/mv.c
+@@ -1,9 +1,12 @@
+ /* See LICENSE file for copyright and license details. */
++#define _GNU_SOURCE
+ #include <sys/stat.h>
+ 
+ #include <errno.h>
+ #include <fcntl.h>
++#include <libgen.h>
+ #include <stdio.h>
++#include <stdlib.h>
+ #include <unistd.h>
+ 
+ #include "fs.h"
+@@ -12,6 +15,22 @@
+ static int fflag = 0;
+ static int mv_status = 0;
+ 
++/* the copy s is on its disk, and not only in memory */
++static int
++settled(const char *s)
++{
++	char *dir = estrdup(s);
++	int fd, r;
++
++	fd = open(dirname(dir), O_RDONLY);
++	if ((r = fd < 0 ? -1 : syncfs(fd)) < 0)
++		weprintf("sync %s:", s);
++	if (fd >= 0)
++		close(fd);
++	free(dir);
++	return !r;
++}
++
+ static int
+ mv(const char *s1, const char *s2, int depth)
+ {
+@@ -34,7 +53,10 @@ mv(const char *s1, const char *s2, int depth)
+ 		cp_status = 0;
+ 		rm_status = 0;
+ 		cp(s1, s2, depth);
+-		/* on a full disk, no half of it stays there */
++		/* on a full disk, no half of it stays there
++		 * a power cut or a disk pulled out would lose both */
++		if (cp_status == 0 && !settled(s2))
++			cp_status = 1;
+ 		if (cp_status == 0)
+ 			recurse(AT_FDCWD, s1, NULL, &r);
+ 		else if (new)
