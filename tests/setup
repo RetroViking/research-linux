@@ -1,6 +1,7 @@
 #!/bin/sh
 # builds what a package brings for itself, sets the package up, and stops where
 # its own compiling begins, by the recipe and the cmake of now, or of a commit
+# one that has part, as each make outside of it counts as the package's own
 cd /usr/src || exit
 get='cat '
 case $1 in

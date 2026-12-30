@@ -14,7 +14,7 @@ When both goals have been accomplished, then it is understood that: the hook wil
 
 ## Start here: the rules of 2026-12-27
 
-They are the user's, and each is in STYLE.md, where it is decided. The third visit, on the same day, put the whole shell under them. `home/local/etc/claude/style` prints what a program can see of them, in all 220 scripts and recipes in five seconds. `wp`, the user's own, is all that it should name:
+They are the user's, and each is in STYLE.md, where it is decided. The third visit, on the same day, put the whole shell under them. `home/local/etc/claude/style` prints what a program can see of them, in all scripts and recipes in some eight seconds. `wp`, the user's own, is all that it should name:
 
 ```
 cd /usr/src; home/local/etc/claude/style install makeall cmake `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'`
@@ -31,6 +31,7 @@ What it cannot see is left to you, in what has been written since:
 7. **The x trick,** `test "x$1" = xmv`. Before you add it, or delete it, see what it guards from. `safe` lost it on 2026-12-22 as an old habit, and let `!` and `(` through. STYLE.md, "Use `test` sparingly", says when it is needed; since that day, no name is in a long `test` here.
 8. **Joints.** A long pipe begins each line with its `|`: `style` sees that. A long chain of `&&` does the same, but not in an `if`, and only you can see it (2026-12-28).
 9. **Doubles in what is written about it.** A rule that stands twice in STYLE.md, or a comment that says a rule again, goes.
+10. **What files say in common** (2026-12-30). `style` reads one file at a time, and so do you, as long as each comes up on a day of its own. Read all of one kind in one sitting: `cat */build */*/build`. What three of them do by hand is a rule that is missing.
 
 `dl` is also what golf does when it goes too far: each branch had its options whole, one to a line, and was made to share them through a variable. It was shorter, and nobody could see any more what `dl -a` runs.
 
@@ -129,3 +130,47 @@ Weighed, and left as they are:
 - `ch`'s arithmetic. sndioctl adds and subtracts by itself, and would need no lock, but then the steps fall between whole percents.
 - The addresses of netdiag and of recipes, over 80 columns.
 - `np` and `wp`, the user's own.
+
+## How the fourth run went (2026-12-30)
+
+It went where no visit had been: between the files. Each of the 98 recipes was clean by itself, and `style` named nothing in them. In one sitting they turned out to say the same things again and again:
+
+| What they did by hand | How often | What does it now |
+|---|---|---|
+| wrote an address twice, to get a release and to ask for the newest | 52 times | a `*` in the address |
+| made a directory of the layout in `$D` | 38 | it is there |
+| built a library that is no package of its own | 58 libraries, in three ways | `part` |
+| joined archives into one library, in five lines | 7 | `whole` |
+| told pkg-config where all this lies, or bent its files | 13 | our `pkg-config` sees where each file is |
+| compiled a program of ours, and copied its page | 8 | `std`: the section of the page says the place |
+
+So the recipes have 2,289 lines, from 2,555, and `cmake` 755, from 695. random's has one.
+
+What found the most:
+
+- **The page that teaches it.** recipe(5) had the block to copy, "This is how nsxiv has libexif", and fourteen recipes had it, in one form or another. Where a page shows lines to copy, a rule is missing.
+- **The one that needs it most.** The X server's recipe builds fourteen parts, so it had the general rule already, in a loop of its own. The others had the short, special form. What the loop tested for (is it autoconf's or Meson's?) was no bloat: the first draft of `part` lacked it, and X's makers are moving from one to the other now.
+- **Asking of each exception what made it necessary.** Three recipes changed the `.pc` files of what they had just built, one of them then needed an exception to that, and the X driver three options against it. All of it went once `pkg-config` itself knew the place.
+- **What a later decision made dead.** The pages of sbase and ubase have come from `root` since 2026-12-28, and theirs are deleted; but eleven of our patches still changed them, in 59 hunks, on each of which the next commit of suckless's could have stopped an update. The pages of patches that are to be sent stay.
+- **Our C**, nine tenths of it written after the second visit, the only one that had looked at C: 5,000 lines, and nothing worse than `sizeof` in two manners. It had been written with the guides open, and with a test for each program.
+
+What shows that nothing changed:
+
+- Every address, asked by the old form and by the new one, side by side: seconds, and no build.
+- `makeall -cmp`, for one or two packages of each kind. All of them at once would have taken hours, and were refused, rightly: a build of hours waits for the user's word.
+- [setup](README.md#a-recipe-up-to-its-build), for the large ones: their parts are built, and their configure step runs, in minutes. What meson then would compile, of mesa and GTK, was the same by the old recipe and by the new, line by line.
+- Two models of one thing, fed the same random bytes: the shell's test was written anew that way, 40,000 texts.
+
+And what none of these showed: libX11's recipe, which no build had tried yet, would have stopped at its next release. The old one gave `xcb-proto` a real prefix, and nothing said why. Read once more, line by line against the new one, it did: libxcb asks pkg-config for a variable, the place of those modules, and runs them there. So `pkg-config` answers that too with the real place.
+
+Nor is a tool of the same day to be believed at its word: `setup -c` called mesa's old recipe "set up" as soon as its first part was made, and only the file that it should have left was missing.
+
+The patterns of the old blocks are in [muscle-memory](muscle-memory): they find 75 lines in 51 of the old recipes, and the hook names one that comes back.
+
+Weighed, and left as they are:
+
+- `--localstatedir` and `--runstatedir` in `std`: no package here uses either any more. They are two of the row that puts GNU's tree onto ours.
+- The tests: seven of them hold a terminal by `pty`, and four start an Xvfb, each in a few lines of its own, in two languages. A module for all would be longer.
+- `for i in $x; do echo usr/include/$i.h; done`, in the `rm` of six recipes: a list, and how it is written.
+- The question "Yes or No?" by dmenu, one line in four files. No comes first in three, and Yes in nsxiv's, which deletes: that is the user's to decide.
+- 21 recipes with a `ver`: their list of releases is at another address than the files, or the version has another form there.
