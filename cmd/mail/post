@@ -39,8 +39,13 @@ case $#,$from in
 	exit
 esac
 
+# the letter, and whoever stands on its Cc line, for curl
+d=`mktemp -d`
+trap 'rm -r $d' 0
+>$d/cc
+
 # C, as RFC 2047 wants the bytes of a letter
-LC_ALL=C awk -v from="$from" -v to="$1" \
+LC_ALL=C awk -v from="$from" -v to="$1" -v ccs=$d/cc \
 	-v date="`date '+%a, %d %b %Y %H:%M:%S %z'`" '
 # a line of the head, with its words outside ASCII in pieces
 # of 66 at most: after Reply-To: that is 76, all that a line may have
@@ -96,14 +101,29 @@ body { print; next }
 NR == 1 && /^From / { next }
 /^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / { last = "ours"; next }
 /^(Subject|Cc|Reply-To|In-Reply-To|References): / {
-	last = "yours"
+	last = /^Cc/ ? "cc" : "yours"
 	marks = /^Subject/ ? "" : ",<"
 	say($0)
+	if (last == "cc") cc = cc "," substr($0, 5)
 	next
 }
-/^[ \t]/ && last { if (last == "yours") say($0); next }
+/^[ \t]/ && last {
+	if (last != "ours") say($0)
+	if (last == "cc") cc = cc $0
+	next
+}
 { body = 1; print "" }
 !/^$/ { print }
-END { if (!body) print "" }' |
-	curl -sS -K $c --crlf --mail-rcpt "$1" -T - \
-		--mail-from `expr "$from" : '.*<\(.*\)>'`
+END {
+	if (!body) print ""
+	# a name in quotes can hold a comma
+	gsub(/"[^"]*"/, "", cc)
+	n = split(cc, a, ",")
+	for (i = 1; i <= n; i++) {
+		gsub(/.*<|>.*|[ \t]/, "", a[i])
+		if (a[i] ~ /^[^"\\]+@[^"\\]+$/)
+			print "mail-rcpt = \"" a[i] "\"" >ccs
+	}
+}' >$d/letter
+curl -sS -K $c -K $d/cc --crlf --mail-rcpt "$1" -T $d/letter \
+	--mail-from `expr "$from" : '.*<\(.*\)>'`

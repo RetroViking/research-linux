@@ -209,6 +209,8 @@ def names(h):
 	return [(a.display_name, a.addr_spec) for a in email.message_from_string(got[-2], policy=email.policy.default)[h].addresses]
 setmail("me@b.c", "a word", "Doe, John")
 afar('Cc: "Popa, Ștefan" <a@b>, Ion "cel Înalt" Popa <c@d>,x@y,"Zoë Öz"<e@f>, "Doe, John" <g@h>\n\nx\n', "you@b.c")
+ok("who is on the Cc line gets it", re.findall("RCPT TO:<(.*)>", " ".join(map(str, got))) and
+	{"you@b.c", "a@b", "c@d", "x@y", "e@f", "g@h"} == set(re.findall("RCPT TO:<([^>]*)>", " ".join(map(str, got)))))
 ok("names in quotes", names("Cc") == [("Popa, Ștefan", "a@b"), ("Ion cel Înalt Popa", "c@d"), ("", "x@y"),
 	("Zoë Öz", "e@f"), ("Doe, John", "g@h")])
 ok("your name with a comma", names("From") == [("Doe, John", "me@b.c")])
