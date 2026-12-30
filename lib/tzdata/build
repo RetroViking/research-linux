@@ -1,0 +1,12 @@
+# the zone of this computer alone, as laws change its hours
+ver='tag https://github.com/python/tzdata'
+
+# each computer has its own
+up() { :; }
+
+build() {
+	z=`readlink /etc/localtime`
+	mkdir -p $D/etc/${z%/*}
+	curl -fLo $D/etc/$z \
+		https://raw.githubusercontent.com/python/tzdata/$v/src/tzdata/$z
+}

@@ -37,14 +37,13 @@ That is a link, so that a program can also read the zone's name, as Firefox does
 To change it:
 .IP
 .nf
-z=Europe/Rome
-u=https://raw.githubusercontent.com/python/tzdata/master/src
-cd /etc && doas mkdir \-p zoneinfo/${z%/*} &&
-doas curl \-fo zoneinfo/$z $u/tzdata/zoneinfo/$z &&
-doas ln \-sf zoneinfo/$z localtime
+doas ln \-sf zoneinfo/Europe/Rome /etc/localtime
+/usr/src/makeall tzdata
 .fi
 .IP
 What runs already keeps the old zone.
+.IR Makeall (8)
+also brings the new hours, when a law changes them.
 .TP
 LANG
 en_US.UTF-8. musl takes any name, and has English and UTF-8 alone.
