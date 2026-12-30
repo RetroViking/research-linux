@@ -74,8 +74,6 @@ show(struct proc *p)
 	if (!aflag && !Aflag && !dflag) {
 		if (!xflag && mytty && strcmp(mytty, tty))
 			return;
-		if (!xflag && !mytty)
-			strcpy(tty, "?");
 		if (euid != geteuid())
 			return;
 	}

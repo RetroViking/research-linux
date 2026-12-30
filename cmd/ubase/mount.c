@@ -228,7 +228,7 @@ int
 main(int argc, char *argv[])
 {
 	char *type = NULL, *source = NULL, *target;
-	int aflag = 0, oflag = 0, c, ret;
+	int aflag = 0, oflag = 0, ret;
 	struct mntent *me;
 	FILE *fp;
 
@@ -271,10 +271,10 @@ main(int argc, char *argv[])
 	if (aflag)
 		return all(type);
 	if (!argc) {
-		if (!(fp = fopen("/proc/mounts", "r")))
+		if (!(fp = setmntent("/proc/mounts", "r")))
 			eprintf("/proc/mounts:");
-		while ((c = getc(fp)) != EOF)
-			putchar(c);
+		while ((me = getmntent(fp)))
+			printf("%s on %s\n", me->mnt_fsname, me->mnt_dir);
 		return 0;
 	}
 

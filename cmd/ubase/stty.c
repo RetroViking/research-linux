@@ -155,8 +155,7 @@ enum {
 	CRT = 1024,
 	DEC = 2048,
 	NL = 4096,
-	COOKED = 8192,
-	DEF = 16384
+	COOKED = 8192
 };
 
 struct mode {
@@ -197,10 +196,10 @@ static const struct mode modes[] = {
 	{"cs5",      CTRL,  CS5,     CSIZE,   0,      0},
 	{"cs6",      CTRL,  CS6,     CSIZE,   0,      0},
 	{"cs7",      CTRL,  CS7,     CSIZE,   0,      0},
-	{"cs8",      CTRL,  CS8,     CSIZE,   0,      DEF},
+	{"cs8",      CTRL,  CS8,     CSIZE,   0,      0},
 	{"cstopb",   CTRL,  CSTOPB,  0,       0,      BOOL},
 	{"hup",      CTRL,  HUPCL,   0,       0,      BOOL|DUP},
-	{"hupcl",    CTRL,  HUPCL,   0,       0,      BOOL|DEF},
+	{"hupcl",    CTRL,  HUPCL,   0,       0,      BOOL},
 	{"parenb",   CTRL,  PARENB,  0,       0,      BOOL|PASS8|LITOUT},
 	{"parodd",   CTRL,  PARODD,  0,       0,      BOOL},
 
@@ -217,7 +216,7 @@ static const struct mode modes[] = {
 	{"iutf8",    IN,    IUTF8,   0,       0,      BOOL|SANE},
 	{"ixany",    IN,    IXANY,   0,       0,      BOOL|INSANE|DECCTLQ},
 	{"ixoff",    IN,    IXOFF,   0,       0,      BOOL|INSANE},
-	{"ixon",     IN,    IXON,    0,       0,      BOOL|DEF},
+	{"ixon",     IN,    IXON,    0,       0,      BOOL},
 	{"parmrk",   IN,    PARMRK,  0,       0,      BOOL},
 	{"tandem",   IN,    IXOFF,   0,       0,      BOOL|DUP},
 
@@ -669,16 +668,30 @@ keytostr(cc_t key)
 	return buf;
 }
 
-static int
-isdefault(int flags)
+/* what v7's printed, and in its words */
+static void
+prmodes(struct termios *m)
 {
-	if (flags & (SANE | INSANE))
-		return (flags & SANE) || !(flags & INSANE);
-	return flags & DEF;
+	printf("speed %s baud\nerase = '%s'; ", baudtostr(cfgetospeed(m)),
+	       keytostr(m->c_cc[VERASE]));
+	printf("kill = '%s'\n", keytostr(m->c_cc[VKILL]));
+	if (m->c_cflag & PARENB)
+		printf(m->c_cflag & PARODD ? "odd " : "even ");
+	if (!(m->c_lflag & ICANON))
+		printf(m->c_lflag & ISIG ? "cbreak " : "raw ");
+	if (m->c_iflag & ICRNL)
+		printf("-nl ");
+	if (m->c_lflag & ECHO)
+		printf("echo ");
+	if (m->c_iflag & IUCLC)
+		printf("lcase ");
+	if ((m->c_oflag & TABDLY) == TAB3)
+		printf("-tabs ");
+	printf("\n");
 }
 
 static void
-displaysettings(struct termios *m, int all)
+displaysettings(struct termios *m)
 {
 	const struct key *kbd = keys;
 	const struct mode *mod = modes;
@@ -690,52 +703,39 @@ displaysettings(struct termios *m, int all)
 	in = cfgetispeed(m);
 	out = cfgetospeed(m);
 	if (!in || in == out) {
-		if (all || out != B38400)
-			printtoken("speed %s baud;", baudtostr(out));
+		printtoken("speed %s baud;", baudtostr(out));
 	} else {
 		printtoken("ispeed %s baud;", baudtostr(in));
 		printtoken("ospeed %s baud;", baudtostr(out));
 	}
-
-	if (all) {
-		if (ioctl(STDIN_FILENO, TIOCGWINSZ, &winsize))
-			eprintf("TIOCGWINSZ <stdin>:");
-		printtoken("rows %u;", winsize.ws_row);
-		printtoken("columns %u;", winsize.ws_col);
-	}
+	if (ioctl(STDIN_FILENO, TIOCGWINSZ, &winsize))
+		eprintf("TIOCGWINSZ <stdin>:");
+	printtoken("rows %u;", winsize.ws_row);
+	printtoken("columns %u;", winsize.ws_col);
 	printtoken("\n");
 
-	if (all || m->c_line != 0) {
-		linestr = linetostr(m->c_line);
-		if (linestr)
-			printtoken("line = %s;", linestr);
-		else
-			printtoken("line = %u;", (unsigned)(m->c_line));
-	}
-	if (all || (m->c_cc[VMIN] != 1 && !(m->c_lflag & ICANON)))
-		printtoken("min = %u;", (unsigned)(m->c_cc[VMIN]));
-	if (all || (m->c_cc[VTIME] != 0 && !(m->c_lflag & ICANON)))
-		printtoken("time = %u;", (unsigned)(m->c_cc[VTIME]));
+	linestr = linetostr(m->c_line);
+	if (linestr)
+		printtoken("line = %s;", linestr);
+	else
+		printtoken("line = %u;", (unsigned)(m->c_line));
+	printtoken("min = %u;", (unsigned)(m->c_cc[VMIN]));
+	printtoken("time = %u;", (unsigned)(m->c_cc[VTIME]));
 	printtoken("\n");
 
 	for (; kbd->op; kbd++)
-		if (all || m->c_cc[kbd->index] != kbd->sanevalue)
-			printtoken("%s = %s;", kbd->op,
-			           keytostr(m->c_cc[kbd->index]));
+		printtoken("%s = %s;", kbd->op,
+		           keytostr(m->c_cc[kbd->index]));
 	printtoken("\n");
 
 	for (; mod->op; mod++) {
 		if (!(bitsp = bits(mod->type, m)) || (mod->flags & DUP))
 			continue;
 		mask = mod->clear ? mod->clear : mod->set;
-		if ((*bitsp & mask) == mod->set) {
-			if (all || !isdefault(mod->flags))
-				printtoken("%s", mod->op);
-		}
-		else if (mod->flags & BOOL) {
-			if (all || isdefault(mod->flags))
-				printtoken("-%s", mod->op);
-		}
+		if ((*bitsp & mask) == mod->set)
+			printtoken("%s", mod->op);
+		else if (mod->flags & BOOL)
+			printtoken("-%s", mod->op);
 	}
 	printtoken("\n");
 }
@@ -846,8 +846,10 @@ main(int argc, char *argv[])
 			printf("%s %s\n", baudtostr(in), baudtostr(out));
 	}
 
-	if ((aflag || !argc) && !gflag)
-		displaysettings(&mode, aflag);
+	if (aflag)
+		displaysettings(&mode);
+	else if (!argc && !gflag)
+		prmodes(&mode);
 
 	return 0;
 
