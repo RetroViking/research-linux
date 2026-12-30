@@ -8,7 +8,7 @@ All that we have collected to read, and what each is for. The tests and [STYLE.m
 cd ~/projects/distro/doc; grep -i <word> * c-style/*
 ```
 
-All these addresses answered on 2026-12-30, but for one, which says so.
+All these addresses answered on 2026-12-31, but for one, which says so.
 
 ## v7, and the people who made it
 
@@ -117,6 +117,18 @@ v7's own source and makefiles, and Plan 9's, whose C is prettier than sbase's, t
 - [OpenBSD's style(9)](https://man.openbsd.org/style.9) (`openbsd-style.9`)
 - [Linux's coding style](https://www.kernel.org/doc/html/latest/process/coding-style.html) (`linux-coding-style`)
 - [Go at Google](https://go.dev/talks/2012/splash.article), on what a large program costs (`go-at-google`)
+
+## To send a patch
+
+What each project wants, of a patch and of what an AI has made, read on 2026-12-31. For test 07, before a letter is written. Where nothing is said, as by dash, vis, plan9port, cmus and ScanTailor, its last ten commits show the manner.
+
+- **Not from an AI**: [musl](https://musl.libc.org/contributing.html), "a strictly no-AI and clear-provenance project", since December 2026: no code, no text and no letter. A fault that an AI has found may be told, at once as such, and in a person's own words. [newsraft](https://codeberg.org/newsraft/newsraft/src/branch/main/doc/contributing-change.md) wants no "AI slop".
+- **The fault, and no patch**: OpenBSD has no rule, but [Theo de Raadt](https://lwn.net/Articles/1064541/) said on its list, in March 2026, that nobody can give the rights to what a machine wrote. [What a report should have](https://www.openbsd.org/report.html).
+- **Only if you say so**: [GLib](https://gitlab.gnome.org/GNOME/glib/-/blob/main/CONTRIBUTING.md), in the issue, and not on a line of the commit; [libtiff](https://gitlab.com/libtiff/libtiff/-/blob/master/CONTRIBUTING.md), with the tool's name, and an issue before the patch; [mesa](https://docs.mesa3d.org/submittingpatches.html), by a line `Generated-by: LLM`, and all text in a person's own words.
+- **Linux**: [a person signs, and answers for it](https://www.kernel.org/doc/html/latest/process/coding-assistants.html), and the AI never sends anything itself. 7,541 commits have a line as `Assisted-by: Claude:claude-opus-5-6`, which `checkpatch.pl` does not know yet. [How to send](https://www.kernel.org/doc/html/latest/process/submitting-patches.html).
+- **suckless**: [faults to dev@, and patches alone to hackers@](https://suckless.org/community/). No rule on AI: [a long report by Claude](https://lists.suckless.org/dev/2610/36046.html) on dwm, dmenu and st was passed on to all in October 2026, and what was true in it was mended.
+- **Firefox**: [as from anybody](https://firefox-source-docs.mozilla.org/contributing/ai-coding.html), and who sends it answers for it.
+- **awk**: [a pull request to `staging`](https://github.com/onetrueawk/awk), after `oldawk=nawk make check`. **ffmpeg**: [to ffmpeg-devel, or on code.ffmpeg.org](https://ffmpeg.org/developer.html).
 
 ## What moves without us
 

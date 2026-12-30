@@ -174,6 +174,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
 
 ## 07: true to what it says
 
+- **A report to other makers is a letter, ready to go** (2026-12-31). 67 of them waited in a list, in
+  our own words, and a quarter were out of date. Now each is seen on its makers' newest source, and
+  written as they want it. And what we send is the very patch that we carry, so that ours goes by
+  itself once they take it.
 - **Each file has a meaning** (2026-12-22). hier(7) named the directories. Now it says of each file
   what it is for, and `makeall` holds the page against the disk. A file that nobody can explain
   goes.

@@ -19,7 +19,7 @@ Test 05 looks for what is broken. This one looks for what works, but only becaus
   	/usr/lib/firefox/browser/*.ja >/dev/null &
   ```
   Tried on a hidden screen, from a cold disk: with a login after 8 seconds Firefox took 4, and after 3 seconds 9. It runs once, and ends. v7 did the same for its compiler, by the sticky bit. Against it speaks the user's rule, that nothing needless starts by itself, and that a login within the first second takes 4 seconds, not 2, as the two share the disk. An SSD would do more than this, for every program and every build, without a line. Shall the line go in?
-- *First*, as it goes with the next build of musl: **a name asked for with no network** (2026-12-30). With the Wi-Fi off, each program that looks up an address waits 5 seconds before it says so: `mail`, `git`, `curl`. The kernel answers at once that the question cannot leave, but musl does not look, and waits for a reply. Some five lines in its `res_msend.c` mend this for all of them. Tried on a copy: 5.01 seconds became 0.00, and with a network nothing changed. Against it: one more patch to carry, until its makers take it (they mended a like case in 2022), and 9 minutes for musl; a static program has it only once it is built again. And whoever asks just as the Wi-Fi comes back gets a no at once, where today musl asks again after 2.5 seconds, and can get through. Shall it go in?
+- *First*, as it goes with the next build of musl: **a name asked for with no network** (2026-12-30). With the Wi-Fi off, each program that looks up an address waits 5 seconds before it says so: `mail`, `git`, `curl`. The kernel answers at once that the question cannot leave, but musl does not look, and waits for a reply. Some five lines in its `res_msend.c` mend this for all of them. Tried on a copy: 5.01 seconds became 0.00, and with a network nothing changed. Against it: one more patch to carry, and for good, as its makers take nothing that an AI wrote ([REFERENCES.md](../REFERENCES.md), "To send a patch"), unless they mend it themselves, as a like case in 2022; and 9 minutes for musl; a static program has it only once it is built again. And whoever asks just as the Wi-Fi comes back gets a no at once, where today musl asks again after 2.5 seconds, and can get through. Shall it go in?
 
 ## How to look
 
@@ -199,7 +199,7 @@ Weighed, and left as they are:
 
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each. Of the commits of two years, 5 of dwm's 24, 1 of st's 11 and none of dmenu's 11 would have met them, each in a line or three. Splitting 5,500 lines would save little of that.
 - `makeall -n` says that a release is out, not whether our patches survive it. A conflict stops its own package alone, and the installed one stays.
-- sbase stays suckless's, for all its 52 patches: "Patching" has the count. What made ubase ours was that its makers had stopped.
+- sbase stays suckless's, for all its 54 patches: "Patching" has the count. What made ubase ours was that its makers had stopped.
 - Claude's check of its own commands knows only the repository in which a session starts, so it holds each `git push` in `/usr/src` once: 91 of 116 such answers in the three days to 2026-12-30. To start there should end it, by the documentation, but Claude's memory lies under the directory where it starts. So push once, when the work is done.
 - `boot` does not run at each login, at the user's word: nothing needless should. The first session of Claude's after a boot runs it, by a hook, since 2026-12-25.
 

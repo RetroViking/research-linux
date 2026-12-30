@@ -183,7 +183,8 @@ to see the difference show.
   `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
-  some 7,000 in a minute. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and
+  some 7,000 in a minute. A name is that of a kind of question: `files` has `cp`, `mv`, `ln` and `rm`, and `tree` `ls` and
+  `find`. A wrong one prints them all. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and
   `nroff`, all in one boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
   filters that have nothing to do, and must give back each byte. For the others it is GNU's commands,
   whose source it gets, and makes once, in four
@@ -219,6 +220,11 @@ loads a library, after a visit that made libraries smaller.
 
 `try strace -f -z -e trace=file command` says the opposite: what a program does open. So what is
 installed beside it, and never opened, has no reader (2026-12-29: nine files of Firefox).
+
+## What /lib holds
+
+`libs` counts the libraries, and says how many each program loads as it starts, which have one user alone, and which none:
+for test 03, and the README's "Where we go".
 
 ## Who asks for a header
 
