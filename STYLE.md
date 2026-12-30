@@ -147,7 +147,8 @@ will do:
    to `sh`. The rest keep it, as Go and Python start no file without one, and `pkill` knows a
    script by its name only with one. Easily taken for v7's, and not: `${x:-y}` (it's `${x-y}`),
    `[!a]`, `~`, `set -f`, `read -r`, `read x <file`, `test -e`, and a blank in `${x+a b}` without
-   quotes. v7's shell itself says so, as it runs here: see "What to read".
+   quotes. v7's shell itself says so, as it runs here: run the script in it, and do not judge
+   by eye.
 2. **v7's, in spirit.** Where the letter brings more trouble, or code that is harder to
    understand (`sendto`, `transadd`, `xdg-open`). What v7 lacks by design stays out. What it
    lacks by accident comes in: what its makers meant to have, as their own source shows. One
@@ -512,20 +513,4 @@ Forks and pipes are expensive. Before writing a "pipe of death" (`sed | awk | so
 
 ## What to read
 
-All that helps with style is named here, so that none is missed. Read what your job needs, before you write.
-
-**For scripts:**
-
-- v7's own: `calendar`, `lorder`, `man`, `nohup`, `plot`, `rc` and `spell` are the ones to copy. They're in v7's archive (`tests/README.md` says how to get it): `tar -xOf /usr/src/tests/v7/v7.tar.gz bin/spell`.
-- Bourne's shell tutorial, `/usr/doc/shell`. His layout is second to none: it's part of the shell's philosophy, as indentation is of Python's.
-- [tests/v7/commands.md](tests/v7/commands.md): what v7's shell and commands had, what is often taken for theirs, and where ours differ. For the first two mantles. What it leaves in doubt, v7 itself answers in some six seconds: `tests/v7/ask 'command'`.
-- v7's shell itself, which runs here: Geoff Collyer's port, `v7sh.tar`, from his site or its copy on [Sven Mascheck's page](https://www.in-ulm.de/~mascheck/bourne/index.html), built in `~/local/src/v7_shell`. A script of the first two mantles is run in it, not judged by eye, and compared with itself in dash (`WITH`, in `tests/README.md`). It isn't v7's to the letter: it takes `#` comments and `set -a`, and its `*` matches `.profile`, as the 9th Edition's did, where v7's wanted the dot written. Not with its `-n`: that runs no command, `read` neither, so a `while read` never ends.
-- `jsh`, Heirloom's shell, for the third: `jsh -n` refuses what Korn added, and `${x#y}` and `${x%y}` too, which this mantle has: take those out of a copy first. It's for checking, not for use. It builds in seconds from github.com/eunuchs/heirloom-project (`heirloom/heirloom-sh`), with `CC='gcc -std=gnu89 -fcommon -w -D_GNU_SOURCE -Dsbrk=xsbrk'`, `sigsegv_stack[SIGSTKSZ]` in `fault.c` given a number, and, as musl's sbrk gives no memory, this line at the end of `setbrk.c`: `void *xsbrk(intptr_t n) { static char a[1<<24], *p = a; return (p += n) - n; }`. It passes much that isn't v7's.
-- `bourne`, Sven Mascheck's history: which feature came with which Bourne shell.
-- `sh-tricks`, Rich Felker's [sh tricks](http://www.etalabs.net/sh_tricks.html): what POSIX sh can do safely, without bash: printing, reading lines, quoting, `find` with odd names. Before a script that takes input or file names it doesn't control.
-- `mistakes`, Pádraig Brady's [common shell script mistakes](https://www.pixelbeat.org/programming/shell_script_mistakes.html): `$?` where `if` would do, a file tested for what its program does by itself, and what a loop costs beside one program. He writes for every system, so his `$( )`, `>&2`, `printf` and quotes on everything are not for here.
-- [oasis's `/etc`](https://github.com/oasislinux/etc), and Morpheus's rc: their authors have very good taste, and write from old Unix, not from a man page.
-
-**For C:** the guides named in "Writing code", v7's own source and makefiles, and 9base, whose C is prettier than sbase's, though both are good.
-
-`bourne`, `sh-tricks`, `mistakes`, `x-hack` and the C guides (`c-style/`) are saved in `~/projects/distro/doc`, as sites go down.
+[REFERENCES.md](REFERENCES.md) names all that helps with style, under "To write scripts" and "To write C", so that none is missed. Read what your job needs, before you write.

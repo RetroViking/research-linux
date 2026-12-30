@@ -10,70 +10,36 @@ Many others have asked what a minimalist distro is, and have put real work into 
 - packages already built, as Void's Firefox for musl, which took us way too long to think of;
 - where we have the upper hand: useful to know too, and not to take for granted, but to take further. It boots in 3 seconds, where Arch took 10: how fast are the others, and can it go below?
 
-## The other systems
+[REFERENCES.md](../REFERENCES.md) names all that there is to read for this, and what each has taught us: "Plan 9" first, then "The other small systems", then "Programs to take, and to avoid". What you learn from one goes into its line there.
 
-- Plan 9 comes first: with it, the group that had made v7 at Bell Labs began again, Ken Thompson among them. "Graphics and networking were added to UNIX well into its lifetime and remain poorly integrated and difficult to administer", says the paper that presents it (`sys/doc/9.ms`), and those are the parts that we add too. So where v7 is silent, ask how they did it. Where v7 has an answer, v7's stays: neither `rc` for `sh`, nor `mk` for `make`.
-  - The system: <https://github.com/plan9foundation/plan9>. The commands are in `sys/src/cmd`, the scripts in `rc/bin`, the pages in `sys/man`, and the papers, which give the reasons, in `sys/doc`. Its history goes from 1992 to 2015, in a clone of 181 MB: `git log -p` on one program shows what changed, and when, but never says why.
-  - Its programs, on Linux: <https://github.com/9fans/plan9port>, which still lives. Our `nroff` and `tbl` come from it.
-  - 56 of these alone, whose C STYLE.md praises: <https://git.suckless.org/9base>, unchanged since 2019.
-  - 9front, by others, who have carried Plan 9 on since 2011, with today's sound cards and Wi-Fi: <http://9front.org>. Its server breaks off a clone, but the image of a release has the whole source, 11,000 files in 250 MB: `curl http://9front.org/iso/9front-11952.amd64.iso.gz | gzip -d >iso; try 7z x -osrc iso sys/src sys/doc sys/man rc cfg`. Our `tar` refuses that image, as it gives its own size without its path tables.
+## Waits
 
-  Read on 2026-12-30, scripts, papers and the names of all commands:
+- *First*: **`src`, Plan 9's** (2026-12-30). `man cat` says what cat does, and `src cat` would open how: its source. In v7 that was always /usr/src/cmd/cat.c, but here cat is in sbase, and mount in ubase, and only the packages' lists know. In Plan 9 nearly each page ends by saying where the source is, and `src` opens it. Ten lines of shell: they found the file itself for some 150 of our 187 commands, and the directory for the others. Shall it be in /bin?
 
-  - All their computers follow one tree, and what is of one alone is in `/cfg/<name>`. Ours do too since that day, by `/etc/drivers`.
-  - Thirty-seven of our commands have a namesake there in C: 14,611 lines, and ours 11,884. So there is nothing smaller to take. For the other 126 the answer is most often a file that one reads (`/dev/sysname`, `/dev/user`), a window that scrolls (`less`, the shell's history), or that the job is not there.
-  - Nearly each of their pages ends by saying where the source is, and `src` opens it: `TODO.txt` asks for it.
-  - `lookman` finds the pages that have all the words you name. Here `grep -il word /usr/man/man?/*` does.
-  - 9front's `play` hands each kind of sound to a filter of its own, which writes to `/dev/audio`, and its hotplug is a table in a script, as ours. It has no Bluetooth.
-- oasis, static throughout: <https://github.com/oasislinux/oasis>, and its start scripts, in Plan 9's rc: <https://github.com/oasislinux/etc>. Its maker mends suckless's commands in forks, which no search for patches finds: `tail -m` was wrong here until 2026-12-30, two days after he had mended it. So each time, `git log --no-merges suckless/master..origin/oasis` in <https://github.com/michaelforney/sbase>, and the same in his `ubase` (its `origin/master`).
-- Clear Linux, archived since 2025, whose [patches to the kernel](https://github.com/clearlinux-pkgs/linux) are for speed, that of the start too (0109, 0112, 0122).
-- KISS: <https://codeberg.org/kiss-community>, where `repo` and `community` hold the recipes, `kiss` is its `makeall`, and `init` what runs at boot. The first ones, at <https://github.com/kisslinux/>, are archived, with nothing new since April 2024. Its Firefox is built without D-Bus.
-- CRUX, whose recipes are the most like ours: <https://git.crux.nu/ports/core>, with `opt` and `xorg` beside it, and <https://git.crux.nu/tools/pkgutils.git> the tools. Read whole on 2026-12-28: `pkgmk` makes one package, in 1,008 lines of bash, begun in 2000, and knows none by its name. What is odd about one is beside its recipe, in a file `.nostrip` (6 of 602), `pre-install` or `post-install` (27), and each recipe spells out its own `configure` and `rm`, 28 lines on average, where ours have 24. A person writes each new version into it, looks with `revdep` for what a new library broke, and builds that again, where `makeall` does all three.
-- Morpheus: <https://git.2f30.org/morpheus/>, <https://git.2f30.org/fs/> and [its file list](https://git.2f30.org/fs/files.html). `git://git.2f30.org` answers no clone (2026-12-23): read it on the web. The others clone in seconds.
-- Iglunix, which has no GNU program but `make`, by its own word: <https://github.com/iglunix/iglunix>. Its README has a table of what it takes in the place of each, such as byacc for `bison`, and OpenBSD's `m4`. It builds the kernel so, with `YACC=yacc`, though an old one (6.1). For "GNU's tools", in our README.
-- All that run on musl, twenty-five of them: <https://wiki.musl-libc.org/projects-using-musl>. Each has met what musl breaks, and its patches are there to take.
-- Chimera, on musl, with LLVM and FreeBSD's commands: <https://github.com/chimera-linux/cports>. It builds a new kernel (7.3.9) with FreeBSD's tools and one patch, for `date`, but takes GNU's `make`, `sed`, `find`, `tar` and `bison` for it.
-- stal/IX, static to the last program, GNOME, mesa and Firefox too: <https://github.com/stal-ix/ix>. What a program there would load by its name, as a graphics driver, is linked into it, and [some 200 lines](https://github.com/stal-ix/ix/tree/main/pkgs/lib/dlfcn) in the place of the loader find it in a table. It is for Wayland alone, and its Firefox was nine months old on 2026-12-27.
-- FreeBSD, for what Linux has only large: its `virtual_oss` plays on Bluetooth headphones in 1,800 lines of C and an encoder, without BlueZ or D-Bus: <https://github.com/freebsd/freebsd-src/tree/main/lib/virtual_oss/bt>.
-- sinit with daemontools, from nothing: <https://troubleshooters.com/linux/diy/suckless_init_on_plop.htm> (random info I found while googling)
+## The spirit and the letter
 
-Their trees come whole, in two seconds for six of them, and in 7 and 17 for the two of Plan 9. These two hold 520 MB, so not in `/tmp`, which is memory. Asking git for one file at a time takes longer:
+We make v7 as it would be today, so what matters most is how its makers thought when the times changed. They have left two short texts on it, both saved in `~/projects/distro/doc`:
 
-```
-for r in plan9foundation/plan9 9fans/plan9port chimera-linux/cports stal-ix/ix oasislinux/oasis iglunix/iglunix
-do	mkdir -p $r
-	curl -L https://codeload.github.com/$r/tar.gz/HEAD | tar -xzf - -C $r --strip-components 1
-done
-```
+- `plan9-commands`, the table from UNIX's commands to Plan 9's. A program was there, often, because the last job had been a program too, and nobody had asked: `yes` is `while() { echo y }`, and `kill` a script of seven lines, which prints what to type. Ask it of our own commands that v7 did not have, as nothing forbids us there: `cut` is `awk -F`, `head` is `sed 10q`, `paste` is `pr -m`, and which else?
+- `rc`, on their new shell. It says of each thing in Bourne's what was wrong with it, and what they kept.
 
-The patches that Void, Alpine and Chimera (and KISS, oasis and Iglunix) have for our packages, 741 of them, were read so by name on 2026-12-25, and the likely ones in full. One was news to us: gcc's, for `std::locale("")`. What each has mended since then, GitHub says in a second: `https://api.github.com/repos/chimera-linux/cports/commits?since=2026-12-30T00:00:00Z&per_page=100`.
+Nothing in them has to come here: where v7 has an answer, v7's stays, `yes` too. They are for the question that no rule answers: what would they have done?
 
-The start was timed on 2026-12-30, by the kernel's log and by when each process began (`/proc/*/stat`): the kernel took 1.5 seconds, `rc` 1.4, and X, after the password, 2.4, nearly all of it the arm of the disk. A cold disk is had by `echo 3 >/proc/sys/vm/drop_caches`, as root, and Xvfb stands in for X. So what comes after the login is where the seconds are.
+## Reading the others
 
-What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job. And the options that each gives to a package, ours beside theirs: on 2026-12-27 that showed in an hour what 741 patches had not. Meson makes the build that developers debug, unless it is told `--buildtype=release`, as KISS tells it 45 times. We never had, so 44 packages carried tables that were thrown away, and the graphics driver its assertions. Sixty-five packages were compared that day, and X's libraries on 2026-12-30, with Chimera's and CRUX's: nothing there would change ours. Compare again what a release has rewritten.
+What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job. And the options that each gives to a package, ours beside theirs: on 2026-12-27 that showed in an hour what 741 patches had not. Meson makes the build that developers debug, unless it is told `--buildtype=release`, as KISS tells it 45 times. Sixty-five packages were compared that day, and X's libraries on 2026-12-30, with Chimera's and CRUX's: nothing there would change ours. Compare again what a release has rewritten.
+
+REFERENCES.md says how to get their trees whole, in seconds.
+
+The patches that Void, Alpine and Chimera (and KISS, oasis and Iglunix) have for our packages, 741 of them, were read so by name on 2026-12-25, and the likely ones in full. One was news to us: gcc's, for `std::locale("")`. The end of REFERENCES.md says how to ask what each has mended since then.
 
 It also shows where we are ahead. musl gives a thread a stack of 128 KB. Chimera mends 36 packages for it, one by one, and one patch of ours to musl does it for all.
 
+The start was timed on 2026-12-30, by the kernel's log and by when each process began (`/proc/*/stat`): the kernel took 1.5 seconds, `rc` 1.4, and X, after the password, 2.4, nearly all of it the arm of the disk. A cold disk is had by `echo 3 >/proc/sys/vm/drop_caches`, as root, and Xvfb stands in for X. So what comes after the login is where the seconds are.
+
 ## Better software
 
-- <https://suckless.org/rocks/> and <https://wiki.musl-libc.org/alternatives>: small programs and libraries, by what they do
-- <https://github.com/173duprot/harm-less>: the same, the best first, by one person's taste, not updated since 2023
-- <https://suckless.org/sucks/>, and its page on [systemd](https://suckless.org/sucks/systemd/): what to avoid, why, and what to take in its place
-- <https://suckless.org/faq/>: why they don't like autoconf
-
 A name on a list is only a lead: see that it still lives, and that it does what ours does. herbe, for example, shows notes without D-Bus or a daemon, in 220 lines, but one after another, where `ch` replaces its own as the volume changes: xnotify, in 2,200, says that it can do that too, but opens a new window each time, and leaves out a word wider than itself. So try the very thing that you would choose it for, beside ours, before you propose it.
-
-Who has a program built already, or a recipe for it, [Repology](https://repology.org) says, for all systems at once:
-
-```
-curl https://repology.org/api/v1/project/scantailor-advanced | tr , '\012' | sed -n 's/.*"repo": *"\([^"]*\).*/\1/p' | sort -u
-```
-
-Pages for `man`, of any program that Arch has, come finished from https://man.archlinux.org/man/mpv.1.raw, and `page`, in a recipe, brings them.
-
-Those on musl are `alpine_*`, `chimera`, `adelie_current` and `kiss_*`. It knows Void's packages for glibc alone, so ask Void's musl index too, as cmake's `void` does. ScanTailor is on none of them (2026-12-25).
-
-The pages of small sites are saved in `~/projects/distro/doc`, as sites go down: `init`, `autoconf`, `musl`, `rocks`, `sucks`, `harm-less`.
 
 ### Weighed, and left
 

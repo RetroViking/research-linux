@@ -6,7 +6,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 
 **sh** (the Bourne shell, 17 KB):
 - control: `if … then … elif … else … fi`, `for i in …`, `for i do` (the arguments), `while`, `until`, `case … in a|b) …;; esac`, `{ … }`, `( … )`, `&&`, `||`, `&`. `^` is a pipe, as `|`.
-- it isn't a guess: v7's shell runs here (`../../STYLE.md`).
+- it isn't a guess: v7's shell runs here ([REFERENCES.md](../../REFERENCES.md)).
 - built in: `: . break continue cd eval exec exit export login newgrp read readonly set shift times trap umask wait`. `set` takes `-e -k -n -t -u -v -x`.
 - not built in: `test` (`/bin/test`, whose source answers to `[` too, though v7 had no link of that name; here `/bin/[` is that link), `echo` (`/bin/echo`), `pwd`, `kill`.
 - an error ends the line it is in: `${x:-y}` is a `bad substitution`, `$((1+1))` and `f() {` are syntax errors, `! true` is `!: not found`, `export Q=1` is `not an identifier`, and `set -f` a `bad option`.
@@ -136,6 +136,6 @@ done
 | `iostat` `pstat` | the tables of v7's kernel: `/proc` has ours |
 | `sp` | it put short lines beside each other, to save paper: `pr -4 -t` makes columns |
 | `egrep` `fgrep` `sum` `tabs` | `grep -E` and `-F`, `cksum`; a terminal has its tabs |
-| `osh` | to come: `TODO.txt` |
+| `osh` | put off, with `jsh`: [01](../01-v7ification.md), "Waits" |
 | `at` `diff3` `factor` `primes` `look` `spell` `units` | nobody has asked for them |
 | `arithmetic` `backgammon` `banner` `bcd` `bj` `checkers` `chess` `ching` `cubic` `hangman` `maze` `moo` `ppt` `quiz` `reversi` `ttt` `ttt.k` `words` `words1` `wump` | games, half of them without their source; `fortune` is here, as `setbg` runs it |

@@ -1,42 +1,68 @@
 # Tests
 
-What Claude Code checks and improves in the system, one test a session. Each numbered file
-is a test: what to do, in full. `log` holds a line for each one done, the last at the end.
+What Claude Code checks and improves in the system, one test a session. Each numbered file is a test: what to do, in full.
 To run one, tell Claude "do the next test", or name it: "do test 03".
+
+Each kind of knowledge has one place, so that nothing is told twice:
+
+| What | Where |
+|---|---|
+| how to look, and the traps | the file of the test, by subject, and not visit by visit |
+| what is left to do, or waits for the user's word | the file of the test that will do it, under "Waits" |
+| what was tried, and why it stays as it is | the same, under "Weighed" |
+| what has grown, and why that is better | [CHANGELOG.md](../CHANGELOG.md) |
+| what there is to read | [REFERENCES.md](../REFERENCES.md) |
+| which test comes next, and the numbers to compare | `log`, a line for each test done, the last at the end |
+
+Until 2026-12-30 each line of `log` told all that the visit had found: `git show 686a0f58:tests/log`.
 
 ## What Claude does
 
-1. Read `../README.md` and `../STYLE.md`, unless they're loaded already, as `CLAUDE.md` does.
+1. Read `../README.md`, `../STYLE.md` and `../CHANGELOG.md`, unless they're loaded already, as `CLAUDE.md` does. Then read
+   `../REFERENCES.md`, whole: a test names the part that it begins with, and what helps is often in another.
 2. Pick the test: the one named, or else by the last line of `log`. If it says `begun`, that
    test was cut short: go on with it, from its notes (`PLAN.md`, if it wrote one) and
    `git log` since that day. If not, take the test after it, and the first one after the
    last, or when `log` is empty. Do one test a session, no more.
-3. If the test is a new one, and `PLAN.md` is here from an earlier one, move what is still
-   open in it to the project's `TODO.txt` (in `~/projects/distro`), but for what was decided
-   against, and delete it.
+3. If the test is a new one, and `PLAN.md` is here from an earlier one, move what is still open in it to the test that it
+   belongs to, but for what was decided against, and delete it.
 4. Add a line to `log`, such as `2026-12-22 01 begun`, and commit it.
-5. Do the test, by the global `CLAUDE.md`'s rules: fix the bugs, and put what waits for the
-   user's word in `TODO.txt`, under DECIDE. Before proposing a change, see that it wasn't
-   decided against: `git log -i --grep=<name>` says so, as does your memory.
+5. Read "Waits" in the test's file, and ask the user what it says to ask *first*.
+6. Do the test, by the global `CLAUDE.md`'s rules: fix the bugs, and keep what changes a feature or the design for step 7.
+   Before proposing a change, see that it wasn't decided against: `git log -i --grep=<name>` says so, as does your memory.
    What changes in `home/local` goes to the user's own `~/local` too, as a patch, before the commit:
    `git diff HEAD -- home/local ':!home/local/etc/claude' | patch -V none -d ~/local -p3`. Never as a copy,
    which twice has erased lines that only the live file had. The hooks run from here.
-6. Correct what the test's file says that is no longer true. Then put a short note in the
-   place of `begun`, what was done and what was found, and commit and push. The repo is
-   public, so nothing private goes in the note.
+7. Ask, all at once, what the file says to ask *last*, and what the visit has found.
+8. Correct what the test's file says that is no longer true. A way to look that found something, or a trap, goes there, under
+   its subject. What has grown goes into the changelog, in the part of that test: what was there before, what is there now,
+   and why that is better, in three or four lines. Many a visit brings none, as a mended fault is told by its commit.
+9. Put `done` in the place of `begun`, with nothing after it but the numbers that the next visit compares, and commit and
+   push.
 
 A new test is a new file, with the next number.
 
-What another visit of a test should do goes into that test's file, and not into `TODO.txt`, which holds only what belongs to
-no test. Until 2026-12-29 it went to both, so each test left a tail there that nobody pulled.
+## What waits
+
+What is left to do stands in the file of the test that will do it, whatever session it comes from, and in no other list. Until
+2026-12-30 there was a `TODO.txt` too, where each test left a tail that nobody pulled.
+
+- An item stays only if it serves fidelity to v7, updates that run for years untouched, or daily use.
+- What can be done at once is done, and not written down. An item says what it waits for, and why nothing sooner will do:
+  [05](05-doctor.md) reads all of them for the harm that they do.
+- A question says when to ask it. *First*: a yes is work for that visit, or changes what it looks at. *Last*: the visit can
+  still change the answer, or a yes wants a restart, or the user's hands. It gives the price, what speaks against it and how
+  it was tried, so that a yes or a no is all that is needed.
+- What is answered goes: it is done, or, after a no, it stands under "Weighed", with the reason and the day.
+- The repo is public, so nothing private goes there.
 
 ## The order
 
 What is here comes first: by v7 (01), and by what others have found (02). Then how much of it (03), how it is written (04),
 whether it works (05), how we work on it (06), and what is said of it (07). So no test spoils what the one before it has done.
 
-Until 2026-12-29 the doctor was 02, and "be the best" 05: the lines of `log` before that day mean them. The log gave the
-reasons. What the bloat tour broke, the doctor found only on its next turn: `mpv` heard no letter outside ASCII for five days.
+Until 2026-12-29 the doctor was 02, and "be the best" 05: the lines of `log` and the commits before that day mean them. What
+the bloat tour broke, the doctor found only on its next turn: `mpv` heard no letter outside ASCII for five days.
 And PipeWire, BlueZ and D-Bus were trimmed by 03, and cleaned by 04, a day before "be the best" replaced all three.
 
 02 and 03 both build much anew. What 02 decides, and only a round of builds can prove, waits for the round of 03, which comes
@@ -428,13 +454,12 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
   ```
   curl -o v7/v7.tar.gz https://www.tuhs.org/Archive/Distributions/Research/Henry_Spencer_v7/v7.tar.gz
   ```
-- [03-bloat-tour](03-bloat-tour.md) has what the archive can't show, from v7 booted in SIMH: `/dev`, and the
-  processes.
 - `v7/commands.md` says what v7's shell and commands support, for scripts in its style, and
   where ours differ.
 - `v7/layout.md` says why each directory of v7 is there, and what that means here.
 - `v7/ask 'command' ...` boots v7 in SIMH, on a copy of its disk, and prints what it answers, in
-  some six seconds: for what neither its pages nor its source make plain. It also printed the papers
+  some six seconds: for what neither its pages nor its source make plain, and what the archive can't show, as
+  `v7/ask 'ls -al /dev' 'ps -alx'`. It also printed the papers
   of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
   `WAIT` is the seconds that an answer may take, 10 unless you say, and `DISK` another disk with v7.
   A command is typed at v7's terminal, where `#` erases a letter, and `@` the line.
@@ -448,4 +473,5 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
   System V's, and `v7/tuhs V8/etc/shutdown` prints that file, or the names in that directory. So for what v7 did not have:
   what its authors did next (V8, V9, V10), what the others did (PWB1, SysIII, V7M, 4BSD), and who copied whom. A name has
   13 letters at most, and 1,000 answers. It does not look inside the files.
-- v7's shell itself runs here: [STYLE.md](../STYLE.md) says where it is, and what to know of it.
+- v7's shell itself runs here: [REFERENCES.md](../REFERENCES.md) says where it is, and what to know of it. It also has all else
+  that there is to read on v7.

@@ -1,0 +1,181 @@
+# Changelog
+
+How Research Linux has grown: what was there before, what is there now, and why that is better. An
+entry is here if it changed how we work, or if it showed what the project wants. `git log` has all
+the rest.
+
+There are seven parts, with the numbers of the [tests](tests/README.md). In each part, what changed
+the most comes first. Read this before you propose something: a good proposal looks like one of
+these. When you have made such a change, add it: what was there before, what is there now, and why
+that is better, in three or four lines.
+
+## What growth looks like
+
+Nearly every entry has one of these forms:
+
+1. **The work goes to the one part that can do it for all.** Each program opened a link in its own
+   way, or not at all. Now the terminal does it, for all of them.
+2. **A small part takes the place of a large one.** What was there only for the large one goes too:
+   its libraries, its wrapper, its settings.
+3. **Nobody has to remember a step any more.** The next ordinary run does it, or the computer finds
+   the answer by itself.
+4. **A rule takes the place of a list.** The list had to be right, and somebody had to keep it so.
+5. **What has a name of v7's does what v7's did.**
+
+A mended fault is no growth, unless it brought a new way to find faults.
+
+## 01: nearer to v7
+
+- **A person can read how the computer starts** (2026-12-13 to 30). On Arch, systemd did it. Now
+  `/etc/init` runs `/etc/rc`, which has 54 lines, and then a login on each terminal that `/etc/ttys`
+  names. `init` itself is ours, and has 153 lines.
+- **The manual says what v7's said** (2026-12-28 and 29). The pages of the core commands were
+  suckless's, lists of options: that of `rm` did not name `-i`, and 74 references led to no page.
+  Now they are v7's text, with what ours add, and each sentence was tried here first. So we saw that
+  `rev` reversed nothing. `nroff` prints them, in 14,800 lines of C, where mandoc had 45,800.
+- **Our commands are asked, and not only read** (2026-12-26). A command passed for right if its
+  source looked right. Now it gets thousands of random questions, and so does v7's own, or GNU's. On
+  the first day ours answered 880 of 6,000 wrongly, and some lost data.
+- **`ubase` is ours** (2026-12-30). `mount`, `login`, `ps`, `init` and 21 others came from people
+  who had stopped working on them, and we carried patches for them. Now they are 25 programs in
+  `cmd/ubase`, as v7's commands were v7's own, and each does what its page says.
+- **Two scripts build the system, as in v7** (2026-12-28). There was one, of 866 lines, and nobody
+  could read a part of it alone. Now `makeall` goes through the packages, and `cmake` makes one of
+  them.
+- **What v7 had for people is back** (2026-12-25 to 29). `learn` teaches by 357 lessons. `mail`
+  writes to any address, as v7's did by telephone. `calendar` reminds you of dates, and `/usr/doc`
+  has the papers. `fortune` takes a line of a file at random, and so `setbg` takes a picture with
+  it, as a game does in the paper on Plan 9's shell. In `setbg` it took the place of four lines of
+  `awk`.
+- **A script needs no `#!`** (2026-12-26). `nice`, `time` and `xargs` could not start one without
+  it. Now `execvp` gives such a file to `sh`, as v7's did: 20 lines in musl, the one place that they
+  all use.
+
+## 02: what others had found already
+
+- **A right click opens what is under it, in every program** (2026-12-29). `st` had a key that
+  listed the addresses on the screen, and each program with links had its own way. Now the terminal
+  opens an address, a page such as ls(1), or a line of a file such as x.c:12, whatever program shows
+  it. This is Plan 9's plumber, and oasis has one too. The first ash, from which our `sh` comes, had
+  no history of commands for the same reason: Kenneth Almquist, its author, wanted that in the
+  terminal driver, where every program would have it.
+- **Sound, headphones and messages, without a desktop** (2026-12-25 to 27). PipeWire, WirePlumber,
+  BlueZ, `dunst` and the bus of D-Bus did it. Now OpenBSD's `sndiod` does, with `btd`, 1,700 lines
+  after a program of FreeBSD's, and `notify-send`, 560. The two BSDs had shown that it needs no
+  more.
+- **One C library, musl** (2026-12-24 to 26). glibc stayed for a few programs that come already
+  built. But Void Linux had a Firefox for musl, and the others went, or are built here now. The C
+  library is one file of 0.6 MB, for all.
+- **A library has one name** (2026-12-18). For each one, `/lib` had a file and two links with
+  shorter versions of its name, 191 links in all. Now the linker takes the newest library by itself,
+  as OpenBSD's does.
+- **What is of one computer is in its `/etc`** (2026-12-27 to 30): the people, the disks, and now
+  the drivers. v7 had a file of six lines for each machine, and Plan 9 has `/cfg`. So two computers
+  can follow this repository.
+- **You can see a program before you build it** (2026-12-29). The recipe came first, and the opinion
+  after it. Now `try tmux` gets it from Alpine, with all that it needs, into a root of its own, and
+  it goes when nobody has used it for a month.
+- **What we build is a release** (2026-12-27). KISS tells Meson `--buildtype=release` 45 times, and
+  we never had. With it, the graphics driver takes 15% less of the processor. 741 patches of others
+  had not shown this, and their options, read beside ours, did in an hour.
+
+## 03: less
+
+- **The terminal shows pictures by itself** (2026-12-12). ueberzugpp drew them over it. It brought
+  125 MB of packages that nothing else needed, a wrapper to start it, and a script to clean up after
+  it. Now `st` reads sixel, a standard of the 1980s, in 140 lines, far fewer than the patches that
+  others had for it. The program was not the whole cost: what stood around it went with it.
+- **We count the files that a person sees, and not megabytes** (2026-12-27 to 29). Three visits had
+  counted megabytes, and passed by 28 small files that one could hold. In files, 9,100 became 2,000,
+  and `ls /lib` is one screen.
+- **One subject, one library** (2026-12-27 and 28). X had thirteen, and has one. So have letters,
+  pictures, films and sound. What one program alone needs is inside that program, and is no package
+  any more.
+- **One small program for the phone** (2026-12-26). There were four packages, 118,763 lines. `mtpfs`
+  has 1,200, because the kernel already has both halves of the work, the cable and the directory. It
+  copies 28 MB to the phone in a second, where it was 4.
+- **`films` shows films to the television** (2026-12-24). rclone did it, the largest program here,
+  which held 68 MB of memory from each login on. It had come for cloud drives, which nobody had used
+  for 11 months. `films` has 96 lines.
+- **What had one user here is gone** (2026-12-20 to 27). Perl was 1,681 files, in the end for one
+  script of the kernel, npm 1,650 for one command a week, and util-linux 122 MB of source for six
+  commands. `jq`, `gh`, `rsync` and `scrot` had one job each. A program that was here already does
+  each of these jobs.
+- **What every desktop has, and nobody here used, is gone** (2026-12-24): OnlyOffice, GIMP and the
+  system for printers. Word on the web shows a document as its author sees it, which was the only
+  thing asked.
+- **OpenBSD's `ksh` is the shell to type in** (2026-12-18), one file of 243 KB. zsh was 1.67 MB and
+  1,045 files.
+- **`pkg-config` is a script** (2026-12-29). Each library had a file that said where it is, and
+  which version. Here the answer is always `/lib`, and the newest: so 72 files went, for one rule.
+- **The kernel has what this computer has** (2026-12-16 to 27). Its settings were Arch's, made for
+  all computers. 206 lines are left of 389, and it sets 4 MB of memory aside at each start, not 64.
+
+## 04: one hand
+
+- **Good style is written down** (2026-12-18 to 27). Each session of Claude's cleaned by ear, and
+  each otherwise. Now [STYLE.md](STYLE.md) shows the good beside the bad, and says which of four
+  manners a script keeps to. A hook reads each changed script before it is pushed.
+- **The idea is two paragraphs and 14 rules** (2026-12-27). It was an essay and eight principles,
+  and nobody could keep them in mind. The [README](README.md#the-idea) has them.
+- **What three recipes do by hand is a rule** (2026-12-30). Each of the 98 recipes was clean by
+  itself. Read in one sitting, they said the same things again and again: an address was written
+  twice, 52 times, and 58 libraries were built in three ways. Now a `*` in an address, `part` and
+  `whole` say it.
+- **`makeall` is one road** (2026-12-27). It had 37 functions, and has 17. Each phase stands once,
+  in its order. Written out so, it showed a fault that the names had hidden.
+- **A comment is there to stop a hand, and for nothing else** (2026-12-22 to 28). 479 lines of them
+  are left, of 789. How to use a script is in its page, where people look.
+
+## 05: sound
+
+- **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
+  empty program, or the old source under the name of the new release. Now the next run ends as one
+  that nobody stopped, and a test proves it by some 300 cuts.
+- **The system starts in a window** (2026-12-23 and 27). A change to `init`, the kernel or X waited
+  for the next restart, and in six days 21 sessions began with a look at one. Now `uml/ask` starts a
+  copy in seconds, and `uml/vm` the whole computer in a minute, with X.
+- **Nothing is deleted before its copy is on the disk** (2026-12-30). `mv`, `gzip` and `mail` said
+  that all was done, and a power cut some seconds later lost both the file and its copy.
+- **What fails says so** (since 2026-12-22). The worst faults had made no noise: for five days `mpv`
+  heard no letter outside ASCII, and a script said "Done" and made no file. Now `makeall` names each
+  program that no longer starts, a login whose X fails says why and leaves a shell, and `tests/vain`
+  shows what a program looks for and does not find.
+
+## 06: easier
+
+- **To install takes an hour and five answers** (2026-12-18 to 30). The first `install` built all
+  from source, twice, in 12 to 18 hours. Now the packages come built, and only the kernel is made
+  there. It finds the graphics card and the firmware by itself, where a stranger had to read about
+  them, and remember a command.
+- **One command brings an update, and one takes it back** (2026-12-13 to 27). `makeall` gets each
+  new release, with our changes on it. A bad compiler took 44 minutes to undo, and `makeall -b`
+  takes a second.
+- **`setmail` asks three questions** (2026-12-30): your address, its password, your name. Then it
+  tries them. Before, one read a page, and wrote a file by hand.
+- **"Do the next test" is all that one has to type** (2026-12-22). Each session began with a long
+  explanation of what to look for. Now seven files say it, and this one says what came of it.
+- **A key opens each menu** (2026-12-21 to 28): to join a network, connect headphones, mount a disk,
+  choose a screen, or leave. Before, a key only turned Wi-Fi or Bluetooth on and off, and the rest
+  was typed, with options to remember.
+- **Nothing is compiled twice** (2026-12-19 to 27). `cc` keeps what it has made. The kernel takes 2
+  minutes to build, from 40, and FFmpeg 9, from 54.
+- **A command that fails here does not run** (2026-12-27). Claude typed GNU's options from habit,
+  wrote itself a note, and typed them again the next day. Now a hook stops the command, and says
+  what to type.
+- **What is new comes to you** (2026-12-30). `cron` brings the letters each hour, and the bar shows
+  an envelope. On Saturday a letter says what `makeall` would update, because nobody types `makeall`
+  by habit.
+
+## 07: true to what it says
+
+- **Each file has a meaning** (2026-12-22). hier(7) named the directories. Now it says of each file
+  what it is for, and `makeall` holds the page against the disk. A file that nobody can explain
+  goes.
+- **The pages are held against the programs** (2026-12-28). `tests/pages` reads each option in the
+  source, and each reference, and names what a page leaves out.
+- **What runs as root comes from its makers** (2026-12-27 and 28). musl is in every program, and
+  came from a stranger's copy, because the makers' server had once been slow. It is not.
+- **Each thing that is left to do has one place** (2026-12-30). A list stood beside the tests. Each
+  test added to it, and nobody emptied it. Now a thing waits in the file of the test that will do
+  it. What to read is in [REFERENCES.md](REFERENCES.md), and what has grown is here.

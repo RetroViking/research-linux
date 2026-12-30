@@ -1,2 +1,3 @@
 @README.md
 @STYLE.md
+@CHANGELOG.md

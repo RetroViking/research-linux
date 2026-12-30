@@ -14,7 +14,9 @@ subject has its place:
 | all that `makeall` does, and the kernel | [makeall(8)](root/usr/man/man8/makeall.8): `man makeall` |
 | how to write the recipe of a package | [recipe(5)](root/usr/man/man5/recipe.5): `man recipe` |
 | how to write code for it | [STYLE.md](STYLE.md) |
-| how we make the system better | [tests/README.md](tests/README.md) |
+| how it has grown, and what growth means here | [CHANGELOG.md](CHANGELOG.md) |
+| what others wrote and made, that helps us | [REFERENCES.md](REFERENCES.md) |
+| how we make the system better, and what is left to do | [tests/README.md](tests/README.md) |
 
 ## The idea
 
@@ -35,8 +37,8 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
 2. **Do not guess: look.** The source of v7, its manual and its papers go in `tests/v7`, and v7
    itself runs there and answers ([how](tests/README.md#v7)). Where it has no answer, see what its
    authors did next, in the 8th to 10th Editions: `tests/v7/tuhs` finds and prints their files. Then
-   see how oasis, Morpheus, CRUX and KISS do it. The aim is to be smaller than they are, and nearer
-   to v7.
+   see how oasis, Morpheus, CRUX and KISS do it. [REFERENCES.md](REFERENCES.md) says where all of
+   this is. The aim is to be smaller than they are, and nearer to v7.
 3. **Study v7 from inside.** The name of a file and its place are only the surface. Learn why
    they were so. A form whose reason is gone goes too: v7 had `/bin` and `/usr/bin` because it
    had two disks, and here there is one `/bin`. A form whose reason holds stays, also when it
@@ -247,13 +249,14 @@ in `.a` and `.o`. There are three ways, the best first:
 7. Is what its pages say true, and is what it took from v7 the real thing?
 
 Start Claude Code in `/usr/src`, and tell it "do the next test", or "do test 03". It does one test
-in a session, corrects what is wrong, asks you about what changes the design, and writes a line in
-`tests/log`. [tests/README.md](tests/README.md) gives the procedure.
+in a session, corrects what is wrong, and asks you about what changes the design. What has grown
+goes into [CHANGELOG.md](CHANGELOG.md). What is left to do waits in the file of the test that will
+do it, and in no other list. [tests/README.md](tests/README.md) gives the procedure.
 
-Claude Code reads this file and `STYLE.md` without help, and `home/local/etc/claude` has its
-instructions for all projects. Two hooks there correct it: before a push, `tidy` says what in a
-changed script goes against `STYLE.md`, and `recall` refuses a command that does not work on this
-system.
+Claude Code reads this file, `STYLE.md` and `CHANGELOG.md` without help, and `home/local/etc/claude`
+has its instructions for all projects. Two hooks there correct it: before a push, `tidy` says what
+in a changed script goes against `STYLE.md`, and `recall` refuses a command that does not work on
+this system.
 
 ## How we build it: makeall
 

@@ -2,6 +2,15 @@
 
 Your task: look again at the work of the other six, and clear up what they pass by, because it breaks nothing today: a server that will fail one day, a page that says what is no longer so, a thing that has v7's name, but not its taste, and a fault that we mended here alone. It comes last, and the user is there for it, so what needs them waits for this test.
 
+## Waits
+
+All of it wants the user there.
+
+- *First*: the answers to the bug reports, and the reports that are ready: "The bug reports", below.
+- *First*: the devices that the user has at hand that day: "With the device in hand", below.
+- *First*: the user names a small program that is not here, and a Claude that has no memories adds it, by the README alone. So we see if the README is enough.
+- *Last*: the paper on the portability of C and Unix is on the web archive alone, which takes us for a robot. Would the user open it in Firefox, from [REFERENCES.md](../REFERENCES.md), and save it in `~/projects/distro`? Then its text goes to `doc`, with the others.
+
 ## The servers
 
 A recipe is as reliable as the server that it asks. codeberg.org had failed us so often that on 2026-12-27 all that came from there moved to GitHub, to the mirrors that the makers keep themselves. This lists the servers that are left, by how many times they are named:
@@ -14,16 +23,27 @@ cat */build */*/build cmake | /usr/lib/build/grep -oE 'https://[^/"'"'"' `)$]*' 
 - Is there something that fails less? A mirror on GitHub is, but only if its makers push to it: recipe(5) says how to see that. What comes from there runs as root in the end.
 - So look the other way too: does anything come from a stranger, because the makers' own server was once slow?
 
+On 2026-12-28 there were 45, and each answered three times within 3.1 seconds. Those with no mirror of their makers' own are git.suckless.org (6 packages), gitlab.freedesktop.org (7), and savannah (bash).
+
 ## The pages
 
-Read each page as somebody who has never seen this system, and then as somebody who wants to catch it in a lie: the README, STYLE.md, hier(7), makeall(8), recipe(5), intro(1), environ(5), rc(8), and these tests. For each sentence:
+Read each page as somebody who has never seen this system, and then as somebody who wants to catch it in a lie: the README, STYLE.md, CHANGELOG.md, REFERENCES.md, hier(7), makeall(8), recipe(5), intro(1), environ(5), rc(8), and these tests. For each sentence:
 
 - **Is it so?** Ask the system about each number, name, path and date, or v7 (`v7/ask`), or upstream. A count goes stale by itself: the lines of `rc`, the files, the packages.
 - **Is it so only for who knows already?** The README said that v7's `makeall` made all the commands. That is true, as those were what lay in `/usr/src/cmd`, but a reader took it for the whole system, as ours makes.
 - **Does it raise a question, and leave it?** "Commit the patches" did not say how, nor why `makeall` doesn't.
 - **Does it work?** Type each command, with nothing but the page.
 - **Is something missing?** What is here and in no page, such as a test that no list names; and what a page names that is no longer here.
-- **Is it enough?** Once, still to be done: the user names a small program, and a Claude that has no memories adds it, by the README alone.
+- **Has each thing one place?** A test that tells what a visit found, and not how to look, has the changelog's work. A thing that is left to do stands under "Waits".
+
+[REFERENCES.md](../REFERENCES.md) has to have all that we point to, and what it points to has to be there. The first of these prints each address of STYLE.md and the tests that it lacks, and the second each that does not answer, with the number that the server gave. Ask those again by hand, as some refuse a program and not a person. If one is gone, and not saved, the web archive may still have it:
+
+```
+cd ..; a='/usr/lib/build/grep -hoE https?://[a-z0-9.-]*[.][^])>"`$[:space:]]*'
+$a STYLE.md tests/*.md tests/v7/*.md | sort -u | while read u; do grep -qF "$u" REFERENCES.md || echo "$u"; done
+$a REFERENCES.md | sort -u | awk '{ print "url = \"" $0 "\"\noutput = /dev/null" }' \
+| curl -ZsIL -K - --parallel-max 9 -m 20 -w '%{http_code} %{url}\n' | grep -v '^200 '
+```
 
 A detail of history that makes a thing easy to remember is welcome, once you have proved it.
 
@@ -66,7 +86,7 @@ Then the files: `/etc`, and the form of what is in it. For each difference, say 
 
 ## With the device in hand
 
-Some things nobody can prove without the device, so they wait here, and not in TODO. Go through them with the user, one by one. What passes leaves the list, and a change to a program that talks to a device brings its line back.
+Some things nobody can prove without the device, so they wait here. Go through them with the user, one by one. What passes leaves the list, and a change to a program that talks to a device brings its line back.
 
 | What to do | What should happen |
 |---|---|
@@ -96,25 +116,17 @@ Each program written here stands in one language. Is it the right one? Four ques
 
 Begin with `films`, which the user named.
 
-## The first visit (2026-12-28)
+## Weighed, and left as they are
 
-It came from a page of the user's, which also asked for this test.
-
-The servers: 45, and each answered three times within 3.1 seconds. None is codeberg.org. Those with no mirror of their makers' own are git.suckless.org (6 packages), gitlab.freedesktop.org (7), and savannah (bash). One thing went against recipe(5): musl, which is in every static program, `sh`, `doas` and `login` too, came from `github.com/kraj/musl`, a stranger's, "as git.musl-libc.org is slow". It isn't: 3.7 seconds. The release that we have was musl's own, commit for commit and file for file, and the next one comes from its makers.
-
-The pages: the README's numbers held, of v7 and of ours, but for the lines of `rc`. Two sentences were true only for who knew, and one cell of its tables spoke of what people use, where the column says what an installer leaves. 32 comments in recipes and scripts repeated what a page says already.
-
-The real thing, in 41 commands:
+In 41 commands typed to v7 and here (2026-12-28), what still differs, and why:
 
 | Command | v7 | Here |
 |---|---|---|
-| `who` | `root     console Dec 31 19:31` | had the date as `2026-12-28 10:33`: v7's now |
-| `file` | `/etc/rc: ascii text`, `pure executable`, `c program text` | `text/plain`, `application/x-executable`: made for our scripts, and no longer v7's `file`. In TODO, for the user |
-| `ls -l` | the owner, or with `-g` the group | both, as POSIX has it since: stays |
-| `ps` | `PID TTY TIME CMD`, with the arguments in CMD | the name alone; `-f` has the rest: stays |
-| `size` | `3392+340+1572 = 5304b = 012270b` | binutils' table: stays |
-| `time` | `real        1.0`, on lines of its own | `real 1.000000`, but `ksh` has its own, which is what you see: stays |
-| errors | `cat: can't open /nothere` | with the reason: stays |
+| `ls -l` | the owner, or with `-g` the group | both, as POSIX has it since |
+| `ps` | `PID TTY TIME CMD`, with the arguments in CMD | the name alone; `-f` has the rest |
+| `size` | `3392+340+1572 = 5304b = 012270b` | binutils' table |
+| `time` | `real        1.0`, on lines of its own | `real 1.000000`, but `ksh` has its own, which is what you see |
+| errors | `cat: can't open /nothere` | with the reason |
 | `cal` | `S  M Tu  W Th  F  S` | the whole month in the same places: weighed in 01 |
 
-v7's crontab, which the user asked about, has three jobs. `calendar -`, once a night, is ours too, each ten minutes, as a laptop is off at night. `atrun`, each five, is for `at`, which nobody has asked for. And `dmesg - >>/usr/adm/messages`, each ten, kept what the kernel says of its hardware: ours keeps no log, at the user's word, and the bar shows an error of the disk. Its form is ours too, lists of minutes and all.
+v7's crontab has three jobs. `calendar -`, once a night, is ours too, each ten minutes, as a laptop is off at night. `atrun`, each five, is for `at`, which nobody has asked for. And `dmesg - >>/usr/adm/messages`, each ten, kept what the kernel says of its hardware: ours keeps no log, at the user's word, and the bar shows an error of the disk. Its form is ours too, lists of minutes and all.
