@@ -76,7 +76,10 @@ for f in files:
 							r"|\b(curl|gzip|tar|try)\b", command):
 					slow.append((took, command))
 
-# a result can be a file that says usage: so the command must have the name
+# a result can be a file that says usage: so the command must have the name,
+# and where a command stands, as elsewhere it is a word that was looked for
+start = r"""(?:^|[|;&({`"'!]|\b(?:do|then|else|if|while|until|time|doas|xargs|exec|env|command|setsid|nohup)\s)""" \
+	r"\s*(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*"
 # and whoever asks a program for its usage gets it
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
@@ -87,7 +90,7 @@ for command, result in ran:
 	if "reruns" in command:
 		continue
 	for m in odd.finditer(result):
-		name = re.compile(r"(?<![\w/.-])%s(\s|$)" % re.escape(m[m.lastindex]))
+		name = re.compile(start + re.escape(m[m.lastindex]) + r"(\s|$)")
 		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")
 		if l and command not in known and not re.search(
 				re.escape(m[m.lastindex]) + r"( [\w-]+)* (--help|-h|-\?)(?![\w-])", l):
