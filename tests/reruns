@@ -45,7 +45,7 @@ else:
 		[l[:10] for l in open("log") if l[11:18] == "06 done"][-1]
 # where a command starts, as each of these can be a name given to another
 walk = re.compile(r"""(?:^|[|;&({`]|\b(?:do|then|else|time|doas|xargs|exec)\s)\s*
-	(?:grep\ [^|;&\n]*-\w*[rR]|find|du|ls\ [^|;&\n]*-\w*R)\b""", re.M | re.X)
+	(?:grep(?:\ [^|;&\n]*)?\ -\w*[rR]\w*|find|du|ls(?:\ [^|;&\n]*)?\ -\w*R\w*)\b""", re.M | re.X)
 asked, ran, slow, sessions = {}, [], [], set()
 for f in files:
 	if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) < day[:10]:
