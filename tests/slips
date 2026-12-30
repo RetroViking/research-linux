@@ -31,6 +31,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^sleep [0-9]*[.][0-9]	sleep 0.1	sleep takes whole seconds; in bash, read -rt .1 <> <(:) waits less
 ^/bin/grep (-[^ ]+ )*-[a-zA-Z]*[ABCPamorz]	/bin/grep -o a f	the system's grep, which doas, xargs, -exec and scripts run, has no -r -o -a -m -A -B -C -P: /usr/lib/build/grep has
 \ngrep [^\001]*\001\^\001\[\^	echo page | grep -E '(^|[^a-z])page' | bash -c 'exec -a ugrep ~/.local/bin/claude -qE "(^|[^a-z])page"'	the shell tool has a grep of its own, which misses lines at (^|[^a-z])page and says nothing: command grep is the system's
+\ngrep( .*)? -[a-zA-Z]*l[a-zA-Z]* .* /(bin|lib|usr/games|usr/lib/build)/[*] !~ -[a-zA-Z]*a	grep -l GNU /bin/*ld; bash -c 'for s in ~/.claude/shell-snapshots/*; do :; done; . $s; grep -l GNU /bin/ld'	the shell tool's grep skips programs and libraries, and says nothing: grep -la reads them too
 ^stat [^=]	stat f	no stat: ls -l, test, or os.stat of python3
 \n((.|\n)*(-[hL] |-type l)(.|\n)*\n)?readlink "?[^ "-]*[$].* !~ 2>|-[hL] |-type l	! readlink f 2>&1 | grep -q . # l=`readlink $f`	readlink speaks of each file that is no link, where GNU's says nothing: test -h before it, or 2>/dev/null after
 ^man -	! man -k cat 2>&1 | grep -q 'not found'	man takes a section and names, no options: the pages are /usr/man/man?/
