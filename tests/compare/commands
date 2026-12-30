@@ -340,49 +340,51 @@ def tree():
 
 # a page of roff: macros call only those before them, or v7's would go on for ever
 # not asked: \|, \n(.u, which is 2 after .fi in v7, .tl and .ne before any text,
-#	and \n+x after .if, which v7's counts where it is not taken too
+#	\n+x after .if, which v7's counts where it is not taken too, a request that
+#	\} follows, and tabs to the right in filled text. A page of 400 crashed v7's
 def roff():
 	W = '''a an the of file. programs understanding implementation (see it!
-		"quoted" system. x \\fIslanted\\fR \\fBbold\\fP \\*s \\*(st \\nx \\n(yy \\n+x
-		\\w'abc'u \\h'3'x \\0 a\\ b \\e \\&. 3\\-4 z\\zy \\l'5' \\o'ab' in-line
-		com\\%pilers \\& run\\c \\k(kk \\n(kk \\n(.i \\n(.l'''.split()
-	n = lambda *a: str(R.randint(*a))
-	pm = lambda *a: C(['', '+', '-']) + n(*a)
+		"quoted" system. x \\fIslanted\\fR \\fBbold\\fP \\*s \\*(st \\nx \\n(yy
+		\\n+x \\w'abc'u \\h'3'x \\0 a\\ b \\e \\&. 3\\-4 z\\zy \\l'5' \\o'ab' \\&
+		in-line com\\%pilers run\\c \\k(kk \\n(kk \\n(.i \\n(.l'''.split()
+	macros = []
 	def words(most=14):
 		return ' '.join(C(W) for _ in range(R.randint(1, most)))
-	macros = []
-	def request(deep=0):
-		k = C([lambda: words(), lambda: words(), lambda: words(40), lambda: ' ' + words(),
-			lambda: '', lambda: '.br', lambda: '.sp ' + C(['', '2', '1', '0']),
-			lambda: '.in ' + C(['', pm(0, 9)]), lambda: '.ti ' + pm(0, 9),
-			lambda: '.ll ' + C(['', n(20, 70), pm(1, 5)]), lambda: '.ce ' + C(['', '2']),
-			lambda: C(['.nf', '.fi', '.na', '.nh', '.hy', '.ad', '.ns', '.rs']),
-			lambda: '.ad ' + C('lrcbn'), lambda: '.ul ' + C(['', '2']),
-			lambda: '.ds s ' + words(3), lambda: '.ds st "' + words(3),
-			lambda: '.as s ' + words(2), lambda: '.nr x ' + pm(0, 9) + C(['', ' 2']),
-			lambda: '.nr yy ' + C(['\\nx*2+1', '(3+\\nx)/2', '7%4', '\\nx>3', '3:0', '1&0']),
-			lambda: '.af x ' + C(['1', '01', 'i', 'I', 'a', 'A']),
-			lambda: '.ta ' + C(['8 16 24', '10 20R 30C', '5 +5 +5']),
-			lambda: words(2) + '\t' + words(2) + '\t' + words(2),
-			lambda: C(['.tc _', '.tc', '.lc .', '.lc']), lambda: '.tl ' + C(["'a'%'b c'", "'\\*s''x'"]),
-			lambda: '.ls ' + C(['', '2']), lambda: '.ne ' + n(1, 5), lambda: '.tr ' + C(['xX', 'ab', 'x']),
-			lambda: '.nm ' + C(['1', '1 2', '+3 5', '']), lambda: '.nn 2', lambda: '.it 1 ' + C(macros + ['xx']),
-			lambda: '.if ' + C(['t', 'n', 'o', 'e', '\\nx>2', '!\\nx', "'\\*s'a'", '!n']) + ' ' + C(['.br', words(3)]),
-			lambda: '.ie \\nx>2 ' + words(2) + '\n.el ' + words(2),
-			lambda: '.if n \\{\\\n' + request(1) + '\n' + request(1) + ' \\}',
-			lambda: '.' + C(macros or ['xx']) + ' ' + C(['', words(3), '"two words" one']),
-			lambda: C(['.bp', '.fl', '.ev 1\n' + words() + '\n.br\n.ev']),
-			lambda: '.di dd\n' + words(30) + '\n.br\n.di\n.nf\n.dd\n.fi',
-			lambda: '.ig\n' + words() + '\n..'])
-		return k()
+	def n(a, b):
+		return str(R.randint(a, b))
+	def request(block=True):
+		by = C(['', '+', '-']) + n(1, 9)
+		l = [words(), words(), words(40), ' ' + words(), '', '\t'.join(
+				words(2) for _ in range(3)),
+			'.' + C(['br', 'nf', 'fi', 'na', 'nh', 'hy', 'ns', 'rs', 'fl', 'bp', 'nn 2']),
+			'.sp ' + C(['', '2', '0']), '.in ' + C(['', by]), '.ti ' + by,
+			'.ll ' + C(['', n(20, 70), by]), '.ce ' + C(['', '2']),
+			'.ad ' + C(['', 'l', 'r', 'c', 'b']), '.ul ' + C(['', '2']),
+			'.ds s ' + words(3), '.ds st "' + words(3), '.as s ' + words(2),
+			'.nr x %s %s' % (by, C(['', '2'])),
+			'.nr yy ' + C(['\\nx*2+1', '(3+\\nx)/2', '7%4', '\\nx>3', '3:0', '1&0']),
+			'.af x ' + C(['1', '01', 'i', 'I', 'a', 'A']),
+			'.ta ' + C(['8 16 24', '10 20 30', '5 +5 +5']),
+			C(['.tc _', '.tc', '.lc .', '.lc']), '.tl ' + C(["'a'%'b c'", "'\\*s''x'"]),
+			'.ls ' + C(['', '2']), '.ne ' + n(1, 5), '.tr ' + C(['xX', 'ab', 'x']),
+			'.nm ' + C(['1', '1 2', '+3 5', '']), '.it 1 ' + C(macros + ['xx']),
+			'.%s %s' % (C(macros + ['xx']), C(['', words(3), '"two words" one'])),
+			'.if %s %s' % (C(['t', 'n', 'o', 'e', '\\nx>2', '!\\nx', "'\\*s'a'",
+				'!n']), C(['.br', words(3)]))]
+		if block:
+			l += ['.ie \\nx>2 %s\n.el %s' % (words(2), words(2)),
+				'.if n \\{\\\n%s\n%s \\}' % (request(False), words()),
+				'.ev 1\n%s\n.br\n.ev' % words(), '.ig\n%s\n..' % words(),
+				'.di dd\n%s\n.br\n.di\n.nf\n.dd\n.fi' % words(30)]
+		return C(l)
 	t = ['.pl ' + n(12, 30), '.ds s one', '.ds st two words', '.nr x 3 1', 'Text']
 	for m in ['PP', 'aa', 'B'][:R.randint(0, 3)]:
-		b = [x for x in (request(1).replace('.bp', '.br') for _ in range(R.randint(1, 3))) if '\n' not in x]
-		t += ['.de ' + m] + b + C([[], ['\\$1 \\\\$2 \\n(.$']]) + ['..']
+		t += ['.de ' + m] + [request(False).replace('.bp', '.br') for _ in
+			range(R.randint(1, 3))] + C([[], ['\\$1 \\\\$2 \\n(.$']]) + ['..']
 		macros.append(m)
 	t += [request() for _ in range(R.randint(3, 14))]
-	return {'f': re.sub(r'(?m)^(\.(if|ie|el) .*)', lambda m: m[0].replace('\\n+x', 'x'),
-		'\n'.join(t)) + '\n'}, 'nroff f | col -bx'
+	return {'f': re.sub(r'(?m)^\.(if|ie|el) .*', lambda m: m[0].replace('\\n+x',
+		'x'), '\n'.join(t)) + '\n'}, 'nroff f | col -bx'
 
 # GNU's own names for these, and the ones that a judge needs beside them
 GNU = '''basename cat chmod cksum comm cp cut dd dirname env expand expr fold

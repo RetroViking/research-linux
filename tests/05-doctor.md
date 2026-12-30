@@ -90,6 +90,21 @@ It is sound, as tried, so look elsewhere first: `btd` (18 million turns of headp
 
 Sound too, as tried: `less` (1,000 sessions, odd files), `newsraft` (290 sets of damaged feeds), Firefox's films, sounds, letters, printing to a file, messages and clipboard, the screen that stays lit while a film plays, a clock that is sixteen years late (`cron`, `e2fsck`), the player's cuts, the pictures of the screen, and the release, which holds what is installed.
 
+## What found the most, the fifth time (2026-12-30)
+
+- Who deletes a thing once it is written elsewhere, and does not wait for the disk: `mv` between two disks, `gzip`, `mail` as it saves or deletes a letter, and `post`, which told the server that a letter was here. ext4 has a deletion on the disk after 5 seconds, and what was written after 30, so a cut between the two loses both. Each had passed every test that cut the power in the middle, as this is just after the end. It takes 20 seconds to ask, and 8 lies between 5 and 30:
+
+  ```
+  cd uml; ./ask 'doas mkdir -m 777 /d; echo a >f; sync; mv f /d; sleep 8' cut 'cat /d/f'
+  ```
+  A disk that is pulled out does the same, 9 times of 10. `/dev/sda` comes back with what it had by `echo "- - -" >/sys/class/scsi_host/host0/scan`.
+- An error that is told only as a file is closed: a full phone does so, as each file system by FUSE can. `cp` did not look, and `mv` then deleted the original.
+- The same work, begun by cron and by you: the envelope in the bar came with the first letter, and whoever opened `mail` then had the others twice. Ask it of a server that is slow, as a quick one hides it.
+- A program that has just come, with v7's own for the judge: `nroff` answered 40 random pages, and 5 showed that it did not hyphenate. Then pages damaged at random: a word of 500 letters killed it.
+- A test that fails when it is called as its page says (`ksh/`): call each one so, now and then.
+
+Sound too, as tried: `nroff` (1,000 pages, against v7's), `install` whole, with its new home, `try`, the X programs and those of the terminal after the bloat tour (`vain`), the phone (248 cases).
+
 ## Weighed then, and left as they are
 
 Raise one again only if its reason no longer holds:
@@ -109,3 +124,6 @@ Raise one again only if its reason no longer holds:
 - `less` 710 reads two places past a table where a file is empty: its makers have mended it for the next release.
 - `vis` draws the whole screen for each of a thousand cursors, and hears no signal meanwhile. The report of its other faults says so.
 - `awk` takes `[[:alpha:]]` for ASCII's letters alone, and refuses a `^` in the middle of an expression, as its authors have it.
+- `cp` says that it is done before the disk has the copy, as v7's and all others do: it deletes nothing. Before you pull out a disk, `mountctl` lets go of it.
+- `passwd` writes in place, and waits for no disk: its hashes are all of one length, so after a cut the old password is there.
+- `nroff` dies of a macro's argument of some thousand letters, and reads past its table where `.tl` has more than four quotes.
