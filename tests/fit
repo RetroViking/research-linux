@@ -9,7 +9,7 @@ esac
 t=`mktemp -d`
 trap 'git clean -ffdxq; rm -r $t' 0
 trap 'exit 1' 1 2 15
-PATH=/usr/lib/build:$PATH MAKEFLAGS=-j2 D=$t/new
+PATH=/usr/lib/build:$PATH MAKEFLAGS=-j2
 export PATH MAKEFLAGS
 
 mkdir $t/iso

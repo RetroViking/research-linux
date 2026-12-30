@@ -77,8 +77,8 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
 13. **Each language is itself.** The shell joins programs, C has its libraries, and Python its
     modules. None tries to be another, and a script keeps to the manner of one shell, from its
     first line to its last: see [STYLE.md](STYLE.md).
-14. **Nothing here is of one person, or of one computer.** Names, passwords, networks and disks are
-    in the `/etc` of each computer, where `install` writes them.
+14. **Nothing here is of one person, or of one computer.** Names, passwords, networks, disks
+    and drivers are in the `/etc` of each computer, where `install` writes them.
 
 ## The anatomy
 

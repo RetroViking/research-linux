@@ -5,12 +5,12 @@
 # and those config turns off, but a menu, which builds nothing (I2C_HID)
 # POWERCLAMP, which idles the CPU, goes too: off by default, config can't say so
 # src ends clean, or build, which compiles in ../obj, would stop
-find . \( -name Makefile -o -name Kbuild \) -print |
-	awk -v config=/iso/config -v lsmod=/iso/lsmod \
-		-f ../streamline >/iso/kept
-grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch \
-	'^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 |
-	awk 'BEGIN {
+find . \( -name Makefile -o -name Kbuild \) -print \
+| awk -v config=/iso/config -v lsmod=/iso/lsmod -f ../streamline >/iso/kept
+grep -rhE --include=Makefile --include=Kbuild \
+	--exclude-dir=arch \
+	'^obj-\$\(CONFIG_[A-Z0-9_]+\)' . arch/x86 \
+| awk 'BEGIN {
 		while ((getline l <"/iso/lsmod") > 0) { split(l, f); up[f[1]] }
 		while ((getline l <"../config") > 0)
 			if (l ~ / is not set$/) { split(l, f); off[f[2]] }
@@ -22,8 +22,9 @@ grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch \
 		gsub(/-/, "_", m)
 		if (m != "" && (!(m in up) || c in off)) print c "=y"
 	}' >/iso/out
-grep -Fxv -f /iso/out /iso/kept | grep -Fxv -f ../config |
-	sort -u >/iso/want || :
+grep -Fxv -f /iso/out /iso/kept \
+| grep -Fxv -f ../config \
+| sort -u >/iso/want || :
 # the firmware the ISO loaded, if it can be fetched
 o=
 for f in `cat /iso/loaded`
@@ -45,9 +46,11 @@ doas cp /iso/drivers /etc/drivers
 # one with no prompt was never yours to turn on
 grep -v ' is not set$' /iso/merged >.config
 make olddefconfig >/dev/null
-grep -Fxv -f .config /iso/want | sed 's/^CONFIG_\(.*\)=y$/\1/' | while read c
-do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" . |
-		grep -q '"' || continue
+grep -Fxv -f .config /iso/want \
+| sed 's/^CONFIG_\(.*\)=y$/\1/' \
+| while read c
+do	grep -rhA1 --include='Kconfig*' -E "^(menu)?config $c\$" . \
+	| grep -q '"' || continue
 	echo "install: the kernel goes without $c, as an option it needs is off"
 done
 git clean -fdxq -e whence
