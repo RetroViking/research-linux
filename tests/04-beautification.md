@@ -144,7 +144,7 @@ It went where no visit had been: between the files. Each of the 98 recipes was c
 | told pkg-config where all this lies, or bent its files | 13 | our `pkg-config` sees where each file is |
 | compiled a program of ours, and copied its page | 8 | `std`: the section of the page says the place |
 
-So the recipes have 2,289 lines, from 2,555, and `cmake` 755, from 695. random's has one.
+So the recipes have 2,289 lines, from 2,555, and `cmake` 757, from 695. random's has one.
 
 What found the most:
 
@@ -157,11 +157,15 @@ What found the most:
 What shows that nothing changed:
 
 - Every address, asked by the old form and by the new one, side by side: seconds, and no build.
-- `makeall -cmp`, for one or two packages of each kind. All of them at once would have taken hours, and were refused, rightly: a build of hours waits for the user's word.
+- `makeall -cmp`, for one or two packages of each kind. All of them at once would have taken hours, and were refused, rightly: a build of hours waits for the user's word. Without the five largest it was 18 minutes, and the word came at once: name the price first.
+- A control, where a file differs that was built before the present compiler: the old recipe, with the compiler of today, made the very `grep` that the new one makes.
 - [setup](README.md#a-recipe-up-to-its-build), for the large ones: their parts are built, and their configure step runs, in minutes. What meson then would compile, of mesa and GTK, was the same by the old recipe and by the new, line by line.
 - Two models of one thing, fed the same random bytes: the shell's test was written anew that way, 40,000 texts.
 
-And what none of these showed: libX11's recipe, which no build had tried yet, would have stopped at its next release. The old one gave `xcb-proto` a real prefix, and nothing said why. Read once more, line by line against the new one, it did: libxcb asks pkg-config for a variable, the place of those modules, and runs them there. So `pkg-config` answers that too with the real place.
+And what none of these showed: libX11's recipe, which no build had tried yet, would have stopped at its next release, twice over.
+
+- The old one gave `xcb-proto` a real prefix, and nothing said why. Read once more, line by line against the new one, it did: libxcb asks pkg-config for a variable, the place of those modules, and runs them there. So `pkg-config` answers that too with the real place.
+- Then only its build showed the other fault. `libtool` leaves a `.la` file beside each library, which says that all is in `/lib` already, and believes it, once it finds one: the old `pkg-config` had never told it where to look. `part` deletes them now. So the recipe that changes the most is the first to build, however well it reads.
 
 Nor is a tool of the same day to be believed at its word: `setup -c` called mesa's old recipe "set up" as soon as its first part was made, and only the file that it should have left was missing.
 

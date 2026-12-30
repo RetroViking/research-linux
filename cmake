@@ -253,6 +253,8 @@ part() (
 	fi
 	D=$I CFLAGS="$CFLAGS -fPIC"
 	std
+	# each says that it is in /lib already, and libtool would believe it
+	rm -f $D/lib/*.la
 )
 
 # the archives here become one library, whose soname is $1

@@ -364,6 +364,7 @@ false/' $S/cmd/mu/build >$T/mu
 		I=\$D
 		part lb-*
 		cd \$D/lib
+		echo *
 		rm *.so*
 		whole libstar.so.1
 	}
