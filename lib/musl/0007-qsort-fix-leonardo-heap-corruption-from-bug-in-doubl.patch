@@ -15,6 +15,8 @@ unboundedly, thereby overflowing a stack-based working-space array
 which was sized for the bound.
 
 CVE-2026-40200 has been assigned for this issue.
+
+CVE-2026-40200
 ---
  src/stdlib/qsort.c | 8 ++++----
  1 file changed, 4 insertions(+), 4 deletions(-)

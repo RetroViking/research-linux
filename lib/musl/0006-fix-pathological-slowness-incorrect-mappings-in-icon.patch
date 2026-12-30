@@ -39,6 +39,8 @@ there are still a small number of mappings that are incorrect due to
 late changes made in the definition of gb18030, swapping PUA
 codepoints with proper Unicode characters. correcting these requires a
 postprocessing step that will be added later.
+
+CVE-2026-6042
 ---
  src/locale/gb18030utf.h | 206 ++++++++++++++++++++++++++++++++++++++++
  src/locale/iconv.c      |  33 +++++--
