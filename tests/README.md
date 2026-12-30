@@ -354,7 +354,7 @@ themselves, or by `git rebase --skip`.
 
 ## The commands of ubase
 
-`ubase` asks `mount`, `umount`, `login`, `su`, `passwd`, `getty`, `dmesg` and `who` what they must answer: 23 questions in
+`ubase` asks `mount`, `umount`, `login`, `su`, `passwd`, `getty`, `dmesg` and `who` what they must answer: 27 questions in
 our system, booted by `uml/ask`, and 25 that end in a password, where a copy of `/etc` covers the real one for the test
 alone. It takes 15 seconds, and prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and
 `etc` of a directory: run it on them before they are installed, as nobody can log in without these. They are ours since

@@ -2,6 +2,7 @@
 #include <sys/mount.h>
 #include <sys/stat.h>
 
+#include <errno.h>
 #include <mntent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -152,6 +153,38 @@ find(const char *file, const char *source, const char *target)
 	return me;
 }
 
+/* as the kernel finds the type of the root: by trying each that it knows and
+ * that wants a disk, silently, in its order. The disk alone decides, so the
+ * options wait until the type is found */
+static int
+guess(const char *source, const char *target)
+{
+	unsigned long f = letters | flags;
+	char line[64], *type = line + 1;
+	int err = EINVAL;
+	FILE *fp;
+
+	if (!(fp = fopen("/proc/filesystems", "r")))
+		eprintf("/proc/filesystems:");
+	while (fgets(line, sizeof(line), fp)) {
+		/* the others have nodev here */
+		if (*line != '\t')
+			continue;
+		line[strcspn(line, "\n")] = '\0';
+		if (mount(source, target, type, f | MS_SILENT, "") == 0) {
+			if (!*data)
+				return 0;
+			umount(target);
+			return mount(source, target, type, f, data);
+		}
+		/* that it is another says nothing: what else is wrong does */
+		if (errno != EINVAL)
+			err = errno;
+	}
+	errno = err;
+	return -1;
+}
+
 static void
 usage(void)
 {
@@ -164,7 +197,7 @@ int
 main(int argc, char *argv[])
 {
 	char *type = NULL, *source = NULL, *target;
-	int aflag = 0, oflag = 0, c;
+	int aflag = 0, oflag = 0, c, ret;
 	struct mntent *me;
 	FILE *fp;
 
@@ -232,7 +265,11 @@ main(int argc, char *argv[])
 			type = me->mnt_type;
 	} else if (!source)
 		eprintf("can't find %s in /etc/fstab\n", target);
-	if (mount(source, target, type, letters | flags, data) < 0)
+	if (type || (letters | flags) & (MS_BIND | MS_MOVE | MS_REMOUNT))
+		ret = mount(source, target, type, letters | flags, data);
+	else
+		ret = guess(source, target);
+	if (ret < 0)
 		eprintf("%s:", source);
 	return 0;
 }

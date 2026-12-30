@@ -123,7 +123,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 | join them by Bluetooth | not possible, and the menu and `man btd` say so |
 | plug in headphones | the speakers go quiet* |
 | plug in a USB headset | nothing happens: see "Known" |
-| plug in a disk, a stick, a card, a phone | Super+Shift+Z mounts FAT, exFAT, NTFS, ext4 and Android, and says when it can't |
+| plug in a disk, a stick, a card, a phone | Super+Shift+Z mounts FAT, exFAT, NTFS, ext4, an ISO, a card with its lock on and Android, and says when it can't |
 | open a file from someone | `mupdf` shows PDF, EPUB and Word's; that nothing opens the rest is said, since that day |
 | read a page in another script | letters, since that day, but for Tibetan; they were boxes |
 | watch Netflix | not possible, and the README says why |

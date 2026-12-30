@@ -112,14 +112,12 @@ fi
 
 own="-o uid=`id -u`,gid=`id -g`"
 case $pick in
-💾*)	: mount guesses no type, and wants options before the device
-	: the first three record no owner
-	: vfat first, as a stick formatted anew can keep the mark of an ext4
-	for t in "vfat $own" "exfat $own" "ntfs3 $own" ext4 iso9660 udf
-	do	if doas mount -t $t "$dev" "$to" 2>/dev/null
-		then	notify-send '💾 Device Mounted' "$dev mounted to $to"
-			exit
-		fi
+💾*)	: ext4 has owners and takes none, a disc or a locked card wants -r
+	for o in "$own" '' -r
+	do	doas mount $o "$dev" "$to" 2>/dev/null || continue
+		test "$o" = -r && to="$to, read-only"
+		notify-send '💾 Device Mounted' "$dev mounted to $to"
+		exit
 	done
 	fail "💾 $dev not mounted";;
 📱*)	port=${pick#📱}
