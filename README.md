@@ -166,7 +166,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Settings.** Text files that you edit. | `/etc`, some 40 entries, programs included | `/etc`, 18 entries, programs included | `/etc`, 172 entries in Ubuntu. The desktop also has a program for settings |
+| **Settings.** Text files that you edit. | `/etc`, some 50 entries, programs included | `/etc`, 18 entries, programs included | `/etc`, 172 entries in Ubuntu. The desktop also has a program for settings |
 | **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM, which can also ask a server or a fingerprint reader |
 | **root.** The user who can do everything. You become root for one command. | `doas` and `su` | `su` | `sudo`, `su` and polkit |
 | **Jobs at set times.** | `cron` | `cron` | systemd's timers, and `cron` |
@@ -302,6 +302,7 @@ You write two things there: `build`, the recipe, and your changes to the source,
 lists the screens:
 
 ```
+# xkeystone needs the nickle interpreter
 git=https://gitlab.freedesktop.org/xorg/app/xrandr.git
 ref='tags/xrandr-1.*'
 deps=libX11
