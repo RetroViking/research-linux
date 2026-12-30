@@ -1,7 +1,7 @@
-# t.py ksh: each test types keys and checks the screen's line and cursor column
-import os, sys
+# t.py /bin/ksh: each test types keys and checks the screen's line and cursor column
+import os, sys, tempfile
 from term import run, width
-HERE = os.path.dirname(os.path.abspath(__file__)) + "/"
+H = tempfile.mkstemp()[1]
 
 ksh = sys.argv[1]
 ESC, BS = '\033', '\177'
@@ -36,14 +36,15 @@ t('emoji since 2019, x', ['a', '🫠', 'b', ESC, 'h', 'x'], 'ab', 1)
 t('flag of England', ['🏴\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f', 'a'], '🏴a', 3)
 t('accents', ['é', 'x', ESC, '0', 'x'], 'x', 0)
 t('ascii', ['echo hi', ESC, 'b', 'x'], 'echo i', 5)
-open(HERE + 'hist', 'w').write(': \xe9x\n')
-t('history recall, accents (upstream)', [': abx', ESC, 'k'], ': \xe9x', 0, hist=HERE + 'hist')
-open(HERE + 'hist', 'w').write(': ' + E1 + 'x\n')
-t('history recall, emoji', [': abcx', ESC, 'k'], ': ' + E1 + 'x', 0, hist=HERE + 'hist')
+open(H, 'w').write(': \xe9x\n')
+t('history recall, accents (upstream)', [': abx', ESC, 'k'], ': \xe9x', 0, hist=H)
+open(H, 'w').write(': ' + E1 + 'x\n')
+t('history recall, emoji', [': abcx', ESC, 'k'], ': ' + E1 + 'x', 0, hist=H)
 t('arrow left in insert mode', [E1 + E2 + 'a', '\033[D', '\033[D', 'z'], E1 + 'z' + E2 + 'a', 3)
 t('arrow keys over emoji', ['a' + E1 + 'b', ESC, '0', '\033[C', '\033[C', 'x'], 'a' + E1, 1)
 t('delete key', ['a' + E1 + 'b', '\033[D', '\033[D', '\033[P'], 'ab', 1)
 t('replace char', ['abc', ESC, 'h', 'r', 'z'], 'azc', 1)
 t('ctrl-u', ['abc' + E1, '\025'], '', 0)
 t('ctrl-w', ['ab cd' + E1, '\027'], 'ab ', 3)
+os.remove(H)
 sys.exit(fail != 0)

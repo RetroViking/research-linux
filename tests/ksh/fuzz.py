@@ -1,10 +1,9 @@
-# fuzz.py ksh [n]: random edits; the screen must match a full redraw (Ctrl+L) and the line ksh holds
-import os, pty, random, select, sys, time, fcntl, struct, termios
+# fuzz.py /bin/ksh [n]: random edits; the screen must match a full redraw (Ctrl+L) and the line ksh holds
+import os, pty, random, select, sys, time, fcntl, struct, tempfile, termios
 from term import Screen, width
-HERE = os.path.dirname(os.path.abspath(__file__)) + "/"
 
 ksh, n = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 40
-H = HERE + 'fhist'
+H = tempfile.mkstemp()[1]
 ESC = '\033'
 ins = ['a', 'b', 'x', 'z', 'é', '😀', '👍', '☺\ufe0f', '😶\u200d🌫\ufe0f', 'e\u0301', 'ab', '😀😀😀']
 edit = ['\177', '\033[D', '\033[C', '\027', '\033[P']
@@ -92,5 +91,6 @@ for i in range(n):
 		fails += 1
 		print('FAIL', cols, keys)
 		for m in bad: print('    ', m)
+os.remove(H)
 print('%d of %d failed' % (fails, n))
 sys.exit(fails != 0)

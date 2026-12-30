@@ -1,4 +1,4 @@
-# crash.py ksh: types each key list and reports how ksh ended
+# crash.py /bin/ksh: types each key list and reports how ksh ended
 import os, pty, select, sys, time, fcntl, struct, termios
 def run(ksh, keys):
 	env = {'PATH': '/nonexistent', 'HOME': '/nonexistent', 'PS1': '$ ', 'ENV': '/dev/null'}

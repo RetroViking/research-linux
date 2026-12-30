@@ -216,7 +216,7 @@ and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable 
 that. It boots both, logs in as the new user, and says what is wrong. Run it after a change to `install`,
 `init`, `rc` or the way packages are sent. It takes some five minutes, and two more the first
 time, for the 500 MB of Arch's image and the release, which it keeps in `dir`, or else in
-`~/local/var/cache/install`: delete that after. Only the kernel is not built.
+`~/local/var/cache/install`: delete that after. Not in `/tmp`, which is RAM, and which its 3 GB fill. Only the kernel is not built.
 
 `uml/vm 'command' ...` starts the real kernel, by UEFI, in QEMU, which emulates the whole computer, and then your login, X,
 `dwm` and the bar, on copies, with `home/local` for a home. It opens a terminal, runs the commands there, turns the computer
@@ -329,10 +329,11 @@ and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sess
 
 ## The shell that you type to
 
-`ksh/` types keys to `ksh`, and holds the screen that they leave against a model of `st`'s: `t.py ksh` has 24 cases, with
-letters of two columns and of none, `fuzz.py ksh 40` random ones, `crash.py ksh` those that killed it once, and `diff.py old
-new 200` compares two of them, colours too. Run all four after each release of oksh, whose patches 0001 to 0003 are OpenBSD's
-own: they go by themselves, or by `git rebase --skip`. Each takes some 15 seconds.
+`ksh/` types keys to `ksh`, and holds the screen that they leave against a model of `st`'s: `python3 ksh/t.py /bin/ksh` has 24
+cases, with letters of two columns and of none, `fuzz.py /bin/ksh 40` random ones, `crash.py /bin/ksh` those that killed it
+once, and `diff.py old new 200` compares two of them, colours too. Each takes a path, as nothing looks for a name. Run all four
+after each release of oksh, whose patches 0001 to 0003 are OpenBSD's own: they go by themselves, or by `git rebase --skip`.
+Each takes some 15 seconds.
 
 ## Mail
 
