@@ -12,6 +12,7 @@ Each kind of knowledge has one place, so that nothing is told twice:
 | what was tried, and why it stays as it is | the same, under "Weighed" |
 | what has grown, and why that is better | [CHANGELOG.md](../CHANGELOG.md) |
 | what there is to read | [REFERENCES.md](../REFERENCES.md) |
+| what trips Claude in any session, and what only the user or their computer has | Claude's own memory, by subject too: no report of a visit, and no trap that is here |
 | which test comes next, and the numbers to compare | `log`, a line for each test done, the last at the end |
 
 Until 2026-12-30 each line of `log` told all that the visit had found: `git show 686a0f58:tests/log`.
@@ -32,11 +33,12 @@ Until 2026-12-30 each line of `log` told all that the visit had found: `git show
    Before proposing a change, see that it wasn't decided against: `git log -i --grep=<name>` says so, as does your memory.
    What changes in `home/local` goes to the user's own `~/local` too, as a patch, before the commit:
    `git diff HEAD -- home/local ':!home/local/etc/claude' | patch -V none -d ~/local -p3`. Never as a copy,
-   which twice has erased lines that only the live file had. The hooks run from here.
+   which twice has erased lines that only the live file had: `slips` refuses it. The hooks run from here.
 7. Ask, all at once, what the file says to ask *last*, and what the visit has found.
 8. Correct what the test's file says that is no longer true. A way to look that found something, or a trap, goes there, under
-   its subject. What has grown goes into the changelog, in the part of that test: what was there before, what is there now,
-   and why that is better, in three or four lines. Many a visit brings none, as a mended fault is told by its commit.
+   its subject, and not into Claude's memory. What has grown goes into the changelog, in the part of that test: what was
+   there before, what is there now, and why that is better, in three or four lines. Many a visit brings none, as a mended
+   fault is told by its commit.
 9. Put `done` in the place of `begun`, with nothing after it but the numbers that the next visit compares, and commit and
    push.
 
@@ -173,6 +175,12 @@ to see the difference show.
   ```
   In a line of the steps, `P` is the program. `W` is the seconds from a step to its picture, `.15`
   unless you say, and `OUT` where the first two pictures that differ go.
+
+  To start an Xvfb by hand, take the line that is in this script: without `-crtcs` its screen has 1280x1024, whatever you ask
+  for, and without `-noreset` it forgets all as its last client leaves. `dwm` looks at a signal only at its next event, so
+  there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave that out. The first
+  program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
+  `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
   some 7,000 in a minute. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and

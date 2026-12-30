@@ -188,6 +188,8 @@ as BSD's, is put into that one, by cmd/troff/toman.
 Refuses it
 if a file is outside the layout, or if another package installs it.
 When a file moves from one package to another, build the one that loses it first.
+But if the system cannot start without it, as /etc/init,
+only take its line out of the \fIfiles\fP of that package, so that it is never missing.
 .TP
 Installs it
 Each file goes into place by a rename, so that a running program keeps its old copy.

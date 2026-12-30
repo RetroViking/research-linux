@@ -163,6 +163,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **A command that fails here does not run** (2026-12-27). Claude typed GNU's options from habit,
   wrote itself a note, and typed them again the next day. Now a hook stops the command, and says
   what to type.
+- **What is noted twice is mended** (2026-12-30). Claude had 96 notes, 43 of them the report of a
+  day. Their list no longer fitted into a session, and what they warned of came back all the same:
+  `makeall` was changed while it ran, 13 days after the first note against it. Now `makeall` allows
+  it, and 20 notes, by subject, say only what no script can.
 - **What is new comes to you** (2026-12-30). `cron` brings the letters each hour, and the bar shows
   an envelope. On Saturday a letter says what `makeall` would update, because nobody types `makeall`
   by habit.
