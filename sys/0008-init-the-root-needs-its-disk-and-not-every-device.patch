@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 10:21:46 +0200
+Subject: [PATCH] init: the root needs its disk, and not every device
+
+prepare_namespace() waited until each device had been probed. On a Lenovo
+B50-70 the disk was there 0.80 s after the kernel had begun, and the root
+was mounted at 1.47 s, as the touchpad takes 0.95 s to say what it is.
+
+SATA and NVMe disks, and their partitions, are found by asynchronous work
+alone, which async_synchronize_full() waits for to the end. A disk that
+comes later, by USB or MMC, needs rootwait, as it did before.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ init/do_mounts.c | 9 +++------
+ 1 file changed, 3 insertions(+), 6 deletions(-)
+
+diff --git a/init/do_mounts.c b/init/do_mounts.c
+index b088021b1..6c19193c9 100644
+--- a/init/do_mounts.c
++++ b/init/do_mounts.c
+@@ -463,13 +463,10 @@ void __init prepare_namespace(void)
+ 	}
+ 
+ 	/*
+-	 * wait for the known devices to complete their probing
+-	 *
+-	 * Note: this is a potential source of long boot delays.
+-	 * For example, it is not atypical to wait 5 seconds here
+-	 * for the touchpad of a laptop to initialize.
++	 * wait for the disks, which are probed asynchronously, and not for
++	 * every device: the touchpad of a laptop can take 5 seconds
+ 	 */
+-	wait_for_device_probe();
++	async_synchronize_full();
+ 
+ 	md_run_setup();
+ 

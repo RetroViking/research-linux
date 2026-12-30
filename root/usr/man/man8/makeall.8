@@ -271,12 +271,14 @@ An option that is off in config is a decision, and fit does not turn it on,
 but for a menu that only holds drivers.
 The log names what fit could not add.
 .PP
-CONFIG_CMDLINE has two options.
+CONFIG_CMDLINE has three options.
 ath9k.btcoex_enable=1 is of the Wi-Fi driver,
 for a card that has both Wi-Fi and Bluetooth, which use the same radio band.
 With it, they take turns.
 Without it, downloads were four times slower while Bluetooth headphones played.
 Other drivers ignore it.
+libahci.ignore_sss=1 looks for all SATA disks at once, and not one after the other,
+as the firmware of some computers asks, for the sake of a weak power supply.
 swiotlb=2048 sets 4 MB of memory aside, and not 64,
 for devices that reach only the first 4 GB, as this Wi-Fi card.
 It never used more than 1.1, and the kernel adds some if they do not suffice.
