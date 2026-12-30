@@ -8,23 +8,24 @@ esac
 
 case $SUBSYSTEM in
 drm)
-	# the laptop's panel: off at boot if another screen is there, so that
+	# the laptop's panel: off if another screen is there before X, so that
 	# the console and X take it for absent; on again once none is
-	s=detect p=
+	x=/tmp/.X11-unix/X0 s=detect p=
 	for i in /sys/class/drm/card*-*/status
 	do	read c <$i
 		case $i,$c in
 		*-eDP-*|*-LVDS-*|*-DSI-*)	p=$i;;
-		*,connected)	s=off
+		*,connected)	test -S $x || s=off
 		esac
 	done
 	case $ACTION,$s,$p in
-	add,off,?*|change,detect,?*)
+	add,off,?*|change,*,?*)
 		echo $s >$p
 	esac
-	case $ACTION in
-	change)	/etc/session menu screens auto &
-	esac
+	# a change can come between a login and its X
+	if [ $ACTION = change -a -S $x ]
+	then	/etc/session menu screens auto &
+	fi
 esac
 
 case $ACTION in

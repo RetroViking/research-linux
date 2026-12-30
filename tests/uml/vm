@@ -1,6 +1,6 @@
 #!/bin/python3
 # the real kernel, your login, X and dwm, in QEMU, which emulates all of it
-import atexit, glob, os, shutil, signal, socket, subprocess, sys
+import atexit, glob, os, shlex, shutil, signal, socket, subprocess, sys
 import tempfile, time
 sys.dont_write_bytecode = True
 import disks
@@ -75,7 +75,7 @@ kernel = os.environ.get('KERNEL', '/boot/linux')
 with open(d + 'linux', 'wb') as f:
 	subprocess.run(['doas', 'cat', kernel], stdout=f, check=True)
 
-line = ['try', 'qemu-system-x86_64,ovmf',
+line = ['try', 'qemu-system-x86_64,ovmf,qemu-hw-display-virtio-vga',
 	'-machine', 'q35', '-accel', 'tcg,thread=multi', '-cpu', 'max',
 	'-smp', '2', '-m', os.environ.get('MEM', '900'),
 	'-bios', '/usr/share/OVMF/OVMF.fd', '-kernel', d + 'linux',
@@ -87,6 +87,8 @@ line = ['try', 'qemu-system-x86_64,ovmf',
 for i, f in enumerate(images + ['answers']):
 	line += ['-drive', 'if=none,id=d%d,format=raw,file=%s%s' % (i, d, f),
 		'-device', 'ide-hd,drive=d%d,bus=ide.%d' % (i, i)]
+# of an option that is there twice, QEMU takes the last
+line += shlex.split(os.environ.get('QEMU', ''))
 p = subprocess.Popen(line, stderr=open(d + 'said', 'w'))
 s = socket.socket(socket.AF_UNIX)
 while s.connect_ex(d + 'mon'):
@@ -122,6 +124,7 @@ def until(at, secs, key=''):
 		time.sleep(2 if key else .5)
 
 until(0, 120) or print('vm: rc did not end')
+p.poll() is None or sys.exit('vm: ' + open(d + 'said').read())
 time.sleep(3)
 type(user + '\n')
 time.sleep(2)

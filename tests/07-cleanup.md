@@ -79,6 +79,7 @@ Some things nobody can prove without the device, so they wait here, and not in T
 | Plug in a cable, or the phone with USB tethering, and pull it out | The bar says ETH on; then Wi-Fi carries on |
 | Look at a folder of pictures and films in `lf` | They show beside the list, and leave nothing behind as you go on (sixel) |
 | Plug in the big screen before you turn the computer on | The laptop's own goes dark some seconds after the logo, and the login comes on the big one alone. Tried only with a pretend one, in QEMU (2026-12-28) |
+| Or plug it in at the login, and only then log in | The laptop's own goes dark, and the big one alone has the login, then your windows. In QEMU it does (2026-12-30) |
 | Pull that cable with your windows open, and plug it in again | They are on the laptop's screen within two seconds, and then on the big one. Super+F3 has the rest: the laptop's alone, both side by side, the same picture on both |
 
 ## The language

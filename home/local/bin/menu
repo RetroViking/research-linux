@@ -81,7 +81,7 @@ screens)
 	: with auto, from hotplug, when a screen has come or gone
 	: l the panel of the laptop, o the other screen, f the last o
 	f=$XDG_RUNTIME_DIR/screens l=
-	: hotplug turns the panel off at boot, if another screen is there
+	: hotplug turns the panel off before X, if another screen is there
 	for i in /sys/class/drm/*-eDP-* /sys/class/drm/*-LVDS-* \
 		/sys/class/drm/*-DSI-*
 	do	test -d $i && l=${i#*-} && echo detect >$i/status

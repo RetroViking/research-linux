@@ -234,12 +234,20 @@ and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `
 QEMU. It has no GPU: what mesa draws is seen on the real one alone. Do not run it beside `uml/install`: there its kernel
 found no `init`, and alone it did (2026-12-28). It is probably the disk, on which the other writes gigabytes.
 
-Two screens want a graphics card that our kernel does not know: QEMU's `virtio-vga`, with `max_outputs=2`, in the place of
-`-vga std`. So copy `sys/obj` to `sys/obj2`, add `CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the
-config, build there as `sys/build` does, some minutes, and name it in `KERNEL`. Then
+`QEMU` holds more options for QEMU. What `hotplugd` and its scripts say goes to the console, which X covers:
+`/etc/hotplugd 2>/hot &` in the copy's `rc` keeps it.
+
+Two screens want a graphics card that our kernel does not know, QEMU's `virtio-vga`. So copy `sys/obj` to `sys/obj2`, add
+`CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the config, and make `bzImage` there as `sys/build`
+does, `libelf` first: two minutes. In the copies of `hotplug` and `menu`, `-Virtual-1*` stands for `-eDP-*`, the laptop's own.
+
+```
+KERNEL=/usr/src/sys/obj2/arch/x86/boot/bzImage QEMU='-vga none -device virtio-vga,max_outputs=2' uml/vm xrandr
+```
 `echo on >/sys/class/drm/card0-Virtual-2/status` plugs the second one in, and `off` pulls it out, each followed by
-`echo change >/sys/class/drm/card0/uevent`, as this card's driver sends no event of its own. `video=Virtual-2:e` in
-`-append` has it there from the start. In the copies, `Virtual-1` stands for `eDP`, the laptop's own (2026-12-28).
+`echo change >/sys/class/drm/card0/uevent`, as this card's driver sends no event of its own. `video=Virtual-2:e` in `-append`,
+after `root=/dev/sda ro`, has it there from the start. Try three moments: from the start, at the login, and while X runs. And
+have `profile` send an event before it starts X: at a login of 2026-12-30, the real kernel did.
 
 ## A copy of the system, to build in
 

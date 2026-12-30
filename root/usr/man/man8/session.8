@@ -28,6 +28,8 @@ runs it for the volume keys, as /etc/keyd/default.conf says,
 because they must work in each program:
 /etc/session ch vol 3 +.
 .IR Hotplug (8)
-runs it when a screen is plugged in or out.
+runs it when a screen is plugged in or out, once X is there:
+.I session
+asks only who is logged in.
 .SH "SEE ALSO"
 keyd(1), hotplug(8)
