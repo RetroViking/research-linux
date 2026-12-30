@@ -70,7 +70,7 @@ did not before, or the other way round: each as `{"command":"..."}`, on its inpu
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
 else since test 06 was last done. It also runs each proof: one that no longer fails is a line to
-delete. It takes some seconds. `tidy` runs it on each turn of Claude's as it ends, so that a mistake is on the list
+delete. It takes some 20 seconds, and a third of one for the session of now. `tidy` runs it on each turn of Claude's as it ends, so that a mistake is on the list
 before it can come again. [06-qualityoflife](06-qualityoflife.md) says what to do with the answer.
 
 `tidy` also names what is new in the home and begins with a dot. Such a directory comes from a program that ran
@@ -207,7 +207,7 @@ prints what the console said.
 cd uml; ./ask -n ../../root 'echo hi >note' off 'cat note' console
 ```
 With `-n`, the files of a directory go over the system's: here, those of `root` that are not
-installed yet. On its console `swapon` and `keyd` (`inotify:`) complain, as it has no swap file
+installed yet, or what `makeall -cmp` leaves of a package. On its console `swapon` and `keyd` (`inotify:`) complain, as it has no swap file
 and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable goes in with
 `doas ip link set cable up`. `doas ip link add eth1 type veth` plugs in a second card. `/dev/sda` is a disk to pull out
 (`echo 1 >/sys/block/sda/device/delete`).
@@ -287,12 +287,17 @@ Test 06 starts from these two. Each says nothing of what is well.
 
 - `patches [package ...]` tries our commits on each upstream's development branch, and
   names those that the next release would stop on, and those that upstream has already,
-  which `makeall` will drop by itself. It touches nothing in `src`, and takes a minute.
+  which `makeall` will drop by itself. It touches nothing in `src`, and takes half a minute, nearly all of it for the
+  kernel: `patches vis musl` tries two alone.
 - `alpine` names each package that Alpine has in a newer version, but for those that follow a
   branch, and the parts that a recipe gets by itself, as nsxiv's gets libexif: `grep unpack */*/build`
   names those. `makeall -n` says the same,
   but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours
-  then stays on the old release, and nothing says so. It takes three seconds.
+  then stays on the old release, and nothing says so. It also names the security holes that Alpine mended by a patch
+  in the very release that is here (secdb.alpinelinux.org), but for those that a patch of ours names on a line of its
+  message, as CVE-2026-6042. It takes three seconds, and `makeall` runs it, with `-n` too, if you name no package. On its
+  first day, 2026-12-30, it named four holes of musl, whose release was nine months old. Two had no patch here, though the
+  commits of musl since then had been read by name five days before.
 
 ## After a boot
 

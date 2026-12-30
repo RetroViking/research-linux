@@ -32,6 +32,13 @@ which
 .I install
 unpacks on a new machine.
 .PP
+Meanwhile it reads Alpine's list of the security holes that have a patch,
+and at its end names those that the release here still has:
+some makers mend a hole at once, and publish the next release a year later.
+Take their patch into the package then, with the number of the hole
+on a line of its message, as CVE-2026-6042: that line silences
+.IR makeall .
+.PP
 Given packages, it does the same for them alone,
 and builds them even when nothing is newer:
 after a change to a package's source, commit it in its src, then run
@@ -39,7 +46,7 @@ after a change to a package's source, commit it in its src, then run
 on it.
 .TP
 .B \-n
-Only say what has a newer release.
+Only say what has a newer release, or a hole.
 .TP
 .B \-u
 Build nothing:

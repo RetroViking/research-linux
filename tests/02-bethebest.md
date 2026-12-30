@@ -83,7 +83,7 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - QuickJS for Node, in `yt-dlp` (2026-12-25): the same answers in twice the time, 44 seconds and not 22. Node is here for the user's own work too.
 - GNU's `install`, `ln` and `dd` (2026-12-25): the kernel needs them on four lines only (`install file -m 644 directory`, `ln -n`, `dd status=none`), but each `make install` finds them first, so to drop them is to build every package again and compare.
 - Qt 6 from Void, for ScanTailor (2026-12-25): it brings Kerberos, LDAP, OpenSSL and 40 MB of ICU.
-- musl's development branch (2026-12-25): its 73 commits since our release, read by name, have nothing that a program here needs and our patches lack.
+- musl's development branch (2026-12-25, and again on 2026-12-30): its commits since our release bring a program here nothing but two security fixes, which the first reading, by name, had passed over. `tests/alpine` names such fixes since then.
 - apout for SIMH (2026-12-25): it runs v7's programs without its kernel, in 8,100 lines of C, but knows no signals and no `stty`, and cuts names at 14 letters. Read, not tried.
 - sbase's `bc` for ours (2026-12-25): its names have one letter, as v7's, and the kernel's `timeconst.bc` has long ones.
 - A script for `fdupes` (2026-12-25): with `du` and `sha256sum` it took seconds, not hundredths, and missed 5 of 43 doubles.

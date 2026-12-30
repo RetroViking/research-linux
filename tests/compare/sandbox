@@ -189,7 +189,8 @@ install: ga
 	#!/bin/sh
 	echo hier
 	!
-	chmod 755 $S/tests/hier
+	sed s/hier/alpine/ $S/tests/hier >$S/tests/alpine
+	chmod 755 $S/tests/*
 	cd $S
 	printf '%s\n' src files files.new version time unsent old bad gone \
 		'/tmp.*' >.gitignore

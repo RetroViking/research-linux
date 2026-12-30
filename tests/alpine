@@ -1,6 +1,8 @@
 #!/bin/sh
 a=https://dl-cdn.alpinelinux.org/alpine/edge
 {	cd /usr/src
+	# the holes that our patches mend: each names its own, on a line
+	sed -n 's/^\([CO]VE-[-0-9]*\)$/+ \1/p' */*/*.patch
 	for f in cmd/*/version lib/*/version
 	do	p=${f%/*} p=${p#*/}
 		set -- `cat $f`
@@ -13,6 +15,14 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 			echo "= $p ${v#$p-}"
 		esac
 	done
+	# those that Alpine mended, and in which of its versions
+	for r in main community
+	do	curl -fsS --compressed https://secdb.alpinelinux.org/edge/$r.json |
+			tr '[]{},' '\012'
+	done | awk -F\" '
+		/^"name"/	{ n = $4 }
+		/^"[^"]*":$/	{ v = $2 }
+		/^"[^"]*"$/	{ print "!", n, v, $2 }'
 	# _p20261212 is a snapshot, -r3 Alpine's third build
 	for r in main community
 	do	curl -fsS $a/$r/x86_64/APKINDEX.tar.gz |
@@ -24,7 +34,7 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 BEGIN {
 	n = split("node nodejs python python3 gtk3 gtk+3.0 " \
 		"tesseract tesseract-ocr procps procps-ng opendoas doas " \
-		"tsp ts", w)
+		"tsp ts xserver xorg-server", w)
 	for (i = 1; i < n; i += 2)
 		name[w[i]] = w[i + 1]
 }
@@ -40,6 +50,18 @@ function newer(a, b,  i, n, m, x, y) {
 $1 == "="	{
 	p = tolower($2)
 	v[p in name ? name[p] : p] = $3
+	next
+}
+$1 == "+"	{
+	here[$2]
+	next
+}
+# after -r0 it is a patch, of a release that has the hole
+$1 == "!"	{
+	split($3, r, "-r")
+	if ($2 in v && r[2] > 0 && !($4 in here) &&
+		!newer(v[$2], r[1]) && !newer(r[1], v[$2]))
+		print $2 ": " $4 " is mended in Alpine " $3
 	next
 }
 $1 in v && v[$1] ~ /[0-9][._-][0-9]/ && newer(v[$1], $2) {

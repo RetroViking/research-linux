@@ -88,6 +88,8 @@ case $opt$# in
 	mkfifo $N/.lines
 	exec 8<>$N/.lines
 	for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do echo; done 1>&8
+	# and a hole that has a patch, but no release yet
+	case $# in 0) tests/alpine >$N/.alpine 2>&1 & esac
 	for p in ${*:-$all}
 	do	read i <&8
 		{	./cmake -n `dir $p` >$N/$p
@@ -211,7 +213,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	esac
 done
 # here, or the thousands of lines of the builds would hide them
-cat $NEWS 2>/dev/null
+cat $NEWS $N/.alpine 2>/dev/null
 
 # not if readelf cannot run, as nothing would seem to need them
 if test x$opt != x-n -a x$opt != x-cmp -a -s gone && readelf -v >/dev/null 2>&1
