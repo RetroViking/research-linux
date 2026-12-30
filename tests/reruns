@@ -69,8 +69,10 @@ for f in files:
 				start, last = max(seconds(start), last), seconds(d["timestamp"])
 				took = last - start
 				# what is in the scratch directory is no tree for slips
+				# and what comes from the network or an archive takes its own time
 				if took >= 20 and not back and walk.search(command) and \
-						not re.search(r"make|sleep|install|scratchpad", command) and \
+						not re.search(r"make|sleep|install|scratchpad"
+							r"|\b(curl|gzip|tar|try)\b", command) and \
 						not notes(command):
 					slow.append((took, command))
 
