@@ -34,28 +34,56 @@ case $#,$from in
 	exit
 esac
 
-awk -v from="$from" -v to="$1" \
+# C, as RFC 2047 wants the bytes of a letter
+LC_ALL=C awk -v from="$from" -v to="$1" \
 	-v date="`date '+%a, %d %b %Y %H:%M:%S %z'`" '
-function head() {
-	print "From: " from "\nTo: " to "\nDate: " date
+# a line of the head, with its words outside ASCII in pieces
+# of 66 at most: after Reply-To: that is 76, all that a line may have
+function say(s,   c, i, n) {
+	# and the blanks between two of them, which would be lost
+	while (match(s, word "([\t ]+" word ")*")) {
+		printf "%s%s=?utf-8?q?", substr(s, 1, RSTART - 2),
+			(RSTART > 11 ? "\n " : " ")
+		for (i = n = 0; i < RLENGTH; i++) {
+			c = substr(s, RSTART + i, 1)
+			if (c !~ /[A-Za-z0-9]/) c = hex[c]
+			# 42, as a letter can take 12 more, and =?utf-8?q??= 12
+			# =80 to =BF is inside a letter, which is not cut
+			if (n > 42 && c !~ /=[89AB]/) {
+				printf "?=\n =?utf-8?q?"
+				n = 0
+			}
+			printf "%s", c
+			n += length(c)
+		}
+		printf "?="
+		s = substr(s, RSTART + RLENGTH)
+		if (s != "") print ""
+	}
+	print s
+}
+BEGIN {
+	word = "[^\t ]*[^\t -~][^\t ]*"
+	for (i = 1; i < 256; i++) hex[sprintf("%c", i)] = sprintf("=%02X", i)
+	say("From: " from)
+	print "To: " to "\nDate: " date
 	print "MIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8"
-	print "Content-Transfer-Encoding: 8bit\n" h
-	body = 1
+	print "Content-Transfer-Encoding: 8bit"
 }
 # mail marks this line for its mailbox
 { sub(/^>From /, "From ") }
 body { print; next }
 # the first line of a patch, which is no header
 NR == 1 && /^From / { next }
-/^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / { ours = 1; next }
+/^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / { last = "ours"; next }
 /^(Subject|Cc|Reply-To|In-Reply-To|References): / {
-	h = h $0 "\n"
-	ours = 0
+	last = "yours"
+	say($0)
 	next
 }
-/^[ \t]/ && (h || ours) { if (!ours) h = h $0 "\n"; next }
-{ head() }
+/^[ \t]/ && last { if (last == "yours") say($0); next }
+{ body = 1; print "" }
 !/^$/ { print }
-END { if (!body) head() }' |
+END { if (!body) print "" }' |
 	curl -sS -K $c --crlf --mail-rcpt "$1" -T - \
 		--mail-from `expr "$from" : '.*<\(.*\)>' \| "$from"`

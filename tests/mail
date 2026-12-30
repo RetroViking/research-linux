@@ -193,6 +193,17 @@ for who in "Me At Work <1+me@noreply>", "Än Other <a@o>":
 		"breaks it over two lines of the head\n" % (("My Self", "me@b.c") if "Work" in who else ("Än Other", "a@o"))) and
 		open("text").read().startswith("From the text.\n") and git("diff", "HEAD~", "HEAD") in open("patch").read() and
 		got[-2].startswith("From: My Self <me@b.c>\n"))
+# a head outside ASCII, as others read it: a line has 76 at most, and no piece cuts a letter
+import email, email.policy, quopri
+setmail("me@b.c", "a word", "Ștefan de la Țară")
+for s in "țară", "Re: a title as long as ours often are: „Țara mea” și d'été", "x=é_y? " + "日本😀" * 30:
+	afar("Subject: %s\nCc: Zoë Öz <c@d>\nReferences: <1@x>\n\t<2@x>\n\nx\n" % s, "you@b.c")
+	m = email.message_from_string(got[-2], policy=email.policy.default)
+	head = got[-2].split("\r\n\r\n")[0]
+	ok("the subject " + s[:20], head.isascii() and "\r\nReferences: <1@x>\r\n\t<2@x>" in head and
+		(m["From"], m["Subject"], m["Cc"]) == ("Ștefan de la Țară <me@b.c>", s, "Zoë Öz <c@d>") and
+		max(map(len, head.split("\r\n"))) <= 76 and "\ufffd" not in "".join(
+			quopri.decodestring(w).decode("utf-8", "replace") for w in re.findall(r"\?q\?(\S*)\?=", head)))
 new()
 r = afar("two\n", "lost@b.c", me)
 ok("one afar that is refused", "can't send to lost@b.c" in r and "two" in letters())
