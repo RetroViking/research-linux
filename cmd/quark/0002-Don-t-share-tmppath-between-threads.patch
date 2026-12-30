@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 01:40:56 +0200
+Subject: [PATCH] Don't share tmppath between threads
+
+Two directories asked for at once could get each other's index.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ http.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/http.c b/http.c
+index 36f8b1c..e35456e 100644
+--- a/http.c
++++ b/http.c
+@@ -725,7 +725,7 @@ http_prepare_response(const struct request *req, struct response *res,
+ 	struct tm tm = { 0 };
+ 	size_t i;
+ 	int redirect, hasport, ipv6host;
+-	static char tmppath[PATH_MAX];
++	char tmppath[PATH_MAX];
+ 	char *p, *mime;
+ 
+ 	/* empty all response fields */

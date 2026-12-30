@@ -1,0 +1,10 @@
+git=https://git.suckless.org/quark
+ref=heads/master
+static=musl
+
+build() {
+	make CC=$CC
+	# only root can run it
+	cp quark $D/etc
+	sed 's/^\.Dt QUARK 1/.Dt QUARK 8/' quark.1 >$D/usr/man/man8/quark.8
+}

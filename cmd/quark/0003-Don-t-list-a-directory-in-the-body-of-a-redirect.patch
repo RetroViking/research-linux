@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 01:40:56 +0200
+Subject: [PATCH] Don't list a directory in the body of a redirect
+
+It was sent with and without -l, as the type was left at 0,
+which is a listing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ http.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/http.c b/http.c
+index e35456e..8acf952 100644
+--- a/http.c
++++ b/http.c
+@@ -805,6 +805,7 @@ http_prepare_response(const struct request *req, struct response *res,
+ 
+ 	/* redirect if the path-cleanup necessitated it earlier */
+ 	if (redirect) {
++		res->type = RESTYPE_ERROR;
+ 		res->status = S_MOVED_PERMANENTLY;
+ 
+ 		/* encode path */

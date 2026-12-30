@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 01:40:56 +0200
+Subject: [PATCH] Run as daemon, with the user's own group unless one is given
+
+There is no user nobody here, but v7's daemon, whose group has no name.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ main.c  | 10 ++++++----
+ quark.1 |  6 ++++--
+ 2 files changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/main.c b/main.c
+index 1e88536..b81020f 100644
+--- a/main.c
++++ b/main.c
+@@ -65,7 +65,7 @@ usage(void)
+ int
+ main(int argc, char *argv[])
+ {
+-	struct group *grp = NULL;
++	struct group *grp = &(struct group){ 0 };
+ 	struct passwd *pwd = NULL;
+ 	struct rlimit rlim;
+ 	struct server srv = {
+@@ -80,8 +80,8 @@ main(int argc, char *argv[])
+ 	size_t nthreads = 4;
+ 	size_t nslots = 64;
+ 	char *servedir = ".";
+-	char *user = "nobody";
+-	char *group = "nogroup";
++	char *user = "daemon";
++	char *group = NULL;
+ 
+ 	ARGBEGIN {
+ 	case 'd':
+@@ -184,8 +184,10 @@ main(int argc, char *argv[])
+ 		die("getpwnam '%s': %s", user ? user : "null",
+ 		    errno ? strerror(errno) : "Entry not found");
+ 	}
++	/* the user's own group, which may have no name, unless one is given */
++	grp->gr_gid = pwd->pw_gid;
+ 	errno = 0;
+-	if (!group || !(grp = getgrnam(group))) {
++	if (group && !(grp = getgrnam(group))) {
+ 		die("getgrnam '%s': %s", group ? group : "null",
+ 		    errno ? strerror(errno) : "Entry not found");
+ 	}
+diff --git a/quark.1 b/quark.1
+index d752cc7..a8970a3 100644
+--- a/quark.1
++++ b/quark.1
+@@ -52,7 +52,9 @@ The default is ".".
+ Set group ID when dropping privileges, and in socket mode the group of the
+ socket file, to the ID of
+ .Ar group .
+-The default is "nogroup".
++The default is the user's own group, as
++.Xr passwd 5
++has it.
+ .It Fl h Ar host
+ Use
+ .Ar host
+@@ -107,7 +109,7 @@ Set user ID when dropping privileges,
+ and in socket mode the user of the socket file,
+ to the ID of
+ .Ar user .
+-The default is "nobody".
++The default is "daemon".
+ .It Fl v Ar vhost
+ Add the virtual host specified by
+ .Ar vhost ,
