@@ -188,7 +188,8 @@ function walk(	c, dir, i, j, k, m, p, roots, s, w) {
 		for (j = 2; j <= k; j++) {
 			if (w[1] == "find" && w[j] ~ /^([!\\]|-[^HL])/)
 				break
-			if (w[j] ~ /^-|[<>]/)
+			# a < inside of the pattern is no file
+			if (w[j] ~ /^(-|[0-9&]*[<>])/)
 				continue
 			if (!s)
 				roots = roots " " place(w[j], dir)
