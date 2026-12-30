@@ -37,13 +37,18 @@ def tree(d, new, fill):
 	fill(r)
 	for n in new:
 		# what is each computer's own comes from /etc alone
-		skip = shutil.ignore_patterns('shadow', 'btkeys',
-			'wpa_supplicant.conf',
-			*['passwd', 'group', 'fstab'] if n else [])
-		for p in 'bin', 'etc', 'usr/lib/hotplugd':
-			if (n or p != 'bin') and os.path.isdir(n + '/' + p):
-				shutil.copytree(n + '/' + p, r + p, ignore=skip,
-					symlinks=True, dirs_exist_ok=True)
+		skip = ['shadow', 'btkeys', 'wpa_supplicant.conf']
+		dirs = ['etc', 'usr/lib/hotplugd']
+		if n:
+			skip += ['passwd', 'group', 'fstab']
+			dirs = ['bin', 'etc', 'lib', 'usr/lib']
+		# tar, as copytree stops at a link that is there already
+		for p in dirs:
+			if os.path.isdir(n + '/' + p):
+				os.makedirs(r + p, exist_ok=True)
+				subprocess.check_call(['sh', '-c', 'tar -cf - %s -C "$1" . | '
+					'tar -xpf - -C "$2"' % ' '.join('--exclude ' + s for s in skip),
+					'sh', n + '/' + p, r + p])
 	write(r + 'etc/shadow',
 		'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))
 	os.chmod(r + 'etc/shadow', 0o600)

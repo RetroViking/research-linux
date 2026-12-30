@@ -15,20 +15,18 @@ odd = re.compile(r"""^usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ parameter\ ')|unrecogni[sz]ed)
 	""", re.M | re.I | re.X)
 
-def notes(*commands):
-	"what recall says of them: a line for each that has a slip"
+def notes(commands):
+	"what recall says of each, or nothing: all at once, as each start of awk takes 40 ms"
 	hook = "".join(json.dumps({"command": c}, separators=(",", ":")) + "\n" for c in commands)
-	return subprocess.run(["awk", "-f", "../home/local/etc/claude/recall"], input=hook,
-		capture_output=True, text=True).stdout
+	return subprocess.run(["awk", "-v", "all=1", "-f", "../home/local/etc/claude/recall"],
+		input=hook, capture_output=True, text=True).stdout.split("\n")
 
 one = len(sys.argv) == 3
 with tempfile.TemporaryDirectory() as d:
 	open(d + "/f", "w").write("a\nb\n")
-	for line in [] if one else open("slips"):
-		if line[0] == "#":
-			continue
-		pattern, proof, say = line.rstrip("\n").split("\t")
-		if say not in notes(proof):
+	lines = [] if one else [l.rstrip("\n").split("\t") for l in open("slips") if l[0] != "#"]
+	for (pattern, proof, say), note in zip(lines, notes(l[1] for l in lines)):
+		if say not in note:
 			print("does not match its own proof:", pattern)
 		if subprocess.run(["sh", "-c", proof], cwd=d,
 				env={"PATH": "/bin", "HOME": os.environ["HOME"]},
@@ -75,8 +73,7 @@ for f in files:
 				# and what comes from the network or an archive takes its own time
 				if took >= 20 and not back and walk.search(command) and \
 						not re.search(r"make|sleep|install|scratchpad"
-							r"|\b(curl|gzip|tar|try)\b", command) and \
-						not notes(command):
+							r"|\b(curl|gzip|tar|try)\b", command):
 					slow.append((took, command))
 
 # a result can be a file that says usage: so the command must have the name
@@ -84,6 +81,7 @@ for f in files:
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
 new = collections.defaultdict(list)
+known = {c for c, note in zip((c for c, r in ran), notes(c for c, r in ran)) if note}
 for command, result in ran:
 	# nor is what this tool has printed a new mistake
 	if "reruns" in command:
@@ -91,15 +89,16 @@ for command, result in ran:
 	for m in odd.finditer(result):
 		name = re.compile(r"(?<![\w/.-])%s(\s|$)" % re.escape(m[m.lastindex]))
 		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")
-		if l and not notes(command) and not re.search(
+		if l and command not in known and not re.search(
 				re.escape(m[m.lastindex]) + r"( [\w-]+)* (--help|-h|-\?)(?![\w-])", l):
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:
 	print(f"since {day}: {len(ran)} commands in {len(sessions)} sessions;",
-		notes(*(c for c, r in ran)).count("\n"), "had a slip that is known,",
+		sum(c in known for c, r in ran), "had a slip that is known,",
 		sum(map(len, new.values())), "one that is not")
 for said, lines in sorted(new.items(), key=lambda x: -len(x[1])):
 	print(f"{len(lines):3}  {said}\n     {lines[0][:150]}")
 for took, command in sorted(slow, reverse=True):
-	print(f"{took:3.0f} s, a search: {command[:150]!r}")
+	if command not in known:
+		print(f"{took:3.0f} s, a search: {command[:150]!r}")

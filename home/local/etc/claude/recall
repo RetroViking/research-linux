@@ -1,5 +1,6 @@
 #!/bin/awk -f
 # settings.json has || : after it, as awk fails with 2, which stops a command
+# all=1, for tests/reruns: a line for each command, empty where nothing is wrong
 
 # each command gets a line of its own, so ^ is a newline, and $ one too
 # each pattern reads the whole text at once: in pieces it took 30 times longer
@@ -128,13 +129,15 @@ hook || FNR == 1 { etc = build = 0 }
 			else print FILENAME ":" FNR ": " say[i]
 	if (out)
 		out = "Not run, by /usr/src/tests/slips:" out
-	else if (hook && $0 ~ push)
+	else if (hook && !all && $0 ~ push)
 		out = question()
 	if (out)
 		print "{\"hookSpecificOutput\":{" \
 			"\"hookEventName\":\"PreToolUse\"," \
 			"\"permissionDecision\":\"deny\"," \
 			"\"permissionDecisionReason\":\"" out "\"}}"
+	else if (all)
+		print ""
 }
 
 # what tidy asks before a push, as a string of JSON, or nothing

@@ -4,7 +4,8 @@ cd /usr/src
 export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30
 T=`mktemp -d -p .`
 trap 'rm -rf $T' 0
-n=0 l=
+l=
+# all at once, as each waits for a server, and the kernel half a minute
 for f in `printf '%s\n' sys/*.patch */*/*.patch |
 	sed 's|/[^/]*$||' | sort -u`
 do	p=${f##*/}
@@ -13,16 +14,19 @@ do	p=${f##*/}
 	*)	continue
 	esac
 	l="$l $f/*.patch"
-	n=`expr $n + 1`
 	(
 	# url can name the git, and so can ver, as it asks it for its tags
-	h=HEAD
+	h=HEAD in=
 	case $p in
 	binutils)	u=https://sourceware.org/git/binutils-gdb.git;;
 	dash)	u=https://git.kernel.org/pub/scm/utils/dash/dash.git;;
 	gcc)	u=https://github.com/gcc-mirror/gcc;;
 	gtk3)	u=https://github.com/GNOME/gtk h=gtk-3-24;;
-	make)	u=https://git.savannah.gnu.org/git/make.git;;
+	gzip|make)
+		u=https://git.savannah.gnu.org/git/$p.git;;
+	# the piece of it that has a patch, in a directory of its own there
+	libX11)	u=https://gitlab.freedesktop.org/xorg/lib/libxcursor.git
+		in=libXcursor/;;
 	openbsd)	u=https://github.com/openbsd/src;;
 	sndio)	u=https://github.com/ratchov/sndio;;
 	sys)	u=https://github.com/torvalds/linux;;
@@ -56,6 +60,11 @@ do	p=${f##*/}
 	b=`git -C $s rev-parse upstream` m=`git -C $s rev-parse master`
 	# one by one, as makeall replays them: those that upstream has fall away
 	c=`git rev-parse FETCH_HEAD`
+	if [ "$in" ]
+	then	git read-tree --prefix=$in $c
+		c=`git write-tree --missing-ok | xargs git commit-tree -m x`
+	fi
+	new=$c
 	for m in `git rev-list --reverse $b..$m`
 	do	t=`git merge-tree \
 			--write-tree --name-only \
@@ -68,9 +77,8 @@ do	p=${f##*/}
 			exit
 		esac
 	done
-	git diff --quiet FETCH_HEAD $c && echo "$p: upstream has it all"
+	git diff --quiet $new $c && echo "$p: upstream has it all"
 	) &
-	test `expr $n % 12` != 0 || wait
 done
 wait
 set -- $l
