@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 09:32:59 +0200
+Subject: [PATCH] cp, mv: an error as the copy is closed is one
+
+---
+ libutil/cp.c | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/libutil/cp.c b/libutil/cp.c
+index 08134c1..8b399db 100644
+--- a/libutil/cp.c
++++ b/libutil/cp.c
+@@ -152,7 +152,12 @@ cp(const char *s1, const char *s2, int depth)
+ 		}
+ 
+ 		close(f1);
+-		close(f2);
++		/* some file systems tell only now what they could not write */
++		if (close(f2) < 0) {
++			weprintf("close %s:", s2);
++			cp_status = 1;
++			return 0;
++		}
+ 	}
+ 
+ 	/* mv says what the file system can't keep, and doesn't fail, as POSIX has it */

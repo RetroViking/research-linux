@@ -727,6 +727,10 @@ def late():
 	f = os.open(A + '/l', os.O_WRONLY | os.O_CREAT)
 	ok('an error as it is closed', [err(os.write, f, b'x' * 100),
 		err(os.close, f)], [100, 'ENOSPC'])
+	put('/tmp/only', b'x' * 100)
+	ok('and mv, which then keeps the file', (subprocess.call(['/bin/mv',
+		'/tmp/only', A + '/m'], stderr=subprocess.DEVNULL),
+		err(get, '/tmp/only')), (1, b'x' * 100))
 	phone.fill = 0
 	put(A + '/l', b'again')
 	ok('and no more', get(A + '/l'), b'again')
