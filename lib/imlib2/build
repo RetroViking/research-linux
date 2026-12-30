@@ -16,6 +16,8 @@ rm='bin/* lib/imlib2 usr/lib/imlib2 usr/include/Imlib2_Loader.h'
 
 build() {
 	sed -i 's/-lgif/-lpng/g' configure
+	# libXext is a part of libX11 here
+	sed -i 's/-lXext//' src/lib/Makefile.in
 	std
 	# again, with a loader inside for each kind of picture
 	cd src
