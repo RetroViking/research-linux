@@ -32,13 +32,6 @@ which
 .I install
 unpacks on a new machine.
 .PP
-Meanwhile it reads Alpine's list of the security holes that have a patch,
-and at its end names those that the release here still has:
-some makers mend a hole at once, and publish the next release a year later.
-Take their patch into the package then, with the number of the hole
-on a line of its message, as CVE-2026-6042: that line silences
-.IR makeall .
-.PP
 Given packages, it does the same for them alone,
 and builds them even when nothing is newer:
 after a change to a package's source, commit it in its src, then run
@@ -325,6 +318,15 @@ a configure that does not find a library leaves out what wants it, and says no m
 .PP
 The packages whose server did not say what its newest release is.
 One that is named for weeks has moved: correct its recipe.
+.PP
+If you named no package, what Alpine has and this system lacks.
+A newer release: the recipe here looks for it in the wrong place.
+And a security hole that a patch mends in the very release that is here,
+as some makers publish the next one a year later: take that patch into the package,
+with the number of the hole on a line of its message, as CVE-2026-6042,
+by which
+.I makeall
+knows that it is there.
 .PP
 Each dropped library that stays, and the package that needs it:
 one that failed to build, or one that comes already built, and waits for its developer.
