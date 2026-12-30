@@ -1,6 +1,6 @@
 .TH MAIL 1
 .SH NAME
-mail \- send or receive mail
+mail, setmail \- send or receive mail
 .SH SYNOPSIS
 .B mail
 person ...
@@ -11,6 +11,9 @@ person ...
 ] [
 .B \-f
 file ]
+.br
+.B setmail
+[ server ]
 .SH DESCRIPTION
 .I Mail
 with no person prints your mail,
@@ -90,13 +93,21 @@ An empty message is not sent.
 A
 .I person
 with an `@' is an address in another computer.
-The letter goes there from your own address, in ~/local/etc/mail, and each time that
+The letter goes there from your own address, and each time that
 .I mail
 prints your mail, it first brings what has come to that address.
 .IR Cron (8)
 does so too, each hour, while you are logged in.
-.IR Curl (1)
-reads the file:
+Take an address for this alone, as all that is in its inbox comes.
+The server keeps a copy, with a mark, so each comes once.
+.PP
+.I Setmail
+asks which address is yours, its password, and the name that others will see.
+Then it tries the password, and says nothing if the server takes it.
+Run it again to change any of them.
+It writes ~/local/etc/mail, which
+.IR curl (1)
+reads:
 .IP
 .nf
 url = "smtps://smtp.gmail.com"
@@ -104,20 +115,23 @@ user = "you@gmail.com:the password"
 mail-from = "Your Name <you@gmail.com>"
 .fi
 .PP
-Take an address for this alone, as all that is in its inbox comes.
-The server keeps a copy, with a mark, so each comes once.
-It must have the same name for this, with imap in the place of smtp.
+The
+.I server
+is smtp. and the end of the address, unless you name another: setmail posteo.de.
+Letters come from the same, with imap in the place of smtp.
 .PP
-The password is one that the server makes for a program, and nobody else may read the file.
+The password is one that the server makes for a program, an app password.
 Google makes it at myaccount.google.com/apppasswords, once 2-Step Verification is on,
 and shows it once.
 It ends when you change the password of the account.
 .PP
-If the server refuses it, one letter tells you, and
+If the server refuses it later, one letter tells you, and
 .I mail
 says `curl: (67) Login denied' each time, until it works again.
 Log in on the web first: Google at times refuses a good password until you do.
-If it does not help, make a new one.
+If it does not help, make a new one, and run
+.I setmail
+again: it shows the server's reason.
 An x of the file, for its owner, means that the letter was sent.
 .PP
 A first line `Subject: something', and others like it, up to an empty line,
@@ -158,7 +172,7 @@ one look counts for all the letters that are there.
 .br
 mbox	saved mail
 .br
-~/local/etc/mail	your address, and its server
+~/local/etc/mail	your address, and its server: setmail writes it
 .br
 /usr/lib/post	sends letters afar, and brings yours
 .br
@@ -172,3 +186,6 @@ What the server takes for spam stays there.
 .PP
 Gmail writes the internet address of your computer into the head of each letter,
 and a public list keeps it.
+.PP
+A name, or a Subject, with letters outside ASCII goes out as it is,
+where the standard wants them encoded.

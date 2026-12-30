@@ -203,7 +203,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (42 of the 187 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (42 of the 188 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
@@ -479,6 +479,8 @@ After the installation:
   driver of your card, which its recipe finds, where `install` got the one of the computer that
   built it. Without its driver, X works, but slowly. AMD's (radeonsi) and Nvidia's (nouveau)
   build without LLVM, and newer Intel's (iris) needs it to build.
+- **Run `setmail`**, if you want to write to people elsewhere, or to send them patches. It asks
+  for your address, its password and your name: `man mail` says where to get the password.
 - **Make your own copy of this repository**, if you want to keep your changes on GitHub, and
   to install them on other computers: `man makeall` says how.
 

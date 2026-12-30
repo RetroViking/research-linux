@@ -42,26 +42,29 @@ def new(*texts):
 	for t in texts:
 		mail(t, me)
 
-# on a terminal: say types, until reads up to a text
+# on a terminal: say types, until reads up to a text, and end the rest, 9 s at most
 class Tty:
-	def __init__(self, *args):
+	def __init__(self, *args, name="mail"):
 		self.pid, self.fd = pty.fork()
 		if self.pid == 0:
-			os.execvp("mail", ["mail", *args])
+			os.execvp(name, [name, *args])
 	def say(self, s):
 		os.write(self.fd, s.encode())
-	def until(self, w):
+	def until(self, w=None):
 		out, end = b"", time.time() + 9
-		while not out.endswith(w) and time.time() < end:
+		while (w is None or not out.endswith(w)) and time.time() < end:
 			if select.select([self.fd], [], [], .1)[0]:
-				out += os.read(self.fd, 4096)
+				try:
+					out += os.read(self.fd, 4096)
+				except OSError:
+					break
 		return out
 	def end(self):
-		try:
-			while os.read(self.fd, 65536):
-				pass
-		except OSError:
-			os.waitpid(self.pid, 0)
+		out = self.until()
+		# which hangs up on one that waits for more
+		os.close(self.fd)
+		os.waitpid(self.pid, 0)
+		return out
 
 ok("no mailbox", mail("") == "No mail.\n")
 new("one\n", "two\nFrom here\n", "three")
@@ -110,7 +113,7 @@ ok("-f, and a text before the first postmark", "no postmark" in mail("+\nd\n", "
 new("big\n" + "z" * 3000 + "\n")
 ok("a save on a full disk", "No space" in mail("s /dev/full\nq\n") and "big" in letters())
 
-# a server of the internet, which takes one letter a call, and all but lost@
+# a server of the internet, which takes one letter a call, but none to lost@, nor by a wrong password
 import base64, socket, threading
 def server(s, got):
 	while True:
@@ -133,7 +136,8 @@ def server(s, got):
 			elif w == b"AUTH":
 				say("334 ")
 				got.append(f.readline().decode())
-				say("235 yes")
+				say("534-5.7.9 Log in\r\n534 5.7.9 on the web" if b"wrong" in base64.b64decode(got[-1])
+					else "235 yes")
 			elif w == b"QUIT":
 				say("221 bye")
 				break
@@ -147,14 +151,31 @@ def afar(text, *args):
 	return mail(text, *args)
 ok("no address of ours", "no address of yours" in afar("a\n", "a@b.c") and not got)
 os.mkdir("etc")
-open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:a word"\nmail-from = "My Self <me@b.c>"\n'
-	% s.getsockname()[1])
+open("bin/setmail", "w").write(open(src + "setmail").read().replace("smtps://", "smtp://127.0.0.1:%d/"
+	% s.getsockname()[1]))
+os.chmod("bin/setmail", 0o755)
+def setmail(*said):
+	out, t = b"", Tty(name="setmail")
+	for w in said:
+		out += t.until(b": ")
+		t.say(w + "\n")
+	return (out + t.end()).decode().replace("\r", "")
+r = setmail("me@b.c", "wrong", "Me")
+ok("setmail says why a server refuses", "curl: (67)" in r and "\n534-5.7.9 Log in\n534 5.7.9 on the web\n" in r)
+os.chmod("etc/mail", 0o744)
+ok("and nothing else, nor shows the password", setmail("me@b.c", 'a "w\\rd', "My Self") ==
+	"Your address: me@b.c\nIts app password: \nThe name on your letters: My Self\n")
+ok("its file is yours alone", os.stat("etc/mail").st_mode & 0o777 == 0o600)
+m = open("etc/mail").read()
+setmail("")
+setmail("you@b.c", "", "You")
+ok("an empty answer changes nothing", open("etc/mail").read() == m and os.listdir("etc") == ["mail"])
 r = afar("héllo\n.x\nFrom here\n", "you@b.c")
 t = got[-2] if got else ""
 ok("a letter afar", not r and "MAIL FROM:<me@b.c>" in got[3] and "RCPT TO:<you@b.c>" in got[4] and
 	re.match("From: My Self <me@b.c>\r\nTo: you@b.c\r\nDate: \\w{3}, \\d\\d \\w{3} \\d{4} [\\d:]{8} [+-]\\d{4}\r\n", t) and
 	t.endswith("8bit\r\n\r\nhéllo\r\n..x\r\nFrom here\r\n.\r\n"))
-ok("its password", base64.b64decode(got[2]) == b"\0me@b.c\0a word")
+ok("its password", base64.b64decode(got[2]) == b'\0me@b.c\0a "w\\rd')
 # a patch by the command of the page, and whom git am takes for its author
 def git(*args, **kw):
 	return subprocess.run(["git", "-c", "user.name=Me At Work", "-c", "user.email=1+me@noreply", *args],
@@ -338,6 +359,8 @@ t.say("\n")
 t.until(b"line")
 t.say("\3")
 ok("an interrupt stops a letter", t.until(b"? ").count(b"line") < 100000)
+# or on a busy computer it comes before mail reads, and is lost: nobody types so fast
+time.sleep(.1)
 t.say("\3")
 ok("and asks again", t.until(b"? ").endswith(b"? "))
 t.say("d\nq\n")

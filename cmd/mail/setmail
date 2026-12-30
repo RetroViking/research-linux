@@ -1,0 +1,27 @@
+#!/bin/sh
+set -e
+c=${XDG_CONFIG_HOME-$HOME/local/etc}/mail
+echo -n 'Your address: '
+read a
+s=${1-smtp.`expr "$a" : '.*@\(.*\)'`}
+stty -echo
+echo -n 'Its app password: '
+: curl wants a backslash before each of these two
+p=`sed 's/[\\\\"]/\\\\&/g; q'`
+stty echo
+echo
+test "$p"
+echo -n 'The name on your letters: '
+read n
+
+umask 077
+cat >$c.new <<!
+url = "smtps://$s"
+user = "$a:$p"
+mail-from = "$n <$a>"
+!
+mv $c.new $c
+
+: SMTP says why it refuses you, and IMAP does not
+: what begins with 2 or 3 is a yes
+curl -sS -m 20 -X NOOP -D - -K $c 2>&1 | sed '/^[23]/d'

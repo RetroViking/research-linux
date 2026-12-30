@@ -12,7 +12,7 @@ imap() {
 
 case $#,$from in
 0,)	exit;;
-1,)	echo "mail: no address of yours in $c" 1>&2
+1,)	echo 'mail: no address of yours: run setmail' 1>&2
 	exit 1;;
 0,*)	# one at a time, or what cron brings as you open mail comes twice
 	exec 9<$c
