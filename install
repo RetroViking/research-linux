@@ -134,12 +134,15 @@ do	mount --rbind /$d /mnt/$d
 done
 mount -t proc proc /mnt/proc
 mount -t tmpfs tmpfs /mnt/tmp
+# the two parts by their numbers: here the stick can have the name
+# that the disk has once the stick is gone
+set -- `lsblk -nro PARTUUID $disk`
 # a committer, for git am, as you have none yet
 chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/$user USER=$user \
 	PATH=/usr/lib/build:/bin TERM=$TERM \
 	GIT_COMMITTER_NAME=$user GIT_COMMITTER_EMAIL=$user@localhost \
 	GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 \
-	r=$r esp=${p}1 sh -e <<'EOF'
+	r=$r boot=PARTUUID=$1 sh -e <<'EOF'
 cd /usr/src
 # not a clone, as the packages have brought files here
 # whole, or from the start: .git is there before the files are
@@ -161,7 +164,7 @@ mkdir /tmp/etc
 } >/tmp/etc/passwd
 sed "s/^\(wheel\|audio\|video\|input\):.*/&$USER/" group >/tmp/etc/group
 {	cat fstab
-	echo "$esp	/boot	vfat	rw	0 0"
+	echo "$boot	/boot	vfat	rw	0 0"
 } >/tmp/etc/fstab
 doas cp /tmp/etc/* /etc
 cd /usr/src
@@ -175,12 +178,13 @@ EOF
 umount -R /mnt/dev /mnt/sys /mnt/proc /mnt/tmp
 rm -r $i
 # rootwait, as a USB disk comes late
+u="root=PARTUUID=$2 ro rootwait"
 # each goes first in the boot order, so the usual one is last
 # olinux comes with the first update
 efibootmgr -q -c -d $disk -p 1 -L 'Research Linux, old kernel' \
-	-l '\olinux' -u "root=${p}2 ro rootwait"
+	-l '\olinux' -u "$u"
 efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' \
-	-l '\linux' -u "root=${p}2 ro rootwait"
+	-l '\linux' -u "$u"
 rm /mnt/installing
 echo "install: done: reboot, and log in as $user"
 ) 2>&1 | tee $log | {

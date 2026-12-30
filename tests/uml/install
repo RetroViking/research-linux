@@ -71,7 +71,7 @@ def script(clone):
 		cat /host/$f >${o:-/dev/stdout}'''), \
 		('lsmod', 'echo ath9k 1 0'), ('zcat', 'echo CONFIG_X=y'), \
 		('journalctl', "echo 'x: Loaded FW: a/b.fw, sha256: 0'"), \
-		('efibootmgr', 'echo "$@" >>/tmp/efi'), ('start', '''cd /
+		('efibootmgr', 'echo "$@" >/host/efi'), ('start', '''cd /
 		mount -t proc proc /proc; mount -t sysfs sys /sys
 		mkdir -p /dev/pts /dev/shm; mount -t devpts pts /dev/pts
 		mount -t tmpfs tmpfs /tmp; mount -t tmpfs tmpfs /var/lib/iwd
@@ -142,7 +142,9 @@ for disk in 'whole', 'cut':
 	script('repo')
 	s = install(disk, disk == dir + 'cut')
 	check('installed', 'install: done' in s, s)
-	s = boot(2, ['mem=400M', 'root=/dev/ubdb2', 'ro', 'ubd1=' + disk],
+	# as the firmware is told to, with a name that the disk had not then
+	how = re.search('-u (.*)', open(dir + 'efi').read()).group(1).split()
+	s = boot(2, ['mem=400M', 'ubd0=' + disk] + how,
 		[(b'login: ', user), (b'assword: ', pw), (b'% ', 'PS1=; stty -echo'),
 		(b'', 'id -un; doas id -un; df /boot | tail -1; cut -c1-9 /proc/swaps; ' +
 			'date +%Z; readlink /etc/localtime; ls -d local/var/state; ' +
@@ -150,7 +152,7 @@ for disk in 'whole', 'cut':
 			'cd /usr/src; git status --short; git branch; echo OVER')],
 		b'OVER\n', 60)
 	check('it boots, and lets %s in' % user, all(re.search(x, s, re.M) for x in
-		('^anna$', '^root$', '^/dev/ubdb1 .*/boot$', '^/swapfile$',
+		('^anna$', '^root$', '^/dev/ubda1 .*/boot$', '^/swapfile$',
 		'^JST$', '^zoneinfo/Asia/Tokyo$', '^local/var/state$',
 		'^anna:x:1000:', '^wheel:x:998:anna$', r'^\* master$')) and
 		not re.search(r'^ M |/usr/m\b|:m$|/mnt', s, re.M), s)

@@ -10,8 +10,11 @@ echo '
 exec >/dev/null
 
 /etc/mount -t proc proc /proc
+: the root by its number, as root= can name it in many ways
+r=`sed -n 's|^[^ ]* [^ ]* \([0-9]*\):\([0-9]*\) / / .*|\1 *\2|p' \
+	/proc/self/mountinfo`
 : 2 is a mended root, which the kernel had already read, 4 and more need you
-for d in `sed 's/.*root=\([^ ]*\).*/\1/' /proc/cmdline
+for d in `sed -n "s|^ *$r  *[0-9]* |/dev/|p" /proc/partitions
 	sed -n 's/	.*[1-9]$//p' /etc/fstab`
 do	/etc/e2fsck -p $d
 	case $? in

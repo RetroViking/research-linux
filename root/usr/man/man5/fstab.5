@@ -13,7 +13,10 @@ Each line holds six fields, separated by spaces or tabs:
 .sp
 .PD 0
 .HP 10
-the device, or the kernel's name for a file system it makes, as tmpfs
+the device, or the kernel's name for a file system it makes, as tmpfs.
+PARTUUID= and a number is a partition by its own number,
+as the name of a disk depends on the others that are there:
+/sys/class/block/sda1/uevent has that of sda1
 .HP 10
 the directory it is mounted on
 .HP 10
@@ -30,7 +33,8 @@ takes them
 .I rc
 check it first with
 .IR e2fsck (8),
-as it does the root, or 0: for ext4 alone, on a disk that is always there
+as it does the root, or 0: for ext4 alone, on a disk that is always there,
+and by its name
 .PD
 .PP
 Lines that start with # are comments.

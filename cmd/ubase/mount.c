@@ -3,6 +3,7 @@
 #include <sys/stat.h>
 
 #include <errno.h>
+#include <glob.h>
 #include <mntent.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -89,6 +90,36 @@ wanted(const char *t, const char *list)
 	return no;
 }
 
+/* PARTUUID=681bc323-e3c1 is a partition by its own number, as its name depends
+ * on what other disks are there: this is its name of now */
+static char *
+device(char *s)
+{
+	static char dev[133] = "/dev/";
+	char line[128];
+	glob_t g;
+	size_t i;
+	FILE *fp;
+
+	if (strncmp(s, "PARTUUID=", 9) ||
+	    glob("/sys/class/block/*/uevent", 0, NULL, &g))
+		return s;
+	for (i = 0; i < g.gl_pathc && s != dev; i++) {
+		if (!(fp = fopen(g.gl_pathv[i], "r")))
+			continue;
+		while (fgets(line, sizeof(line), fp)) {
+			line[strcspn(line, "\n")] = '\0';
+			/* this one comes first */
+			if (!strncmp(line, "DEVNAME=", 8))
+				strcpy(dev + 5, line + 8);
+			else if (!strcmp(line, s))
+				s = dev;
+		}
+		fclose(fp);
+	}
+	return s;
+}
+
 static int
 mounted(const char *dir)
 {
@@ -127,7 +158,7 @@ all(const char *types)
 		flags = 0;
 		*data = '\0';
 		options(me->mnt_opts);
-		if (mount(me->mnt_fsname, me->mnt_dir, me->mnt_type,
+		if (mount(device(me->mnt_fsname), me->mnt_dir, me->mnt_type,
 		          letters | flags, data) < 0) {
 			weprintf("%s:", me->mnt_fsname);
 			ret = 1;
@@ -265,6 +296,7 @@ main(int argc, char *argv[])
 			type = me->mnt_type;
 	} else if (!source)
 		eprintf("can't find %s in /etc/fstab\n", target);
+	source = device(source);
 	if (type || (letters | flags) & (MS_BIND | MS_MOVE | MS_REMOUNT))
 		ret = mount(source, target, type, letters | flags, data);
 	else
