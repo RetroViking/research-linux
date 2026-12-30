@@ -55,7 +55,8 @@ hook {
 		if (end) {
 			if (line[i] ~ "^[ \t]*" end "$")
 				end = ""
-			else if (script)
+			# nor a comment, whose apostrophe is no quote
+			else if (script && line[i] !~ /^[ \t]*#/)
 				text = text "\n" own(line[i])
 			continue
 		}
@@ -63,7 +64,12 @@ hook {
 		split(line[i], w, /<<-?[\\'"]?/)
 		end = w[2]
 		sub(/[^A-Za-z!].*/, "", end)
-		script = line[i] ~ /sh( [^;|&]*)?<</ || line[i + 1] ~ /^#!.*sh/
+		# or it goes into a file that the same command runs
+		f = w[1]
+		script = line[i] ~ /sh( [^;|&]*)?<</ ||
+			line[i + 1] ~ /^#!.*sh/ ||
+			sub(/.*> */, "", f) && sub(/ .*/, "", f) &&
+			index($0, "sh " f)
 	}
 	# in quotes a | joins no commands, and -r is no option, but after sh -c,
 	# or where our own system is booted to run them
@@ -177,7 +183,7 @@ function walk(	c, dir, i, j, k, m, p, roots, s, w) {
 		s = w[1] ~ /grep/ && c[i] !~ / -[a-zA-Z]*[ef] /
 		roots = ""
 		for (j = 2; j <= k; j++) {
-			if (w[1] == "find" && w[j] ~ /^[-!\\]/)
+			if (w[1] == "find" && w[j] ~ /^([!\\]|-[^HL])/)
 				break
 			if (w[j] ~ /^-|[<>]/)
 				continue
