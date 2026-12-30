@@ -308,6 +308,10 @@ time.sleep(.2)
 r = mail("", "-p")
 p.wait()
 ok("two who ask at once", [letters().count("letter %d\n" % n) for n in (13, 14, 15)] == [1] * 3)
+mail("d\n" * 9)
+ok("one deleted here stays away, though the server has it", mail("") == "No mail.\n" and len(kept) == 8)
+marked.remove(13)
+ok("and comes again only if it lost its mark", mail("", "-p").count("letter 13\n") == 1)
 os.remove("etc/mail")
 
 # others write meanwhile

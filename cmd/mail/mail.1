@@ -100,7 +100,8 @@ prints your mail, it first brings what has come to that address.
 does so too, each hour, while you are logged in.
 Without the internet nothing comes, and nothing is lost: the next time brings it.
 Take an address for this alone, as all that is in its inbox comes.
-The server keeps a copy, with a mark, so each comes once.
+The server keeps a copy, and marks it as fetched, so each comes once, read there or not.
+What you read, save or delete here changes nothing there, nor the other way round.
 .PP
 .I Setmail
 asks which address is yours, its password, and the name that others will see.
@@ -171,7 +172,6 @@ You cannot remove it, as its directory is root's.
 If the bar shows an envelope, type
 .I mail
 first, or a letter goes that you have not seen.
-What you delete here stays on the server, and what you delete there stays here.
 .SH FILES
 .ta 2i
 /usr/spool/mail/*	mailboxes
@@ -191,6 +191,8 @@ dead.letter	unmailable text
 calendar(1), environ(5), cron(8)
 .SH BUGS
 What the server takes for spam stays there.
+.PP
+A letter comes twice if the connection breaks after it has come, and before the server has marked it.
 .PP
 Gmail writes the internet address of your computer into the head of each letter,
 and a public list keeps it.
