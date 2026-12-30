@@ -1,0 +1,17 @@
+#!/bin/sh
+: once, at the first hour of Saturday that the computer is on
+cd $XDG_STATE_HOME || exit
+case `find updates -mtime -2 -print 2>/dev/null` in
+?*)	exit
+esac
+: without a network each server would seem to be silent
+curl -sI https://github.com >/dev/null || exit
+
+/usr/src/makeall -n >updates 2>&1
+if test -s updates
+then	(
+		echo makeall -n has found:
+		echo
+		cat updates
+	) | mail $USER
+fi

@@ -270,7 +270,7 @@ is another program, 21 years younger, and is not here.)
 |---|---|
 | `makeall` | updates everything: gets each new release, puts your changes on it, builds it, installs it |
 | `makeall dwm` | builds and installs `dwm`, also when there is no new release |
-| `makeall -n` | only says what has a new release, and how long it takes to build |
+| `makeall -n` | only says what has a new release, and how long it takes to build; each Saturday, `cron` mails you this |
 | `makeall -d dwm` | removes `dwm` |
 | `makeall -b dwm` | goes back to the version of `dwm` before the last build |
 | `makeall -cmp dwm` | builds `dwm`, says what differs from the one that is installed, and installs nothing |
