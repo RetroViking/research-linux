@@ -5,11 +5,13 @@ import collections, datetime, glob, json, os, re, subprocess, sys, tempfile, tim
 os.chdir("/usr/src/tests")
 
 # how a program refuses an option, and a shell a program that is not there
-# its name is in one of the three groups
+# its name is in one of the groups
+# bash's own say kill: usage: kill, and old: usage: halt is a comparison
 # 200, as a page printed on one line is no refusal
-odd = re.compile(r"""^(?:.*:\ )?usage:\ (?:\S*/)?([\w.+-]+)
+odd = re.compile(r"""^usage:\ (?:\S*/)?([\w.+-]+)
+	| ^(?:.*[:\ ])?([\w.+-]+):\ usage:\ \2\b
 	| ^(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
-	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|invalid(?!\ argument$)|unknown|unrecogni[sz]ed)
+	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|invalid(?!\ argument$)|unknown(?!\ parameter\ ')|unrecogni[sz]ed)
 	""", re.M | re.I | re.X)
 
 def notes(*commands):
@@ -79,6 +81,7 @@ for f in files:
 # a result can be a file that says usage: so the command must have the name
 # and whoever asks a program for its usage gets it
 # Invalid argument, at the end, is the kernel's word, of a file and no option
+# and so is Unknown parameter, of a mount
 new = collections.defaultdict(list)
 for command, result in ran:
 	# nor is what this tool has printed a new mistake
