@@ -255,16 +255,20 @@ def rounds():
 		'*) %s;; esac' % C(ways)
 
 # a filter with nothing to do gives back what it got, a byte that is no letter too
-#	not asked: a null, as v7's text has none
+#	not asked: a null, as v7's text has none, and tail -m of a broken letter
 def same():
-	f = ''.join(C(['a', 'b', '\n', 'è', '€', '\udcff', '\udcc3', '\udce2\udc82'])
-		for _ in range(R.randint(0, 40))) + '\n'
+	sound = C([0, 1])
+	f = ''.join(C(['a', 'b', '\n', 'è', '€'] + ['\udcff', '\udcc3',
+		'\udce2\udc82'] * (not sound)) for _ in range(R.randint(0, 40))) + '\n'
 	return {'f': f}, 'case $PATH in *gnu:*) cat f;; *) %s;; esac' % C(['tr q a <f',
 		'tr -d q <f', "tr -s '[:digit:]' <f", 'expand f', 'unexpand -a f',
 		'fold -w 99 f', 'fold -b -w 999 f', 'cut -c 1- f', 'cut -b 1- f',
 		'cut -f 1 f', 'paste f', 'sed s/q/a/ f', 'grep -v q f', 'awk 1 f',
 		'comm -23 f /dev/null', 'pr -t f', 'split -b 5 f; cat x*',
-		"(echo w g; echo q) | ed -s f; cat g", 'tail -n +1 f', 'tee g <f'])
+		"(echo w g; echo q) | ed -s f; cat g", 'tail -n +1 f', 'tee g <f'] +
+		# the last three letters are those from the third last on
+		['export LC_ALL=en_US.UTF-8; n=`wc -m <f`; test $n -lt 3 || { tail -m '
+		'3 f >g; tail -m +`expr $n - 2` f | cmp - g; }; cat f'] * sound)
 
 # a program grows: N a number, S a string, B a condition, E an expression and T
 #	an action become one of their line, and deep down one of its first six
