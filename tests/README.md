@@ -275,10 +275,10 @@ went through it, and some twenty faults stayed there.
 ## A recipe, up to its build
 
 `setup package ...` gets a package, builds the libraries that it alone needs, sets it up, and stops where its own compiling
-would begin: a mistake in the recipe of mesa shows after 43 seconds, and not after 14 minutes. What configure found stays in
-its `src`, until the next build. `-c commit` takes the recipe and the `cmake` of then, but of none before 2026-12-30, whose
-recipes built their parts by hand: copy `build/build.ninja` or `config.h` away, set it up once more, and `diff` says if the
-two would compile the same. It was made as 70 recipes had changed.
+would begin: a mistake in the recipe of mesa shows after 43 seconds, and not after 14 minutes. `-c commit` takes the recipe
+and the `cmake` of then, but of none before 2026-12-30, whose recipes built their parts by hand. With `KEEP=1`, what
+configure found stays in its `src`, so copy `build/build.ninja` or `config.h` from there, set it up once more, and `diff`
+says if the two would compile the same. It was made as 70 recipes had changed.
 
 ## What the updates will bring
 

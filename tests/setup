@@ -23,7 +23,10 @@ do	P=`dirname [cl][mi][db]/$p/build`
 	/^	D=\$I / { print "make() { command make \"$@\"; }" }' >$t/cmake
 	sh $t/cmake -cmp $P "`cat $P/version`" >$t/log 2>&1
 	case $? in
-	9)	echo "$p: set up, in $P/src";;
+	9)	echo "$p: set up"
+		test "$KEEP" && continue
+		git -C $P/src clean -ffdxq
+		rm $P/src/.git/building;;
 	*)	echo "$p: it ended before that, or never came there:"
 		tail -5 $t/log
 	esac
