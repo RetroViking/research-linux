@@ -494,10 +494,11 @@ then	cd $D
 		usr/man/man1/*-config.1 $rm
 	find . -name '*.la' -exec rm {} +
 	# what stays needs its names, not its debugging tables
+	# D: nor the dates of its members, by which it would always differ
 	for a in `find . -name 'lib*.a' ! -name libc.a -print`
 	do	if [ -f ${a%.a}.so ]
 		then	rm $a
-		else	strip -g $a
+		else	strip -gD $a
 		fi
 	done
 	# whatever its build passed the linker: libtool drops -s
@@ -579,9 +580,12 @@ done | sort | uniq -d | sed -n '/^\.\//{
 case $opt in
 -cmp)	sort -u files files.new | comm -23 - $N/same >$N/differ
 	rm files.new
+	test ! -s $N/differ && exit
 	sed "s/^/$p: differs: /" $N/differ
-	test ! -s $N/differ
-	exit
+	# as v7's did, it leaves the new ones to look at
+	# the next makeall clears them
+	trap 'rm -r $N' 0
+	die "$p: the new files are in $D"
 esac
 
 # links take no time, but FAT, in /boot, has none
