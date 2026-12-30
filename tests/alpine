@@ -2,7 +2,7 @@
 a=https://dl-cdn.alpinelinux.org/alpine/edge
 {	cd /usr/src
 	# the holes that our patches mend: each names its own, on a line
-	sed -n 's/^\([CO]VE-[-0-9]*\)$/+ \1/p' */*/*.patch
+	sed -n 's/^\([A-Z][A-Z]*-[-0-9a-z]*\)$/+ \1/p' */*/*.patch
 	for f in cmd/*/version lib/*/version
 	do	p=${f%/*} p=${p#*/}
 		set -- `cat $f`
