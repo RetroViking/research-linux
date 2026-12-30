@@ -14,7 +14,10 @@ case $#,$from in
 0,)	exit;;
 1,)	echo "mail: no address of yours in $c" 1>&2
 	exit 1;;
-0,*)	l=`imap 'SEARCH UNKEYWORD fetched'`
+0,*)	# one at a time, or what cron brings as you open mail comes twice
+	exec 9<$c
+	flock 9
+	l=`imap 'SEARCH UNKEYWORD fetched'`
 	# x: refused, and a letter has said so
 	case $? in
 	0)	chmod u-x $c;;
