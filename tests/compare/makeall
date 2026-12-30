@@ -125,7 +125,7 @@ do	(
 	step 'a package gone' -d own
 	recipe cmd/clash <<-\!
 	ver='echo 1'
-	build() { mkdir -p $D/bin; echo >$D/bin/ga; }
+	build() { echo >$D/bin/ga; }
 	!
 	recipe cmd/lay <<-\!
 	ver='echo 1'
@@ -158,7 +158,6 @@ do	(
 	do	recipe lib/ly <<-!
 		ver='echo $n'
 		build() {
-			mkdir -p \$D/lib
 			echo 'int ly(void) { return 1; }' >ly.c
 			\$CC -shared -fPIC -Wl,-soname,libly.so.$n \\
 				-o \$D/lib/libly.so.$n ly.c
@@ -167,7 +166,6 @@ do	(
 		recipe lib/lx <<-!
 		deps=ly ver='echo $n'
 		build() {
-			mkdir -p \$D/lib
 			echo 'int ly(void); int lx(void) { return ly(); }' >lx.c
 			\$CC -shared -fPIC -Wl,-soname,liblx.so.$n \\
 				-o \$D/lib/liblx.so.$n lx.c -L$R/lib -lly
@@ -177,7 +175,6 @@ do	(
 		deps=lx ver='echo 1'
 		build() {
 			test $n = 1
-			mkdir -p \$D/bin
 			echo 'int lx(void);' >b.c
 			echo 'int main(void) { return lx(); }' >>b.c
 			\$CC -Wl,--allow-shlib-undefined -o \$D/bin/both b.c \\
@@ -232,7 +229,7 @@ echo >>lb.c; false/' $S/cmd/uses/build >$T/uses
 	lib 6.0 4
 	rm $R/bin/both
 	recipe cmd/mine <<-\!
-	build() { mkdir -p $D/bin; echo 1 >$D/bin/mine; }
+	build() { echo 1 >$D/bin/mine; }
 	!
 	aged cmd/ga 02
 	step 'its turn, though others fail'
@@ -331,7 +328,6 @@ false/' $S/cmd/mu/build >$T/mu
 	recipe cmd/ours <<-!
 	deps=lz
 	build() {
-		mkdir -p \$D/bin
 		echo 'int lz(void); int main(void) { return lz(); }' >\$D/z.c
 		\$CC -o \$D/bin/ours \$D/z.c -L\$R/lib -llz
 		rm \$D/z.c
@@ -342,7 +338,6 @@ false/' $S/cmd/mu/build >$T/mu
 	do	recipe lib/lz <<-!
 		ver='echo $n'
 		build() {
-			mkdir -p \$D/lib
 			echo 'int lz(void) { return 1; }' >lz.c
 			\$CC -shared -fPIC -Wl,-soname,liblz.so.$n \\
 				-o \$D/lib/liblz.so.$n lz.c
@@ -355,7 +350,7 @@ false/' $S/cmd/mu/build >$T/mu
 	recipe lib/pair <<-!
 	url='file://$U/\$i.tar.gz' ver='echo lb-1.0 lb-2.0'
 	tar="-s '/-\([12]\)\.0/\1/'"
-	build() { mkdir -p \$D/lib; cat lb1/lb.c lb2/lb.c >\$D/lib/pair; }
+	build() { cat lb1/lb.c lb2/lb.c >\$D/lib/pair; }
 	!
 	step 'a package in two files' pair
 	cat $R/lib/pair

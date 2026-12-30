@@ -142,7 +142,7 @@ install: ga
 	git=file://$U/ga ref='tags/v*' skip=tests rm=bin/gone
 	!
 	recipe lib/lb <<-!
-	url='file://$U/lb-\$v.tar.gz' ver='latest file://$U/index.html lb'
+	url=file://$U/lb-*.tar.gz
 	!
 	# uses links lb, under the names of makeall's own variables
 	# and has a part that is a repository too
@@ -152,7 +152,6 @@ install: ga
 		w=/x p=x t=x
 		git init -q part
 		>part/x
-		mkdir -p \$D/bin
 		echo 'int lb(void); int main(void) { return lb(); }' >u.c
 		\$CC -o \$D/bin/uses u.c -L$R/lib -llb
 	}
@@ -160,7 +159,6 @@ install: ga
 	recipe cmd/mu <<-!
 	static=musl url=file://$U/lb-1.0.tar.gz ver='echo 3'
 	build() {
-		mkdir -p \$D/bin
 		echo 'int main(void) { return 0; }' >m.c
 		\$CC \$CFLAGS \$LDFLAGS -o \$D/bin/mu m.c
 	}
@@ -168,7 +166,6 @@ install: ga
 	recipe lib/musl <<-\!
 	ver='echo 1'
 	build() {
-		mkdir -p $D/lib
 		echo >$D/lib/libc.a
 		cp /lib/libc.so $D/lib
 	}
@@ -179,10 +176,10 @@ install: ga
 	build() { mkdir $D/boot; echo >$D/boot/linux; }
 	!
 	recipe root <<-\!
-	build() { mkdir -p $D/etc $D/dev; echo >$D/etc/rc; }
+	build() { mkdir $D/dev; echo >$D/etc/rc; }
 	!
 	recipe cmd/own <<-\!
-	build() { mkdir -p $D/bin; cp own.sh $D/bin/own; cp own.sh $D/bin/mine; }
+	build() { cp own.sh $D/bin/own; cp own.sh $D/bin/mine; }
 	!
 	echo '#!/bin/sh' >$S/cmd/own/own.sh
 	echo own >$S/home/x
