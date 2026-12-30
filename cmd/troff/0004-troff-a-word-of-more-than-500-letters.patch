@@ -1,0 +1,80 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 09:29:02 +0200
+Subject: [PATCH] troff: a word of more than 500 letters
+
+The pointers into the word moved by eight times too much as its buffer grew,
+and the places for hyphens had no limit but in a list of exceptions.
+---
+ src/cmd/troff/n7.c | 14 +++++++-------
+ src/cmd/troff/n8.c |  6 +++---
+ 2 files changed, 10 insertions(+), 10 deletions(-)
+
+diff --git a/src/cmd/troff/n7.c b/src/cmd/troff/n7.c
+index 26a18e8..401280c 100644
+--- a/src/cmd/troff/n7.c
++++ b/src/cmd/troff/n7.c
+@@ -770,25 +770,25 @@ rtn:
+ void storeword(Tchar c, int w)
+ {
+ 	Tchar *nword;
+-	uintptr savp;
++	Tchar *savp;
+ 	int i;
+ 
+ 	if (wordp >= word + wdsize - 2) {
+ 		wdsize += WDSIZE;
+-		savp = (uintptr)word;
++		savp = word;
+ 		if ((nword = (Tchar *)realloc((char *)word, wdsize * sizeof(Tchar))) != NULL) {
+ 			word = nword;
+ 			if (wordp)
+-				wordp = word + ((uintptr)wordp - savp);
++				wordp = word + (wordp - savp);
+ 			if (pendw)
+-				pendw = word + ((uintptr)pendw - savp);
++				pendw = word + (pendw - savp);
+ 			if (wdstart)
+-				wdstart = word + ((uintptr)wdstart - savp);
++				wdstart = word + (wdstart - savp);
+ 			if (wdend)
+-				wdend = word + ((uintptr)wdend - savp);
++				wdend = word + (wdend - savp);
+ 			for (i = 0; i < NHYP; i++)
+ 				if (hyptr[i])
+-					hyptr[i] = word + ((uintptr)hyptr[i] - savp);
++					hyptr[i] = word + (hyptr[i] - savp);
+ 		} else {
+ 			if (over) {
+ 				return;
+diff --git a/src/cmd/troff/n8.c b/src/cmd/troff/n8.c
+index 92c4272..94e10a1 100644
+--- a/src/cmd/troff/n8.c
++++ b/src/cmd/troff/n8.c
+@@ -258,7 +258,7 @@ mark:
+ 			hyend = w - 1;
+ 			if (*s0 & 0100)	/* 0100 used in suftab to encode something too */
+ 				continue;
+-			if (!chkvow(w))
++			if (!chkvow(w) || hyp >= hyptr + NHYP - 1)
+ 				return(0);
+ 			*hyp++ = w;
+ 		}
+@@ -337,7 +337,7 @@ again:
+ 		}
+ 	}
+ 	hyend = nhyend;
+-	if (maxval > thresh)
++	if (maxval > thresh && hyp < hyptr + NHYP - 1)
+ 		*hyp++ = maxw;
+ 	goto again;
+ }
+@@ -385,7 +385,7 @@ int texhyphen(void)
+ 
+ static int texit(Tchar *start, Tchar *end)	/* hyphenate as in tex, return # found */
+ {
+-	int nw, i, k, equal, cnt[500];
++	int nw, i, k, equal, cnt[500+1];
+ 	char w[500+1], *np, *pp, *wp, *xpp, *xwp;
+ 
+ 	w[0] = '.';

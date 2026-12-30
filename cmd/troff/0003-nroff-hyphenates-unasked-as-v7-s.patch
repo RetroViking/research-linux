@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Wed, 30 Dec 2026 09:29:02 +0200
+Subject: [PATCH] nroff hyphenates unasked, as v7's
+
+---
+ src/cmd/troff/n10.c | 1 -
+ 1 file changed, 1 deletion(-)
+
+diff --git a/src/cmd/troff/n10.c b/src/cmd/troff/n10.c
+index 6f41dae..89fa7dd 100644
+--- a/src/cmd/troff/n10.c
++++ b/src/cmd/troff/n10.c
+@@ -172,7 +172,6 @@ void n_ptinit(void)
+ 		strcpy(devname, NDEVNAME);
+ 	pl = 11*INCH;
+ 	po = PO;
+-	hyf = 0;
+ 	ascii = 1;
+ 	lg = 0;
+ 	fontlab[1] = 'R';
