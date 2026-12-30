@@ -167,7 +167,7 @@ rewrite(const char *path, const char *s, size_t len, const Letter *l, size_t n)
 			size += fwrite(l[i].s, 1, l[i].len, f);
 	size += fwrite(t + len, 1, now - len, f);
 	/* in place, and shorter: a full disk cannot lose a letter
-	 * nor a power cut, once what moved is on the disk before the end goes */
+	 * nor a power cut, as what moved is on the disk first */
 	if (fflush(f) || fsync(fileno(f)) || ftruncate(fileno(f), size) ||
 	    fclose(f))
 		die("cannot rewrite %s", path);

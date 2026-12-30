@@ -6,9 +6,22 @@ Subject: [PATCH] gzip: the source goes once its copy is on the disk
 As with --synchronous, which is off for speed: a power cut within half a minute
 lost both.
 ---
+ gzip.1 | 1 +
  gzip.c | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ 2 files changed, 2 insertions(+), 1 deletion(-)
 
+diff --git a/gzip.1 b/gzip.1
+index e57bd1f..81dcc58 100644
+--- a/gzip.1
++++ b/gzip.1
+@@ -329,6 +329,7 @@ With this option,
+ .B gzip
+ is less likely to lose data during a system crash, but it can be
+ considerably slower.
++Here it is always so.
+ .TP
+ .B \-t \-\-test
+ Test.
 diff --git a/gzip.c b/gzip.c
 index 220f6fc..f333e8e 100644
 --- a/gzip.c
