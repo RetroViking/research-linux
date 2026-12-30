@@ -1,0 +1,259 @@
+#!/bin/python3 -I
+# ksh [shell [old]]: types keys to a ksh, and holds the screen that they leave
+# against a model of st's; with an old one, both must draw the same, colours too
+import ctypes, fcntl, os, pty, random, select, struct, sys, tempfile, termios, time
+from multiprocessing import get_context
+
+KSH, OLD = sys.argv[1:] + ['/bin/ksh', ''][len(sys.argv) - 1:]
+N, SEED = int(os.environ.get('N', 40)), int(os.environ.get('SEED', 1))
+libc = ctypes.CDLL('libc.so')
+ESC, BS, LEFT, RIGHT, DEL, WORD = '\x1b', '\x7f', '\x1b[D', '\x1b[C', '\x1b[P', '\x17'
+GRIN, THUMB, FACE = '😀', '👍', '☺\ufe0f'  # the last a narrow letter and its variation
+ZWJ = '😶\u200d🌫\ufe0f'                    # st draws 😶, then 🌫
+
+def width(c):
+	w = libc.wcwidth(ord(c))
+	return 1 if w < 0 else w
+# what st shows: nothing of what has no width
+def shown(s):
+	return ''.join(c for c in s if width(c))
+
+class Screen:
+	def __init__(self, cols, rows=10):
+		self.cols, self.rows = cols, rows
+		# None is the right half of a wide letter
+		self.cell = [[' '] * cols for _ in range(rows)]
+		self.attr = [[''] * cols for _ in range(rows)]
+		self.x = self.y = 0
+		self.sgr, self.wrap, self.rest, self.esc = '', False, b'', None
+	def set(self, x, c):
+		l = self.cell[self.y]
+		if x + 1 < self.cols and l[x + 1] is None:
+			l[x + 1] = ' '
+		if x and l[x] is None:
+			l[x - 1] = ' '
+		l[x] = c
+	def put(self, c):
+		w = width(c)
+		if self.wrap or self.x + w > self.cols:
+			self.down()
+			self.x = 0
+		self.set(self.x, c)
+		self.attr[self.y][self.x] = self.sgr
+		if w == 2 and self.x + 1 < self.cols:
+			self.set(self.x + 1, ' ')
+			self.cell[self.y][self.x:self.x + 2] = c, None
+		if self.x + w < self.cols:
+			self.x += w
+		else:
+			self.wrap = w > 0
+	def down(self):
+		self.wrap = False
+		if self.y + 1 < self.rows:
+			self.y += 1
+		else:
+			self.cell = self.cell[1:] + [[' '] * self.cols]
+	def control(self, c):
+		self.wrap = False
+		if c == 8:
+			self.x = max(0, self.x - 1)
+		elif c == 13:
+			self.x = 0
+		elif c == 10:
+			self.down()
+		elif c == 27:
+			self.esc = ''
+	def sequence(self, how, what):
+		if how == 'm':
+			self.sgr = '' if what in ('', '0') else what
+		elif how == 'H':
+			self.x = self.y = 0
+		elif how in 'JK':
+			# K the rest of the line, J of the screen, 2J all of it
+			whole = how + what == 'J2'
+			for y in range(0 if whole else self.y, self.rows if how == 'J' else self.y + 1):
+				x = self.x if y == self.y and not whole else 0
+				self.cell[y][x:] = [' '] * (self.cols - x)
+				self.attr[y][x:] = [''] * (self.cols - x)
+	def feed(self, b):
+		b, i = self.rest + b, 0
+		while i < len(b):
+			c = b[i]
+			if self.esc is not None:
+				self.esc += chr(c)
+				i += 1
+				if self.esc[0] != '[' or len(self.esc) > 1 and 0x40 <= c <= 0x7e:
+					if self.esc[0] == '[':
+						self.sequence(self.esc[-1], self.esc[1:-1])
+					self.esc = None
+			elif c < 0x20 or c == 0x7f:
+				self.control(c)
+				i += 1
+			else:
+				# as st decodes UTF-8
+				n = 1 if c < 0x80 else next((n for n, a, z in
+					((2, 0xc0, 0xe0), (3, 0xe0, 0xf0), (4, 0xf0, 0xf8)) if a <= c < z), 0)
+				j = 1
+				while j < n and i + j < len(b) and b[i + j] & 0xc0 == 0x80:
+					j += 1
+				if j < n and i + j == len(b):
+					break
+				self.put(b[i:i + n].decode('utf-8', 'replace')[0] if n and j == n else '\ufffd')
+				i += j
+		self.rest = b[i:]
+	def row(self):
+		return shown(c for c in self.cell[self.y] if c).rstrip()
+	# as st draws the cursor: on the left half of a wide letter
+	def col(self):
+		return self.x - (self.x > 0 and self.cell[self.y][self.x] is None)
+	def colours(self):
+		return [(c, a) for c, a in zip(self.cell[self.y], self.attr[self.y]) if c and width(c)]
+	def at(self):
+		return self.row(), self.col()
+
+# the screen after the keys, how it is after Ctrl+L draws it anew, and the line
+# that ksh holds, by its history; or how it died
+def play(ksh, keys, cols=40, old=''):
+	H = tempfile.mkstemp()[1]
+	with open(H, 'wb') as f:
+		f.write(old.encode())
+	pid, fd = pty.fork()
+	if not pid:
+		fcntl.ioctl(0, termios.TIOCSWINSZ, struct.pack('HHHH', 10, cols, 0, 0))
+		os.execve(ksh, [ksh, '-o', 'vi', '-i'], {'PATH': '/bin', 'HOME': '/none',
+			'PS1': '$ ', 'ENV': '/dev/null', 'TERM': 'st-256color', 'HISTFILE': H})
+	s = Screen(cols)
+	def drain(secs):
+		end = time.time() + secs
+		while select.select([fd], [], [], max(0, end - time.time()))[0]:
+			try:
+				s.feed(os.read(fd, 4096))
+			except OSError:
+				return
+	def say(k, secs):
+		try:
+			os.write(fd, k.encode())
+		except OSError:
+			pass
+		drain(secs)
+	drain(.3)
+	for k in keys:
+		say(k, .05)
+	then, colours = s.at(), s.colours()
+	say('\x0c', .1)
+	anew = s.at()
+	say(ESC, .05)
+	say('\r', .2)
+	died, how = os.waitpid(pid, os.WNOHANG)
+	if not died:
+		os.kill(pid, 9)
+		os.waitpid(pid, 0)
+	os.close(fd)
+	line = open(H, 'rb').read().decode('latin-1').rstrip('\n').split('\n')[-1]
+	os.remove(H)
+	return then, colours, anew, unvis(line), died and 'it died: %d' % how
+
+# the file of history has its letters as vis(3) writes them
+def unvis(s):
+	b, i = bytearray(), 0
+	while i < len(s):
+		if s[i] != '\\':
+			b.append(ord(s[i]))
+			i += 1
+		elif s[i + 1] == 'M':
+			c = 0x7f if s[i + 3] == '?' else ord(s[i + 3]) & (0x1f if s[i + 2] == '^' else 0x7f)
+			b.append(0x80 | c)
+			i += 4
+		elif s[i + 1] == '^':
+			b.append(0x7f if s[i + 2] == '?' else ord(s[i + 2]) & 0x1f)
+			i += 3
+		elif s[i + 1] in '01234567':
+			b.append(int(s[i + 1:i + 4], 8))
+			i += 4
+		else:
+			b.append(ord(s[i + 1]))
+			i += 2
+	return b.decode('utf-8', 'replace')
+
+# what, the keys, the line and the cursor's place that they should leave, the history
+CASES = [
+	('two emoji, backspace once', [GRIN, THUMB, BS], GRIN, 2),
+	('two emoji, backspace twice', [GRIN, THUMB, BS, BS], '', 0),
+	('emoji pasted whole', [GRIN + THUMB, BS, BS], '', 0),
+	('a emoji b', ['a', GRIN, 'b'], 'a' + GRIN + 'b', 4),
+	('command mode on an emoji', ['a', GRIN, 'b', ESC, 'h'], 'a' + GRIN + 'b', 1),
+	('x deletes an emoji', ['a', GRIN, 'b', ESC, 'h', 'x'], 'ab', 1),
+	('insert before an emoji', [GRIN, ESC, '0', 'i', 'z'], 'z' + GRIN, 1),
+	('variation selector', [FACE, 'a'], FACE + 'a', 2),
+	('variation selector, backspace', [FACE, 'a', BS, BS, BS], '', 0),
+	('zwj sequence', [ZWJ, 'a'], ZWJ + 'a', 4),
+	('zwj sequence, backspace', [ZWJ, 'a', BS, BS, BS, BS, BS], '', 0),
+	('emoji since 2019', ['🫠', '🥲', 'a'], '🫠🥲a', 5),
+	('emoji since 2019, x', ['a', '🫠', 'b', ESC, 'h', 'x'], 'ab', 1),
+	('flag of England', ['🏴\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f', 'a'], '🏴a', 3),
+	('accents', ['é', 'x', ESC, '0', 'x'], 'x', 0),
+	('ascii', ['echo hi', ESC, 'b', 'x'], 'echo i', 5),
+	('history, accents', [': abx', ESC, 'k'], ': éx', 0, ': éx\n'),
+	('history, emoji', [': abcx', ESC, 'k'], ': ' + GRIN + 'x', 0, ': ' + GRIN + 'x\n'),
+	('arrow left in insert mode', [GRIN + THUMB + 'a', LEFT, LEFT, 'z'], GRIN + 'z' + THUMB + 'a', 3),
+	('arrow keys over emoji', ['a' + GRIN + 'b', ESC, '0', RIGHT, RIGHT, 'x'], 'a' + GRIN, 1),
+	('delete key', ['a' + GRIN + 'b', LEFT, LEFT, DEL], 'ab', 1),
+	('replace char', ['abc', ESC, 'h', 'r', 'z'], 'azc', 1),
+	('ctrl-u', ['abc' + GRIN, '\x15'], '', 0),
+	('ctrl-w', ['ab cd' + GRIN, WORD], 'ab ', 3)]
+# those that killed it once
+KILLED = [['ab', ESC, 'X', 'a'], [FACE, ESC, 'X', 'a'], [ZWJ, ESC, 'X'], [ZWJ, ESC, 'X', 'a'],
+	['é', ESC, 'X', 'a'], ['xé', ESC, 'X', 'a'], ['ab', ESC, 'h', 'X', 'a'], ['ab', ESC, 'a']]
+
+# random typing: in insert mode of these, in command mode of those
+def typing(R, most, insert, command, back):
+	keys, inside = [], True
+	for _ in range(R.randint(3, most)):
+		k = R.choice(insert + [ESC] if inside else command + back)
+		inside = k != ESC if inside else k in back
+		keys.append(k)
+	return keys
+
+def fixed(c):
+	what, keys, line, col, *old = c
+	then, _, _, _, died = play(KSH, keys, 40, *old)
+	want = ('$ ' + shown(line)).rstrip(), 2 + col
+	if died or then != want:
+		return '%s: %s, not %s' % (what, died or then, want)
+def same(c):
+	keys, cols = c
+	then, _, anew, line, died = play(KSH, keys, cols)
+	wrong, line = [], shown(line)
+	if died:
+		wrong = [died]
+	elif then != anew:
+		wrong = ['it shows %s, and %s once drawn anew' % (then, anew)]
+	elif sum(map(width, line)) < cols - 5:
+		if then[0] != ('$ ' + line).rstrip():
+			wrong = ['it shows %r, and holds %r' % (then[0], line)]
+	elif then[0][2:].rstrip(' <>+').strip() not in line:
+		wrong = ['%r, on the screen, is no part of %r' % (then[0], line)]
+	if wrong:
+		return '%s in %d columns: %s' % (keys, cols, wrong[0])
+def both(c):
+	keys, cols = c
+	a, b = (play(k, keys, cols)[:2] for k in (OLD, KSH))
+	if a != b:
+		return '%s in %d columns: %s, and %s' % (keys, cols, a, b)
+def one(c):
+	return c[0](c[1])
+
+R = random.Random(SEED)
+LETTERS = ['a', 'b', 'x', 'z', 'é', GRIN, THUMB, FACE, ZWJ, 'e\u0301', 'ab', GRIN * 3]
+WORDS = ['ls', ' ', '/tmp', ' -l', ' #c', " 'q'", 'nope', ' x', ';', '|', 'echo', ' ~/', 'for', ' i', ' in']
+todo = [(both, (typing(R, 20, WORDS * 2 + [BS, LEFT, RIGHT, WORD], list('hlx0$wbX'), list('iaA')),
+	R.choice([20, 40]))) for _ in range(5 * N)] if OLD else \
+	[(fixed, c) for c in CASES] + [(same, (k, 40)) for k in KILLED] + \
+	[(same, (typing(R, 25, LETTERS * 3 + [BS, LEFT, RIGHT, WORD, DEL], list('hlx0$wbXe'), list('iaAI')),
+	R.choice([16, 20, 40]))) for _ in range(N)]
+with get_context('fork').Pool(16) as p:
+	wrong = [w for w in p.imap(one, todo) if w]
+for w in wrong:
+	print(w)
+print('%d tried, %d wrong' % (len(todo), len(wrong)))
+sys.exit(wrong != [])

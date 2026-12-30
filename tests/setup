@@ -1,0 +1,29 @@
+#!/bin/sh
+# builds what a package brings for itself, sets the package up, and stops where
+# its own compiling begins, by the recipe and the cmake of now, or of a commit
+cd /usr/src || exit
+get='cat '
+case $1 in
+-c)	get="git show $2:"
+	shift 2
+esac
+t=`mktemp -d`
+trap 'rm -r $t' 0
+trap 'exit 1' 1 2 15
+for p
+do	P=`dirname [cl][mi][db]/$p/build`
+	$get$P/build >$t/build
+	# what is in I has its own make, and its own end
+	${get}cmake | awk -v r=$t/build '
+	/^\. \.\/\$P\/build$/ { $0 = ". " r }
+	/^	*meson compile / { print "test $D = $I || exit 9" }
+	/^	\(build\)$/ { print "make() { exit 9; }" }
+	{ print }
+	/^	D=\$I / { print "make() { command make \"$@\"; }" }' >$t/cmake
+	sh $t/cmake -cmp $P "`cat $P/version`" >$t/log 2>&1
+	case $? in
+	9)	echo "$p: set up, in $P/src";;
+	*)	echo "$p: it ended before that, or never came there:"
+		tail -5 $t/log
+	esac
+done

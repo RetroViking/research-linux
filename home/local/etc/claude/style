@@ -48,10 +48,10 @@ do	case $i in
 		at[n] = FNR
 	}
 	{ if (here) mine = mine "\n\n" $0; else theirs = theirs "\n\n" $0 }
-	# others call those of these: you, the lessons, the tests
+	# others call those of these: you, the lessons, the tests, a recipe
 	# and a recipe can replace two of cmake
 	END {
-		if (f ~ /(rc|learn|sandbox)$/) exit
+		if (f ~ /(rc|learn|sandbox|fit)$/) exit
 		delete at["build"]
 		delete at["up"]
 		b = "(then|do|else|if|while|until|trap)[ \t]"

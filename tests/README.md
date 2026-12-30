@@ -116,10 +116,11 @@ to see the difference show.
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
 - `compare/makeall [commit [directory]]` takes `makeall` and its `cmake`, as they were in that commit, the last one
-  unless you say, and as they are here, or in that directory, side by side, through some 70 steps in a
+  unless you say, and as they are here, or in that directory, side by side, through some 80 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
-  to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back.
+  to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back,
+  a library joined from its parts, two programs of ours that only their pages describe.
   It takes 15 seconds, and nothing it does leaves `/tmp`.
 
 - `compare/cuts [directory]` stops `makeall` at some 40 moments of a new release, of the same by the package's name,
@@ -271,6 +272,13 @@ A program from there runs here too: `LD_LIBRARY_PATH=$R/lib $R/bin/dwm`, in a sc
 `R=~/local/var/cache/root uml/vm 'command'` boots it. Delete it after, with `doas`. On its first day, 2026-12-28, 48 packages
 went through it, and some twenty faults stayed there.
 
+## A recipe, up to its build
+
+`setup package ...` gets a package, builds the libraries that it alone needs, sets it up, and stops where its own compiling
+would begin: so a mistake in a recipe shows in minutes, where the build takes hours. What configure found stays in its `src`,
+until the next build. `-c commit` takes the recipe and the `cmake` of then: copy `build/build.ninja` or `config.h` away, set it
+up once more, and `diff` says if the two would compile the same. On its first day, 2026-12-30, 98 recipes had changed.
+
 ## What the updates will bring
 
 Test 06 starts from these two. Each says nothing of what is well.
@@ -336,11 +344,11 @@ and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sess
 
 ## The shell that you type to
 
-`ksh/` types keys to `ksh`, and holds the screen that they leave against a model of `st`'s: `python3 ksh/t.py /bin/ksh` has 24
-cases, with letters of two columns and of none, `fuzz.py /bin/ksh 40` random ones, `crash.py /bin/ksh` those that killed it
-once, and `diff.py old new 200` compares two of them, colours too. Each takes a path, as nothing looks for a name. Run all four
-after each release of oksh, whose patches 0001 to 0003 are OpenBSD's own: they go by themselves, or by `git rebase --skip`.
-Each takes some 15 seconds.
+`ksh` types keys to `ksh`, and holds the screen that they leave against a model of `st`'s: 24 cases, with letters of two columns
+and of none, those that killed it once, and random ones, which must look the same once Ctrl+L draws them anew, and be the line
+that it holds. It prints what is wrong, and a count. `ksh new old` compares two of them, colours too. `N` asks more, 40 unless
+you say, and `SEED` others. Run both after each release of oksh, whose patches 0001 to 0003 are OpenBSD's own: they go by
+themselves, or by `git rebase --skip`.
 
 ## Mail
 
