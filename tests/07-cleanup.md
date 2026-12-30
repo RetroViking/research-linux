@@ -8,7 +8,7 @@ All of it wants the user there.
 
 - *First*: the answers to the bug reports, and the letters that are ready, in `~/projects/distro/letters`, for the user to read and to send: "The bug reports", below.
 - *First*: the devices that the user has at hand that day: "With the device in hand", below.
-- *First*: the user names a small program that is not here, and a Claude that has no memories adds it, by the README alone. So we see if the README is enough.
+- *First*, if the README's "To add a package", recipe(5) or `cmake` have changed: the user names a small program that is not here, and a Claude that has no memories adds it, by the README alone. So we see if the README is enough. Tell it to write down each place that was wrong, silent or in the wrong order, not to push, and to start the program at its end. On 2026-12-31 it was `quark`: 22 minutes, a good recipe, two faults of its makers mended, and twelve such places, the worst that no step said to try the program.
 
 ## The servers
 

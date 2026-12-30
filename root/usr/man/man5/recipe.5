@@ -133,6 +133,12 @@ std
 is the standard build: configure of a release, or else meson, or else make,
 or else, for what is written here, by its pages.
 .TP
+$CC, $CFLAGS, $LDFLAGS
+the compiler and its options, as static asks for them.
+Std gives them to configure and meson, and CC to a makefile.
+In a build() of your own, write make CC=$CC,
+or a makefile that names its own compiler makes a dynamic program, and nothing says so.
+.TP
 page \fIname.section\fP ...
 gets manual pages from Arch Linux, for a program whose own build
 makes them with Perl or Python: page mpv.1

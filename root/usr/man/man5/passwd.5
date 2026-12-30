@@ -46,6 +46,15 @@ The people are in /etc alone, and not in /usr/src/root/etc, which has the accoun
 puts you there, and
 .IR makeall (8)
 keeps who is there.
+.PP
+Daemon, v7's, is whom a server becomes when it needs root no more, as
+.IR quark (8)
+does.
+Its group has no name in
+.IR group (5),
+and so gives no rights.
+There is no nobody.
+.PP
 To add bob, become root with
 .IR su (1),
 and write a line here with a number that nobody has,

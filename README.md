@@ -211,7 +211,7 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 258 lines, and its `cmake` 764, where v7's had 42 and 144, and it joins 95 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 258 lines, and its `cmake` 764, where v7's had 42 and 144, and it joins some 100 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 
@@ -321,20 +321,32 @@ There are three kinds of programs:
 
 ### To add a package
 
-1. Write its recipe, `cmd/<name>/build` or `lib/<name>/build`, or let Claude write it. See
-   first how [CRUX](https://crux.nu/portdb/), whose recipes are the most like ours,
+1. **See if this work is done here already.** `man hier` has a line for each program, and
+   `git log -i --grep=<name>`, in `/usr/src`, says if somebody has looked at this one before.
+2. **Write its recipe**, `cmd/<name>/build` or `lib/<name>/build`, or let Claude write it.
+   [Repology](https://repology.org) names all the systems that have it. Two programs can have one
+   name, so see first that it is the same. Then see how they build it:
+   [CRUX](https://crux.nu/portdb/), whose recipes are the most like ours,
    [KISS](https://codeberg.org/kiss-community/repo),
    [Alpine](https://gitlab.alpinelinux.org/alpine/aports),
    [Void](https://github.com/void-linux/void-packages/tree/master/srcpkgs) and
-   [oasis](https://github.com/oasislinux/oasis/tree/master/pkg) build the package.
-   [Repology](https://repology.org) names all the systems that have it.
-2. Build an older release: `./cmake cmd/<name> <version>`. `./cmake -n cmd/<name>` prints the
-   newest one, and shows how to write it, as `2.5.2` or `refs/tags/v34`.
-3. Run `makeall <name>`, which updates it to the newest. Only then is the recipe finished: that of
-   `nroff` built its first release well, and failed at the next one. `makeall` names each new file
-   that [hier(7)](root/usr/man/man7/hier.7) does not explain. Say there what the file is for. If you
-   cannot, delete it with `rm` in the recipe.
-4. Commit.
+   [oasis](https://github.com/oasislinux/oasis/tree/master/pkg). "Where a file goes", in
+   [hier(7)](root/usr/man/man7/hier.7), says if it belongs in `/bin` or in `/etc`.
+3. **Build an older release**, in `/usr/src`. `./cmake -n cmd/<name>` prints the newest one, and
+   shows how to write it, as `2.5.2` or `refs/tags/v34`. `./cmake cmd/<name> <version>` builds the
+   older one. It also installs it, and sends it to the release of your own copy, if you have one. If
+   the program has no releases, name an older commit: its whole number, and nothing before it.
+4. **Try it**, as you will use it. A program can build without an error, and not start: `quark`
+   asked for a user that is not here. The next sections say how to change its source. To build it
+   again, run `./cmake cmd/<name>`.
+5. **Run `makeall <name>`**, which updates it to the newest, and moves your changes there. Only then
+   is the recipe finished: that of `nroff` built its first release well, and failed at the next one.
+   Try the program again.
+6. **Say what each new file is for.** `makeall` names those that hier(7) does not explain. Write a
+   line for each in `root/usr/man/man7/hier.7`, and run `makeall root`. If it names nothing more,
+   all is well. If you cannot say what a file is for, delete it with `rm` in the recipe.
+7. **Commit**: `git add cmd/<name> root`, and `git commit`. Git leaves out what `makeall` keeps
+   there for itself.
 
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.
