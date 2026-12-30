@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:22:34 +0200
+Subject: [PATCH] touch: Read a time that ends in Z as UTC
+
+It added tm_gmtoff to the hour, but strptime() leaves that at 0, so the
+time was taken for the local one: with TZ=EST5, -d 2020-01-01T00:00:00Z
+gave 05:00 UTC.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tests/0059-touch.sh | 12 ++++++++++++
+ touch.c             |  7 +------
+ 2 files changed, 13 insertions(+), 6 deletions(-)
+ create mode 100755 tests/0059-touch.sh
+
+diff --git a/tests/0059-touch.sh b/tests/0059-touch.sh
+new file mode 100755
+index 0000000..e864e99
+--- /dev/null
++++ b/tests/0059-touch.sh
+@@ -0,0 +1,12 @@
++#!/bin/sh
++
++tmp1=tmp1.$$
++tmp2=tmp2.$$
++
++trap 'rm -f $tmp1 $tmp2' EXIT
++trap 'exit $?' HUP INT TERM
++
++TZ=EST5 $EXEC ../touch -d 2020-01-01T00:00:00Z $tmp1
++TZ=UTC0 $EXEC ../touch -d 2020-01-01T00:00:00Z $tmp2
++
++test -z "$(find $tmp1 -newer $tmp2 -print)"
+diff --git a/touch.c b/touch.c
+index 1ae7a20..f120245 100644
+--- a/touch.c
++++ b/touch.c
+@@ -92,13 +92,8 @@ parsetime(char *str)
+ 
+ 	if (!strptime(str, format, &t))
+ 		eprintf("strptime %s: Invalid date format\n", str);
+-	if (zulu) {
+-		t.tm_hour += t.tm_gmtoff / 60;
+-		t.tm_gmtoff = 0;
+-		t.tm_zone = "Z";
+-	}
+ 
+-	return mktime(&t);
++	return zulu ? timegm(&t) : mktime(&t);
+ }
+ 
+ static void

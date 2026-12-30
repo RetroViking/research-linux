@@ -47,7 +47,7 @@ index 0b23c53..11bd1a9 100644
  			}
  
 diff --git a/dd.c b/dd.c
-index 36eb409..0c6153c 100644
+index f9d2e81..33ede3f 100644
 --- a/dd.c
 +++ b/dd.c
 @@ -8,7 +8,27 @@

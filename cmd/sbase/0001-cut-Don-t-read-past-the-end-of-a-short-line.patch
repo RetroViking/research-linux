@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:22:34 +0200
+Subject: [PATCH] cut: Don't read past the end of a short line
+
+With -f, seek() steps over a delimiter before it looks for the next
+field, even where the line has ended already. cut then goes on behind
+the end of the line, with a length below zero, and crashes:
+
+	printf 'a\tb\n' | cut -f 2,4
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ cut.c             |  3 ++-
+ tests/0053-cut.sh | 10 ++++++++++
+ 2 files changed, 12 insertions(+), 1 deletion(-)
+ create mode 100755 tests/0053-cut.sh
+
+diff --git a/cut.c b/cut.c
+index a50bdcb..e768009 100644
+--- a/cut.c
++++ b/cut.c
+@@ -102,7 +102,8 @@ seek(struct line *s, size_t pos, size_t *prev, size_t count)
+ 	}
+ 	*prev = pos;
+ 
+-	return i;
++	/* a line with fewer fields may end before the delimiter */
++	return MIN(i, s->len);
+ }
+ 
+ static void
+diff --git a/tests/0053-cut.sh b/tests/0053-cut.sh
+new file mode 100755
+index 0000000..a4dafb3
+--- /dev/null
++++ b/tests/0053-cut.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -f $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++echo b > $tmp
++
++printf 'a\tb\n' | $EXEC ../cut -f 2,4 | diff -u $tmp -

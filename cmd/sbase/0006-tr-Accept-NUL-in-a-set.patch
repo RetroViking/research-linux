@@ -1,16 +1,36 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
-Date: Fri, 25 Dec 2026 19:04:54 +0200
-Subject: [PATCH] tr: a \0 in a set is a character, not its end, as POSIX says
+Date: Thu, 31 Dec 2026 00:22:34 +0200
+Subject: [PATCH] tr: Accept NUL in a set
 
-tr '\0' '\n' changed nothing, and tr '\n' '\0' had an empty set.
-With -s, a NUL that begins the input is no repetition.
+unescape() makes a NUL of \0, and utftorunestr() then takes it for the
+end of the set. So tr '\0' ' ' changed nothing, and tr '\n' '\0' failed
+with "cannot map to an empty set". POSIX wants tr to process NUL
+correctly.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- tr.c | 11 ++++++-----
- 1 file changed, 6 insertions(+), 5 deletions(-)
+ tests/0058-tr.sh | 10 ++++++++++
+ tr.c             | 11 ++++++-----
+ 2 files changed, 16 insertions(+), 5 deletions(-)
+ create mode 100755 tests/0058-tr.sh
 
+diff --git a/tests/0058-tr.sh b/tests/0058-tr.sh
+new file mode 100755
+index 0000000..62117cb
+--- /dev/null
++++ b/tests/0058-tr.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -f $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++echo 'a b' > $tmp
++
++printf 'a\0b\n' | $EXEC ../tr '\0' ' ' | diff -u $tmp -
 diff --git a/tr.c b/tr.c
 index 8cac453..306be67 100644
 --- a/tr.c

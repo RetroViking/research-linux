@@ -33,7 +33,7 @@ index fd647bb..2b759eb 100644
  extern int cp_rflag;
  extern int cp_vflag;
 diff --git a/libutil/cp.c b/libutil/cp.c
-index 81f4e70..623ba56 100644
+index 9ef252a..744270a 100644
 --- a/libutil/cp.c
 +++ b/libutil/cp.c
 @@ -17,6 +17,7 @@
@@ -44,7 +44,7 @@ index 81f4e70..623ba56 100644
  int cp_pflag  = 0;
  int cp_rflag  = 0;
  int cp_vflag  = 0;
-@@ -143,30 +144,31 @@ cp(const char *s1, const char *s2, int depth)
+@@ -153,30 +154,31 @@ cp(const char *s1, const char *s2, int depth)
  		close(f2);
  	}
  

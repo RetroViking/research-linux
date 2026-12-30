@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:22:34 +0200
+Subject: [PATCH] dd: Count seek in blocks of the output
+
+POSIX has seek=n skip n blocks of the output's size, but it was
+multiplied by that of the input. So this wrote at byte 8, not 16:
+
+	printf XX | dd of=file ibs=8 obs=16 seek=1 conv=notrunc
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ dd.c             |  4 ++--
+ tests/0056-dd.sh | 11 +++++++++++
+ 2 files changed, 13 insertions(+), 2 deletions(-)
+ create mode 100755 tests/0056-dd.sh
+
+diff --git a/dd.c b/dd.c
+index 36eb409..f9d2e81 100644
+--- a/dd.c
++++ b/dd.c
+@@ -167,9 +167,9 @@ main(int argc, char *argv[])
+ 		}
+ 	}
+ 	if (seek) {
+-		if (!(conv & NOTRUNC) && ftruncate(ofd, seek * ibs) != 0)
++		if (!(conv & NOTRUNC) && ftruncate(ofd, seek * obs) != 0)
+ 			eprintf("ftruncate:");
+-		if (lseek(ofd, seek * ibs, SEEK_SET) < 0)
++		if (lseek(ofd, seek * obs, SEEK_SET) < 0)
+ 			eprintf("lseek:");
+ 		/* XXX: handle non-seekable files */
+ 	}
+diff --git a/tests/0056-dd.sh b/tests/0056-dd.sh
+new file mode 100755
+index 0000000..43be87d
+--- /dev/null
++++ b/tests/0056-dd.sh
+@@ -0,0 +1,11 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -f $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++printf aabbccdd > $tmp
++printf XX | $EXEC ../dd of=$tmp ibs=1 obs=2 seek=3 conv=notrunc 2>/dev/null
++
++printf aabbccXX | cmp - $tmp

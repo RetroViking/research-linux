@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:22:34 +0200
+Subject: [PATCH] ln: Keep the target if the link can't replace it
+
+With -f the target is removed first. If it is the file that the link
+should lead to, nothing is left of it but a link to itself:
+
+	echo a >b; ln -sf b b; cat b
+
+And a hard link to a directory is refused only once the target is gone:
+
+	mkdir d; echo a >b; ln -f d b; cat b
+
+Look for both before the target is removed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ ln.c             | 14 +++++++++++++-
+ tests/0055-ln.sh | 13 +++++++++++++
+ 2 files changed, 26 insertions(+), 1 deletion(-)
+ create mode 100755 tests/0055-ln.sh
+
+diff --git a/ln.c b/ln.c
+index f62068a..0f850a2 100644
+--- a/ln.c
++++ b/ln.c
+@@ -66,10 +66,14 @@ main(int argc, char *argv[])
+ 			target = basename(*argv);
+ 
+ 		if (!sflag) {
+-			if (stat(*argv, &st) < 0) {
++			if (fstatat(AT_FDCWD, *argv, &st, flags ? 0 : AT_SYMLINK_NOFOLLOW) < 0) {
+ 				weprintf("stat %s:", *argv);
+ 				ret = 1;
+ 				continue;
++			} else if (S_ISDIR(st.st_mode)) {
++				weprintf("%s: is a directory\n", *argv);
++				ret = 1;
++				continue;
+ 			} else if (fstatat(dirfd, target, &tst, AT_SYMLINK_NOFOLLOW) < 0) {
+ 				if (errno != ENOENT) {
+ 					weprintf("fstatat %s %s:", targetdir, target);
+@@ -84,6 +88,14 @@ main(int argc, char *argv[])
+ 				}
+ 				continue;
+ 			}
++		} else if (fflag && !stat(*argv, &st) && st.st_nlink == 1 &&
++		           !fstatat(dirfd, target, &tst, AT_SYMLINK_NOFOLLOW) &&
++		           st.st_dev == tst.st_dev && st.st_ino == tst.st_ino) {
++			/* the target is the only name of what the link leads to */
++			weprintf("%s and %s/%s are the same file\n",
++					*argv, targetdir, target);
++			ret = 1;
++			continue;
+ 		}
+ 
+ 		if (fflag && unlinkat(dirfd, target, 0) < 0 && errno != ENOENT) {
+diff --git a/tests/0055-ln.sh b/tests/0055-ln.sh
+new file mode 100755
+index 0000000..a25810e
+--- /dev/null
++++ b/tests/0055-ln.sh
+@@ -0,0 +1,13 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -f $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++echo a > $tmp
++
++$EXEC ../ln -sf $tmp $tmp 2>/dev/null
++$EXEC ../ln -f /dev $tmp 2>/dev/null
++
++echo a | diff -u - $tmp

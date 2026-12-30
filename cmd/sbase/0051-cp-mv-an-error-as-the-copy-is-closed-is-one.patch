@@ -8,10 +8,10 @@ Subject: [PATCH] cp, mv: an error as the copy is closed is one
  1 file changed, 6 insertions(+), 1 deletion(-)
 
 diff --git a/libutil/cp.c b/libutil/cp.c
-index 08134c1..8b399db 100644
+index 744270a..0629640 100644
 --- a/libutil/cp.c
 +++ b/libutil/cp.c
-@@ -152,7 +152,12 @@ cp(const char *s1, const char *s2, int depth)
+@@ -151,7 +151,12 @@ cp(const char *s1, const char *s2, int depth)
  		}
  
  		close(f1);

@@ -1,13 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
-Date: Thu, 24 Dec 2026 16:01:39 +0200
-Subject: [PATCH] find: -size, and all that takes a number, past 2 GB, where an
- int overflowed
+Date: Thu, 31 Dec 2026 00:22:35 +0200
+Subject: [PATCH] find: Compare numbers as intmax_t
+
+The numbers of -size, -links and the times were cut to an int, so this
+printed every file:
+
+	find . -size +4000000000c
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- find.c | 10 +++++-----
- 1 file changed, 5 insertions(+), 5 deletions(-)
+ find.c             | 10 +++++-----
+ tests/0060-find.sh | 10 ++++++++++
+ 2 files changed, 15 insertions(+), 5 deletions(-)
+ create mode 100755 tests/0060-find.sh
 
 diff --git a/find.c b/find.c
 index 5bc1a1f..07036ce 100644
@@ -37,3 +43,19 @@ index 5bc1a1f..07036ce 100644
  
  /* order from find(1p), may want to alphabetize */
  static struct pri_info primaries[] = {
+diff --git a/tests/0060-find.sh b/tests/0060-find.sh
+new file mode 100755
+index 0000000..c0ef749
+--- /dev/null
++++ b/tests/0060-find.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -f $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++echo a > $tmp
++
++test -z "$($EXEC ../find $tmp -size +4000000000c -print)"

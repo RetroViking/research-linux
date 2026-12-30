@@ -1,13 +1,19 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
-Date: Thu, 24 Dec 2026 16:01:39 +0200
-Subject: [PATCH] sort: a -n or -r after -k holds for that key too, and a key's
- own flags override the global ones, as POSIX says
+Date: Thu, 31 Dec 2026 00:22:35 +0200
+Subject: [PATCH] sort: Apply options that follow -k to the key
+
+A key took the global options that were given before it, and never those
+after it, so sort -k2 -n didn't sort by number. And its own options were
+added to the global ones, where POSIX has them override: with -n -k2r,
+the key was still compared as a number.
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- sort.c | 7 ++++++-
- 1 file changed, 6 insertions(+), 1 deletion(-)
+ sort.c             |  7 ++++++-
+ tests/0062-sort.sh | 10 ++++++++++
+ 2 files changed, 16 insertions(+), 1 deletion(-)
+ create mode 100755 tests/0062-sort.sh
 
 diff --git a/sort.c b/sort.c
 index 99376ca..6d0210b 100644
@@ -41,3 +47,19 @@ index 99376ca..6d0210b 100644
  	/* -b shall only apply to custom key definitions */
  	if (TAILQ_EMPTY(&kdhead) && global_flags)
  		addkeydef("1", global_flags & ~(MOD_STARTB | MOD_ENDB));
+diff --git a/tests/0062-sort.sh b/tests/0062-sort.sh
+new file mode 100755
+index 0000000..5db52e9
+--- /dev/null
++++ b/tests/0062-sort.sh
+@@ -0,0 +1,10 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -f $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++printf 'b 9\na 10\n' > $tmp
++
++printf 'a 10\nb 9\n' | $EXEC ../sort -k2 -n | diff -u $tmp -

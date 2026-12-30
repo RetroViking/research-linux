@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 00:22:34 +0200
+Subject: [PATCH] cp: Don't copy a directory into itself
+
+	mkdir d; cp -R d d/new
+
+finds d/new in d, as it has just been made there, and copies it into
+itself until the stack is full. Remember the first directory that was
+made, and skip it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ libutil/cp.c     | 10 ++++++++++
+ tests/0054-cp.sh | 13 +++++++++++++
+ 2 files changed, 23 insertions(+)
+ create mode 100755 tests/0054-cp.sh
+
+diff --git a/libutil/cp.c b/libutil/cp.c
+index 2ab32a0..6e4da08 100644
+--- a/libutil/cp.c
++++ b/libutil/cp.c
+@@ -26,6 +26,7 @@ int cp_follow;
+ int
+ cp(const char *s1, const char *s2, int depth)
+ {
++	static struct stat top;
+ 	DIR *dp;
+ 	int f1, f2, flags = 0;
+ 	struct dirent *d;
+@@ -70,6 +71,13 @@ cp(const char *s1, const char *s2, int depth)
+ 			cp_status = 1;
+ 			return 0;
+ 		}
++		/* the first directory made may be inside its source */
++		if (depth && st.st_dev == top.st_dev &&
++		    st.st_ino == top.st_ino) {
++			weprintf("%s: can't be copied into itself\n", s1);
++			cp_status = 1;
++			return 0;
++		}
+ 		if (!(dp = opendir(s1))) {
+ 			weprintf("opendir %s:", s1);
+ 			cp_status = 1;
+@@ -81,6 +89,8 @@ cp(const char *s1, const char *s2, int depth)
+ 			closedir(dp);
+ 			return 0;
+ 		}
++		if (!depth)
++			stat(s2, &top);
+ 
+ 		while ((d = readdir(dp))) {
+ 			if (!strcmp(d->d_name, ".") || !strcmp(d->d_name, ".."))
+diff --git a/tests/0054-cp.sh b/tests/0054-cp.sh
+new file mode 100755
+index 0000000..ec5ad3b
+--- /dev/null
++++ b/tests/0054-cp.sh
+@@ -0,0 +1,13 @@
++#!/bin/sh
++
++tmp=tmp.$$
++
++trap 'rm -rf $tmp' EXIT
++trap 'exit $?' HUP INT TERM
++
++mkdir $tmp
++touch $tmp/a
++
++$EXEC ../cp -R $tmp $tmp/b 2>/dev/null
++
++test -f $tmp/b/a && test ! -d $tmp/b/b
