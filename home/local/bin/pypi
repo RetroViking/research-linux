@@ -9,7 +9,7 @@ case $1 in
 esac
 for p
 do	for f in $DOTS/bin/*
-	do	case `readlink $f` in
+	do	case `readlink $f 2>/dev/null` in
 		$d/$p/*)	rm $f
 		esac
 	done
