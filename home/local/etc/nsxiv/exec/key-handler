@@ -23,7 +23,8 @@ s)	: as PNG, which is what others ask for
 			-c:v png -f image2pipe - | xclip -sel c -t image/png
 	done &&
 	notify-send Done 'Image(s) copied to clipboard';;
-d)	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes \
+d)	: Yes first, on purpose
+	test "`(echo Yes; echo No) | dmenu -i -p 'Delete selection?'`" = Yes \
 	&& while read f; do rm -f "$f"; done \
 	&& notify-send Done 'Image(s) deleted';;
 y)	xclip -filter \

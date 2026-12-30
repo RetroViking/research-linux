@@ -176,5 +176,5 @@ Weighed, and left as they are:
 - `--localstatedir` and `--runstatedir` in `std`: no package here uses either any more. They are two of the row that puts GNU's tree onto ours.
 - The tests: seven of them hold a terminal by `pty`, and four start an Xvfb, each in a few lines of its own, in two languages. A module for all would be longer.
 - `for i in $x; do echo usr/include/$i.h; done`, in the `rm` of six recipes: a list, and how it is written.
-- The question "Yes or No?" by dmenu, one line in four files. No comes first in three, and Yes in nsxiv's, which deletes: that is the user's to decide.
+- The question "Yes or No?" by dmenu, one line in four files. No comes first in three, and Yes in nsxiv's, which deletes: so the user wants it (2026-12-30).
 - 21 recipes with a `ver`: their list of releases is at another address than the files, or the version has another form there.
