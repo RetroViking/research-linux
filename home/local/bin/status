@@ -106,8 +106,9 @@ do	otd=$td
 		b="  BATT $c% ($bs)  ::"
 	esac
 	# mail puts an x on the mailbox as a letter comes, until you look
+	# -s, as : >$MAIL empties it and leaves the x
 	# what looks blank is f0e0, Font Awesome's envelope
-	test -x $MAIL && mail='    ::' || mail=
+	test -x $MAIL -a -s $MAIL && mail='    ::' || mail=
 
 	m="$mail$b$ts$t  DISK $disk  |  RAM $ram  |  TEMP $temp"
 	xprop -root -f WM_NAME 8s -set WM_NAME \

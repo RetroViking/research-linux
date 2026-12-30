@@ -98,6 +98,7 @@ The letter goes there from your own address, and each time that
 prints your mail, it first brings what has come to that address.
 .IR Cron (8)
 does so too, each hour, while you are logged in.
+Without the internet nothing comes, and nothing is lost: the next time brings it.
 Take an address for this alone, as all that is in its inbox comes.
 The server keeps a copy, with a mark, so each comes once.
 .PP
@@ -164,6 +165,13 @@ looks at $MAIL.
 The bar shows an envelope from then until you type
 .IR mail :
 one look counts for all the letters that are there.
+.PP
+To delete all the letters at once, empty the file: `: >$MAIL'.
+You cannot remove it, as its directory is root's.
+If the bar shows an envelope, type
+.I mail
+first, or a letter goes that you have not seen.
+What you delete here stays on the server, and what you delete there stays here.
 .SH FILES
 .ta 2i
 /usr/spool/mail/*	mailboxes
