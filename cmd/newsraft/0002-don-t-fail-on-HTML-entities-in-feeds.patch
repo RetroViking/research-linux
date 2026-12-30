@@ -13,6 +13,9 @@ they are shown like the ones in any other HTML title.
 
 To see it: https://dramabeans.com/tag/rom-com/feed
 
+Its makers have done the same since: c1ac072, of 2026-12-30, for the version
+after 0.38. When this one stops there, skip it.
+
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  src/parse_xml/setup-xml-parser.c | 16 ++++++++++++++++
