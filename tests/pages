@@ -1,6 +1,6 @@
 #!/bin/python3 -I
-# our own pages: each option of sbase and ubase has a word in its page, and each
-#	reference leads to a page that is here
+# our own pages: each option of sbase and of our own C has a word in its page, and
+#	each reference leads to a page that is here
 # all pages: nroff knows each request and letter, as it says nothing of the others
 import glob, os, re
 os.chdir('/usr/src')
@@ -14,7 +14,7 @@ def say(*a):
 	wrong += 1
 	print(*a)
 
-for c in glob.glob('cmd/[su]base/src/*.c'):
+for c in glob.glob('cmd/sbase/src/*.c') + glob.glob('cmd/*/*.c'):
 	n, t = os.path.basename(c)[:-2], open(c).read()
 	page = text.get(n + '.1') or text.get(n + '.8')
 	if not page or 'ARGBEGIN' not in t:

@@ -37,6 +37,13 @@ So this is all of random's:
 	static=musl
 .fi
 .PP
+One directory can hold several programs, as cmd/ubase does.
+What they share is a file without a page, which conf gives to each:
+.PP
+.nf
+	conf='\-D_GNU_SOURCE util.c'
+.fi
+.PP
 What we add whole to another package, as st's helpers, is beside its recipe too.
 So is what we change in a piece that the recipe unpacks, as in GTK's GLib:
 a diff, which build() gives to

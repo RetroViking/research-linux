@@ -106,7 +106,7 @@ sed -n '
 	for i in $list
 	do	case $i in
 		# their pages are not theirs, but root's
-		*/cmd/[su]base/*)	sed -n 's/^+++ b\(.*\.c\)$/\1/p' $i;;
+		*/cmd/sbase/*)	sed -n 's/^+++ b\(.*\.c\)$/\1/p' $i;;
 		*/cmd/*.patch)	sed -n 's/^+++ b//p' $i;;
 		*)	echo $i
 		esac

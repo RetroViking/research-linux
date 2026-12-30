@@ -1,0 +1,182 @@
+/* See LICENSE file for copyright and license details. */
+#include <sys/stat.h>
+
+#include <errno.h>
+#include <fcntl.h>
+#include <mntent.h>
+#include <pwd.h>
+#include <shadow.h>
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+
+#include "util.h"
+
+char *argv0;
+
+/* a message that ends with : asks for the reason too */
+static void
+say(const char *fmt, va_list ap)
+{
+	if (strncmp(fmt, "usage", 5))
+		fprintf(stderr, "%s: ", argv0);
+	vfprintf(stderr, fmt, ap);
+	if (fmt[strlen(fmt) - 1] == ':') {
+		fputc(' ', stderr);
+		perror(NULL);
+	}
+}
+
+void
+weprintf(const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	say(fmt, ap);
+	va_end(ap);
+}
+
+void
+eprintf(const char *fmt, ...)
+{
+	va_list ap;
+
+	va_start(ap, fmt);
+	say(fmt, ap);
+	va_end(ap);
+	exit(1);
+}
+
+char *
+estrdup(const char *s)
+{
+	char *p;
+
+	if (!(p = strdup(s)))
+		eprintf("strdup:");
+	return p;
+}
+
+long
+estrtol(const char *s, int base)
+{
+	char *end;
+	long n;
+
+	errno = 0;
+	n = strtol(s, &end, base);
+	if (*end)
+		eprintf("%s: not a number\n", s);
+	if (errno)
+		eprintf("%s:", s);
+	return n;
+}
+
+struct passwd *
+epwnam(const char *name)
+{
+	struct passwd *pw;
+
+	errno = 0;
+	if (!(pw = getpwnam(name))) {
+		if (errno)
+			eprintf("getpwnam %s:", name);
+		eprintf("who are you?\n");
+	}
+	return pw;
+}
+
+/* does not return, if pass is not the password of pw */
+void
+checkpass(const struct passwd *pw, const char *pass)
+{
+	const char *hash = pw->pw_passwd, *p;
+	struct spwd *spw;
+
+	if (!*hash && !*pass)
+		return;
+	if (!strcmp(hash, "x")) {
+		errno = 0;
+		if (!(spw = getspnam(pw->pw_name))) {
+			if (errno)
+				eprintf("getspnam %s:", pw->pw_name);
+			eprintf("who are you?\n");
+		}
+		hash = spw->sp_pwdp;
+	}
+	if (*hash == '!' || *hash == '*')
+		eprintf("denied\n");
+	if (!(p = crypt(pass, hash)))
+		eprintf("crypt:");
+	if (strcmp(p, hash))
+		eprintf("incorrect password\n");
+}
+
+/* the process that is name in /proc: -1 if it is none, or no more */
+int
+readproc(const char *name, struct proc *p)
+{
+	char path[64], buf[BUFSIZ], *l, *r;
+	ssize_t n, i;
+	int fd;
+
+	if (name[strspn(name, "0123456789")])
+		return -1;
+	snprintf(path, sizeof(path), "/proc/%s/stat", name);
+	if ((fd = open(path, O_RDONLY)) < 0)
+		return -1;
+	n = read(fd, buf, sizeof(buf) - 1);
+	close(fd);
+	if (n < 0)
+		return -1;
+	buf[n] = '\0';
+	/* the name may have blanks and ) in it: it ends at the last one */
+	if (!(l = strchr(buf, '(')) || !(r = strrchr(buf, ')')))
+		return -1;
+	*r = '\0';
+	p->pid = atoi(buf);
+	strlcpy(p->name, l + 1, sizeof(p->name));
+	sscanf(r + 1, " %c %d %*d %d %d %*d %u %*u %*u %*u %*u %lu %lu"
+	       " %*d %*d %ld %ld %*d %*d %llu %*u %ld",
+	       &p->state, &p->ppid, &p->sid, &p->tty, &p->flags,
+	       &p->utime, &p->stime, &p->priority, &p->nice,
+	       &p->start, &p->rss);
+
+	p->cmd[0] = '\0';
+	snprintf(path, sizeof(path), "/proc/%s/cmdline", name);
+	if ((fd = open(path, O_RDONLY)) < 0)
+		return 0;
+	if ((n = read(fd, p->cmd, sizeof(p->cmd) - 1)) < 0)
+		n = 0;
+	close(fd);
+	p->cmd[n] = '\0';
+	for (i = 0; i < n; i++)
+		if (!p->cmd[i])
+			p->cmd[i] = ' ';
+	return 0;
+}
+
+/* where the disk of a file is mounted, or the file itself, if it is a disk:
+ * the last place, if there are more, or NULL, and its name there, /dev/root */
+char *
+mountof(const struct stat *of, char **name)
+{
+	dev_t disk = S_ISBLK(of->st_mode) ? of->st_rdev : of->st_dev;
+	struct mntent *me;
+	struct stat st;
+	char *dir = NULL;
+	FILE *fp;
+
+	if (!(fp = setmntent("/proc/mounts", "r")))
+		eprintf("/proc/mounts:");
+	while ((me = getmntent(fp)))
+		if (!stat(me->mnt_dir, &st) && st.st_dev == disk) {
+			dir = estrdup(me->mnt_dir);
+			*name = estrdup(me->mnt_fsname);
+		}
+	endmntent(fp);
+	return dir;
+}

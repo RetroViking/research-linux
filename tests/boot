@@ -25,8 +25,8 @@ test -d /sys/class/bluetooth/hci0 || echo no Bluetooth controller
 sndioctl -n -f snd/0 output.level >/dev/null 2>&1 || echo no sound card
 # as keyd runs it, but by 0, so that only the message shows
 doas env -i PATH=/bin /etc/session ch vol 0 + || echo the volume keys fail
-# 0 to 3 are err and worse
-doas /etc/dmesg | sed -n 's/^<[0-3]>/kernel: /p
+# -r with the levels, of which 0 to 3 are err and worse
+doas /etc/dmesg -r | sed -n 's/^<[0-3]>/kernel: /p
 	/recovery complete/s/^<.>/unclean shutdown: /p'
 # it tries fbdev and vesa too, which are not here
 # lagging, too slow: the computer was busy for a moment

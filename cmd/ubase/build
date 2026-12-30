@@ -1,19 +1,9 @@
-# rm: what sbase has, or a line of shell does, and tools for what is not here
-# its pages too: root has v7's, with what this one adds
-git=https://git.suckless.org/ubase
-ref=heads/master
+# ours since 2026-12-30: what is used here of suckless's ubase,
+# as it was a year before, and Mattias Andrée's stty
 static=musl
-conf='LDFLAGS="$LDFLAGS"'
-rm='usr/man bin/dd bin/mknod bin/insmod bin/lsmod bin/rmmod bin/freeramdisk
-	bin/blkdiscard bin/ctrlaltdel bin/fsfreeze bin/killall5 bin/pivot_root
-	bin/swaplabel bin/switch_root bin/vtallow bin/last bin/lastlog bin/mesg
-	bin/nologin bin/clear bin/readahead bin/pagesize bin/pwdx bin/fallocate
-	bin/chvt bin/mkswap bin/sysctl bin/respawn bin/eject
-	bin/mountpoint bin/stat bin/truncate bin/watch'
+conf='-D_GNU_SOURCE util.c'
 
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd
-	cd $D/bin
-	mv mount umount getty dmesg halt swapon swapoff hwclock ../etc
 }

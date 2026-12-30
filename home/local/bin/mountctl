@@ -112,7 +112,7 @@ fi
 
 own="-o uid=`id -u`,gid=`id -g`"
 case $pick in
-💾*)	: ubase mount guesses no type, and wants options before the device
+💾*)	: mount guesses no type, and wants options before the device
 	: the first three record no owner
 	: vfat first, as a stick formatted anew can keep the mark of an ext4
 	for t in "vfat $own" "exfat $own" "ntfs3 $own" ext4 iso9660 udf

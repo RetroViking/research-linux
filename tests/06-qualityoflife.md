@@ -68,7 +68,9 @@ What decides this is what it stands on, more than how well it is written:
 
 Some jobs can't be finished, as what they follow never stands still: `yt-dlp` follows YouTube, and Firefox the web. Those stay other people's, however large.
 
-So before one is written, and for each that we have (`btd`, `mtpfs`, `notify-send`, `clipkeep`, `unmute`, `mail`, `films`, and the scripts): what does it stand on, and which of it can change without asking us? Then read its `git log`. A mistake of ours mended, or a wish of the user's, is no fault. A change because something moved under it is: put it on firmer ground, or give the job back to a program that others maintain.
+So before one is written, and for each that we have (`btd`, `mtpfs`, `notify-send`, `clipkeep`, `unmute`, `mail`, `films`, `ubase`, and the scripts): what does it stand on, and which of it can change without asking us? Then read its `git log`. A mistake of ours mended, or a wish of the user's, is no fault. A change because something moved under it is: put it on firmer ground, or give the job back to a program that others maintain.
+
+`ubase`'s 21 commands, ours since 2026-12-30, stand on system calls, ioctls, `/proc` and `/sys`. What their makers mend now comes by hand, if at all: test 02 reads the log of [oasis's](https://github.com/michaelforney/ubase), and there is [suckless's](https://git.suckless.org/ubase/log.html), since 17 December 2025.
 
 The first find, of 2026-12-25: `menu` and `status` asked the `state` of rfkill whether Bluetooth and Wi-Fi are on. The kernel calls that file stable, but its page there adds that there will likely be another attempt to remove it. The bar would then have said `BT off` for ever. They read `soft` now, which the same page prefers. So read the page, not only the name of its directory.
 

@@ -172,7 +172,7 @@ the list for `make`, what it says and how it ends, in 21 cases, the first time a
 takes four seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
 of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
 It does not see what `make` passes on, which on 2026-12-27 stopped eleven packages: so after such a
-change, `makeall -cmp ubase less libdrm` too: a makefile with variables of its own, a `configure`, and Meson.
+change, `makeall -cmp sbase less libdrm` too: a makefile with variables of its own, a `configure`, and Meson.
 If you doubt what a build got, delete /usr/src/obj, and all is compiled anew.
 
 ## What a program looks for in vain
@@ -352,6 +352,14 @@ that it holds. It prints what is wrong, and a count. `ksh new old` compares two 
 you say, and `SEED` others. Run both after each release of oksh, whose patches 0001 to 0003 are OpenBSD's own: they go by
 themselves, or by `git rebase --skip`.
 
+## The commands of ubase
+
+`ubase` asks `mount`, `umount`, `login`, `su`, `passwd`, `getty`, `dmesg` and `who` what they must answer: 23 questions in
+our system, booted by `uml/ask`, and 25 that end in a password, where a copy of `/etc` covers the real one for the test
+alone. It takes 15 seconds, and prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and
+`etc` of a directory: run it on them before they are installed, as nobody can log in without these. They are ours since
+2026-12-30, so no maker sees a fault before we do. On that day the old ones failed 19 of the 48.
+
 ## Mail
 
 `mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders
@@ -392,8 +400,8 @@ program that has no page: write one, or add its name to firefox(1), the page of 
 `makeall` runs it each time it builds or removes something, so silence is the normal answer.
 It reads the page in `../root`, not the installed one, or the page you name: `./hier <page>`.
 
-Then it runs `pages`, which reads our own pages: each option that the source of sbase and ubase takes must have a word in
-its page, and each reference, as ls(1), must lead to a page that is here. Our pages of these commands are v7's text, in
+Then it runs `pages`, which reads our own pages: each option that the source of sbase and of our own C takes must have a word
+in its page, and each reference, as ls(1), must lead to a page that is here. Our pages of sbase's commands are v7's text, in
 `../root/usr/man`, as the makers' own are lists of options: on 2026-12-28 the page of `rm` did not name its `-i`, and 74
 references led nowhere. When a release brings an option, write it there. It does not see if a sentence is true: for that,
 run what the sentence says.
