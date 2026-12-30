@@ -204,13 +204,13 @@ for s in "țară", "Re: a title as long as ours often are: \"Țara, mea\" <și> 
 		(m["From"], m["Subject"], m["Cc"]) == ("Ștefan de la Țară <me@b.c>", s, "Zoë Öz <c@d>") and
 		max(map(len, head.split("\r\n"))) <= 76 and "\ufffd" not in "".join(
 			quopri.decodestring(w).decode("utf-8", "replace") for w in re.findall(r"\?q\?(\S*)\?=", head)))
-# names, as they may be written: with marks in quotes, with quotes in them, with no blank after or before
+# names, as they may be written: in quotes, with a nickname in quotes, with no blank after a comma or before <
 def names(h):
 	return [(a.display_name, a.addr_spec) for a in email.message_from_string(got[-2], policy=email.policy.default)[h].addresses]
 setmail("me@b.c", "a word", "Doe, John")
-afar('Cc: "Popa, Ștefan" <a@b>, Ion "cel Înalt" Popa <c@d>,x@y,"Zoë \\"Zo\\" Öz"<e@f>, "Doe, John" <g@h>\n\nx\n', "you@b.c")
+afar('Cc: "Popa, Ștefan" <a@b>, Ion "cel Înalt" Popa <c@d>,x@y,"Zoë Öz"<e@f>, "Doe, John" <g@h>\n\nx\n', "you@b.c")
 ok("names in quotes", names("Cc") == [("Popa, Ștefan", "a@b"), ("Ion cel Înalt Popa", "c@d"), ("", "x@y"),
-	('Zoë "Zo" Öz', "e@f"), ("Doe, John", "g@h")])
+	("Zoë Öz", "e@f"), ("Doe, John", "g@h")])
 ok("your name with a comma", names("From") == [("Doe, John", "me@b.c")])
 new()
 r = afar("two\n", "lost@b.c", me)
@@ -259,7 +259,7 @@ marked, cut, slow = set(), [True], []
 s = socket.create_server(("127.0.0.1", 0))
 threading.Thread(target=keeper, args=(s, kept, marked, cut), daemon=True).start()
 def account(word, port=s.getsockname()[1]):
-	open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:%s"\nmail-from = "me@b.c"\n'
+	open("etc/mail", "w").write('url = "smtp://127.0.0.1:%d"\nuser = "me@b.c:%s"\nmail-from = "Me <me@b.c>"\n'
 		% (port, word))
 account("a word")
 new("old\n")

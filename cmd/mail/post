@@ -1,11 +1,11 @@
 #!/bin/sh
 # post address: sends the letter on its input, a text or a patch of git
 # post: brings what came to your address, and the server marks it
-c=${XDG_CONFIG_HOME-$HOME/local/etc}/mail
+c=$XDG_CONFIG_HOME/mail
 # a name with a comma or the like goes in quotes, or Doe, John is two people
-from=`sed -n '/^mail-from *= *"\(.*\)"/{
+from=`sed -n '/^mail-from = "\(.*\)"/{
 	s//\1/
-	s/^\([^"]*[][(),.:;<>@][^"]*\) </"\1" </
+	s/^\(.*[(),.].*\) </"\1" </
 	p
 }' $c 2>/dev/null`
 
@@ -46,23 +46,22 @@ LC_ALL=C awk -v from="$from" -v to="$1" \
 # of 66 at most: after Reply-To: that is 76, all that a line may have
 function say(s,   b, c, i, k, m, n, q) {
 	# m says what each byte is: x outside ASCII, a in a word, or itself
-	# in names, marks end a word, and quotes hold one: - goes with them
+	# in names, marks end a word too, and quotes hold one together
 	for (i = 1; i <= length(s); i++) {
 		c = k = substr(s, i, 1)
-		if (marks && c == "\"") { q = !q; k = "-" }
-		else if (q && c == "\\") { k = "-a"; i++ }
-		else if (c ~ /[^\t -~]/) k = "x"
-		else if (q || c !~ "[" marks "\t ]") k = "a"
+		if (marks && c == "\"") q = !q
+		if (c ~ /[^\t -~]/) k = "x"
+		else if (q || c !~ "[" marks " ]") k = "a"
 		m = m k
 	}
 	# words with an x, and the blanks between two, which would be lost
-	while (match(m, /[-a]*x[-ax]*([\t ]+[-a]*x[-ax]*)*/)) {
+	while (match(m, /a*x[ax]*( +a*x[ax]*)*/)) {
 		b = substr(s, 1, RSTART - 1)
-		sub(/[\t ]$/, "", b)
+		sub(/ $/, "", b)
 		printf "%s%s=?utf-8?q?", b, (length(b) > 9 ? "\n " : " ")
 		for (i = n = 0; i < RLENGTH; i++) {
-			if (substr(m, RSTART + i, 1) == "-") continue
 			c = substr(s, RSTART + i, 1)
+			if (marks && c == "\"") continue
 			if (c !~ /[A-Za-z0-9]/) c = hex[c]
 			# 42, as a letter can take 12 more, and =?utf-8?q??= 12
 			# =80 to =BF is inside a letter, which is not cut
@@ -77,14 +76,14 @@ function say(s,   b, c, i, k, m, n, q) {
 		s = substr(s, RSTART + RLENGTH)
 		m = substr(m, RSTART + RLENGTH)
 		# without a blank, what follows would be no part of the line
-		if (m ~ /^[^\t ]/) { s = " " s; m = " " m }
+		if (m ~ /^[^ ]/) { s = " " s; m = " " m }
 		if (s != "") print ""
 	}
 	print s
 }
 BEGIN {
 	for (i = 1; i < 256; i++) hex[sprintf("%c", i)] = sprintf("=%02X", i)
-	marks = names = "][(),:;<>@"
+	marks = ",<"
 	say("From: " from)
 	print "To: " to "\nDate: " date
 	print "MIME-Version: 1.0\nContent-Type: text/plain; charset=utf-8"
@@ -98,7 +97,7 @@ NR == 1 && /^From / { next }
 /^(From|To|Date|MIME-Version|Content-[A-Za-z-]*): / { last = "ours"; next }
 /^(Subject|Cc|Reply-To|In-Reply-To|References): / {
 	last = "yours"
-	marks = /^Subject/ ? "" : names
+	marks = /^Subject/ ? "" : ",<"
 	say($0)
 	next
 }
@@ -107,4 +106,4 @@ NR == 1 && /^From / { next }
 !/^$/ { print }
 END { if (!body) print "" }' |
 	curl -sS -K $c --crlf --mail-rcpt "$1" -T - \
-		--mail-from `expr "$from" : '.*<\(.*\)>' \| "$from"`
+		--mail-from `expr "$from" : '.*<\(.*\)>'`

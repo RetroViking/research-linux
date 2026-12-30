@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-c=${XDG_CONFIG_HOME-$HOME/local/etc}/mail
+c=${XDG_CONFIG_HOME?}/mail
 echo -n 'Your address: '
 read a
 s=${1-smtp.`expr "$a" : '.*@\(.*\)'`}
