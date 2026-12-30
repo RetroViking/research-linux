@@ -19,7 +19,7 @@ Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), o
 
 Begin with what asks by itself, two at a time, some five minutes in all: `compare/commands` (our core commands, and v7's or GNU's, the same 7,000 random questions), `compare/shells` (random scripts), `compare/cuts` (`makeall`, stopped at each moment, and on full disks), `vis` (random keys for the editor), and `uml/install`, if `install`, `init`, `rc` or the home changed. Then the tests of our own programs, all of them, if a library or a command under them changed: one that is itself broken says nothing of the program. The first found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `pr`, `col`, `bc`, `dc`, `tar`, `less` and `newsraft` were asked by hand. `make` has been asked by nobody yet.
 
-What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing.
+What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing. And a fault that no test had seen shows that a test lacks a question: add it there, and see it fail on the old program. So did Johnson and Ritchie with their compiler: if a bug was mended, and none of the saved programs showed a difference, "the testing process is incomplete".
 
 What to use:
 

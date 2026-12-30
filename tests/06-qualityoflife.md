@@ -143,7 +143,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 
 ## Other computers
 
-The long-term target is portability: the system on another kind of computer, without a headache. Thompson wrote Unix in the assembly language of the PDP-7, and then again in that of the PDP-11. C ended this, though it was not made for it: in 1977 the whole system moved to a computer of another make in some six months, and of the 7,000 lines of the kernel proper about 350 had to differ (Johnson and Ritchie). That work went into v7, "the first portable edition" (McIlroy). REFERENCES.md has both papers. Each v7 was still made for its machine, as ours is, but all of them from one source, and that is what we lack.
+The long-term target is portability: the system on another kind of computer, without a headache. Thompson wrote Unix in the assembly language of the PDP-7, and then again in that of the PDP-11. C ended this, though it was not made for it: in 1977 the whole system moved to a computer of another make in some six months, and of the 7,000 lines of the kernel proper about 350 had to differ (Johnson and Ritchie). That work went into v7, "the first portable edition" (McIlroy). REFERENCES.md has both papers. The first says where to look: what was thought to be portable moved without trouble, and most of the faults were in the 800 lines of the kernel that were written anew for the machine. Here these are what `install` and `fit` make for each computer. Each v7 was still made for its machine, as ours is, but all of them from one source, and that is what we lack.
 
 Two systems show how:
 

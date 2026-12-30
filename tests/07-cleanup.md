@@ -9,7 +9,6 @@ All of it wants the user there.
 - *First*: the answers to the bug reports, and the reports that are ready: "The bug reports", below.
 - *First*: the devices that the user has at hand that day: "With the device in hand", below.
 - *First*: the user names a small program that is not here, and a Claude that has no memories adds it, by the README alone. So we see if the README is enough.
-- *Last*: the paper on the portability of C and Unix is on the web archive alone, which takes us for a robot. Would the user open it in Firefox, from [REFERENCES.md](../REFERENCES.md), and save it in `~/projects/distro`? Then its text goes to `doc`, with the others.
 
 ## The servers
 
