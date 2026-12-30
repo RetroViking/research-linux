@@ -7,33 +7,9 @@ Subject: [PATCH] od: -c writes \001 as 001, and signed numbers have their sign
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- od.1 |  5 +----
  od.c | 61 ++++++++++++++++++++++++++++++++++++++++++++----------------
- 2 files changed, 46 insertions(+), 20 deletions(-)
+ 1 file changed, 45 insertions(+), 16 deletions(-)
 
-diff --git a/od.1 b/od.1
-index 953c9a5..e9c0f9c 100644
---- a/od.1
-+++ b/od.1
-@@ -69,7 +69,7 @@ Equivalent to
- .It Fl j Ar skip
- Ignore the first
- .Ar skip
--bytes of input.
-+bytes of input, which has to be as long.
- .It Fl o
- Equivalent to
- .Fl t Ar o2 .
-@@ -94,9 +94,6 @@ Equivalent to
- .El
- .Sh STANDARDS
- POSIX.1-2013.
--Except that the 'd' parameter for the
--.Op Fl t
--flag is interpreted as 'u'.
- .Pp
- The
- .Op Ee
 diff --git a/od.c b/od.c
 index 90c1d2b..d83ce43 100644
 --- a/od.c

@@ -8,23 +8,9 @@ SIGHUP, which one had to remember. And a job that ended before cron was
 asleep again cost the next minute's jobs: its SIGCHLD was taken, at the
 minute, for what had woken cron too early.
 ---
- cron.1 |  2 +-
  cron.c | 34 ++++++++++++++++++++++------------
- 2 files changed, 23 insertions(+), 13 deletions(-)
+ 1 file changed, 22 insertions(+), 12 deletions(-)
 
-diff --git a/cron.1 b/cron.1
-index 2dadc05..331daef 100644
---- a/cron.1
-+++ b/cron.1
-@@ -13,7 +13,7 @@
- schedules commands to be run at specified dates and times,
- which it reads from
- .Pa /etc/crontab
--when it starts, and again when it gets SIGHUP.
-+when it starts, and again within a minute of a change to it.
- .Pp
- Each line of the file holds six fields, separated by spaces or tabs:
- the minute (0-59), the hour (0-23), the day of the month (1-31),
 diff --git a/cron.c b/cron.c
 index 77304cc..857e2db 100644
 --- a/cron.c

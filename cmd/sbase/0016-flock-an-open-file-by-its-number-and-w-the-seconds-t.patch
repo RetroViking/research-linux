@@ -8,46 +8,9 @@ As util-linux has them, for scripts that hold a lock while they run
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- flock.1 | 11 +++++++++++
  flock.c | 34 ++++++++++++++++++++++++++++++----
- 2 files changed, 41 insertions(+), 4 deletions(-)
+ 1 file changed, 30 insertions(+), 4 deletions(-)
 
-diff --git a/flock.1 b/flock.1
-index 9dfaf39..d0d36dc 100644
---- a/flock.1
-+++ b/flock.1
-@@ -7,6 +7,11 @@
- .Sh SYNOPSIS
- .Nm
- .Op Fl nosux
-+.Op Fl w Ar seconds
-+.Ar fd
-+.Nm
-+.Op Fl nosux
-+.Op Fl w Ar seconds
- .Ar file
- .Ar cmd Op arg ...
- .Sh DESCRIPTION
-@@ -17,6 +22,10 @@ parallel.
- If
- .Ar file
- does not exist, it will be created.
-+.Pp
-+With a number alone, the lock is on that open file of the shell, as after
-+.Ic exec 9>lock ,
-+and lasts until it is closed.
- .Sh OPTIONS
- .Bl -tag -width Ds
- .It Fl n
-@@ -29,6 +38,8 @@ program holding on to the lock.
- Acquire a shared lock.
- .It Fl u
- Release the lock.
-+.It Fl w Ar seconds
-+Fail if the lock has not come in that time, which can be a fraction.
- .It Fl x
- Acquire an exclusive lock.
- This is the default.
 diff --git a/flock.c b/flock.c
 index fc2b6ed..041eaba 100644
 --- a/flock.c

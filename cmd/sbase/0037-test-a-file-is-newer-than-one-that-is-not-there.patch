@@ -12,17 +12,17 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  2 files changed, 7 insertions(+), 11 deletions(-)
 
 diff --git a/test.1 b/test.1
-index b185e02..c722352 100644
+index c7d4f50..40b3a1b 100644
 --- a/test.1
 +++ b/test.1
-@@ -126,6 +126,7 @@ True if file
+@@ -113,6 +113,7 @@ True if file
  .Op Fl nt )
  file
  .Ar f2 .
 +A file is newer than one that does not exist.
  .El
- .Pp
- As in Version 7, ! binds tighter than
+ .Sh EXIT STATUS
+ .Bl -tag -width Ds
 diff --git a/test.c b/test.c
 index 7bc7037..9aa858f 100644
 --- a/test.c

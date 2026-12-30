@@ -13,12 +13,12 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  2 files changed, 69 insertions(+), 52 deletions(-)
 
 diff --git a/grep.1 b/grep.1
-index 5238a44..c1a43fe 100644
+index 9de0294..3394852 100644
 --- a/grep.1
 +++ b/grep.1
-@@ -39,7 +39,8 @@ This is the default when there is more than one file specified.
- Prefix each matching line with the number, from 0, of the block of 512 bytes
- that it ends in.
+@@ -36,7 +36,8 @@ expression.
+ Prefix each matching line with its filename in the output.
+ This is the default when there is more than one file specified.
  .It Fl c
 -Print only a count of matching lines.
 +Print only a count of matching lines, for each file, after its name if there is
@@ -26,7 +26,7 @@ index 5238a44..c1a43fe 100644
  .It Fl e Ar pattern
  Specify a pattern used during the search of the input: an input
  line is selected if it matches any of the specified patterns.
-@@ -70,7 +71,8 @@ Select lines which do
+@@ -67,7 +68,8 @@ Select lines which do
  .Sy not
  match the pattern.
  .It Fl w

@@ -8,76 +8,9 @@ Its grammar, or, and, not and primary, takes the place of the five
 functions that counted arguments, which refused more than four. What they
 answered for up to four is the same. v7's source answered to [ too.
 ---
- test.1 |  34 +++++++++++++++++--
  test.c | 102 +++++++++++++++++++++++++++++++++++++--------------------
- 2 files changed, 98 insertions(+), 38 deletions(-)
+ 1 file changed, 67 insertions(+), 35 deletions(-)
 
-diff --git a/test.1 b/test.1
-index c7d4f50..b185e02 100644
---- a/test.1
-+++ b/test.1
-@@ -2,11 +2,15 @@
- .Dt TEST 1
- .Os sbase
- .Sh NAME
--.Nm test
-+.Nm test ,
-+.Nm \&[
- .Nd evaluate expression
- .Sh SYNOPSIS
--.Nm
-+.Nm test
- .Ar expression
-+.Nm \&[
-+.Ar expression
-+.Cm \&]
- .Sh DESCRIPTION
- .Nm
- returns the status of the
-@@ -16,6 +20,15 @@ returns the status of the
- .It ! Ar expression
- invert
- .Ar expression .
-+.It Ar expression1 Fl a Ar expression2
-+True if both are.
-+.It Ar expression1 Fl o Ar expression2
-+True if either is.
-+.It \&( Ar expression \&)
-+The value of
-+.Ar expression ,
-+to group.
-+The parentheses, which the shell reads too, are quoted.
- .It ( Fl e | Fl s ) Ar file
- .Ar file
- exists and has (any size
-@@ -114,6 +127,18 @@ True if file
- file
- .Ar f2 .
- .El
-+.Pp
-+As in Version 7, ! binds tighter than
-+.Fl a ,
-+and
-+.Fl a
-+than
-+.Fl o ,
-+so
-+.Ql \&! a -o b
-+is true if b is.
-+The test of some shells, as POSIX has it for four arguments, takes that for
-+.Ql \&! \&( a -o b \&) .
- .Sh EXIT STATUS
- .Bl -tag -width Ds
- .It 0
-@@ -128,4 +153,7 @@ An error occurred.
- .Sh SEE ALSO
- .Xr expr 1
- .Sh STANDARDS
--POSIX.1-2013.
-+POSIX.1-2013, but for
-+.Fl a ,
-+.Fl o
-+and the parentheses, which it calls obsolescent, and Version 7 had.
 diff --git a/test.c b/test.c
 index 1e88a22..7bc7037 100644
 --- a/test.c

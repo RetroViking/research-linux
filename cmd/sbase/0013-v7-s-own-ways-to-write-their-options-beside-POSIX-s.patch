@@ -16,31 +16,19 @@ are the disk's.
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  arg.h   |   5 ++
- dd.1    |  62 +++++++++++++++++++++++--
  dd.c    | 140 ++++++++++++++++++++++++++++++++++++++++++++++++++------
- find.1  |   3 ++
  find.c  |   9 ++++
- grep.1  |  11 +++--
  grep.c  |  12 ++++-
- join.1  |  15 +++++-
  join.c  |  27 +++++++++++
- ls.1    |  13 ++++--
  ls.c    |  27 +++++++++--
- nice.1  |  12 ++++-
  nice.c  |   6 +++
- od.1    |  42 +++++++++++++----
  od.c    |  37 ++++++++++++++-
- sort.1  |  34 +++++++++++++-
  sort.c  |  45 +++++++++++++++++-
- split.1 |  10 ++--
  split.c |   5 ++
- tail.1  |  30 ++++++++++--
  tail.c  |  54 +++++++++++++++++++++-
- tty.1   |   4 ++
  tty.c   |   9 +++-
- uniq.1  |  12 ++++-
  uniq.c  |  11 +++++
- 25 files changed, 576 insertions(+), 59 deletions(-)
+ 13 files changed, 363 insertions(+), 24 deletions(-)
 
 diff --git a/arg.h b/arg.h
 index 0b23c53..11bd1a9 100644
@@ -58,95 +46,6 @@ index 0b23c53..11bd1a9 100644
  #define ARGEND			}\
  			}
  
-diff --git a/dd.1 b/dd.1
-index 39c5c22..964772f 100644
---- a/dd.1
-+++ b/dd.1
-@@ -40,6 +40,17 @@ or
- .Cm sync
- is specified, input blocks are copied as single output blocks, even
- when the input block is short.
-+.It Cm cbs= Ns Ar expr
-+Set the length of a record to
-+.Ar expr ,
-+for the conversions
-+.Cm block , unblock , ascii , ebcdic
-+and
-+.Cm ibm .
-+.It Cm files= Ns Ar n
-+Read
-+.Ar n
-+files from the input, each to its end, as a tape has them.
- .It Cm skip= Ns Ar n
- Skip
- .Ar n
-@@ -64,6 +75,35 @@ using
- Map lowercase characters to the corresponding uppercase character
- using
- .Fn toupper .
-+.It Cm block
-+Make each line a record of
-+.Cm cbs
-+bytes, without its newline: a shorter one is filled with blanks, and a longer
-+one cut.
-+.It Cm unblock
-+Make each record of
-+.Cm cbs
-+bytes a line, without the blanks at its end.
-+.It Cm ascii
-+Convert EBCDIC to ASCII, then
-+.Cm unblock ,
-+if
-+.Cm cbs
-+is given.
-+.It Cm ebcdic
-+Convert ASCII to EBCDIC, after
-+.Cm block ,
-+if
-+.Cm cbs
-+is given.
-+.It Cm ibm
-+The same, with the
-+.Ql \&! ,
-+.Ql \&[ ,
-+.Ql \&]
-+and
-+.Ql \&|
-+of IBM's printers.
- .It Cm swab
- Swap each pair of bytes in the input block.
- If there is an odd number of bytes in a block, the last one is
-@@ -79,13 +119,25 @@ In case of a partial input block, pad with null bytes to form a
- complete block.
- .El
- .El
-+.Pp
-+An
-+.Ar expr
-+is a number of bytes, or, with
-+.Cm k , b
-+or
-+.Cm w
-+after it, of 1024, 512 or 2 bytes.
-+An
-+.Cm x
-+between two of them multiplies them.
- .Sh STANDARDS
- The
- .Nm
- utility is compliant with the
- .St -p1003.1-2008
--specification, except that it does not implement the
--.Cm block
--and
--.Cm unblock
--conversions.
-+specification.
-+The
-+.Cm files
-+operand and the
-+.Cm w
-+are v7's.
 diff --git a/dd.c b/dd.c
 index 36eb409..0c6153c 100644
 --- a/dd.c
@@ -373,20 +272,6 @@ index 36eb409..0c6153c 100644
  				break;
  		}
  		if (ipos == opos)
-diff --git a/find.1 b/find.1
-index 00f2630..da7f743 100644
---- a/find.1
-+++ b/find.1
-@@ -75,6 +75,9 @@ regular file
- .It Ar s
- socket
- .El
-+.It Fl inum Ar n
-+True if the number of the file's inode is
-+.Ar n .
- .It Fl links Ar n
- True if file has
- .Ar n
 diff --git a/find.c b/find.c
 index 07036ce..240d49e 100644
 --- a/find.c
@@ -421,46 +306,6 @@ index 07036ce..240d49e 100644
  static int
  pri_user(struct arg *arg)
  {
-diff --git a/grep.1 b/grep.1
-index 9de0294..5238a44 100644
---- a/grep.1
-+++ b/grep.1
-@@ -6,7 +6,7 @@
- .Nd search files for patterns
- .Sh SYNOPSIS
- .Nm
--.Op Fl EFHchilnqsvx
-+.Op Fl EFHbchilnqsvwxy
- .Op Fl e Ar pattern
- .Op Fl f Ar file
- .Op Ar pattern
-@@ -35,6 +35,9 @@ expression.
- .It Fl H
- Prefix each matching line with its filename in the output.
- This is the default when there is more than one file specified.
-+.It Fl b
-+Prefix each matching line with the number, from 0, of the block of 512 bytes
-+that it ends in.
- .It Fl c
- Print only a count of matching lines.
- .It Fl e Ar pattern
-@@ -51,7 +54,7 @@ treated as a BRE.
- (`-').
- .It Fl h
- Do not prefix each line with 'filename:' prefix.
--.It Fl i
-+.It Fl i | y
- Match lines case insensitively.
- .It Fl l
- Print only the names of files with matching lines.
-@@ -91,4 +94,6 @@ POSIX.1-2013.
- .Pp
- The
- .Op Fl Hhw
--flags are an extension to that specification.
-+flags are an extension to that specification, and
-+.Fl b
-+is v7's.
 diff --git a/grep.c b/grep.c
 index 3b0d844..2fc16f9 100644
 --- a/grep.c
@@ -523,43 +368,6 @@ index 3b0d844..2fc16f9 100644
  		flags |= REG_ICASE;
  		iflag = 1;
  		break;
-diff --git a/join.1 b/join.1
-index 81cf48f..1648b01 100644
---- a/join.1
-+++ b/join.1
-@@ -48,6 +48,12 @@ field of file 2.
- Print unpairable lines from file
- .Ar fileno
- in addition to normal output.
-+.It Fl a
-+Alone, print those of both files.
-+.It Fl j Ar field | Fl j1 Ar field | Fl j2 Ar field
-+Join on the
-+.Ar field Ns th
-+field of both files | file 1 | file 2.
- .It Fl e Ar string
- When used with
- .Fl o ,
-@@ -63,7 +69,7 @@ may be either
- or 0 (representing the join field).
- Elements in
- .Ar list
--may be separated by blanks or commas.
-+may be separated by blanks or commas, or be arguments of their own.
- For example,
- .Bd -literal -offset indent
- join -o "0 2.1 1.3"
-@@ -87,3 +93,10 @@ POSIX.1-2013.
- .Pp
- The possibility of specifying multibyte delimiters of arbitrary
- length is an extension to the specification.
-+The
-+.Fl a
-+alone, the
-+.Fl j ,
-+and the
-+.Ar list
-+of several arguments are v7's.
 diff --git a/join.c b/join.c
 index 19a6bb5..a9026a3 100644
 --- a/join.c
@@ -616,51 +424,6 @@ index 19a6bb5..a9026a3 100644
  		break;
  	case 't':
  		sep = EARGF(usage());
-diff --git a/ls.1 b/ls.1
-index 26a41e6..faff56f 100644
---- a/ls.1
-+++ b/ls.1
-@@ -6,8 +6,8 @@
- .Nd list directory contents
- .Sh SYNOPSIS
- .Nm
--.Op Fl iqr
--.Op Fl ln
-+.Op Fl iqrs
-+.Op Fl gln
- .Op Fl A | a
- .Op Fl 1
- .Op Fl h | F | p
-@@ -43,6 +43,10 @@ and disables
- .Fl S
- and
- .Fl t .
-+.It Fl g
-+Like
-+.Fl l ,
-+but without the owner.
- .It Fl H
- List information about the targets of symbolic links specified on the command
- line instead of the links themselves.
-@@ -75,6 +79,9 @@ flag is set implicitly.
- Reverse the sort order.
- .It Fl S
- Sort files by size (in decreasing order).
-+.It Fl s
-+Print how many blocks of 512 bytes each file takes, and, for a directory, their
-+total.
- .It Fl t
- Sort files by last file status/modification time instead of by name.
- .It Fl U
-@@ -88,7 +95,7 @@ sorting or printing.
- .Sh STANDARDS
- POSIX.1-2013.
- Except for the
--.Op Fl Ckmpsx
-+.Op Fl Ckmpx
- flags.
- .Pp
- The
 diff --git a/ls.c b/ls.c
 index 42964a9..adc8e60 100644
 --- a/ls.c
@@ -777,40 +540,6 @@ index 42964a9..adc8e60 100644
  	case 't':
  		sort = 't';
  		break;
-diff --git a/nice.1 b/nice.1
-index 18bbe58..61bcd99 100644
---- a/nice.1
-+++ b/nice.1
-@@ -6,7 +6,7 @@
- .Nd run command with altered niceness
- .Sh SYNOPSIS
- .Nm
--.Op Fl n Ar inc
-+.Op Fl n Ar inc | Fl Ns Ar inc
- .Ar cmd
- .Op Ar arg ...
- .Sh DESCRIPTION
-@@ -18,7 +18,7 @@ with the current niceness plus
- A negative niceness is reserved to the superuser.
- .Sh OPTIONS
- .Bl -tag -width Ds
--.It Fl n Ar inc
-+.It Fl n Ar inc | Fl Ns Ar inc
- Change niceness by
- .Ar inc ,
- ranging from
-@@ -34,3 +34,11 @@ Default is 10.
- .Xr renice 2
- .Sh STANDARDS
- POSIX.1-2013.
-+.Pp
-+The
-+.Fl Ns Ar inc
-+is v7's: \-5 is
-+.Fl n
-+5, and \-\-5 is
-+.Fl n
-+\-5.
 diff --git a/nice.c b/nice.c
 index d036e26..e04a4de 100644
 --- a/nice.c
@@ -835,100 +564,6 @@ index d036e26..e04a4de 100644
  	default:
  		usage();
  		break;
-diff --git a/od.1 b/od.1
-index b960f30..57a15f1 100644
---- a/od.1
-+++ b/od.1
-@@ -6,12 +6,21 @@
- .Nd octal dump
- .Sh SYNOPSIS
- .Nm
--.Op Fl bdosvx
-+.Op Fl bcdhosvx
- .Op Fl A Ar addrformat
- .Op Fl E | e
- .Op Fl j Ar skip
- .Op Fl t Ar outputformat...
- .Op Ar file ...
-+.Nm
-+.Op Fl bcdhosvx
-+.Op Ar file
-+.Sm off
-+.Op Cm +
-+.Ar offset
-+.Op Cm \&.
-+.Op Cm b
-+.Sm on
- .Sh DESCRIPTION
- .Nm
- writes an octal dump of each
-@@ -22,6 +31,18 @@ If no
- is given
- .Nm
- reads from stdin.
-+.Pp
-+With an
-+.Ar offset ,
-+it starts there, and not at the beginning.
-+The offset is octal, or decimal with a dot after it, as the addresses then are.
-+With a
-+.Cm b ,
-+it is in blocks of 512 bytes.
-+Without a
-+.Ar file
-+it needs the
-+.Cm + .
- .Sh OPTIONS
- .Bl -tag -width Ds
- .It Fl A Ar addressformat
-@@ -38,20 +59,23 @@ or Big Endian
- system-independently.
- .It Fl b
- Equivalent to
--.Fl t o1 .
-+.Fl t Ar o1 .
-+.It Fl c
-+Equivalent to
-+.Fl t Ar c .
- .It Fl d
- Equivalent to
--.Fl t u2 .
-+.Fl t Ar u2 .
- .It Fl j Ar skip
- Ignore the first
- .Ar skip
- bytes of input.
- .It Fl o
- Equivalent to
--.Fl t o2 .
-+.Fl t Ar o2 .
- .It Fl s
- Equivalent to
--.Fl t d2 .
-+.Fl t Ar d2 .
- .It Fl t Ar outputformat
- .Ar outputformat
- is a list of a|c|d|o|u|x followed by a digit or C|S|I|L and sets
-@@ -63,9 +87,9 @@ The default is octal with 2 bytes.
- .It Fl v
- Always set.
- Write all input data, including duplicate lines.
--.It Fl x
-+.It Fl h | x
- Equivalent to
--.Fl t x2 .
-+.Fl t Ar x2 .
- .El
- .Sh STANDARDS
- POSIX.1-2013.
-@@ -77,4 +101,6 @@ flag is interpreted as 'u'.
- .Pp
- The
- .Op Ee
--flags are an extension to that specification.
-+flags are an extension to that specification, and
-+.Fl h
-+is v7's.
 diff --git a/od.c b/od.c
 index 120d88f..42c6446 100644
 --- a/od.c
@@ -1001,65 +636,6 @@ index 120d88f..42c6446 100644
  	if (TAILQ_EMPTY(&head))
  		addtype('o', 2);
  	/* line length is lcm of type lengths and >= 16 by doubling */
-diff --git a/sort.1 b/sort.1
-index f5a2121..765492b 100644
---- a/sort.1
-+++ b/sort.1
-@@ -10,6 +10,8 @@
- .Op Fl o Ar outfile
- .Op Fl t Ar delim
- .Op Fl k Ar key ...
-+.Op Cm + Ns Ar pos1 Op Fl Ns Ar pos2
-+.Op Fl T Ar directory
- .Op Ar file ...
- .Sh DESCRIPTION
- .Nm
-@@ -73,8 +75,8 @@ refers to the last column of every line, and
- refers to the last character of the ending column.
- .Sy f
- can be used to specify options
--.Sy ( n , b )
--that only apply to this key definition.
-+.Sy ( b , d , f , i , n , r )
-+that only apply to this key definition, in place of those given for all.
- .Sy b
- is special in that it only applies to the column that it was specified after.
- .It Fl m
-@@ -93,6 +95,34 @@ Set
- as the field delimiter.
- .It Fl u
- Print equal lines only once.
-+.It Cm + Ns Ar pos1 Op Fl Ns Ar pos2
-+A key too, from
-+.Ar pos1
-+to just before
-+.Ar pos2 ,
-+or to the end of the line.
-+Each is
-+.Sm off
-+.Ar m
-+.Op . Ar n
-+.Op Ar f ,
-+.Sm on
-+which skips
-+.Ar m
-+columns, and then
-+.Ar n
-+characters: +1 \-2 is
-+.Fl k
-+2,2.
-+.It Fl T Ar directory
-+Does nothing, as there are no temporary files to put there.
- .El
- .Sh STANDARDS
- POSIX.1-2013.
-+.Pp
-+The
-+.Cm + Ns Ar pos1
-+and
-+.Fl T
-+are v7's, as are options after a
-+.Ar file .
 diff --git a/sort.c b/sort.c
 index 6d0210b..ecb591c 100644
 --- a/sort.c
@@ -1135,40 +711,6 @@ index 6d0210b..ecb591c 100644
  	/* a key's own flags override the global ones, given before or after */
  	TAILQ_FOREACH(kd, &kdhead, entry)
  		if (!kd->flags)
-diff --git a/split.1 b/split.1
-index 63b3b52..09795b9 100644
---- a/split.1
-+++ b/split.1
-@@ -7,7 +7,7 @@
- .Sh SYNOPSIS
- .Nm
- .Op Fl a Ar num
--.Op Fl b Ar num[k|m|g] | Fl l Ar num
-+.Op Fl b Ar num[k|m|g] | Fl l Ar num | Fl Ns Ar num
- .Op Fl d
- .Op Ar file Op Ar prefix
- .Sh DESCRIPTION
-@@ -27,10 +27,10 @@ Set suffix length to
- .Ar num
- characters.
- The default is 2.
--.It Fl b Ar num[k|m|g] | Fl l Ar num
-+.It Fl b Ar num[k|m|g] | Fl l Ar num | Fl Ns Ar num
- Start a new file every
- .Ar num
--bytes | lines.
-+bytes | lines | lines.
- The units k, m, and g are case insensitive and powers of 2, not 10.
- The default is 1000 lines.
- .It Fl d
-@@ -43,4 +43,6 @@ POSIX.1-2013.
- .Pp
- The
- .Op Fl d
--flag and g unit are an extension to that specification.
-+flag and g unit are an extension to that specification, and
-+.Fl Ns Ar num
-+is v7's.
 diff --git a/split.c b/split.c
 index 7033a28..60c34c7 100644
 --- a/split.c
@@ -1185,67 +727,6 @@ index 7033a28..60c34c7 100644
  	default:
  		usage();
  	} ARGEND
-diff --git a/tail.1 b/tail.1
-index c425aac..df7ae8b 100644
---- a/tail.1
-+++ b/tail.1
-@@ -7,7 +7,10 @@
- .Sh SYNOPSIS
- .Nm
- .Op Fl f
--.Op Fl c Ar num | Fl m Ar num | Fl n Ar num | Fl Ns Ar num
-+.Op Fl c Ar num | Fl m Ar num | Fl n Ar num | Fl r
-+.Op Ar file ...
-+.Nm
-+.Oo Fl | Cm + Oc Ns Ar num Ns Op Cm lbcr
- .Op Ar file ...
- .Sh DESCRIPTION
- .Nm
-@@ -21,10 +24,10 @@ is given,
- reads from stdin.
- .Sh OPTIONS
- .Bl -tag -width Ds
--.It Fl c Ar num | Fl m Ar num | Fl n Ar num | Fl Ns Ar num
-+.It Fl c Ar num | Fl m Ar num | Fl n Ar num
- Display final
- .Ar num
--bytes | characters | lines | lines.
-+bytes | characters | lines.
- If
- .Ar num
- begins with '+'
-@@ -40,6 +43,21 @@ If one
- is specified, append lines to output as
- .Ar file
- grows.
-+.It Fl r
-+Display all the lines, the last one first.
-+.It Oo Fl | Cm + Oc Ns Ar num Ns Op Cm lbcr
-+Display the final
-+.Ar num
-+lines, or what follows from the
-+.Ar num Ns th .
-+With
-+.Cm b
-+or
-+.Cm c
-+these are blocks of 512 bytes, or bytes.
-+With
-+.Cm r
-+they are the final lines, the last one first.
- .El
- .Sh SEE ALSO
- .Xr head 1
-@@ -47,5 +65,7 @@ grows.
- POSIX.1-2013.
- .Pp
- The
--.Op Fl Ns Ar num
--syntax is an extension to that specification.
-+.Fl r
-+and the
-+.Ar num
-+that stands alone are v7's.
 diff --git a/tail.c b/tail.c
 index bbc5ad5..5184722 100644
 --- a/tail.c
@@ -1338,24 +819,6 @@ index bbc5ad5..5184722 100644
  	if (!argc) {
  		if (tail(0, "<stdin>", n) < 0)
  			ret = 1;
-diff --git a/tty.1 b/tty.1
-index 11580e3..00ea05b 100644
---- a/tty.1
-+++ b/tty.1
-@@ -6,9 +6,13 @@
- .Nd print terminal name
- .Sh SYNOPSIS
- .Nm
-+.Op Fl s
- .Sh DESCRIPTION
- .Nm
- writes the name of the terminal open on stdin to stdout.
-+With
-+.Fl s
-+it writes nothing, and only its exit status answers.
- .Sh EXIT STATUS
- .Bl -tag -width Ds
- .It 0
 diff --git a/tty.c b/tty.c
 index 6515128..bd57ee4 100644
 --- a/tty.c
@@ -1391,36 +854,6 @@ index 6515128..bd57ee4 100644
  
  	enfshut(2, stdout, "<stdout>");
  	return !tty;
-diff --git a/uniq.1 b/uniq.1
-index 8ed1a01..4c0305f 100644
---- a/uniq.1
-+++ b/uniq.1
-@@ -8,8 +8,8 @@
- .Nm
- .Op Fl c
- .Op Fl d | u
--.Op Fl f Ar num
--.Op Fl s Ar num
-+.Op Fl f Ar num | Fl Ns Ar num
-+.Op Fl s Ar num | Cm + Ns Ar num
- .Op Ar input Op Ar output
- .Sh DESCRIPTION
- .Nm
-@@ -40,6 +40,14 @@ Print duplicate | unique lines only.
- Ignore the first
- .Ar num
- fields | characters in each input line when doing comparisons.
-+.It Fl Ns Ar num | Cm + Ns Ar num
-+The same.
- .El
- .Sh STANDARDS
- POSIX.1-2013.
-+.Pp
-+The
-+.Fl Ns Ar num
-+and
-+.Cm + Ns Ar num
-+are v7's.
 diff --git a/uniq.c b/uniq.c
 index f1ad6a7..6693c49 100644
 --- a/uniq.c
