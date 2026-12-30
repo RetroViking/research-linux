@@ -6,7 +6,8 @@
 BEGIN {
 	hook = ARGC == 1
 	FS = "\t"
-	push = "\n(/bin/)?git([ \t]+-[Cc][ \t]+[^ \t\n]+)*[ \t]+push([ \t\n)]|$)"
+	push = "\n(/bin/)?git([ \t]+-[Cc][ \t]+[^ \t\n]+)*[ \t]+"
+	push = push "push([ \t\n)]|$)"
 	# what walks a tree, and by which option
 	walks["find"] = walks["du"] = ""
 	walks["ls"] = " -[a-zA-Z]*R"

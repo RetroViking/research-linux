@@ -4,8 +4,9 @@
 BEGIN {
 	# the font of a macro's words, the text around the rest of its line, and
 	# the same over many lines, with the macro that closes it
-	n = split("Fl B Cm B Ic B Sy B Nm B Ar I Em I Pa I Va I Fa I Vt I Ft I" \
-		" Ev R Dv R Er R Li R No R Tn R Ad R An R Cd R Sx R Mt R Ms R", a)
+	n = split("Fl B Cm B Ic B Sy B Nm B Ar I Em I Pa I Va I Fa I Vt I" \
+		" Ft I Ev R Dv R Er R Li R No R Tn R Ad R An R Cd R Sx R" \
+		" Mt R Ms R", a)
 	for (i = 1; i < n; i += 2)
 		font[a[i]] = a[i + 1]
 	n = split("Op [ ] Pq ( ) Aq < > Bq [ ] Brq { } Dq `` '' Sq ` '" \
@@ -53,7 +54,7 @@ FNR == 1 { mdoc = 0 }
 
 # a line of a page that is in -man already
 function man(	i, k, n, o, p) {
-	# a heading of more than six words, and text that would pass for a request
+	# a heading of more than six words, and text that is no request
 	if (/^\.S[HS] / && words(substr($0, 5)) > 6) {
 		k = substr($0, 5)
 		gsub(/"/, "", k)
@@ -75,7 +76,7 @@ function man(	i, k, n, o, p) {
 	if (/^\.UNINDENT/) $0 = ".RE"
 	# DocBook pulls the numbers of a list back out of their column
 	sub(/\\h'-2n':/, ":")
-	# a block of one short line is a cell like the others: tbl has 60 at most
+	# a block of one short line is a cell like others: tbl has 60 at most
 	if (block == 1 && !/^T}/) {
 		cell = $0
 		block = 2
@@ -216,7 +217,8 @@ function call(i, n,	b, e, f, m, s, tail, said) {
 		} else if (b in end) {
 			glue(end[b])
 		} else if (b in os) {
-			if (b != "Ux" && i < e && !macro(i + 1) && !closes(w[i + 1]))
+			if (b != "Ux" && i < e && !macro(i + 1) &&
+				!closes(w[i + 1]))
 				add(os[b] " " w[++i])
 			else
 				add(os[b])
@@ -422,8 +424,8 @@ m == "Dl" || m == "D1" {
 	next
 }
 m == "Ex" {
-	out = "The \\fB" (n > 2 ? w[3] : name) "\\fR utility exits 0 on success," \
-		" and >0 if an error occurs."
+	out = "The \\fB" (n > 2 ? w[3] : name) "\\fR utility exits 0" \
+		" on success, and >0 if an error occurs."
 	flush()
 	next
 }

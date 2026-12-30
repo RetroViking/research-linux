@@ -18,8 +18,8 @@
 #include <string.h>
 #include <unistd.h>
 
-#define LEN(a)		(sizeof (a) / sizeof *(a))
-#define AT(o, s, w, t)	{ o, sizeof (s) - 1, s, w, t }
+#define LEN(a)		(int)(sizeof(a) / sizeof((a)[0]))
+#define AT(o, s, w, t)	{ o, sizeof(s) - 1, s, w, t }
 #define ROFF		"roff, nroff, or eqn input text"
 
 /* the first that holds: what begins as another does comes before it */
@@ -240,7 +240,7 @@ text(const char *buf, int mode)
 	/* what is not UTF-8 */
 	garbage = mbstowcs(0, buf, 0) == (size_t)-1;
 	if ((s = language(buf))) {
-		snprintf(word, sizeof word, "%s%s", s,
+		snprintf(word, sizeof(word), "%s%s", s,
 		    garbage ? " with garbage" : "");
 		return word;
 	}
@@ -264,12 +264,12 @@ executable(int fd, const char *buf)
 	Elf64_Shdr s;
 	int i;
 
-	memcpy(&h, buf, sizeof h);
+	memcpy(&h, buf, sizeof(h));
 	if (memcmp(h.e_ident, ELFMAG, SELFMAG))
 		return 0;
 	for (i = 0; h.e_ident[EI_CLASS] == ELFCLASS64 && i < h.e_shnum; i++)
-		if (pread(fd, &s, sizeof s, h.e_shoff + i * sizeof s) ==
-		    sizeof s && s.sh_type == SHT_SYMTAB)
+		if (pread(fd, &s, sizeof(s), h.e_shoff + i * sizeof(s)) ==
+		    sizeof(s) && s.sh_type == SHT_SYMTAB)
 			return "executable not stripped";
 	return "executable";
 }
@@ -288,7 +288,7 @@ kind(const char *name)
 	if (S_ISDIR(st.st_mode))
 		return either("directory", "inode/directory");
 	if (S_ISCHR(st.st_mode) || S_ISBLK(st.st_mode)) {
-		snprintf(special, sizeof special, "%s special (%d/%d)",
+		snprintf(special, sizeof(special), "%s special (%d/%d)",
 		    S_ISCHR(st.st_mode) ? "character" : "block",
 		    major(st.st_rdev), minor(st.st_rdev));
 		return either(special, "inode/special");
@@ -298,8 +298,8 @@ kind(const char *name)
 		    "inode/special");
 	if ((fd = open(name, O_RDONLY)) < 0)
 		return "cannot open";
-	memset(buf, 0, sizeof buf);
-	n = read(fd, buf, sizeof buf - 1);
+	memset(buf, 0, sizeof(buf));
+	n = read(fd, buf, sizeof(buf) - 1);
 	exec = executable(fd, buf);
 	close(fd);
 	if (n <= 0)
@@ -351,7 +351,7 @@ kind(const char *name)
 			return either("xml text", "text/xml");
 	}
 	/* the last letter may be cut in the middle */
-	if (n == sizeof buf - 1)
+	if (n == sizeof(buf) - 1)
 		while (n && buf[n - 1] & 0200)
 			buf[--n] = 0;
 	return either(text(buf, st.st_mode), "text/plain");
@@ -379,7 +379,7 @@ main(int argc, char *argv[])
 			fprintf(stderr, "Can't open %s\n", argv[2]);
 			return 2;
 		}
-		while (fgets(name, sizeof name, f)) {
+		while (fgets(name, sizeof(name), f)) {
 			name[strcspn(name, "\n")] = 0;
 			say(name);
 		}

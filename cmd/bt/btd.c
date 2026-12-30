@@ -1645,12 +1645,12 @@ int
 main(void)
 {
 	static void (*const handle[NFD])(int) = {
-		[MGMT] = event, [RFKILL] = rfkill, [LCMD] = command,
+		[MGMT] = event, [RFKILL] = rfkill, [CMD] = quits,
+		[LCMD] = command, [SOUND] = sound, [LEVEL] = volume,
 		[LSOUND] = sounded, [LSDP] = called, [LAVC] = called,
-		[LAVD] = called, [CMD] = quits, [SOUND] = sound,
-		[LEVEL] = volume,
-		[SDP] = sdp, [AVC] = avrcp, [WHERE] = where, [PHONE] = phone,
-		[SIG] = signals, [MEDIA] = media,
+		[LAVD] = called, [SDP] = sdp, [AVC] = avrcp,
+		[WHERE] = where, [PHONE] = phone, [SIG] = signals,
+		[MEDIA] = media,
 	};
 	struct sockhci a = { AF_BLUETOOTH, 0xffff, 3 };
 	struct sched_param rt = { .sched_priority = 50 };

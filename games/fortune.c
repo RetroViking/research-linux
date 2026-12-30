@@ -14,10 +14,10 @@ main(int argc, char *argv[])
 	unsigned s;
 	double p;
 
-	getentropy(&s, sizeof s);
+	getentropy(&s, sizeof(s));
 	srand(s);
 	/* the pth line takes the place of the one before, once in p times */
-	for (p = 1; f && fgets(line, sizeof line, f); p++)
+	for (p = 1; f && fgets(line, sizeof(line), f); p++)
 		if (rand() < (RAND_MAX + 1.) / p)
 			strcpy(bline, line);
 	if (!f || ferror(f)) {

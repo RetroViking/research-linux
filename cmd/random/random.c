@@ -17,11 +17,11 @@ main(int argc, char *argv[])
 			n = atof(*argv);
 		else if ((*argv)[1] == 'e')
 			e = 1;
-	getentropy(&s, sizeof s);
+	getentropy(&s, sizeof(s));
 	srand(s);
 	if (e)
 		return rand() / (RAND_MAX + 1.) * n;
-	while (fgets(line, sizeof line, stdin))
+	while (fgets(line, sizeof(line), stdin))
 		if (rand() / (RAND_MAX + 1.) * n < 1)
 			fputs(line, stdout);
 	return 0;
