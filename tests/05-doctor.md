@@ -105,6 +105,11 @@ Sound too, as tried: `less` (1,000 sessions, odd files), `newsraft` (290 sets of
 
 Sound too, as tried: `nroff` (1,000 pages, against v7's), `install` whole, with its new home, `try`, the X programs and those of the terminal after the bloat tour (`vain`), the phone (248 cases).
 
+Two more from 02, the same day, each a way to ask:
+
+- Start the kernel fifty times, and not once. With two SATA disks, `sda` was the second one in 2 of 32 starts, and the root was not found. One start of a new kernel shows nothing of that kind, nor does one computer with one disk. In QEMU without its firmware a start takes 8 seconds, and four of them go side by side: a root that `mke2fs` makes, of `sh`, `dd` and `halt`, whose `init` writes a word to the other disk.
+- Ask what no test has asked. `compare/commands` had 102 of the 295 options that sbase and ubase take, and `tail -m` printed everything. It has that one now. The others were asked 157 questions by hand, against GNU's where it was there, and answered well.
+
 ## Weighed then, and left as they are
 
 Raise one again only if its reason no longer holds:

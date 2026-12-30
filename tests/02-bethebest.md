@@ -8,7 +8,7 @@ Many others have asked what a minimalist distro is, and have put real work into 
 - better software than ours, which would end some dependency hell and library-vomit;
 - simpler ways to do what we do, easier to maintain and to use, that put our overengineered workflows to shame;
 - packages already built, as Void's Firefox for musl, which took us way too long to think of;
-- where we have the upper hand: useful to know too, and not to take for granted, but to take further. It boots in 4 seconds, where Arch took 10: how fast are the others, and can it go below?
+- where we have the upper hand: useful to know too, and not to take for granted, but to take further. It boots in 3 seconds, where Arch took 10: how fast are the others, and can it go below?
 
 ## The other systems
 
@@ -16,10 +16,17 @@ Many others have asked what a minimalist distro is, and have put real work into 
   - The system: <https://github.com/plan9foundation/plan9>. The commands are in `sys/src/cmd`, the scripts in `rc/bin`, the pages in `sys/man`, and the papers, which give the reasons, in `sys/doc`. Its history goes from 1992 to 2015, in a clone of 181 MB: `git log -p` on one program shows what changed, and when, but never says why.
   - Its programs, on Linux: <https://github.com/9fans/plan9port>, which still lives. Our `nroff` and `tbl` come from it.
   - 56 of these alone, whose C STYLE.md praises: <https://git.suckless.org/9base>, unchanged since 2019.
-  - 9front, by others, who have carried Plan 9 on since 2011, with today's sound cards and Wi-Fi: <http://9front.org>. Not read yet. Its server gives no shallow clone, and on 2026-12-29 it broke off a whole one after 55 seconds, and its snapshot (`HEAD/snap.tar.gz`), without an error from `curl`.
+  - 9front, by others, who have carried Plan 9 on since 2011, with today's sound cards and Wi-Fi: <http://9front.org>. Its server breaks off a clone, but the image of a release has the whole source, 11,000 files in 250 MB: `curl http://9front.org/iso/9front-11952.amd64.iso.gz | gzip -d >iso; try 7z x -osrc iso sys/src sys/doc sys/man rc cfg`. Our `tar` refuses that image, as it gives its own size without its path tables.
 
-  A first look, on 2026-12-29, left three leads. 61 of our 187 commands in `/bin` have a namesake there: hold each against ours, and ask of the other 126 who does their job there. All their computers follow one tree: the start script, the same for all, reads `/cfg/<name>/termrc` for what is of one alone, and each kind of kernel is one list of some 140 lines (`sys/src/9/pc/pcf`), which is an answer to "The hardware of one computer", in the README. And one program, `factotum`, keeps the keys and passwords of all the others (`sys/doc/auth.ms` says why, and why not a shared library), where here git, `mail` and `wpa_supplicant` keep each its own.
-- oasis, static throughout: <https://github.com/oasislinux/oasis>, and its start scripts, in Plan 9's rc: <https://github.com/oasislinux/etc>
+  Read on 2026-12-30, scripts, papers and the names of all commands:
+
+  - All their computers follow one tree, and what is of one alone is in `/cfg/<name>`. Ours do too since that day, by `/etc/drivers`.
+  - Thirty-seven of our commands have a namesake there in C: 14,611 lines, and ours 11,884. So there is nothing smaller to take. For the other 126 the answer is most often a file that one reads (`/dev/sysname`, `/dev/user`), a window that scrolls (`less`, the shell's history), or that the job is not there.
+  - Nearly each of their pages ends by saying where the source is, and `src` opens it: `TODO.txt` asks for it.
+  - `lookman` finds the pages that have all the words you name. Here `grep -il word /usr/man/man?/*` does.
+  - 9front's `play` hands each kind of sound to a filter of its own, which writes to `/dev/audio`, and its hotplug is a table in a script, as ours. It has no Bluetooth.
+- oasis, static throughout: <https://github.com/oasislinux/oasis>, and its start scripts, in Plan 9's rc: <https://github.com/oasislinux/etc>. Its maker mends suckless's commands in forks, which no search for patches finds: `tail -m` was wrong here until 2026-12-30, two days after he had mended it. So each time, `git log --no-merges suckless/master..origin/oasis` in <https://github.com/michaelforney/sbase>, and the same in his `ubase` (its `origin/master`).
+- Clear Linux, archived since 2025, whose [patches to the kernel](https://github.com/clearlinux-pkgs/linux) are for speed, that of the start too (0109, 0112, 0122).
 - KISS: <https://codeberg.org/kiss-community>, where `repo` and `community` hold the recipes, `kiss` is its `makeall`, and `init` what runs at boot. The first ones, at <https://github.com/kisslinux/>, are archived, with nothing new since April 2024. Its Firefox is built without D-Bus.
 - CRUX, whose recipes are the most like ours: <https://git.crux.nu/ports/core>, with `opt` and `xorg` beside it, and <https://git.crux.nu/tools/pkgutils.git> the tools. Read whole on 2026-12-28: `pkgmk` makes one package, in 1,008 lines of bash, begun in 2000, and knows none by its name. What is odd about one is beside its recipe, in a file `.nostrip` (6 of 602), `pre-install` or `post-install` (27), and each recipe spells out its own `configure` and `rm`, 28 lines on average, where ours have 24. A person writes each new version into it, looks with `revdep` for what a new library broke, and builds that again, where `makeall` does all three.
 - Morpheus: <https://git.2f30.org/morpheus/>, <https://git.2f30.org/fs/> and [its file list](https://git.2f30.org/fs/files.html). `git://git.2f30.org` answers no clone (2026-12-23): read it on the web. The others clone in seconds.
@@ -39,9 +46,11 @@ do	mkdir -p $r
 done
 ```
 
-The patches that Void, Alpine and Chimera (and KISS, oasis and Iglunix) have for our packages, 741 of them, were read so by name on 2026-12-25, and the likely ones in full. One was news to us: gcc's, for `std::locale("")`.
+The patches that Void, Alpine and Chimera (and KISS, oasis and Iglunix) have for our packages, 741 of them, were read so by name on 2026-12-25, and the likely ones in full. One was news to us: gcc's, for `std::locale("")`. What each has mended since then, GitHub says in a second: `https://api.github.com/repos/chimera-linux/cports/commits?since=2026-12-30T00:00:00Z&per_page=100`.
 
-What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job. And the options that each gives to a package, ours beside theirs: on 2026-12-27 that showed in an hour what 741 patches had not. Meson makes the build that developers debug, unless it is told `--buildtype=release`, as KISS tells it 45 times. We never had, so 44 packages carried tables that were thrown away, and the graphics driver its assertions. Sixty-five packages were compared that day, all but X's libraries. Compare again what a release has rewritten.
+The start was timed on 2026-12-30, by the kernel's log and by when each process began (`/proc/*/stat`): the kernel took 1.5 seconds, `rc` 1.4, and X, after the password, 2.4, nearly all of it the arm of the disk. A cold disk is had by `echo 3 >/proc/sys/vm/drop_caches`, as root, and Xvfb stands in for X. So what comes after the login is where the seconds are.
+
+What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job. And the options that each gives to a package, ours beside theirs: on 2026-12-27 that showed in an hour what 741 patches had not. Meson makes the build that developers debug, unless it is told `--buildtype=release`, as KISS tells it 45 times. We never had, so 44 packages carried tables that were thrown away, and the graphics driver its assertions. Sixty-five packages were compared that day, and X's libraries on 2026-12-30, with Chimera's and CRUX's: nothing there would change ours. Compare again what a release has rewritten.
 
 It also shows where we are ahead. musl gives a thread a stack of 128 KB. Chimera mends 36 packages for it, one by one, and one patch of ours to musl does it for all.
 
@@ -70,7 +79,7 @@ The pages of small sites are saved in `~/projects/distro/doc`, as sites go down:
 
 Each was tried or looked up on the day given. Look again only if its reason has gone.
 
-- muon, Meson in C (2026-12-25): it sets up 51 of our 57 packages that use Meson, in a second or two each, where Meson takes five. glib, gtk3, at-spi2-core, intel-vaapi-driver, pulseaudio and wireplumber stop it, each on a trifle. But only Meson would go, 4.3 MB: Python stays for `yt-dlp`, and for the scripts of mesa, glib and libX11. Two tools for one job are worse than one, so it is all or nothing.
+- muon, Meson in C (2026-12-25): it sets up 51 of our 57 packages that use Meson, in a second or two each, where Meson takes five. glib, gtk3, at-spi2-core, intel-vaapi-driver, pulseaudio and wireplumber stop it, each on a trifle, and half of these six are gone since. But only Meson would go, 4.3 MB: Python stays for `yt-dlp`, and for the scripts of mesa, glib and libX11. Two tools for one job are worse than one, so it is all or nothing.
 - QuickJS for Node, in `yt-dlp` (2026-12-25): the same answers in twice the time, 44 seconds and not 22. Node is here for the user's own work too.
 - GNU's `install`, `ln` and `dd` (2026-12-25): the kernel needs them on four lines only (`install file -m 644 directory`, `ln -n`, `dd status=none`), but each `make install` finds them first, so to drop them is to build every package again and compare.
 - Qt 6 from Void, for ScanTailor (2026-12-25): it brings Kerberos, LDAP, OpenSSL and 40 MB of ICU.
@@ -86,6 +95,12 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - Firefox's GTK from Void too (2026-12-27), as only Firefox needs it: it brings 38 libraries that are not here, from CUPS and Avahi to GnuTLS and a second OpenSSL. Ours, built without them, brings none.
 - `lf` from its source (2026-12-27): Go can be fetched for the build alone, and made a working `lf` in 36 seconds. But that is 130 MB of downloads at each release, and the user takes the one that comes built.
 - ccache (2026-12-27): it needs CMake, and does much that we do not. `/usr/lib/build/cc` does the rest in 70 lines.
+- `factotum`, Plan 9's one keeper of keys and passwords (2026-12-30): it exists to have the protocols of its network in one program, where a fault is mended once. Our three, git's, `mail`'s and Wi-Fi's, share no protocol, and `curl` speaks two of them already. So it would only be one more place for a password. v7's `uucp` kept those of other computers in a file that it alone could read, as each of ours does.
+- 9front's `aux/wpa`, 1,515 lines, for `wpa_supplicant` (2026-12-30): it makes the keys and nothing else, as their kernel looks for networks and joins them. On Linux that is the program's work too, and WPA3, which it lacks, is what we miss ourselves. `wpa_supplicant` is one static program that brings nothing with it.
+- Another read-ahead for the disk (2026-12-30): since a change of June 2025 the kernel takes 8 MB by itself where a disk spins, and not 128 KB. From a cold disk Firefox shows a page in 14.5 seconds with that, in 27 with 128 KB, in 18 with 1 MB, and in 13 with 32 MB, but then a terminal comes later.
+- The disk before the graphics card, as Clear Linux had it (its patch 0109, 2026-12-30): a tenth of a second, for a change in `drivers/Makefile`, where each release could stop on it.
+- The five seconds that Bluetooth waits at each start (2026-12-30): its chip leaves the kernel's first question after its firmware unanswered. `usbcore.initial_descriptor_timeout=500` would probably make it half a second, not tried: it is there at 7 seconds, before anybody has logged in.
+- oasis's `libinput`, without libudev (2026-12-30): a fork, last merged in 2022, for a system without X. In ours X itself asks libudev for the devices, so nothing would go.
 
 ## Overcome our own limits
 
