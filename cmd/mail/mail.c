@@ -119,7 +119,9 @@ save(const Letter *l, int how, const char *file)
 		return 0;
 	}
 	put(l, how, f);
-	if (fflush(f) || ferror(f)) {
+	/* on the disk before it is deleted here, but a pipe has none */
+	if (fflush(f) || ferror(f) ||
+	    (fsync(fileno(f)) && errno != EINVAL)) {
 		printf("mail: %s: %s\n", file, strerror(errno));
 		return 0;
 	}
@@ -164,8 +166,10 @@ rewrite(const char *path, const char *s, size_t len, const Letter *l, size_t n)
 		if (!l[i].gone)
 			size += fwrite(l[i].s, 1, l[i].len, f);
 	size += fwrite(t + len, 1, now - len, f);
-	/* in place, and shorter: a full disk cannot lose a letter */
-	if (fflush(f) || ftruncate(fileno(f), size) || fclose(f))
+	/* in place, and shorter: a full disk cannot lose a letter
+	 * nor a power cut, once what moved is on the disk before the end goes */
+	if (fflush(f) || fsync(fileno(f)) || ftruncate(fileno(f), size) ||
+	    fclose(f))
 		die("cannot rewrite %s", path);
 	if (now > len)
 		puts("new mail arrived");
@@ -310,7 +314,8 @@ deliver(const Letter *l, const char *name)
 		return 0;
 	}
 	fwrite(l->s, 1, l->len, f);
-	if (!fflush(f)) {
+	/* on the disk, as post then tells the server that it is here */
+	if (!fflush(f) && !fsync(fileno(f))) {
 		/* x: something in it is new. v7 had its lock in such a bit */
 		fchmod(fileno(f), st.st_mode | S_IXUSR);
 		fclose(f);
