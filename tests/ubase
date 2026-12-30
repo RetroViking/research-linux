@@ -35,8 +35,14 @@ def booted():
 		('pgrep -ax init; pgrep -ol init; pgrep -u root -x init; pgrep -u $USER -x init',
 			'1 /etc/init\n1 init\n1'),
 		('pkill -x init; echo $?; pkill nosuch; echo $?', 'pkill: kill 1: Operation not permitted\n1\n1'),
-		('(sh -c ": $(printf %2000s x) tail-of-mine; sleep 9; :" &); sleep 1; pgrep -f "tail-of-min[e]" | wc -l; '
-			'pkill -9 -f "tail-of-min[e]"; sleep 1; pgrep -f "tail-of-min[e]"', '1'),
+		('(sh -c ": $(printf %2000s x) tail-of-mine; sleep 9; :" &); sleep 1; pgrep -f "tail-of-mine" | wc -l; '
+			'pkill -9 -f "tail-of-mine"; sleep 1; pgrep -f "tail-of-mine"', '1'),
+		# with -f, not the shell that asks, nor its copy at the other end of a pipe
+		("sh -c 'pgrep -f only-me; pgrep -f only-me | while read p; do echo $p; done; pkill -f only-me; echo alive'",
+			'alive'),
+		# but another run of the same script, and by its name that shell too
+		('echo "pgrep -f /tmp/twice; sleep 3" >/tmp/twice; (sh /tmp/twice >/dev/null &); sleep 1; '
+			'sh /tmp/twice | wc -l; sh -c "pgrep sh | grep -cx \\$\\$"', r'1\s+1'),
 		('p=$(pgrep getty); doas pkill -9 -x getty; sleep 1; pgrep getty | grep -vcx "$p"', '1'),
 		('doas sh -c "echo 1tty1 >/etc/ttys; kill -1 1"; sleep 1; pgrep getty; '
 			'doas sh -c "echo 1tty2 >>/etc/ttys; echo 1none >>/etc/ttys; echo 0tty1 >>/etc/ttys; kill -1 1"; '

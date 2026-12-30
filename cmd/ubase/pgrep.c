@@ -73,6 +73,25 @@ take(const struct proc *p)
 	return 0;
 }
 
+/* whether this process comes from p: the shell that runs it has the pattern in
+ * its command too, and so has the copy of it at the other end of a pipe */
+static int
+asks(const struct proc *p)
+{
+	struct proc q = { .ppid = getppid() };
+	char pid[16];
+
+	while (q.ppid) {
+		snprintf(pid, sizeof(pid), "%d", q.ppid);
+		if (readproc(pid, &q) < 0)
+			break;
+		if (q.pid == p->pid ||
+		    (q.pid == p->ppid && !strcmp(q.cmd, p->cmd)))
+			return 1;
+	}
+	return 0;
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -137,13 +156,14 @@ main(int argc, char *argv[])
 		if (regexec(&re, s, 1, &m, 0) ||
 		    (xflag && (m.rm_so || s[m.rm_eo])))
 			continue;
-		if (!only) {
+		p.cmd = estrdup(p.cmd);
+		if (fflag && asks(&p))
+			continue;
+		if (!only)
 			found |= take(&p);
-		} else if (!best.pid || (only == 'n' ? p.start >= best.start :
-		           p.start < best.start)) {
+		else if (!best.pid || (only == 'n' ? p.start >= best.start :
+		         p.start < best.start))
 			best = p;
-			best.cmd = estrdup(p.cmd);
-		}
 	}
 	if (best.pid)
 		found = take(&best);

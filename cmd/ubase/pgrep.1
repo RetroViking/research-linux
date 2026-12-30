@@ -37,6 +37,17 @@ The options are:
 Look for the
 .I pattern
 in the whole command, with its arguments.
+A shell that runs
+.I pgrep
+can have the
+.I pattern
+in its own command.
+So with \-f, what
+.I pgrep
+comes from is left out:
+that shell, what started it, and so on, up to
+.IR init (8).
+Look for one of these by its name.
 .TP
 .B \-x
 The
@@ -68,6 +79,9 @@ ends dwm, and no process whose name only has these letters in it.
 .TP
 pgrep \-fa 'mpv .*mkv'
 prints each mpv that plays such a file, and which.
+.TP
+while pgrep \-f 'makeall mesa' >/dev/null; do sleep 9; done
+waits until that run has ended.
 .SH FILES
 /proc
 .SH "SEE ALSO"
