@@ -1,6 +1,0 @@
-git=https://github.com/oasislinux/hotplugd
-ref=heads/master
-static=musl
-conf='BINDIR=/etc LIBEXECDIR=/usr/lib'
-# it names a disk for udev
-rm=usr/lib/hotplugd/ata_id

@@ -38,7 +38,7 @@ def tree(d, new, fill):
 	for n in new:
 		# what is each computer's own comes from /etc alone
 		skip = ['shadow', 'btkeys', 'wpa_supplicant.conf']
-		dirs = ['etc', 'usr/lib/hotplugd']
+		dirs = ['etc']
 		if n:
 			skip += ['passwd', 'group', 'fstab']
 			dirs = ['bin', 'etc', 'lib', 'usr/lib']

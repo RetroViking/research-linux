@@ -1,0 +1,76 @@
+.TH PGREP 1
+.SH NAME
+pgrep, pkill \- find processes by name, and signal them
+.SH SYNOPSIS
+.B pgrep
+[
+.B \-aflnox
+] [
+.B \-u
+user ] pattern
+.PP
+.B pkill
+[
+.B \-signal
+] [
+.B \-fnox
+] [
+.B \-u
+user ] pattern
+.SH DESCRIPTION
+.I Pgrep
+prints the process ID of each process in whose name the
+.I pattern
+is found, a regular expression as those of egrep: see
+.IR grep (1).
+The name is that of the program or the script, without its directory,
+of which the kernel keeps 15 letters.
+.PP
+.I Pkill
+sends each of them a signal: TERM, or the one that comes first, by its name or its number,
+as in \-HUP, \-USR1 or \-9.
+.PP
+Neither finds itself.
+The options are:
+.TP
+.B \-f
+Look for the
+.I pattern
+in the whole command, with its arguments.
+.TP
+.B \-x
+The
+.I pattern
+is all of the name, or of the command, and not a part of it.
+.TP
+.BI \-u " user"
+Only the processes of this user.
+Without a
+.I pattern
+these are all of them.
+.TP
+.B \-n
+.br
+.ns
+.TP
+.B \-o
+Only the newest of them, or the oldest.
+.TP
+.B \-l
+Print the name too.
+.TP
+.B \-a
+Print the whole command too.
+.SH EXAMPLES
+.TP
+pkill \-x dwm
+ends dwm, and no process whose name only has these letters in it.
+.TP
+pgrep \-fa 'mpv .*mkv'
+prints each mpv that plays such a file, and which.
+.SH FILES
+/proc
+.SH "SEE ALSO"
+pidof(1), ps(1), kill(1)
+.SH DIAGNOSTICS
+The exit status is 1 if there is none.

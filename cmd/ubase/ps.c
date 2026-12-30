@@ -47,23 +47,6 @@ ttystr(dev_t dev, char *s, size_t n)
 	closedir(dp);
 }
 
-/* the user that a process is, and the one it acts as */
-static int
-uids(int pid, uid_t *uid, uid_t *euid)
-{
-	char buf[BUFSIZ];
-	int n = 0;
-	FILE *fp;
-
-	snprintf(buf, sizeof(buf), "/proc/%d/status", pid);
-	if (!(fp = fopen(buf, "r")))
-		return -1;
-	while (n != 2 && fgets(buf, sizeof(buf), fp))
-		n = sscanf(buf, "Uid: %u %u", uid, euid);
-	fclose(fp);
-	return n == 2 ? 0 : -1;
-}
-
 static void
 show(struct proc *p)
 {

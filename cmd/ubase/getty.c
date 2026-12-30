@@ -56,7 +56,7 @@ usage(void)
 int
 main(int argc, char *argv[])
 {
-	char name[LOGIN_NAME_MAX] = "", host[HOST_NAME_MAX + 1], c;
+	char name[LOGIN_NAME_MAX] = "", host[HOST_NAME_MAX + 1] = "", c;
 	char *tty = "/dev/tty1";
 	unsigned i = 0;
 	ssize_t n;
@@ -99,22 +99,23 @@ main(int argc, char *argv[])
 		eprintf("%s:", argv[2]);
 	}
 
-	if (!gethostname(host, sizeof(host)))
-		printf("%s ", host);
-	printf("login: ");
-	fflush(stdout);
+	gethostname(host, sizeof(host));
 	ioctl(0, TCFLSH, TCIFLUSH);
-	while ((n = read(0, &c, 1)) == 1 && c != '\n' && c != '\r') {
-		if (i >= sizeof(name) - 1)
-			eprintf("login name too long\n");
-		name[i++] = c;
-	}
+	do {
+		printf("%s login: ", host);
+		fflush(stdout);
+		while ((n = read(0, &c, 1)) == 1 && c != '\n' && c != '\r') {
+			if (i >= sizeof(name) - 1)
+				eprintf("login name too long\n");
+			name[i++] = c;
+		}
+	} while (n == 1 && !i);
 	if (n < 0)
 		eprintf("read:");
 	if (*name == '-')
 		eprintf("login name cannot start with '-'\n");
 	/* init starts it again */
-	if (n == 0 || !*name)
+	if (n == 0)
 		return 1;
 	execl("/bin/login", "login", "-p", name, NULL);
 	eprintf("/bin/login:");

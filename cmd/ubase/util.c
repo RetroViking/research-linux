@@ -115,10 +115,13 @@ checkpass(const struct passwd *pw, const char *pass)
 		eprintf("incorrect password\n");
 }
 
-/* the process that is name in /proc: -1 if it is none, or no more */
+/* the process that is name in /proc: -1 if it is none, or no more
+ * the command of the last one asked for is the only one that is kept */
 int
 readproc(const char *name, struct proc *p)
 {
+	/* as long as one word of it can be */
+	static char cmd[1 << 17];
 	char path[64], buf[BUFSIZ], *l, *r;
 	ssize_t n, i;
 	int fd;
@@ -145,18 +148,38 @@ readproc(const char *name, struct proc *p)
 	       &p->utime, &p->stime, &p->priority, &p->nice,
 	       &p->start, &p->rss);
 
-	p->cmd[0] = '\0';
+	p->cmd = cmd;
+	*cmd = '\0';
 	snprintf(path, sizeof(path), "/proc/%s/cmdline", name);
 	if ((fd = open(path, O_RDONLY)) < 0)
 		return 0;
-	if ((n = read(fd, p->cmd, sizeof(p->cmd) - 1)) < 0)
-		n = 0;
+	n = read(fd, cmd, sizeof(cmd) - 1);
 	close(fd);
-	p->cmd[n] = '\0';
+	while (n > 0 && !cmd[n - 1])
+		n--;
+	if (n > 0)
+		cmd[n] = '\0';
 	for (i = 0; i < n; i++)
-		if (!p->cmd[i])
-			p->cmd[i] = ' ';
+		if (!cmd[i])
+			cmd[i] = ' ';
 	return 0;
+}
+
+/* the user that a process is, and the one it acts as */
+int
+uids(int pid, uid_t *uid, uid_t *euid)
+{
+	char buf[BUFSIZ];
+	int n = 0;
+	FILE *fp;
+
+	snprintf(buf, sizeof(buf), "/proc/%d/status", pid);
+	if (!(fp = fopen(buf, "r")))
+		return -1;
+	while (n != 2 && fgets(buf, sizeof(buf), fp))
+		n = sscanf(buf, "Uid: %u %u", uid, euid);
+	fclose(fp);
+	return n == 2 ? 0 : -1;
 }
 
 /* where the disk of a file is mounted, or the file itself, if it is a disk:

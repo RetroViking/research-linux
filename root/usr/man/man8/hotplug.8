@@ -1,29 +1,13 @@
 .TH HOTPLUG 8
 .SH NAME
-hotplugd, hotplug \- set up devices as they come
+hotplug \- set up a device as it comes
 .SH SYNOPSIS
-.B /etc/hotplugd
-.br
 .B /etc/hotplug
 .SH DESCRIPTION
-.I Hotplugd,
+.I Hotplug,
 which
-.IR rc (8)
-starts,
-reads the kernel's device events,
-and runs
-.I hotplug
-for each, as root,
-with the event's variables in its environment
-(ACTION, SUBSYSTEM, DEVNAME, DEVPATH, ...);
-then, unless
-.I hotplug
-failed, it passes the event on to the programs that watch for devices,
-such as X,
-through libudev-zero.
-As it starts, it has the kernel send an event for every device already there.
-.PP
-.I Hotplug
+.IR hotplugd (8)
+runs as a device comes, changes or goes,
 gives the devices to the groups that use them:
 the GPU, the backlight and the laptop's own screen to video,
 input devices to input,
@@ -57,4 +41,4 @@ And it wakes the status bar
 when a Bluetooth controller comes,
 or a device connects or disconnects.
 .SH "SEE ALSO"
-rc(8), session(8)
+hotplugd(8), session(8)

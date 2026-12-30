@@ -1,4 +1,6 @@
 /* See LICENSE file for copyright and license details. */
+#include <sys/types.h>
+
 #define UTMP	"/etc/utmp"
 
 extern char *argv0;
@@ -42,7 +44,7 @@ struct proc {
 	long priority, nice, rss;
 	unsigned long long start;
 	char state, name[64];
-	char cmd[BUFSIZ];	/* empty if it has none, as the kernel's own */
+	char *cmd;	/* empty if it has none, as the kernel's own */
 };
 
 struct passwd;
@@ -55,4 +57,5 @@ long estrtol(const char *, int);
 struct passwd *epwnam(const char *);
 void checkpass(const struct passwd *, const char *);
 int readproc(const char *, struct proc *);
+int uids(int, uid_t *, uid_t *);
 char *mountof(const struct stat *, char **);

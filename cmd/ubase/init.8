@@ -40,9 +40,10 @@ Ultimately the shell will terminate, because of an end-of-file or an
 which has been waiting for such an event, wakes up, and
 .I getty
 is reinvoked.
-It removes the user's entry from the file
+The new one removes the user's entry from the file
 .IR /etc/utmp ,
 which records current users.
+If five of them end as soon as they have begun, the next waits for five seconds.
 .PP
 .I Init
 catches three signals.

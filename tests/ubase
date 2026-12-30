@@ -1,7 +1,8 @@
 #!/bin/python3 -I
 # ubase [directory]: asks the commands of cmd/ubase what they must answer: the
 # installed ones, or those in the bin and etc of a directory
-import ctypes, os, pty, re, select, shutil, subprocess, sys, tempfile, time
+import ctypes, os, pty, random, re, select, shutil, signal, socket, struct, subprocess
+import sys, tempfile, threading, time
 
 here = os.path.dirname(os.path.abspath(__file__)) + '/'
 new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else ''
@@ -9,7 +10,7 @@ tried = wrong = 0
 def hold(name, want, got):
 	global tried, wrong
 	tried += 1
-	if not re.fullmatch(want, got.strip(), re.S):
+	if got.strip() != want and not re.fullmatch(want, got.strip(), re.S):
 		wrong += 1
 		print('%s\n\twanted: %s\n\tgot:    %s' % (name, want, got.strip()))
 
@@ -29,6 +30,23 @@ def booted():
 		(M + '/boot -r' + boot, F + 'ro,.*'),
 		(M + '-a -t noext4' + count, '1'),
 		(M + '-a -t ext2,vfat' + count, '1'),
+		# init and pgrep: the second getty is that of tty2
+		('pgrep -x init; pgrep -x ini; pgrep ^ini', '1\n1'),
+		('pgrep -ax init; pgrep -ol init; pgrep -u root -x init; pgrep -u $USER -x init',
+			'1 /etc/init\n1 init\n1'),
+		('pkill -x init; echo $?; pkill nosuch; echo $?', 'pkill: kill 1: Operation not permitted\n1\n1'),
+		('(sh -c ": $(printf %2000s x) tail-of-mine; sleep 9; :" &); sleep 1; pgrep -f "tail-of-min[e]" | wc -l; '
+			'pkill -9 -f "tail-of-min[e]"; sleep 1; pgrep -f "tail-of-min[e]"', '1'),
+		('p=$(pgrep getty); doas pkill -9 -x getty; sleep 1; pgrep getty | grep -vcx "$p"', '1'),
+		('doas sh -c "echo 1tty1 >/etc/ttys; kill -1 1"; sleep 1; pgrep getty; '
+			'doas sh -c "echo 1tty2 >>/etc/ttys; echo 1none >>/etc/ttys; echo 0tty1 >>/etc/ttys; kill -1 1"; '
+			'sleep 1; pgrep getty | wc -l', '.*1'),
+		('sh -c "for i in 1 2 3 4 5 6 7 8 9; do (sleep 0 & sleep 0 &) & done; wait"; sleep 1; '
+			'cat /proc/[0-9]*/stat 2>/dev/null | grep -c ") Z 1 "', '0'),
+		# one that fails at once must not have init fork without end
+		('doas sh -c "cp /bin/false /etc/bad; mv /etc/getty /etc/ok; mv /etc/bad /etc/getty; pkill -9 getty"; '
+			'a=$(sed -n "s/processes //p" /proc/stat); sleep 3; b=$(sed -n "s/processes //p" /proc/stat); '
+			'doas mv /etc/ok /etc/getty; test $((b-a)) -lt 30; echo $?; sleep 5; pgrep getty | wc -l', '0\n.*1'),
 		(M + '-a -t ext2; grep -c /boot /proc/mounts', '0'),
 		('mkdir /tmp/a /tmp/b; ' + M + '/dev/ubdb /tmp/a; ' + M + '/dev/ubdb /tmp/b; ' +
 			U + '/dev/ubdb; grep ubdb /proc/mounts | cut -d" " -f2; ' + U + '/tmp/a', '/tmp/a'),
@@ -38,8 +56,8 @@ def booted():
 		(M + '-t tmpfs -o noexec,nosuid,exec none /tmp/a' + at % '/tmp/a' + M +
 			'-o remount,ro /tmp/a' + a, '.* rw,nosuid,relatime\n.* ro,relatime'),
 		(M + '-R /dev /tmp/a; ls /tmp/a/pts; ' + U + '-l /tmp/a', 'ptmx'),
-		(M + '-B /usr/lib /tmp/a; ' + M + '-M /tmp/a /tmp/b; ls /tmp/a; ls -d /tmp/b/hotplugd; ' +
-			U + '/tmp/b', '/tmp/b/hotplugd'),
+		(M + '-B /usr/spool /tmp/a; ' + M + '-M /tmp/a /tmp/b; ls /tmp/a; ls -d /tmp/b/mail; ' +
+			U + '/tmp/b', '/tmp/b/mail'),
 		(M + '/nothere', '.*/nothere: No such file or directory'),
 		# the type found by trying, where fstab does not say it
 		('doas sh -c "grep -v boot /etc/fstab >/tmp/f; cat /tmp/f >/etc/fstab"; ' + M +
@@ -62,6 +80,259 @@ def booted():
 	for c, want in asks + [('who | wc -l', r'\s*1')]:
 		got = o.stdout.split('$ ' + c + '\n', 1)[1].split('\n$ ')[0]
 		hold(c, want, re.sub(r'\n?\(exit \d+\)\n?$', '', got))
+
+# sdhcp and hotplugd, in a kernel of their own, which has our files, a cable of two ends, and us
+# for its init. what each case saw is held against what it should
+def sh(c, **how):
+	return subprocess.run(['/bin/sh', '-c', c], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+		text=True, **how).stdout.strip()
+
+ip, secs = socket.inet_aton, lambda n: struct.pack('>I', n)
+MASK, ROUTER, DNS, LEASE, TYPE, SERVER, RENEW, REBIND = 1, 3, 6, 51, 53, 54, 58, 59
+OFFER, ACK, NAK = 2, 5, 6
+FULL = {MASK: ip('255.255.255.0'), ROUTER: ip('10.9.0.1'), DNS: ip('10.9.0.53'), LEASE: secs(3600)}
+SHOW = 'ip -4 -o addr show dev eth0 | sed "s/.*inet //; s/ .*//"; ip route | sed -n "s/ *$//; /default/p"'
+
+# one end is that of sdhcp, in a network and an /etc of its own, and the other is the server's
+class Cable:
+	def __init__(self, n):
+		os.unshare(os.CLONE_NEWNET)
+		r, w = os.pipe()
+		self.pid = os.fork()
+		if not self.pid:
+			os.unshare(os.CLONE_NEWNET | os.CLONE_NEWNS)
+			# which says that it is there
+			os.closerange(3, 256)
+			signal.pause()
+		self.dir, self.said, self.last = '/tmp/%d' % n, [], None
+		os.mkdir(self.dir)
+		os.close(w)
+		os.read(r, 1)
+		sh('ip link add eth0 type veth; ip link set eth0 address 02:00:00:00:00:01; '
+			'ip link set eth0 netns %d; ip addr add 10.9.0.1/24 dev veth0; ip link set veth0 up' % self.pid)
+		self.there('/tmp/mount -t tmpfs none /etc; ip link set eth0 up; cd /etc; '
+			'echo head >resolv.conf.head; echo tail >resolv.conf.tail')
+		self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+		self.s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+		self.s.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE, b'veth0\0')
+		self.s.setsockopt(socket.IPPROTO_IP, socket.IP_PKTINFO, 1)
+		self.s.bind(('', 67))
+	def enter(self):
+		for n in 'net', 'mnt':
+			os.setns(os.open('/proc/%d/ns/%s' % (self.pid, n), 0))
+	def there(self, c):
+		return sh('PATH=/bin; ' + c, preexec_fn=self.enter)
+	def start(self, args):
+		self.p = subprocess.Popen(['/dev/try/sdhcp'] + args.split() + ['eth0'], preexec_fn=self.enter,
+			stdin=subprocess.DEVNULL, stdout=open(self.dir + '/out', 'w'), stderr=subprocess.STDOUT)
+	def note(self, *a):
+		self.said.append(' '.join(str(x) for x in a))
+	# its next message: how many seconds after the last, and to whom, if not to all
+	def get(self, wait=3, note=True):
+		if not select.select([self.s], [], [], wait)[0]:
+			return self.note('silent') if note else None
+		b, info, _, _ = self.s.recvmsg(2000, 100)
+		self.b, self.o, i, to = b, {}, 240, socket.inet_ntoa(info[0][2][8:12])
+		while b[i] != 255:
+			self.o[b[i]] = b[i + 2:i + 2 + b[i + 1]]
+			i += 2 + b[i + 1]
+		kind = {1: 'Discover', 3: 'Request', 7: 'Release'}.get(self.o[TYPE][0])
+		if note:
+			then, self.last = self.last, time.time()
+			self.note(kind, *['%.0f' % (self.last - then)] if then else [], *[to] if to != '255.255.255.255' else [])
+		return kind
+	def reply(self, kind, opts=FULL, to='10.9.0.50', xid=None, raw=None):
+		o = {TYPE: bytes([kind]), SERVER: ip('10.9.0.1'), **opts}
+		o = b''.join(bytes([k, len(v)]) + v for k, v in o.items()) + b'\xff'
+		self.s.sendto(struct.pack('>4B4s4x4x4s4s4x16s64x128x4s', 2, 1, 6, 0, xid or self.b[4:8], ip(to),
+			ip('10.9.0.1'), self.b[28:44], bytes([99, 130, 83, 99])) + (o if raw is None else raw),
+			('255.255.255.255', 68))
+	def lease(self, opts=FULL, to='10.9.0.50'):
+		for k in OFFER, ACK:
+			self.get()
+			self.reply(k, opts, to)
+		time.sleep(.4)
+	def cable(self, *how):
+		for h in how:
+			sh('ip link set veth0 ' + h)
+			time.sleep(.6)
+		self.last = None
+
+# what it sent last, as RFC 2131 has it, and all that it has done with the answer
+def address(c):
+	'''Discover; Request 0; 288 01010600 80000{32}0200000000010{20} 638253633501033d100200000000010{20}0c076d616368696e65\
+32040a09003236040a0900013703010306ff; 10.9.0.50/24 default via 10.9.0.1 dev eth0 head  \
+nameserver 10.9.0.53 tail; CLIENT=10.9.0.50 DNS=10.9.0.53 MASK=255.255.255.0 ROUTER=10.9.0.1 SERVER=10.9.0.1 0'''
+	c.start('-e env>%s/env' % c.dir)
+	c.lease()
+	c.note(len(c.b), c.b[:4].hex(), c.b[10:44].hex(), c.b[236:].hex())
+	c.note(c.there(SHOW + '; cat /etc/resolv.conf').replace('\n', ' '))
+	c.note(*sorted(re.findall('(?m)^(?:SERVER|CLIENT|MASK|ROUTER|DNS)=.*', open(c.dir + '/env').read())), c.p.poll())
+def renewal(c):
+	'Discover; Request 0; Request 2 10.9.0.1; Request 2; Discover 4'
+	c.start('-d')
+	c.lease({**FULL, LEASE: secs(8), RENEW: secs(2), REBIND: secs(4)})
+	for w in 5, 5, 6:
+		c.get(w)
+def renewal_by_default(c):
+	'Discover; Request 0; Request 4 10.9.0.1; Request 2 10.9.0.1; Discover 0'
+	c.start('-d')
+	c.lease({**FULL, LEASE: secs(8)})
+	c.get(6)
+	c.reply(ACK, {**FULL, LEASE: secs(4)})
+	c.get(4)
+	c.reply(NAK)
+	c.get()
+def nobody(c):
+	'Discover; Discover 1; Discover 2; Discover 4; Discover 8'
+	c.start('-d')
+	for i in range(5):
+		c.get(9)
+def for_others(c):
+	'Discover; Request 0; 10.9.0.50; Discover 0'
+	c.start('-d')
+	c.get()
+	c.reply(OFFER, to='10.9.0.66', xid=b'abcd')
+	c.reply(OFFER)
+	c.get()
+	c.note(socket.inet_ntoa(c.o[50]))
+	c.reply(NAK)
+	c.get()
+def another_network(c):
+	'Discover; Request 0; 10.9.0.50/24 default via 10.9.0.1 dev eth0 metric 7; Discover; Request 0; 10.9.0.77/16'
+	c.start('-d -m 7')
+	c.lease()
+	c.note(c.there(SHOW).replace('\n', ' '))
+	c.cable('down', 'up')
+	c.lease({MASK: ip('255.255.0.0')}, '10.9.0.77')
+	c.note(c.there(SHOW).replace('\n', ' '))
+def a_link_that_flaps(c):
+	'Discover; Request 0; Discover'
+	c.start('-d')
+	c.get()
+	c.reply(OFFER)
+	c.get()
+	c.cable('down', 'up')
+	c.get()
+def no_link(c):
+	'silent; Discover'
+	c.cable('down')
+	c.start('-d')
+	c.get(2)
+	c.cable('up')
+	c.get()
+def nonsense(c):
+	'Discover; 10.9.0.50/24 default via 10.9.0.1 dev eth0'
+	c.start('-d')
+	c.get()
+	r = random.Random(4)
+	for i in range(900):
+		c.reply(0, raw=r.randbytes(r.choice([0, 1, 2, 60, 308, 500])))
+		c.reply(0, raw=bytes([TYPE, 1, r.randrange(256)]) + r.randbytes(40))
+		while c.get(0, False):
+			pass
+	# some of it can look like a lease
+	c.cable('down', 'up')
+	while c.get(9, False) == 'Discover':
+		c.reply(OFFER)
+	c.reply(ACK)
+	time.sleep(.4)
+	c.note(c.there(SHOW).replace('\n', ' '))
+def the_end(c):
+	'Discover; Request 0; Release 0 10.9.0.1; 10.9.0.50 0'
+	c.start('-d -f')
+	c.lease()
+	c.p.send_signal(signal.SIGTERM)
+	c.get()
+	c.note(socket.inet_ntoa(c.b[12:16]), c.p.wait(2))
+def with_i(c):
+	'Discover; Request 0; <>'
+	c.start('-d -i -f')
+	c.lease()
+	c.note('<%s>' % c.there(SHOW))
+
+cases = (address, renewal, renewal_by_default, nobody, for_others, another_network, a_link_that_flaps,
+	no_link, nonsense, the_end, with_i)
+
+# a stand-in for hotplug writes each event down, and refuses those of terminals
+def devices():
+	open('/dev/try/hotplug', 'w').write("""#!/bin/sh
+echo "$ACTION@$DEVPATH	${OTHER-none} $PATH $HOME $#" >>/tmp/events
+case $SUBSYSTEM in tty) exit 1; esac
+""")
+	sh('chmod 755 /dev/try/hotplug; /tmp/mount -B /dev/try/hotplug /etc/hotplug')
+	l = socket.socket(socket.AF_NETLINK, socket.SOCK_DGRAM, 15)
+	# SO_RCVBUFFORCE
+	l.setsockopt(socket.SOL_SOCKET, 33, 16 << 20)
+	l.bind((0, 4))
+	# what comes and goes meanwhile must not end the walk through /sys
+	on = [1]
+	def turmoil():
+		while on:
+			sh('ip link add v0 type veth; ip link del v0')
+	t = threading.Thread(target=turmoil)
+	t.start()
+	p = subprocess.Popen(['/dev/try/hotplugd'], env={'PATH': '/bin', 'HOME': '/', 'OTHER': 'x'})
+	time.sleep(3)
+	on.clear()
+	t.join()
+	time.sleep(.5)
+	sh('echo change >/sys/devices/virtual/mem/null/uevent')
+	time.sleep(.3)
+	seen, told = [e.split('\t') for e in open('/tmp/events').read().split('\n')[:-1]], set()
+	while select.select([l], [], [], 0)[0]:
+		told.add(l.recv(65536).split(b'\0')[0].decode())
+	files = {d[4:] for d, _, f in os.walk('/sys/devices') if 'dev' in f}
+	got = {what[4:] for what, _ in seen if what.startswith('add@')}
+	tty = {d for d in files if '/tty' in d}
+	return '; '.join([
+		'missed %s' % sorted(files - got)[:3], 'with %s' % sorted({how for _, how in seen}),
+		'not passed on %s' % sorted(d for d in files - tty if 'add@' + d not in told)[:3],
+		'passed on, though refused %s' % sorted(d for d in tty if 'add@' + d in told)[:3],
+		'then %s' % ('change@/devices/virtual/mem/null' in told), 'ends %s' % p.poll()])
+DEVICES = "missed []; with ['none /bin / 0']; not passed on []; passed on, though refused []; then True; ends None"
+
+def inside():
+	sh('/etc/mount -t proc proc /proc; /etc/mount -t sysfs sysfs /sys')
+	dir = re.search(r'\bdir=(\S*)', open('/proc/cmdline').read()).group(1)
+	# before a /tmp of our own covers it
+	sh('mkdir /dev/try; cp %s/etc/sdhcp %s/etc/hotplugd /dev/try; /etc/mount -t tmpfs tmpfs /tmp; cp /etc/mount /tmp' % (dir, dir))
+	socket.sethostname('machine')
+	pipes = []
+	for n, f in enumerate(cases):
+		r, w = os.pipe()
+		if not os.fork():
+			c = Cable(n)
+			try:
+				f(c)
+			except Exception as e:
+				c.note(repr(e))
+			os.write(w, '; '.join(c.said + open(c.dir + '/out').read().split('\n')[:-1]).encode())
+			os._exit(0)
+		os.close(w)
+		pipes.append((f.__name__, r))
+	os.write(1, ('| devices\t%s\n' % devices()).encode())
+	for n, r in pipes:
+		os.write(1, ('| %s\t%s\n' % (n, open(r).read())).encode())
+	libc = ctypes.CDLL(None)
+	libc.sync()
+	libc.reboot(0x4321fedc)
+
+def outside():
+	d = tempfile.mkdtemp()
+	u = subprocess.Popen([here + 'uml/linux', 'mem=500M', 'rw', 'rootfstype=hostfs', 'rootflags=/', 'quiet',
+		'con=null', 'con0=null,fd:1', 'ssl=null', 'uml_dir=' + d, 'init=' + here + 'ubase', 'dir=' + new],
+		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, start_new_session=True)
+	end = threading.Timer(60, os.killpg, (u.pid, signal.SIGKILL))
+	end.start()
+	def result():
+		got = dict(re.findall(r'(?m)^\| (\w+)\t(.*?)\r?$', u.stdout.read().decode('utf8', 'replace')))
+		end.cancel()
+		shutil.rmtree(d, ignore_errors=True)
+		hold('hotplugd', DEVICES, got.get('devices', 'nothing'))
+		for f in cases:
+			hold('sdhcp, ' + f.__name__.replace('_', ' '), f.__doc__, got.get(f.__name__, 'nothing'))
+	return result
 
 # as root, with an /etc of its own over the real one, for this process alone
 def passwords():
@@ -164,9 +435,15 @@ def passwords():
 	libc.umount2(b'/etc', 2)
 	shutil.rmtree(d)
 
-if os.getuid():
+if os.getpid() == 1:
+	inside()
+elif os.getuid():
+	# all at once, as they wait more than they work
+	r = subprocess.Popen(['doas', here + 'ubase'] + sys.argv[1:])
+	network = outside()
 	booted()
-	r = subprocess.run(['doas', here + 'ubase'] + sys.argv[1:]).returncode
+	network()
+	r = r.wait()
 else:
 	passwords()
 	r = 0

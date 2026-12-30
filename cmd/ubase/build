@@ -1,9 +1,12 @@
 # ours since 2026-12-30: what is used here of suckless's ubase,
-# as it was a year before, and Mattias Andrée's stty
+# as it was a year before, Mattias Andrée's stty, suckless's sinit and sdhcp,
+# and oasis's hotplugd
 static=musl
 conf='-D_GNU_SOURCE util.c'
 
 build() {
 	std
 	chmod u+s $D/bin/su $D/bin/passwd
+	mv $D/etc/poweroff $D/etc/reboot $D/bin
+	ln -s pgrep $D/bin/pkill
 }

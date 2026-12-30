@@ -1,9 +1,0 @@
-git=https://github.com/michaelforney/sdhcp
-ref=heads/master
-static=musl
-conf='LDFLAGS="$LDFLAGS"'
-
-build() {
-	std
-	mv $D/sbin/* $D/etc
-}

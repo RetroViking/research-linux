@@ -96,7 +96,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 |---|---|---|---|
 | **Firmware.** A small program that is always in the computer. It runs when you turn on the power, and loads the first program from the disk. | UEFI, which loads the kernel directly | A program in read-only memory, or one that you put in by hand with the switches. It loaded the first block of the disk; that loaded `/boot`, and that loaded `/unix`. You typed both names | UEFI (before, the BIOS), then a boot loader: GRUB or systemd-boot. It can start other systems too, and an older kernel |
 | **Kernel.** The one program that touches the hardware. It lets the other programs use the hardware, and shares it between them. | Linux, with the drivers of this computer only, all in one file of 10 MB | `/unix`, one file of 51 KB, also made for one computer | Linux, with thousands of drivers in separate files. It loads only those that the computer needs, so one kernel runs on all computers |
-| **init.** The first program that the kernel starts. It starts all the others. | sinit, `/etc/init` | `/etc/init` | systemd, which also watches them, and can start again those that fail |
+| **init.** The first program that the kernel starts. It starts all the others. | `/etc/init` | `/etc/init` | systemd, which also watches them, and can start again those that fail |
 | **Start script.** The list of commands that make the system ready. | `/etc/rc`, some 50 lines, one after the other | `/etc/rc`, 14 lines | No script, but systemd's units: small files, one for each service or task, which start side by side. Ubuntu has 470 |
 | **Login.** It asks for your name and password, and gives you a shell. | `getty` and `login` | `getty` and `login` | A graphical login, with PAM and logind. `getty` and `login` are on the other consoles |
 | **Stop script.** It stops the programs, and writes to the disk all that is still in memory. | `/etc/shutdown`, by `poweroff` | None: you typed `sync`, then stopped the machine | systemd, which stops each service in order |
@@ -178,7 +178,7 @@ why these programs are harmful. If a package needs one of them, look first for a
 for example among [those that suckless recommends](https://suckless.org/rocks/), then for another
 way to build it.
 
-- **systemd** and its parts (udev, logind, journald). sinit, `/etc/rc`, `hotplugd` and
+- **systemd** and its parts (udev, logind, journald). `init`, `/etc/rc`, `hotplugd` and
   `login` do their work. libudev-zero answers the programs that ask for udev.
 - **D-Bus.** `sndiod`, `btd` and `notify-send` do the work of the programs that spoke on it. Firefox
   does not start without its library, so our recipe makes one that says that there is no bus.
@@ -209,7 +209,7 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 254 lines, and its `cmake` 760, where v7's had 42 and 144, and it joins 99 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 254 lines, and its `cmake` 760, where v7's had 42 and 144, and it joins 95 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 

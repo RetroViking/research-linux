@@ -1,0 +1,24 @@
+.TH HOTPLUGD 8
+.SH NAME
+hotplugd \- tell of the devices that come and go
+.SH SYNOPSIS
+.B /etc/hotplugd
+.SH DESCRIPTION
+.I Hotplugd,
+which
+.IR rc (8)
+starts,
+reads the kernel's device events,
+and runs
+.IR hotplug (8)
+for each, as root,
+with the event's variables in its environment
+(ACTION, SUBSYSTEM, DEVNAME, DEVPATH, ...);
+then, unless
+.I hotplug
+failed, it passes the event on to the programs that watch for devices,
+such as X,
+through libudev-zero.
+As it starts, it has the kernel send an event for every device already there.
+.SH "SEE ALSO"
+hotplug(8), rc(8)

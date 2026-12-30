@@ -359,11 +359,13 @@ themselves, or by `git rebase --skip`.
 
 ## The commands of ubase
 
-`ubase` asks `mount`, `umount`, `login`, `su`, `passwd`, `getty`, `dmesg` and `who` what they must answer: 27 questions in
-our system, booted by `uml/ask`, and 25 that end in a password, where a copy of `/etc` covers the real one for the test
-alone. It takes 15 seconds, and prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and
-`etc` of a directory: run it on them before they are installed, as nobody can log in without these. They are ours since
-2026-12-30, so no maker sees a fault before we do. On that day the old ones failed 19 of the 48.
+`ubase` asks the commands of `cmd/ubase` what they must answer, in three places at once. Most of the questions go to our
+system, booted by `uml/ask`: to `init`, `mount`, `pgrep` and others. 25 end in a password, where a copy of `/etc` covers the
+real one for the test alone. And `sdhcp` and `hotplugd` run in a kernel of their own, with a cable of two ends: at the other
+one sits a server that answers, or not, or talks nonsense, while the link comes and goes. It takes some 30 seconds, and
+prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and `etc` of a directory: run it on
+them before they are installed, as nobody can start the computer or log in without these. Not in `/tmp`, which takes no
+setuid program. They are ours since 2026-12-30, so no maker sees a fault before we do.
 
 ## Mail
 

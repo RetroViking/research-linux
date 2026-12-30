@@ -1,0 +1,65 @@
+.TH SDHCP 8
+.SH NAME
+sdhcp \- get an address from the network
+.SH SYNOPSIS
+.B /etc/sdhcp
+[
+.B \-dfi
+] [
+.B \-e
+program ] [
+.B \-m
+metric ] [ interface ] [ client-id ]
+.SH DESCRIPTION
+.I Sdhcp
+asks the network on the
+.I interface,
+eth0 if none is named, for an address,
+and gives it to the interface, with the way out to the other networks.
+It goes on in the background once it has one,
+and asks for more time before the lease ends.
+.PP
+Without a link it waits for one,
+and when the link comes back, as after a switch of the radio or with a cable,
+it asks anew, since that may be another network.
+Where nobody answers, it asks again after 1, 2, 4 and 8 seconds, and then every 16.
+.PP
+The options are:
+.TP
+.B \-d
+Leave /etc/resolv.conf as it is.
+Otherwise the name server of the network goes into it,
+between /etc/resolv.conf.head and /etc/resolv.conf.tail, if they are there.
+.TP
+.BI \-e " program"
+Run this command each time that there is an address, or more time for it.
+It finds SERVER, CLIENT, MASK, ROUTER and DNS in its environment:
+who gave the address, the address itself, and what else came with it.
+.TP
+.B \-f
+Stay in the foreground.
+.TP
+.B \-i
+Leave the interface as it is.
+.TP
+.BI \-m " metric"
+Of two interfaces with a way out, the kernel takes the one with the lowest metric.
+It is 0 without this option.
+.PP
+A server knows a computer by the
+.I client-id,
+or else by the number of its network card.
+.PP
+.I Hotplug
+starts one for each card, and ends it when the card goes.
+On SIGTERM it gives the address back.
+.SH FILES
+/etc/resolv.conf
+.SH "SEE ALSO"
+ip(8), hotplugd(8), wpa_supplicant(8)
+.br
+RFC 2131, Dynamic Host Configuration Protocol
+.SH BUGS
+It knows only IPv4. IPv6 needs no such program: the kernel hears of its address by itself.
+.br
+After the lease has ended without an answer, the interface keeps the address.
