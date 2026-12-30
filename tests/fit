@@ -1,0 +1,58 @@
+#!/bin/sh
+# the kernel's recipe as install runs it, on the notes that Arch would leave on
+# another computer, a desktop of AMD's, and up to the build: what is wrong
+cd /usr/src/sys/src || exit
+case `git status --porcelain` in
+?*)	echo "fit: $PWD has changes that are not committed" 1>&2
+	exit 1
+esac
+t=`mktemp -d`
+trap 'git clean -ffdxq; rm -r $t' 0
+trap 'exit 1' 1 2 15
+PATH=/usr/lib/build:$PATH MAKEFLAGS=-j2 D=$t/new
+export PATH MAKEFLAGS
+
+mkdir $t/iso
+a=https://gitlab.archlinux.org/archlinux/packaging/packages/linux
+curl -fsSLo $t/iso/config $a/-/raw/main/config.x86_64 || exit
+for i in amdgpu amdxcp drm_exec gpu_sched drm_buddy ttm i2c_algo_bit \
+	drm_display_helper video wmi iwlmvm iwlwifi mac80211 cfg80211 \
+	bluetooth btusb btintel nvme nvme_core igb k10temp i2c_piix4 \
+	aesni_intel snd_hda_intel snd_hda_codec_alc882 snd_hda_codec_atihdmi
+do	echo $i 1 0
+done >$t/iso/lsmod
+echo iwlwifi-cc-a0-77.ucode >$t/iso/loaded
+
+# without libelf, which only the build wants
+for i in build fit
+do	sed "s|/iso|$t/iso|g
+		s|/etc/drivers|$t/drivers|g
+		s|\.\./obj|$t/obj|
+		s|\. \.\./fit|. $t/fit|
+		s/^doas //
+		/^	# libelf,/,/^	)/d" ../$i >$t/$i
+done
+. $t/build
+make() {
+	case $1 in
+	headers)	exit
+	esac
+	command make "$@"
+}
+# not before a || or in an if, where set -e is not heard
+(set -e; build) >$t/log 2>&1
+case $? in
+0)	;;
+*)	echo 'fit: it stopped:'
+	tail -5 $t/log
+	exit 1
+esac
+for i in DRM_AMDGPU IWLMVM BLK_DEV_NVME IGB SND_HDA_INTEL
+do	grep -qx CONFIG_$i=y $t/drivers || echo "fit: $i is not found"
+	grep -qx CONFIG_$i=y $t/obj/.config || echo "fit: no $i in the kernel"
+done
+# nor may this laptop's be there
+for i in DRM_I915 ATH9K R8169
+do	grep "^CONFIG_$i=" $t/obj/.config
+done
+test -s firmware/iwlwifi-cc-a0-77.ucode || echo 'fit: the firmware is not there'

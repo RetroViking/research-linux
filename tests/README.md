@@ -219,6 +219,12 @@ time, for the 500 MB of Arch's image and the release, which it keeps in `dir`, o
 `~/local/var/cache/install`: delete that after. Not in `/tmp`, which is
 RAM, and which its 3 GB fill. Only the kernel is not built.
 
+`fit` runs that part, the kernel's recipe as `install` has it run, on the notes that Arch would leave on another computer, a
+desktop of AMD's: the search for its drivers, `/etc/drivers`, its firmware and the whole configuration, up to the build. It
+prints what is wrong, in 30 seconds. Run it after a change to `sys/build`, `sys/fit` or `sys/streamline`, after a release of
+the kernel, and when a tool of the builds goes. It is here because `install` could build no kernel for four days, as `bison`
+had left on 2026-12-26 and `fit` still asked for it, and nothing said so.
+
 `uml/vm 'command' ...` starts the real kernel, by UEFI, in QEMU, which emulates the whole computer, and then your login, X,
 `dwm` and the bar, on copies, with `home/local` for a home. It opens a terminal, runs the commands there, turns the computer
 off, and prints what they answered. So a new kernel, X, `profile` or `xinitrc` waits for no restart of the user's, and never

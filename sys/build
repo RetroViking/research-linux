@@ -15,6 +15,8 @@ build() {
 	i=https://github.com/intel
 	i=$i/Intel-Linux-Processor-Microcode-Data-Files/raw/main
 	curl -fsSLo whence $l/WHENCE
+	# for each make, those of fit too: the kernel asks for bison
+	MAKEFLAGS="$MAKEFLAGS YACC=yacc"
 	# the first of two lines on one option counts
 	first='!n[$1 == "#" ? $2 : $1]++'
 	test -d /iso && . ../fit
@@ -54,11 +56,11 @@ build() {
 	mkdir -p $KBUILD_OUTPUT
 	awk -F'[ =]' "$first" /etc/drivers ../config >$KBUILD_OUTPUT/.config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 \
-		make YACC=yacc olddefconfig
+		make olddefconfig
 	# first, as a tool of its own asks for them by /usr/include/linux,
 	# which is a link to here
 	make headers
-	make YACC=yacc LIBELF_FLAGS=-I$e/libelf \
+	make LIBELF_FLAGS=-I$e/libelf \
 		LIBELF_LIBS="$e/libelf/libelf.a $e/lib/libeu.a -lz"
 
 	mkdir $D/boot
