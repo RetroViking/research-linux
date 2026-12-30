@@ -9,9 +9,11 @@ os.chdir("/usr/src/tests")
 # bash's own say kill: usage: kill, and old: usage: halt is a comparison
 # 200, as a page printed on one line is no refusal
 # and b.invalid is an address, of the domain that nobody can have
+# a shell in the scratch directory that names no line is one that a test types to
 odd = re.compile(r"""^usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ usage:\ \2\b
-	| ^(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
+	| ^(?!\S*/scratchpad/[^:\s]*:\ [^:\s]+:\ not)
+		(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
 	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ parameter\ ')|unrecogni[sz]ed)
 	""", re.M | re.I | re.X)
 
@@ -78,8 +80,9 @@ for f in files:
 
 # a result can be a file that says usage: so the command must have the name,
 # and where a command stands, as elsewhere it is a word that was looked for
-start = r"""(?:^|[|;&({`"'!]|\b(?:do|then|else|if|while|until|time|doas|xargs|exec|env|command|setsid|nohup)\s)""" \
-	r"\s*(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*"
+# a quote that opens one touches it, and after one that closes comes a word
+start = r"""(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|xargs|exec|env|command|setsid|nohup)\s)\s*|["'])""" \
+	r"(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*"
 # and whoever asks a program for its usage gets it
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
