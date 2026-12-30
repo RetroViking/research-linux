@@ -189,7 +189,7 @@ echo "install: done: reboot, and log in as $user"
 		e=$?
 		test $e != 1
 	do	case $e,$x in
-		0,install:*|0,==*|0,*failed*|0,*override*)
+		0,install:*|0,==*|0,*failed*)
 			printf '\r\33[K%s\n' "$x"
 			l= SECONDS=0;;
 		0,*)	l=$x

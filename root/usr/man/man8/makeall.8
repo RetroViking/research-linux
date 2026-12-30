@@ -245,33 +245,31 @@ If its build fails, the others go on, and it has its turn again in the next run.
 What a recipe's build() gets by itself, as nsxiv's gets libexif, it gets anew each time:
 so the turns also bring the new releases of such parts.
 .SH "THE KERNEL"
-/usr/src/sys/config has only what differs from the kernel's own defaults.
-CONFIG_EXTRA_FIRMWARE in it names the firmware,
+Two files have its options, and only those that differ from the kernel's own defaults.
+/usr/src/sys/config is for every computer.
+/etc/drivers is for this one: the drivers of its devices.
+CONFIG_EXTRA_FIRMWARE in it names their firmware,
 which the build gets and puts in the kernel.
-To change an option, in /usr/src/sys/src:
+A driver for what is plugged in later, as a USB disk, is in config.
+.PP
+To change an option, write its line in one of the two, and run
+.IR "makeall sys" :
 .PP
 .nf
-	PATH=/usr/lib/build:$PATH
-	cp ../config .config
-	scripts/config \-e \fIoption\fP
-	make olddefconfig savedefconfig
-	cp defconfig ../config
+	CONFIG_USB_ACM=y
+	# CONFIG_USB_ACM is not set
 .fi
 .PP
-\-d in the place of \-e turns it off.
-Then read git diff ../config.
-If it has a new line that you did not write,
-the option that you turned off had kept another one on:
-turn that one off too, if nothing needs it.
+Where both files name an option, /etc/drivers decides.
 .PP
 If a new release changes the name of an option, the build stops,
 because the kernel's own tools would drop the driver and say nothing.
-Correct the name in config, or delete the line.
+Correct the name where it is, or delete the line.
 .PP
-On a new computer, sys/fit adds the drivers that the installation disk used.
+On a new computer, sys/fit writes /etc/drivers, from what the installation disk used.
 An option that is off in config is a decision, and fit does not turn it on,
 but for a menu that only holds drivers.
-The log calls that an override, and names what fit could not add.
+The log names what fit could not add.
 .PP
 CONFIG_CMDLINE has two options.
 ath9k.btcoex_enable=1 is of the Wi-Fi driver,

@@ -1,5 +1,5 @@
 # build runs this in src, when install left the ISO's notes in /iso
-# config gains the drivers of the modules the ISO loaded, and their firmware
+# /etc/drivers gets those of the modules the ISO loaded, and their firmware
 # streamline keeps too many options, as objects are shared
 # out go those whose driver, the first object of their line, wasn't loaded
 # and those config turns off, but a menu, which builds nothing (I2C_HID)
@@ -25,22 +25,22 @@ grep -rhE --include=Makefile --include=Kbuild --exclude-dir=arch \
 grep -Fxv -f /iso/out /iso/kept | grep -Fxv -f ../config |
 	sort -u >/iso/want || :
 # the firmware the ISO loaded, if it can be fetched
-o=`sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
+o=
 for f in `cat /iso/loaded`
-do	case " $o " in *" $f "*) continue; esac
-	case $f in
+do	case $f in
 	intel-ucode/*) curl -fsILo /dev/null $i/$f;;
 	*)	sed -n 's/^\(Raw\)\{0,1\}File: //p
 			s/^Link: \(.*\) -> .*/\1/p' whence | grep -Fxq "$f"
 	esac && o="$o $f" ||
 	echo "install: $f is nowhere to fetch: the kernel goes without it"
 done
-{	sed "s|^\(CONFIG_EXTRA_FIRMWARE=\).*|\1\"$o\"|" ../config
+{	echo "CONFIG_EXTRA_FIRMWARE=\"`echo $o`\""
 	cat /iso/want
-} >/iso/merged
+} | awk -F'[ =]' "$first" - ../config >/iso/merged
 cp /iso/merged .config
 make olddefconfig savedefconfig >/dev/null
-cp defconfig ../config
+grep -Fxv -f ../config defconfig >/iso/drivers
+doas cp /iso/drivers /etc/drivers
 # for the log: the drivers left out, as an option they need is off
 # one with no prompt was never yours to turn on
 grep -v ' is not set$' /iso/merged >.config

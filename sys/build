@@ -15,8 +15,10 @@ build() {
 	i=https://github.com/intel
 	i=$i/Intel-Linux-Processor-Microcode-Data-Files/raw/main
 	curl -fsSLo whence $l/WHENCE
+	# the first of two lines on one option counts
+	first='!n[$1 == "#" ? $2 : $1]++'
 	test -d /iso && . ../fit
-	for f in `sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' ../config`
+	for f in `sed -n 's/^CONFIG_EXTRA_FIRMWARE="\(.*\)"/\1/p' /etc/drivers`
 	do	case $f in
 		intel-ucode/*) u=$i/$f;;
 		*)	u=$l/$f
@@ -50,7 +52,7 @@ build() {
 	# KBUILD_BUILD_USER, or it runs whoami, which is not here
 	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
-	cp ../config $KBUILD_OUTPUT/.config
+	awk -F'[ =]' "$first" /etc/drivers ../config >$KBUILD_OUTPUT/.config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 \
 		make YACC=yacc olddefconfig
 	# first, as a tool of its own asks for them by /usr/include/linux,

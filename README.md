@@ -209,7 +209,6 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
-| **The hardware of one computer** | `sys/config` names its drivers. `install` writes it, but in a file that all computers share. So two of them cannot follow one repository yet. |
 | **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 252 lines, and its `cmake` 695, where v7's had 42 and 144, and it joins 98 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
@@ -391,14 +390,16 @@ you do not lose that change. To run a command at set times, add a line to `root/
 in the same way: `cron` sees the change within a minute. Your own settings are in
 `~/local/etc`. Edit them there.
 
-The people and the disks of your computer are in `/etc` alone, and `makeall` keeps them. To add a
-person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
+The people, the disks and the drivers of your computer are in `/etc` alone, and `makeall` keeps
+them. To add a person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
 [`man fstab`](root/usr/man/man5/fstab.5).
 
 ### To change the kernel
 
-`sys/config` names the drivers of your computer. `install` writes it with `sys/fit`, from what
-the ISO used. `man makeall` says how to change an option.
+`/etc/drivers` names the drivers of your computer, and their firmware. `install` writes it with
+`sys/fit`, from what the ISO used. The other options, the same for each computer, are in
+`sys/config`. To change one, write its line in one of the two, and run `makeall sys`: see
+`man makeall`.
 
 ### To undo a bad update
 
@@ -470,8 +471,7 @@ After the installation:
   `makeall <name>`. It also names each firmware file and driver that it could not add.
   linux-firmware does not have the sound firmware of Intel laptops since about 2019, for
   example.
-- **Commit** `sys/config` in `/usr/src`: `install` wrote it for your computer. Later, `makeall`
-  names the lines of `hier(7)` that are not true on it: correct them.
+- **Correct** the lines of `hier(7)` that are not true on your computer: `makeall` names them.
 - **Run `makeall mesa`**, if your graphics are not those of Intel's Haswell. Mesa then has the
   driver of your card, which its recipe finds, where `install` got the one of the computer that
   built it. Without its driver, X works, but slowly. AMD's (radeonsi) and Nvidia's (nouveau)

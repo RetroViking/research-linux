@@ -474,6 +474,9 @@ the kernel's messages
 .IP doas.conf
 who may run commands as root,
 .IR doas.conf (5)
+.IP drivers
+the kernel's, for the devices of this computer, and their firmware; written by install,
+.IR makeall (8)
 .IP e2fsck
 .IP fsck.fat
 .IP mkfs.fat
@@ -877,10 +880,10 @@ the release it was built from
 .IP ...
 once it has been built twice, old/, the version before, for makeall \-b
 .IP config
-the kernel's options that differ from its defaults
+the kernel's options that differ from its defaults, for every computer
 .IP fit
 .IP streamline
-add a new computer's drivers to config
+find a new computer's drivers, for /etc/drivers
 .IP obj/
 what the last build made, so that the next is short
 .RE
