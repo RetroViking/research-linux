@@ -220,8 +220,10 @@ This is how nsxiv has libexif:
 .PP
 Then the program finds it by itself, if it asks pkg-config,
 or takes it with \-I$I/usr/include and \-L$I/lib.
-What it says of its own places is as if it were installed in /,
+What is compiled into it speaks of its places as if it were installed in /,
 as libinput must know where its list of touchpads will be.
+Pkg-config, which is ours, says where it is now,
+as libxcb runs what xcb-proto has put into $I.
 Python's modules that only a build reads go into $I too, as mesa's do.
 .PP
 A new release of such a part comes with the next build of the program,

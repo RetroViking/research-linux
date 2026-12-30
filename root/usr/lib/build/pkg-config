@@ -40,10 +40,10 @@ do	n=$1 f= l=
 	done
 	case $f,$n in
 	?*,*)	# r where a recipe has put it, for std as if that were /
-		# but a variable says where something will be
-		r=${f%/pkgconfig/*} r=${r%/lib} r=${r%/usr}
-		case $v,`grep ^prefix= $f` in
-		?*,*|,prefix=$r*)	r=
+		r=${f%/*/pkgconfig/*} r=${r%/usr}
+		# tmp.: $D, of which a variable says where it will be installed
+		case `grep ^prefix= $f`,$v,$r in
+		prefix=$r*|*,?*,*/tmp.*)	r=
 		esac
 		# it is nearly shell
 		x=`sed -n -e "s|=/|=$r/|" -e 's/[\\"\`]/\\\\&/g
