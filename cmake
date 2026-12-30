@@ -105,12 +105,14 @@ latest() {
 	esac
 }
 
-# "ref commit"; 3.8a is a release, 2.0-rc1, 3.15.0a3, 2_46-branchpoint are not
+# "ref commit"; 3.8a is a release
+# 2.0-rc1, 3.15.0a3, 2_46-branchpoint and X's 1.32.901 are not
 release() {
 	# refs/original/refs/heads/master matches heads/master too
+	t='[0-9]([-_.][a-z]|[a-z][a-z0-9])[a-z0-9.]*|\.9[0-9]+'
 	l=`git ls-remote --sort=version:refname $1 "refs/$2" \
 	| grep "	refs/${2%%/*}/" \
-	| grep -Eiv '[0-9]([-_.][a-z]|[a-z][a-z0-9])[a-z0-9.]*(\^\{})?$'`
+	| grep -Eiv "($t)(\^\{})?\$"`
 	# v1.0^{}, the commit of tag v1.0, can sort after v1.0.1
 	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
 	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`

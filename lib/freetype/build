@@ -15,8 +15,7 @@ build() {
 	I=$D
 	h=https://github.com
 	f=https://gitlab.freedesktop.org/fontconfig/fontconfig
-	# 2.16.92 is a snapshot
-	t=`release $f.git 'tags/2.[0-9]*.[0-9]'` t=${t% *} t=${t##*/}
+	t=`release $f.git 'tags/2.[0-9]*'` t=${t% *} t=${t##*/}
 	unpack $f/-/archive/${t:?}/fontconfig-$t.tar.gz
 	unpack $h/harfbuzz/harfbuzz/archive/*.tar.gz
 	unpack $h/fribidi/fribidi/archive/v*.tar.gz

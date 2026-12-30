@@ -1,17 +1,15 @@
-# main, for TearFree
 # Xvfb is for Claude's tests
 # no setuid wrapper: it drops root anyway where the GPU has a kernel driver
 # built-ins, as there are no X fonts
 # rm: the quirks are of the driver evdev, of Xen and of Apple's ARM
 # static: or its parts would want what they need themselves named again
 git=https://gitlab.freedesktop.org/xorg/xserver.git
-ref=heads/main
+ref='tags/xorg-server-*'
 deps='libdrm mesa libX11 libressl zlib python yacc'
 conf='
 	-Dprefer_static=true
 	-Dxorg=true -Dxnest=false
 	-Dglamor=true -Dsystemd_logind=false
-	-Dxwayland=false
 	-Dxkb_dir=/usr/lib/xkb -Dxkb_output_dir=/tmp
 	-Dxkb_bin_dir=/bin
 	-Dlog_dir=/tmp -Ddefault_font_path=built-ins
@@ -35,9 +33,8 @@ build() {
 	do	unpack https://www.x.org/releases/individual/$p-*.tar.xz
 	done
 	unpack https://www.freedesktop.org/software/libevdev/libevdev-*.tar.xz
-	# 1.32.901 is a release candidate
 	g=https://gitlab.freedesktop.org
-	for p in 'libinput/libinput 1.[0-9]*.[0-9]' \
+	for p in 'libinput/libinput 1.[0-9]*' \
 		'xorg/driver/xf86-input-libinput xf86-input-libinput-1.*' \
 		'xkeyboard-config/xkeyboard-config xkeyboard-config-2.*'
 	do	t=`release $g/${p% *}.git "tags/${p#* }"` t=${t% *} t=${t##*/}
