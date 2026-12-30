@@ -147,12 +147,12 @@ to see the difference show.
   unless you say, and `OUT` where the first two pictures that differ go.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
-  some 7,000 in a minute. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls` and `find`, all in one
-  boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
+  some 7,000 in a minute. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and
+  `nroff`, all in one boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
   filters that have nothing to do, and must give back each byte. For the others it is GNU's commands,
   whose source it gets, and makes once, in four
   minutes, and for `awk` GNU's, by `try`. Run it after each change to sbase, to OpenBSD's programs or to musl, and
-  after a release of theirs or of `awk`. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
+  after a release of theirs, of `awk` or of `nroff`. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
   `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
   them wrongly, and some lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
 
@@ -216,7 +216,8 @@ and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable 
 that. It boots both, logs in as the new user, and says what is wrong. Run it after a change to `install`,
 `init`, `rc` or the way packages are sent. It takes some five minutes, and two more the first
 time, for the 500 MB of Arch's image and the release, which it keeps in `dir`, or else in
-`~/local/var/cache/install`: delete that after. Not in `/tmp`, which is RAM, and which its 3 GB fill. Only the kernel is not built.
+`~/local/var/cache/install`: delete that after. Not in `/tmp`, which is
+RAM, and which its 3 GB fill. Only the kernel is not built.
 
 `uml/vm 'command' ...` starts the real kernel, by UEFI, in QEMU, which emulates the whole computer, and then your login, X,
 `dwm` and the bar, on copies, with `home/local` for a home. It opens a terminal, runs the commands there, turns the computer

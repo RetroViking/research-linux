@@ -338,6 +338,52 @@ def tree():
 		'find d %s -print | sort' % x, 'find d %s -exec echo {} \\; | sort' % x,
 		'find d %s | sort' % x])
 
+# a page of roff: macros call only those before them, or v7's would go on for ever
+# not asked: \|, \n(.u, which is 2 after .fi in v7, .tl and .ne before any text,
+#	and \n+x after .if, which v7's counts where it is not taken too
+def roff():
+	W = '''a an the of file. programs understanding implementation (see it!
+		"quoted" system. x \\fIslanted\\fR \\fBbold\\fP \\*s \\*(st \\nx \\n(yy \\n+x
+		\\w'abc'u \\h'3'x \\0 a\\ b \\e \\&. 3\\-4 z\\zy \\l'5' \\o'ab' in-line
+		com\\%pilers \\& run\\c \\k(kk \\n(kk \\n(.i \\n(.l'''.split()
+	n = lambda *a: str(R.randint(*a))
+	pm = lambda *a: C(['', '+', '-']) + n(*a)
+	def words(most=14):
+		return ' '.join(C(W) for _ in range(R.randint(1, most)))
+	macros = []
+	def request(deep=0):
+		k = C([lambda: words(), lambda: words(), lambda: words(40), lambda: ' ' + words(),
+			lambda: '', lambda: '.br', lambda: '.sp ' + C(['', '2', '1', '0']),
+			lambda: '.in ' + C(['', pm(0, 9)]), lambda: '.ti ' + pm(0, 9),
+			lambda: '.ll ' + C(['', n(20, 70), pm(1, 5)]), lambda: '.ce ' + C(['', '2']),
+			lambda: C(['.nf', '.fi', '.na', '.nh', '.hy', '.ad', '.ns', '.rs']),
+			lambda: '.ad ' + C('lrcbn'), lambda: '.ul ' + C(['', '2']),
+			lambda: '.ds s ' + words(3), lambda: '.ds st "' + words(3),
+			lambda: '.as s ' + words(2), lambda: '.nr x ' + pm(0, 9) + C(['', ' 2']),
+			lambda: '.nr yy ' + C(['\\nx*2+1', '(3+\\nx)/2', '7%4', '\\nx>3', '3:0', '1&0']),
+			lambda: '.af x ' + C(['1', '01', 'i', 'I', 'a', 'A']),
+			lambda: '.ta ' + C(['8 16 24', '10 20R 30C', '5 +5 +5']),
+			lambda: words(2) + '\t' + words(2) + '\t' + words(2),
+			lambda: C(['.tc _', '.tc', '.lc .', '.lc']), lambda: '.tl ' + C(["'a'%'b c'", "'\\*s''x'"]),
+			lambda: '.ls ' + C(['', '2']), lambda: '.ne ' + n(1, 5), lambda: '.tr ' + C(['xX', 'ab', 'x']),
+			lambda: '.nm ' + C(['1', '1 2', '+3 5', '']), lambda: '.nn 2', lambda: '.it 1 ' + C(macros + ['xx']),
+			lambda: '.if ' + C(['t', 'n', 'o', 'e', '\\nx>2', '!\\nx', "'\\*s'a'", '!n']) + ' ' + C(['.br', words(3)]),
+			lambda: '.ie \\nx>2 ' + words(2) + '\n.el ' + words(2),
+			lambda: '.if n \\{\\\n' + request(1) + '\n' + request(1) + ' \\}',
+			lambda: '.' + C(macros or ['xx']) + ' ' + C(['', words(3), '"two words" one']),
+			lambda: C(['.bp', '.fl', '.ev 1\n' + words() + '\n.br\n.ev']),
+			lambda: '.di dd\n' + words(30) + '\n.br\n.di\n.nf\n.dd\n.fi',
+			lambda: '.ig\n' + words() + '\n..'])
+		return k()
+	t = ['.pl ' + n(12, 30), '.ds s one', '.ds st two words', '.nr x 3 1', 'Text']
+	for m in ['PP', 'aa', 'B'][:R.randint(0, 3)]:
+		b = [x for x in (request(1).replace('.bp', '.br') for _ in range(R.randint(1, 3))) if '\n' not in x]
+		t += ['.de ' + m] + b + C([[], ['\\$1 \\\\$2 \\n(.$']]) + ['..']
+		macros.append(m)
+	t += [request() for _ in range(R.randint(3, 14))]
+	return {'f': re.sub(r'(?m)^(\.(if|ie|el) .*)', lambda m: m[0].replace('\\n+x', 'x'),
+		'\n'.join(t)) + '\n'}, 'nroff f | col -bx'
+
 # GNU's own names for these, and the ones that a judge needs beside them
 GNU = '''basename cat chmod cksum comm cp cut dd dirname env expand expr fold
 head join ln ls mkdir mv od paste printf readlink rm rmdir sort split tail
@@ -420,7 +466,7 @@ def upto(s):
 	l = s.split('\n')
 	return l[:next((i for i, x in enumerate(l) if x[:1] == '?'), len(l))]
 
-V7 = [ed, rev, col, cmp, wc, tee, tree]
+V7 = [ed, rev, col, cmp, wc, tee, tree, roff]
 ALL = [sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
 	od, printf, test, chmod, dd, names, files, rounds, same, awk]
 LETTERS = str.maketrans({'o': '€', 'f': 'ф'})
