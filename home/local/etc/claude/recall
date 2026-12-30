@@ -110,6 +110,8 @@ hook || FNR == 1 { etc = build = 0 }
 {
 	gsub(/\\[();]/, " ")
 	gsub(/ -(exec|ok) /, " -exec\n/bin/")
+	# a|b) is a pattern of case, and joins no commands
+	gsub(/[^ \t\n;|&()`]+([|][^ \t\n;|&()`]+)+[)]/, " ")
 	# a blank after it: this backquote closes, and the command goes on
 	gsub(/`[ \t]+/, "`\"\" ")
 	gsub(/[ \t]*[|;&(`{\n]+[ \t]*/, "\n")

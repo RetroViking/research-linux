@@ -49,6 +49,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^tail (-[^ ]+ )*-[a-zA-Z]*[qvsF]	tail -q f	tail has only -f, -c, -m, -n and -r, and takes no -q: one tail for each file
 ^(mke2fs|mkfs[.]ext[234])( |$)	command -v mke2fs	not here: tests/uml/mke2fs makes an ext4 for the trials, and /etc/mkfs.fat a FAT
 ^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound
+^[^ ]*v7_shell/sh -[a-z]*n	printf 'while read x\ndo :\ndone\n' >w; ~/local/src/v7_shell/sh -n w & sleep 1; ! kill -9 $!	v7's shell with -n never ends at a while read, as it runs nothing: run the script in it, by WITH of tests/compare/script
 tree /|/usr	test `find /usr -print | head -9000 | grep -c .` -lt 9000	the sources too, 170,000 files: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
 tree /usr/src(/cmd|/lib)?	test `find /usr/src/cmd -print | head -9000 | grep -c .` -lt 9000	170,000 files, nearly all of other people: in /usr/src, git grep searches ours at once, and git -C lib/mesa/src grep one package
 tree /usr/src/sys(/src(/[a-z]+)?|/obj)?	test `find /usr/src/sys -print | head -9000 | grep -c .` -lt 9000	the kernel, 90,000 files: name one small directory of it, as kernel/sched
