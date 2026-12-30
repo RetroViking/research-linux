@@ -5,4 +5,4 @@ ref=heads/master
 static=musl
 # absent: it then knows /dev/stdin by itself, as rc makes only /dev/fd
 conf='--without-bash-malloc --enable-static-link bash_cv_dev_stdin=absent'
-rm='bin/bashbug lib/bash usr/include'
+rm=bin/bashbug
