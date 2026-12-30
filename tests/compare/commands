@@ -491,7 +491,9 @@ try:
 		make()
 	if not os.path.isfile(G + '/awk'):
 		gawk()
-	want = [g for g in V7 + ALL if not sys.argv[1:] or g.__name__ in sys.argv[1:]]
+	know = {g.__name__: g for g in V7 + ALL}
+	want = [know.get(c) or sys.exit(c + ': not here. These are: ' + ' '.join(know))
+		for c in sys.argv[1:] or know]
 	# all of v7's in one boot, beside the others
 	old = [g() + ('C',) for g in V7 if g in want
 		for _ in range(N if g is ed else N // 5)]
