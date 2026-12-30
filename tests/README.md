@@ -65,7 +65,8 @@ in its place. A search of such a tree may run in the background. `style` asks it
 
 Until 2026-12-27 it only put a note beside the result, and half of its notes were false alarms: Claude passed them
 over, and searched the whole disk again in each session, 150 minutes in eleven days. So a new line has to be right
-wherever it matches. To try a change of `recall`, give it the commands of old transcripts, and read what it refuses.
+wherever it matches. To try a change of `recall`, give it the commands of old transcripts, and read what it refuses now and
+did not before, or the other way round: each as `{"command":"..."}`, on its input, as it takes a file for a script.
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
 else since test 06 was last done. It also runs each proof: one that no longer fails is a line to

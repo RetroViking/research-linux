@@ -1,7 +1,7 @@
 # what Claude types from habit, and fails here, often without a word
 # most typed first: a pattern for awk, a proof, and what to type, with tabs between
 # ^ is where a command starts; ^/bin/ is not for the shell tool, whose grep and find are its own,
-# \n is for that tool alone, and \001 a ( or | in quotes
+# \n is for that tool alone, \001 a ( or | in quotes, and \002 the () of a function in a script
 # after !~ comes what makes the command right
 # and so does a PATH with /etc, or /usr/lib/build, where what to type says it is there
 # the proof fails for as long as the line is true, beside a file f that has the lines a and b
@@ -45,6 +45,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
 ^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's, though /usr/lib/build/find does
 ^sh (-[a-z]+ )*[^ ]*tests/(compare/(commands|cuts|shells)|uml/(ask|install|vm)|v7/ask|learn/try|firefox|headers|libs|mail|mtpfs|pages|reruns|vis)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
+^[a-zA-Z_][a-zA-Z0-9_]*[-+.:@][^ ]*\002	sh -c 'c++() { :; }'	dash takes no function with a + - or . in its name, as c++ or notify-send: a stand-in for such a command is a script of that name, in a directory that PATH has first
 ^tail (-[^ ]+ )*-[a-zA-Z]*[qvsF]	tail -q f	tail has only -f, -c, -m, -n and -r, and takes no -q: one tail for each file
 ^(mke2fs|mkfs[.]ext[234])( |$)	command -v mke2fs	not here: tests/uml/mke2fs makes an ext4 for the trials, and /etc/mkfs.fat a FAT
 ^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound

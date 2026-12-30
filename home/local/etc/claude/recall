@@ -8,6 +8,8 @@ BEGIN {
 	FS = "\t"
 	push = "\n(/bin/)?git([ \t]+-[Cc][ \t]+[^ \t\n]+)*[ \t]+"
 	push = push "push([ \t\n)]|$)"
+	# a function in a script: dash takes fewer names for one than bash
+	named = "[ \t]*[(][)][ \t]*[{(]"
 	# what walks a tree, and by which option
 	walks["find"] = walks["du"] = ""
 	walks["ls"] = " -[a-zA-Z]*R"
@@ -88,6 +90,7 @@ hook {
 }
 !hook {
 	sub(/^[ \t]+/, " ")
+	gsub(named, "\002\n")
 	$0 = held $0
 	held = sub(/\\$/, "") ? $0 : ""
 	if (held) next
@@ -100,6 +103,8 @@ hook || FNR == 1 { etc = build = 0 }
 {
 	gsub(/\\[();]/, " ")
 	gsub(/ -(exec|ok) /, " -exec\n/bin/")
+	# a blank after it: this backquote closes, and the command goes on
+	gsub(/`[ \t]+/, "`\"\" ")
 	gsub(/[ \t]*[|;&(`{\n]+[ \t]*/, "\n")
 	$0 = "\n" $0
 	b = "do|then|else|if|while|until|!|time|[A-Za-z_]+=[^ \t\n]*"
@@ -140,6 +145,7 @@ function question(	c, l, s) {
 
 # in a script, grep and find are the system's
 function own(s) {
+	gsub(named, "\002\n", s)
 	gsub(/(grep|find) /, "/bin/&", s)
 	gsub(/[ef]\/bin\/grep/, "egrep", s)
 	gsub(/\/\/bin\//, "/", s)
