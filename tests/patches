@@ -16,7 +16,7 @@ do	p=${f##*/}
 	l="$l $f/*.patch"
 	(
 	# url can name the git, and so can ver, as it asks it for its tags
-	h=HEAD in=
+	h=HEAD dir=
 	case $p in
 	binutils)	u=https://sourceware.org/git/binutils-gdb.git;;
 	dash)	u=https://git.kernel.org/pub/scm/utils/dash/dash.git;;
@@ -26,7 +26,7 @@ do	p=${f##*/}
 		u=https://git.savannah.gnu.org/git/$p.git;;
 	# the piece of it that has a patch, in a directory of its own there
 	libX11)	u=https://gitlab.freedesktop.org/xorg/lib/libxcursor.git
-		in=libXcursor/;;
+		dir=libXcursor/;;
 	openbsd)	u=https://github.com/openbsd/src;;
 	sndio)	u=https://github.com/ratchov/sndio;;
 	sys)	u=https://github.com/torvalds/linux;;
@@ -60,16 +60,21 @@ do	p=${f##*/}
 	b=`git -C $s rev-parse upstream` m=`git -C $s rev-parse master`
 	# one by one, as makeall replays them: those that upstream has fall away
 	c=`git rev-parse FETCH_HEAD`
-	if [ "$in" ]
-	then	git read-tree --prefix=$in $c
+	if [ "$dir" ]
+	then	git --work-tree=. read-tree --prefix=$dir $c
 		c=`git write-tree --missing-ok | xargs git commit-tree -m x`
 	fi
 	new=$c
 	for m in `git rev-list --reverse $b..$m`
-	do	t=`git merge-tree \
-			--write-tree --name-only \
-			--no-messages --merge-base=$m^ $c $m 2>err`
-		case $? in
+	do	# twice, as a server can fail for a moment
+		for i in 1 2
+		do	t=`git merge-tree \
+				--write-tree --name-only \
+				--no-messages --merge-base=$m^ $c $m 2>err`
+			r=$?
+			test $r -gt 1 || break
+		done
+		case $r in
 		0)	c=`git commit-tree -p $c -m $m $t`;;
 		1)	echo "$p: conflict:" `echo "$t" | sed 1d`
 			exit;;
