@@ -2,13 +2,15 @@
 # rm: servers, what Perl, Python and Tcl run, and pages on git's insides
 # or that only name another page
 # http-fetch is for servers with packfile URIs, and git advises against ftp
-# none of mergetool's 23 programs is here
+# and filter-branch; only lists want quiltimport and request-pull
+# not here: mergetool's 23 programs, GnuPG for verify-*, git's help in HTML
 # our patch gives the work of envsubst to the shell
 git=https://github.com/git/git
 ref='tags/v2.*'
 deps='curl zlib'
 x='cvsserver daemon http-backend shell imap-send instaweb archimport cvsimport
-	cvsexportcommit svn send-email p4'
+	cvsexportcommit svn send-email p4
+	filter-branch quiltimport request-pull web--browse'
 rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man1/gitk.1 usr/man/man1/git-gui.1
 	usr/man/man1/git-citool.1 usr/man/man1/gitweb.1
@@ -16,7 +18,9 @@ rm="usr/lib/git-core/templates/hooks bin/scalar usr/lib/git-core/scalar
 	usr/man/man5/gitformat-* usr/man/man5/gitprotocol-*
 	usr/man/man1/git-*--* usr/man/man1/git-remote-*
 	usr/man/man1/git-stage.1 usr/man/man1/git-init-db.1
-	usr/man/man1/git-fsck-objects.1
+	usr/man/man1/git-fsck-objects.1 usr/man/man1/git-whatchanged.1
+	usr/man/man1/git-verify-*.1 usr/man/man7/gitnamespaces.7
+	usr/man/man7/gitremote-helpers.7 usr/man/man7/gitcore-tutorial.7
 	usr/man/man7/gitpacking.7 usr/man/man7/gittutorial-2.7
 	usr/man/man7/gitcvs-migration.7 usr/lib/git-core/mergetools
 	usr/lib/git-core/git-mergetool* usr/lib/git-core/git-difftool--helper
