@@ -100,7 +100,7 @@ What takes the place of a function:
 - An address, and the text of a file that a recipe writes, may be over 80 columns.
 - st's transparency and dwm's tray, at the user's word: nothing here uses them today.
 - Options that turn off a library that is not here, but could come for another package (curl's brotli, imlib2's formats): libinput once found vis's Lua, and wanted it.
-- The 20 lines that `v7/ask` and `uml/ask` share: a module for both would be longer. So with the tests: seven of them hold a terminal by `pty`, and four start an Xvfb, each in a few lines of its own, in two languages.
+- The 20 lines that `v7/ask` and `uml/ask` share: a module for both would be longer. So with the tests: seven of them hold a terminal by `pty`, each in a few lines of its own. Four started an Xvfb so too, until 2026-12-31: `tests/hidden` came for what Claude types by hand, and two of them use it.
 - `htoprc`, which htop writes itself.
 - `ch`'s arithmetic. sndioctl adds and subtracts by itself, and would need no lock, but then the steps fall between whole percents.
 - `--localstatedir` and `--runstatedir` in `std`: no package here uses either any more. They are two of the row that puts GNU's tree onto ours.

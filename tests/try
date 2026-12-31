@@ -57,12 +57,9 @@ is 'a package beside it' 'jq*onig*' sh -c '$T jq,oniguruma-dev --version
 	ls try/jq,oniguruma-dev/usr/include'
 
 # a script of its packages compiles its settings
-is 'a window of GTK' '*pypi - Mousepad*' sh -c 'mkfifo d
-	Xvfb -displayfd 3 -screen 0 800x600x24 3>d 2>/dev/null &
-	x=$!
-	read n <d
-	DISPLAY=:$n i=0
-	export DISPLAY
+is 'a window of GTK' '*pypi - Mousepad*' sh -c 't=$XDG_CACHE_HOME
+	. /usr/src/tests/hidden
+	XDG_CACHE_HOME=$t i=0
 	$T mousepad /usr/src/home/local/bin/pypi &
 	until	w=`xdotool search --onlyvisible --class mousepad` ||
 		test $i = 40
@@ -70,7 +67,7 @@ is 'a window of GTK' '*pypi - Mousepad*' sh -c 'mkfifo d
 		i=`expr $i + 1`
 	done
 	xdotool getwindowname `echo $w | sed "s/ .*//"`
-	kill $! $x'
+	kill $!'
 
 is 'what nobody ran for a month' try/zsh sh -c 'mkdir try/old
 	touch -t 202001010000 try/old

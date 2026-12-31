@@ -76,7 +76,11 @@ export FONTCONFIG_FILE XDG_DATA_DIRS
 exec doas unshare -m sh -ec '
 	cd $1
 	/etc/mount -B -R /ours ours 2>/dev/null || /etc/mount -B -R / ours
-	/etc/mount -B $2 .$2
+	: there is no more to do for a home in /tmp, which is ours
+	case $2 in
+	/tmp/*)	;;
+	*)	/etc/mount -B $2 .$2
+	esac
 	u=$3
 	shift 3
 	exec chroot . /ours/bin/doas -u $u /ours/bin/sh -c "$@"

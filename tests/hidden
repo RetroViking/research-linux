@@ -1,0 +1,26 @@
+# a screen that nobody sees, for the shell that reads this, until it ends
+# with a home of its own, so that no file, message or sound is yours
+# it sets h, and traps: read it first
+h=`mktemp -d`
+mkfifo $h/d
+# it picks a display, and says which on 3 once it is ready
+Xvfb -displayfd 3 -screen 0 ${SIZE:=1366x768}x24 -crtcs 1@$SIZE -noreset \
+	3>$h/d >/dev/null 2>&1 &
+trap "kill $!; wait $!; rm -rf $h" 0
+trap 'exit 1' 1 2 15
+read DISPLAY <$h/d
+# what led into your home leads into this one
+for h in `env | sed -n "/PWD=/d; /^PATH=/d; s|=$HOME|=$h|p"` \
+	DISPLAY=:$DISPLAY XDG_RUNTIME_DIR=$h TMPDIR=$h AUDIODEVICE=none
+do	export $h
+	case $h in
+	XDG_*)	mkdir -p ${h#*=}
+	esac
+done
+unset MAIL XAUTHORITY
+
+# a picture of it, into a file
+shot() {
+	ffmpeg -nostdin -v error -y -f x11grab -draw_mouse 0 -i $DISPLAY \
+		-frames:v 1 "$1"
+}

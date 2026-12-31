@@ -11,19 +11,11 @@ steps=`readlink -f "$3"`
 
 for v in old new
 do	(
-	P=`readlink -f "$1"` HOME=$T/$v
-	XDG_RUNTIME_DIR=$HOME SHELL=/bin/sh ENV= PS1='$ '
-	mkdir $HOME
-	cd $HOME
-	mkfifo d
-	: it picks a display, and says which on 3 once it is ready
-	Xvfb -displayfd 3 -screen 0 1366x768x24 -crtcs 1@1366x768 -noreset \
-		3>d 2>/dev/null &
-	x=$!
-	trap 'kill $x' 0
-	read n <d
-	DISPLAY=:$n n=0
-	export P HOME DISPLAY XDG_RUNTIME_DIR SHELL ENV PS1
+	P=`readlink -f "$1"` SHELL=/bin/sh ENV= PS1='$ ' n=0
+	export P SHELL ENV PS1
+	. ${0%/*}/../hidden
+	mkdir $T/$v
+	cd $T/$v
 	while read -r l
 	do	case $l in
 		''|:*)	continue
@@ -31,8 +23,7 @@ do	(
 		n=`expr $n + 1`
 		eval "$l" </dev/null >>log 2>&1
 		xdotool sleep ${W:-.15}
-		ffmpeg -nostdin -v error -f x11grab -draw_mouse 0 -i $DISPLAY \
-			-frames:v 1 $n.png
+		shot $n.png
 		printf '%s\n' "`cat $n.png log | cksum` $n $l"
 		>log
 	done <$steps >$T/$v.sums
