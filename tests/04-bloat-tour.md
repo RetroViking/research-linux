@@ -22,7 +22,7 @@ Megabytes count for nothing: the disk has a terabyte.
 
 ## Waits
 
-- *Last*, as it wants a restart: **one partition on this laptop** (2026-12-30). The system is still on the partition that was made for it beside Arch, which went the day after. It lies on the slowest 50 GB of the disk: 56 MB a second, where most of the free room beside the home has 75 to 88. (Do not promise much of it: Firefox, its libraries and its fonts, copied there and started from a cold disk, took 13 seconds, from 14, on 2026-12-31. The arm of the disk costs more than its speed.) And because of it `fstab` has two lines for the home, and the swap file a link, which no other computer has: `install` makes one partition. The move: copy the 8 GB of the system, take the two lines out, write its new place in the line of /, and build the kernel, which knows its root by that line since 2026-12-31. The firmware's own entry names the old one, and comes last: so it must go, or be made anew without a `root=`. Half an hour, one restart, and the old partition stays as it is until all is well, to go back to. Shall it be done?
+- *Last*: **the old partition of this laptop** (2026-12-31). That evening the system moved to the partition of the home, so that there is one, as `install` makes it. The 50 GB where it was are as they were, and `Research Linux, old kernel` starts them, until the next update of the kernel gives that name to the new system's. What shall become of them: room for the home, which wants `resize2fs`, by `try`, and a restart, or nothing?
 
 ## Three questions for each file
 
