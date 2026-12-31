@@ -33,8 +33,9 @@ doas /etc/dmesg -r | sed -n 's/^<[0-3]>/kernel: /p
 sed -n '/"fbdev"\|"vesa"\|lagging\|too slow/d
 	s/^\[.*\] (EE) /X: /p' $HOME/local/var/state/xorg/Xorg.0.log
 # what a change left for a start to prove, gone once it has nothing to say
+# not before that start: rc empties utmp, and login writes it
 f=$HOME/local/var/state/boot
-if [ -f $f ]
+if [ -f $f -a $f -ot /etc/utmp ]
 then	x=`sh $f 2>&1`
 	case $x in
 	'')	rm $f;;
