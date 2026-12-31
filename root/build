@@ -20,9 +20,9 @@ build() {
 	?*)	die root: you changed $e: \
 			put the change in $S/root/etc too, or undo it
 	esac
-	mkdir $D/dev $D/tmp
-	# 555, as the kernel has /proc and /sys
-	mkdir -m 555 $D/mnt $D/proc $D/sys
+	mkdir $D/dev $D/mnt $D/tmp
+	# 555, as the kernel has them
+	mkdir -m 555 $D/proc $D/sys
 	chmod 1777 $D/tmp
 	ln -s ../bin $D/usr/bin
 	# the kernel's headers are where its build makes them, as BSD's were
