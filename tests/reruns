@@ -44,7 +44,7 @@ if one:
 else:
 	files = glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True)
 	day = sys.argv[1] if sys.argv[1:] else \
-		[l[:10] for l in open("log") if l[11:18] == "06 done"][-1]
+		[l[:10] for l in open("log") if "qualityoflife done" in l][-1]
 # where a command starts, as each of these can be a name given to another
 walk = re.compile(r"""(?:^|[|;&({`]|\b(?:do|then|else|time|doas|xargs|exec)\s)\s*
 	(?:grep(?:\ [^|;&\n]*)?\ -\w*[rR]\w*|find|du|ls(?:\ [^|;&\n]*)?\ -\w*R\w*)\b""", re.M | re.X)

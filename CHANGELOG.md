@@ -82,77 +82,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   for each, and see it. Ours has 70 of them inside of others, as libwebp in libpng, and nobody could
   say which release was there. Now each build writes that down, and `makeall` names the hole.
 
-## 03: less
-
-- **The terminal shows pictures by itself** (2026-12-12). ueberzugpp drew them over it. It brought
-  125 MB of packages that nothing else needed, a wrapper to start it, and a script to clean up after
-  it. Now `st` reads sixel, a standard of the 1980s, in 140 lines, far fewer than the patches that
-  others had for it. The program was not the whole cost: what stood around it went with it.
-- **We count the files that a person sees, and not megabytes** (2026-12-27 to 29). Three visits had
-  counted megabytes, and passed by 28 small files that one could hold. In files, 9,100 became 2,000,
-  and `ls /lib` is one screen.
-- **One subject, one library** (2026-12-27 and 28). X had thirteen, and has one. So have letters,
-  pictures, films and sound. What one program alone needs is inside that program, and is no package
-  any more.
-- **One small program for the phone** (2026-12-26). There were four packages, 118,763 lines. `mtpfs`
-  has 1,200, because the kernel already has both halves of the work, the cable and the directory. It
-  copies 28 MB to the phone in a second, where it was 4.
-- **`films` shows films to the television** (2026-12-24). rclone did it, the largest program here,
-  which held 68 MB of memory from each login on. It had come for cloud drives, which nobody had used
-  for 11 months. `films` has 96 lines.
-- **What had one user here is gone** (2026-12-20 to 27). Perl was 1,681 files, in the end for one
-  script of the kernel, npm 1,650 for one command a week, and util-linux 122 MB of source for six
-  commands. `jq`, `gh`, `rsync` and `scrot` had one job each. A program that was here already does
-  each of these jobs.
-- **What every desktop has, and nobody here used, is gone** (2026-12-24): OnlyOffice, GIMP and the
-  system for printers. Word on the web shows a document as its author sees it, which was the only
-  thing asked.
-- **OpenBSD's `ksh` is the shell to type in** (2026-12-18), one file of 243 KB. zsh was 1.67 MB and
-  1,045 files.
-- **`pkg-config` is a script** (2026-12-29). Each library had a file that said where it is, and
-  which version. Here the answer is always `/lib`, and the newest: so 72 files went, for one rule.
-- **The kernel has what this computer has** (2026-12-16 to 27). Its settings were Arch's, made for
-  all computers. 206 lines are left of 389, and it sets 4 MB of memory aside at each start, not 64.
-
-## 04: one hand
-
-- **Good style is written down** (2026-12-18 to 27). Each session of Claude's cleaned by ear, and
-  each otherwise. Now [STYLE.md](STYLE.md) shows the good beside the bad, and says which of four
-  manners a script keeps to. A hook reads each changed script before it is pushed.
-- **The idea is two paragraphs and 14 rules** (2026-12-27). It was an essay and eight principles,
-  and nobody could keep them in mind. The [README](README.md#the-idea) has them.
-- **What three recipes do by hand is a rule** (2026-12-30). Each of the 98 recipes was clean by
-  itself. Read in one sitting, they said the same things again and again: an address was written
-  twice, 52 times, and 58 libraries were built in three ways. Now a `*` in an address, `part` and
-  `whole` say it.
-- **`makeall` is one road** (2026-12-27). It had 37 functions, and has 17. Each phase stands once,
-  in its order. Written out so, it showed a fault that the names had hidden.
-- **A comment is there to stop a hand, and for nothing else** (2026-12-22 to 28). 479 lines of them
-  are left, of 789. How to use a script is in its page, where people look.
-
-## 05: sound
-
-- **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
-  empty program, or the old source under the name of the new release. Now the next run ends as one
-  that nobody stopped, and a test proves it by some 300 cuts.
-- **The system starts in a window** (2026-12-23 and 27). A change to `init`, the kernel or X waited
-  for the next restart, and in six days 21 sessions began with a look at one. Now `uml/ask` starts a
-  copy in seconds, and `uml/vm` the whole computer in a minute, with X.
-- **Nothing is deleted before its copy is on the disk** (2026-12-30). `mv`, `gzip` and `mail` said
-  that all was done, and a power cut some seconds later lost both the file and its copy.
-- **What fails says so** (since 2026-12-22). The worst faults had made no noise: for five days `mpv`
-  heard no letter outside ASCII, and a script said "Done" and made no file. Now `makeall` names each
-  program that no longer starts, a login whose X fails says why and leaves a shell, and `tests/vain`
-  shows what a program looks for and does not find.
-- **A program stops at its first wrong access to memory** (2026-12-31). A test had to know the right
-  answer, and what went well by chance passed all of them. `tests/checked` is a compiler that needs no
-  answer, and nearly every test takes what it makes. In its first hour `find`, `awk` and `less` had a
-  fault each that no question had shown: `less` could open a file at line 924.
-- **We ask how long it takes, too** (2026-12-31). All our questions were short. `tests/compare/grow` asks
-  each command for four times as much, and names what needs sixteen times as long: `sed` took a minute
-  for a line of 232 KB, and takes 11 ms now, because a string there knows its length.
-
-## 06: easier
+## 03: easier
 
 - **To install takes an hour and five answers** (2026-12-18 to 30). The first `install` built all
   from source, twice, in 12 to 18 hours. Now the packages come built, and only the kernel is made
@@ -196,6 +126,78 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **What is new comes to you** (2026-12-30). `cron` brings the letters each hour, and the bar shows
   an envelope. On Saturday a letter says what `makeall` would update, because nobody types `makeall`
   by habit.
+
+## 04: less
+
+- **The terminal shows pictures by itself** (2026-12-12). ueberzugpp drew them over it. It brought
+  125 MB of packages that nothing else needed, a wrapper to start it, and a script to clean up after
+  it. Now `st` reads sixel, a standard of the 1980s, in 140 lines, far fewer than the patches that
+  others had for it. The program was not the whole cost: what stood around it went with it.
+- **We count the files that a person sees, and not megabytes** (2026-12-27 to 29). Three visits had
+  counted megabytes, and passed by 28 small files that one could hold. In files, 9,100 became 2,000,
+  and `ls /lib` is one screen.
+- **One subject, one library** (2026-12-27 and 28). X had thirteen, and has one. So have letters,
+  pictures, films and sound. What one program alone needs is inside that program, and is no package
+  any more.
+- **One small program for the phone** (2026-12-26). There were four packages, 118,763 lines. `mtpfs`
+  has 1,200, because the kernel already has both halves of the work, the cable and the directory. It
+  copies 28 MB to the phone in a second, where it was 4.
+- **`films` shows films to the television** (2026-12-24). rclone did it, the largest program here,
+  which held 68 MB of memory from each login on. It had come for cloud drives, which nobody had used
+  for 11 months. `films` has 96 lines.
+- **What had one user here is gone** (2026-12-20 to 27). Perl was 1,681 files, in the end for one
+  script of the kernel, npm 1,650 for one command a week, and util-linux 122 MB of source for six
+  commands. `jq`, `gh`, `rsync` and `scrot` had one job each. A program that was here already does
+  each of these jobs.
+- **What every desktop has, and nobody here used, is gone** (2026-12-24): OnlyOffice, GIMP and the
+  system for printers. Word on the web shows a document as its author sees it, which was the only
+  thing asked.
+- **OpenBSD's `ksh` is the shell to type in** (2026-12-18), one file of 243 KB. zsh was 1.67 MB and
+  1,045 files.
+- **`pkg-config` is a script** (2026-12-29). Each library had a file that said where it is, and
+  which version. Here the answer is always `/lib`, and the newest: so 72 files went, for one rule.
+- **The kernel has what this computer has** (2026-12-16 to 27). Its settings were Arch's, made for
+  all computers. 206 lines are left of 389, and it sets 4 MB of memory aside at each start, not 64.
+
+## 05: one hand
+
+- **Good style is written down** (2026-12-18 to 27). Each session of Claude's cleaned by ear, and
+  each otherwise. Now [STYLE.md](STYLE.md) shows the good beside the bad, and says which of four
+  manners a script keeps to. A hook reads each changed script before it is pushed.
+- **The idea is two paragraphs and 14 rules** (2026-12-27). It was an essay and eight principles,
+  and nobody could keep them in mind. The [README](README.md#the-idea) has them.
+- **What three recipes do by hand is a rule** (2026-12-30). Each of the 98 recipes was clean by
+  itself. Read in one sitting, they said the same things again and again: an address was written
+  twice, 52 times, and 58 libraries were built in three ways. Now a `*` in an address, `part` and
+  `whole` say it.
+- **`makeall` is one road** (2026-12-27). It had 37 functions, and has 17. Each phase stands once,
+  in its order. Written out so, it showed a fault that the names had hidden.
+- **A comment is there to stop a hand, and for nothing else** (2026-12-22 to 28). 479 lines of them
+  are left, of 789. How to use a script is in its page, where people look.
+
+## 06: sound
+
+- **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
+  empty program, or the old source under the name of the new release. Now the next run ends as one
+  that nobody stopped, and a test proves it by some 300 cuts.
+- **The system starts in a window** (2026-12-23 and 27). A change to `init`, the kernel or X waited
+  for the next restart, and in six days 21 sessions began with a look at one. Now `uml/ask` starts a
+  copy in seconds, and `uml/vm` the whole computer in a minute, with X.
+- **Nothing is deleted before its copy is on the disk** (2026-12-30). `mv`, `gzip` and `mail` said
+  that all was done, and a power cut some seconds later lost both the file and its copy.
+- **What fails says so** (since 2026-12-22). The worst faults had made no noise: for five days `mpv`
+  heard no letter outside ASCII, and a script said "Done" and made no file. Now `makeall` names each
+  program that no longer starts, a login whose X fails says why and leaves a shell, and `tests/vain`
+  shows what a program looks for and does not find.
+- **A program stops at its first wrong access to memory** (2026-12-31). A test had to know the right
+  answer, and what went well by chance passed all of them. `tests/checked` is a compiler that needs no
+  answer, and nearly every test takes what it makes. In its first hour `find`, `awk` and `less` had a
+  fault each that no question had shown: `less` could open a file at line 924.
+- **We ask how long it takes, too** (2026-12-31). All our questions were short. `tests/compare/speed` gives
+  each command four times as much, and names what needs sixteen times as long: `sed` took a minute for a
+  line of 232 KB, and takes 11 ms now, because a string there knows its length. Then it names what takes
+  three times as long as GNU's. `sort -n` took 4.8 seconds for 250,000 numbers, and takes 0.4: it compares
+  their digits, as v7's did, which also ended wrong answers for long ones.
 
 ## 07: true to what it says
 

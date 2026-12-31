@@ -1,4 +1,4 @@
-# 05: the doctor
+# 06: the doctor
 
 Inspect the whole codebase for health, starting in order of priority with critical things like the etc folder and init system, that could brick the system, and moving down to other errors like: misconfigurations within the live system (mirrored in the git repo), silent errors that would never otherwise be spotted, because silent, things not working even though it looks as if they do so they never raise suspicion, awareness of things other people do right and are educated about but of which the system is oblivious to.
 
@@ -17,7 +17,7 @@ Don't only read the programs: try to break them, on purpose. Put each one in a s
 
 Do it where nothing can be lost: on copies, with stand-ins (`compare/script`), on a small disk image that is easy to fill, in a namespace for rc and shutdown. Never do it on the real disk or home, and never fill this laptop's RAM, which freezes it for hours.
 
-Begin with what asks by itself, two at a time, some five minutes in all: `compare/commands` (our core commands, and v7's or GNU's, the same 7,000 random questions), `compare/shells` (random scripts), `compare/cuts` (`makeall`, stopped at each moment, and on full disks), `vis` (random keys for the editor), and `uml/install`, if `install`, `init`, `rc` or the home changed. Then the tests of our own programs, all of them, if a library or a command under them changed: one that is itself broken says nothing of the program. The first found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `pr`, `col`, `bc`, `dc`, `tar`, `less` and `newsraft` were asked by hand. `make` has been asked by nobody yet.
+Begin with what asks by itself, two at a time, some five minutes in all: `compare/commands` (our core commands, and v7's or GNU's, the same 7,000 random questions), `compare/speed` (how long they take), `compare/shells` (random scripts), `compare/cuts` (`makeall`, stopped at each moment, and on full disks), `vis` (random keys for the editor), and `uml/install`, if `install`, `init`, `rc` or the home changed. Then the tests of our own programs, all of them, if a library or a command under them changed: one that is itself broken says nothing of the program. The first found on its first day what no reading had: a program can be short, and in use for ten years, and still lose a line when nobody has asked it to move three. `pr`, `col`, `bc`, `dc`, `tar`, `less` and `newsraft` were asked by hand. `make` has been asked by nobody yet.
 
 What breaks is mended at its cause, not with a guard for each case. A situation that can't happen here proves nothing. And a fault that no test had seen shows that a test lacks a question: add it there, and see it fail on the old program. So did Johnson and Ritchie with their compiler: if a bug was mended, and none of the saved programs showed a difference, "the testing process is incomplete".
 
@@ -28,6 +28,17 @@ What to use:
 - For what may run twice, run it twice, 200 times.
 - For a program that reads what it cannot trust (st, dwm, dmenu), a copy built with -fsanitize=undefined -fsanitize-trap=all, which needs no library, and with a malloc whose blocks end at an unmapped page. One of dwm must not start programs: the keys pressed at random would reach poweroff.
 - Break the test first. Half of the tests of one visit said that nothing was wrong because they did nothing: an empty variable, an option sbase lacks, a check that could not fail.
+
+## How fast, and how much memory
+
+GNU's commands are two to five times the size of ours, though ours have their library in them, and some of that buys speed: a case of its own for what is asked most. On short input nobody sees the difference. Two tools do:
+
+- `compare/speed` names each command that needs three times as long as GNU's for 2 MB, and each that grows with the square of its input.
+- `start` says how long the last start took, in the kernel, `rc` and X, and what memory it holds; and `uml/vm ./start`, what a fresh session holds, kernel and all.
+
+Of each slow one ask three things. Who waits for it? How long is the cure? And does the cure leave the program short enough to hold in mind? It is most often a few lines, as the five of 2026-12-31 were: ASCII read in one step (`tr`, `wc`), a buffer that doubles (`tail`), a pattern without a special character that needs no regex (`grep`), digits compared as digits (`sort -n`), and a merge in the place of musl's `qsort`, which compares three times as often. The digits are v7's own way, and mended wrong answers too: two numbers of twenty digits had passed for equal. So look at v7's source first here as well. What costs more than it gives goes under "Weighed", below.
+
+Each such patch takes sbase a step away from its makers. How far it may go, and what comes then, is in [quality of life](03-qualityoflife.md), "Weighed".
 
 ## Read what waits for harm
 
@@ -92,7 +103,7 @@ And how a person meets it:
 How to ask:
 
 - **Without knowing the answer**: a program that `checked` has made stops at the first wrong access to memory, so any input will do, and what goes well by chance shows ([README.md](README.md#a-judge-that-sees-memory)). Three faults in its first hour, 2026-12-31, and it led to two more. After a release of `less`, `awk`, `vis` or sbase, its test goes over a checked one too.
-- **How long it takes**: the questions here were all short, and `sed` needed a minute for a line of 232 KB (`compare/grow`).
+- **How long it takes**: the questions here were all short, and `sed` needed a minute for a line of 232 KB (`compare/speed`).
 - **The same test with another seed.** `vis` had passed its test at each build, always with the first one, and the sixth killed it.
 - **A judge need not be a program**: the kernel's own `/proc` for `ps`, Python for `tar`, the file that should come out for `diff` and `patch`, and v7's own for a program that has just come: `nroff` answered 40 random pages, and 5 showed that it did not hyphenate.
 - **Ask what no test has asked.** `compare/commands` had 102 of the 295 options that sbase and ubase take, and `tail -m` printed everything.
@@ -132,3 +143,8 @@ Raise one again only if its reason no longer holds:
 - `cp` says that it is done before the disk has the copy, as v7's and all others do: it deletes nothing. Before you pull out a disk, `mountctl` lets go of it.
 - `passwd` writes in place, and waits for no disk: its hashes are all of one length, so after a cut the old password is there.
 - `nroff` dies of a macro's argument of some thousand letters, and reads past its table where `.tl` has more than four quotes.
+- What `compare/speed` still names, 13 of 126 (2026-12-31), for texts of 2 MB. `tr` and `wc` need 0.1 seconds, as they read letter by letter, and GNU's by the block. `grep -i`, and a pattern with a star, need as much, which is musl's regex, and `sed` half of it. `awk` splits all of a line before it prints one field: 0.4 seconds, for a line of 500,000. And `ls -l` reads /etc/passwd again for each file, 14 µs. Nobody here waits for any of them.
+
+## When you're done
+
+Three numbers go into the line of `log`, to compare with those of the last visits: how many `compare/speed` names (`slow`), and the seconds and the megabytes that `start` says (`start`, its three seconds together, and `memory`, that of the programs). On 2026-12-31 they were slow 13, start 4.6 and memory 68.

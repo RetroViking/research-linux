@@ -1,7 +1,7 @@
 # Tests
 
 What Claude Code checks and improves in the system, one test a session. Each numbered file is a test: what to do, in full.
-To run one, tell Claude "do the next test", or name it: "do test 03".
+To run one, tell Claude "do the next test", or name it: "do the doctor".
 
 Each kind of knowledge has one place, so that nothing is told twice:
 
@@ -24,10 +24,11 @@ Until 2026-12-30 each line of `log` told all that the visit had found: `git show
 2. Pick the test: the one named, or else by the last line of `log`. If it says `begun`, that
    test was cut short: go on with it, from its notes (`PLAN.md`, if it wrote one) and
    `git log` since that day. If not, take the test after it, and the first one after the
-   last, or when `log` is empty. Do one test a session, no more.
+   last, or when `log` is empty; but pass over one that was done out of its turn, a day or
+   two before. Do one test a session, no more.
 3. If the test is a new one, and `PLAN.md` is here from an earlier one, move what is still open in it to the test that it
    belongs to, but for what was decided against, and delete it.
-4. Add a line to `log`, such as `2026-12-22 01 begun`, and commit it.
+4. Add a line to `log`, such as `2026-12-22 v7ification begun`, and commit it.
 5. Read "Waits" in the test's file, and ask the user what it says to ask *first*.
 6. Do the test, by the global `CLAUDE.md`'s rules: fix the bugs, and keep what changes a feature or the design for step 7.
    Before proposing a change, see that it wasn't decided against: `git log -i --grep=<name>` says so, as does your memory.
@@ -51,7 +52,7 @@ What is left to do stands in the file of the test that will do it, whatever sess
 
 - An item stays only if it serves fidelity to v7, updates that run for years untouched, or daily use.
 - What can be done at once is done, and not written down. An item says what it waits for, and why nothing sooner will do:
-  [05](05-doctor.md) reads all of them for the harm that they do.
+  [the doctor](06-doctor.md) reads all of them for the harm that they do.
 - A question says when to ask it. *First*: a yes is work for that visit, or changes what it looks at. *Last*: the visit can
   still change the answer, or a yes wants a restart, or the user's hands. It gives the price, what speaks against it and how
   it was tried, so that a yes or a no is all that is needed.
@@ -60,15 +61,19 @@ What is left to do stands in the file of the test that will do it, whatever sess
 
 ## The order
 
-What is here comes first: by v7 (01), and by what others have found (02). Then how much of it (03), how it is written (04),
-whether it works (05), how we work on it (06), and what is said of it (07). So no test spoils what the one before it has done.
+What can change the most comes first. The first three ask what the system should be: as v7 (01), as others have found it (02),
+and as we live and work with it (03). A yes there can replace a part, or change how all of them are made. Then how much of it
+there is (04), and how it is written (05), which change much less. The doctor (06) comes after all of them, as only what has
+changed is worth another look. And what is said of it comes last (07). So no test spoils what the one before it has done.
 
-Until 2026-12-29 the doctor was 02, and "be the best" 05: the lines of `log` and the commits before that day mean them. What
-the bloat tour broke, the doctor found only on its next turn: `mpv` heard no letter outside ASCII for five days.
-And PipeWire, BlueZ and D-Bus were trimmed by 03, and cleaned by 04, a day before "be the best" replaced all three.
+The first four can each want much built anew. What the first three decide, and only a round of builds can prove, waits for the
+round of the bloat tour, so that there is one and not four.
 
-02 and 03 both build much anew. What 02 decides, and only a round of builds can prove, waits for the round of 03, which comes
-next, so that there is one and not two.
+The order has changed twice, so `log` has names, and a commit means the numbers of its day. Until 2026-12-29 the doctor was 02, and
+"be the best" 05. What the bloat tour broke, the doctor found only on its next turn: `mpv` heard no letter outside ASCII for five
+days. And PipeWire, BlueZ and D-Bus were trimmed, and then cleaned, a day before "be the best" replaced all three. Until
+2026-12-31 the bloat tour was 03, beautification 04, the doctor 05, and quality of life 06. So what that one had changed in
+`makeall`, `install` or `hotplug` was in use for days before the doctor looked at it.
 
 ## Lines that habit writes
 
@@ -79,7 +84,7 @@ the shell reads or that breaks off inside a phrase, crowded options, a function 
 asks whether the work is done as the global `CLAUDE.md` wants it, and runs `style` on the scripts: `recall` holds the push
 back for it, once, and the same push then goes through. As the turn ends, it asks about what changed after that, or was
 never pushed. Until 2026-12-29 it asked at the end alone, and a script with four faults had been pushed by then.
-[04-beautification](04-beautification.md) says how to find more habits, and what goes in. The hook also names each script in
+[05-beautification](05-beautification.md) says how to find more habits, and what goes in. The hook also names each script in
 your `~/local` that lost its execute bit, which the copy in `home/local` has. And where the C of a command changed, in a
 patch or here, and its page did not, it asks if the page is still true: many a fix changes nothing that it says.
 
@@ -102,9 +107,9 @@ wherever it matches. To try a change of `recall`, give it the commands of old tr
 did not before, or the other way round: each as `{"command":"..."}`, on its input, as it takes a file for a script.
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
-else since test 06 was last done. It also runs each proof: one that no longer fails is a line to
+else since quality of life was last done. It also runs each proof: one that no longer fails is a line to
 delete. It takes some 20 seconds, and a third of one for the session of now. `tidy` runs it on each turn of Claude's as it ends, so that a mistake is on the list
-before it can come again. [06-qualityoflife](06-qualityoflife.md) says what to do with the answer.
+before it can come again. [03-qualityoflife](03-qualityoflife.md) says what to do with the answer.
 
 `tidy` also names what is new in the home and begins with a dot. Such a directory comes from a program that ran
 without the variables of a login (`env -i`, `doas -u`, a chroot). Two did on 2026-12-27: Claude's tests, and
@@ -192,10 +197,12 @@ to see the difference show.
   `OURS` where our commands are, and `MEM` the KB that each may have. On its first day, 2026-12-26, twenty of our commands answered 880 of
   them wrongly, and some lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
 
-- `compare/grow` asks each filter for a text of 80 KB, and then for one four times as long, once as one long line and once as
-  many short ones, and names what needs more than eight times as long for it. It takes seven seconds, when all is well. `OURS`
-  is as for `compare/commands`, whose texts are all short. So nobody had seen, until 2026-12-31, that `sed` took 62 seconds
-  for a `y` on one line of 232 KB, and 21 to join 20,000 lines, where it takes some 20 ms now.
+- `compare/speed` asks how long our commands take, in 25 seconds, best with nothing else at work. It gives each a text of 80 KB,
+  and then one four times as long, once as one long line and once as many short ones, and names what needs more than eight
+  times as long for it. Then it gives 2 MB to ours and to GNU's, which `compare/commands` makes, and names what takes three
+  times as long as theirs. `find`, `diff` and `tar` have no judge there. `OURS` is as for `compare/commands`, whose texts are
+  all short. So nobody had seen, until 2026-12-31, that `sed` took 62 seconds for a `y` on one line of 232 KB, nor that `tail`
+  took 3.6 for one of 4 MB: both take some 10 ms now.
 
 - `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15 seconds,
   and prints those in which `dash`, or the shell you name, stands alone, made as small as they can be.
@@ -272,7 +279,7 @@ installed beside it, and never opened, has no reader (2026-12-29: nine files of 
 ## What /lib holds
 
 `libs` counts the libraries, and says how many each program loads as it starts, which have one user alone, and which none:
-for test 03, and the README's "Where we go".
+for the bloat tour, and the README's "Where we go".
 
 ## Who asks for a header
 
@@ -324,7 +331,7 @@ takes their login from them. It needs two minutes, best in the background, and l
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
-`boot`, in that home, is `tests/boot`, which misses the Wi-Fi, Bluetooth, a swap file and a driver for GLX there, and should
+`boot` and `start`, in that home, are those of `tests`. `boot` misses the Wi-Fi, Bluetooth, a swap file and a driver for GLX there, and should
 miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root
 and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than
 `/boot/linux`, and `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, `try` gets it
@@ -360,8 +367,8 @@ have `profile` send an event before it starts X: at a login of 2026-12-30, the r
 
 `root make` copies the system, but not the sources, into `~/local/var/cache/root`, a gigabyte in four minutes, and
 `root command ...` runs a command there, as you. For a change that touches many packages at once: `makeall` builds all of them
-there, and sends nothing, while the system that runs stays the old one, for every comparison. What it compiled is in the real
-`/usr/src/obj`, so the same builds take a third of the time afterwards, here.
+there, and sends nothing, while the system that runs stays the old one, for every comparison. It has the real `/usr/src/obj`, but
+finds nothing there that was compiled here, nor the other way round: [the bloat tour](04-bloat-tour.md) says why, and has the cure.
 
 ```
 root make
@@ -381,7 +388,7 @@ says if the two would compile the same. It was made as 70 recipes had changed.
 
 ## What the updates will bring
 
-Test 06 starts from these two. Each says nothing of what is well.
+Quality of life starts from these two. Each says nothing of what is well.
 
 - `patches [package ...]` tries our commits on each upstream's development branch, and
   names those that the next release would stop on, and those that upstream has already,
@@ -408,6 +415,12 @@ Run it by hand half a minute after a login, when all has started.
 What a change can prove only at a real start goes into `~/local/var/state/boot`, as commands that say what is wrong, and
 nothing when all is well: `boot` runs them too, and deletes the file once they are silent. So ask nobody to restart, and to
 come back and say so. Until 2026-12-27 that began a session of its own, 21 times in six days.
+
+## How long a start takes
+
+`start` says how long the last start of this computer took, in the kernel, in `rc`, and in X until the bar is there, and how much
+memory each program holds that it began. The kernel remembers all of it, so run it at any time. For the memory of a session that
+is fresh, `uml/vm ./start` asks a copy: on 2026-12-31 it was 85 MB, the kernel's own with it. The seconds there are QEMU's.
 
 ## What others answer
 
@@ -558,6 +571,8 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
   Then `learn files -` asks which lesson, some fifteen times: it closes no file, and v7 gives it 20.
   To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
   and compare each backslash, `>>` and `"` with the source: `nroff` lost some.
+- `v7/ls [directory ...]` lists each directory of v7 beside ours, as the two disks have them, in some nine seconds: what v7 alone
+  has, and where ours has it elsewhere, and what is ours alone. Its hier(7) names a quarter of the files.
 - `v7/tuhs name` names each file called so in all the trees that the Unix Heritage Society keeps, from the PDP-7's to
   System V's, and `v7/tuhs V8/etc/shutdown` prints that file, or the names in that directory. So for what v7 did not have:
   what its authors did next (V8, V9, V10), what the others did (PWB1, SysIII, V7M, 4BSD), and who copied whom. A name has

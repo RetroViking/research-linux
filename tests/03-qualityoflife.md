@@ -1,4 +1,4 @@
-# 06: quality of life
+# 03: quality of life
 
 Your task: find where the system makes our lives (the user's, yours, a stranger's) harder than they need to be, and take that work away.
 
@@ -6,7 +6,7 @@ The goal: adding, removing, patching and updating a program, going back when an 
 
 There is no limit to how simple and easy something can be. Even when we think we're doing it the easy way, it's probably still wayward and complicated. So the goal above is not where to stop: if something already takes one command, ask why it needs that one. The same goes for what this test has made easier before.
 
-Test 05 looks for what is broken. This one looks for what works, but only because one of us remembers it, watches it, waits for it or mends it again and again. Two examples of what it's for: the kernel took 45 minutes to build each week, until its objects were kept in sys/obj (dfbcb939); and "do the next test" replaced long explanations of what to check.
+The doctor looks for what is broken. This one looks for what works, but only because one of us remembers it, watches it, waits for it or mends it again and again. Two examples of what it's for: the kernel took 45 minutes to build each week, until its objects were kept in sys/obj (dfbcb939); and "do the next test" replaced long explanations of what to check.
 
 [CHANGELOG.md](../CHANGELOG.md), under 06, has what this has meant so far, and [REFERENCES.md](../REFERENCES.md) what moves without us, near its end.
 
@@ -59,11 +59,22 @@ This is a robot too, and it picks up after Claude. Once two visits find hardly a
 
 ## Patching
 
-For every patch in cmd, lib and sys: will the next release make us touch it again?
+First, whose program is it? That decides if a patch is sent to its makers, by the user's rule of 2026-12-31:
+
+| The program | What we do with a fault in it |
+|---|---|
+| is too hard to write anew, as Firefox, Linux, mesa, gcc or FFmpeg | mend it, and send the patch: once it is taken, they carry it |
+| could be ours, but follows a world that moves fast and breaks things, as `yt-dlp`, `transmission` or `wpa_supplicant` | the same, as they do the constant work for us |
+| could be ours, and stands on ground that does not move | write it, small, as `btd` was: "Our own programs", below |
+| is finished: a small update in years, and code that lasts, as `dwm`, `st`, `dmenu`, `oksh`, `awk`, or `nroff` and `tbl` | mend it for ourselves, and send nothing: it was made short so that anybody can change their own copy |
+
+What is sent goes by [07](07-cleanup.md#the-bug-reports), which also asks how its people see the work of an AI.
+
+Then, for every patch in cmd, lib and sys: will the next release make us touch it again?
 
 - Is it still needed? Upstream may have fixed the same thing in another way: then ours goes, and theirs stays. Or the recipe changed, and with it the patch's reason. Or an option, a variable or another program does it already.
 - Will it still apply? Don't wait for the release to say so: `./patches` tries them all now, on each upstream's development branch, in half a minute. That a patch applies doesn't mean that it's right: read what upstream changed around it. A conflict there may be with the next major version alone (transmission's): the branch of the next release says more.
-- Can it be made to last? In this order: send it upstream, if they take what an AI has helped with ([REFERENCES.md](../REFERENCES.md), "To send a patch"), as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
+- Can it be made to last? In this order: send it, if the table above says so and they take what an AI has helped with, as a patch they take never conflicts again; do the same with fewer lines, away from lines that upstream often edits; or keep one change to a commit, so that a conflict stops one small thing.
 
   What a patch waits for goes into its own message, as libxkbcommon's did: "it goes with 1.14: git rebase --skip". `makeall` shows it where the patch stops a release, and nobody has to remember it.
 
@@ -198,11 +209,11 @@ Check that each still holds, and delete it once it's mended or decided against. 
 
 Weighed, and left as they are:
 
-- The first Firefox of the day takes 14 seconds to show a page, and 2.4 once its files are in memory: the disk is slow. A line at the end of /etc/rc that reads them, 456 MB in 9.5 seconds, while one types the password would bring it to 4. The user wants no line that runs at each start (2026-12-31). The system on a faster part of the disk, a question of [03](03-bloat-tour.md), gains 1 second of the 14, timed that day from a copy there.
+- The first Firefox of the day takes 14 seconds to show a page, and 2.4 once its files are in memory: the disk is slow. A line at the end of /etc/rc that reads them, 456 MB in 9.5 seconds, while one types the password would bring it to 4. The user wants no line that runs at each start (2026-12-31). The system on a faster part of the disk, a question of [the bloat tour](04-bloat-tour.md), gains 1 second of the 14, timed that day from a copy there.
 - With no network, each program that looks up an address waits 5 seconds before it says so. Five lines in musl's `res_msend.c` would end that, and stay ours for good, as its makers take nothing that an AI wrote. The user leaves it (2026-12-31).
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each. Of the commits of two years, 5 of dwm's 24, 1 of st's 11 and none of dmenu's 11 would have met them, each in a line or three. Splitting 5,500 lines would save little of that.
 - `makeall -n` says that a release is out, not whether our patches survive it. A conflict stops its own package alone, and the installed one stays.
-- sbase stays suckless's, for all its 54 patches: "Patching" has the count. What made ubase ours was that its makers had stopped.
+- sbase stays suckless's, for all its 61 patches. The user's measure, of 2026-12-31: once our patches have made it another program, following it has no point any more, and its commands go into `cmd` as v7 had them, `cmd/cat.c`, without a `cmd/sbase`. It is not there yet. Ours adds 1,528 lines and takes out 826, of 26,800, and `git -C ../cmd/sbase/src diff --shortstat upstream master` says so again. And its makers have not stopped, as those of ubase had: 45 commits in the last year, few of which meet a line of ours ("Patching").
 - A conversation with Claude grows to 1 million tokens before it is summed up, at the user's word (2026-12-31). Claude Code would do it at 370,000 by itself, and by the API's prices the eight days before would have cost 63% of what they did: 59% of it was the conversation, read again at each step. Whoever wants the same gain begins a new session at 40%, and not at 95%: where a test has ended is a good place.
 - `boot` does not run at each login, at the user's word: nothing needless should. The first session of Claude's after a boot runs it, by a hook, since 2026-12-25.
 

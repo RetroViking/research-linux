@@ -1,10 +1,14 @@
 #!/bin/python3 -I
 # which command needs sixteen times as long for a text four times as long, as
-# one that measures the whole line again for each piece: on one long line, F,
-# and on many short ones, and what wants input of its own
+# one that measures the whole line again for each piece; and which needs three
+# times as long as GNU's, those of ./gnu, which compare/commands makes
+# F is a text, once as one long line and once as many short ones; T is a tree
 # not asked: a=a $2 in awk, as each sum of texts is a new one, in v7's too
-import os, random, signal, subprocess, sys, tempfile, time
+import os, random, re, signal, subprocess, sys, tempfile
+from concurrent.futures import ThreadPoolExecutor
+from threading import Timer
 
+G = os.path.dirname(os.path.realpath(__file__)) + '/gnu'
 OURS, R = os.environ.get('OURS', '/bin'), random.Random(1)
 WORDS = 'ab abc aab foo bar x.y 10 9 -3 1.5 end, a/b'.split()
 ASK = '''cat F|tr a-c x-z <F|tr -d a <F|tr -s ab <F|cut -c 3-9 F|cut -d ' ' -f 2,4 F
@@ -18,49 +22,68 @@ awk '{$3="x"}1' F|awk '{n=split($0,a,"")}1' F|pr F|pr -3 -t F|col -b <F|cmp F F
 split -l 1000 F|split -b 1000 F|xargs echo <F|nroff F|tbl F|file F|tar -cf - F
 sh -c 'while read x; do :; done <F'|sh -c 'x=`cat F`; echo ${x#*foo} ${x%foo*}'
 ksh -c 'while read x; do :; done <F'|sort NUM|sort -n NUM|comm SET HALF
-diff SET HALF|join SET SET|col -b <BACK'''.replace('\n', '|').split('|')
+diff SET HALF|join SET SET|col -b <BACK|ls T/0|ls -l T/0|ls -t T/0|ls -lR T
+cp -R T/. c; rm -r c|chmod -R 755 T'''.replace('\n', '|').split('|')
 
 def fill(n):
-	one = ' '.join(R.choice(WORDS) for _ in range(n // 4)) + '\n'
-	many = ''.join('%s %d %s\t%s\n' % (R.choice(WORDS), R.randrange(10**6),
-		R.choice(WORDS), R.choice(WORDS)) for _ in range(n // 16))
-	sets = ['%07d a\n' % i for i in range(n // 16)]
-	for f, t in {'one': one, 'many': many, 'BACK': 'a\bab\b_' * (n // 6) + '\n',
-			'NUM': ''.join('%d\n' % R.randrange(10**7) for _ in range(n // 8)),
-			'SET': ''.join(sets), 'HALF': ''.join(sets[::3])}.items():
+	def put(f, t):
 		with open(f, 'w') as o:
 			o.write(t)
+	put('one', ' '.join(R.choice(WORDS) for _ in range(n // 4)) + '\n')
+	put('many', ''.join('%s %d %s\t%s\n' % (R.choice(WORDS), R.randrange(10**6),
+		R.choice(WORDS), R.choice(WORDS)) for _ in range(n // 16)))
+	put('BACK', 'a\bab\b_' * (n // 6) + '\n')
+	put('NUM', ''.join('%d\n' % R.randrange(10**7) for _ in range(n // 8)))
+	l = ['%07d a\n' % i for i in range(n // 16)]
+	put('SET', ''.join(l))
+	put('HALF', ''.join(l[::3]))
+	for i in range(4):
+		os.makedirs('T/%d' % i)
+		for j in range(n // 1600):
+			put('T/%d/%d' % (i, R.randrange(10**9)), '')
 
-# the seconds, 9 at most
-def took(c):
-	t = time.time()
-	p = subprocess.Popen(['/bin/sh', '-c', c], stdin=subprocess.DEVNULL,
+# the seconds of the processor, which another at work changes less; 9 at most
+def took(q, n, path):
+	w = tempfile.mkdtemp(dir='%s/%d' % (d, n))
+	p = subprocess.Popen(['/bin/sh', '-c', q], cwd=w, stdin=subprocess.DEVNULL,
 		stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-		env={'PATH': OURS + ':/bin'}, start_new_session=True)
-	try:
-		p.wait(9)
-	except subprocess.TimeoutExpired:
-		os.killpg(p.pid, signal.SIGKILL)
-		p.wait()
-	return time.time() - t
+		env={'PATH': path + ':/bin', 'LC_ALL': 'en_US.UTF-8'},
+		start_new_session=True)
+	t = Timer(9, os.killpg, (p.pid, signal.SIGKILL))
+	t.start()
+	_, how, u = os.wait4(p.pid, 0)
+	t.cancel()
+	return 9 if os.WIFSIGNALED(how) else u.ru_utime + u.ru_stime
 
-asked = wrong = 0
+def ask(q):
+	a, b = took(q, 80000, OURS), took(q, 320000, OURS)
+	if b > .2 and b > min(9, 8 * a):
+		return '%s: %.2f s, and then %.2f' % (q, a, b)
+	if q.split()[0] in gnu:
+		o = g = 9
+		# twice, as another may have been in the way
+		for _ in range(2):
+			o, g = min(o, took(q, 2000000, OURS)), min(g, took(q, 2000000, G))
+			if o < .05 or o < 3 * g:
+				return
+		return '%s: %.2f s, and GNU\'s %.2f' % (q, o, g)
+
+if not os.path.isdir(G):
+	sys.exit('speed: run compare/commands first, which makes GNU\'s commands')
+gnu = os.listdir(G)
 with tempfile.TemporaryDirectory() as d:
-	first = {}
-	for n in 80000, 320000:
+	for n in 80000, 320000, 2000000:
 		os.mkdir('%s/%d' % (d, n))
 		os.chdir('%s/%d' % (d, n))
 		fill(n)
-		for q in ASK:
-			for c in [q] if 'F' not in q else \
-					[q.replace('F', 'one'), q.replace('F', 'many')]:
-				t = took(c)
-				asked += 1
-				if n == 80000:
-					first[c] = t
-				elif t > .2 and t > min(9, 8 * first[c]):
-					wrong += 1
-					print('%s: %.2f s, and then %.2f' % (c, first[c], t))
 	os.chdir('/')
-print(asked // 2, 'asked,', wrong, 'grow with the square')
+	l = [re.sub(r'\b(NUM|SET|HALF|BACK|T)\b', r'../\1', re.sub(r'\bF\b', '../' + f, q))
+		for q in ASK for f in (['one', 'many'] if re.search(r'\bF\b', q) else [''])]
+	with ThreadPoolExecutor(2) as e:
+		wrong = 0
+		for a in e.map(ask, l):
+			if a:
+				wrong += 1
+				print(a.replace('../', ''), flush=True)
+print(len(l), 'asked,', wrong, 'slow')
 sys.exit(wrong > 0)

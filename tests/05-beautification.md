@@ -1,4 +1,4 @@
-# 04: beautification
+# 05: beautification
 
 The philosophy, the mantles and the rules are all in [STYLE.md](../STYLE.md). What to read is in [REFERENCES.md](../REFERENCES.md), "To write scripts" and "To write C".
 

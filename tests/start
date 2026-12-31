@@ -1,0 +1,35 @@
+#!/bin/python3 -I
+# how long the last start took, and the memory of what it began
+import glob, re, subprocess
+
+def root(*c):
+	return subprocess.run(['doas', *c], capture_output=True, text=True).stdout
+
+# when each program began, in seconds since the kernel did
+began = {}
+for f in glob.glob('/proc/[0-9]*/stat'):
+	try:
+		pid, name, rest = re.match(r'(\d+) \((.*)\) (.*)', open(f).read()).groups()
+	except OSError:
+		continue
+	began[pid] = int(rest.split()[19]) / 100, name
+at = {name: t for t, name in sorted(began.values(), reverse=True)}
+kernel = float(re.search(r'\[ *([\d.]+)\] Run \S+ as init', root('/etc/dmesg'))[1])
+print('kernel %.1f s, rc %.1f, X until the bar %.1f' %
+	(kernel, at['cron'] - kernel, at['status'] - at['xinit']))
+
+# Pss: what programs share counts once for all
+held = {}
+for l in root('sh', '-c', 'grep ^Pss: /proc/[0-9]*/smaps_rollup').split('\n'):
+	m = re.match(r'/proc/(\d+)/.*Pss: *(\d+)', l)
+	if m and began.get(m[1], (9e9,))[0] < at['status'] + 5:
+		name = began[m[1]][1]
+		held[name] = held.get(name, 0) + int(m[2]) / 1024
+print('%.0f MB:' % sum(held.values()), ', '.join('%s %.1f' % (n, held[n])
+	for n in sorted(held, key=held.get, reverse=True) if held[n] > .5))
+
+# as htop counts it: with the kernel, and all that runs now
+m = {k: int(v) / 1024 for k, v in
+	re.findall(r'(\w+): *(\d+)', open('/proc/meminfo').read())}
+print('%.0f MB in all, with the kernel and what you began since' % (m['MemTotal']
+	- m['MemFree'] - m['Buffers'] - m['Cached'] - m['SReclaimable'] + m['Shmem']))

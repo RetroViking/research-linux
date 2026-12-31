@@ -215,7 +215,7 @@ goes.
 
 ## Where we go
 
-A goal of years. Each visit of test 03 brings it nearer by a step, and `tests/libs` says how far it
+A goal of years. Each bloat tour, test 04, brings it nearer by a step, and `tests/libs` says how far it
 is.
 
 **Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
@@ -242,13 +242,13 @@ in `.a` and `.o`. There are three ways, the best first:
 
 1. Is the system near to v7?
 2. Do others do something better, such as the other small systems?
-3. Does it hold files that nothing uses?
-4. Is its code clean?
-5. Is it healthy?
-6. Do we make our own lives hard?
+3. Do we make our own lives hard?
+4. Does it hold files that nothing uses?
+5. Is its code clean?
+6. Is it healthy, and fast?
 7. Is what its pages say true, and is what it took from v7 the real thing?
 
-Start Claude Code in `/usr/src`, and tell it "do the next test", or "do test 03". It does one test
+Start Claude Code in `/usr/src`, and tell it "do the next test", or "do test 04". It does one test
 in a session, corrects what is wrong, and asks you about what changes the design. What has grown
 goes into [CHANGELOG.md](CHANGELOG.md). What is left to do waits in the file of the test that will
 do it, and in no other list. [tests/README.md](tests/README.md) gives the procedure.

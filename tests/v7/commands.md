@@ -127,7 +127,7 @@ done
 |---|---|
 | `troff` `roff` `eqn` `neqn` `checkeq` `deroff` `refer` `lookbib` `ptx` `prep` `tc` `tk` | they made pages for a typesetter, which is not here, and `roff` is older than `nroff`. `nroff` and `tbl` are here since 2026-12-29, and print v7's papers line for line as v7's did. The same source has `troff` and `eqn` |
 | `plot` `graph` `spline` `t300` `t300s` `t450` `tek` `vplot` `vpr` | for plotters and terminals of the time |
-| `bas` `f77` `ratfor` `struct` `pcc` `lint` `cb` `lorder` `prof` | other languages, and what `cc -Wall`, `ar` and `ld` do. `lex`, `yacc` and `m4` are in `/usr/lib/build`, for builds alone. For `adb`, its debugger: `/etc/dmesg` says at which address a program crashed, and `objdump -d` what is there |
+| `bas` `f77` `ratfor` `struct` `pcc` `lint` `lorder` `prof` | other languages, and what `cc -Wall`, `ar` and `ld` do. `lex`, `yacc` and `m4` are in `/usr/lib/build`, for builds alone. For `adb`, its debugger: `/etc/dmesg` says at which address a program crashed, and `objdump -d` what is there |
 | `mkfs` `icheck` `dcheck` `ncheck` `clri` `quot` `update` | v7's file system: `e2fsck` mends ours, and the kernel writes it by itself |
 | `dump` `dumpdir` `ddate` `restor` `tp` `arcv` | its tapes, and the archives of the 6th Edition |
 | `cu` `uucp` `uulog` `uux` | other computers, by telephone |
@@ -137,5 +137,8 @@ done
 | `sp` | it put short lines beside each other, to save paper: `pr -4 -t` makes columns |
 | `egrep` `fgrep` `sum` `tabs` | `grep -E` and `-F`, `cksum`; a terminal has its tabs |
 | `osh` | put off, with `jsh`: [01](../01-v7ification.md), "Waits" |
-| `at` `diff3` `factor` `primes` `look` `spell` `units` | nobody has asked for them |
+| `cb` | it lays C out as v7 wrote it. Our C is written so by hand, and `./ask 'cb </tmp/a.c'` shows how v7 would (2026-12-31) |
+| `diff3` | `git merge-file -p mine old yours` does its work, and `git` itself wherever two people change one file. v7's was a script of 17 lines, before a program of 421 in C, `/usr/lib/diff3`. 9front has one again, `merge3`, 223 lines, on the page of its `diff` (2026-12-31) |
+| `at` | not weighed to the end: it does a thing once, at an hour, and nothing here does. `tsp` is no such thing, but a queue: it does one after another, from now on, and can be asked how each went. v7's is 413 lines of C, with a line in the crontab each five minutes (2026-12-31) |
+| `factor` `primes` `look` `spell` `units` | nobody has asked for them |
 | `arithmetic` `backgammon` `banner` `bcd` `bj` `checkers` `chess` `ching` `cubic` `hangman` `maze` `moo` `ppt` `quiz` `reversi` `ttt` `ttt.k` `words` `words1` `wump` | games, half of them without their source; `fortune` is here, as `setbg` runs it |

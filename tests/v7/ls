@@ -1,0 +1,54 @@
+#!/bin/sh
+# each directory of v7 beside ours, as the two disks have them
+# not the sources: 01-v7ification.md has a table for those
+cd ${0%/*}
+t=`mktemp -d`
+trap 'rm -r $t' 0
+WAIT=60 ./ask 'find / -print' \
+| tr -d '\015' \
+| sed -n 's|^//*|/|; /^\/usr\/s[ry][cs]\//d; s|^/|v7 /|p' >$t/v7
+{	cat ../../*/files ../../*/*/files | sed 's/^/list /'
+	cat $t/v7
+	sed 's/^v7 //; s|/[^/]*$||' $t/v7 | sort -u | while read d
+	do	for f in $d/* $d/.[!.]*
+		do	case $f in
+			*/\*|*/.\[!.]\*)	;;
+			*)	printf 'ours %s\n' "$f"
+			esac
+		done
+	done
+} | awk -v only=" $* " '
+# d the directory, n the name in it
+{
+	n = d = substr($0, index($0, "/"))
+	gsub(/.*\//, "", n)
+	d = substr(d, 1, length(d) - length(n) - 1)
+	if (d == "") d = "/"
+}
+n == "" || only != "  " && !index(only, " " d " ") && $1 != "list" { next }
+$1 == "list" { at[n] = d "/" n }
+$1 == "v7" {
+	if (!(d in v)) dirs[++k] = d
+	v[d] = v[d] "\n" n
+	in7[d, n]
+}
+$1 == "ours" {
+	here[d, n]
+	if ((d, n) in in7) both[d]++
+	else ours[d] = ours[d] " " n
+}
+END {
+	for (i = 1; i <= k; i++) {
+		d = dirs[i]
+		old = ""
+		m = split(v[d], a, "\n")
+		for (j = 2; j <= m; j++) {
+			if ((d, a[j]) in here) continue
+			old = old " " a[j]
+			if (a[j] in at) old = old " (" at[a[j]] ")"
+		}
+		printf "%s: %d in both\n", d, both[d]
+		if (old != "") print "\tv7:" old
+		if (ours[d] != "") print "\tours:" ours[d]
+	}
+}'
