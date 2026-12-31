@@ -123,7 +123,7 @@ hook || FNR == 1 { etc = build = 0 }
 	b = "doas|exec|command|nohup|setsid|env|xargs"
 	while (gsub("\n(/bin/)?(" b ")[ \t]+(-[^ \t\n]*[ \t]+)*", "\n/bin/"))
 		;
-	out = hook && json !~ /"run_in_background":true/ ? walk() : ""
+	out = hook && json !~ /"run_in_background":true/ ? walk() idle() : ""
 	for (i = 1; i <= n; i++)
 		if (slip(i) && !(etc && say[i] ~ /^it is in \/etc/) &&
 			!(build && say[i] ~ /\/usr\/lib\/build/))
@@ -154,10 +154,10 @@ function question(	c, l, s) {
 	return s
 }
 
-# in a script, grep and find are the system's
+# in a script, grep, find, sed and sleep are the system's
 function own(s) {
 	gsub(named, "\002\n", s)
-	gsub(/(grep|find) /, "/bin/&", s)
+	gsub(/(grep|find|sed|sleep) /, "/bin/&", s)
 	gsub(/[ef]\/bin\/grep/, "egrep", s)
 	gsub(/\/\/bin\//, "/", s)
 	return s
@@ -168,6 +168,14 @@ function slip(i,	t) {
 	if (!(i in but)) return $0 ~ pat[i]
 	for (t = $0; match(t, pat[i]); t = substr(t, RSTART + RLENGTH))
 		if (substr(t, RSTART, RLENGTH) !~ but[i]) return 1
+}
+
+# nor a sleep to see how far a job is: 319 in four days, 219 for one build
+function idle() {
+	if (json ~ /"command":"[ \t]*sleep [1-9][0-9]+ *(;|&&|\\n)/)
+		return "\\na job in the background says when it ends, and " \
+			"wakes you: work meanwhile, or end your turn; for " \
+			"anything else, a loop with until, in the background"
 }
 
 # what to do in the place of a search of a large tree

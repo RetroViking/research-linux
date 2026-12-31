@@ -1,6 +1,7 @@
 # what Claude types from habit, and fails here, often without a word
 # most typed first: a pattern for awk, a proof, and what to type, with tabs between
-# ^ is where a command starts; ^/bin/ is not for the shell tool, whose grep and find are its own,
+# ^ is where a command starts; ^/bin/ is not for the shell tool, whose find is its own, and whose
+# grep, sed and sleep home/local/etc/claude/env gives it,
 # \n is for that tool alone, \001 a ( or | in quotes, and \002 the () of a function in a script
 # after !~ comes what makes the command right
 # and so does a PATH with /etc, or /usr/lib/build, where what to type says it is there
@@ -11,7 +12,7 @@
 ^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
-^sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	sed -i s/a/b/ f	sed has no -i, though /usr/lib/build/sed does: the Edit tool, ed -s, or another file and mv
+^/bin/sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	/bin/sed -i s/a/b/ f	the system's sed, which doas, xargs, -exec and scripts run, has no -i, though /usr/lib/build/sed does: ed -s, or another file and mv
 ^file -[^f]	! file -b f | grep -q 'cannot stat'	file has only -f: it prints the name, a tab and v7's words, and mime prints the MIME type alone
 ^(tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v column || command -v lsblk	not here: /usr/games/fortune f for shuf -n1 f, tar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
 ^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
@@ -22,16 +23,15 @@
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time
 ^ls (-[^ ]+ )*-[a-zA-Z]*[CGmwxX]	ls -C f	ls has no columns: ls | pr -t -5
 v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf /usr/src/tests/v7/v7.tar.gz bin/head # v7/ask 'ls | head'	v7 has no head (sed 10q), nor cut, xargs, printf, env, id, seq: tests/v7/commands.md says what it has
-,[+][0-9]+[pd]	sed -n '1,+1p' f	sed has no ,+N: grep -A N, or /usr/lib/build/sed, which is GNU's
+^/bin/sed .*,[+][0-9]+[pd]	/bin/sed -n '1,+1p' f	the system's sed, which doas, xargs, -exec and scripts run, has no ,+N, though /usr/lib/build/sed does
 ^(meson|ninja|samu|pkg-config|m4|b?yacc|flex|nasm|gperf|tic|musl-gcc|[ef]grep)( [^=]|$)	command -v meson || command -v pkg-config || command -v egrep	the tools of builds are out of PATH: /usr/lib/build/meson; and grep -E for egrep
 ^timeout [-0-9$]	timeout 1 true	no timeout: the shell tool has its own; or cmd & p=$!; sleep N; kill $p
 /dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
 ^du -[a-zA-Z]*[mcb]	du -m f	du has no -m, -c or -b: du -sk, du -sh
 ^(perl|strace|gdb|ss|netstat|lsof|script|gawk)( [^=]|$)	command -v perl || command -v strace || command -v ss	not here: awk for perl and gawk, /proc/net/tcp and /proc/PID/fd for ss and lsof, pty of python3 for script, tests/vain for strace; try gdb runs Alpine's, and so any other
-^sleep [0-9]*[.][0-9]	sleep 0.1	sleep takes whole seconds; in bash, read -rt .1 <> <(:) waits less
+^/bin/sleep [0-9]*[.][0-9]	/bin/sleep 0.1	the system's sleep, which scripts run, takes whole seconds: xdotool sleep .1, or in bash read -rt .1 <> <(:)
 ^/bin/grep (-[^ ]+ )*-[a-zA-Z]*[ABCPamorz]	/bin/grep -o a f	the system's grep, which doas, xargs, -exec and scripts run, has no -r -o -a -m -A -B -C -P: /usr/lib/build/grep has
-\ngrep [^\001]*\001\^\001\[\^	echo page | grep -E '(^|[^a-z])page' | bash -c 'exec -a ugrep ~/.local/bin/claude -qE "(^|[^a-z])page"'	the shell tool has a grep of its own, which misses lines at (^|[^a-z])page and says nothing: command grep is the system's
-\ngrep( .*)? -[a-zA-Z]*l[a-zA-Z]* .* /(bin|lib|usr/games|usr/lib/build)/[*] !~ -[a-zA-Z]*a	grep -l GNU /bin/*ld; bash -c 'for s in ~/.claude/shell-snapshots/*; do :; done; . $s; grep -l GNU /bin/ld'	the shell tool's grep skips programs and libraries, and says nothing: grep -la reads them too
+\nXvfb .* !~ -(auth|help|s|xkbdir)( |$)	test ! -f /usr/src/tests/hidden # `Xvfb :1`	. /usr/src/tests/hidden, first in the command, gives the rest of it a screen that nobody sees, a home of its own and no sound, and ends them with it; shot FILE is a picture
 ^cp .*home/local/.* "?(~|[$]HOME|/usr/[a-z]+)/local/(bin|etc|share)/	cmp -s ~/local/bin/transadd /usr/src/home/local/bin/transadd # `cp /usr/src/home/local/bin/transadd ~/local/bin/`	the live ~/local has lines that the repo lacks, and cp has erased them twice: git diff HEAD -- home/local ':!home/local/etc/claude' | patch -V none -d ~/local -p3, and chmod 755 a new script
 ^stat [^=]	stat f	no stat: ls -l, test, or os.stat of python3
 \n((.|\n)*(-[hL] |-type l)(.|\n)*\n)?readlink "?[^ "-]*[$].* !~ 2>|-[hL] |-type l	! readlink f 2>&1 | grep -q . # l=`readlink $f`	readlink speaks of each file that is no link, where GNU's says nothing: test -h before it, or 2>/dev/null after
@@ -42,7 +42,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^date .*%[0-9]*N	date +%N | grep -q [0-9]	date has no %N, and prints nothing for it: bash has EPOCHREALTIME
 ^unshare .*-([a-zA-Z]*[frCT]|-)	unshare -r true	unshare has only -m -u -i -n -p -U: no -f, -r or --
 ^sort (-[^ ]+ )*-[a-zA-Z]*[VhRz]	sort -V f	sort has no -V, -h, -R or -z: sort -t. -k1,1n -k2,2n
-^sed .*s/[^/]*/[^/]*\\t	test "$(printf a | sed 's/a/\t/')" != t	sed puts a t where the replacement has a backslash and t, though /usr/lib/build/sed does not: type the tab itself
+^/bin/sed .*s/[^/]*/[^/]*\\t	test "$(printf a | /bin/sed 's/a/\t/')" != t	the system's sed, which doas, xargs, -exec and scripts run, puts a t where the replacement has a backslash and t, though /usr/lib/build/sed does not: type the tab itself
 ^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm

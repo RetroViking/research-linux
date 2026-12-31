@@ -1,0 +1,5 @@
+# GNU's, for what Claude types itself: a script, xargs and doas run the system's
+grep() { /usr/lib/build/grep "$@"; }
+sed() { /usr/lib/build/sed "$@"; }
+# of less than a second too
+sleep() { read -rt "$1" <> <(:) || :; }

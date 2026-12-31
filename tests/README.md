@@ -86,10 +86,15 @@ patch or here, and its page did not, it asks if the page is still true: many a f
 ## Commands that fail here
 
 `slips` holds the forms that Claude types from habit, and that this system does not have: `cat -n`,
-`sed -i`, `timeout`. Each line has a pattern, a proof, and what to type. It also names the trees that take
+`ls --color`, `timeout`. Each line has a pattern, a proof, and what to type. It also names the trees that take
 minutes to search, such as your settings, where Firefox keeps 17,000 files. A hook,
 `home/local/etc/claude/recall`, looks there before each command of Claude's, and refuses it, with what to type
 in its place. A search of such a tree may run in the background. `style` asks it about scripts.
+
+What Claude types itself has GNU's `sed` and `grep`, and a `sleep` that takes half a second, by `home/local/etc/claude/env`, which
+Claude Code reads before each command. Until 2026-12-31 its shell had a `find` and a `grep` of Claude Code's own, which pass for
+GNU's, but the system's `sed`: 83 of 277 refusals were `sed -i` and its like. In a script, and behind `xargs` and `doas`, all of
+them are the system's, and there `slips` still refuses.
 
 Until 2026-12-27 it only put a note beside the result, and half of its notes were false alarms: Claude passed them
 over, and searched the whole disk again in each session, 150 minutes in eleven days. So a new line has to be right
@@ -145,7 +150,7 @@ to see the difference show.
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
 - `compare/makeall [commit [directory]]` takes `makeall` and its `cmake`, as they were in that commit, the last one
-  unless you say, and as they are here, or in that directory, side by side, through some 80 steps in a
+  unless you say, and as they are here, or in that directory, side by side, through 84 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back,
@@ -176,12 +181,6 @@ to see the difference show.
   In a line of the steps, `P` is the program. `W` is the seconds from a step to its picture, `.15`
   unless you say, and `OUT` where the first two pictures that differ go.
 
-  To start an Xvfb by hand, take the line that is in this script: without `-crtcs` its screen has 1280x1024, whatever you ask
-  for, and without `-noreset` it forgets all as its last client leaves. `dwm` looks at a signal only at its next event, so
-  there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave that out. The first
-  program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
-  `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
-
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
   some 7,000 in a minute. A name is that of a kind of question: `files` has `cp`, `mv`, `ln` and `rm`, and `tree` `ls` and
   `find`. A wrong one prints them all. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and
@@ -199,6 +198,27 @@ to see the difference show.
   and `SEED` and `N` ask others, or more. `ksh` is often alone: it counts bytes, not letters. On its
   first day, 2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a
   row.
+
+## A screen that nobody sees
+
+`. /usr/src/tests/hidden`, as the first line of a trial, gives the rest of it a screen and a home of its own, and no sound. So no
+window, message or file of the trial reaches you. All of it goes as that shell ends. Each variable that led into your home leads
+into the new one, so our own scripts find there what a login gives them. `shot file.png` takes a picture, and `SIZE` is another
+size than 1366x768.
+
+```
+. /usr/src/tests/hidden
+dwm & st -e man ls & xdotool sleep 1
+shot /tmp/ls.png
+```
+In the week to 2026-12-31 Claude had started such a screen by hand 181 times, each time by some eight lines from memory. 128 of
+them left the runtime directory yours, where programs find each other: so `slips` refuses an `Xvfb` of one's own, unless it needs
+an option that this one has not.
+
+What to know there: wait for a window by `xdotool search`, as the first program of a home takes longer. `dwm` looks at a signal
+only at its next event, so there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave
+that out. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
+`xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 
 ## The compiler that remembers
 
