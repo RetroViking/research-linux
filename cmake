@@ -68,6 +68,15 @@ sent='$2 == "upload_url" { print $4 }
 
 # not in /tmp, which is RAM, as a package can take 100 MB
 up() {
+	# whoever only follows this repository has no token for it
+	printf 'protocol=https\nhost=github.com\n\n' |
+		git credential fill >/dev/null 2>&1 || return
+	# or a new computer gets what nobody has tried, and git does not know
+	case `git status --porcelain $P` in
+	?*)	touch $P/unsent
+		echo "$p: not sent: the next makeall after its commit does it"
+		return
+	esac
 	t=`mktemp -d -p $S`
 	set -- `github $api | tr ',{' '\012\012' |
 		awk -F\" -v f=$p.tar.zst "$sent"`
@@ -303,7 +312,7 @@ case $opt in
 		fi | grep . && break
 	done
 	exit;;
--u)	up
+-u)	up || echo "$p: git has no token for github.com: man intro" 1>&2
 	exit
 esac
 
@@ -436,7 +445,10 @@ then	# init each time, as a cut or a full disk can leave half of it
 			case $r in
 			refs/tags/*)
 				git tag | xargs git tag -d >/dev/null
-				r=+$r:$r
+				r=+$r:$r;;
+			# the branch may have gone on since
+			refs/heads/*)
+				r=${v#* }
 			esac
 			# submodules can name theirs relative to origin
 			git config remote.origin.url $git
@@ -577,6 +589,12 @@ then	cd $D
 		-exec chmod u+w {} + \
 		-exec strip --strip-unneeded {} + 2>/dev/null || :
 
+	# a makefile can have options of its own
+	for f in `test -z "$static" || find . -type f -perm -100 -print`
+	do	readelf -d $f 2>/dev/null | grep -q NEEDED &&
+		die "$p: static, says its recipe, and it is not: ${f#.}"
+	done
+
 	# libz.so.1, its soname, not libz.so.1.3.1
 	for f in lib/lib*.so*
 	do	test -h $f && continue
@@ -645,7 +663,9 @@ done | sort | uniq -d | sed -n '/^\.\//{
 	p
 }' | sort >$N/same
 case $opt in
--cmp)	sort -u files files.new | comm -23 - $N/same >$N/differ
+-cmp)	# one that is new here has no files yet
+	cat files files.new 2>/dev/null | sort -u |
+		comm -23 - $N/same >$N/differ
 	rm files.new
 	test ! -s $N/differ && exit
 	sed "s/^/$p: differs: /" $N/differ

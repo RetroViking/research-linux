@@ -166,8 +166,9 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	-u,*)	./cmake -u $P
 		exit 2;;
 	# against what is installed, so what failed before it is no matter
+	# and the newest, if it is not here yet
 	-cmp,$p)
-		broke= how=-cmp;;
+		broke= how=-cmp b=${b:-`./cmake -n $P`};;
 	-cmp,*)	exit 2
 	esac
 

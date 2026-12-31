@@ -93,6 +93,9 @@ The build expands it when it starts, so 'LDFLAGS="$LDFLAGS"' works.
 .TP
 static
 musl makes the programs static, and builds a library as an archive only.
+If one comes out dynamic all the same,
+.I makeall
+names it, and does not install the package.
 .TP
 skip
 what the build does not read, and so is not in src: usually the tests.
@@ -137,7 +140,7 @@ $CC, $CFLAGS, $LDFLAGS
 the compiler and its options, as static asks for them.
 Std gives them to configure and meson, and CC to a makefile.
 In a build() of your own, write make CC=$CC,
-or a makefile that names its own compiler makes a dynamic program, and nothing says so.
+or a makefile that names its own compiler makes a dynamic program.
 .TP
 page \fIname.section\fP ...
 gets manual pages from Arch Linux, for a program whose own build

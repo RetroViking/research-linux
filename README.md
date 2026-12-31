@@ -332,21 +332,25 @@ There are three kinds of programs:
    [Void](https://github.com/void-linux/void-packages/tree/master/srcpkgs) and
    [oasis](https://github.com/oasislinux/oasis/tree/master/pkg). "Where a file goes", in
    [hier(7)](root/usr/man/man7/hier.7), says if it belongs in `/bin` or in `/etc`.
-3. **Build an older release**, in `/usr/src`. `./cmake -n cmd/<name>` prints the newest one, and
+3. **Build it, and install nothing**: `makeall -cmp <name>`. It names each file that the package
+   would bring, and the directory where all of them are now. Delete with `rm`, in the recipe, those
+   that nobody here needs.
+4. **Install an older release**, in `/usr/src`. `./cmake -n cmd/<name>` prints the newest one, and
    shows how to write it, as `2.5.2` or `refs/tags/v34`. `./cmake cmd/<name> <version>` builds the
-   older one. It also installs it, and sends it to the release of your own copy, if you have one. If
-   the program has no releases, name an older commit: its whole number, and nothing before it.
-4. **Try it**, as you will use it. A program can build without an error, and not start: `quark`
+   older one, and installs it. If the program has no releases, name an older commit, by its whole
+   number.
+5. **Try it**, as you will use it. A program can build without an error, and not start: `quark`
    asked for a user that is not here. The next sections say how to change its source. To build it
    again, run `./cmake cmd/<name>`.
-5. **Run `makeall <name>`**, which updates it to the newest, and moves your changes there. Only then
+6. **Run `makeall <name>`**, which updates it to the newest, and moves your changes there. Only then
    is the recipe finished: that of `nroff` built its first release well, and failed at the next one.
    Try the program again.
-6. **Say what each new file is for.** `makeall` names those that hier(7) does not explain. Write a
+7. **Say what each new file is for.** `makeall` names those that hier(7) does not explain. Write a
    line for each in `root/usr/man/man7/hier.7`, and run `makeall root`. If it names nothing more,
-   all is well. If you cannot say what a file is for, delete it with `rm` in the recipe.
-7. **Commit**: `git add cmd/<name> root`, and `git commit`. Git leaves out what `makeall` keeps
-   there for itself.
+   all is well.
+8. **Commit**: `git add cmd/<name> root`, and `git commit`. Git leaves out what `makeall` keeps
+   there for itself. If you have your own copy on GitHub, the next `makeall` sends the package
+   there: before its commit, it stays with you.
 
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.

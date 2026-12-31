@@ -87,6 +87,8 @@ until the next
 .I makeall
 clears it.
 It fails if a package differs, or does not build.
+Of one that is not installed yet, it takes the newest release, and names each file:
+so it is the way to try a new recipe.
 After a change to the compiler or to a library, it shows what comes of it,
 with one package or two of each kind in some minutes, and with all in a night.
 What holds the time of its own build always differs,
@@ -112,7 +114,7 @@ what is new, what must come before what, whose turn it is, and what to tell you.
 Cmake does to one package what the next section says, and knows no other.
 Where a package has a recipe here, a command had a line in v7's cmake.
 .PP
-To try a recipe, or a change to cmake, on one package that is installed, and without the rest:
+To try a change to cmake on one package that is installed, and without the rest:
 .PP
 .nf
 	cd /usr/src
@@ -210,7 +212,11 @@ Sends it
 to the release named packages of the repository, as \fIpackage\fP.tar.zst:
 its files, its files list and its version.
 Not the kernel, which each computer builds for itself.
-If that fails, as without a network, it leaves a file named unsent,
+Not before git has its recipe and its patches,
+as a new computer gets all that is sent, also what was only tried.
+And nothing at all where git has no token for github.com,
+as whoever only follows this repository cannot write there.
+What waits for its commit, or for a network, has a file named unsent,
 and every
 .I makeall
 but

@@ -7,7 +7,7 @@ here=`cd \`dirname $0\`; pwd`
 step() {
 	echo "=== $1"
 	shift
-	(cd $S && sh ./makeall "$@" </dev/null 2>&1; echo "exit $?") \
+	(cd $S && sh ./${by-makeall} "$@" </dev/null 2>&1; echo "exit $?") \
 	| grep -v 'Total\|Dload\|--:--\|^ *[0-9 ]*$' \
 	| grep -v '^fatal: \|^Please make sure\|^and the repository'
 	cd $R
@@ -377,6 +377,31 @@ false/' $S/cmd/mu/build >$T/mu
 	echo a program >page.1
 	echo a script >pager.8
 	step 'two that are written here, by their pages' page
+
+	# as a stranger adds one
+	recipe cmd/late <<-!
+	git=file://$U/ga ref=heads/master
+	build() { cp x \$D/bin/late; }
+	!
+	step 'one that is not here yet, compared' -cmp late
+	by=cmake
+	step 'the commit named, and not the newest' cmd/late \
+		"refs/heads/master `git -C $U/ga rev-parse HEAD^`"
+	by=makeall
+	(cd $S && commit late)
+	step 'sent once git knows it' late
+	recipe cmd/late <<-\!
+	static=musl ver='echo 2'
+	build() {
+		echo 'int main(void) { return 0; }' >l.c
+		cc -o $D/bin/late l.c
+	}
+	!
+	step 'static in its recipe alone' late
+	(cd $S && git checkout -q cmd/late)
+	mv $T/gitconfig $T/away
+	step 'who has no token sends nothing' late
+	step 'and -u says why' -u late
 	) 2>&1 | sed "s|$T/$v|$T|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g
 		s/^index [0-9a-f.]*/index/" >$T/$v.said &
 done
