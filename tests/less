@@ -25,10 +25,11 @@ def window(R):
 		f.write('a\nb\n' * R.randrange(100))
 	pid, fd = pty.fork()
 	if pid == 0:
-		os.environ.update(TERM='st-256color', LESSHISTFILE='-', LESS='',
-			LC_ALL='en_US.UTF-8')
-		os.execv(PROG, ['less', *R.sample(['-R', '-S', '-N', '-i', '-M', '-J',
-			'-X', '-x3', '-s'], R.randrange(4)), 'f', 'g'])
+		# no key may start the editor, or reach your screen
+		os.execve(PROG, ['less', *R.sample(['-R', '-S', '-N', '-i', '-M', '-J',
+			'-X', '-x3', '-s'], R.randrange(4)), 'f', 'g'],
+			{'TERM': 'st-256color', 'LESSHISTFILE': '-', 'HOME': '.',
+			'LC_ALL': 'en_US.UTF-8', 'PATH': '/none'})
 	def size(rows, cols):
 		fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('4H', rows, cols, 0, 0))
 	def say(keys, secs):

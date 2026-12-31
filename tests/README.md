@@ -240,6 +240,9 @@ In the week to 2026-12-31 Claude had started such a screen by hand 181 times, ea
 them left the runtime directory yours, where programs find each other: so `slips` refuses an `Xvfb` of one's own, unless it needs
 an option that this one has not.
 
+Use it for `vis` too, though it opens no window: what is deleted in it goes into X's clipboard, and that was the user's on
+2026-12-31, by a key of `less` that starts the editor.
+
 What to know there: wait for a window by `xdotool search`, as the first program of a home takes longer. `dwm` looks at a signal
 only at its next event, so there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave
 that out. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
