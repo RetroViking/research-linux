@@ -12,7 +12,7 @@ The doctor looks for what is broken. This one looks for what works, but only bec
 
 ## Waits
 
-Nothing waits here: what was asked on 2026-12-31 is done, or stands under "Weighed".
+- *First*: **a disk goes to /mnt at once, and `mountctl` asks where only if something is there already** (2026-12-31). [hier(7)](../root/usr/man/man7/hier.7) keeps /mnt empty for a disk that comes and goes, but the menu names only the empty directories of the home. Nobody saw it, as the home's partition was mounted on /mnt until that day. It is some three lines around its `to=`, not tried yet. Against it: the first disk would not ask, and the second would.
 
 ## How to look
 
