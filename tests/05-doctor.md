@@ -91,6 +91,9 @@ And how a person meets it:
 
 How to ask:
 
+- **Without knowing the answer**: a program that `checked` has made stops at the first wrong access to memory, so any input will do, and what goes well by chance shows ([README.md](README.md#a-judge-that-sees-memory)). Five faults in its first hour, 2026-12-31. After a release of `less`, `awk`, `vis` or sbase, its test goes over a checked one too.
+- **How long it takes**: the questions here were all short, and `sed` needed a minute for a line of 232 KB (`compare/grow`).
+- **The same test with another seed.** `vis` had passed its test at each build, always with the first one, and the sixth killed it.
 - **A judge need not be a program**: the kernel's own `/proc` for `ps`, Python for `tar`, the file that should come out for `diff` and `patch`, and v7's own for a program that has just come: `nroff` answered 40 random pages, and 5 showed that it did not hyphenate.
 - **Ask what no test has asked.** `compare/commands` had 102 of the 295 options that sbase and ubase take, and `tail -m` printed everything.
 - **Start a kernel fifty times, and not once.** With two SATA disks, `sda` was the second one in 2 of 32 starts, and the root was not found. In QEMU without its firmware a start takes 8 seconds, and four of them go side by side: a root that `mke2fs` makes, of `sh`, `dd` and `halt`, whose `init` writes a word to the other disk.
@@ -105,6 +108,7 @@ So look elsewhere first:
 - `btd` (18 million turns of headphones that lie), `sdhcp`, `mail`, `mtpfs`, `file` (240,000 files), `notify-send`, `tar`, `mountctl` with odd names and a disk pulled out;
 - rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu;
 - `less` (1,000 sessions, odd files), `newsraft` (290 sets of damaged feeds), Firefox's films, sounds, letters, printing to a file, messages and clipboard, the screen that stays lit while a film plays, a clock that is sixteen years late (`cron`, `e2fsck`), the player's cuts, the pictures of the screen, and the release, which holds what is installed;
+- under the memory checker, on 2026-12-31: all of our own C (`ubase` with `init` as process 1, `sdhcp` and `hotplugd`, `mail`, `mtpfs`, `btd` with headphones that lie, `notify-send`, `file`, `st-sixel` on 400 pictures), sbase and OpenBSD's five (16,000 questions, and 27,000 runs of sbase's with any options), `dash`, `ksh`, `nroff`, and `st` with 120 sessions of garbage; Python, by its own 10,473 tests, and musl, by its makers';
 - `nroff` (1,000 pages, against v7's), `install` whole, with its new home, `try`, the X programs and those of the terminal after the bloat tour (`vain`), the phone (248 cases).
 
 ## Weighed, and left as they are
@@ -123,7 +127,6 @@ Raise one again only if its reason no longer holds:
 - A disk that fills in the middle of git's own checkout leaves a src that makeall asks you to undo: it cannot tell git's half work from yours.
 - st puts the cursor on the wrong line after ESC[2147483647B, and nothing worse: upstream's sum overflows, and is then kept on the screen.
 - At the critical temperature, 127 degrees here, the kernel runs `/sbin/poweroff`, which is not here, and so writes the disks and cuts the power at once: at that heat, the better way.
-- `less` 710 reads two places past a table where a file is empty: its makers have mended it for the next release.
 - `vis` draws the whole screen for each of a thousand cursors, and hears no signal meanwhile. The report of its other faults says so.
 - `awk` takes `[[:alpha:]]` for ASCII's letters alone, and refuses a `^` in the middle of an expression, as its authors have it.
 - `cp` says that it is done before the disk has the copy, as v7's and all others do: it deletes nothing. Before you pull out a disk, `mountctl` lets go of it.

@@ -14,7 +14,7 @@ Many others have asked what a minimalist distro is, and have put real work into 
 
 ## Waits
 
-- *First*: **`src`, Plan 9's** (2026-12-30). `man cat` says what cat does, and `src cat` would open how: its source. In v7 that was always /usr/src/cmd/cat.c, but here cat is in sbase, and mount in ubase, and only the packages' lists know. In Plan 9 nearly each page ends by saying where the source is, and `src` opens it. Ten lines of shell: they found the file itself for some 150 of our 187 commands, and the directory for the others. Shall it be in /bin?
+- *First*: **which Firefox** (2026-12-31). Alpine's is 27% faster on each page than Void's, which is ours: "Reading the others" has the numbers. It plays by sndio since 10 December, and would bring some eight files more. But Void has each release within a day, and Alpine's stayed at 154 from 29 August to 4 November, while Mozilla mended holes in five releases. Void's recipe can do the same as Alpine's (`lto`, `pgo`), and has it turned off. So the best way is that they turn it on, for everybody: `~/projects/distro/letters/void-1` asks for it, and only the user can post it, at github.com/void-linux/void-packages/issues/new. If they refuse, the other way is a recipe that takes Alpine's where it is as new as Void's, some 30 lines more. Shall it be asked?
 
 ## The spirit and the letter
 
@@ -28,6 +28,10 @@ Nothing in them has to come here: where v7 has an answer, v7's stays, `yes` too.
 ## Reading the others
 
 What to compare: how each gets its sources and knows they are the right ones, what runs at boot, what is static, and the size of what does our `makeall`'s job. And the options that each gives to a package, ours beside theirs: on 2026-12-27 that showed in an hour what 741 patches had not. Meson makes the build that developers debug, unless it is told `--buildtype=release`, as KISS tells it 45 times. Sixty-five packages were compared that day, and X's libraries on 2026-12-30, with Chimera's and CRUX's: nothing there would change ours. Compare again what a release has rewritten.
+
+What comes built already has its options too, and until 2026-12-31 nobody had read them: Void's Firefox is a plain `-O2`. Alpine and Chimera compile it twice, the second time by a profile of the first (PGO), and across all its files (LTO). By `try`, on this laptop, Alpine's is 27% faster in Speedometer 3.1: 5.48 of three runs, beside 4.33 of two. From a cold disk both show a page after some 16 seconds. Of our other packages they build only Python and zstd by a profile. To measure two Firefoxes: one after the other and by turns, each with a new profile, through Marionette, and look at the screen if one stands still, as an add-on of ours opened a page over it once.
+
+How they look at their own work can be worth more than what they have. glaucus compiles all of its C with [Fil-C](https://github.com/pizlonator/fil-c), which stops at each wrong access to memory. That is not for us, but it led to `checked`, which found five faults in an hour, in programs that had passed every test here: [README.md](README.md#a-judge-that-sees-memory). musl's makers have a suite of their own, [libc-test](https://repo.or.cz/libc-test.git), which needs three minutes (`make -k`, and then `src/REPORT`): run it after a release of musl, or a change to our patches, beside a musl without them. On 2026-12-31 ours passed all that the plain one did, and four more. toybox has 2,493 questions with their answers, which can ask any system's commands (`TEST_HOST=1`). They have not been asked: Claude Code's auto mode refused to run them.
 
 REFERENCES.md says how to get their trees whole, in seconds.
 
@@ -68,6 +72,12 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - The disk before the graphics card, as Clear Linux had it (its patch 0109, 2026-12-30): a tenth of a second, for a change in `drivers/Makefile`, where each release could stop on it.
 - The five seconds that Bluetooth waits at each start (2026-12-30): its chip leaves the kernel's first question after its firmware unanswered. `usbcore.initial_descriptor_timeout=500` would probably make it half a second, not tried: it is there at 7 seconds, before anybody has logged in.
 - oasis's `libinput`, without libudev (2026-12-30): a fork, last merged in 2022, for a system without X. In ours X itself asks libudev for the devices, so nothing would go.
+- `src`, Plan 9's, which opens the source of a command (2026-12-31): the user's no. In v7 the place was always /usr/src/cmd/cat.c, and here `grep -lx /bin/cat /usr/src/*/*/files` names the package. A script of ten lines found the file itself for some 160 of 227 names.
+- Python by a profile, as Void, Alpine and Chimera build it (2026-12-31): 6% faster in eight kinds of work, and its build takes 11 minutes, and not 1.3. gcc would have to keep `libgcov.a` for it, and the sources Python's 35 MB of tests.
+- Another allocator for Firefox, scudo, which Alpine links it with (2026-12-31): under Void's it changed nothing, 4.35 for 4.33.
+- [Phoenix](https://git.dec05eba.com/phoenix/about/), an X server written anew, in Zig, for the X that programs use today (2026-12-31): it runs only inside of another X server yet. It would be the smaller one that "Wayland for X" asks for, without a change to `dwm`: look again when it runs on a console.
+- slimcc, a C compiler of one person (2026-12-31, read, not tried): it builds [a small system on musl](https://github.com/fuhsnn/slimcc-musl-bootstrap), itself and binutils included. But the kernel and our C++ (mesa, HarfBuzz, tesseract, ScanTailor) want gcc, so it would be a second one. The same holds for Kefir, another.
+- `less` in a window of less than 20 columns, and `vis` in one of a line or two, can draw for ever (2026-12-31): no window here is so small.
 
 ## Overcome our own limits
 

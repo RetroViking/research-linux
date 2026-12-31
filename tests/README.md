@@ -113,7 +113,7 @@ and give it the variables. The date of the directory says when.
 
 ## Comparing old and new
 
-What is rewritten must do what it did. Seven tools show whether it does; each prints what
+What is rewritten must do what it did. Eight tools show whether it does; each prints what
 differs, and nothing but a count when nothing does. Break the new version on purpose once,
 to see the difference show.
 
@@ -189,8 +189,13 @@ to see the difference show.
   whose source it gets, and makes once, in four
   minutes, and for `awk` GNU's, by `try`. Run it after each change to sbase, to OpenBSD's programs or to musl, and
   after a release of theirs, of `awk` or of `nroff`. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
-  `OURS` where our commands are. On its first day, 2026-12-26, twenty of our commands answered 880 of
+  `OURS` where our commands are, and `MEM` the KB that each may have. On its first day, 2026-12-26, twenty of our commands answered 880 of
   them wrongly, and some lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
+
+- `compare/grow` asks each filter for a text of 80 KB, and then for one four times as long, once as one long line and once as
+  many short ones, and names what needs more than eight times as long for it. It takes seven seconds, when all is well. `OURS`
+  is as for `compare/commands`, whose texts are all short. So nobody had seen, until 2026-12-31, that `sed` took 62 seconds
+  for a `y` on one line of 232 KB, and 21 to join 20,000 lines, where it takes some 20 ms now.
 
 - `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15 seconds,
   and prints those in which `dash`, or the shell you name, stands alone, made as small as they can be.
@@ -198,6 +203,26 @@ to see the difference show.
   and `SEED` and `N` ask others, or more. `ksh` is often alone: it counts bytes, not letters. On its
   first day, 2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a
   row.
+
+## A judge that sees memory
+
+`checked` is a `cc`, Alpine's gcc by `try`, whose programs stop, with 99, as soon as they read or write where they should not.
+What nobody has set holds a pattern in them, and not the zero that chance gives. It needs no question whose answer is known: any
+input will do, and any of these tests can try what it made. A test that compiles takes it by `CC`:
+
+```
+CC=/usr/src/tests/checked ./mail
+./checked -D_GNU_SOURCE -o /tmp/new/id ../cmd/ubase/id.c ../cmd/ubase/util.c
+MEM=unlimited OURS=/tmp/new compare/commands
+```
+The reports are files, `/tmp/checked.*`, with the line and who called it: look there after each run, as a test can swallow what a
+program says. For a package, copy what git has of its `src`, and give its `make` or `configure` this `CC`, `-O1`, and
+/usr/lib/build in `PATH`. In `uml/ask` it wants musl's loader and libgcc_s in the `lib` of its directory, and in `ubase` that
+`su` and `passwd` are root's. Some need a larger stack (`ulimit -s`).
+
+On its first day, 2026-12-31, all of our own C was clean, but for what it does with less than two lines of a window. In that of
+others, which had passed every test here, it found that `find -perm -444` read what nobody had set, that `awk` copied from memory
+that it had given back, and that `less` could open a file at line 924, as the window grew. Each of them went well by chance.
 
 ## A screen that nobody sees
 
@@ -359,15 +384,16 @@ Test 06 starts from these two. Each says nothing of what is well.
   names those that the next release would stop on, and those that upstream has already,
   which `makeall` will drop by itself. It touches nothing in `src`, and takes half a minute, nearly all of it for the
   kernel: `patches vis musl` tries two alone.
-- `alpine` names each package that Alpine has in a newer version, but for those that follow a
-  branch, and the parts that a recipe gets by itself, as nsxiv's gets libexif: `grep unpack */*/build`
-  names those. `makeall -n` says the same,
-  but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours
-  then stays on the old release, and nothing says so. It also names the security holes that Alpine mended by a patch
-  in the very release that is here (secdb.alpinelinux.org), but for those that a patch of ours names on a line of its
-  message, as CVE-2026-6042. It takes three seconds, and `makeall` runs it, with `-n` too, if you name no package. On its
-  first day, 2026-12-30, it named four holes of musl, whose release was nine months old. Two had no patch here, though the
-  commits of musl since then had been read by name five days before.
+- `alpine` names each package that Alpine has in a newer version, but for those that follow a branch. `makeall -n` says the
+  same, but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours then stays on the old
+  release, and nothing says so. It also names the security holes that Alpine mended by a patch in the very release that is here
+  (secdb.alpinelinux.org), and those of each library that is inside a package, by the package's `parts`. A patch or a recipe
+  of ours that has the number of a hole on a line of its own, as CVE-2026-6042, says that it is mended, or not here. It takes
+  three seconds, and `makeall` runs it, with `-n` too, if you name no package. On its first day, 2026-12-30, it named four holes
+  of musl, whose release was nine months old. Two had no patch here, though the commits of musl since then had been read by name
+  five days before. Until 2026-12-31 it was blind to the 70 parts, HarfBuzz, libwebp and GLib among them, as nobody had written
+  down which release of each was inside, and to sqlite, whose version is 3550000 and not 3.55.0. So when a package comes, change
+  its version by hand to an old one with a hole, and see it named.
 
 ## After a boot
 
@@ -417,7 +443,8 @@ is wrong, and a count. Run it after a new Firefox, and after a change to GTK, wh
 a script, a window of GTK, one inside another; and none, where there is no network. It prints what is wrong, and a count, in
 a minute. A path names another version to try. Run it after a change to that script, and when something does not start by
 it, as Alpine moves its files now and then. It is here because the first version had been tried by hand on a dozen programs,
-and was wrong on 8 of these 19 (2026-12-29).
+and was wrong on 8 of the first 19 (2026-12-29). The 20th is of 2026-12-31: of a program with a directory in /usr/lib that we have
+too, as Firefox, it ran ours.
 
 ## The editor
 
@@ -425,7 +452,14 @@ and was wrong on 8 of these 19 (2026-12-29).
 empty first line, in Latin-1, or cut short. It may not die, nor hang, and undoing all must give the file back. It takes 50
 seconds, or `SECS`, and prints the fewest keys of what goes wrong, and a count. `SEED` types others, and `VIS` names another
 editor. Run it after each build of `vis`, which follows its makers' development branch: where it hangs it hears no signal,
-and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sessions of 81, by two faults.
+and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sessions of 81, by two faults. Give it another
+`SEED` each time: until 2026-12-31 it had only its first, and the sixth killed the editor, by a macro that calls itself.
+
+## The pager
+
+`less [program]` types random keys to `less`, on odd files, in windows that get their size as it starts, as `dwm` gives it. It
+may not die, nor hang. It takes 35 seconds, and prints what goes wrong, and a count; `N` and `SEED` ask others. Run it after each
+release, on one that `checked` has made, as the installed one hides most faults: our patch is not with its makers yet.
 
 ## The shell that you type to
 

@@ -78,6 +78,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **What we build is a release** (2026-12-27). KISS tells Meson `--buildtype=release` 45 times, and
   we never had. With it, the graphics driver takes 15% less of the processor. 741 patches of others
   had not shown this, and their options, read beside ours, did in an hour.
+- **A hole in a library is told, wherever the library is** (2026-12-31). Other systems have a package
+  for each, and see it. Ours has 70 of them inside of others, as libwebp in libpng, and nobody could
+  say which release was there. Now each build writes that down, and `makeall` names the hole.
 
 ## 03: less
 
@@ -141,6 +144,13 @@ A mended fault is no growth, unless it brought a new way to find faults.
   heard no letter outside ASCII, and a script said "Done" and made no file. Now `makeall` names each
   program that no longer starts, a login whose X fails says why and leaves a shell, and `tests/vain`
   shows what a program looks for and does not find.
+- **A program stops at its first wrong access to memory** (2026-12-31). A test had to know the right
+  answer, and what went well by chance passed all of them. `tests/checked` is a compiler that needs no
+  answer, and nearly every test takes what it makes. In its first hour `find`, `awk` and `less` had a
+  fault each that no question had shown: `less` could open a file at line 924.
+- **We ask how long it takes, too** (2026-12-31). All our questions were short. `tests/compare/grow` asks
+  each command for four times as much, and names what needs sixteen times as long: `sed` took a minute
+  for a line of 232 KB, and takes 11 ms now, because a string there knows its length.
 
 ## 06: easier
 
