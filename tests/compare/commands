@@ -121,10 +121,10 @@ def expr():
 			'">="', '"<"', '"<="', '!=']), val(deep + 1))
 	return {}, 'expr ' + val()
 
-# not asked: which of two equal lines -u keeps, and two of -d -i -n
+# not asked: two of -d -i -n
 def sort():
 	sep = C([' ', '\t', ':'])
-	o = C(['-n', '-d', '-i', '-f', '-df', '']) + ' ' + some(['-b', '-r'], 1)
+	o = C(['-n', '-d', '-i', '-f', '-df', '']) + ' ' + some(['-b', '-r', '-u'], 2)
 	k = ''.join(' -k %d%s%s' % (R.randint(1, 3), C(['', '', '.2']),
 		C(['', ',%d%s' % (R.randint(1, 4), C(['', '', '.3']))]))
 		for _ in range(C([0, 0, 1, 2])))
