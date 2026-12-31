@@ -75,5 +75,9 @@ def images(d, dev, size, home):
 				subprocess.check_output(['/etc/mkfs.fat',
 					'-F32', d + c + '.img'])
 	write(d + 'root/etc/fstab', tab.replace('\0', dev))
+	# no disk of their own for the homes, as install leaves it
+	if len(ext4) == 1:
+		shutil.copytree(d + 'home', d + 'root', symlinks=True, dirs_exist_ok=True)
+		size = '%dM' % (int(size[:-1]) + int(home[:-1]))
 	mkfs(d + 'root', d + 'a.img', size, preexec_fn=root)
 	return disks, ext4

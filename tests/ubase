@@ -72,6 +72,13 @@ def booted():
 		(M + '-o nosuch /dev/ubdb /tmp/a', '.*/dev/ubdb: Invalid argument'),
 		(M + '/dev/null /tmp/a', '.*/dev/null: Block device required'),
 		('doas sh -c "echo none none swap sw 0 0 >>/etc/fstab"; ' + M + '-a; echo $?', '0'),
+		('ifconfig lo', 'lo\tup 127.0.0.1/8 ::1/128'),
+		('ifconfig | cut -f1 | sort | tr "\\n" " "', 'cable eth0 .*lo .*'),
+		('ifconfig lo down; ifconfig none; ifconfig none up', '.*lo: Operation not permitted\n'
+			'.*none: no such interface\n.*none: No such device'),
+		('doas ifconfig cable 10.1.2.3/20 up; ifconfig cable; doas ifconfig cable down; ifconfig cable',
+			'cable\tup 10.1.2.3/20.*\ncable\tdown 10.1.2.3/20'),
+		('for i in 10.1.2.3 10.1.2/8 10.1.2.3/33 10.1.2.3/0 on; do doas ifconfig cable $i; done 2>&1 | grep -c usage', '5'),
 		('doas /etc/dmesg | sed 1q', 'Linux version.*'),
 		('doas /etc/dmesg -r | sed 1q', '<5>Linux version.*'),
 		('who; who am i | wc -l', os.environ['USER'] + r' +tty1 +\w+ [ \d]\d \d\d:\d\d\s+1'),
