@@ -145,7 +145,7 @@ chroot --userspec=1000:998 /mnt /bin/env -i HOME=/usr/$user USER=$user \
 	PATH=/usr/lib/build:/bin TERM=$TERM \
 	GIT_COMMITTER_NAME=$user GIT_COMMITTER_EMAIL=$user@localhost \
 	GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 \
-	r=$r boot=PARTUUID=$1 sh -e <<'EOF'
+	r=$r boot=PARTUUID=$1 root=PARTUUID=$2 sh -e <<'EOF'
 cd /usr/src
 # not a clone, as the packages have brought files here
 # whole, or from the start: .git is there before the files are
@@ -167,6 +167,7 @@ mkdir /tmp/etc
 } >/tmp/etc/passwd
 sed "s/^\(wheel\|audio\|video\|input\):.*/&$USER/" group >/tmp/etc/group
 {	cat fstab
+	echo "$root	/	ext4	ro	0 0"
 	echo "$boot	/boot	vfat	rw	0 0"
 } >/tmp/etc/fstab
 doas cp /tmp/etc/* /etc
@@ -192,14 +193,11 @@ fi
 EOF
 umount -R /mnt/dev /mnt/sys /mnt/proc /mnt/tmp
 rm -r $i
-# rootwait, as a USB disk comes late
-u="root=PARTUUID=$2 ro rootwait"
 # each goes first in the boot order, so the usual one is last
 # olinux comes with the first update
 efibootmgr -q -c -d $disk -p 1 -L 'Research Linux, old kernel' \
-	-l '\olinux' -u "$u"
-efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' \
-	-l '\linux' -u "$u"
+	-l '\olinux'
+efibootmgr -q -c -d $disk -p 1 -L 'Research Linux' -l '\linux'
 rm /mnt/installing
 echo "install: done: reboot, and log in as $user"
 ) 2>&1 | tee $log | {

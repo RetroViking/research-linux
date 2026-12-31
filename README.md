@@ -522,7 +522,8 @@ Then it builds a kernel with the drivers and the firmware that the ISO used on y
 also asks the packed mesa for your graphics card, and builds another if that one does not know it.
 
 Last, it puts two entries first in the boot menu of the firmware: `Research Linux`, and
-`Research Linux, old kernel`. There is no boot loader. If the disk of another system is in the
+`Research Linux, old kernel`. There is no boot loader. If the firmware loses these entries one day,
+it finds the kernel all the same, as a copy of it is where each firmware looks (`/boot/efi`). If the disk of another system is in the
 computer, choose it in the same menu. On the ISO, `efibootmgr -o` changes the order.
 
 ### To repair the system

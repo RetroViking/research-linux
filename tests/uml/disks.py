@@ -62,7 +62,7 @@ def images(d, dev, size, home):
 	tab = open(d + 'root/etc/fstab').read()
 	# all at once, as /dev/sda2 can become /dev/sdc
 	for l in tab.split('\n'):
-		if l.startswith('/dev/'):
+		if l.startswith('/dev/') and l.split()[1] != '/':
 			old, _, fs = l.split()[:3]
 			c = chr(ord('a') + len(disks))
 			tab = tab.replace(old, '\0' + c)

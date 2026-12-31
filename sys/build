@@ -54,7 +54,11 @@ build() {
 	# KBUILD_BUILD_USER, or it runs whoami, which is not here
 	export KBUILD_OUTPUT=../obj KBUILD_BUILD_USER=`id -un`
 	mkdir -p $KBUILD_OUTPUT
-	awk -F'[ =]' "$first" /etc/drivers ../config >$KBUILD_OUTPUT/.config
+	# where its root is, as v7's knew it: so no firmware has to say it
+	r=`sed -n 's|^\([^	 ]*\)[	 ]*/[	 ].*|root=\1 ro rootwait |p' \
+		/etc/fstab`
+	awk -F'[ =]' "$first" /etc/drivers ../config \
+	| sed "s|^CONFIG_CMDLINE=\"|&$r|" >$KBUILD_OUTPUT/.config
 	KCONFIG_WARN_UNKNOWN_SYMBOLS=1 KCONFIG_WERROR=1 \
 		make olddefconfig
 	# first, as a tool of its own asks for them by /usr/include/linux,
@@ -63,7 +67,7 @@ build() {
 	make LIBELF_FLAGS=-I$e/libelf \
 		LIBELF_LIBS="$e/libelf/libelf.a $e/lib/libeu.a -lz"
 
-	mkdir $D/boot
+	mkdir -p $D/boot/efi/boot
 	# olinux is the last kernel that booted: linux, unless it never did
 	if grep -qsF "`uname -v`" /boot/linux
 	then	cp /boot/linux $D/boot/olinux
@@ -71,8 +75,10 @@ build() {
 	then	cp /boot/olinux $D/boot
 	fi
 	cp $KBUILD_OUTPUT/arch/x86/boot/bzImage $D/boot/linux
+	# where a firmware looks that has no entry for it, or has lost it
+	cp $D/boot/linux $D/boot/efi/boot/bootx64.efi
 	# or makeall would strip them as programs
-	chmod 644 $D/boot/*
+	find $D/boot -type f -exec chmod 644 {} +
 	# half of obj, and each build links it again
 	find $KBUILD_OUTPUT -name '*vmlinux*' -exec rm {} +
 }

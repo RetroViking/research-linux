@@ -71,7 +71,7 @@ def script(clone):
 		cat /host/$f >${o:-/dev/stdout}'''), \
 		('lsmod', 'echo ath9k 1 0'), ('zcat', 'echo CONFIG_X=y'), \
 		('journalctl', "echo 'x: Loaded FW: a/b.fw, sha256: 0'"), \
-		('efibootmgr', 'echo "$@" >/host/efi'), ('start', '''cd /
+		('efibootmgr', 'cp /mnt/etc/fstab /host/fstab'), ('start', '''cd /
 		mount -t proc proc /proc; mount -t sysfs sys /sys
 		mkdir -p /dev/pts /dev/shm; mount -t devpts pts /dev/pts
 		mount -t tmpfs tmpfs /tmp; mount -t tmpfs tmpfs /var/lib/iwd
@@ -142,8 +142,9 @@ for disk in 'whole', 'cut':
 	script('repo')
 	s = install(disk, disk == dir + 'cut')
 	check('installed', 'install: done' in s, s)
-	# as the firmware is told to, with a name that the disk had not then
-	how = re.search('-u (.*)', open(dir + 'efi').read()).group(1).split()
+	# as its kernel would find the root, with a name that the disk had not then
+	how = ['root=' + re.search(r'^(\S*)\s+/\s', open(dir + 'fstab').read(), re.M).group(1),
+		'ro', 'rootwait']
 	s = boot(2, ['mem=400M', 'ubd0=' + disk] + how,
 		[(b'login: ', user), (b'assword: ', pw), (b'% ', 'PS1=; stty -echo'),
 		(b'', 'id -un; doas id -un; df /boot | tail -1; cut -c1-9 /proc/swaps; ' +

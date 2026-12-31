@@ -386,6 +386,9 @@ shows what gzip, bzip2, xz or zstd made smaller
 .IP /boot/
 the ESP, the one file system the firmware reads
 .RS
+.IP efi/
+the kernel once more, as boot/bootx64.efi,
+where a firmware looks that has no entry for linux, or has lost it
 .IP linux
 the kernel, which the firmware boots without a boot loader
 .IP olinux

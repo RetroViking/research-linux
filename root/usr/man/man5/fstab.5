@@ -8,7 +8,10 @@ names, one to a line, each file system that
 mounts at boot with
 .IR mount (8)
 .BR \-a ,
-but the root, which the kernel mounts as its root= says.
+but the root, which the kernel has mounted by then:
+its line is for
+.IR makeall (8),
+which builds the kernel with the root= that it names.
 Each line holds six fields, separated by spaces or tabs:
 .sp
 .PD 0

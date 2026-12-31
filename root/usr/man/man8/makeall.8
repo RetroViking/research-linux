@@ -282,7 +282,10 @@ An option that is off in config is a decision, and fit does not turn it on,
 but for a menu that only holds drivers.
 The log names what fit could not add.
 .PP
-CONFIG_CMDLINE has three options.
+The kernel knows where its root is, as v7's did:
+the build writes root= into CONFIG_CMDLINE, from the line of / in /etc/fstab.
+So a firmware that has lost its entry for the kernel starts it all the same.
+CONFIG_CMDLINE has four options more.
 ath9k.btcoex_enable=1 is of the Wi-Fi driver,
 for a card that has both Wi-Fi and Bluetooth, which use the same radio band.
 With it, they take turns.
@@ -293,6 +296,8 @@ as the firmware of some computers asks, for the sake of a weak power supply.
 swiotlb=2048 sets 4 MB of memory aside, and not 64,
 for devices that reach only the first 4 GB, as this Wi-Fi card.
 It never used more than 1.1, and the kernel adds some if they do not suffice.
+snd_usb_audio.index=7 gives a USB headset the same number on each computer,
+by which xinitrc knows it.
 .PP
 sys/obj keeps the results of the last build, 280 MB,
 so that a small release builds in minutes, and not in 40.
