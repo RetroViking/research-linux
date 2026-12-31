@@ -21,7 +21,7 @@ do	case $i in
 	m)	sed 's/away = [0-9]*/away = 1500/
 			s/if (!(new = receive()))/& poll(0, 0, 60),/' \
 			notify-send.c
-	esac | cc -O2 -D_XOPEN_SOURCE=700 -I/usr/include/freetype2 \
+	esac | ${CC-cc} -O2 -D_XOPEN_SOURCE=700 -I/usr/include/freetype2 \
 		-o $T/$i -x c - -lImlib2 -lXft -lfreetype -lX11 -lm || exit
 done
 

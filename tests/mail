@@ -9,7 +9,7 @@ os.mkdir("bin")
 os.environ["PATH"] = T + "/bin:/bin"
 # or it would bring the letters of whoever runs it
 os.environ["XDG_CONFIG_HOME"] = T + "/etc"
-subprocess.run(["cc", "-O2", "-Wall", "-Wextra", "-o", "bin/mail", "-x", "c", "-"],
+subprocess.run([os.environ.get("CC", "cc"), "-O2", "-Wall", "-Wextra", "-o", "bin/mail", "-x", "c", "-"],
 	input=open(src + "mail.c").read().replace("/usr/spool/mail", T + "/spool")
 		.replace("/usr/lib/post", T + "/bin/post"),
 	text=True, check=True)

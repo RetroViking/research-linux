@@ -7,6 +7,7 @@ here = os.path.dirname(os.path.realpath(__file__))
 G, OURS = here + '/gnu', os.environ.get('OURS', '/bin')
 R = random.Random(int(os.environ.get('SEED', 1)))
 N = int(os.environ.get('N', 300))
+MEM = os.environ.get('MEM', '1000000')
 C = R.choice
 
 def some(l, most):
@@ -432,7 +433,7 @@ def run(c, path):
 	for f, t in c[0].items():
 		open(w + '/' + f, 'w', encoding=code, errors='surrogateescape').write(t)
 	# or an awk that doubles a string in a loop takes all of the memory
-	p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v 1000000; ' + c[1]],
+	p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v %s; ' % MEM + c[1]],
 		cwd=w, start_new_session=True,
 		env={'PATH': path + ':/bin', 'LC_ALL': c[2], 'POSIXLY_CORRECT': '1'},
 		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,

@@ -1,0 +1,33 @@
+#!/bin/sh
+# cc whose programs stop, with 99, at the first wrong access to memory
+# by the gcc of Alpine, as ours has not what it takes
+# they say it in files, /tmp/checked.*, as a test may swallow what is printed
+o=`mktemp /tmp/checked.o.XXXXXX`
+trap 'rm $o' 0
+# leaks are no fault
+cat >$o <<\!
+#define O "log_path=/tmp/checked:exitcode=99:detect_leaks=0:" \
+	"hard_rss_limit_mb=700"
+const char *__asan_default_options(void) { return O; }
+const char *__ubsan_default_options(void) { return O; }
+!
+l="-x c $o"
+# it cannot be static, and what it says is worth more than a trap
+for i
+do	shift
+	case $i in
+	-static|-fsanitize*)
+		continue;;
+	-[cES]|-M*)
+		l=
+	esac
+	set -- "$@" "$i"
+done
+# pattern: what nobody has set is never zero by chance
+# pointer-overflow: a sum on a null pointer, which every processor does
+# -B: our ld, as it finds our libraries by their names
+`dirname $0`/../home/local/bin/try gcc,musl-dev -g -fno-omit-frame-pointer \
+	-ftrivial-auto-var-init=pattern \
+	-fsanitize=address,undefined -fno-sanitize=pointer-overflow \
+	-static-libasan -static-libubsan \
+	-B/ours/bin/ -L/ours/lib "$@" $l
