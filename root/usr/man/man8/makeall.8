@@ -343,6 +343,9 @@ with the number of the hole on a line of its message, as CVE-2026-6042,
 by which
 .I makeall
 knows that it is there.
+If what has the hole is not built here, that line goes into the recipe, after a #, as in sqlite's.
+And a hole in a library that is inside a package, as libwebp is inside libpng:
+build that package by its name, as it unpacks the newest each time.
 .PP
 Each dropped library that stays, and the package that needs it:
 one that failed to build, or one that comes already built, and waits for its developer.
@@ -386,6 +389,9 @@ what it installed
 .TP
 \fIpackage\fP/version
 the release it was built from
+.TP
+\fIpackage\fP/parts
+where its recipe unpacked each library from that is inside it, with the version in the address
 .TP
 \fIpackage\fP/unsent
 says that it was not sent

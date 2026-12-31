@@ -151,6 +151,7 @@ unpack \fIaddress option\fP ...
 gets an archive, and unpacks it with the options of
 .IR tar (1).
 A * in its address is the newest version, as in url.
+The package's parts keeps the address.
 .TP
 part \fIdirectory option\fP ...
 builds the library in a directory by std, with these options, as an archive, into $I.
@@ -248,6 +249,9 @@ at the latest in its turn,
 .IR makeall (8).
 If its server gives no answer, the build stops, and the program stays as it was:
 but GitLab answers a tag that is empty with the development, so there write ${t:?}.
+A security hole in a part
+.I makeall
+names as soon as Alpine has mended it, by the package's parts.
 .PP
 A library that ties two subjects is an archive in /lib, as libXft, which ties fonts to X:
 joined to one of them, it would load the other for each program that uses that one.

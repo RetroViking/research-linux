@@ -1,8 +1,10 @@
 #!/bin/sh
 a=https://dl-cdn.alpinelinux.org/alpine/edge
 {	cd /usr/src
-	# the holes that our patches mend: each names its own, on a line
-	sed -n 's/^\([A-Z][A-Z]*-[-0-9a-z]*\)$/+ \1/p' */*/*.patch
+	# the holes that our patches mend, or that a recipe says are not here:
+	# each names its own, on a line
+	sed -n 's/^#* *\([A-Z][A-Z]*-[-0-9a-z]*\)$/+ \1/p' \
+		*/*/*.patch */*/build
 	for f in cmd/*/version lib/*/version
 	do	p=${f%/*} p=${p#*/}
 		set -- `cat $f`
@@ -14,6 +16,14 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 		*)	v=${1##*/}
 			echo "= $p ${v#$p-}"
 		esac
+	done | sed 's/autoconf-\(.\)\(..\)\(..\).*/\1.\2.\3/'
+	# what a recipe unpacked, and in which package it is
+	for f in cmd/*/parts lib/*/parts
+	do	p=${f%/*}
+		sed "s/\.tar\..*//; s/jpegsrc\.v/jpeg-/
+			s|/-/archive/|/archive/|
+			s|.*/\(.*\)/archive/\([^/]*\).*|= \1 \2 ${p#*/}|
+			s|.*/\(.*\)-\([0-9][^/]*\)$|= \1 \2 ${p#*/}|" $f
 	done
 	# those that Alpine mended, and in which of its versions
 	for r in main community
@@ -34,7 +44,10 @@ a=https://dl-cdn.alpinelinux.org/alpine/edge
 BEGIN {
 	n = split("node nodejs python python3 gtk3 gtk+3.0 " \
 		"tesseract tesseract-ocr opendoas doas tsp ts " \
-		"xserver xorg-server", w)
+		"xserver xorg-server awk onetrue-awk yacc byacc " \
+		"lua lua5.2 libnl libnl3 lpeg lua-lpeg " \
+		"intel-vaapi-driver libva-intel-driver " \
+		"qtbase-everywhere-opensource-src qt5-qtbase", w)
 	for (i = 1; i < n; i += 2)
 		name[w[i]] = w[i + 1]
 }
@@ -49,7 +62,9 @@ function newer(a, b,  i, n, m, x, y) {
 }
 $1 == "="	{
 	p = tolower($2)
-	v[p in name ? name[p] : p] = $3
+	if (p in name) p = name[p]
+	if ($4 == "") v[p] = $3
+	else in_[p] = in_[p] " " $4 " " $3
 	next
 }
 $1 == "+"	{
@@ -57,11 +72,19 @@ $1 == "+"	{
 	next
 }
 # after -r0 it is a patch, of a release that has the hole
+# makeall sees a new release, but not one of a part
 $1 == "!"	{
+	if ($4 in here) next
 	split($3, r, "-r")
-	if ($2 in v && r[2] > 0 && !($4 in here) &&
+	if ($2 in v && r[2] > 0 &&
 		!newer(v[$2], r[1]) && !newer(r[1], v[$2]))
 		print $2 ": " $4 " is mended in Alpine " $3
+	n = split(in_[$2], w, " ")
+	for (i = 1; i < n; i += 2)
+		if (newer(w[i + 1], r[1]) ||
+			r[2] > 0 && !newer(r[1], w[i + 1]))
+			print w[i] ": its " $2 " " w[i + 1] " has " $4 \
+				", mended in Alpine " $3
 	next
 }
 $1 in v && v[$1] ~ /[0-9][._-][0-9]/ && newer(v[$1], $2) {

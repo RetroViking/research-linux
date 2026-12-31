@@ -77,12 +77,13 @@ up() {
 		echo "$p: not sent: the next makeall after its commit does it"
 		return
 	esac
-	t=`mktemp -d -p $S`
+	t=`mktemp -d $S/tmp.XXXXXX`
 	set -- `github $api | tr ',{' '\012\012' |
 		awk -F\" -v f=$p.tar.zst "$sent"`
 	if	{	sed s/.// $P/files
-			echo usr/src/$P/files
-			echo usr/src/$P/version
+			for f in $P/files $P/version $P/parts
+			do	test -f $f && echo usr/src/$f
+			done
 		} | tar --zstd --numeric-owner -cnf $t/$p.tar.zst \
 			-C / -T - &&
 		test "$1" &&
@@ -146,6 +147,7 @@ unpack() (
 	curl -fLo $D/a $u
 	LC_ALL=en_US.UTF-8 tar -xf $D/a "$@"
 	rm $D/a
+	echo $u >>$N/parts
 )
 
 # pages that only Perl or Python could make here, as Arch has them
@@ -371,6 +373,7 @@ case $opt in
 	# back is what is still to go there, so one cut short goes on
 	test -d back || doas mv old back
 	v=`doas cat back/.version`
+	doas cat back/.parts 2>/dev/null >$N/parts || :
 	doas cat back/.files >files.new
 	D=$S/$P/back;;
 *)	# one name, so that obj has what was compiled with it
@@ -540,6 +543,8 @@ case $opt in
 	l='bin etc lib usr/games usr/lib/build usr/man/man1 usr/man/man5
 		usr/man/man6 usr/man/man7 usr/man/man8'
 	(cd $D; mkdir -p $l)
+	# its source is no part of it
+	>$N/parts
 	# apart, as a recipe may use these names
 	(build)
 	# where it copied nothing
@@ -697,6 +702,9 @@ test -f files && doas sh -ec 'case $1 in
 		fi
 	done
 	cat version 2>/dev/null >old/.version || test ! -f version
+	if [ -f parts ]
+	then	cp parts old/.parts
+	fi
 	# last, and whole: it says that all is there
 	cp files old/.new
 	mv old/.new old/.files' sh $opt <files
@@ -748,6 +756,8 @@ then	comm -13 files files.new | comm -23 - $N/others >$N/new
 	done >>${NEWS-/dev/fd/1}
 fi
 mv files.new files
+# what its recipe unpacked, for tests/alpine
+test "$opt" = -r || grep . $N/parts >parts || rm -f parts
 
 case $opt in
 -b)	x=`doas cat old/.version`

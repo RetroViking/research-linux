@@ -1,6 +1,10 @@
 url='https://sqlite.org/$v.tar.gz'
 ver='listed https://sqlite.org/download.html \
 	"PRODUCT,[^,]*,\([0-9]*/sqlite-autoconf-[0-9]*\)\.tar\.gz,"'
+# its search, fts5, is not built, and has these:
+# CVE-2026-154739
+# CVE-2026-154740
+
 # for who writes an extension
 rm=usr/include/sqlite3ext.h
 

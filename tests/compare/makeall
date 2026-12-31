@@ -23,7 +23,8 @@ step() {
 		fi
 	done
 	cd $S
-	for f in */files */*/files */version */*/version */*/unsent */*/*.patch
+	for f in */files */*/files */version */*/version */*/parts \
+		*/*/unsent */*/*.patch
 	do	test -f $f && echo "$f `cksum <$f` `sed 3q $f`"
 	done
 	for f in */time */*/time
@@ -370,6 +371,9 @@ false/' $S/cmd/mu/build >$T/mu
 	}
 	!
 	step 'a library joined from a part, both the newest' star
+	lib 9.0 7
+	step 'a new release, with a new part' star
+	step 'back to the one before, and to its part' -b star
 	recipe cmd/page </dev/null
 	cd $S/cmd/page
 	echo 'int main(void) { return 0; }' >page.c
