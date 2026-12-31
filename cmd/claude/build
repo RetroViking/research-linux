@@ -1,0 +1,15 @@
+# home/local/etc/claude/settings.json keeps it from updating itself
+ver='curl -fsL https://downloads.claude.ai/claude-code-releases/latest'
+deps=bash
+
+# its licence lets nobody else give it on
+up() { :; }
+
+build() {
+	curl -fLo $D/bin/claude \
+		https://downloads.claude.ai/claude-code-releases/$v/linux-x64-musl/claude
+	chmod 755 $D/bin/claude
+	# cmake strips it: it is refused, or it must run all the same
+	strip $D/bin/claude 2>/dev/null || :
+	$D/bin/claude --version
+}

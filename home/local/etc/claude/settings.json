@@ -8,7 +8,11 @@
       "effortLevel": "xhigh"
     }
   },
-  "env": { "CLAUDE_ENV_FILE": "/usr/src/home/local/etc/claude/env" },
+  "env": {
+    "CLAUDE_ENV_FILE": "/usr/src/home/local/etc/claude/env",
+    "DISABLE_INSTALLATION_CHECKS": "1",
+    "DISABLE_UPDATES": "1"
+  },
   "theme": "dark",
   "statusLine": { "type": "command", "command": "sed -n 'h; s/.*\"used_percentage\":\\([0-9]*\\),\"remaining.*/context \\1%/p; g; s/.*\"five_hour\":{\"used_percentage\":\\([0-9]*\\).*/, 5 hours \\1%/p; g; s/.*\"seven_day\":{\"used_percentage\":\\([0-9]*\\).*/, week \\1%/p' | tr -d '\\012'" },
   "hooks": {

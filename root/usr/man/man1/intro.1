@@ -320,9 +320,9 @@ What you do not run for a month goes by itself.
 python3
 has no pip.
 For a library, as curl_cffi, by which yt\-dlp can pass for a browser,
-python3 \-m ensurepip \-\-user puts pip in your home.
+python3 \-m ensurepip \-\-user puts pip into ~/local/share/python.
 Then use
-pip3 install \-\-user \-\-only\-binary=:all: \fIname\fP
+python3 \-m pip install \-\-user \-\-only\-binary=:all: \fIname\fP
 .SH "SCANS AND BOOKS"
 .IR Scantailor-advanced (1)
 leaves the clean pages of your scans in a directory, out.

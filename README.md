@@ -210,7 +210,7 @@ goes.
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
-| **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. |
+| **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. Of Claude Code there is no source. |
 | **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 259 lines, and its `cmake` 794, where v7's had 42 and 144, and it joins some 100 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
@@ -248,10 +248,11 @@ in `.a` and `.o`. There are three ways, the best first:
 6. Is it healthy, and fast?
 7. Is what its pages say true, and is what it took from v7 the real thing?
 
-Start Claude Code in `/usr/src`, and tell it "do the next test", or "do test 04". It does one test
-in a session, corrects what is wrong, and asks you about what changes the design. What has grown
-goes into [CHANGELOG.md](CHANGELOG.md). What is left to do waits in the file of the test that will
-do it, and in no other list. [tests/README.md](tests/README.md) gives the procedure.
+`makeall claude` gets Claude Code, which `install` cannot bring, as its makers let nobody else give
+it on. Start it in `/usr/src`, and tell it "do the next test", or "do test 04". It does one test in a
+session, corrects what is wrong, and asks you about what changes the design. What has grown goes into
+[CHANGELOG.md](CHANGELOG.md). What is left to do waits in the file of the test that will do it, and in
+no other list. [tests/README.md](tests/README.md) gives the procedure.
 
 Claude Code reads this file, `STYLE.md` and `CHANGELOG.md` without help, and `home/local/etc/claude`
 has its instructions for all projects. Two hooks there correct it: before a push, `tidy` says what
