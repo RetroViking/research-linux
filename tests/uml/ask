@@ -100,7 +100,7 @@ disks.tree(d, new, fill)
 rc = open(d + 'root/etc/rc').read()
 disks.write(d + 'root/etc/rc', rc.replace('export PATH\n', 'export PATH\n'
 	'veth eth0 cable\n'))
-images, ext4 = disks.images(d, '/dev/ubd', '96M', '64M')
+images, ext4 = disks.images(d, '/dev/ubd', '160M')
 boot()
 for c in args:
 	if c == 'console':

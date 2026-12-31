@@ -40,7 +40,7 @@ def fill(r):
 				shutil.copy2(R + f, r + f, follow_symlinks=False)
 
 disks.tree(d, new, fill)
-h = d + 'home/usr/' + user
+h = d + 'root/usr/' + user
 shutil.copytree('/usr/src/home/local', h + '/local', symlinks=True)
 for f in 'boot', 'start':
 	shutil.copy2(disks.here + '../' + f, h)
@@ -70,7 +70,7 @@ say() { echo up | dd of=/dev/sd%s bs=512 seek=$1 conv=notrunc 2>/dev/null; sync;
 if 'SETUP' in os.environ:
 	subprocess.run(['/bin/sh', '-ec', os.environ['SETUP']], check=True,
 		env=dict(os.environ, R=d + 'root', H=h))
-images, ext4 = disks.images(d, '/dev/sd', '900M', '100M')
+images, ext4 = disks.images(d, '/dev/sd', '1000M')
 shutil.rmtree(d + 'root')
 kernel = os.environ.get('KERNEL', '/boot/linux')
 with open(d + 'linux', 'wb') as f:

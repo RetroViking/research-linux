@@ -1,5 +1,5 @@
 # a copy of this system, as disk images without root, for ask and ../vm
-import os, shutil, subprocess
+import os, subprocess
 
 here = os.path.dirname(os.path.abspath(__file__)) + '/'
 user = os.environ['USER']
@@ -16,8 +16,8 @@ def root():
 			m.write(s)
 
 # not lazy, or ubd fills the console with what it cannot do later
-def mkfs(tree, image, size, **how):
-	subprocess.check_call([here + 'mke2fs', '-qtext4', '-d', tree,
+def mkfs(image, size, *a, **how):
+	subprocess.check_call([here + 'mke2fs', '-qtext4', *a,
 		'-E', 'lazy_itable_init=0,lazy_journal_init=0',
 		image, size], **how)
 
@@ -25,13 +25,12 @@ def write(f, s, mode='w'):
 	with open(f, mode) as f:
 		f.write(s)
 
-# d/root and d/home, by fill and then by each directory of new, '' for our own
+# d/root, by fill and then by each directory of new, '' for our own
 def tree(d, new, fill):
 	r = d + 'root/'
 	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/spool/mail', \
 			'usr/' + user, 'boot', 'dev', 'mnt', 'proc', 'sys', 'tmp':
 		os.makedirs(r + p)
-	os.makedirs(d + 'home/usr/' + user)
 	os.chmod(r + 'tmp', 0o1777)
 	os.symlink('../bin', r + 'usr/bin')
 	fill(r)
@@ -54,10 +53,15 @@ def tree(d, new, fill):
 	os.chmod(r + 'etc/shadow', 0o600)
 	write(r + 'etc/wpa_supplicant.conf',
 		'ctrl_interface=DIR=/tmp/wpa_supplicant GROUP=wheel\n')
+	# 2047 pages after the first; x, as mke2fs makes a hole of zeros
+	write(r + 'swapfile', b'x' * 1024 + b'\1\0\0\0\xff\7' + bytes(6) +
+		b'x' * 3050 + b'SWAPSPACE2' + b'x' * (2047 << 12), 'wb')
+	# all is root's in the image, and the home with it
+	write(r + 'etc/rc', 'chown -R %s:wheel /usr/%s\n' % (user, user), 'a')
 
-# d/a.img the root, then fstab's disks, as dev + a, dev + b ... in the copy
+# d/a.img the root, then fstab's disks, empty: dev + a, dev + b ... in the copy
 # answers with their names, and with those that are ext4
-def images(d, dev, size, home):
+def images(d, dev, size):
 	disks, ext4 = ['a.img'], ['a.img']
 	tab = open(d + 'root/etc/fstab').read()
 	# all at once, as /dev/sda2 can become /dev/sdc
@@ -69,15 +73,11 @@ def images(d, dev, size, home):
 			disks.append(c + '.img')
 			if fs == 'ext4':
 				ext4.append(c + '.img')
-				mkfs(d + 'home', d + c + '.img', home)
+				mkfs(d + c + '.img', '40M')
 			else:
 				write(d + c + '.img', b'\0' * (40 << 20), 'wb')
 				subprocess.check_output(['/etc/mkfs.fat',
 					'-F32', d + c + '.img'])
 	write(d + 'root/etc/fstab', tab.replace('\0', dev))
-	# no disk of their own for the homes, as install leaves it
-	if len(ext4) == 1:
-		shutil.copytree(d + 'home', d + 'root', symlinks=True, dirs_exist_ok=True)
-		size = '%dM' % (int(size[:-1]) + int(home[:-1]))
-	mkfs(d + 'root', d + 'a.img', size, preexec_fn=root)
+	mkfs(d + 'a.img', size, '-d', d + 'root', preexec_fn=root)
 	return disks, ext4

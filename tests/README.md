@@ -302,8 +302,9 @@ prints what the console said.
 cd uml; ./ask -n ../../root 'echo hi >note' off 'cat note' console
 ```
 With `-n`, the files of a directory go over the system's: here, those of `root` that are not
-installed yet, or what `makeall -cmp` leaves of a package. On its console `swapon` and `keyd` (`inotify:`) complain, as it has no swap file
-and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable goes in with
+installed yet, or what `makeall -cmp` leaves of a package. The home and a small swap file are on its
+root, as `install` leaves them, and what other disks `/etc/fstab` names are there, and empty. On its console `keyd`
+(`inotify:`) complains, as it has no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable goes in with
 `doas ifconfig cable up`. `doas veth eth1 veth1` plugs in a second card. `/dev/sda` is a disk to pull out
 (`echo 1 >/sys/block/sda/device/delete`).
 `uml/mklinux` makes the kernel, once, in some ten minutes.
@@ -331,7 +332,7 @@ takes their login from them. It needs two minutes, best in the background, and l
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
-`boot` and `start`, in that home, are those of `tests`. `boot` misses the Wi-Fi, Bluetooth, a swap file and a driver for GLX there, and should
+`boot` and `start`, in that home, are those of `tests`. `boot` misses the Wi-Fi, Bluetooth and a driver for GLX there, and should
 miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root
 and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than
 `/boot/linux`, and `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, `try` gets it
