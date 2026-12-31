@@ -408,8 +408,9 @@ Quality of life starts from these two. Each says nothing of what is well.
 ## After a boot
 
 `boot` names what did not come up: a daemon, a disk, the sound, the volume keys, an error in
-the kernel's log or X's. Silence is health. Claude runs it by itself, at your first message once the
-computer has been on for 90 seconds, as `boot once`, a hook in `home/local/etc/claude/settings.json`.
+the kernel's log or X's. Silence is health. Claude runs it by itself, at your first message after each
+start, as `boot once`, a hook in `home/local/etc/claude/settings.json`. Until 2026-12-31 it did not look in the
+first 90 seconds, and did not say so: that silence, too, looked like health.
 Run it by hand half a minute after a login, when all has started.
 
 What a change can prove only at a real start goes into `~/local/var/state/boot`, as commands that say what is wrong, and
