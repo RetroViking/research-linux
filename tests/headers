@@ -32,8 +32,10 @@ def find(name, beside):
 # in the order of their inodes, which on a disk that turns takes a third
 kinds = set("""c cc cpp cxx C h hh hpp hxx S l y m in inc ac m4 build py
 	configure""".split())
-todo, mine = [], collections.defaultdict(set)
+todo, mine, deps = [], collections.defaultdict(set), {}
 for d in glob.glob("*/src") + glob.glob("*/*/src"):
+	deps[d[:-4]] = " ".join(re.findall(r"^deps='?([^'\n]*)",
+		open(d[:-3] + "build").read(), re.M)).split()
 	for at, _, l in os.walk(d) if d != "sys/src" else ():
 		for f in l:
 			if f.split(".")[-1] in kinds:
@@ -46,9 +48,11 @@ asked = collections.defaultdict(set)
 for _, f in sorted(todo):
 	if os.path.isfile(f):
 		p = f.split("/src/")[0]
-		for _, n in names(f):
-			# mupdf asks for the FreeType that it brings
-			if n not in mine[p]:
+		for q, n in names(f):
+			# mupdf asks for the FreeType that it brings, but ffmpeg,
+			# which has a tls.h too, for that of LibreSSL
+			if n not in mine[p] or not q and any((g := find(n, []))
+				and own[g].endswith("/" + d) for d in deps[p]):
 				asked[n].add(p)
 
 want, users = set(), collections.defaultdict(set)
