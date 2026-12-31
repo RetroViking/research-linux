@@ -25,7 +25,7 @@ d=`readlink $1/device`
 d=${d##*/}
 p=/sys/bus/pci e=$p/drivers/ath9k
 : the router, which the kernel names backwards, in hex
-gw='s/^[^	]*	0*	\(..\)\(..\)\(..\)\(..\).*/0x\4 0x\3 0x\2 0x\1/p'
+gw='s/^[0-z]*	0*	\(..\)\(..\)\(..\)\(..\).*/0x\4 0x\3 0x\2 0x\1/p'
 : to /dev/rfkill: all of kind 1, Wi-Fi, off, then on
 : ath9k is built in, so unbound and bound, not reloaded
 : hotplug starts what serves a card that is found again
