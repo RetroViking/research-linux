@@ -1,7 +1,7 @@
 #!/bin/sh
 : ${WL?} ${XDG_MUSIC_DIR?}
 : what transmission still has there is not finished
-case `pidof transmission-daemon
+case `pgrep -x transmission-daemon
 	ls $XDG_CONFIG_HOME/transmission-daemon/torrents` in
 ?*)	notify-send 'transmission has not finished'
 	exit 1

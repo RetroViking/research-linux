@@ -44,7 +44,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 834 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..9df72e9 100644
+index d759236..7ac74fa 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -209,7 +209,7 @@ index d759236..9df72e9 100644
 +	{ MODKEY|ShiftMask,             XK_equal,                 spawn,          RUN("ch", "vol", "15", "+") },
 +
 +	/* one cmus, as the music plays in its window */
-+	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pidof cmus >/dev/null || exec $TERMINAL -e cmus") },
++	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pgrep -x cmus >/dev/null || exec $TERMINAL -e cmus") },
 +	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 +	{ MODKEY,                       XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
@@ -288,7 +288,7 @@ index d759236..9df72e9 100644
 +	{ 0,                            XF86XK_AudioStop,         spawn,          RUN("cmus-remote", "-s") },
 +	{ 0,                            XF86XK_AudioRewind,       spawn,          RUN("cmus-remote", "-k", "-10") },
 +	{ 0,                            XF86XK_AudioForward,      spawn,          RUN("cmus-remote", "-k", "+10") },
-+	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pidof cmus >/dev/null || exec $TERMINAL -e cmus") },
++	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pgrep -x cmus >/dev/null || exec $TERMINAL -e cmus") },
 +	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd `xclip -o`") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 +	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },

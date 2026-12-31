@@ -257,7 +257,7 @@ wifi)
 
 transmission)
 	n=Transmission s=12
-	if pidof transmission-daemon >/dev/null
+	if pgrep -x transmission-daemon >/dev/null
 	then	turn off disabled 'transmission-remote --exit' transmission
 	else	turn on enabled transd transmission
 	fi

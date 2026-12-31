@@ -43,6 +43,11 @@ def booted():
 		# but another run of the same script, and by its name that shell too
 		('echo "pgrep -f /tmp/twice; sleep 3" >/tmp/twice; (sh /tmp/twice >/dev/null &); sleep 1; '
 			'sh /tmp/twice | wc -l; sh -c "pgrep sh | grep -cx \\$\\$"', r'1\s+1'),
+		# a name that the kernel cuts, of a program and of a script
+		('cd /tmp; cp /bin/sleep a-name-of-24-letters-abc; (echo "#!/bin/sh"; echo "sleep 9; :") >a-script-of-26-letters-abc; '
+			'chmod 755 a-*; (./a-name-of-24-letters-abc 9 & ./a-script-of-26-letters-abc x/ &) >/dev/null; sleep 1; '
+			'pgrep -x a-name-of-24-letters-abc | wc -l; pgrep -l a-script; pgrep -x a-script-of-26-; pkill -f 24-letters; cd',
+			r'1\s+\d+ a-script-of-26-letters-abc'),
 		('p=$(pgrep getty); doas pkill -9 -x getty; sleep 1; pgrep getty | grep -vcx "$p"', '1'),
 		('doas sh -c "echo 1tty1 >/etc/ttys; kill -1 1"; sleep 1; pgrep getty; '
 			'doas sh -c "echo 1tty2 >>/etc/ttys; echo 1none >>/etc/ttys; echo 0tty1 >>/etc/ttys; kill -1 1"; '

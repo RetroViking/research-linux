@@ -173,6 +173,13 @@ readproc(const char *name, struct proc *p)
 		n--;
 	if (n > 0)
 		cmd[n] = '\0';
+	/* the kernel cuts the name at 15 letters, but the program has it whole,
+	 * or the script that is the word after it */
+	for (i = 0, l = cmd; i < 2 && l < cmd + n; i++, l += strlen(l) + 1) {
+		r = (r = strrchr(l, '/')) ? r + 1 : l;
+		if (strlen(p->name) == 15 && !strncmp(r, p->name, 15))
+			strlcpy(p->name, r, sizeof(p->name));
+	}
 	for (i = 0; i < n; i++)
 		if (!cmd[i])
 			cmd[i] = ' ';

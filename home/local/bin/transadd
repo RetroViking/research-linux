@@ -7,7 +7,7 @@ S=https://example.com/search
 : P at most GB:at least seeders. The first that holds wins, by its best seeded
 P='3:10 6:15'
 
-pidof transmission-daemon >/dev/null || {
+pgrep -x transmission-daemon >/dev/null || {
 	transd
 	notify-send -i $I Transmission Starting...
 	sleep 2

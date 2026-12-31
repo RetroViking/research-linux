@@ -23,8 +23,7 @@ prints the process ID of each process in whose name the
 .I pattern
 is found, a regular expression as those of egrep: see
 .IR grep (1).
-The name is that of the program or the script, without its directory,
-of which the kernel keeps 15 letters.
+The name is that of the program or the script, without its directory.
 .PP
 .I Pkill
 sends each of them a signal: TERM, or the one that comes first, by its name or its number,
@@ -85,6 +84,6 @@ waits until that run has ended.
 .SH FILES
 /proc
 .SH "SEE ALSO"
-pidof(1), ps(1), kill(1)
+ps(1), kill(1)
 .SH DIAGNOSTICS
 The exit status is 1 if there is none, or none that you may signal.
