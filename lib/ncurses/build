@@ -6,7 +6,8 @@ conf='
 	--without-debug --without-tests
 	--without-cxx-binding
 '
-rm='bin/clear bin/tabs bin/toe bin/infocmp bin/captoinfo bin/infotocap
+rm='bin/clear bin/tput bin/tset bin/reset bin/tabs bin/toe
+	bin/infocmp bin/captoinfo bin/infotocap
 	bin/ncursesw6-config usr/lib/tabset
 	lib/libformw.a lib/libmenuw.a usr/include/form.h usr/include/menu.h
 	usr/include/eti.h usr/include/term_entry.h
