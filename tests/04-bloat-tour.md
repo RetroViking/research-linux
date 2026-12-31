@@ -22,7 +22,7 @@ Megabytes count for nothing: the disk has a terabyte.
 
 ## Waits
 
-- *Last*: **the old partition of this laptop** (2026-12-31). That evening the system moved to the partition of the home, so that there is one, as `install` makes it. The 50 GB where it was are as they were, and `Research Linux, old kernel` starts them, until the next update of the kernel gives that name to the new system's. What shall become of them: room for the home, which wants `resize2fs`, by `try`, and a restart, or nothing?
+- *Last*: **the old partition of this laptop** (2026-12-31). That evening the system moved to the partition of the home, so that there is one, as `install` makes it. The 50 GB where it was are as they were, and `Research Linux, old kernel` starts them, until the next update of the kernel gives that name to the new system's. What shall become of them: room for the home, which wants `resize2fs`, by `try`, and a restart, or nothing? Until then it stands first in the menu that mounts a disk, before each stick.
 
 ## Three questions for each file
 
