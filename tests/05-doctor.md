@@ -91,7 +91,7 @@ And how a person meets it:
 
 How to ask:
 
-- **Without knowing the answer**: a program that `checked` has made stops at the first wrong access to memory, so any input will do, and what goes well by chance shows ([README.md](README.md#a-judge-that-sees-memory)). Five faults in its first hour, 2026-12-31. After a release of `less`, `awk`, `vis` or sbase, its test goes over a checked one too.
+- **Without knowing the answer**: a program that `checked` has made stops at the first wrong access to memory, so any input will do, and what goes well by chance shows ([README.md](README.md#a-judge-that-sees-memory)). Three faults in its first hour, 2026-12-31, and it led to two more. After a release of `less`, `awk`, `vis` or sbase, its test goes over a checked one too.
 - **How long it takes**: the questions here were all short, and `sed` needed a minute for a line of 232 KB (`compare/grow`).
 - **The same test with another seed.** `vis` had passed its test at each build, always with the first one, and the sixth killed it.
 - **A judge need not be a program**: the kernel's own `/proc` for `ps`, Python for `tar`, the file that should come out for `diff` and `patch`, and v7's own for a program that has just come: `nroff` answered 40 random pages, and 5 showed that it did not hyphenate.

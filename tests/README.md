@@ -220,9 +220,9 @@ program says. For a package, copy what git has of its `src`, and give its `make`
 /usr/lib/build in `PATH`. In `uml/ask` it wants musl's loader and libgcc_s in the `lib` of its directory, and in `ubase` that
 `su` and `passwd` are root's. Some need a larger stack (`ulimit -s`).
 
-On its first day, 2026-12-31, all of our own C was clean, but for what it does with less than two lines of a window. In that of
-others, which had passed every test here, it found that `find -perm -444` read what nobody had set, that `awk` copied from memory
-that it had given back, and that `less` could open a file at line 924, as the window grew. Each of them went well by chance.
+On its first day, 2026-12-31, all of our own C was clean. In that of others, which had passed every test here, it found that `find
+-perm -444` read what nobody had set, that `awk` copied from memory that it had given back, and that `less` could open a file at
+line 924, as the window grew. Each of them went well by chance.
 
 ## A screen that nobody sees
 
