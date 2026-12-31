@@ -258,7 +258,7 @@ that out. The first program of GTK notes on the screen which OpenGL it found, an
 ## The compiler that remembers
 
 `cc` holds `/usr/lib/build/cc`, by which `makeall` compiles nothing twice, against the compiler itself: the object,
-the list for `make`, what it says and how it ends, in 21 cases, the first time and the second, when it copies. It
+the list for `make`, what it says and how it ends, in 20 cases, the first time and the second, when it copies. It
 takes four seconds, and prints what differs, and a count. Run it after a change to that script, and after a release
 of gcc: a wrong object, given without a word, would be the worst fault of all. A directory names another one to try.
 It does not see what `make` passes on, which on 2026-12-27 stopped eleven packages: so after such a
@@ -367,8 +367,8 @@ have `profile` send an event before it starts X: at a login of 2026-12-30, the r
 
 `root make` copies the system, but not the sources, into `~/local/var/cache/root`, a gigabyte in four minutes, and
 `root command ...` runs a command there, as you. For a change that touches many packages at once: `makeall` builds all of them
-there, and sends nothing, while the system that runs stays the old one, for every comparison. It has the real `/usr/src/obj`, but
-finds nothing there that was compiled here, nor the other way round: [the bloat tour](04-bloat-tour.md) says why, and has the cure.
+there, and sends nothing, while the system that runs stays the old one, for every comparison. It has the real `/usr/src/obj`, so
+that what is compiled there takes a third of the time here afterwards. Until 2026-12-31 neither found what the other had made.
 
 ```
 root make

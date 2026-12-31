@@ -25,7 +25,8 @@ step() {
 	cd $S
 	for f in */files */*/files */version */*/version */*/parts \
 		*/*/unsent */*/*.patch
-	do	test -f $f && echo "$f `cksum <$f` `sed 3q $f`"
+	do	# a list of parts has the path of its side
+		test -f $f && echo "$f `sed "s|$T||" $f | cksum` `sed 3q $f`"
 	done
 	for f in */time */*/time
 	do	test -f $f || continue

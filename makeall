@@ -238,6 +238,7 @@ test -s gone || rm -f gone
 case $built in
 ?*)	# objects that no build has asked for in two months
 	find obj -type f -atime +60 -exec rm -f {} +
+	rmdir obj/* 2>/dev/null
 	tests/hier
 	# musl looks for every name as a program starts, and so does its ldd
 	for f in /bin/* /etc/*

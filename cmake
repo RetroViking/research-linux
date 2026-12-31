@@ -35,9 +35,6 @@ GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30 GIT_TERMINAL_PROMPT=0
 GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=maintenance.auto GIT_CONFIG_VALUE_0=false
 # or git takes this repository for that of a damaged src, and overwrites it
 GIT_CEILING_DIRECTORIES=$S
-# where /usr/lib/build/cc keeps what it compiled
-# not OBJ, as make passes it on to a makefile that has its own
-CCOBJ=$S/obj
 set +a
 mkdir -p obj
 
@@ -534,11 +531,16 @@ case $opt in
 *)	case $static in
 	musl)	CC=/usr/lib/build/musl-gcc CPPFLAGS= LDFLAGS=-static
 	esac
-	# a new compiler, perhaps of this run, is a new file
-	CCID=`ls -i /bin/gcc /lib/gcc/*/*/cc1* /bin/as`
+	# where /usr/lib/build/cc keeps what it compiled, for each compiler
+	# apart: what gcc says of itself has the sum of its own parts in it
+	# not OBJ, as make passes it on to a makefile that has its own
+	CCOBJ=$S/obj/`for i in c c++
+		do	/bin/gcc -v -pipe -x $i -c -o /dev/null /dev/null
+		done 2>&1 | cksum | sed 's/ .*//'`
+	mkdir -p $CCOBJ
 	I=$PWD/i
 	PKG_CONFIG_PATH=$I/lib/pkgconfig:$I/usr/lib/pkgconfig:$D/lib/pkgconfig
-	export CCID PKG_CONFIG_PATH
+	export CCOBJ PKG_CONFIG_PATH
 	# those of / that a recipe copies to
 	l='bin etc lib usr/games usr/lib/build usr/man/man1 usr/man/man5
 		usr/man/man6 usr/man/man7 usr/man/man8'

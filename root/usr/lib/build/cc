@@ -57,7 +57,7 @@ alone='eval $r "$@" $m -c -o "$o" "$s"; exit'
 $r "$@" $m -E -o $i "$s" 2>$i.err || $alone
 # another file inside, which the text does not show
 /usr/lib/build/grep -q '\.incbin' $i && $alone
-k=`{ printf '%s\n' "$r" "$CCID" "$@"; cat $i; } | sha256sum`
+k=`{ printf '%s\n' "$r" "$@"; cat $i; } | sha256sum`
 k=$CCOBJ/${k%% *}
 # not empty, as a power cut leaves it
 if [ ! -s $k.o ]
