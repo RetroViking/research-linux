@@ -117,6 +117,7 @@ A new program gets its line here, and one whose ground has moved is weighed agai
 
 ## Weighed, and left as they are
 
+- No patch goes any more to suckless's projects and those near them (sbase, quark, dwm, st, dmenu, vis), at the user's word (2026-12-31). vis had closed ours, as made with an LLM, though it says so nowhere. So before a letter to any project, ask how its people see such code, and not only if there is a rule. A fault that harms people may be told, in words and without code. What was sent stays: a withdrawal would take the fault off their list too.
 In 41 commands typed to v7 and here on 2026-12-28, and 28 on 2026-12-31, what still differs, and why:
 
 | Command | v7 | Here |
