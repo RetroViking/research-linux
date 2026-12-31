@@ -7,5 +7,6 @@ conf='
 	-Dman-pages=disabled -Dtests=false
 	-Dcairo-tests=disabled
 '
-# each card's own headers
-rm='usr/include/libdrm/[!d]* usr/include/libdrm/drm_sarea.h'
+# each card's own headers, and one that mesa has itself
+rm='usr/include/libdrm/[!d]* usr/include/libdrm/drm_sarea.h
+	usr/include/libsync.h'

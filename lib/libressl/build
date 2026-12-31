@@ -5,7 +5,7 @@ ver='tag https://github.com/libressl/portable v'
 # x: headers that no program here asks for
 x='chacha cms comp ct curve25519 ecdh ecdsa hkdf idea kdf md4 mlkem modes
 	poly1305 posix_time rc2 sm[34] ts txt_db'
-rm="bin/* usr/lib/ssl usr/man/man5
+rm="bin/* usr/lib/ssl usr/man/man5 usr/include/tls.h
 	`for i in $x; do echo usr/include/openssl/$i.h; done`"
 
 build() {

@@ -3,3 +3,5 @@ ver='latest https://www.greenwoodsoftware.com/less/download.html less'
 deps=ncurses
 static=musl
 conf='--with-regex=posix'
+# the terminal opens a link, in every program
+rm=usr/lib/less-osc8-open

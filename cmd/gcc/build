@@ -16,7 +16,7 @@ h='experimental parallel tr2 decimal backward/[!ab]* backward/backward*
 	*/ext */bits/std* */bits/extc++.h */bits/gthr-[ps]*'
 # c: C's that nothing reads, as musl's come first, or refuses to be read
 c='float iso646 limits stdalign stdarg stdbool stddef stdint stdnoreturn
-	cross-stdarg gcov stdfix stdint-gcc syslimits varargs'
+	bmmintrin cross-stdarg gcov stdfix stdint-gcc syslimits varargs'
 # include-fixed: its copies of X11's and Python's headers would hide theirs
 # c++: a name for builds, which root has beside cc
 rm="lib/*-gdb.py usr/lib/gcc-[0-9]* bin/x86_64-pc-linux-musl-* bin/gcov*

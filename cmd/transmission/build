@@ -95,9 +95,10 @@ build() {
 	c++ $LDFLAGS -o $D/bin/transmission-remote utils/remote.o $l
 
 	w=$D/usr/lib/transmission/public_html
-	mkdir -p $w
+	mkdir -p $w/images
 	cp daemon/transmission-daemon.1 utils/transmission-remote.1 \
 		$D/usr/man/man1
 	cd web/public_html
-	cp -R index.html images transmission-app.css transmission-app.js $w
+	cp images/favicon.svg $w/images
+	cp index.html transmission-app.css transmission-app.js $w
 }
