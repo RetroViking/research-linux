@@ -534,9 +534,11 @@ case $opt in
 	# where /usr/lib/build/cc keeps what it compiled, for each compiler
 	# apart: what gcc says of itself has the sum of its own parts in it
 	# not OBJ, as make passes it on to a makefile that has its own
-	CCOBJ=$S/obj/`for i in c c++
-		do	/bin/gcc -v -pipe -x $i -c -o /dev/null /dev/null
-		done 2>&1 | cksum | sed 's/ .*//'`
+	CCOBJ=$S/obj/`{	for i in c c++
+			do	/bin/gcc -v -x $i -S -o /dev/null /dev/null
+			done
+			as --version
+		} 2>&1 | cksum | sed 's/ .*//'`
 	mkdir -p $CCOBJ
 	I=$PWD/i
 	PKG_CONFIG_PATH=$I/lib/pkgconfig:$I/usr/lib/pkgconfig:$D/lib/pkgconfig
