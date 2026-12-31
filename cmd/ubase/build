@@ -9,4 +9,5 @@ build() {
 	chmod u+s $D/bin/su $D/bin/passwd
 	mv $D/etc/poweroff $D/etc/reboot $D/bin
 	ln -s pgrep $D/bin/pkill
+	ln -s swapon $D/etc/swapoff
 }

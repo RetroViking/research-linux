@@ -8,8 +8,6 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <spawn.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 
@@ -91,7 +89,8 @@ main(int argc, char *argv[])
 	if ((sock = socket(AF_NETLINK, SOCK_DGRAM | SOCK_CLOEXEC,
 	                   NETLINK_KOBJECT_UEVENT)) < 0)
 		eprintf("socket:");
-	if (setsockopt(sock, SOL_SOCKET, SO_RCVBUFFORCE, &size, sizeof(size)) < 0)
+	if (setsockopt(sock, SOL_SOCKET, SO_RCVBUFFORCE, &size,
+	               sizeof(size)) < 0)
 		eprintf("setsockopt:");
 	if (bind(sock, (struct sockaddr *)&kernel, sizeof(kernel)) < 0)
 		eprintf("bind:");

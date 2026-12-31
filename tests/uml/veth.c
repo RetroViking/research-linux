@@ -6,7 +6,6 @@
 #include <linux/rtnetlink.h>
 #include <linux/veth.h>
 
-#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

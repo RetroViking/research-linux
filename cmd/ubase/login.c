@@ -1,6 +1,5 @@
 /* See LICENSE file for copyright and license details. */
 #include <errno.h>
-#include <grp.h>
 #include <libgen.h>
 #include <pwd.h>
 #include <stdio.h>
@@ -19,9 +18,7 @@ writeutmp(const char *user, const char *tty)
 	FILE *fp;
 
 	/* tty1, and not /dev/tty1, as v7's had it, and who -m looks for */
-	if (!strncmp(tty, "/dev/", 5))
-		tty += 5;
-	strlcpy(usr.ut_line, tty, sizeof(usr.ut_line));
+	strlcpy(usr.ut_line, tty + strlen("/dev/"), sizeof(usr.ut_line));
 	strlcpy(usr.ut_user, user, sizeof(usr.ut_user));
 	usr.ut_tv.tv_sec = time(NULL);
 	if (!(fp = fopen(UTMP, "a")) ||
@@ -38,7 +35,7 @@ usage(void)
 int
 main(int argc, char *argv[])
 {
-	char *shell, *minus, *pass, *tty;
+	char *shell, *minus, *tty;
 	struct passwd *pw;
 	int pflag = 0;
 
@@ -56,9 +53,7 @@ main(int argc, char *argv[])
 		eprintf("no tty\n");
 
 	pw = epwnam(argv[0]);
-	if (!(pass = getpass("Password: ")))
-		eprintf("getpass:");
-	checkpass(pw, pass);
+	password(pw);
 
 	/* no name, if rc failed before /proc was there: then mend it */
 	if ((tty = ttyname(0))) {
@@ -68,12 +63,7 @@ main(int argc, char *argv[])
 	} else
 		weprintf("ttyname:");
 
-	if (initgroups(pw->pw_name, pw->pw_gid) < 0)
-		eprintf("initgroups:");
-	if (setgid(pw->pw_gid) < 0)
-		eprintf("setgid:");
-	if (setuid(pw->pw_uid) < 0)
-		eprintf("setuid:");
+	become(pw);
 
 	shell = *pw->pw_shell ? pw->pw_shell : "/bin/sh";
 	if (!pflag)

@@ -1,7 +1,6 @@
 /* See LICENSE file for copyright and license details. */
 #include <pwd.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <time.h>
 #include <unistd.h>
@@ -53,8 +52,7 @@ main(int argc, char *argv[])
 			putline(pw ? pw->pw_name : "?", "tty??", time(NULL));
 			return 0;
 		}
-		if (!strncmp(tty, "/dev/", 5))
-			tty += 5;
+		tty += strlen("/dev/");
 	}
 
 	if (!(fp = fopen(file, "r")))

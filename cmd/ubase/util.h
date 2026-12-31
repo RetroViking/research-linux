@@ -32,7 +32,7 @@ extern char *argv0;
 #define ARGC()		argc_
 
 #define EARGF(x)	((argv[0][1] == '\0' && argv[1] == NULL)?\
-				((x), abort(), (char *)0) :\
+				((x), (char *)0) :\
 				(brk_ = 1, (argv[0][1] != '\0')?\
 					(&argv[0][1]) :\
 					(argc--, argv++, argv[0])))
@@ -55,7 +55,8 @@ void weprintf(const char *, ...);
 char *estrdup(const char *);
 long estrtol(const char *, int);
 struct passwd *epwnam(const char *);
-void checkpass(const struct passwd *, const char *);
+void password(const struct passwd *);
+void become(const struct passwd *);
 int readproc(const char *, struct proc *);
 int uids(int, uid_t *, uid_t *);
 char *mountof(const struct stat *, char **);

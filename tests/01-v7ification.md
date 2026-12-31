@@ -57,7 +57,7 @@ One would think that Plan 9's are the shortest. Counted on 2026-12-30, without e
 | | v7 | Plan 9 | ours | | v7 | Plan 9 | ours |
 |---|---|---|---|---|---|---|---|
 | `mount` | 61 | 99 | 258 | `cat` | 56 | 31 | 45 |
-| `stty` | 237 | | 755 | `date` | 145 | 24 | 87 |
+| `stty` | 237 | | 478 | `date` | 145 | 24 | 87 |
 | `kill` | 34 | 7, of `rc` | 111 | `pwd` | 71 | 14 | 39 |
 | `touch` | 55 | 58 | 137 | `ps` | 350 | 135 | 161 |
 | `tr` | 122 | 326 | 279 | `ls` | 380 | 298 | 463 |

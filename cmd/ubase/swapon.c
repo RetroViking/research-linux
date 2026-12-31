@@ -1,19 +1,19 @@
 /* See LICENSE file for copyright and license details. */
 #include <sys/swap.h>
 
+#include <libgen.h>
 #include <mntent.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 
 #include "util.h"
 
-static int flags;
+static int off, flags;
 
 static int
-on(const char *file)
+swap(const char *file)
 {
-	if (swapon(file, flags) == 0)
+	if ((off ? swapoff(file) : swapon(file, flags)) == 0)
 		return 0;
 	weprintf("%s:", file);
 	return 1;
@@ -22,7 +22,8 @@ on(const char *file)
 static void
 usage(void)
 {
-	eprintf("usage: %s [-dp] -a | file ...\n", argv0);
+	eprintf("usage: swapon [-dp] -a | file ...\n"
+	        "       swapoff -a | file ...\n");
 }
 
 int
@@ -32,6 +33,7 @@ main(int argc, char *argv[])
 	int aflag = 0, ret = 0;
 	FILE *fp;
 
+	off = !strcmp(basename(*argv), "swapoff");
 	ARGBEGIN {
 	case 'a':
 		aflag = 1;
@@ -49,7 +51,7 @@ main(int argc, char *argv[])
 	if (!aflag == !argc)
 		usage();
 	for (; *argv; argv++)
-		ret |= on(*argv);
+		ret |= swap(*argv);
 	if (!aflag)
 		return ret;
 
@@ -57,7 +59,7 @@ main(int argc, char *argv[])
 		eprintf("/etc/fstab:");
 	while ((me = getmntent(fp)))
 		if (!strcmp(me->mnt_type, MNTTYPE_SWAP) &&
-		    !hasmntopt(me, MNTOPT_NOAUTO))
-			ret |= on(me->mnt_fsname);
+		    (off || !hasmntopt(me, MNTOPT_NOAUTO)))
+			ret |= swap(me->mnt_fsname);
 	return ret;
 }

@@ -3,6 +3,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <grp.h>
 #include <mntent.h>
 #include <pwd.h>
 #include <shadow.h>
@@ -89,13 +90,15 @@ epwnam(const char *name)
 	return pw;
 }
 
-/* does not return, if pass is not the password of pw */
+/* asks for the password of pw, and returns only if it is right */
 void
-checkpass(const struct passwd *pw, const char *pass)
+password(const struct passwd *pw)
 {
-	const char *hash = pw->pw_passwd, *p;
+	const char *hash = pw->pw_passwd, *pass, *p;
 	struct spwd *spw;
 
+	if (!(pass = getpass("Password: ")))
+		eprintf("getpass:");
 	if (!*hash && !*pass)
 		return;
 	if (!strcmp(hash, "x")) {
@@ -113,6 +116,17 @@ checkpass(const struct passwd *pw, const char *pass)
 		eprintf("crypt:");
 	if (strcmp(p, hash))
 		eprintf("incorrect password\n");
+}
+
+void
+become(const struct passwd *pw)
+{
+	if (initgroups(pw->pw_name, pw->pw_gid) < 0)
+		eprintf("initgroups:");
+	if (setgid(pw->pw_gid) < 0)
+		eprintf("setgid:");
+	if (setuid(pw->pw_uid) < 0)
+		eprintf("setuid:");
 }
 
 /* the process that is name in /proc: -1 if it is none, or no more

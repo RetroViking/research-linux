@@ -86,6 +86,14 @@ def booted():
 		('who am i </dev/null', os.environ['USER'] + r' +tty\?\? +\w+ [ \d]\d \d\d:\d\d'),
 		('ps </dev/null | grep -c " ? "', '0'),
 		('stty', r"speed \d+ baud\nerase = '\^\?'; kill = '\^U'\n-nl.*"),
+		('a=$(stty -g); stty raw -echo rows 9; stty; stty size; stty $a; test "$a" = "$(stty -g)"; echo $?',
+			r"speed \d+ baud\nerase = '\^\?'; kill = '\^U'\nraw \s*\n\s*9 \d+\s+0"),
+		# each group of its words, there and back, is what a new terminal has
+		('a=$(stty -g); stty raw nl evenp litout lcase -tabs intr x; stty sane pass8 -nl; stty -a >/tmp/s; stty $a; '
+			'tr " " "\\n" </tmp/s | grep -cxE -e "-parenb|cs8|-istrip|icrnl|opost|onlcr|tab0|isig|icanon|-xcase|echo"; '
+			'sed -n "s/.*\\(intr = [^;]*\\).*/\\1/p" /tmp/s', r'11\s+intr = \^C'),
+		('doas /etc/swapoff /dev/swap; sed 1d /proc/swaps | wc -l; doas /etc/swapon /dev/swap; sed 1d /proc/swaps | cut -c1-9; '
+			'/etc/swapoff 2>&1 | grep -c "swapo.* -a"', r'0\s+/swapfile\s+2'),
 		('/etc/mount | sed 1q', r'\S+ on /'),
 		('tr "\\0" " " </proc/$$/cmdline; echo', '-ksh'),
 		('doas /etc/getty /dev/null', '.*/dev/null is not a tty'),

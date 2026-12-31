@@ -1,11 +1,8 @@
 /* See LICENSE file for copyright and license details. */
 #include <sys/ioctl.h>
-#include <sys/ttydefaults.h>
 
-#include <ctype.h>
 #include <limits.h>
 #include <stdarg.h>
-#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,730 +11,480 @@
 
 #include "util.h"
 
-#define CC_MAX 255
+#define LEN(x)	(sizeof(x) / sizeof(*(x)))
+#define CTRL	&mode.c_cflag
+#define IN	&mode.c_iflag
+#define OUT	&mode.c_oflag
+#define LOCAL	&mode.c_lflag
 
-static int output_size_requested = 0;
-static int output_speed_requested = 0;
-static int drain_requested = 1;
+static struct termios mode;
+static struct winsize size;
+static int when = TCSADRAIN;
+static char **w;	/* the words that are left */
 
-static long number(const char *, int, long);
-static void sane(int, struct termios *);
-static void setwinsize(long, long);
-static void ispeed(char *, struct termios *);
-static void ospeed(char *, struct termios *);
+/* a bit, which a - before its name clears, or one value of those in a mask */
+static const struct {
+	const char *name;
+	tcflag_t *in, bits, mask;
+} modes[] = {
+	{ "clocal",	CTRL,	CLOCAL },
+	{ "cmspar",	CTRL,	CMSPAR },
+	{ "cread",	CTRL,	CREAD },
+	{ "crtscts",	CTRL,	CRTSCTS },
+	{ "cs5",	CTRL,	CS5,	CSIZE },
+	{ "cs6",	CTRL,	CS6,	CSIZE },
+	{ "cs7",	CTRL,	CS7,	CSIZE },
+	{ "cs8",	CTRL,	CS8,	CSIZE },
+	{ "cstopb",	CTRL,	CSTOPB },
+	{ "hupcl",	CTRL,	HUPCL },
+	{ "parenb",	CTRL,	PARENB },
+	{ "parodd",	CTRL,	PARODD },
 
-static void
-raw(int unset, struct termios *m)
-{
-	if (!unset) {
-		m->c_iflag = 0;
-		m->c_lflag &= ~XCASE;
-		m->c_cc[VMIN] = 1;
-		m->c_cc[VTIME] = 0;
-	} else {
-		m->c_iflag |= BRKINT | IGNPAR | ISTRIP | ICRNL | IXON;
-	}
-}
+	{ "brkint",	IN,	BRKINT },
+	{ "icrnl",	IN,	ICRNL },
+	{ "ignbrk",	IN,	IGNBRK },
+	{ "igncr",	IN,	IGNCR },
+	{ "ignpar",	IN,	IGNPAR },
+	{ "imaxbel",	IN,	IMAXBEL },
+	{ "inlcr",	IN,	INLCR },
+	{ "inpck",	IN,	INPCK },
+	{ "istrip",	IN,	ISTRIP },
+	{ "iuclc",	IN,	IUCLC },
+	{ "iutf8",	IN,	IUTF8 },
+	{ "ixany",	IN,	IXANY },
+	{ "ixoff",	IN,	IXOFF },
+	{ "ixon",	IN,	IXON },
+	{ "parmrk",	IN,	PARMRK },
 
-static void
-evenp(int unset, struct termios *m)
-{
-	m->c_cflag &= ~CSIZE;
-	m->c_cflag &= ~(unset ? PARENB : PARODD);
-	m->c_cflag |= unset ? CS8 : (CS7 | PARENB);
-}
+	{ "bs0",	OUT,	BS0,	BSDLY },
+	{ "bs1",	OUT,	BS1,	BSDLY },
+	{ "cr0",	OUT,	CR0,	CRDLY },
+	{ "cr1",	OUT,	CR1,	CRDLY },
+	{ "cr2",	OUT,	CR2,	CRDLY },
+	{ "cr3",	OUT,	CR3,	CRDLY },
+	{ "ff0",	OUT,	FF0,	FFDLY },
+	{ "ff1",	OUT,	FF1,	FFDLY },
+	{ "nl0",	OUT,	NL0,	NLDLY },
+	{ "nl1",	OUT,	NL1,	NLDLY },
+	{ "ocrnl",	OUT,	OCRNL },
+	{ "ofdel",	OUT,	OFDEL },
+	{ "ofill",	OUT,	OFILL },
+	{ "olcuc",	OUT,	OLCUC },
+	{ "onlcr",	OUT,	ONLCR },
+	{ "onlret",	OUT,	ONLRET },
+	{ "onocr",	OUT,	ONOCR },
+	{ "opost",	OUT,	OPOST },
+	{ "tab0",	OUT,	TAB0,	TABDLY },
+	{ "tab1",	OUT,	TAB1,	TABDLY },
+	{ "tab2",	OUT,	TAB2,	TABDLY },
+	{ "tab3",	OUT,	TAB3,	TABDLY },
+	{ "vt0",	OUT,	VT0,	VTDLY },
+	{ "vt1",	OUT,	VT1,	VTDLY },
 
-static void
-dec(int unset, struct termios *m)
-{
-	m->c_cc[VINTR] = CINTR;
-	m->c_cc[VKILL] = CKILL;
-	m->c_cc[VERASE] = CERASE;
-}
-
-static void
-ek(int unset, struct termios *m)
-{
-	m->c_cc[VKILL] = CKILL;
-	m->c_cc[VERASE] = CERASE;
-}
-
-static void
-nl(int unset, struct termios *m)
-{
-	if (unset) {
-		m->c_iflag &= ~(INLCR | IGNCR);
-		m->c_oflag &= ~(OCRNL | ONLRET);
-	}
-}
-
-static void
-oddp(int unset, struct termios *m)
-{
-	m->c_cflag &= ~CSIZE;
-	m->c_cflag &= ~(unset ? PARENB : 0);
-	m->c_cflag |= unset ? CS8 : (CS7 | PARODD | PARENB);
-}
-
-static void
-pass8(int unset, struct termios *m)
-{
-	m->c_cflag &= ~CSIZE;
-	m->c_cflag |= unset ? CS7 : CS8;
-}
-
-static void
-tabs(int unset, struct termios *m)
-{
-	m->c_oflag &= ~TABDLY;
-	m->c_oflag |= unset ? TAB3 : TAB0;
-}
-
-static void
-cooked(int unset, struct termios *m)
-{
-	raw(!unset, m);
-}
-
-static void
-drain(int unset, struct termios *m)
-{
-	drain_requested = !unset;
-}
-
-static void
-size(int unset, struct termios *m)
-{
-	output_size_requested = 1;
-}
-
-static void
-speed(int unset, struct termios *m)
-{
-	output_speed_requested = 1;
-}
-
-static void
-rows(char *arg, struct termios *m)
-{
-	setwinsize(number(arg, 10, USHRT_MAX), -1);
-}
-
-static void
-cols(char *arg, struct termios *m)
-{
-	setwinsize(-1, number(arg, 10, USHRT_MAX));
-}
-
-static void
-min(char *arg, struct termios *m)
-{
-	m->c_cc[VMIN] = number(arg, 10, CC_MAX);
-}
-
-static void
-stime(char *arg, struct termios *m)
-{
-	m->c_cc[VTIME] = number(arg, 10, CC_MAX);
-}
-
-enum type { CTRL, IN, OUT, LOCAL, COMB, SPEC };
-enum {
-	BOOL = 1,
-	DUP = 2,
-	SANE = 4,
-	INSANE = 8,
-	CBREAK = 16,
-	DECCTLQ = 32,
-	LCASE = 64,
-	PASS8 = 128,
-	LITOUT = 256,
-	CRT = 1024,
-	DEC = 2048,
-	NL = 4096,
-	COOKED = 8192
+	{ "echo",	LOCAL,	ECHO },
+	{ "echoctl",	LOCAL,	ECHOCTL },
+	{ "echoe",	LOCAL,	ECHOE },
+	{ "echok",	LOCAL,	ECHOK },
+	{ "echoke",	LOCAL,	ECHOKE },
+	{ "echonl",	LOCAL,	ECHONL },
+	{ "echoprt",	LOCAL,	ECHOPRT },
+	{ "extproc",	LOCAL,	EXTPROC },
+	{ "flusho",	LOCAL,	FLUSHO },
+	{ "icanon",	LOCAL,	ICANON },
+	{ "iexten",	LOCAL,	IEXTEN },
+	{ "isig",	LOCAL,	ISIG },
+	{ "noflsh",	LOCAL,	NOFLSH },
+	{ "tostop",	LOCAL,	TOSTOP },
+	{ "xcase",	LOCAL,	XCASE },
 };
 
-struct mode {
-	const char *op;
-	enum type type;
-	tcflag_t set;
-	tcflag_t clear;
-	void (*fun)(int, struct termios *);
-	int flags;
+static const struct {
+	const char *name;
+	int at;
+} keys[] = {
+	{ "discard",	VDISCARD },
+	{ "eof",	VEOF },
+	{ "eol",	VEOL },
+	{ "eol2",	VEOL2 },
+	{ "erase",	VERASE },
+	{ "intr",	VINTR },
+	{ "kill",	VKILL },
+	{ "lnext",	VLNEXT },
+	{ "quit",	VQUIT },
+	{ "rprnt",	VREPRINT },
+	{ "start",	VSTART },
+	{ "stop",	VSTOP },
+	{ "susp",	VSUSP },
+	{ "swtch",	VSWTC },
+	{ "werase",	VWERASE },
 };
 
-struct key {
-	const char *op;
-	size_t index;
-	cc_t sanevalue;
+/* a word for others */
+static const struct {
+	const char *name, *words;
+} same[] = {
+	{ "LCASE",	"lcase" },
+	{ "-LCASE",	"-lcase" },
+	{ "cbreak",	"-icanon" },
+	{ "-cbreak",	"icanon" },
+	{ "cooked",	"brkint icrnl ignpar istrip ixon icanon isig opost" },
+	{ "-cooked",	"raw" },
+	{ "crt",	"echoctl echoe echoke" },
+	{ "crterase",	"echoe" },
+	{ "-crterase",	"-echoe" },
+	{ "crtkill",	"echoke" },
+	{ "-crtkill",	"-echoke" },
+	{ "ctlecho",	"echoctl" },
+	{ "-ctlecho",	"-echoctl" },
+	{ "dec",	"crt decctlq ek intr ^C" },
+	{ "decctlq",	"-ixany" },
+	{ "-decctlq",	"ixany" },
+	{ "ek",		"erase ^? kill ^U" },
+	{ "evenp",	"parenb -parodd cs7" },
+	{ "-evenp",	"-parenb cs8" },
+	{ "hup",	"hupcl" },
+	{ "-hup",	"-hupcl" },
+	{ "lcase",	"iuclc olcuc xcase" },
+	{ "-lcase",	"-iuclc -olcuc -xcase" },
+	{ "litout",	"pass8 -opost" },
+	{ "-litout",	"-pass8 opost" },
+	{ "nl",		"-icrnl -onlcr" },
+	{ "-nl",	"icrnl -igncr -inlcr onlcr -ocrnl -onlret" },
+	{ "oddp",	"parenb parodd cs7" },
+	{ "-oddp",	"-parenb cs8" },
+	{ "parity",	"evenp" },
+	{ "-parity",	"-evenp" },
+	{ "pass8",	"-parenb -istrip cs8" },
+	{ "-pass8",	"parenb istrip cs7" },
+	{ "prterase",	"echoprt" },
+	{ "-prterase",	"-echoprt" },
+	{ "raw",	"-brkint -icrnl -ignbrk -igncr -ignpar -imaxbel -inlcr "
+			"-inpck -istrip -iuclc -iutf8 -ixany -ixoff -ixon "
+			"-parmrk -opost -icanon -isig -xcase min 1 time 0" },
+	{ "-raw",	"cooked" },
+	{ "sane",	"cread brkint icrnl -ignbrk -igncr imaxbel -inlcr "
+			"-iuclc iutf8 -ixany -ixoff bs0 cr0 ff0 nl0 tab0 vt0 "
+			"-ocrnl -ofdel -ofill -olcuc onlcr -onlret -onocr "
+			"opost echo echoctl echoe echok echoke -echonl "
+			"-echoprt -extproc -flusho icanon iexten isig -noflsh "
+			"-tostop -xcase discard ^O eof ^D eol undef eol2 undef "
+			"erase ^? intr ^C kill ^U lnext ^V quit ^\\ rprnt ^R "
+			"start ^Q stop ^S susp ^Z swtch undef werase ^W "
+			"min 1 time 0" },
+	{ "tabs",	"tab0" },
+	{ "-tabs",	"tab3" },
+	{ "tandem",	"ixoff" },
+	{ "-tandem",	"-ixoff" },
 };
 
-struct intvalued {
-	const char *op;
-	void (*fun)(char *, struct termios *);
-};
-
-struct speed {
-	const char *str;
+#define B(n)	{ #n, B##n }
+static const struct {
+	const char *name;
 	speed_t speed;
+} speeds[] = {
+	B(0), B(50), B(75), B(110), B(134), B(150), B(200), B(300), B(600),
+	B(1200), B(1800), B(2400), B(4800), B(9600), B(19200), B(38400),
+	B(57600), B(115200), B(230400), B(460800), B(500000), B(576000),
+	B(921600), B(1000000), B(1152000), B(1500000), B(2000000), B(2500000),
+	B(3000000), B(3500000), B(4000000),
+	{ "134.5", B134 }, { "exta", B19200 }, { "extb", B38400 },
 };
 
-struct line {
-	const char *str;
-	unsigned char value;
+/* by their numbers */
+static const char *const lines[] = {
+	"tty", "slip", "mouse", "ppp", "strip", "ax25", "x25", "6pack", "masc",
+	"r3964", "profibus", "irda", "smsblock", "hdlc", "syncppp", "hci",
 };
 
-static const struct mode modes[] = {
-	{"clocal",   CTRL,  CLOCAL,  0,       0,      BOOL},
-	{"cmspar",   CTRL,  CMSPAR,  0,       0,      BOOL},
-	{"cread",    CTRL,  CREAD,   0,       0,      BOOL|SANE},
-	{"crtscts",  CTRL,  CRTSCTS, 0,       0,      BOOL},
-	{"cs5",      CTRL,  CS5,     CSIZE,   0,      0},
-	{"cs6",      CTRL,  CS6,     CSIZE,   0,      0},
-	{"cs7",      CTRL,  CS7,     CSIZE,   0,      0},
-	{"cs8",      CTRL,  CS8,     CSIZE,   0,      0},
-	{"cstopb",   CTRL,  CSTOPB,  0,       0,      BOOL},
-	{"hup",      CTRL,  HUPCL,   0,       0,      BOOL|DUP},
-	{"hupcl",    CTRL,  HUPCL,   0,       0,      BOOL},
-	{"parenb",   CTRL,  PARENB,  0,       0,      BOOL|PASS8|LITOUT},
-	{"parodd",   CTRL,  PARODD,  0,       0,      BOOL},
-
-	{"brkint",   IN,    BRKINT,  0,       0,      BOOL|SANE},
-	{"icrnl",    IN,    ICRNL,   0,       0,      BOOL|SANE|NL},
-	{"ignbrk",   IN,    IGNBRK,  0,       0,      BOOL|INSANE},
-	{"igncr",    IN,    IGNCR,   0,       0,      BOOL|INSANE},
-	{"ignpar",   IN,    IGNPAR,  0,       0,      BOOL},
-	{"imaxbel",  IN,    IMAXBEL, 0,       0,      BOOL|SANE},
-	{"inlcr",    IN,    INLCR,   0,       0,      BOOL|INSANE},
-	{"inpck",    IN,    INPCK,   0,       0,      BOOL},
-	{"istrip",   IN,    ISTRIP,  0,       0,      BOOL|PASS8|LITOUT},
-	{"iuclc",    IN,    IUCLC,   0,       0,      BOOL|INSANE|LCASE},
-	{"iutf8",    IN,    IUTF8,   0,       0,      BOOL|SANE},
-	{"ixany",    IN,    IXANY,   0,       0,      BOOL|INSANE|DECCTLQ},
-	{"ixoff",    IN,    IXOFF,   0,       0,      BOOL|INSANE},
-	{"ixon",     IN,    IXON,    0,       0,      BOOL},
-	{"parmrk",   IN,    PARMRK,  0,       0,      BOOL},
-	{"tandem",   IN,    IXOFF,   0,       0,      BOOL|DUP},
-
-	{"bs0",      OUT,   BS0,     BSDLY,   0,      SANE},
-	{"bs1",      OUT,   BS1,     BSDLY,   0,      INSANE},
-	{"cr0",      OUT,   CR0,     CRDLY,   0,      SANE},
-	{"cr1",      OUT,   CR1,     CRDLY,   0,      INSANE},
-	{"cr2",      OUT,   CR2,     CRDLY,   0,      INSANE},
-	{"cr3",      OUT,   CR3,     CRDLY,   0,      INSANE},
-	{"ff0",      OUT,   FF0,     FFDLY,   0,      SANE},
-	{"ff1",      OUT,   FF1,     FFDLY,   0,      INSANE},
-	{"nl0",      OUT,   NL0,     NLDLY,   0,      SANE},
-	{"nl1",      OUT,   NL1,     NLDLY,   0,      INSANE},
-	{"ocrnl",    OUT,   OCRNL,   0,       0,      BOOL|INSANE},
-	{"ofdel",    OUT,   OFDEL,   0,       0,      BOOL|INSANE},
-	{"ofill",    OUT,   OFILL,   0,       0,      BOOL|INSANE},
-	{"olcuc",    OUT,   OLCUC,   0,       0,      BOOL|INSANE|LCASE},
-	{"onlcr",    OUT,   ONLCR,   0,       0,      BOOL|SANE|NL},
-	{"onlret",   OUT,   ONLRET,  0,       0,      BOOL|INSANE},
-	{"onocr",    OUT,   ONOCR,   0,       0,      BOOL|INSANE},
-	{"opost",    OUT,   OPOST,   0,       0,      BOOL|SANE|LITOUT|COOKED},
-	{"tab0",     OUT,   TAB0,    TABDLY,  0,      SANE},
-	{"tab1",     OUT,   TAB1,    TABDLY,  0,      INSANE},
-	{"tab2",     OUT,   TAB2,    TABDLY,  0,      INSANE},
-	{"tab3",     OUT,   TAB3,    TABDLY,  0,      INSANE},
-	{"vt0",      OUT,   VT0,     VTDLY,   0,      SANE},
-	{"vt1",      OUT,   VT1,     VTDLY,   0,      INSANE},
-
-	{"crterase", LOCAL, ECHOE,   0,       0,      BOOL|DUP},
-	{"crtkill",  LOCAL, ECHOKE,  0,       0,      BOOL|DUP},
-	{"ctlecho",  LOCAL, ECHOCTL, 0,       0,      BOOL|DUP},
-	{"echo",     LOCAL, ECHO,    0,       0,      BOOL|SANE},
-	{"echoctl",  LOCAL, ECHOCTL, 0,       0,      BOOL|SANE|CRT|DEC},
-	{"echoe",    LOCAL, ECHOE,   0,       0,      BOOL|SANE|CRT|DEC},
-	{"echok",    LOCAL, ECHOK,   0,       0,      BOOL|SANE},
-	{"echoke",   LOCAL, ECHOKE,  0,       0,      BOOL|SANE|CRT|DEC},
-	{"echonl",   LOCAL, ECHONL,  0,       0,      BOOL|INSANE},
-	{"echoprt",  LOCAL, ECHOPRT, 0,       0,      BOOL|INSANE},
-	{"extproc",  LOCAL, EXTPROC, 0,       0,      BOOL|INSANE},
-	{"flusho",   LOCAL, FLUSHO,  0,       0,      BOOL|INSANE},
-	{"icanon",   LOCAL, ICANON,  0,       0,      BOOL|SANE|CBREAK|COOKED},
-	{"iexten",   LOCAL, IEXTEN,  0,       0,      BOOL|SANE},
-	{"isig",     LOCAL, ISIG,    0,       0,      BOOL|SANE|COOKED},
-	{"noflsh",   LOCAL, NOFLSH,  0,       0,      BOOL|INSANE},
-	{"prterase", LOCAL, ECHOPRT, 0,       0,      BOOL|DUP},
-	{"tostop",   LOCAL, TOSTOP,  0,       0,      BOOL|INSANE},
-	{"xcase",    LOCAL, XCASE,   0,       0,      BOOL|INSANE|LCASE},
-
-	{"cbreak",   COMB,  0,       CBREAK,  0,      BOOL|DUP},
-	{"cooked",   COMB,  COOKED,  0,       cooked, BOOL|DUP},
-	{"crt",      COMB,  CRT,     0,       0,      DUP},
-	{"dec",      COMB,  DEC,     DECCTLQ, dec,    DUP},
-	{"decctlq",  COMB,  0,       DECCTLQ, 0,      BOOL|DUP},
-	{"ek",       COMB,  0,       0,       ek,     DUP},
-	{"evenp",    COMB,  0,       0,       evenp,  BOOL|DUP},
-	{"LCASE",    COMB,  LCASE,   0,       0,      BOOL|DUP},
-	{"lcase",    COMB,  LCASE,   0,       0,      BOOL|DUP},
-	{"litout",   COMB,  0,       LITOUT,  pass8,  BOOL|DUP},
-	{"nl",       COMB,  0,       NL,      nl,     BOOL|DUP},
-	{"oddp",     COMB,  0,       0,       oddp,   BOOL|DUP},
-	{"parity",   COMB,  0,       0,       evenp,  BOOL|DUP},
-	{"pass8",    COMB,  0,       PASS8,   pass8,  BOOL|DUP},
-	{"raw",      COMB,  0,       COOKED,  raw,    BOOL|DUP},
-	{"sane",     COMB,  SANE,    INSANE,  sane,   DUP},
-	{"tabs",     COMB,  0,       0,       tabs,   BOOL|DUP},
-
-	{"size",     SPEC,  0,       0,       size,   DUP},
-	{"speed",    SPEC,  0,       0,       speed,  DUP},
-	{"drain",    SPEC,  0,       0,       drain,  BOOL|DUP},
-
-	{0, 0, 0, 0, 0, 0}
-};
-
-static const struct key keys[] = {
-	{"discard", VDISCARD, CDISCARD},
-	{"eof",     VEOF,     CEOF},
-	{"eol",     VEOL,     CEOL},
-	{"eol2",    VEOL2,    _POSIX_VDISABLE},
-	{"erase",   VERASE,   CERASE},
-	{"intr",    VINTR,    CINTR},
-	{"kill",    VKILL,    CKILL},
-	{"lnext",   VLNEXT,   CLNEXT},
-	{"quit",    VQUIT,    CQUIT},
-	{"rprnt",   VREPRINT, CRPRNT},
-	{"start",   VSTART,   CSTART},
-	{"stop",    VSTOP,    CSTOP},
-	{"susp",    VSUSP,    CSUSP},
-	{"swtch",   VSWTC,    _POSIX_VDISABLE},
-	{"werase",  VWERASE,  CWERASE},
-	{0, 0, 0}
-};
-
-static const struct intvalued ints[] = {
-	{"cols",    cols},
-	{"columns", cols},
-	{"min",     min},
-	{"rows",    rows},
-	{"time",    stime},
-	{"ispeed",  ispeed},
-	{"ospeed",  ospeed},
-	{0, 0}
-};
-
-#define B(baud) {#baud, B##baud}
-static const struct speed speeds[] = {
-	B(0), B(50), B(75), B(110), B(134), B(150),
-	B(200), B(300), B(600), B(1200), B(1800), B(2400),
-	B(4800), B(9600), B(19200), B(38400), B(57600), B(115200),
-	B(230400), B(460800), B(500000), B(576000), B(921600), B(1000000),
-	B(1152000), B(1500000), B(2000000), B(2500000), B(3000000), B(3500000),
-	B(4000000),
-	{"134.5", B134},
-	{"exta",  B19200},
-	{"extb",  B38400},
-	{0, 0}
-};
-#undef B
-
-static const struct line lines[] = {
-	{"tty",      N_TTY},
-	{"slip",     N_SLIP},
-	{"mouse",    N_MOUSE},
-	{"ppp",      N_PPP},
-	{"strip",    N_STRIP},
-	{"ax25",     N_AX25},
-	{"x25",      N_X25},
-	{"6pack",    N_6PACK},
-	{"masc",     N_MASC},
-	{"r3964",    N_R3964},
-	{"profibus", N_PROFIBUS_FDL},
-	{"irda",     N_IRDA},
-	{"smsblock", N_SMSBLOCK},
-	{"hdlc",     N_HDLC},
-	{"syncppp",  N_SYNC_PPP},
-	{"hci",      N_HCI},
-	{0, 0}
-};
-
-static void
-sane(int unset, struct termios *m)
-{
-	const struct key *op = keys;
-	for (; op->op; op++)
-		m->c_cc[op->index] = op->sanevalue;
-	m->c_cc[VMIN] = 1;
-	m->c_cc[VTIME] = 0;
-}
-
+/* as v7's: whether the next word is s, which then goes */
 static int
-isxnumber(char* str)
+eq(const char *s)
 {
-	if (!*str)
+	if (strcmp(*w, s))
 		return 0;
-	for (; *str; str++)
-		if (!isxdigit(*str))
-			return 0;
+	w++;
 	return 1;
 }
 
-static void
-decodehex(char *dest, char* src)
+/* the word that belongs to the one before it */
+static char *
+value(void)
 {
-	while (*src) {
-		char hi = *src++;
-		char lo = *src++;
-		hi = (hi & 15) + 9 * !isdigit(hi);
-		lo = (lo & 15) + 9 * !isdigit(lo);
-		*dest++ = (hi << 4) | lo;
-	}
-}
-
-static void
-setwinsize(long y, long x)
-{
-	struct winsize winsize;
-	if (ioctl(STDIN_FILENO, TIOCGWINSZ, &winsize))
-		eprintf("TIOCGWINSZ <stdin>:");
-	if (y >= 0)
-		winsize.ws_row = y;
-	if (x >= 0)
-		winsize.ws_col = x;
-	if (ioctl(STDIN_FILENO, TIOCSWINSZ, &winsize))
-		eprintf("TIOCSWINSZ <stdin>:");
-}
-
-/* the flags that an option is in, or NULL if it is made of others */
-static tcflag_t *
-bits(enum type type, struct termios *m)
-{
-	switch (type) {
-	case CTRL:  return &m->c_cflag;
-	case IN:    return &m->c_iflag;
-	case OUT:   return &m->c_oflag;
-	case LOCAL: return &m->c_lflag;
-	default:    return NULL;
-	}
-}
-
-static void
-setoperand_mode(int unset, const struct mode *op, struct termios *mode)
-{
-	tcflag_t *bitsp = bits(op->type, mode);
-
-	if (bitsp) {
-		*bitsp &= ~op->clear;
-		if (!unset)
-			*bitsp |= op->set;
-		else
-			*bitsp &= ~op->set;
-	}
-
-	if (op->fun)
-		op->fun(unset, mode);
-}
-
-static int
-parseoperand_mode(char *arg, struct termios *mode)
-{
-	const struct mode *op = modes;
-	const struct mode *op_proper;
-	int unset = *arg == '-';
-	int flags_set, flags_unset;
-
-	arg += unset;
-	while (op->op && strcmp(arg, op->op))
-		op++;
-	if (!op->op)
-		return -1;
-	if (unset && !(op->flags & BOOL))
-		return -1;
-
-	if (op->type != COMB) {
-		setoperand_mode(unset, op, mode);
-		return 0;
-	}
-
-	flags_set = (int)(op->set);
-	flags_unset = (int)(op->clear);
-	op_proper = op;
-
-	if (flags_unset || flags_set) {
-		for (op = modes; op->op; op++) {
-			if (op->type == COMB)
-				continue;
-			if (flags_unset && (op->flags & flags_unset))
-				setoperand_mode(!unset, op, mode);
-			if (flags_set && (op->flags & flags_set))
-				setoperand_mode(unset, op, mode);
-		}
-	}
-
-	if (op_proper->fun)
-		op_proper->fun(unset, mode);
-
-	return 0;
+	if (!*w)
+		eprintf("missing argument for operand: %s\n", w[-1]);
+	return *w++;
 }
 
 static long
 number(const char *s, int base, long max)
 {
-	char *end;
-	long n;
+	long n = estrtol(s, base);
 
-	n = strtol(s, &end, base);
-	if (end == s || *end)
-		eprintf("%s: not a number\n", s);
 	if (n < 0 || n > max)
 		eprintf("%s: not from 0 to %ld\n", s, max);
 	return n;
 }
 
-static int
-parseoperand_key(char *arg0, char *arg1, struct termios *mode)
+/* a key, as c, ^c or its number */
+static cc_t
+key(const char *s)
 {
-	const struct key *op = keys;
-	cc_t value;
-
-	while (op->op && strcmp(arg0, op->op))
-		op++;
-	if (!op->op)
-		return -1;
-
-	if (!arg1)
-		eprintf("missing argument for operand: %s\n", arg0);
-
-	if (!strcmp(arg1, "^-") || !strcmp(arg1, "undef"))
-		value = _POSIX_VDISABLE;
-	else if (!strcmp(arg1, "^?"))
-		value = 127;
-	else if (!arg1[0] || !arg1[1])
-		value = arg1[0];
-	else if (arg1[0] == '^')
-		value = (cc_t)(arg1[1]) & ~0x60;
-	else
-		value = number(arg1, 0, CC_MAX);
-
-	mode->c_cc[op->index] = value;
-	return 0;
-}
-
-static int
-parseoperand_int(char *arg0, char *arg1, struct termios *mode)
-{
-	const struct intvalued *op = ints;
-
-	while (op->op && strcmp(arg0, op->op))
-		op++;
-	if (!op->op)
-		return -1;
-
-	if (!arg1)
-		eprintf("missing argument for operand: %s\n", arg0);
-
-	op->fun(arg1, mode);
-	return 0;
+	if (!strcmp(s, "^-") || !strcmp(s, "undef"))
+		return _POSIX_VDISABLE;
+	if (!strcmp(s, "^?"))
+		return 127;
+	if (!s[0] || !s[1])
+		return s[0];
+	if (s[0] == '^')
+		return s[1] & ~0x60;
+	return number(s, 0, 255);
 }
 
 static const char *
-baudtostr(speed_t baud)
+keyname(cc_t c)
 {
-	const struct speed *speed = speeds;
-	while (speed->str && speed->speed != baud)
-		speed++;
-	return speed->str ? speed->str : "0";
+	static char s[5];
+	int low = c & 127, ctl = low < ' ' || low == 127;
+
+	if (c == _POSIX_VDISABLE)
+		return "undef";
+	snprintf(s, sizeof(s), "%s%s%c", c > 127 ? "M-" : "", ctl ? "^" : "",
+	         ctl ? low ^ 64 : low);
+	return s;
 }
 
-static const char*
-linetostr(unsigned value)
+/* the speed of that name, or -1 */
+static int
+baud(const char *s)
 {
-	const struct line *ln = lines;
-	while (ln->str && ln->value != value)
-		ln++;
-	return ln->str;
-}
+	size_t i;
 
-static void
-line(char *arg, struct termios *m)
-{
-	const struct line *ln = lines;
-	while (ln->str && strcmp(ln->str, arg))
-		ln++;
-	if (ln->str)
-		m->c_line = ln->value;
-	else
-		m->c_line = number(arg, 10, 255);
+	for (i = 0; i < LEN(speeds); i++)
+		if (!strcmp(s, speeds[i].name))
+			return speeds[i].speed;
+	return -1;
 }
 
 static int
-parsespeed(char *arg, struct speed *ret)
+ebaud(void)
 {
-	const struct speed *speed = speeds;
-	while (speed->str && strcmp(arg, speed->str))
-		speed++;
-	if (!speed->str)
-		return -1;
-	*ret = *speed;
-	return 0;
+	int n = baud(value());
+
+	if (n < 0)
+		eprintf("invalid speed parameter: %s\n", w[-1]);
+	return n;
+}
+
+static const char *
+baudname(speed_t n)
+{
+	size_t i;
+
+	for (i = 0; i < LEN(speeds); i++)
+		if (speeds[i].speed == n)
+			return speeds[i].name;
+	return "0";
 }
 
 static void
-eparsespeed(char *arg, struct speed *ret)
+window(int how)
 {
-	if (parsespeed(arg, ret))
-		eprintf("invalid speed parameter: %s\n", arg);
+	if (ioctl(0, how, &size) < 0)
+		eprintf("%s <stdin>:",
+		        how == TIOCGWINSZ ? "TIOCGWINSZ" : "TIOCSWINSZ");
 }
 
-static void
-ispeed(char *arg, struct termios *m)
+/* what -g wrote; not by sscanf, which is a third of a small program */
+static int
+restore(const char *s)
 {
-	struct speed speed;
-	eparsespeed(arg, &speed);
-	if (cfsetispeed(m, speed.speed))
-		eprintf("cfsetispeed %s:", speed.str);
-}
+	char two[3] = "", *end;
+	size_t i;
 
-static void
-ospeed(char *arg, struct termios *m)
-{
-	struct speed speed;
-	eparsespeed(arg, &speed);
-	if (cfsetospeed(m, speed.speed))
-		eprintf("cfsetospeed %s:", speed.str);
-}
-
-static void
-printtoken(const char *fmt, ...)
-{
-	static size_t width = 0;
-	static size_t pos = 0;
-	static char buf[BUFSIZ];
-	va_list ap;
-	int len;
-
-	if (!width) {
-		struct winsize winsize;
-		if (!ioctl(STDOUT_FILENO, TIOCGWINSZ, &winsize))
-			if (winsize.ws_col > 40)
-				width = winsize.ws_col;
-		if (!width)
-			width = SIZE_MAX;
+	if (*s++ != '=' || strlen(s) != 2 * sizeof(mode))
+		return 0;
+	for (i = 0; i < sizeof(mode); i++, s += 2) {
+		memcpy(two, s, 2);
+		((unsigned char *)&mode)[i] = strtol(two, &end, 16);
+		if (*end)
+			return 0;
 	}
-
-	if (!strcmp(fmt, "\n")) {
-		if (pos)
-			printf("\n");
-		pos = 0;
-		return;
-	}
-
-	va_start(ap, fmt);
-	len = vsnprintf(buf, sizeof(buf), fmt, ap);
-	va_end(ap);
-	if (len < 0 || (size_t)len >= sizeof(buf))
-		eprintf("vsnprintf:");
-
-	if (pos + !!pos + len > width) {
-		printf("\n");
-		pos = 0;
-	} else if (pos) {
-		printf(" ");
-		pos++;
-	}
-
-	printf("%s", buf);
-	pos += len;
+	return 1;
 }
 
-static const char*
-keytostr(cc_t key)
+static void operands(char **);
+
+/* the next word, and its value if it has one */
+static void
+operand(void)
 {
-	static char buf[5];
-	int r;
-	if (key == _POSIX_VDISABLE)
-		return "undef";
-	else if (key < (cc_t)' ')
-		r = snprintf(buf, sizeof(buf), "^%c", key + '@');
-	else if (key < 127)
-		r = snprintf(buf, sizeof(buf), "%c", key);
-	else if (key == 127)
-		r = snprintf(buf, sizeof(buf), "^?");
-	else if (key < 128 + ' ')
-		r = snprintf(buf, sizeof(buf), "M-^%c", key - 128 + '@');
-	else if (key == 128 + 127)
-		r = snprintf(buf, sizeof(buf), "M-^?");
-	else
-		r = snprintf(buf, sizeof(buf), "M-%c", key - 128);
-	if (r < 0 || (size_t)r >= sizeof(buf))
-		eprintf("snprintf:");
-	return buf;
+	char text[512], *v[80], *s, **rest;
+	size_t i, n;
+
+	for (i = 0; i < LEN(modes); i++)
+		if (eq(modes[i].name)) {
+			*modes[i].in &= ~modes[i].mask;
+			*modes[i].in |= modes[i].bits;
+			return;
+		} else if (**w == '-' && !modes[i].mask &&
+		           !strcmp(*w + 1, modes[i].name)) {
+			*modes[i].in &= ~modes[i].bits;
+			w++;
+			return;
+		}
+	for (i = 0; i < LEN(keys); i++)
+		if (eq(keys[i].name)) {
+			mode.c_cc[keys[i].at] = key(value());
+			return;
+		}
+	for (i = 0; i < LEN(same); i++)
+		if (eq(same[i].name)) {
+			strlcpy(text, same[i].words, sizeof(text));
+			n = 0;
+			for (s = strtok(text, " "); s; s = strtok(NULL, " "))
+				v[n++] = s;
+			v[n] = NULL;
+			rest = w;
+			operands(v);
+			w = rest;
+			return;
+		}
+
+	if (baud(*w) >= 0) {
+		cfsetispeed(&mode, baud(*w));
+		cfsetospeed(&mode, baud(*w++));
+	} else if (eq("ispeed")) {
+		cfsetispeed(&mode, ebaud());
+	} else if (eq("ospeed")) {
+		cfsetospeed(&mode, ebaud());
+	} else if (eq("speed")) {
+		if (cfgetispeed(&mode) &&
+		    cfgetispeed(&mode) != cfgetospeed(&mode))
+			printf("%s ", baudname(cfgetispeed(&mode)));
+		puts(baudname(cfgetospeed(&mode)));
+	} else if (eq("min")) {
+		mode.c_cc[VMIN] = number(value(), 10, 255);
+	} else if (eq("time")) {
+		mode.c_cc[VTIME] = number(value(), 10, 255);
+	} else if (eq("rows")) {
+		window(TIOCGWINSZ);
+		size.ws_row = number(value(), 10, USHRT_MAX);
+		window(TIOCSWINSZ);
+	} else if (eq("cols") || eq("columns")) {
+		window(TIOCGWINSZ);
+		size.ws_col = number(value(), 10, USHRT_MAX);
+		window(TIOCSWINSZ);
+	} else if (eq("size")) {
+		window(TIOCGWINSZ);
+		printf("%u %u\n", size.ws_row, size.ws_col);
+	} else if (eq("line")) {
+		s = value();
+		for (i = 0; i < LEN(lines) && strcmp(s, lines[i]); i++)
+			;
+		if (i == LEN(lines))
+			i = number(s, 10, 255);
+		mode.c_line = i;
+	} else if (eq("drain")) {
+		when = TCSADRAIN;
+	} else if (eq("-drain")) {
+		when = TCSANOW;
+	} else if (restore(*w)) {
+		w++;
+	} else {
+		eprintf("invalid operand: %s\n", *w);
+	}
+}
+
+static void
+operands(char **words)
+{
+	for (w = words; *w; )
+		operand();
 }
 
 /* what v7's printed, and in its words */
 static void
-prmodes(struct termios *m)
+prmodes(void)
 {
-	printf("speed %s baud\nerase = '%s'; ", baudtostr(cfgetospeed(m)),
-	       keytostr(m->c_cc[VERASE]));
-	printf("kill = '%s'\n", keytostr(m->c_cc[VKILL]));
-	if (m->c_cflag & PARENB)
-		printf(m->c_cflag & PARODD ? "odd " : "even ");
-	if (!(m->c_lflag & ICANON))
-		printf(m->c_lflag & ISIG ? "cbreak " : "raw ");
-	if (m->c_iflag & ICRNL)
+	printf("speed %s baud\nerase = '%s'; ", baudname(cfgetospeed(&mode)),
+	       keyname(mode.c_cc[VERASE]));
+	printf("kill = '%s'\n", keyname(mode.c_cc[VKILL]));
+	if (mode.c_cflag & PARENB)
+		printf(mode.c_cflag & PARODD ? "odd " : "even ");
+	if (!(mode.c_lflag & ICANON))
+		printf(mode.c_lflag & ISIG ? "cbreak " : "raw ");
+	if (mode.c_iflag & ICRNL)
 		printf("-nl ");
-	if (m->c_lflag & ECHO)
+	if (mode.c_lflag & ECHO)
 		printf("echo ");
-	if (m->c_iflag & IUCLC)
+	if (mode.c_iflag & IUCLC)
 		printf("lcase ");
-	if ((m->c_oflag & TABDLY) == TAB3)
+	if ((mode.c_oflag & TABDLY) == TAB3)
 		printf("-tabs ");
 	printf("\n");
 }
 
+/* one of a list, on a new line where it would not fit; "\n" ends the list */
 static void
-displaysettings(struct termios *m)
+item(const char *fmt, ...)
 {
-	const struct key *kbd = keys;
-	const struct mode *mod = modes;
-	struct winsize winsize;
-	speed_t in, out;
-	tcflag_t *bitsp, mask;
-	const char *linestr;
+	static int at, width;
+	struct winsize out;
+	char s[64];
+	va_list ap;
+	int n;
 
-	in = cfgetispeed(m);
-	out = cfgetospeed(m);
-	if (!in || in == out) {
-		printtoken("speed %s baud;", baudtostr(out));
-	} else {
-		printtoken("ispeed %s baud;", baudtostr(in));
-		printtoken("ospeed %s baud;", baudtostr(out));
+	if (!width)
+		width = !ioctl(1, TIOCGWINSZ, &out) && out.ws_col > 40 ?
+		        out.ws_col : INT_MAX;
+	va_start(ap, fmt);
+	n = vsnprintf(s, sizeof(s), fmt, ap);
+	va_end(ap);
+	if (*s == '\n' || (at && at + 1 + n > width)) {
+		putchar('\n');
+		at = 0;
 	}
-	if (ioctl(STDIN_FILENO, TIOCGWINSZ, &winsize))
-		eprintf("TIOCGWINSZ <stdin>:");
-	printtoken("rows %u;", winsize.ws_row);
-	printtoken("columns %u;", winsize.ws_col);
-	printtoken("\n");
+	if (*s != '\n')
+		at += printf("%s%s", at ? " " : "", s);
+}
 
-	linestr = linetostr(m->c_line);
-	if (linestr)
-		printtoken("line = %s;", linestr);
+static void
+display(void)
+{
+	speed_t in = cfgetispeed(&mode), out = cfgetospeed(&mode);
+	tcflag_t mask;
+	size_t i;
+
+	if (in && in != out) {
+		item("ispeed %s baud;", baudname(in));
+		item("ospeed %s baud;", baudname(out));
+	} else
+		item("speed %s baud;", baudname(out));
+	window(TIOCGWINSZ);
+	item("rows %u;", size.ws_row);
+	item("columns %u;", size.ws_col);
+	item("\n");
+
+	if (mode.c_line < LEN(lines))
+		item("line = %s;", lines[mode.c_line]);
 	else
-		printtoken("line = %u;", (unsigned)(m->c_line));
-	printtoken("min = %u;", (unsigned)(m->c_cc[VMIN]));
-	printtoken("time = %u;", (unsigned)(m->c_cc[VTIME]));
-	printtoken("\n");
+		item("line = %u;", mode.c_line);
+	item("min = %u;", mode.c_cc[VMIN]);
+	item("time = %u;", mode.c_cc[VTIME]);
+	item("\n");
 
-	for (; kbd->op; kbd++)
-		printtoken("%s = %s;", kbd->op,
-		           keytostr(m->c_cc[kbd->index]));
-	printtoken("\n");
+	for (i = 0; i < LEN(keys); i++)
+		item("%s = %s;", keys[i].name, keyname(mode.c_cc[keys[i].at]));
+	item("\n");
 
-	for (; mod->op; mod++) {
-		if (!(bitsp = bits(mod->type, m)) || (mod->flags & DUP))
-			continue;
-		mask = mod->clear ? mod->clear : mod->set;
-		if ((*bitsp & mask) == mod->set)
-			printtoken("%s", mod->op);
-		else if (mod->flags & BOOL)
-			printtoken("-%s", mod->op);
+	for (i = 0; i < LEN(modes); i++) {
+		mask = modes[i].mask ? modes[i].mask : modes[i].bits;
+		if ((*modes[i].in & mask) == modes[i].bits)
+			item("%s", modes[i].name);
+		else if (!modes[i].mask)
+			item("-%s", modes[i].name);
 	}
-	printtoken("\n");
+	item("\n");
 }
 
 static void
@@ -749,110 +496,42 @@ usage(void)
 int
 main(int argc, char *argv[])
 {
-	struct termios mode;
-	struct termios mode2;
-	struct winsize winsize;
-	struct speed speed;
-	int aflag = 0;
-	int gflag = 0;
-	size_t n;
-	unsigned char *buf;
-	char *p;
-	speed_t in, out;
+	/* the kernel fills only a part of it, and all is compared */
+	static struct termios was;
+	int aflag = 0, gflag = 0;
+	size_t i;
 
-	for (argv0 = *argv++, argc--; argc; argv++, argc--) {
-		if (!strcmp(*argv, "-ag") || !strcmp(*argv, "-ga")) {
-			aflag = gflag = 1;
-		} else if (!strcmp(*argv, "-g")) {
-			gflag = 1;
-		} else if (!strcmp(*argv, "-a")) {
+	argv0 = *argv;
+	for (argv++; *argv; argv++)
+		if (!strcmp(*argv, "-a"))
 			aflag = 1;
-		} else if (!strcmp(*argv, "--")) {
-			argv++, argc--;
+		else if (!strcmp(*argv, "-g"))
+			gflag = 1;
+		else if (strcmp(*argv, "--"))
 			break;
-		} else {
-			break;
-		}
-	}
-
 	if (aflag && gflag)
 		usage();
 
-	memset(&mode, 0, sizeof(mode));
-	if (tcgetattr(STDIN_FILENO, &mode))
+	if (tcgetattr(0, &mode) < 0)
 		eprintf("tcgetattr <stdin>:");
-	memcpy(&mode2, &mode, sizeof(mode));
-
-	for (; *argv; argv++) {
-		if (**argv == '=') {
-			p = *argv + 1;
-			if (strlen(p) != sizeof(mode) * 2 || !isxnumber(p))
-				goto invalid;
-			decodehex((char *)&mode, p);
-		} else if (!parseoperand_mode(*argv, &mode)) {
-			/* do nothing. */
-		} else if (!parseoperand_key(argv[0], argv[1], &mode)) {
-			argv++;
-		} else if (!parseoperand_int(argv[0], argv[1], &mode)) {
-			argv++;
-		} else if (!strcmp(argv[0], "line")) {
-			if (!argv[1])
-				eprintf("missing argument for operand: %s\n",
-				        argv[0]);
-			line(argv[1], &mode);
-			argv++;
-		} else if (!parsespeed(*argv, &speed)) {
-			if (cfsetispeed(&mode, speed.speed))
-				eprintf("cfsetispeed %s:", speed.str);
-			if (cfsetospeed(&mode, speed.speed))
-				eprintf("cfsetospeed %s:", speed.str);
-		} else {
-			goto invalid;
-		}
-	}
-
-	if (memcmp(&mode, &mode2, sizeof(mode))) {
-		memset(&mode2, 0, sizeof(mode2));
-		if (tcsetattr(STDIN_FILENO,
-		              drain_requested ? TCSADRAIN : TCSANOW, &mode))
+	was = mode;
+	operands(argv);
+	if (memcmp(&mode, &was, sizeof(mode))) {
+		if (tcsetattr(0, when, &mode) < 0 || tcgetattr(0, &was) < 0)
 			eprintf("tcsetattr <stdin>:");
-		if (tcgetattr(STDIN_FILENO, &mode2))
-			eprintf("tcgetattr <stdin>:");
-		if (memcmp(&mode, &mode2, sizeof(mode)))
+		if (memcmp(&mode, &was, sizeof(mode)))
 			eprintf("tcsetattr <stdin>: "
 			        "unable to apply all operands\n");
 	}
 
 	if (gflag) {
-		buf = (unsigned char *)&mode;
-		printf("=");
-		for (n = sizeof(mode); n--; buf++)
-			printf("%02x", *buf);
-		printf("\n");
-	}
-
-	if (output_size_requested) {
-		if (ioctl(STDIN_FILENO, TIOCGWINSZ, &winsize))
-			eprintf("TIOCGWINSZ <stdin>:");
-		printf("%u %u\n", winsize.ws_row, winsize.ws_col);
-	}
-
-	if (output_speed_requested) {
-		in = cfgetispeed(&mode);
-		out = cfgetospeed(&mode);
-		if (!in || in == out)
-			printf("%s\n", baudtostr(out));
-		else
-			printf("%s %s\n", baudtostr(in), baudtostr(out));
-	}
-
-	if (aflag)
-		displaysettings(&mode);
-	else if (!argc && !gflag)
-		prmodes(&mode);
-
+		putchar('=');
+		for (i = 0; i < sizeof(mode); i++)
+			printf("%02x", ((unsigned char *)&mode)[i]);
+		putchar('\n');
+	} else if (aflag)
+		display();
+	else if (!*argv)
+		prmodes();
 	return 0;
-
-invalid:
-	eprintf("invalid operand: %s\n", *argv);
 }

@@ -1,6 +1,5 @@
 /* See LICENSE file for copyright and license details. */
 #include <sys/ioctl.h>
-#include <sys/random.h>
 #include <sys/socket.h>
 #include <sys/timerfd.h>
 
@@ -11,8 +10,6 @@
 
 #include <linux/rtnetlink.h>
 
-#include <errno.h>
-#include <fcntl.h>
 #include <limits.h>
 #include <poll.h>
 #include <signal.h>
@@ -26,7 +23,8 @@
 #include "util.h"
 
 /* the kinds of messages, by the names of RFC 2131, and then what else wakes us,
- * by numbers that no message can have: three timers, and the link that is back */
+ * by numbers that no message can have: three timers, and the link that is back
+ */
 enum {
 	Discover = 1, Offer, Request, Ack = 5, Nak, Release,
 	Again = 256, Rebinding, Expired, Link
@@ -246,7 +244,8 @@ setdns(void)
 		return;
 	}
 	copy(fp, "/etc/resolv.conf.head");
-	fprintf(fp, "\nnameserver %d.%d.%d.%d\n", dns[0], dns[1], dns[2], dns[3]);
+	fprintf(fp, "\nnameserver %d.%d.%d.%d\n",
+	        dns[0], dns[1], dns[2], dns[3]);
 	copy(fp, "/etc/resolv.conf.tail");
 	fclose(fp);
 }
@@ -325,7 +324,7 @@ Bound:
 	after(0, ntohl(renew));
 	after(1, ntohl(rebind));
 	after(2, lease);
-	/* 0 while there is time, 1 as we ask our server for more, 2 any server */
+	/* 0 while there is time, 1 asks our server for more, 2 any server */
 	for (state = 0;;) {
 		switch (next()) {
 		case Again:
@@ -412,8 +411,10 @@ main(int argc, char *argv[])
 	if (ioctl(sock, SIOCGIFINDEX, &ifr) < 0)
 		eprintf("%s:", ifname);
 	ifindex = ifr.ifr_ifindex;
-	if (setsockopt(sock, SOL_SOCKET, SO_BROADCAST, &on, sizeof(on)) < 0 ||
-	    setsockopt(sock, SOL_SOCKET, SO_BINDTODEVICE, &ifr, sizeof(ifr)) < 0)
+	if (setsockopt(sock, SOL_SOCKET, SO_BROADCAST, &on,
+	               sizeof(on)) < 0 ||
+	    setsockopt(sock, SOL_SOCKET, SO_BINDTODEVICE, &ifr,
+	               sizeof(ifr)) < 0)
 		eprintf("setsockopt:");
 	if (bind(sock, addr(all, 68), sizeof(struct sockaddr_in)) < 0)
 		eprintf("bind:");
@@ -432,7 +433,8 @@ main(int argc, char *argv[])
 	ioctl(sock, SIOCGIFFLAGS, &ifr);
 	running = ifr.ifr_flags & IFF_RUNNING;
 	for (i = 0; i < 3; i++)
-		if ((timers[i] = timerfd_create(CLOCK_BOOTTIME, TFD_CLOEXEC)) < 0)
+		if ((timers[i] = timerfd_create(CLOCK_BOOTTIME,
+		                                TFD_CLOEXEC)) < 0)
 			eprintf("timerfd_create:");
 	start = time(NULL);
 	signal(SIGTERM, leave);

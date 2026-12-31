@@ -1,6 +1,5 @@
 /* See LICENSE file for copyright and license details. */
 #include <errno.h>
-#include <grp.h>
 #include <libgen.h>
 #include <pwd.h>
 #include <stdio.h>
@@ -19,7 +18,7 @@ usage(void)
 int
 main(int argc, char *argv[])
 {
-	char *shell, *name, *pass, *s;
+	char *shell, *name, *s;
 	int lflag = 0, pflag = 0;
 	struct passwd *pw;
 
@@ -37,18 +36,9 @@ main(int argc, char *argv[])
 	if (argc > 1)
 		usage();
 	pw = epwnam(argc ? argv[0] : "root");
-	if (getuid()) {
-		if (!(pass = getpass("Password: ")))
-			eprintf("getpass:");
-		checkpass(pw, pass);
-	}
-
-	if (initgroups(pw->pw_name, pw->pw_gid) < 0)
-		eprintf("initgroups:");
-	if (setgid(pw->pw_gid) < 0)
-		eprintf("setgid:");
-	if (setuid(pw->pw_uid) < 0)
-		eprintf("setuid:");
+	if (getuid())
+		password(pw);
+	become(pw);
 
 	shell = name = *pw->pw_shell ? pw->pw_shell : "/bin/sh";
 	if (lflag) {
