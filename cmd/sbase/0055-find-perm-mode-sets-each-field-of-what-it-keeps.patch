@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:09:48 +0200
+Subject: [PATCH] find: -perm -mode sets each field of what it keeps
+
+Nobody said whether the mode is exact, where it begins with -, so that was
+what the memory of malloc had held before: zero, nearly always.  Built with
+another compiler, find -perm -444 found nothing.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ find.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/find.c b/find.c
+index e47fcfd..a03e67d 100644
+--- a/find.c
++++ b/find.c
+@@ -543,10 +543,9 @@ get_perm_arg(char *argv[], union extra *extra)
+ 	mode_t mask;
+ 	struct permarg *p = extra->p = emalloc(sizeof(*p));
+ 
+-	if (**argv == '-')
++	p->exact = **argv != '-';
++	if (!p->exact)
+ 		(*argv)++;
+-	else
+-		p->exact = 1;
+ 
+ 	mask = umask(0);
+ 	umask(mask);

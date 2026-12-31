@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:39:44 +0200
+Subject: [PATCH] position.c: do not look past the table of the lines on the
+ screen
+
+When the window grows, pos_init() asks the old table for the top line, by the
+new height.  If nothing had been drawn yet, it found none there, and went on
+into other memory: 1 of 500 starts of less, in a window that grew meanwhile,
+showed the file from line 924.  A tiling window manager gives each new window
+its size as less starts in it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ position.c | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+
+diff --git a/position.c b/position.c
+index 2f67925..51b9ef5 100644
+--- a/position.c
++++ b/position.c
+@@ -54,7 +54,7 @@ public POSITION position(int sindex)
+ 		sindex = (sc_height - 1) / 2;
+ 		break;
+ 	}
+-	return (table[sindex]);
++	return (sindex >= 0 && sindex < table_size ? table[sindex] : NULL_POSITION);
+ }
+ 
+ /*
+@@ -203,16 +203,16 @@ public void get_scrpos_pos(struct scrpos *scrpos, int where, POSITION pos)
+ 		/*
+ 		 * Find the first line on the screen which has something on it,
+ 		 * and return the screen line number and the file position.
++		 * While pos_init() makes the table larger, it is still the old one.
+ 		 */
+-		for (;; i += dir)
++		for (;  i >= 0 && i != last + dir;  i += dir)
+ 		{
+-			if (table[i] != NULL_POSITION)
++			if (i < table_size && table[i] != NULL_POSITION)
+ 			{
+ 				scrpos->ln = i+1;
+ 				scrpos->pos = table[i];
+ 				return;
+ 			}
+-			if (i == last) break;
+ 		}
+ 		/* The screen is empty. */
+ 		scrpos->pos = NULL_POSITION;

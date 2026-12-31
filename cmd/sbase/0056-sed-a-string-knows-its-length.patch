@@ -1,0 +1,140 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:09:48 +0200
+Subject: [PATCH] sed: a string knows its length
+
+s, y, N, G and H measured all of the pattern space for each piece that they
+added to it, so the time grew with the square.  On one line of 232 KB,
+y/abc/xyz/ took 62 seconds, and s/,/;/g 7.5, where they take 11 and 23 ms now;
+to join 20,000 lines by N took 21 seconds, and takes 29 ms.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sed.c | 50 ++++++++++++++++++--------------------------------
+ 1 file changed, 18 insertions(+), 32 deletions(-)
+
+diff --git a/sed.c b/sed.c
+index ee46a0c..1595dd4 100644
+--- a/sed.c
++++ b/sed.c
+@@ -26,13 +26,13 @@ typedef struct {
+ 	size_t cap;
+ } Vec;
+ 
+-/* used for arbitrary growth, str is a C string
+- * FIXME: does it make sense to keep track of length? or just rely on libc
+- *        string functions? If we want to support nul bytes everything changes
++/* used for arbitrary growth, str is a C string, and len its length, or each
++ * piece added to a long line would measure all of it again
+  */
+ typedef struct {
+ 	char  *str;
+ 	size_t cap;
++	size_t len;
+ } String;
+ 
+ typedef struct Cmd Cmd;
+@@ -306,41 +306,25 @@ push(Vec *v, void *p)
+ static void
+ stracat(String *dst, char *src)
+ {
+-	int new = !dst->cap;
+-	size_t len;
+-
+-	len = (new ? 0 : strlen(dst->str)) + strlen(src) + 1;
+-	if (dst->cap < len)
+-		resize((void **)&dst->str, &dst->cap, 1, len * 2, NULL);
+-	if (new)
+-		*dst->str = '\0';
+-	strcat(dst->str, src);
++	strnacat(dst, src, strlen(src));
+ }
+ 
+ static void
+ strnacat(String *dst, char *src, size_t n)
+ {
+-	int new = !dst->cap;
+-	size_t len;
++	size_t len = dst->len + n;
+ 
+-	len = strlen(src);
+-	len = (new ? 0 : strlen(dst->str)) + MIN(n, len) + 1;
+-	if (dst->cap < len)
+-		resize((void **)&dst->str, &dst->cap, 1, len * 2, NULL);
+-	if (new)
+-		*dst->str = '\0';
+-	strlcat(dst->str, src, len);
++	if (dst->cap < len + 1)
++		resize((void **)&dst->str, &dst->cap, 1, (len + 1) * 2, NULL);
++	memcpy(dst->str + dst->len, src, n);
++	dst->str[dst->len = len] = '\0';
+ }
+ 
+ static void
+ stracpy(String *dst, char *src)
+ {
+-	size_t len;
+-
+-	len = strlen(src) + 1;
+-	if (dst->cap < len)
+-		resize((void **)&dst->str, &dst->cap, 1, len * 2, NULL);
+-	strcpy(dst->str, src);
++	dst->len = 0;
++	stracat(dst, src);
+ }
+ 
+ static void
+@@ -451,6 +435,7 @@ read_line(FILE *f, String *s)
+ 	}
+ 	if (s->str[--len] == '\n')
+ 		s->str[len] = '\0';
++	s->len = strlen(s->str);
+ 	return 0;
+ }
+ 
+@@ -1255,7 +1240,8 @@ cmd_D(Cmd *c)
+ 
+ 	if ((p = strchr(patt.str, '\n'))) {
+ 		p++;
+-		memmove(patt.str, p, strlen(p) + 1);
++		patt.len -= p - patt.str;
++		memmove(patt.str, p, patt.len + 1);
+ 		old_next();
+ 	} else {
+ 		new_next();
+@@ -1436,7 +1422,7 @@ cmd_s(Cmd *c)
+ 	plen = re->re_nsub + 1;
+ 	pmatch = ereallocarray(NULL, plen, sizeof(regmatch_t));
+ 
+-	*genbuf.str = '\0';
++	stracpy(&genbuf, "");
+ 	s = patt.str;
+ 
+ 	while (!qflag && !regexec(re, s, plen, pmatch, cflags)) {
+@@ -1486,7 +1472,7 @@ cmd_s(Cmd *c)
+ 		}
+ 
+ 		if (!pmatch[0].rm_eo) { /* empty match, advance one rune and add it to output */
+-			end = s + strlen(s);
++			end = patt.str + patt.len;
+ 			rlen = charntorune(&r, s, end - s);
+ 
+ 			if (!rlen) { /* ran out of bytes, copy short sequence */
+@@ -1560,7 +1546,7 @@ cmd_y(Cmd *c)
+ 	if (!in_range(c))
+ 		return;
+ 
+-	*genbuf.str = '\0';
++	stracpy(&genbuf, "");
+ 	for (s = patt.str, end = s + strlen(s); *s; s += rlen) {
+ 		if (!(rlen = charntorune(&r, s, end - s))) { /* ran out of chars, copy rest */
+ 			stracat(&genbuf, s);
+@@ -1661,7 +1647,7 @@ app_line(void)
+ static void
+ new_next(void)
+ {
+-	*patt.str = '\0';
++	stracpy(&patt, "");
+ 	do_writes();
+ 	new_line();
+ 	pc = prog - 1;

@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:27:57 +0200
+Subject: [PATCH] tran.c: copy the value before a new field changes NF
+
+In $4 = NF, on a record of fewer fields, setsval() got the string of
+NF, and newfld() then freed it, as it gives NF its new value.  The
+copy was made after that, of memory that is free.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tran.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/tran.c b/tran.c
+index ad8234a..c2707b9 100644
+--- a/tran.c
++++ b/tran.c
+@@ -354,6 +354,8 @@ char *setsval(Cell *vp, const char *s)	/* set string val of a Cell */
+ 		WARNING("danger: don't set RS when --csv is in effect");
+ 	if (CSV && (vp == fsloc))
+ 		WARNING("danger: don't set FS when --csv is in effect");
++	/* in case it's self-assign, or NF, which newfld() changes */
++	t = s ? tostring(s) : tostring("");
+ 	if (isfld(vp)) {
+ 		donerec = false;	/* mark $0 invalid */
+ 		fldno = atoi(vp->nval);
+@@ -368,7 +370,6 @@ char *setsval(Cell *vp, const char *s)	/* set string val of a Cell */
+ 		if (!donerec)
+ 			recbld();
+ 	}
+-	t = s ? tostring(s) : tostring("");	/* in case it's self-assign */
+ 	if (freeable(vp))
+ 		xfree(vp->sval);
+ 	vp->tval &= ~(NUM|DONTFREE|CONVC|CONVO);

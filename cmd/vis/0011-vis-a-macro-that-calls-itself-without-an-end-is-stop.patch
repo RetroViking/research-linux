@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 14:54:51 +0200
+Subject: [PATCH] vis: a macro that calls itself without an end is stopped
+
+It called itself until the stack was gone, and the text of the user with it:
+yank a line that begins with @a into register a, and type @a.  Now all of its
+levels end at the 500th, and vis says why.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vis.c | 17 +++++++++++++++--
+ 1 file changed, 15 insertions(+), 2 deletions(-)
+
+diff --git a/vis.c b/vis.c
+index d57962d..c24fb46 100644
+--- a/vis.c
++++ b/vis.c
+@@ -1159,11 +1159,15 @@ vis_keys_push(Vis *vis, str8 input, s64 pos, bool record)
+ 	}
+ }
+ 
++/* one that calls itself would use up the stack: then all of them end */
++static int replays;
++static bool endless;
++
+ VIS_INTERNAL void
+ macro_replay_internal(Vis *vis, Macro *macro)
+ {
+ 	s64 pos = vis->input_queue.length;
+-	for (char *key = (char *)buffer_content0(macro), *next; key; key = next) {
++	for (char *key = (char *)buffer_content0(macro), *next; key && !endless; key = next) {
+ 		next = (char *)vis_keys_next(vis, key);
+ 
+ 		str8 input = {.data = (u8 *)key, .length = next - key};
+@@ -1422,10 +1426,19 @@ bool vis_macro_replay(Vis *vis, enum VisRegister id) {
+ 	Macro *macro = macro_get(vis, id);
+ 	if (!macro || macro == vis->recording)
+ 		return false;
++	if (replays == 500)
++		endless = true;
++	if (endless)
++		return false;
+ 	int count = VIS_COUNT_DEFAULT(vis->action.count, 1);
+ 	vis_cancel(vis);
+-	for (int i = 0; i < count; i++)
++	replays++;
++	for (int i = 0; i < count && !endless; i++)
+ 		macro_replay(vis, macro);
++	if (!--replays && endless) {
++		endless = false;
++		vis_info_show(vis, "This macro calls itself without an end");
++	}
+ 	Win *win = vis->win;
+ 	if (win)
+ 		vis_file_snapshot(vis, win->file);
