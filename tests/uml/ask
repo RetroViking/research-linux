@@ -78,7 +78,8 @@ def boot():
 		os.close(s)
 	quiet = 'PS1=; set +o emacs +o vi; stty -echo; echo re""ady'
 	# getty asks again after an empty line
-	for w, s in (b'login: ', ''), (b'login: ', user), (b'assword: ', 'ask'), (b'$ ', quiet):
+	for w, s in (b'login: ', ''), (b'login: ', user), \
+			(b'assword: ', 'ask'), (b'$ ', quiet):
 		until(w)
 		say(s)
 	until(b'ready\r\n')

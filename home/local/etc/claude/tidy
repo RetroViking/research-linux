@@ -88,13 +88,16 @@ sed -n '
 '
 	set -f
 	set --
-	c=
+	c= p=
 	for i in $list
 	do	read l <$i || continue
 		case $l,$i in
 		'#!'*sh,*|*/root/bin/*|*/etc/rc|*/build|\
 		*/profile|*/kshrc|*/aliasrc)
 			set -- "$@" "$i";;
+		'#!'*python*|*.py)
+			p="$p$i
+";;
 		*.[ch])	c="$c$i
 ";;
 		*.patch)
@@ -133,6 +136,6 @@ sed -n '
 		sed '/^### The four mantles/,/^### 1\. /!d; /^### /d' \
 			/usr/src/STYLE.md
 	esac
-	${0%/*}/style $c "$@" | sed 60q
+	${0%/*}/style $c $p "$@" | sed 60q
 	exit 2
 }

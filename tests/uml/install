@@ -23,7 +23,8 @@ def fetch():
 			curl -fsSLo list \\
 				https://api.github.com/repos/%s/releases/tags/packages''' % repo)
 		with open(dir + 'urls', 'w') as f:
-			for u in re.findall('"browser_download_url": "(.*/(.*))"',
+			for u in re.findall('"browser_download_url": '
+					'"(.*/(.*))"',
 					open(dir + 'list').read()):
 				f.write('url = "%s"\noutput = "new/%s"\n' % u)
 		sh('curl -fsSLZ --parallel-max 4 -K urls; mv new assets')
@@ -52,11 +53,14 @@ def fetch():
 def script(clone):
 	s = text
 	for a, b in [('/sys/firmware/efi', '/etc'),
-			('/proc/config.gz', '/dev/null'), ('./makeall sys', ':'),
-			('mount -t tmpfs tmpfs /mnt/tmp\n', '''mount -t tmpfs tmpfs /mnt/tmp
+			('/proc/config.gz', '/dev/null'),
+			('./makeall sys', ':'),
+			('mount -t tmpfs tmpfs /mnt/tmp\n',
+				'''mount -t tmpfs tmpfs /mnt/tmp
 				mkdir /mnt/tmp/repo
 				mount -t hostfs -o hostfs=/usr/src none /mnt/tmp/repo\n'''),
-			('	git fetch -q', '''	export GIT_CONFIG_COUNT=2
+			('	git fetch -q',
+				'''	export GIT_CONFIG_COUNT=2
 				export GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*'
 				export GIT_CONFIG_KEY_1=url.file:///tmp/%s/.insteadOf
 				export GIT_CONFIG_VALUE_1=https://github.com/$r
@@ -71,7 +75,8 @@ def script(clone):
 		cat /host/$f >${o:-/dev/stdout}'''), \
 		('lsmod', 'echo ath9k 1 0'), ('zcat', 'echo CONFIG_X=y'), \
 		('journalctl', "echo 'x: Loaded FW: a/b.fw, sha256: 0'"), \
-		('efibootmgr', 'cp /mnt/etc/fstab /host/fstab'), ('start', '''cd /
+		('efibootmgr', 'cp /mnt/etc/fstab /host/fstab'), \
+		('start', '''cd /
 		mount -t proc proc /proc; mount -t sysfs sys /sys
 		mkdir -p /dev/pts /dev/shm; mount -t devpts pts /dev/pts
 		mount -t tmpfs tmpfs /tmp; mount -t tmpfs tmpfs /var/lib/iwd
@@ -91,13 +96,14 @@ def boot(n, args, talk, end, most):
 		tty.setraw(s)
 		args = args + ['con%d=fd:%d,fd:%d' % (i, s, s)]
 	p = subprocess.Popen([here + 'linux', 'quiet', 'con=null', 'ssl=null',
-		'uml_dir=' + d] + args, start_new_session=True, stdin=subprocess.DEVNULL,
-		stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-		pass_fds=[s for m, s in pairs])
+		'uml_dir=' + d] + args, start_new_session=True,
+		stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+		stderr=subprocess.DEVNULL, pass_fds=[s for m, s in pairs])
 	for m, s in pairs:
 		os.close(s)
 	out, pos, talk, t = b'', 0, list(talk), time.time()
-	while p.poll() is None and end not in out[pos:] and time.time() - t < most:
+	while p.poll() is None and end not in out[pos:] and time.time() - t < \
+			most:
 		for f in select.select([m for m, s in pairs], [], [], .1)[0]:
 			try:
 				b = os.read(f, 65536)
@@ -114,7 +120,8 @@ def boot(n, args, talk, end, most):
 	p.wait()
 	shutil.rmtree(d)
 	# without the colours of ksh and git
-	return re.sub('\33\\[[0-9;?]*[ -/]*[@-~]|\r', '', out.decode(errors='replace'))
+	return re.sub('\33\\[[0-9;?]*[ -/]*[@-~]|\r', '',
+		out.decode(errors='replace'))
 
 wrong = 0
 def check(what, ok, said):
@@ -125,7 +132,8 @@ def install(disk, again=False):
 	return boot(0, ['mem=700M', 'root=/dev/root', 'rootfstype=hostfs',
 		'rootflags=' + arch, 'rw', 'init=/fake/start', 'ubd1=' + disk,
 		'firmware_class.dyndbg=+p'], [(b'install on: ', '/dev/ubdb')] +
-		[(b'go on: ', 'yes')] * (not again) + [(b'Europe/Rome: ', 'Rome'),
+		[(b'go on: ', 'yes')] * (not again) +
+		[(b'Europe/Rome: ', 'Rome'),
 		(b'Europe/Rome: ', 'Asia/Tokyo'), (b'user name: ', user),
 		(b'for root: ', 'r'), (b'Again: ', 'r'), (b'for anna: ', pw),
 		(b'Again: ', pw)], b'ENDED', 400)
@@ -138,21 +146,30 @@ for disk in 'whole', 'cut':
 	if disk == dir + 'cut':
 		script('none')
 		s = install(disk)
-		check('stopped, as the network drops', 'install: done' not in s, s)
+		check('stopped, as the network drops', 'install: done' not in s,
+			s)
 	script('repo')
 	s = install(disk, disk == dir + 'cut')
 	check('installed', 'install: done' in s, s)
-	# as its kernel would find the root, with a name that the disk had not then
-	how = ['root=' + re.search(r'^(\S*)\s+/\s', open(dir + 'fstab').read(), re.M).group(1),
+	# as its kernel would find the root,
+	# with a name that the disk had not then
+	how = ['root=' + re.search(r'^(\S*)\s+/\s', open(dir + 'fstab').read(),
+		re.M).group(1),
 		'ro', 'rootwait']
 	s = boot(2, ['mem=400M', 'ubd0=' + disk] + how,
-		[(b'login: ', user), (b'assword: ', pw), (b'% ', 'PS1=; stty -echo'),
-		(b'', 'id -un; doas id -un; df /boot | tail -1; cut -c1-9 /proc/swaps; ' +
-			'date +%Z; readlink /etc/localtime; ls -d local/var/state; ' +
+		[(b'login: ', user), (b'assword: ', pw),
+			(b'% ', 'PS1=; stty -echo'),
+		(b'',
+			'id -un; doas id -un; df /boot | tail -1; cut -c1-9 '
+				'/proc/swaps; ' +
+			'date +%Z; readlink /etc/localtime; ls -d '
+			'local/var/state; ' +
 			'cat /etc/passwd /etc/group /etc/fstab; ' +
-			'cd /usr/src; git status --short; git branch; echo OVER')],
+			'cd /usr/src; git status --short; git branch; '
+			'echo OVER')],
 		b'OVER\n', 60)
-	check('it boots, and lets %s in' % user, all(re.search(x, s, re.M) for x in
+	check('it boots, and lets %s in' % user,
+		all(re.search(x, s, re.M) for x in
 		('^anna$', '^root$', '^/dev/ubda1 .*/boot$', '^/swapfile$',
 		'^JST$', '^zoneinfo/Asia/Tokyo$', '^local/var/state$',
 		'^anna:x:1000:', '^wheel:x:998:anna$', r'^\* master$')) and

@@ -12,10 +12,11 @@ def outside():
 		sys.exit('mtpfs: run ' + here + '/uml/mklinux first')
 	d, env = tempfile.mkdtemp(), os.environ.get
 	try:
-		subprocess.check_call([env('CC', 'cc'), '-static', '-fno-link-libatomic',
-			'-O1', '-fsanitize=undefined',
+		subprocess.check_call([env('CC', 'cc'), '-static',
+			'-fno-link-libatomic', '-O1', '-fsanitize=undefined',
 			'-fsanitize-undefined-trap-on-error', '-o',
-			d + '/mtpfs', env('SRC', here + '/../cmd/mtpfs/mtpfs.c')])
+			d + '/mtpfs',
+			env('SRC', here + '/../cmd/mtpfs/mtpfs.c')])
 		u = subprocess.Popen([here + '/uml/linux', 'mem=700M', 'rw',
 			'rootfstype=hostfs', 'rootflags=/', 'quiet', 'con=null',
 			'con0=null,fd:1', 'ssl=null', 'uml_dir=' + d,
@@ -183,7 +184,8 @@ class Phone:
 					p.drop(o.kids.pop(n))
 				for n in now - set(o.kids):
 					f = os.path.isdir(d + '/' + n)
-					p.events.put((0x4002, p.add(o, n, f).id))
+					p.events.put((0x4002,
+						p.add(o, n, f).id))
 
 	# its own programs write a file, or delete it; then the computer knows
 	def own(p, f, data=None):
@@ -360,7 +362,8 @@ class Phone:
 			raise No(0x2002)
 		for o in p.kids(d):
 			if o.name.lower() == name.lower() and o is not but:
-				p.rude('for', ascii(name), 'where', ascii(o.name))
+				p.rude('for', ascii(name), 'where',
+					ascii(o.name))
 				raise No(0x2002)
 
 	def sendinfo(p, s, up):
@@ -459,9 +462,9 @@ class Phone:
 
 	does = {0x1002: opened, 0x1003: closed, 0x1004: stores,
 		0x1005: storeinfo, 0x1007: handles, 0x1008: info,
-		0x100b: delete, 0x100c: sendinfo, 0x100d: sendobject, 0x1019: move,
-		0x9804: setprop, 0x9805: props, 0x95c1: read, 0x95c2: write,
-		0x95c3: cut, 0x95c4: begin, 0x95c5: end}
+		0x100b: delete, 0x100c: sendinfo, 0x100d: sendobject,
+		0x1019: move, 0x9804: setprop, 0x9805: props, 0x95c1: read,
+		0x95c2: write, 0x95c3: cut, 0x95c4: begin, 0x95c5: end}
 
 # the computer's side: A and B on the mount are PA and PB on the phone
 M = '/tmp/mnt'
@@ -824,8 +827,10 @@ def same():
 			k = R.choice(list(fds)) if fds else None
 			h, j = fds.get(k), R.randrange(999)
 			if op < 4 and len(fds) < 4:
-				fl = R.choice([0, os.O_CREAT, os.O_CREAT | os.O_TRUNC,
-					os.O_CREAT | os.O_EXCL]) | R.choice([0, 2, 2])
+				fl = R.choice([0, os.O_CREAT, os.O_CREAT |
+					os.O_TRUNC,
+					os.O_CREAT | os.O_EXCL]) | \
+						R.choice([0, 2, 2])
 				h = [0, 0]
 				def f(i):
 					h[i] = os.open(T[i] + p, fl, 0o644)
@@ -833,18 +838,23 @@ def same():
 					fds[p, n] = h
 			elif op < 8 and k:
 				both(('write', k, s, at),
-					lambda i: os.pwrite(h[i], blob[j:j + s], at))
+					lambda i: os.pwrite(h[i], blob[j:j + s],
+						at))
 			elif op < 10 and k:
-				both(('read', k, s, at), lambda i: os.pread(h[i], s, at))
+				both(('read', k, s, at),
+					lambda i: os.pread(h[i], s, at))
 			elif op == 10 and k:
-				both(('cut', k, at), lambda i: os.ftruncate(h[i], at))
+				both(('cut', k, at),
+					lambda i: os.ftruncate(h[i], at))
 			elif op == 11 and k:
 				both(('close', k), lambda i: os.close(h[i]))
 				del fds[k]
 			elif op == 12:
-				both(('cut', p, j), lambda i: os.truncate(T[i] + p, j))
+				both(('cut', p, j),
+					lambda i: os.truncate(T[i] + p, j))
 			elif op == 13 and not used(p):
-				both(('unlink', p), lambda i: os.unlink(T[i] + p))
+				both(('unlink', p),
+					lambda i: os.unlink(T[i] + p))
 			elif op == 14:
 				both(('mkdir', p), lambda i: os.mkdir(T[i] + p))
 			elif op == 15:
@@ -889,7 +899,8 @@ def killed():
 		ok('it mounts again', up().wait(), 0)
 		ok('soon', time.time() - t < 9)
 		ok('and reads', err(get, A + '/k') == blob)
-		ok('and writes', err(put, A + '/w', b'new') or err(get, A + '/w'),
+		ok('and writes', err(put, A + '/w', b'new') or
+			err(get, A + '/w'),
 			b'new')
 	os.unlink(A + '/k')
 	os.unlink(A + '/w')

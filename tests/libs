@@ -1,17 +1,22 @@
 #!/bin/python3 -I
 import collections, glob, os, re, subprocess
 
+# what f loads, by its names; None if it is no program and no library
 def dynamic(f):
-	"what f loads, by its names; None if it is no program and no library"
-	r = subprocess.run(["readelf", "-d", f], capture_output=True, text=True)
-	return re.findall(r"\(NEEDED\).*\[(.*)\]", r.stdout) if "Dynamic section" in r.stdout else None
-
+	o = subprocess.run(['readelf', '-d', f], capture_output=True,
+		text=True).stdout
+	if 'Dynamic section' in o:
+		return re.findall(r'\(NEEDED\).*\[(.*)\]', o)
 def files(top):
-	return [os.path.join(d, x) for d, _, l in os.walk(top) for x in l if not os.path.islink(os.path.join(d, x))]
+	l = [d + '/' + x for d, _, names in os.walk(top) for x in names]
+	return [f for f in l if not os.path.islink(f)]
+def real(x):
+	return os.path.basename(os.path.realpath('/lib/' + x))
 
-real = lambda x: os.path.basename(os.path.realpath("/lib/" + x))
-lib = {f: dynamic(f) for f in glob.glob("/lib/*.so*") if not os.path.islink(f)}
-lib = {os.path.basename(f): list(map(real, n)) for f, n in lib.items() if n is not None}
+lib = {}
+for f in glob.glob('/lib/*.so*'):
+	if not os.path.islink(f) and (n := dynamic(f)) is not None:
+		lib[os.path.basename(f)] = list(map(real, n))
 
 def loads(names):
 	seen, todo = set(), list(map(real, names))
@@ -20,29 +25,48 @@ def loads(names):
 			seen.add(x)
 			todo += lib[x]
 	return seen
-
 # Firefox comes in many files, and GTK's modules are its own
-who = lambda f: "firefox" if re.search("/(firefox|gtk-3.0)/", f) else os.path.basename(f)
+def who(f):
+	return 'firefox' if re.search('/(firefox|gtk-3.0)/', f) else \
+		os.path.basename(f)
+
 users, start = collections.defaultdict(set), {}
 # the modules of /lib are in directories of their own
-for f in files("/bin") + files("/etc") + files("/usr/lib") + files("/usr/games") + [f for d in glob.glob("/lib/*/") for f in files(d)]:
+for f in sum(map(files, ['/bin', '/etc', '/usr/lib', '/usr/games'] +
+		glob.glob('/lib/*/')), []):
 	# a module of Python's, X's or GTK's is loaded by its program
-	if f.endswith((".so", ".bin")) or ".so." in f or os.access(f, os.X_OK) and open(f, "rb").read(4) == b"\x7fELF":
-		if (n := dynamic(f)) is not None:
-			for x in (l := loads(n)): users[x].add(who(f))
-			if not ".so" in f or "libxul" in f: start[os.path.basename(f)] = len(l)
+	if not (f.endswith(('.so', '.bin')) or '.so.' in f or
+			os.access(f, os.X_OK) and
+			open(f, 'rb').read(4) == b'\x7fELF'):
+		continue
+	if (n := dynamic(f)) is None:
+		continue
+	l = loads(n)
+	for x in l:
+		users[x].add(who(f))
+	if '.so' not in f or 'libxul' in f:
+		start[os.path.basename(f)] = len(l)
 inner = {y for n in lib.values() for y in n}
+package, bring = {}, collections.defaultdict(list)
+for f in glob.glob('/usr/src/*/*/files'):
+	for x in open(f):
+		package[os.path.basename(x.strip())] = f.split('/')[4]
+for x in lib:
+	bring[package.get(x)].append(x)
 
-print(f"{len(os.listdir('/lib'))} names in /lib: {len(lib)} shared libraries, {len(glob.glob('/lib/*.a'))} archives, {len(glob.glob('/lib/*.o'))} objects")
-print("loaded at a start:", ", ".join(f"{p} {n}" for p, n in sorted(start.items(), key=lambda x: -x[1])[:12]))
-cut = lambda x: re.sub(r"\.so.*", "", x)
-short = lambda l: " ".join(sorted(map(cut, l)))
-print("asked for by nothing, but by name perhaps:", short(x for x in lib if not users[x] and x not in inner))
-print("used by one program:", " ".join(f"{cut(x)}({next(iter(users[x]))})" for x in sorted(lib) if len(users[x]) == 1))
-package = {}
-for f in glob.glob("/usr/src/*/*/files"):
-	for x in open(f): package[os.path.basename(x.strip())] = f.split("/")[4]
-bring = collections.defaultdict(list)
-for x in lib: bring[package.get(x)].append(x)
+def cut(x):
+	return re.sub(r'\.so.*', '', x)
+def short(l):
+	return ' '.join(sorted(map(cut, l)))
+print('%d names in /lib: %d shared libraries, %d archives, %d objects' %
+	(len(os.listdir('/lib')), len(lib), len(glob.glob('/lib/*.a')),
+	len(glob.glob('/lib/*.o'))))
+print('loaded at a start:', ', '.join('%s %d' % x for x in
+	sorted(start.items(), key=lambda x: -x[1])[:12]))
+print('asked for by nothing, but by name perhaps:',
+	short(x for x in lib if not users[x] and x not in inner))
+print('used by one program:', ' '.join('%s(%s)' % (cut(x), *users[x])
+	for x in sorted(lib) if len(users[x]) == 1))
 for p, l in sorted(bring.items(), key=lambda x: -len(x[1])):
-	if len(l) > 1: print(f"{len(l)} from {p}: {short(l)}")
+	if len(l) > 1:
+		print('%d from %s: %s' % (len(l), p, short(l)))

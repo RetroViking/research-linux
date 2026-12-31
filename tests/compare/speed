@@ -30,7 +30,8 @@ def fill(n):
 		with open(f, 'w') as o:
 			o.write(t)
 	put('one', ' '.join(R.choice(WORDS) for _ in range(n // 4)) + '\n')
-	put('many', ''.join('%s %d %s\t%s\n' % (R.choice(WORDS), R.randrange(10**6),
+	put('many',
+		''.join('%s %d %s\t%s\n' % (R.choice(WORDS), R.randrange(10**6),
 		R.choice(WORDS), R.choice(WORDS)) for _ in range(n // 16)))
 	put('BACK', 'a\bab\b_' * (n // 6) + '\n')
 	put('NUM', ''.join('%d\n' % R.randrange(10**7) for _ in range(n // 8)))
@@ -45,8 +46,9 @@ def fill(n):
 # the seconds of the processor, which another at work changes less; 9 at most
 def took(q, n, path):
 	w = tempfile.mkdtemp(dir='%s/%d' % (d, n))
-	p = subprocess.Popen(['/bin/sh', '-c', q], cwd=w, stdin=subprocess.DEVNULL,
-		stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+	p = subprocess.Popen(['/bin/sh', '-c', q], cwd=w,
+		stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+		stderr=subprocess.DEVNULL,
 		env={'PATH': path + ':/bin', 'LC_ALL': 'en_US.UTF-8'},
 		start_new_session=True)
 	t = Timer(9, os.killpg, (p.pid, signal.SIGKILL))
@@ -63,13 +65,15 @@ def ask(q):
 		o = g = 9
 		# twice, as another may have been in the way
 		for _ in range(2):
-			o, g = min(o, took(q, 2000000, OURS)), min(g, took(q, 2000000, G))
+			o, g = min(o, took(q, 2000000, OURS)), \
+				min(g, took(q, 2000000, G))
 			if o < .05 or o < 3 * g:
 				return
 		return '%s: %.2f s, and GNU\'s %.2f' % (q, o, g)
 
 if not os.path.isdir(G):
-	sys.exit('speed: run compare/commands first, which makes GNU\'s commands')
+	sys.exit('speed: run compare/commands first, which makes GNU\'s '
+		'commands')
 gnu = os.listdir(G)
 with tempfile.TemporaryDirectory() as d:
 	for n in 80000, 320000, 2000000:
@@ -77,8 +81,10 @@ with tempfile.TemporaryDirectory() as d:
 		os.chdir('%s/%d' % (d, n))
 		fill(n)
 	os.chdir('/')
-	l = [re.sub(r'\b(NUM|SET|HALF|BACK|T)\b', r'../\1', re.sub(r'\bF\b', '../' + f, q))
-		for q in ASK for f in (['one', 'many'] if re.search(r'\bF\b', q) else [''])]
+	l = [re.sub(r'\b(NUM|SET|HALF|BACK|T)\b', r'../\1',
+		re.sub(r'\bF\b', '../' + f, q))
+		for q in ASK for f in (['one', 'many'] if re.search(r'\bF\b', q)
+			else [''])]
 	with ThreadPoolExecutor(2) as e:
 		wrong = 0
 		for a in e.map(ask, l):

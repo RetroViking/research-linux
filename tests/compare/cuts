@@ -14,8 +14,10 @@ if not sys.argv[2:]:
 	ends = [p.wait() for p in ps]
 	d = tempfile.mkdtemp()
 	ps = [subprocess.Popen(['doas', 'unshare', '-m', 'sh', '-c',
-		'/etc/mount -t tmpfs -o size=80m,mode=1777 tmpfs $0 && exec doas -u ' +
-		os.environ['USER'] + ' "$@"', d] + me + [what, d]) for what in OPS]
+		'/etc/mount -t tmpfs -o size=80m,mode=1777 tmpfs $0 && exec '
+			'doas -u ' +
+		os.environ['USER'] + ' "$@"', d] + me + [what, d])
+		for what in OPS]
 	ends += [p.wait() for p in ps]
 	os.rmdir(d)
 	sys.exit(any(ends))
@@ -27,8 +29,9 @@ PARTS = ['root', 'src', 'has', 'up']
 
 def sh(c, **k):
 	return subprocess.Popen(['/bin/sh', '-c', 'T=%s; . %ssandbox; %s' %
-		(T[:-1], here, c)], stdin=subprocess.DEVNULL, stderr=subprocess.STDOUT,
-		stdout=subprocess.PIPE, text=True, start_new_session=True, **k)
+		(T[:-1], here, c)], stdin=subprocess.DEVNULL,
+		stderr=subprocess.STDOUT, stdout=subprocess.PIPE, text=True,
+		start_new_session=True, **k)
 def run(args):
 	return sh('cd $S && sh ./makeall ' + args)
 # built then, in so many seconds
@@ -48,7 +51,8 @@ def tree(d):
 	for r, ds, fs in os.walk(d):
 		for f in ds + fs:
 			f = os.path.join(r, f)
-			yield f[len(d):], os.readlink(f) if os.path.islink(f) else \
+			yield f[len(d):], \
+				os.readlink(f) if os.path.islink(f) else \
 				hashlib.md5(open(f, 'rb').read()).digest() \
 				if os.path.isfile(f) else ''
 # what is in /, noted of ga, and lies about; and in old, for -b, as an update
@@ -59,7 +63,8 @@ def state():
 			for f in ('files', 'version', 'bad')], \
 		[open(f).read() for f in sorted(glob.glob(G + '*.patch'))], \
 		sorted(f for f in os.listdir(T + 'src') + os.listdir(G)
-			if f.startswith('tmp.') or f in ('back', 'files.new')), \
+			if f.startswith('tmp.') or
+			f in ('back', 'files.new')), \
 		what == 'back' and dict(tree(G + 'old'))
 def differ(a, b):
 	return [k for k in {**a, **b} if a.get(k) != b.get(k)] \
@@ -83,7 +88,8 @@ def cut(ms):
 	for n in sorted(int(d) for d in os.listdir('/proc') if d.isdigit()):
 		try:
 			if os.getpgid(n) == p.pid:
-				ran = open('/proc/%d/cmdline' % n).read().split('\0')
+				ran = open('/proc/%d/cmdline' %
+					n).read().split('\0')
 		except OSError:
 			pass
 	try:
@@ -101,24 +107,30 @@ def release(n, change):
 try:
 	ok(sh('setup; box %s; cd $S; commit box' % new))
 	ok(run(''))
-	release(2, r"for i in 1 2 3 4 5 6 7 8 9; do printf '\techo %s >$B/f%s\n' "
+	release(2,
+		r"for i in 1 2 3 4 5 6 7 8 9; do printf '\techo %s >$B/f%s\n' "
 		'$i $i; done >>Makefile')
 	ok(run('ga'))
 	# too long for a turn
 	for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
 		aged(f, 999)
 	if what in ('a release', 'its name'):
-		release(3, "sed '/f7$/d' Makefile >m && mv m Makefile && echo >new.c")
+		release(3,
+			"sed '/f7$/d' Makefile >m && mv m Makefile && echo "
+				">new.c")
 	elif what == 'a trim':
-		ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' $S/cmd/ga/build "
+		ok(sh("sed 's,rm=bin.gone,rm=\"bin/gone bin/f3\",' "
+			"$S/cmd/ga/build "
 			'>$T/b && mv $T/b $S/cmd/ga/build'))
 	elif what == 'two turns':
 		for f in G, T + 'src/lib/musl/':
 			aged(f + 'time', 9, (0, 0))
 	elif what == 'a git pull':
-		ok(sh("cd $S/cmd/ga/src && echo 'int a;' >>ga.c && git commit -qam a"))
+		ok(sh("cd $S/cmd/ga/src && echo 'int a;' >>ga.c && git commit "
+			"-qam a"))
 		ok(run('ga'))
-		ok(sh('cd $S/cmd/ga && sed "s/int a;/int a = 5;/" *.patch >$T/p && '
+		ok(sh('cd $S/cmd/ga && sed "s/int a;/int a = 5;/" *.patch '
+			'>$T/p && '
 			'mv $T/p `echo *.patch`'))
 	elif what == 'a new clone':
 		# many to skip, or git would be done between two cuts
@@ -133,7 +145,8 @@ try:
 	t, want = (time.time() - t) * 1000, state()
 	step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
 	n, bad = 0, {}
-	for i in range(0, 240, 12) if disk else range(0, int(t + step), int(step)):
+	for i in range(0, 240, 12) if disk else range(0, int(t + step),
+			int(step)):
 		copy(T + '1/', T)
 		ran = (full if disk else cut)(i)
 		n += 1
@@ -144,10 +157,12 @@ try:
 		said, now = run(args).communicate()[0], state()
 		if now != want or 'failed' in said:
 			bad[i] = '%s; then: %s %s' % (ran, last(said),
-				[differ(a, b) for a, b in zip(want, now) if a != b])
+				[differ(a, b) for a, b in zip(want, now) if a !=
+					b])
 	how = '%d full disks' % n if disk else '%d ms: cut %d times' % (t, n)
 	at = ': at %s %s' % ('KB' if disk else 'ms', ' '.join(map(str, bad)))
-	print('%s, %s, %d not mended%s' % (what, how, len(bad), at if bad else ''))
+	print('%s, %s, %d not mended%s' % (what, how, len(bad), at if bad
+		else ''))
 	for i in list(bad)[:3]:
 		print('\t%d: %s' % (i, bad[i][:500]))
 finally:

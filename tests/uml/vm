@@ -35,9 +35,12 @@ def fill(r):
 		for f in open(l).read().split('\n'):
 			if f.startswith(('/bin', '/lib', '/usr/lib')) and \
 					not f.startswith(large) and \
-					(os.path.islink(R + f) or os.path.isfile(R + f)):
-				os.makedirs(os.path.dirname(r + f), exist_ok=True)
-				shutil.copy2(R + f, r + f, follow_symlinks=False)
+					(os.path.islink(R + f) or
+						os.path.isfile(R + f)):
+				os.makedirs(os.path.dirname(r + f),
+					exist_ok=True)
+				shutil.copy2(R + f, r + f,
+					follow_symlinks=False)
 
 disks.tree(d, new, fill)
 h = d + 'root/usr/' + user

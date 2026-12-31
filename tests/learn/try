@@ -49,11 +49,13 @@ class Learn:
 			for w in want:
 				m = re.search(w, self.out)
 				if m:
-					self.was, self.out = self.out[:m.end()], self.out[m.end():]
+					self.was, self.out = self.out[
+						:m.end()], self.out[m.end():]
 					return want.index(w)
 			if select.select([self.fd], [], [], .1)[0]:
 				try:
-					new = os.read(self.fd, 65536).decode(errors='replace')
+					new = os.read(self.fd,
+						65536).decode(errors='replace')
 					self.out += new.replace('\r', '')
 				except OSError:
 					end = 0
@@ -83,7 +85,8 @@ def walk(c, speed, bad=0, skip=False):
 			t.say('q\nready\n' if ed else 'ready\n')
 			r = t.until(again, r'Good\.  Lesson \S+ \(\d+\)\n')
 			if r:
-				ok('%s %s: nothing done, and no Sorry:\n%s' % (c, l, t.was[-900:]),
+				ok('%s %s: nothing done, and no Sorry:\n%s' %
+					(c, l, t.was[-900:]),
 					r > 0 and c + ' ' + l in idle)
 				if r < 0:
 					return
@@ -92,13 +95,16 @@ def walk(c, speed, bad=0, skip=False):
 			if skip:
 				t.say('no\n')
 				ok('%s %s is not skipped' % (c, l), t.until(
-					r'\nOK\.  Lesson %s \(%d\)\nSkipping' % (re.escape(l), speed)) == 0)
+					r'\nOK\.  Lesson %s \(%d\)\nSkipping' %
+						(re.escape(l), speed)) == 0)
 				speed = max(speed - 4, 0)
 				continue
 			typed, up = 'yes\n' + typed, max(up - 2, 0)
 		t.say(typed)
-		r = t.until(r'\nGood\.  Lesson %s \(%d\)\n\n' % (re.escape(l), up), again)
-		ok('%s %s: the right answer is wrong, or the speed is not %d:\n%s' %
+		r = t.until(r'\nGood\.  Lesson %s \(%d\)\n\n' %
+			(re.escape(l), up), again)
+		ok('%s %s: the right answer is wrong, or the speed is not '
+			'%d:\n%s' %
 			(c, l, up, t.was[-900:]), r == 0)
 		if r < 0:
 			return
@@ -107,7 +113,8 @@ def walk(c, speed, bad=0, skip=False):
 			t.say('no\n')
 			speed = max(speed - 4, 0)
 	ok('%s: no end after %s' % (c, l),
-		t.until('Congratulations; you have finished') == 0 and t.ended())
+		t.until('Congratulations; you have finished') == 0 and
+			t.ended())
 
 # a course of its own, T/n, of these lessons, one after the other
 def chain(n, ks):
@@ -117,7 +124,8 @@ def chain(n, ks):
 	for k, name, then in zip(ks, names, names[1:] + ['']):
 		text = lesson(*k.split())[0].partition('\n#next\n')[0]
 		with open('%s/%d/L%s' % (T, n, name), 'w') as f:
-			f.write(text.rstrip('\n') + '\n' + ('#next\n' + then + '\n' if then else ''))
+			f.write(text.rstrip('\n') + '\n' +
+				('#next\n' + then + '\n' if then else ''))
 		answers['%d %s' % (n, name)] = answers[k]
 		if k in idle:
 			idle.add('%d %s' % (n, name))
@@ -128,7 +136,8 @@ def play(args, *steps):
 	t = Learn(*args)
 	for typed, want in steps:
 		t.say(typed)
-		ok('%r typed to learn %s:\n%s' % (typed, ' '.join(args), t.out), t.until(want) == 0)
+		ok('%r typed to learn %s:\n%s' % (typed, ' '.join(args), t.out),
+			t.until(want) == 0)
 	ok('learn %s, ended by %r' % (' '.join(args), typed), t.ended())
 
 # the window closes: ksh and learn both get the hangup
@@ -138,7 +147,8 @@ def hangup():
 	if pid == 0:
 		os.execvp('ksh', ['ksh', '-c', 'sh %s/learn files 3.1a; :' % T])
 	time.sleep(.5)
-	d = '/tmp/pl' + open('/proc/%d/task/%d/children' % (pid, pid)).read().strip()
+	d = '/tmp/pl' + open('/proc/%d/task/%d/children' %
+		(pid, pid)).read().strip()
 	there = os.path.exists(d)
 	os.close(fd)
 	os.waitpid(pid, 0)
@@ -147,19 +157,25 @@ def hangup():
 
 names = sys.argv[1:] or list(answers)
 n = min(4, len(names))
-work = [(chain, i, names[i*len(names)//n:(i+1)*len(names)//n]) for i in range(n)]
+work = [(chain, i, names[i*len(names)//n:(i+1)*len(names)//n])
+	for i in range(n)]
 if not sys.argv[1:]:
 	for c in 'files', 'editor', 'morefiles':
-		after = {f[1:]: [x[0] for x in lesson(c, f[1:])[1]] for f in os.listdir(T + '/' + c)}
+		after = {f[1:]: [x[0] for x in lesson(c, f[1:])[1]]
+			for f in os.listdir(T + '/' + c)}
 		ls, led = {*after}, {'0'}.union(*after.values())
-		ok('%s: no list leads to these, or they are not there: %s' % (c, ls ^ led), ls == led)
+		ok('%s: no list leads to these, or they are not there: %s' %
+			(c, ls ^ led), ls == led)
 		try:
 			graphlib.TopologicalSorter(after).prepare()
 		except graphlib.CycleError as e:
 			ok('%s: in a circle: %s' % (c, e.args[1]), False)
-		odd = {c + ' ' + l for l in ls if l != '0'} ^ {k for k in answers if k.split()[0] == c}
-		ok('a lesson without an answer, or an answer without a lesson: %s' % odd, not odd)
-		work += [(walk, c, 10), (walk, c, 0), (walk, c, 5, 3), (walk, c, 3, 3, True)]
+		odd = {c + ' ' + l for l in ls if l != '0'} ^ \
+			{k for k in answers if k.split()[0] == c}
+		ok('a lesson without an answer, or an answer without a '
+			'lesson: %s' % odd, not odd)
+		work += [(walk, c, 10), (walk, c, 0), (walk, c, 5, 3),
+			(walk, c, 3, 3, True)]
 	work += [
 		(play, (),
 			('', r'morefiles - (.|\n)*Which subject\?  $'),
@@ -170,7 +186,8 @@ if not sys.argv[1:]:
 			('echo on; sleep 9\n', r'\non\n$'),
 			('\3', r'\^C\$ $'),
 			('\ncd /\nlearn\nprintf "%s\\n" \'a  b\\c\'\n',
-				r'cd not allowed\n(.|\n)*already in learn\.\n(.|\n)*a  b\\c\n\$ $'),
+				r'cd not allowed\n(.|\n)*already in '
+					r'learn\.\n(.|\n)*a  b\\c\n\$ $'),
 			('ready\nperhaps\n', 'Please type yes, no or bye:  $'),
 			('bye\n', '')),
 		(play, ('files', '3.1a'), ('', r'\n\$ $'), ('\4', '')),

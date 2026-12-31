@@ -1,113 +1,139 @@
 #!/bin/python3 -I
 # with a transcript and a file: what that session ran since the file was written
-import collections, datetime, glob, json, os, re, subprocess, sys, tempfile, time
+import collections, datetime, glob, json, os, re, subprocess, sys, tempfile, \
+	time
 
-os.chdir("/usr/src/tests")
+os.chdir('/usr/src/tests')
 
 # how a program refuses an option, and a shell a program that is not there
 # its name is in one of the groups
 # bash's own say kill: usage: kill, and old: usage: halt is a comparison
 # 200, as a page printed on one line is no refusal
 # and b.invalid is an address, of the domain that nobody can have
-# a shell in the scratch directory that names no line is one that a test types to
-odd = re.compile(r"""^usage:\ (?:\S*/)?([\w.+-]+)
+# a shell in the scratch directory that names no line is one that a test types
+# to
+odd = re.compile(r'''^usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ usage:\ \2\b
 	| ^(?!\S*/scratchpad/[^:\s]*:\ [^:\s]+:\ not)
 		(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
 	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ parameter\ ')|unrecogni[sz]ed)
-	""", re.M | re.I | re.X)
+	''', re.M | re.I | re.X)
 
 def notes(commands):
-	"what recall says of each, or nothing: all at once, as each start of awk takes 40 ms"
-	hook = "".join(json.dumps({"command": c}, separators=(",", ":")) + "\n" for c in commands)
-	return subprocess.run(["awk", "-v", "all=1", "-f", "../home/local/etc/claude/recall"],
-		input=hook, capture_output=True, text=True).stdout.split("\n")
+	'what recall says of each, or nothing: all at once, as each start ' \
+		'of awk takes 40 ms'
+	hook = ''.join(json.dumps({'command': c}, separators=(',', ':')) + '\n'
+		for c in commands)
+	return subprocess.run(['awk', '-v', 'all=1', '-f',
+		'../home/local/etc/claude/recall'],
+		input=hook, capture_output=True, text=True).stdout.split('\n')
 
 one = len(sys.argv) == 3
 with tempfile.TemporaryDirectory() as d:
-	open(d + "/f", "w").write("a\nb\n")
-	lines = [] if one else [l.rstrip("\n").split("\t") for l in open("slips") if l[0] != "#"]
-	for (pattern, proof, say), note in zip(lines, notes(l[1] for l in lines)):
+	open(d + '/f', 'w').write('a\nb\n')
+	lines = [] if one else [l.rstrip('\n').split('\t')
+		for l in open('slips') if l[0] != '#']
+	for (pattern, proof, say), \
+			note in zip(lines, notes(l[1] for l in lines)):
 		if say not in note:
-			print("does not match its own proof:", pattern)
-		if subprocess.run(["sh", "-c", proof], cwd=d,
-				env={"PATH": "/bin", "HOME": os.environ["HOME"]},
-				stdin=subprocess.DEVNULL, capture_output=True).returncode == 0:
-			print("no longer true:", say)
+			print('does not match its own proof:', pattern)
+		if subprocess.run(['sh', '-c', proof], cwd=d,
+				env={'PATH': '/bin',
+					'HOME': os.environ['HOME']},
+				stdin=subprocess.DEVNULL,
+				capture_output=True).returncode == 0:
+			print('no longer true:', say)
 
 def seconds(stamp):
 	return datetime.datetime.fromisoformat(stamp).timestamp()
 
 if one:
 	files = [sys.argv[1]]
-	day = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(os.path.getmtime(sys.argv[2])))
+	day = time.strftime('%Y-%m-%dT%H:%M:%S',
+		time.gmtime(os.path.getmtime(sys.argv[2])))
 else:
-	files = glob.glob(os.path.expanduser("~/.claude/projects/**/*.jsonl"), recursive=True)
+	files = glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'),
+		recursive=True)
 	day = sys.argv[1] if sys.argv[1:] else \
-		[l[:10] for l in open("log") if "qualityoflife done" in l][-1]
+		[l[:10] for l in open('log') if 'qualityoflife done' in l][-1]
 # where a command starts, as each of these can be a name given to another
-walk = re.compile(r"""(?:^|[|;&({`]|\b(?:do|then|else|time|doas|xargs|exec)\s)\s*
-	(?:grep(?:\ [^|;&\n]*)?\ -\w*[rR]\w*|find|du|ls(?:\ [^|;&\n]*)?\ -\w*R\w*)\b""", re.M | re.X)
+walk = re.compile(
+	r'''(?:^|[|;&({`]|\b(?:do|then|else|time|doas|xargs|exec)\s)\s*
+	(?:grep(?:\ [^|;&\n]*)?\ -\w*[rR]\w*|find|du|ls(?:\ [^|;&\n]*)?\ -\w*R\w*)\b''',
+	re.M | re.X)
+# what is in the scratch directory is no tree for slips
+# what comes from the network or an archive takes its own time, as does a test
+other = re.compile(r'make|sleep|install|scratchpad|\b(curl|gzip|tar|try)\b'
+	r'|(^|[;&|({]\s*|\w=\S*\s+)(\./|(/usr/src/)?tests/|compare/|uml/)\w',
+	re.M)
 asked, ran, slow, sessions = {}, [], [], set()
 for f in files:
-	if time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(f))) < day[:10]:
+	if time.strftime('%Y-%m-%d', time.localtime(os.path.getmtime(f))) < \
+			day[:10]:
 		continue
 	last = 0
-	for line in open(f, errors="replace"):
+	for line in open(f, errors='replace'):
 		if '"type":"tool_' not in line:
 			continue
 		d = json.loads(line)
-		if d.get("timestamp", "") < day or "message" not in d:
+		if d.get('timestamp', '') < day or 'message' not in d:
 			continue
-		for b in d["message"]["content"]:
-			if b["type"] == "tool_use" and b["name"] == "Bash":
-				asked[b["id"]] = b["input"].get("command", ""), d["timestamp"], \
-					b["input"].get("run_in_background")
-			elif b["type"] == "tool_result" and b["tool_use_id"] in asked:
-				command, start, back = asked.pop(b["tool_use_id"])
+		for b in d['message']['content']:
+			if b['type'] == 'tool_use' and b['name'] == 'Bash':
+				asked[b['id']] = b['input'].get('command',
+					''), d['timestamp'], \
+					b['input'].get('run_in_background')
+			elif b['type'] == 'tool_result' and \
+					b['tool_use_id'] in asked:
+				command, start, back = asked.pop(
+					b['tool_use_id'])
 				# a list, printed, has \n for its new lines
-				ran.append((command, str(b.get("content")).replace("\\n", "\n")))
+				ran.append((command,
+					str(b.get('content')).replace('\\n',
+						'\n')))
 				sessions.add(f)
 				# calls sent together wait for each other
-				start, last = max(seconds(start), last), seconds(d["timestamp"])
+				start, last = max(seconds(start), last), \
+					seconds(d['timestamp'])
 				took = last - start
-				# what is in the scratch directory is no tree for slips
-				# and what comes from the network or an archive takes its own time
-				# as does a test
-				if took >= 20 and not back and walk.search(command) and \
-						not re.search(r"make|sleep|install|scratchpad"
-							r"|\b(curl|gzip|tar|try)\b"
-							r"|(^|[;&|({]\s*|\w=\S*\s+)(\./|(/usr/src/)?tests/"
-							r"|compare/|uml/)\w", command, re.M):
+				if took >= 20 and not back and \
+						walk.search(command) and \
+						not other.search(command):
 					slow.append((took, command))
 
 # a result can be a file that says usage: so the command must have the name,
 # and where a command stands, as elsewhere it is a word that was looked for
 # a quote that opens one touches it, and after one that closes comes a word
-start = r"""(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|xargs|exec|env|command|setsid|nohup)\s)\s*|["'])""" \
-	r"(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*"
+start = r'(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|' \
+	r'''xargs|exec|env|command|setsid|nohup)\s)\s*|["'])''' \
+	r'(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*'
 # and whoever asks a program for its usage gets it
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
 new = collections.defaultdict(list)
-known = {c for c, note in zip((c for c, r in ran), notes(c for c, r in ran)) if note}
+known = {c for c, note in zip((c for c, r in ran), notes(c for c, r in ran))
+	if note}
 for command, result in ran:
 	# nor is what this tool has printed a new mistake, nor what a test got
-	if "reruns" in command or re.search(r"wanted: .*\n\W*t?got: ", result):
+	if 'reruns' in command or re.search(r'wanted: .*\n\W*t?got: ', result):
 		continue
 	for m in odd.finditer(result):
-		name = re.compile(start + re.escape(m[m.lastindex]) + r"(\s|$)")
-		l = next((l.strip() for l in command.split("\n") if name.search(l)), "")
+		name = re.compile(start + re.escape(m[m.lastindex]) + r'(\s|$)')
+		l = next((l.strip() for l in command.split('\n')
+			if name.search(l)), '')
 		if l and command not in known and not re.search(
-				re.escape(m[m.lastindex]) + r"( [\w-]+)* (--help|-h|-\?)(?![\w-])", l):
+				re.escape(m[m.lastindex]) +
+					r'( [\w-]+)* (--help|-h|-\?)(?![\w-])',
+					l):
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:
-	print(f"since {day}: {len(ran)} commands in {len(sessions)} sessions;",
-		sum(c in known for c, r in ran), "had a slip that is known,",
-		sum(map(len, new.values())), "one that is not")
+	print('since %s: %d commands in %d sessions;' %
+		(day, len(ran), len(sessions)),
+		sum(c in known for c, r in ran), 'had a slip that is known,',
+		sum(map(len, new.values())), 'one that is not')
 for said, lines in sorted(new.items(), key=lambda x: -len(x[1])):
-	print(f"{len(lines):3}  {said}\n     {lines[0][:150]}")
+	print('%3d  %s\n     %s' % (len(lines), said, lines[0][:150]))
 for took, command in sorted(slow, reverse=True):
 	if command not in known:
-		print(f"{took:3.0f} s, a search: {command[:150]!r}")
+		print('%3.0f s, a search: %r' % (took, command[:150]))

@@ -1,6 +1,7 @@
 #!/bin/python3
 # a second firefox gives its address to the first, as every script that opens
-# a page needs, and a download opens; on a hidden screen, with a profile of its own
+# a page needs, and a download opens; on a hidden screen,
+# with a profile of its own
 import http.server, json, os, shutil, signal, subprocess, sys, tempfile
 import threading, time
 
@@ -11,7 +12,8 @@ class Page(http.server.BaseHTTPRequestHandler):
 		self.send_response(200)
 		# many servers send each download so, without its type
 		self.send_header('Content-Type', 'text/html' if
-			self.path[-4:] != '.mkv' else 'application/octet-stream')
+			self.path[-4:] != '.mkv'
+			else 'application/octet-stream')
 		self.end_headers()
 		self.wfile.write(b'<title>a page</title>')
 	def log_message(self, *a):
@@ -71,7 +73,8 @@ try:
 				'browser.shell.checkDefaultBrowser': 'false',
 				'browser.download.folderList': 2,
 				'browser.download.dir': '"%s"' % T,
-				'browser.sessionstore.resume_from_crash': 'false',
+				'browser.sessionstore.resume_from_crash':
+					'false',
 				'datareporting.policy.dataSubmissionEnabled':
 					'false'}.items():
 			f.write('user_pref("%s", %s);\n' % (k, v))
@@ -80,7 +83,8 @@ try:
 		'-crtcs', '1@1366x768', '-noreset', pass_fds=[w])
 	# TMPDIR has the lock by which one starts at a time
 	os.environ.update(HOME=T, TMPDIR=T, XDG_RUNTIME_DIR=T + '/run',
-		PATH=T + '/bin:/bin', XDG_CONFIG_HOME=T, XDG_CACHE_HOME=T + '/cache',
+		PATH=T + '/bin:/bin', XDG_CONFIG_HOME=T, XDG_CACHE_HOME=T +
+			'/cache',
 		XDG_DATA_HOME=T, XDG_STATE_HOME=T,
 		DISPLAY=':' + os.read(r, 9).decode().strip())
 

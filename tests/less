@@ -10,32 +10,38 @@ PROG = os.path.abspath((sys.argv[1:] + ['/bin/less'])[0])
 SEED, N = int(os.environ.get('SEED', 1)) * 10000, int(os.environ.get('N', 600))
 # not F, which waits for more, as it should
 KEYS = list('jkfbduGg/?nN&hHyrR-=_1239 \r\x04\x06\x15\x0c<>pP%(){}[]^$') + [
-	'\x1b[A', '\x1b[B', '\x1b[C', '\x1b[D', '\x1b[6~', '/ab\r', '?x\r', '&a*b\r',
-	'-N\r', '-S\r', '-i\r', '/\\(a\\)\\1\r', '/[\r', '50%', 'ma', "'a", '9999G',
-	':n\r', ':p\r', '/é\r', '-x5,9\r', '-z3\r']
+	'\x1b[A', '\x1b[B', '\x1b[C', '\x1b[D', '\x1b[6~', '/ab\r', '?x\r',
+	'&a*b\r', '-N\r', '-S\r', '-i\r', '/\\(a\\)\\1\r', '/[\r', '50%', 'ma',
+	"'a", '9999G', ':n\r', ':p\r', '/é\r', '-x5,9\r', '-z3\r']
 BITS = ['a', 'ab ', 'é€', '漢字', '\t', '\n', '\b_', 'x\bx', '\x1b[1m', '\x1b[0m',
 	'\r\n', '😀', 'y' * 200, '\0', '\x1b]8;;http://a.b\a', '\x1b]8;;\a']
 
 def window(R):
 	with open('f', 'wb') as f:
-		f.write(bytes(R.randrange(256) for _ in range(R.randrange(5000)))
+		f.write(bytes(R.randrange(256)
+			for _ in range(R.randrange(5000)))
 			if R.random() < .3 else
-			''.join(R.choice(BITS) for _ in range(R.randrange(900))).encode())
+			''.join(R.choice(BITS)
+				for _ in range(R.randrange(900))).encode())
 	with open('g', 'w') as f:
 		f.write('a\nb\n' * R.randrange(100))
 	pid, fd = pty.fork()
 	if pid == 0:
 		# no key may start the editor, or reach your screen
-		os.execve(PROG, ['less', *R.sample(['-R', '-S', '-N', '-i', '-M', '-J',
+		os.execve(PROG,
+			['less', *R.sample(['-R', '-S', '-N', '-i', '-M', '-J',
 			'-X', '-x3', '-s'], R.randrange(4)), 'f', 'g'],
-			{'TERM': 'st-256color', 'LESSHISTFILE': '-', 'HOME': '.',
+			{'TERM': 'st-256color', 'LESSHISTFILE': '-',
+				'HOME': '.',
 			'LC_ALL': 'en_US.UTF-8', 'PATH': '/none'})
 	def size(rows, cols):
-		fcntl.ioctl(fd, termios.TIOCSWINSZ, struct.pack('4H', rows, cols, 0, 0))
+		fcntl.ioctl(fd, termios.TIOCSWINSZ,
+			struct.pack('4H', rows, cols, 0, 0))
 	def say(keys, secs):
 		try:
 			os.write(fd, keys.encode())
-			while select.select([fd], [], [], secs)[0] and os.read(fd, 65536):
+			while select.select([fd], [], [], secs)[0] and \
+					os.read(fd, 65536):
 				pass
 		except OSError:
 			pass
@@ -45,7 +51,8 @@ def window(R):
 	typed = []
 	for _ in range(R.randrange(5, 40)):
 		if R.random() < .15:
-			# narrower, it can turn for ever, where a letter does not fit
+			# narrower, it can turn for ever,
+			# where a letter does not fit
 			size(R.randrange(3, 60), R.randrange(24, 200))
 		typed.append(R.choice(KEYS))
 		say(typed[-1], .004)

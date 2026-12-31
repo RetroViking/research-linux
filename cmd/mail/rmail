@@ -1,16 +1,19 @@
 #!/bin/python3 -I
-# rmail person: gives them the letter on its input, from another computer, as text
+# rmail person: gives them the letter on its input, from another computer,
+# as text
 import email.policy, html, re, signal, subprocess, sys
 
 def read(raw):
 	letter = email.message_from_bytes(raw, policy=email.policy.default)
 	body = letter.get_body(('plain', 'html'))
 	text = ''.join('%s: %s\n' % (h, letter[h]) for h in
-		('From', 'To', 'Cc', 'Date', 'Subject', 'Message-ID') if letter[h])
+		('From', 'To', 'Cc', 'Date', 'Subject', 'Message-ID')
+		if letter[h])
 	for p in letter.walk():
 		kind = p.get_content_type()
 		# html is left out where the same is there as text
-		if p.is_multipart() or 'pgp' in kind or kind == 'text/html' and p is not body:
+		if p.is_multipart() or 'pgp' in kind or kind == \
+				'text/html' and p is not body:
 			continue
 		if p is not body:
 			text += '\n[%s]' % (p.get_filename() or kind)
@@ -19,9 +22,12 @@ def read(raw):
 		try:
 			t = data.decode(p.get_content_charset('utf-8'))
 		except (LookupError, ValueError):
-			t = data.decode('utf-8', 'replace') if kind.startswith('text/') else ''
+			t = data.decode('utf-8',
+				'replace') if kind.startswith('text/') else ''
 		if kind == 'text/html':
-			t = html.unescape(re.sub(r'(?is)<(style|script).*?</\1>|<[^<>]*>', '', t))
+			t = html.unescape(
+				re.sub(r'(?is)<(style|script).*?</\1>|<[^<>]*>',
+					'', t))
 		text += '\n' + t
 	return text
 

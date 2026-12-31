@@ -29,7 +29,8 @@ def write(f, s, mode='w'):
 def tree(d, new, fill):
 	r = d + 'root/'
 	for p in 'bin', 'lib', 'usr/lib', 'usr/man', 'usr/spool/mail', \
-			'usr/' + user, 'boot', 'dev', 'mnt', 'proc', 'sys', 'tmp':
+			'usr/' + user, 'boot', 'dev', 'mnt', 'proc', 'sys', \
+			'tmp':
 		os.makedirs(r + p)
 	os.chmod(r + 'tmp', 0o1777)
 	os.symlink('../bin', r + 'usr/bin')
@@ -45,8 +46,11 @@ def tree(d, new, fill):
 		for p in dirs:
 			if os.path.isdir(n + '/' + p):
 				os.makedirs(r + p, exist_ok=True)
-				subprocess.check_call(['sh', '-c', 'tar -cf - %s -C "$1" . | '
-					'tar -xpf - -C "$2"' % ' '.join('--exclude ' + s for s in skip),
+				subprocess.check_call(['sh', '-c',
+					'tar -cf - %s -C "$1" . | '
+					'tar -xpf - -C "$2"' %
+					' '.join('--exclude ' + s
+						for s in skip),
 					'sh', n + '/' + p, r + p])
 	write(r + 'etc/shadow',
 		'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))

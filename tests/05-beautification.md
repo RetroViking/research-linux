@@ -14,10 +14,10 @@ When both goals have been accomplished, then it is understood that: the hook wil
 
 ## Start here: the rules of 2026-12-27
 
-They are the user's, and each is in STYLE.md, where it is decided. The whole shell was put under them that day. `home/local/etc/claude/style` prints what a program can see of them, in all scripts, recipes and C in some eight seconds. `wp`, the user's own, is all that it should name:
+They are the user's, and each is in STYLE.md, where it is decided. The whole shell was put under them that day. `home/local/etc/claude/style` prints what a program can see of them, in all scripts, recipes, C and Python in some twenty seconds. `wp`, the user's own, is all that it should name:
 
 ```
-cd /usr/src; home/local/etc/claude/style install makeall cmake `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'` `git ls-files '*.[ch]'`
+cd /usr/src; home/local/etc/claude/style install makeall cmake `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -lE '^#!/bin/(sh|python3)'` `git ls-files '*.[ch]' '*.py'`
 ```
 
 What it cannot see is left to you, in what has been written since:
@@ -98,14 +98,6 @@ What takes the place of a function:
 - **A check that is silent** because it asked about the wrong thing: that of the fonts' settings asked about the two that do nothing.
 - **A short line that weighs a lot.** In a static program, a function brings all that it calls: one `sscanf` made `stty` 14 KB larger, a third of it, and one `strdup` 5, as `malloc` came with it. So hold the size of what is built against the old one's too: `nm -S --size-sort` says what came (2026-12-31).
 - **A semicolon in a `:` comment** of `xinitrc`, which the shell would have run. `style` sees it.
-
-## Waits
-
-Asked on 2026-12-31, the first that matters most:
-
-- *First*: **a manner for Python.** It is the language of 25 of our files and of 4,600 lines, nearly all in `tests`, more than the shell of `cmake`, `makeall` and `install` with all the recipes. STYLE.md has not a word on it, and so each session wrote its own: a tab for each level in all of them, but `'` around a string in 18 and `"` in six, `%` in most and f-strings in four, and 566 lines over 80 columns, the longest of 157. What most do already is C's and awk's own way, and could be the rule: a tab, 80 columns, `'`, `%`, one statement a line. Then `style` would read it as it reads C. The price is some ten minutes of Claude's; that nothing has changed is proven by the parsed tree of each file, which must be the same but for the f-strings. Against it: nobody but Claude reads these.
-- *First*: **`pidof` can go**, 98 lines with its page. Until 2026-12-30 it knew what `pgrep` did not, a name of more than 15 letters, as the kernel cuts it there: `transmission-daemon` is all that asks for it, in `menu`, `transadd` and `watchlater`. Now `pgrep` is ours. Eight lines in `readproc` give it the name whole, from the command, and `ps` shows it whole as well. Against it: who types `pidof` from habit finds nothing.
-- *Last*: **`ld` can know what each of our joined libraries holds**, as it knows since 2026-12-28 what musl's libc does: that `-lbz2`, `-llzma` and `-lzstd` are in libz, `-lgif`, `-ljpeg` and `-lwebp` in libpng, `-lssl` and `-lcrypto` in libtls, X's names in libX11. Six recipes put the new name into a `configure` by `sed`, and dwm's and dmenu's by `conf`; recipe(5) has to tell a stranger of it, and a new package stops until somebody has remembered. It is some 15 lines more in a patch of ours, and binutils and those eight built again, for the round of the bloat tour. Against it: a `configure` left at auto would then find bzip2, GIF and the like in packages that do without today, so each has to be looked at once.
 
 ## Weighed, and left as they are
 

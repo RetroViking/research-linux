@@ -3,18 +3,21 @@
 import glob, re, subprocess
 
 def root(*c):
-	return subprocess.run(['doas', *c], capture_output=True, text=True).stdout
+	return subprocess.run(['doas', *c], capture_output=True,
+		text=True).stdout
 
 # when each program began, in seconds since the kernel did
 began = {}
 for f in glob.glob('/proc/[0-9]*/stat'):
 	try:
-		pid, name, rest = re.match(r'(\d+) \((.*)\) (.*)', open(f).read()).groups()
+		pid, name, rest = re.match(r'(\d+) \((.*)\) (.*)',
+			open(f).read()).groups()
 	except OSError:
 		continue
 	began[pid] = int(rest.split()[19]) / 100, name
 at = {name: t for t, name in sorted(began.values(), reverse=True)}
-kernel = float(re.search(r'\[ *([\d.]+)\] Run \S+ as init', root('/etc/dmesg'))[1])
+kernel = float(re.search(r'\[ *([\d.]+)\] Run \S+ as init',
+	root('/etc/dmesg'))[1])
 print('kernel %.1f s, rc %.1f, X until the bar %.1f' %
 	(kernel, at['cron'] - kernel, at['status'] - at['xinit']))
 
@@ -31,5 +34,7 @@ print('%.0f MB:' % sum(held.values()), ', '.join('%s %.1f' % (n, held[n])
 # as htop counts it: with the kernel, and all that runs now
 m = {k: int(v) / 1024 for k, v in
 	re.findall(r'(\w+): *(\d+)', open('/proc/meminfo').read())}
-print('%.0f MB in all, with the kernel and what you began since' % (m['MemTotal']
-	- m['MemFree'] - m['Buffers'] - m['Cached'] - m['SReclaimable'] + m['Shmem']))
+print('%.0f MB in all, with the kernel and what you began since' %
+	(m['MemTotal']
+	- m['MemFree'] - m['Buffers'] - m['Cached'] - m['SReclaimable'] +
+	m['Shmem']))

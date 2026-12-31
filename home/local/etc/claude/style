@@ -61,10 +61,59 @@ END {
 		if (!used(h)) say(at[n], "nothing of <" asks[n] "> is used")
 	}
 }'
+t='
+import ast, sys
+f = sys.argv[1]
+s = open(f).read()
+def say(n, why):
+	print("%s:%d: %s" % (f, n, why))
+a = ast.parse(s)
+l = s.split("\n")
+text, asked, used, mark = set(), {}, set(), chr(39)
+for x in ast.walk(a):
+	if isinstance(x, ast.JoinedStr):
+		say(x.lineno, "% fills in a text")
+	if isinstance(x, ast.Constant) and isinstance(x.value, (str, bytes)):
+		q = l[x.lineno - 1].encode()[x.col_offset:].lstrip(b"bru")
+		q = q.decode()
+		# inside of a long one, a line is not ours to break
+		if q[:3] == 3 * mark:
+			text |= set(range(x.lineno, x.end_lineno + 1))
+		if q[:1] == "\"" and mark not in q[:q.find("\"", 1)] and \
+			"\\" not in q:
+			say(x.lineno, mark + " around a text")
+	if isinstance(x, (ast.Import, ast.ImportFrom)):
+		for y in x.names:
+			asked[(y.asname or y.name).split(".")[0]] = x.lineno
+	if isinstance(x, ast.Name):
+		used.add(x.id)
+	for b in (getattr(x, k, 0) for k in ("body", "orelse", "finalbody")):
+		b = b if isinstance(b, list) else []
+		for y, z in zip([x] + b, b):
+			if getattr(y, "lineno", 0) == z.lineno and y != z:
+				say(z.lineno, "one statement a line")
+for n, x in enumerate(l, 1):
+	w = len(x.expandtabs())
+	if w > 80 and n not in text and max(map(len, x.split())) < 60:
+		say(n, "%d columns" % w)
+	if x[:1] == " " and n not in text:
+		say(n, "a tab for each level")
+for x in asked:
+	if x not in used:
+		say(asked[x], "%s is never used" % x)
+'
 for i
 do	case $i in
 	*.[ch])	awk "$c" "$i"
 		continue;;
+	esac
+	read -r l <$i
+	case $i,$l in
+	*.py,*|*,*python*)
+		python3 -I -c "$t" "$i"
+		continue;;
+	esac
+	case $i in
 	*cmake)	more=`ls /usr/src/*/build /usr/src/*/*/build`;;
 	*)	more=
 	esac

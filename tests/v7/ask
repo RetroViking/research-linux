@@ -19,7 +19,8 @@ with open(d + '/ini', 'w') as f:
 if tape:
 	# each record between its lengths, and a mark, a length of 0, at the end
 	t = subprocess.run(['tar', '--format=v7', '--uid', '0', '--gid', '0',
-		'-cf', '-', '-C', src, '.'], stdout=subprocess.PIPE, check=True).stdout
+		'-cf', '-', '-C', src, '.'], stdout=subprocess.PIPE,
+		check=True).stdout
 	with open(d + '/in', 'wb') as f:
 		for i in range(0, len(t), 10240):
 			n = struct.pack('<I', 10240)
