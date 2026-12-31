@@ -73,9 +73,12 @@ for f in files:
 				took = last - start
 				# what is in the scratch directory is no tree for slips
 				# and what comes from the network or an archive takes its own time
+				# as does a test
 				if took >= 20 and not back and walk.search(command) and \
 						not re.search(r"make|sleep|install|scratchpad"
-							r"|\b(curl|gzip|tar|try)\b", command):
+							r"|\b(curl|gzip|tar|try)\b"
+							r"|(^|[;&|({]\s*|\w=\S*\s+)(\./|(/usr/src/)?tests/"
+							r"|compare/|uml/)\w", command, re.M):
 					slow.append((took, command))
 
 # a result can be a file that says usage: so the command must have the name,
