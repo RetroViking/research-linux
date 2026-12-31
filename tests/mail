@@ -417,3 +417,4 @@ ok("an interrupt does not cut a save", "keep" in letters() or got.count(b"line")
 
 shutil.rmtree(T)
 print(tried, "tried,", wrong, "wrong")
+sys.exit(wrong > 0)

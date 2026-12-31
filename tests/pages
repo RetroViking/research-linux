@@ -2,7 +2,7 @@
 # our own pages: each option of sbase and of our own C has a word in its page, and
 #	each reference leads to a page that is here
 # all pages: nroff knows each request and letter, as it says nothing of the others
-import glob, os, re
+import glob, os, re, sys
 os.chdir('/usr/src')
 ours = [p for g in ('root/usr/man/man?/*', 'cmd/*/*.[1-9]', 'games/*.[1-9]')
 	for p in glob.glob(g)]
@@ -54,3 +54,4 @@ for p in glob.glob('/usr/man/man?/*'):
 	if odd:
 		say(os.path.basename(p) + ': nroff knows no', *sorted(odd))
 print('%d read, %d wrong' % (read, wrong))
+sys.exit(wrong > 0)

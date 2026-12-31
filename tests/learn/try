@@ -187,3 +187,4 @@ for t in ts:
 	t.join()
 shutil.rmtree(T)
 print('%d tried, %d wrong' % (tried, wrong))
+sys.exit(wrong > 0)

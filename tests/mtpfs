@@ -27,13 +27,16 @@ def outside():
 			stderr=subprocess.DEVNULL, start_new_session=True)
 		end = threading.Timer(300, os.killpg, (u.pid, signal.SIGKILL))
 		end.start()
+		last = ''
 		for l in u.stdout:
 			l = l.decode('utf8', 'replace').replace('\r', '')
 			if l.startswith('| '):
-				print(l[2:], end='', flush=True)
+				last = l[2:]
+				print(last, end='', flush=True)
 		end.cancel()
 	finally:
 		shutil.rmtree(d, ignore_errors=True)
+	sys.exit(not last.endswith(', 0 wrong\n'))
 
 def say(*a):
 	for l in ' '.join(map(str, a)).split('\n'):
