@@ -304,7 +304,7 @@ cd uml; ./ask -n ../../root 'echo hi >note' off 'cat note' console
 With `-n`, the files of a directory go over the system's: here, those of `root` that are not
 installed yet, or what `makeall -cmp` leaves of a package. On its console `swapon` and `keyd` (`inotify:`) complain, as it has no swap file
 and no keys, and nothing else should. `wlan0` is there, and `eth0`, whose cable goes in with
-`doas ip link set cable up`. `doas ip link add eth1 type veth` plugs in a second card. `/dev/sda` is a disk to pull out
+`doas ifconfig cable up`. `doas veth eth1 veth1` plugs in a second card. `/dev/sda` is a disk to pull out
 (`echo 1 >/sys/block/sda/device/delete`).
 `uml/mklinux` makes the kernel, once, in some ten minutes.
 

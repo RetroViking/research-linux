@@ -40,8 +40,7 @@ alias \
 # claude as it has always looked here: st says truecolor, which changes it
 alias \
 	claude='COLORTERM= claude' \
-	ls='ls -h' \
-	ip='ip -color=auto'
+	ls='ls -h'
 
 alias \
 	ka='pkill -x' \

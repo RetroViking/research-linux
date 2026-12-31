@@ -1,0 +1,33 @@
+.TH IFCONFIG 1
+.SH NAME
+ifconfig \- the interfaces to the network, and their addresses
+.SH SYNOPSIS
+.B ifconfig
+[ interface [ address/bits ] [
+.B up
+|
+.B down
+] ]
+.SH DESCRIPTION
+.I Ifconfig
+prints a line for each interface, or for the one that you name.
+The line says if it is up or down, or has no link,
+as when no cable is in, or no Wi-Fi network is joined.
+Then come its addresses, each with the number of its bits that are the network's.
+Eth0 is the cable, wlan0 the Wi-Fi, and lo this computer itself.
+.PP
+With more words, which only root may give,
+it sets an address, and turns the interface on or off:
+.IP
+doas ifconfig eth0 10.0.0.1/24 up
+.PP
+.IR Sdhcp (8)
+asks the network for an address, and does all this by itself.
+So you need it only where nobody gives addresses,
+as between two computers that a cable joins.
+.SH FILES
+/proc/net/route	the way out of each network
+.br
+/proc/net/dev	what each interface has sent, and lost
+.SH "SEE ALSO"
+sdhcp(8), hotplug(8), ping(8), wpa_cli(8)

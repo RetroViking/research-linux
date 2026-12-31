@@ -24,5 +24,6 @@
 /tests/uml/ap
 /tests/uml/linux
 /tests/uml/mke2fs
+/tests/uml/veth
 /tests/compare/gnu/
 /.uml/

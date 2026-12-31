@@ -102,7 +102,6 @@ ip, secs = socket.inet_aton, lambda n: struct.pack('>I', n)
 MASK, ROUTER, DNS, LEASE, TYPE, SERVER, RENEW, REBIND = 1, 3, 6, 51, 53, 54, 58, 59
 OFFER, ACK, NAK = 2, 5, 6
 FULL = {MASK: ip('255.255.255.0'), ROUTER: ip('10.9.0.1'), DNS: ip('10.9.0.53'), LEASE: secs(3600)}
-SHOW = 'ip -4 -o addr show dev eth0 | sed "s/.*inet //; s/ .*//"; ip route | sed -n "s/ *$//; /default/p"'
 
 # one end is that of sdhcp, in a network and an /etc of its own, and the other is the server's
 class Cable:
@@ -119,9 +118,8 @@ class Cable:
 		os.mkdir(self.dir)
 		os.close(w)
 		os.read(r, 1)
-		sh('ip link add eth0 type veth; ip link set eth0 address 02:00:00:00:00:01; '
-			'ip link set eth0 netns %d; ip addr add 10.9.0.1/24 dev veth0; ip link set veth0 up' % self.pid)
-		self.there('/tmp/mount -t tmpfs none /etc; ip link set eth0 up; cd /etc; '
+		sh('veth veth0 eth0 %d; ifconfig veth0 10.9.0.1/24 up' % self.pid)
+		self.there('/tmp/mount -t tmpfs none /etc; ifconfig eth0 up; cd /etc; '
 			'echo head >resolv.conf.head; echo tail >resolv.conf.tail')
 		self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 		self.s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
@@ -132,7 +130,16 @@ class Cable:
 		for n in 'net', 'mnt':
 			os.setns(os.open('/proc/%d/ns/%s' % (self.pid, n), 0))
 	def there(self, c):
-		return sh('PATH=/bin; ' + c, preexec_fn=self.enter)
+		return sh(c, preexec_fn=self.enter)
+	# its address, and its way out
+	def shown(self):
+		l = [self.there(r"ifconfig eth0 | sed -n 's|^[^ ]* \([0-9.]*/[0-9]*\).*|\1|p'")]
+		for r in open('/proc/%d/net/route' % self.pid):
+			card, to, via, _, _, _, metric = r.split()[:7]
+			if to == '0' * 8:
+				l.append('default via %s dev %s' % (socket.inet_ntoa(bytes.fromhex(via)[::-1]), card) +
+					(' metric ' + metric if metric != '0' else ''))
+		return ' '.join(l)
 	def start(self, args):
 		self.p = subprocess.Popen(['/dev/try/sdhcp'] + args.split() + ['eth0'], preexec_fn=self.enter,
 			stdin=subprocess.DEVNULL, stdout=open(self.dir + '/out', 'w'), stderr=subprocess.STDOUT)
@@ -165,8 +172,9 @@ class Cable:
 		time.sleep(.4)
 	def cable(self, *how):
 		for h in how:
-			sh('ip link set veth0 ' + h)
-			time.sleep(.6)
+			sh('ifconfig veth0 ' + h)
+			# the kernel tells of a link once a second at most
+			time.sleep(1.1 if h == 'down' else .6)
 		self.last = None
 
 # what it sent last, as RFC 2131 has it, and all that it has done with the answer
@@ -177,7 +185,7 @@ nameserver 10.9.0.53 tail; CLIENT=10.9.0.50 DNS=10.9.0.53 MASK=255.255.255.0 ROU
 	c.start('-e env>%s/env' % c.dir)
 	c.lease()
 	c.note(len(c.b), c.b[:4].hex(), c.b[10:44].hex(), c.b[236:].hex())
-	c.note(c.there(SHOW + '; cat /etc/resolv.conf').replace('\n', ' '))
+	c.note(c.shown(), c.there('cat /etc/resolv.conf').replace('\n', ' '))
 	c.note(*sorted(re.findall('(?m)^(?:SERVER|CLIENT|MASK|ROUTER|DNS)=.*', open(c.dir + '/env').read())), c.p.poll())
 def renewal(c):
 	'Discover; Request 0; Request 2 10.9.0.1; Request 2; Discover 4'
@@ -213,10 +221,10 @@ def another_network(c):
 	'Discover; Request 0; 10.9.0.50/24 default via 10.9.0.1 dev eth0 metric 7; Discover; Request 0; 10.9.0.77/16'
 	c.start('-d -m 7')
 	c.lease()
-	c.note(c.there(SHOW).replace('\n', ' '))
+	c.note(c.shown())
 	c.cable('down', 'up')
 	c.lease({MASK: ip('255.255.0.0')}, '10.9.0.77')
-	c.note(c.there(SHOW).replace('\n', ' '))
+	c.note(c.shown())
 def a_link_that_flaps(c):
 	'Discover; Request 0; Discover'
 	c.start('-d')
@@ -248,7 +256,7 @@ def nonsense(c):
 		c.reply(OFFER)
 	c.reply(ACK)
 	time.sleep(.4)
-	c.note(c.there(SHOW).replace('\n', ' '))
+	c.note(c.shown())
 def the_end(c):
 	'Discover; Request 0; Release 0 10.9.0.1; 10.9.0.50 0'
 	c.start('-d -f')
@@ -260,7 +268,7 @@ def with_i(c):
 	'Discover; Request 0; <>'
 	c.start('-d -i -f')
 	c.lease()
-	c.note('<%s>' % c.there(SHOW))
+	c.note('<%s>' % c.shown())
 
 cases = (address, renewal, renewal_by_default, nobody, for_others, another_network, a_link_that_flaps,
 	no_link, nonsense, the_end, with_i)
@@ -280,7 +288,8 @@ case $SUBSYSTEM in tty) exit 1; esac
 	on = [1]
 	def turmoil():
 		while on:
-			sh('ip link add v0 type veth; ip link del v0')
+			sh('veth v0 v1; veth v0')
+			time.sleep(.02)
 	t = threading.Thread(target=turmoil)
 	t.start()
 	p = subprocess.Popen(['/dev/try/hotplugd'], env={'PATH': '/bin', 'HOME': '/', 'OTHER': 'x'})
@@ -307,7 +316,9 @@ def inside():
 	sh('/etc/mount -t proc proc /proc; /etc/mount -t sysfs sysfs /sys')
 	dir = re.search(r'\bdir=(\S*)', open('/proc/cmdline').read()).group(1)
 	# before a /tmp of our own covers it
-	sh('mkdir /dev/try; cp %s/etc/sdhcp %s/etc/hotplugd /dev/try; /etc/mount -t tmpfs tmpfs /tmp; cp /etc/mount /tmp' % (dir, dir))
+	sh('mkdir /dev/try; cp %s/etc/sdhcp %s/etc/hotplugd %s/bin/ifconfig %suml/veth /dev/try; '
+		'/etc/mount -t tmpfs tmpfs /tmp; cp /etc/mount /tmp' % (dir, dir, dir, here))
+	os.environ['PATH'] = '/dev/try:/bin'
 	socket.sethostname('machine')
 	pipes = []
 	for n, f in enumerate(cases):

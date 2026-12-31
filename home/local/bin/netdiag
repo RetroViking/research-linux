@@ -13,9 +13,8 @@ run() {
 }
 
 grep -q debugfs /proc/mounts || mount -t debugfs debugfs /sys/kernel/debug
-run uptime 'free -m' 'ip -s addr' 'ip route' 'ip -6 route' 'ip neigh' \
-	'cat /etc/resolv.conf' 'cat /proc/net/wireless' 'wpa_cli status' \
-	'cat /proc/net/sockstat' \
+run uptime 'free -m' ifconfig 'cat /etc/resolv.conf' 'wpa_cli status' \
+	'(cd /proc/net && cat dev route ipv6_route arp wireless sockstat)' \
 	'(cd /sys/class/rfkill && grep . */name */soft */hard)' \
 	'pgrep -a "transmission|yt-dlp|curl|ffmpeg"' \
 	bt dmesg \
@@ -25,6 +24,8 @@ set -- /sys/class/net/w*
 d=`readlink $1/device`
 d=${d##*/}
 p=/sys/bus/pci e=$p/drivers/ath9k
+: the router, which the kernel names backwards, in hex
+gw='s/^[^	]*	0*	\(..\)\(..\)\(..\)\(..\).*/0x\4 0x\3 0x\2 0x\1/p'
 : to /dev/rfkill: all of kind 1, Wi-Fi, off, then on
 : ath9k is built in, so unbound and bound, not reloaded
 : hotplug starts what serves a card that is found again
@@ -37,7 +38,7 @@ do	case $fix in
 	?*)	run "$fix"
 		i=0
 		until	wpa_cli status | grep -q '^wpa_state=COMPLETED' &&
-			ip -4 route show default | grep -q . ||
+			sed -n "$gw" /proc/net/route | grep -q . ||
 			test $i -ge 30
 		do	i=`expr $i + 1`
 			sleep 1
@@ -45,7 +46,8 @@ do	case $fix in
 		run 'dmesg | tail -n 30'
 	esac
 	: 1.1.1.1 decides, the rest tell Wi-Fi, IPv6 and DNS apart
-	for h in `ip -4 route show default | cut -d' ' -f3` \
+	for h in `sed -n "$gw" /proc/net/route |
+			xargs -n 4 printf '%d.%d.%d.%d\n'` \
 		2606:4700:4700::1111 archlinux.org 1.1.1.1
 	do	ping -qc3 -W2 $h >/dev/null 2>&1 && r=ok || r=FAILED
 		echo "ping $h: $r"

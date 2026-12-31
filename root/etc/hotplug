@@ -49,7 +49,7 @@ net)
 		set -- -m 1;;
 	e*|usb*)
 		echo 2 >$c/use_tempaddr
-		ip link set $INTERFACE up;;
+		ifconfig $INTERFACE up;;
 	*)	exit
 	esac
 	# rdate in the background, as sdhcp waits for it
