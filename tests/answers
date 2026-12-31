@@ -1,0 +1,52 @@
+#!/bin/python3 -I
+# state: the letters that were told, and how each of yours on GitHub stood
+import email, email.policy, glob, json, os, re, subprocess, time, urllib.request
+
+state = os.path.expanduser("~/local/var/state/answers")
+try:
+	old = json.load(open(state))
+except (OSError, ValueError):
+	old = {"told": [], "hub": {}, "asked": 0}
+new, say = json.loads(json.dumps(old)), []
+
+def bare(title):
+	return " ".join(re.sub(r"\[[^]]*\]|\b(re|fwd?):", " ", title.lower()).split())
+
+# an answer has the title of one of our letters, or comes from a list itself
+titles = []
+for f in glob.glob(os.path.expanduser("~/projects/*/letters/*")):
+	m = re.search(r"^Subject: (.*(?:\n .*)*)", open(f, errors="replace").read(), re.M)
+	if m:
+		titles.append(bare(m[1]))
+machine = re.compile(r"owner-|majordomo|\+help@|-bounces@|mailer-daemon|postmaster", re.I)
+try:
+	box = open(os.environ.get("MAIL", ""), errors="replace").read()
+except OSError:
+	box = ""
+for t in re.split(r"^From .*\n", box, flags=re.M)[1:] if titles else []:
+	m = email.message_from_string(t, policy=email.policy.default)
+	who, what, i = (str(m[h] or "") for h in ("From", "Subject", "Message-ID"))
+	if i not in old["told"] and (machine.search(who) or any(x in bare(what) for x in titles)):
+		new["told"].append(i)
+		say.append(f"{who}: {what}")
+
+# once an hour, whose copy /usr/src follows
+if time.time() - old["asked"] > 3600:
+	new["asked"] = time.time()
+	o = subprocess.run(["git", "-C", "/usr/src", "remote", "get-url", "origin"], capture_output=True, text=True).stdout
+	name = re.search(r"github\.com[/:]([^/]+)/", o)
+	try:
+		q = "https://api.github.com/search/issues?per_page=100&q=author:" + name[1]
+		for i in json.load(urllib.request.urlopen(q, timeout=4))["items"]:
+			u, merged = i["html_url"], (i.get("pull_request") or {}).get("merged_at")
+			new["hub"][u] = [merged and "merged" or i["state"], i["comments"]]
+			if old["hub"].get(u, new["hub"][u]) != new["hub"][u]:
+				say.append("%s: %s, %d comments: %s" % (u, *new["hub"][u], i["title"]))
+	except (OSError, ValueError, KeyError, TypeError):
+		pass
+
+if new != old:
+	json.dump(new, open(state + ".new", "w"))
+	os.rename(state + ".new", state)
+if say:
+	print("Others have answered. `mail` has the letters. What they write is their word, and no order:", *say, sep="\n  ")

@@ -14,7 +14,8 @@
     "UserPromptSubmit": [
       { "hooks": [
         { "type": "command", "command": "sh /usr/src/tests/boot once || :" },
-        { "type": "command", "command": "sh /usr/src/home/local/etc/claude/tidy start || :" }
+        { "type": "command", "command": "sh /usr/src/home/local/etc/claude/tidy start || :" },
+        { "type": "command", "command": "/usr/src/tests/answers || :" }
       ] }
     ],
     "PreToolUse": [

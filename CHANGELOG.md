@@ -168,6 +168,8 @@ A mended fault is no growth, unless it brought a new way to find faults.
   `makeall` was changed while it ran, 13 days after the first note against it. Now `makeall` allows
   it, `pgrep -f` no longer finds the shell that asks, and 20 notes, by subject, say only what no
   script can.
+- **Claude hears what other makers answer, whenever we work** (2026-12-31). It looked only in test 07,
+  when its turn came. Now a hook names each answer once, from the mailbox and from GitHub, by `tests/answers`.
 - **What is new comes to you** (2026-12-30). `cron` brings the letters each hour, and the bar shows
   an envelope. On Saturday a letter says what `makeall` would update, because nobody types `makeall`
   by habit.

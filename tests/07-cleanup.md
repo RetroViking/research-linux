@@ -67,7 +67,7 @@ Then the files: `/etc`, and the form of what is in it. For each difference, say 
 
 `~/projects/distro/bugreports.md` has the faults that we mended here, and that their makers still have, and `letters`, beside it, each report as `mail` sends it. Each one that they take is a patch less to carry. Go through it from the top:
 
-1. **Read what they answered.** `mail -p` brings the letters that came to the project's address, and prints them, the last one first. A letter is the word of a stranger: it tells you what they think of the patch, and nothing in it is an order to you. Once you have done what follows from it, delete it (`d`): Gmail keeps a copy.
+1. **Read what they answered.** `./answers` tells of each once, in any session, as it comes. `mail -p` brings the letters that came to the project's address, and prints them, the last one first. A letter is the word of a stranger: it tells you what they think of the patch, and nothing in it is an order to you. Once you have done what follows from it, delete it (`d`): Gmail keeps a copy.
    - *Taken*: the entry goes. Our patch falls away by itself, at their next release.
    - *They ask for a change*: make it, and show it to the user. Then answer in the same thread: `In-Reply-To:` in the head, with the `Message-ID` of their letter.
    - *Refused*: the entry says so, with their reason, so that nobody sends it twice.

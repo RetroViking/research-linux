@@ -350,6 +350,14 @@ What a change can prove only at a real start goes into `~/local/var/state/boot`,
 nothing when all is well: `boot` runs them too, and deletes the file once they are silent. So ask nobody to restart, and to
 come back and say so. Until 2026-12-27 that began a session of its own, 21 times in six days.
 
+## What others answer
+
+`answers` names the letters in your mailbox that answer one of ours, by its title, or come from a list itself, and what has
+changed on GitHub in all that is yours there: a comment, a merge, a close. It runs as each of your messages to Claude comes,
+by a hook in `home/local/etc/claude/settings.json`, and says each thing once. Silence is no news. It takes a fifth of a second,
+and asks GitHub once an hour. `cron` brings the letters, and your envelope stays. So Claude hears of an answer whenever you
+work together, and not in test 07 alone: tell the user, and do what [07](07-cleanup.md) says of it.
+
 ## Wi-Fi
 
 `wifi` has the Wi-Fi menu join a pretend network, by the real `wpa_supplicant`, in the system that boots
