@@ -60,12 +60,12 @@ done >/dev/null 2>&1
 doas pkill -f wlan1
 sleep 1
 doas /etc/ap -B -i wlan1 -c /etc/ap.conf >/dev/null
+: until it is there, and the menu is the first to look for it
+until	grep -q up /sys/class/net/wlan1/operstate
+do	sleep 1
+done
 doas sh -c 'echo update_config=1 >>/etc/wpa_supplicant.conf'
 $w reconfigure >/dev/null
-until	$w scan_results | grep -q home
-do	$w scan >/dev/null
-	sleep 2
-done
 
 : what, what should come of it, in 30 seconds at most, and the answers
 try() {

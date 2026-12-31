@@ -167,8 +167,14 @@ wifi)
 	then	turn on enabled 'radio 1 0' wifi-on
 	fi
 	say wifi-on -t 3000 'Looking for Wi-Fi networks'
-	wpa_cli -i $w scan >/dev/null
-	sleep 3
+	: the second is refused until the first has ended, which takes 3
+	: seconds with one band, and some 8 with three
+	for f in '' freq=2412
+	do	for i in 1 2 3 4 5 6 7 8 9 10
+		do	ok scan $f && break
+			sleep 1
+		done
+	done
 	c=`said status | sed -n 's/^ssid=//p'`
 	: -110 dBm is no signal, -40 full, as in /proc/net/wireless
 	x=`said scan_results | sort -t'	' -k3,3nr |
