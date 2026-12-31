@@ -1,0 +1,198 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 18:17:57 +0200
+Subject: [PATCH] sort: a key is a part of its line, and -n compares digits, as
+ v7
+
+Each comparison copied both keys, and made two numbers of them, which held 19 digits: longer ones passed for equal. The digits themselves are compared now, so a number can be of any length. 250,000 numbers take 1.3 seconds, from 4.8.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ sort.c | 110 +++++++++++++++++++++++++++++++++++----------------------
+ 1 file changed, 67 insertions(+), 43 deletions(-)
+
+diff --git a/sort.c b/sort.c
+index f69fe1b..b3f09e7 100644
+--- a/sort.c
++++ b/sort.c
+@@ -18,11 +18,6 @@ struct keydef {
+ 	TAILQ_ENTRY(keydef) entry;
+ };
+ 
+-struct column {
+-	struct line line;
+-	size_t cap;
+-};
+-
+ enum {
+ 	MOD_N      = 1 << 0,
+ 	MOD_STARTB = 1 << 1,
+@@ -38,7 +33,6 @@ static TAILQ_HEAD(kdhead, keydef) kdhead = TAILQ_HEAD_INITIALIZER(kdhead);
+ static int Cflag = 0, cflag = 0, uflag = 0;
+ static char *fieldsep = NULL;
+ static size_t fieldseplen = 0;
+-static struct column col1, col2;
+ 
+ static void
+ skipblank(struct line *a)
+@@ -80,8 +74,9 @@ skipcolumn(struct line *a, int skip_to_next_col)
+ 	}
+ }
+ 
+-static void
+-columns(struct line *line, const struct keydef *kd, struct column *col)
++/* the part of the line that the key names */
++static struct line
++columns(struct line *line, const struct keydef *kd)
+ {
+ 	Rune r;
+ 	struct line start, end;
+@@ -123,26 +118,27 @@ columns(struct line *line, const struct keydef *kd, struct column *col)
+ 		end.data += end.len - 1;
+ 		end.len = 1;
+ 	}
+-	col->line.len = MAX(0, end.data - start.data);
+-	if (!(col->line.data) || col->cap < col->line.len + 1) {
+-		free(col->line.data);
+-		col->line.data = emalloc(col->line.len + 1);
+-		col->cap = col->line.len + 1;
+-	}
+-	memcpy(col->line.data, start.data, col->line.len);
+-	col->line.data[col->line.len] = '\0';
++	start.len = MAX(0, end.data - start.data);
++
++	return start;
+ }
+ 
+ /* the next character that counts: 0 at the end */
+ static Rune
+-nextrune(const char **s, int flags)
++nextrune(struct line *l, int flags)
+ {
+ 	Rune r;
++	size_t n;
+ 
+-	do
+-		*s += chartorune(&r, *s);
+-	while (r && ((flags & MOD_D && !isblankrune(r) && !isalnumrune(r)) ||
+-	             (flags & MOD_I && !isprintrune(r))));
++	do {
++		if (!l->len)
++			return 0;
++		n = chartorune(&r, l->data);
++		n = MIN(n, l->len);
++		l->data += n;
++		l->len -= n;
++	} while (r && ((flags & MOD_D && !isblankrune(r) && !isalnumrune(r)) ||
++	               (flags & MOD_I && !isprintrune(r))));
+ 
+ 	return flags & MOD_F ? toupperrune(r) : r;
+ }
+@@ -150,43 +146,73 @@ nextrune(const char **s, int flags)
+ static int
+ skipmodcmp(struct line *a, struct line *b, int flags)
+ {
+-	const char *s = a->data, *t = b->data;
+ 	Rune r1, r2;
+ 
+ 	do {
+-		r1 = nextrune(&s, flags);
+-		r2 = nextrune(&t, flags);
++		r1 = nextrune(a, flags);
++		r2 = nextrune(b, flags);
+ 	} while (r1 && r1 == r2);
+ 
+ 	return r1 - r2;
+ }
+ 
+-/* blanks, a minus, digits and a point: no 1e3, inf or 0x10 */
+-static long double
+-number(char *s)
++/* the digits that l begins with, which leave it */
++static struct line
++digits(struct line *l)
+ {
+-	char *p = s;
++	struct line d = *l;
+ 
+-	p += strspn(p, " \t");
+-	p += *p == '-';
+-	p += strspn(p, "0123456789");
+-	if (*p == '.')
+-		p += 1 + strspn(p + 1, "0123456789");
+-	*p = '\0';
++	for (; l->len && isdigit(*l->data); l->data++, l->len--)
++		;
++	d.len -= l->len;
++
++	return d;
++}
++
++/* blanks, a minus, digits and a point: no 1e3, inf or 0x10. As in v7, the
++ * digits are compared, so no number is too long: without the zeros that
++ * change nothing, the longer one before the point is the larger */
++static int
++numcmp(struct line *a, struct line *b)
++{
++	struct line *l, i[2], f[2];
++	int neg[2], n, res;
++
++	for (n = 0; n < 2; n++) {
++		l = n ? b : a;
++		skipblank(l);
++		if ((neg[n] = l->len && *l->data == '-'))
++			l->data++, l->len--;
++		for (; l->len && *l->data == '0'; l->data++, l->len--)
++			;
++		i[n] = digits(l);
++		if (l->len && *l->data == '.')
++			l->data++, l->len--;
++		f[n] = digits(l);
++		for (; f[n].len && f[n].data[f[n].len - 1] == '0'; f[n].len--)
++			;
++		/* no minus zero */
++		neg[n] &= i[n].len || f[n].len;
++	}
++	if (neg[0] != neg[1])
++		return neg[1] - neg[0];
++	res = i[0].len < i[1].len ? -1 : i[0].len > i[1].len;
++	if (!res && !(res = linecmp(&i[0], &i[1])))
++		res = linecmp(&f[0], &f[1]);
+ 
+-	return strtold(s, NULL);
++	return *neg ? -res : res;
+ }
+ 
+ static int
+ slinecmp(struct line *a, struct line *b)
+ {
+ 	int res = 0;
+-	long double x, y;
++	struct line x, y;
+ 	struct keydef *kd;
+ 
+ 	TAILQ_FOREACH(kd, &kdhead, entry) {
+-		columns(a, kd, &col1);
+-		columns(b, kd, &col2);
++		x = columns(a, kd);
++		y = columns(b, kd);
+ 
+ 		/* if -u is given, don't use default key definition
+ 		 * unless it is the only one */
+@@ -194,13 +220,11 @@ slinecmp(struct line *a, struct line *b)
+ 		    TAILQ_LAST(&kdhead, kdhead) != TAILQ_FIRST(&kdhead)) {
+ 			res = 0;
+ 		} else if (kd->flags & MOD_N) {
+-			x = number(col1.line.data);
+-			y = number(col2.line.data);
+-			res = (x < y) ? -1 : (x > y);
++			res = numcmp(&x, &y);
+ 		} else if (kd->flags & (MOD_D | MOD_F | MOD_I)) {
+-			res = skipmodcmp(&col1.line, &col2.line, kd->flags);
++			res = skipmodcmp(&x, &y, kd->flags);
+ 		} else {
+-			res = linecmp(&col1.line, &col2.line);
++			res = linecmp(&x, &y);
+ 		}
+ 
+ 		if (kd->flags & MOD_R)

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 18:17:57 +0200
+Subject: [PATCH] tail: a long line is searched once, not again for each 2 KB
+
+The buffer grew by the same piece each time, and all of it was searched after each. A line of 2 MB took 0.9 seconds, and one of 4 MB 3.6. It doubles now, and takes some 10 ms.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ tail.c | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/tail.c b/tail.c
+index 7018012..7155941 100644
+--- a/tail.c
++++ b/tail.c
+@@ -91,8 +91,9 @@ taketail(int fd, const char *fname, size_t count)
+ 		return 0;
+ 	for (;;) {
+ 		if (len + BUFSIZ > size) {
+-			/* make sure we have at least BUFSIZ to read */
+-			size += 2 * BUFSIZ;
++			/* twice as much each time, or a long line is
++			 * searched again for each piece of it */
++			size = 2 * (size + BUFSIZ);
+ 			buf = erealloc(buf, size);
+ 		}
+ 		n = read(fd, buf + len, size - len);
