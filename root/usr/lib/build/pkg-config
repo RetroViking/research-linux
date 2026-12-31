@@ -38,8 +38,8 @@ do	n=$1 f= l=
 	for d in `echo $PKG_CONFIG_PATH | tr : ' '`
 	do	test -z "$f" -a -f $d/$n.pc && f=$d/$n.pc
 	done
-	case $f,$n in
-	?*,*)	# r where a recipe has put it, for std as if that were /
+	case ${f:-$n} in
+	*/*)	# r where a recipe has put it, for std as if that were /
 		r=${f%/*/pkgconfig/*} r=${r%/usr}
 		# tmp.: $D, of which a variable says where it will be installed
 		case `grep ^prefix= $f`,$v,$r in
@@ -51,40 +51,40 @@ do	n=$1 f= l=
 		s/^\([A-Za-z_]*\)[ 	]*[:=][ 	]*\(.*\)/\1="\2"/p' $f`
 		eval "$x";;
 	# what is a part of another here, or has another name, or more to say
-	,x11|,x11-xcb|,xau|,xcb|,xcb-dri3|,xcb-glx|,xcb-present|\
-	,xcb-randr|,xcb-render|,xcb-res|,xcb-shape|,xcb-shm|,xcb-sync|\
-	,xcb-xfixes|,xcb-xinerama|,xcb-xkb|,xcomposite|,xcursor|,xdamage|\
-	,xext|,xfixes|,xi|,xinerama|,xproto|,xrandr|,xrender|,xscrnsaver)
+	x11|x11-xcb|xau|xcb|xcb-dri3|xcb-glx|xcb-present|\
+	xcb-randr|xcb-render|xcb-res|xcb-shape|xcb-shm|xcb-sync|\
+	xcb-xfixes|xcb-xinerama|xcb-xkb|xcomposite|xcursor|xdamage|\
+	xext|xfixes|xi|xinerama|xproto|xrandr|xrender|xscrnsaver)
 		l=X11 xcbproto_version=$Version;;
-	,xft)	l=Xft Requires='freetype2 x11';;
-	,freetype2|,fontconfig|,harfbuzz|,fribidi)
+	xft)	l=Xft Requires='freetype2 x11';;
+	freetype2|fontconfig|harfbuzz|fribidi)
 		l=freetype i=-I/usr/include
 		Cflags="$i/freetype2 $i/harfbuzz $i/fribidi";;
-	,libavcodec|,libavdevice|,libavfilter|,libavformat|,libavutil|\
-	,libswresample|,libswscale)
+	libavcodec|libavdevice|libavfilter|libavformat|libavutil|\
+	libswresample|libswscale)
 		l=avcodec;;
-	,openssl|,libssl|,libcrypto)
+	openssl|libssl|libcrypto)
 		l=tls;;
-	,libjpeg|,libwebp|,libwebpdemux)
+	libjpeg|libwebp|libwebpdemux)
 		l=png;;
-	,zlib|,liblzma|,libzstd)
+	zlib|liblzma|libzstd)
 		l=z;;
-	,libva|,libva-drm|,libva-x11)
+	libva|libva-drm|libva-x11)
 		l=va driverdir=/lib/dri;;
-	,libdrm)
+	libdrm)
 		l=drm Cflags=-I/usr/include/libdrm;;
-	,gl|,glx)
+	gl|glx)
 		l=GL;;
-	,egl)	l=EGL;;
-	,dri)	dridriverdir=/lib/dri;;
-	,imlib2)
+	egl)	l=EGL;;
+	dri)	dridriverdir=/lib/dri;;
+	imlib2)
 		l=Imlib2 Requires='freetype2 x11 libpng';;
-	,libcurl)
+	libcurl)
 		l=curl Requires='libssl zlib';;
-	,lua)	l=lua Version=5.2;;
-	,pkg-config)
+	lua)	l=lua Version=5.2;;
+	pkg-config)
 		pc_path=/lib/pkgconfig;;
-	,ncursesw|,panelw)
+	ncursesw|panelw)
 		l=ncursesw Cflags='-D_BSD_SOURCE -DNCURSES_WIDECHAR';;
 	*)	l=${n#lib}
 		for f in /lib/lib$l.a /lib/lib$l.so.*
