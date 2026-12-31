@@ -86,7 +86,9 @@ dri/*)	own video 660;;
 input/*)	own input 660;;
 snd/controlC*)
 	own audio 660
-	/etc/unmute $f;;
+	/etc/unmute $f
+	# a USB headset takes the sound over at once, as those of btd do
+	pkill -HUP -x sndiod;;
 snd/*)	own audio 660;;
 rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])

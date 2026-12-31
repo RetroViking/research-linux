@@ -5,11 +5,11 @@ xhidecursor &
 clipkeep &
 
 : unless it has outlived X, and c is the card that is not HDMI
-: snd,1/0 is btd, when headphones are there
+: the last that is there plays: 7 is a USB headset, snd,1/0 is btd
 : sndiod begins at the top, and volume is what ch wrote last, if it has
 case `pgrep -x sndiod` in
 '')	c=`sed -n 's/^0\(.\)-.*Analog.*/\1/p' /proc/asound/pcm`
-	sndiod -f rsnd/$c -F snd,1/0 -m play -s default
+	sndiod -f rsnd/$c -F rsnd/7 -F snd,1/0 -m play -s default
 	v=`grep . $XDG_STATE_HOME/volume || echo .5`
 	sndioctl -q -f snd/0 output.level=$v
 esac
