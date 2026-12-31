@@ -57,7 +57,7 @@ Where the first ones were (2026-12-23), in some 5,000 lines:
 ## Where to look
 
 - **What has just become ours.** No visit had read `cmd/ubase`, as its 3,950 lines came two hours after the last one of 2026-12-30. Its `stty` had 858, for what v7 did in 237: nine functions that only set bits, and a column of 14 flags by which a second pass over the table found the members of `sane` or `raw`. Now a combination is a line of the words that it stands for, and the program reads it as it reads yours. So where a function does nothing but set what a table names, or a flag says to which group a line belongs, the group is data too.
-- **Two programs that are one**, as `swapon` and `swapoff`: of the 54 lines of the second, 0 were not in the first. One name can be a link, and `basename(*argv)` says which was called.
+- **Two programs that are one**, as `swapon` and `swapoff`: of the 54 lines of the second, 6 were not in the first. One name can be a link, and `basename(*argv)` says which was called.
 - **The include that nothing needs.** The rewrite of `ubase` had left 22 of them in 20 of its 25 programs, and gcc says nothing of it. `style` does now: it names a header of which no word stands in the file.
 - **A check that nobody hears.** Four tests printed what was wrong, and ended with 0 all the same. An import that nothing used, `sys`, showed it.
 - **All files of one kind, in one sitting.** Each of the 98 recipes was clean by itself, and `style` named nothing in them. Read one after the other, they said the same things again and again. What three do by hand is a rule that is missing. So is it where a page shows lines to copy: recipe(5) had the block for a library inside a program, and fourteen recipes had it, in one form or another.
