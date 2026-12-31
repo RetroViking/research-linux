@@ -145,6 +145,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **`films` shows films to the television** (2026-12-24). rclone did it, the largest program here,
   which held 68 MB of memory from each login on. It had come for cloud drives, which nobody had used
   for 11 months. `films` has 96 lines.
+- **A network card is one line** (2026-12-31). Two scripts switched a card on by `ip`, 57,768 lines with
+  15 pages, which had wanted seven repairs in three weeks. Now `ifconfig` does it, 111 lines of ours after
+  Berkeley's of 1983, and it says which address the computer has.
 - **What had one user here is gone** (2026-12-20 to 27). Perl was 1,681 files, in the end for one
   script of the kernel, npm 1,650 for one command a week, and util-linux 122 MB of source for six
   commands. `jq`, `gh`, `rsync` and `scrot` had one job each. A program that was here already does
@@ -154,6 +157,14 @@ A mended fault is no growth, unless it brought a new way to find faults.
   thing asked.
 - **OpenBSD's `ksh` is the shell to type in** (2026-12-18), one file of 243 KB. zsh was 1.67 MB and
   1,045 files.
+- **`/usr/lib` shows each program once** (2026-12-31). X had four directories there, and Firefox's GTK two
+  more, with a variable of the login to say where. Now each has its own alone: `ls` shows 21 names, from 27.
+- **A library is shared where somebody asks for it so, and nowhere else** (2026-12-31). Each was shared that
+  had two users. But only Firefox, which comes built, and plugins ask for one as they run. So four more are
+  archives, as all of v7's were, and 18 shared ones are left, of 22.
+- **Claude Code comes and goes as any program** (2026-12-31). It had an updater of its own, which kept it in
+  a hidden directory of the home. Now it is one file in /bin: `makeall claude` brings the next one, and
+  `makeall -b claude` takes it back.
 - **`pkg-config` is a script** (2026-12-29). Each library had a file that said where it is, and
   which version. Here the answer is always `/lib`, and the newest: so 72 files went, for one rule.
 - **The kernel has what this computer has** (2026-12-16 to 27). Its settings were Arch's, made for

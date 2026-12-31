@@ -205,7 +205,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (42 of the 188 in `/bin`, December 2026) | Some load code while they run (the graphics drivers, GTK, `cmus`, Python), so they need shared libraries. The others share those libraries, because we do not keep one library twice. A library that only one program uses goes into that program: see `man recipe`. |
+| **Dynamic programs** (43 of the 186 in `/bin`, December 2026) | Firefox comes already built, and some others load code while they run (the graphics drivers, `cmus`, Python), so they need shared libraries. The rest share those libraries, because we do not keep one library twice. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
@@ -220,21 +220,23 @@ is.
 
 **Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
 not to scroll. So one library of 5 MB is better than 28 that make 5 MB together. Beside its sources
-and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and two days later
-2,005: 829 of them are headers, which only a build reads, 363 are pages of the manual, and 361 the
+and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and four days later
+1,979: 826 of them are headers, which only a build reads, 337 are pages of the manual, and 361 the
 lessons of `learn`.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts
-that it used, once, when it was made. Here `/lib` holds 22 shared libraries, from 80 on 27 December
-2026. `ls` shows 36 names, which is one screen. `mpv` loads 16 libraries each time it starts, and
-Firefox 9. Each one is a file to find on the disk, some 15 milliseconds at the first start, and one
+that it used, once, when it was made. Here `/lib` holds 18 shared libraries, from 80 on 27 December
+2026. `ls` shows 36 names, which is one screen. `mpv` loads 15 libraries each time it starts, and
+Firefox 8. Each one is a file to find on the disk, some 15 milliseconds at the first start, and one
 more that must be there in the right version. Their number must fall, until most names in `/lib` end
-in `.a` and `.o`. There are three ways, the best first:
+in `.a` and `.o`. There are four ways, the best first:
 
 1. **Remove the need**: the program that asks for the library, or the part of it that does.
 2. **One user, no library**: what one program alone uses is built inside it, by its recipe.
 3. **One subject, one library**, as v7's `libm` was all of mathematics. A program then loads one file,
    and not five: X, letters, pictures, films, sound, secret letters and smaller data have one each.
+4. **No name, no sharing**: a library that neither Firefox nor a plugin asks for by its name is an
+   archive, as each of v7's was.
 
 ## How we work on it: the tests
 

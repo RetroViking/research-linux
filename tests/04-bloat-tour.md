@@ -8,7 +8,7 @@ Please walk the directory tree (bin, dev, etc... till everything is covered) and
 
 Ours lists them too. Run `./hier` first, as `makeall` does: it prints each file that hier(7) leaves out, and each name in it that is no longer there. For each such file, either say in hier(7) what it's for, or delete it.
 
-Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-29 it was 2,005 files, and 259 names in man1, 186 in /bin, 165 in /usr/include, 47 in /etc, 36 in /lib and 23 in /usr/lib, where one screen has 36:
+Count files, and not megabytes: the goal is that a person can see a directory whole with `ls`, without scrolling, so 28 small files are 28 times as bad as one large one. These say how many there are, which packages have the most, and what `ls` shows. On 2026-12-31 it was 1,979 files, and 253 names in man1, 186 in /bin, 163 in /usr/include, 49 in /etc, 36 in /lib and 21 in /usr/lib, where one screen has 36:
 
 ```
 cat /usr/src/*/files /usr/src/*/*/files | sort -u | while read f; do test -d "$f" -a ! -h "$f" || echo; done | wc -l
@@ -47,6 +47,17 @@ find /bin /etc /lib /usr/include /usr/lib /usr/man -type f -atime +30 -print
 - **What nothing opens.** A program names its files by their paths, which are strings in it: search /bin, /etc, /lib and /usr/lib for the name of every suspect at once (GNU's `grep -raoF -f`, a minute or two). What one program alone opens can be one file, or be inside it: the keyboards were 180 files for `xkbcomp`, and the pointers 63 for libXcursor. Each was changed in some twenty lines, so that a file of one's own still comes first. And `try strace -f -z -e trace=file` says what a program really opens: nine of Firefox's files were never.
 - **A reason that has lapsed.** rclone was here for cloud drives, whose settings had not changed in 11 months. `ls -lt ~/local/etc ~/local/var/state` and the shell's history say when a program was last used.
 - **What something that left has left behind, and what it has taken with it.** `git log --diff-filter=D --name-only --format= -- '*/build'` names the packages that went: what did each want that nobody else does? 76 of ALSA's 78 files named the outputs of 58 cards for PipeWire. And before a tool goes, look for its name in every `meson.build` and `configure`: a program of GLib's was deleted as nothing ran it, and for three days GTK could not have been built.
+- **What a program does here, and not what it can do.** This names those that neither a script, a build nor your shell's history knows; then read what the others are asked for. `ip` came in a package of 57,768 lines, with 15 pages and seven repairs in three weeks, to switch a card on: `ifconfig`, 111 lines, does it (2026-12-31).
+
+  ```
+  cd /usr/src; tr -cs 'A-Za-z0-9_.+-' '\012' <~/local/var/state/ksh_history | sort -u >/tmp/h
+  for f in /bin/* /etc/* /usr/lib/build/*
+  do	n=${f##*/}
+  	grep -qxF -e "$n" /tmp/h || git grep -qwF -e "$n" -- home root/etc cmake makeall '*/build' cmd/dwm tests || echo $n
+  done
+  ```
+- **A directory of `/usr/lib` whose name is no program's.** X had its keyboards, its pointers and the faults of touchpads in three of them, beside its own, and Firefox's GTK two more, with a variable of the login to say where (2026-12-31).
+- **A list that names what is not here.** Two thirds of the lines by which X finds a locale led to none.
 - **What a recipe says that it leaves out**, beside what is on the disk: OnlyOffice's said "without other languages' translations", and 446 files of them were there. And what is missing: `ip` had pages for tunnels that this kernel can't make, and none for `ip address`.
 - **What comes already built.** The tables for debuggers in each program (`readelf -SW`), the libraries that no program's NEEDED names, and those there twice, by their soname and by their full version. What asks for a piece by its name can be changed where it lies: Firefox's recipe changes some 190 bytes, by the table in which an ELF file lists what it needs.
 - **What lies on the disk twice**: `fdupes -r` on /bin, /lib and /usr/lib. git was there three times. 24 of libmupdf's 45 MB were a font that is in /usr/lib/font too. The kernel's headers were in its build directory too, so `/usr/include/linux` and five more are links to there.
@@ -62,8 +73,9 @@ find /bin /etc /lib /usr/include /usr/lib /usr/man -type f -atime +30 -print
 
 The README's goal of years: `ls /lib` on one screen, and fewer shared libraries, until most names end in `.a` and `.o`. `./libs` says where it stands.
 
-What is left, and why:
+A library is shared only where something asks for it by its name as it runs, Firefox or a plugin: recipe(5) has the rule, and since 2026-12-31 `libcurl`, `libexpat`, `libffi` and `libImlib2` are archives by it. What is left, and why:
 
+- libtls has ten users, and nothing asks for it so. But an archive shows LibreSSL's 1,227 inner names, and to hide them by `ld -r` gives each user all of its 2.4 MB, the X server too, for one sum.
 - mesa's five (libGL, libEGL, libGLESv2, libgbm, libgallium) could be one. But its makers link them out of some eighty archives, so a link of our own would follow each release by hand, and Firefox opens three of them by name.
 - libgcc_s has a script beside it, for the few functions that only gcc's archive has: `g++ -shared` names no archive.
 - libXft is an archive, as it ties two subjects: in libX11 it would load the fonts for `xprop` too.
@@ -74,7 +86,8 @@ What joining taught:
 - Compare the names of the functions, all the old ones together with the one new library, before any program is built with it: `nm -D --defined-only`. Two of one name are a clash, and `ld` says so only if both are strong. Look at what is new there, too: an archive hides nothing, so LibreSSL showed 1,227 inner names, as `bn_add`, and a program's own function of that name would have been called in its place.
 - A new name for the file, if the old one still has users: libtls, and not libssl, holds LibreSSL. For some minutes `curl` would otherwise have had two copies of libcrypto, one in each library, and it is what fetches the cure.
 - `gone`, in /usr/src, keeps the old libraries until nothing links them. A build that has the name of a piece in its own makefile (imlib2, and the Qt in ScanTailor) finds the old file as long as it is there, so only once they are gone does it show.
-- A library that finds its own parts by their names (`dlsym`) opens itself by its name, and not the program (`dlopen(NULL)`): else a program that opens the library as it runs finds none of them. Python's ctypes showed it, with Imlib2 (2026-12-29).
+- A library that finds its own parts by their names (`dlsym`) cannot be an archive, as a static program has no `dlopen`. A table of them does the same in fewer lines (Imlib2's loaders, 2026-12-31).
+- An archive does not bring what it needs: `pkg-config`, in root/usr/lib/build, has a line for it, and a recipe that names the library itself gets the others too, after it.
 
 ## How to prove it
 
@@ -93,6 +106,8 @@ What a deletion breaks without a word:
 - What a visit joins can tell others that it is gone. libwebp's `.pc` file still named one that the recipe deleted, so Imlib2's configure left out its loader, and for a day no WebP picture opened. makeall had said so, in one line among hundreds: read each `gone:`, and tell a configure what you need by its name, `--with-webp`: then it stops.
 - What a recipe deletes, the program can still ask for. The first new gcc could link nothing, as `rm` had taken a script that it wanted. A recipe that changes a program starts it before it is installed, as gcc's, the X server's, Python's and Firefox's do.
 - By subject is too much: with the kernel's headers for firewalls went one that libnl's asked for, and `wpa_supplicant` could not be built. Search /usr/include too, and build again what a deletion could touch.
+- `headers` says that nothing asks for `expat_config.h`: Python does, which has one of its own in its source, and does not use it here.
+- X does not start without a drawing of the keyboard (`geometry`), though no program here shows one: its rules must name all five kinds (`xkb/maprules.c`), and an include that fails takes the keyboard along (tried 2026-12-31).
 - Name what goes, and not what stays, and read the list before you ask. Eighty of git's pages were to go as its plumbing, where git(1) counts 70, and the user was asked twice.
 - What runs on still asks for the old files: `sndiod` for ALSA's settings, each time it opens the card, and X for the keyboards, when one is plugged in. So those stay until the next start, whose check (`~/local/var/state/boot`) takes them away.
 - A path that moves can be in other programs too, as the keyboards' is in ScanTailor. Hide the old one from the program alone, by a mount in `unshare -m`, and see if it does as before.
@@ -115,7 +130,10 @@ Counted in files. Raise one again only if its reason no longer holds:
 - cmus's three plugins, in /usr/lib/cmus: they have the same six names inside, so to have them in the program would take a patch of all of them.
 - Firefox's gmp-clearkey: some sites play films by it, which need no key of Google's.
 - mesa's libraries (5), and libdril_dri.so in /lib/dri, X's second way to OpenGL, if glamor fails: see "`/lib`" above.
-- git's helpers (15, in /usr/lib/git-core): shell that git itself runs, and links to one program.
+- git's helpers (11, in /usr/lib/git-core): shell that git itself runs, and links to one program.
+- `gio-launch-desktop`, beside Firefox: GLib starts each program by it, and to do without takes a patch of GLib. `lessecho`: `less` calls it for each name after `:e`, and for Tab.
+- `hdparm`, for one setting of the disk that turns: the kernel has no file for it, and a program of ours in its place would be a file too.
+- X's list of other names for the locales (locale.alias), though most lead nowhere: a login that says `de_DE.utf8` is found by it.
 - NotoSansCJK-Bold: Firefox takes it for bold Chinese, Japanese and Korean. Libertinus Math: it alone has the letters of formulas, and without it Firefox draws boxes for them.
 - GNU's grep and sed, in /usr/lib/build: builds, and our recipes, use what POSIX's have not, as `sed -i`. bc is the kernel's and yours.
 - nasm: FFmpeg's recipe and mpv's both want it. egrep and md5sum, in /usr/lib/build: gcc's configure and zstd's makefile call them.

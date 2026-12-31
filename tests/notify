@@ -22,7 +22,7 @@ do	case $i in
 			s/if (!(new = receive()))/& poll(0, 0, 60),/' \
 			notify-send.c
 	esac | ${CC-cc} -O2 -D_XOPEN_SOURCE=700 -I/usr/include/freetype2 \
-		-o $T/$i -x c - -lImlib2 -lXft -lfreetype -lX11 -lm || exit
+		-o $T/$i -x c - -lImlib2 -lXft -lfreetype -lX11 -lpng || exit
 done
 
 for t in clicks ends absent leaving crossing screens odd
