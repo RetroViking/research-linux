@@ -23,7 +23,7 @@
 ^bsdtar( |$)	command -v bsdtar	it is tar here, that of libarchive, which opens every kind
 ^(nl|install|objcopy|getconf|md5sum|sha1sum|sha512sum|zstd)( [^=]|$)	command -v nl || command -v objcopy || command -v md5sum || command -v zstd	for builds alone, in /usr/lib/build; pr -tn for nl, cksum and sha256sum are in /bin, and tar --zstd and zcat do zstd
 ^/etc/mount .*(rbind| --[a-z])	! /etc/mount -o rbind f f && strings /etc/mount | grep -qx rbind	mount has no rbind, and no long options: /etc/mount -B -R for all of a tree, and -o bind for one directory
-^ps (-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
+^ps (-[aAdeflx]+ )*(-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time
 ^ls (-[^ ]+ )*-[a-zA-Z]*[CGmwxX]	ls -C f	ls has no columns: ls | pr -t -5
 v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf /usr/src/tests/v7/v7.tar.gz bin/head # v7/ask 'ls | head'	v7 has no head (sed 10q), nor cut, xargs, printf, env, id, seq: tests/v7/commands.md says what it has
