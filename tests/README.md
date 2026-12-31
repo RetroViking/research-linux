@@ -79,10 +79,11 @@ days. And PipeWire, BlueZ and D-Bus were trimmed, and then cleaned, a day before
 
 `muscle-memory` holds the ones found to do nothing, each as a pattern and the reason. `home/local/etc/claude/style <script>
 ...` looks for them, and for what else a program can see of [STYLE.md](../STYLE.md): lines over 80 columns, a comment that
-the shell reads or that breaks off inside a phrase, crowded options, a function used once or twice. A hook,
+the shell reads or that breaks off inside a phrase, crowded options, a function used once or twice. In C it sees the
+columns too, `sizeof` without its parentheses, and a header of which the file uses nothing. A hook,
 `home/local/etc/claude/tidy`, notes the files as each turn begins. Before a `git push`, it names those that changed since,
-asks whether the work is done as the global `CLAUDE.md` wants it, and runs `style` on the scripts: `recall` holds the push
-back for it, once, and the same push then goes through. As the turn ends, it asks about what changed after that, or was
+asks whether the work is done as the global `CLAUDE.md` wants it, and runs `style` on the scripts and the C: `recall` holds
+the push back for it, once, and the same push then goes through. As the turn ends, it asks about what changed after that, or was
 never pushed. Until 2026-12-29 it asked at the end alone, and a script with four faults had been pushed by then.
 [05-beautification](05-beautification.md) says how to find more habits, and what goes in. The hook also names each script in
 your `~/local` that lost its execute bit, which the copy in `home/local` has. And where the C of a command changed, in a

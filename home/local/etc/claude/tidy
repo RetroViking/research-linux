@@ -95,7 +95,11 @@ sed -n '
 		'#!'*sh,*|*/root/bin/*|*/etc/rc|*/build|\
 		*/profile|*/kshrc|*/aliasrc)
 			set -- "$@" "$i";;
-		*.[ch]|*.patch)	c=1
+		*.[ch])	c="$c$i
+";;
+		*.patch)
+			c="$c
+"
 		esac
 	done 2>/dev/null
 	if [ "$c" ]
@@ -121,16 +125,14 @@ sed -n '
 			if (s)
 				print "C changed: is its page still true?" s
 		}'
-	case $# in
-	0)	exit 2
-	esac
-	case $since in
-	this*)	echo
+	case $#,$since in
+	[1-9]*,this*)
+		echo
 		echo -n 'Scripts and recipes keep to this, whole, '
 		echo not only in the lines you changed:
 		sed '/^### The four mantles/,/^### 1\. /!d; /^### /d' \
 			/usr/src/STYLE.md
 	esac
-	${0%/*}/style "$@" | sed 60q
+	${0%/*}/style $c "$@" | sed 60q
 	exit 2
 }

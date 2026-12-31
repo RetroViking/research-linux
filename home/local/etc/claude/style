@@ -1,6 +1,70 @@
 #!/bin/sh
+: C, as suckless writes it, so far as a program can see that
+c='
+function say(n, why) { print FILENAME ":" n ": " why }
+# whether the file that is read uses a word that this header has
+function used(h,	l, n, w) {
+	if (h in seen) return 0
+	seen[h]
+	while ((getline l <h) > 0) {
+		if (l ~ /^#include <bits/) {
+			gsub(/.*<|>.*/, "", l)
+			if (used("/usr/include/" l)) return 1
+			continue
+		}
+		gsub(/__NEED_/, "", l)
+		gsub(/[^A-Za-z0-9_]+/, " ", l)
+		for (n = split(l, w, " "); n; n--)
+			if (w[n] in mine) return 1
+	}
+}
+{
+	s = $0
+	while (s ~ /\t/) {
+		n = index(s, "\t") - 1
+		sub(/\t/, substr("        ", n % 8 + 1), s)
+	}
+	if (length(s) > 80) say(FNR, length(s) " columns")
+	if (s ~ / $/) say(FNR, "a blank at its end")
+	# those of a .h are for who reads it
+	if (/^#include *</ && FILENAME ~ /c$/) {
+		sub(/.*</, "", s)
+		sub(/>.*/, "", s)
+		asks[++k] = s
+		at[k] = FNR
+	}
+	if (/^#include/) next
+	gsub(/"([^"\\]|\\.)*"|\047([^\047\\]|\\.)*\047/, "0", s)
+	gsub(/\/\*([^*]|\*[^\/])*\*\//, "", s)
+	if (note && !sub(/.*\*\//, "", s)) next
+	note = sub(/\/\*.*/, "", s)
+	if (s ~ /\/\//) say(FNR, "/* */ for a comment")
+	if (s ~ /sizeof[^(A-Za-z0-9_]/) say(FNR, "sizeof(x)")
+	if (s ~ /for \((int|size_t|char) /) say(FNR, "declared in the for")
+	if (s ~ /(^|[^A-Za-z0-9_])(if|for|while|switch)\(/)
+		say(FNR, "a blank after if, for, while and switch")
+	gsub(/[^A-Za-z0-9_]+/, " ", s)
+	for (n = split(s, w, " "); n; n--)
+		if (length(w[n]) > 2) mine[w[n]]
+}
+END {
+	n = split("int char void const unsigned long short struct extern" \
+		" else define static return signed for sizeof enum union" \
+		" typedef endif undef double float volatile ifdef ifndef" \
+		" size_t ssize_t NULL", w)
+	for (; n; n--) delete mine[w[n]]
+	for (n = 1; n <= k; n++) {
+		h = "/usr/include/" asks[n]
+		if ((getline s <h) < 0) continue
+		close(h)
+		split("", seen)
+		if (!used(h)) say(at[n], "nothing of <" asks[n] "> is used")
+	}
+}'
 for i
 do	case $i in
+	*.[ch])	awk "$c" "$i"
+		continue;;
 	*cmake)	more=`ls /usr/src/*/build /usr/src/*/*/build`;;
 	*)	more=
 	esac
