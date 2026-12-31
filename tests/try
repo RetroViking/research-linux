@@ -1,7 +1,7 @@
 #!/bin/sh
 T=`readlink -f ${1:-/usr/src/home/local/bin/try}`
 # on the disk, as /tmp is memory
-t=`mktemp -d -p $XDG_CACHE_HOME` || exit
+t=`mktemp -d $XDG_CACHE_HOME/try.XXXXXX` || exit
 trap 'rm -rf $t' 0
 trap 'exit 1' 1 2 15
 cd $t
@@ -42,6 +42,8 @@ is 'a command of /bin' /usr/bin/zsh \
 	$T zsh -c 'echo `readlink /proc/$$/exe`'
 is 'one that we have too' /usr/bin/bash \
 	$T bash -c 'echo `readlink /proc/$$/exe`'
+is 'its own files, where we have that directory too' '*wavpack*' \
+	$T cmus --plugins
 is 'one of /sbin' 'ip utility*' $T ip -V
 is 'a link to /usr/bin' 'bsdtar *' $T tar --version
 is 'a link by ..' 2?1 $T tac two

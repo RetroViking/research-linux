@@ -13,7 +13,7 @@ shift
 
 test -d $d/$w || (
 	mkdir -p $d
-	t=`mktemp -d -p $d` || exit
+	t=`mktemp -d $d/tmp.XXXXXX` || exit
 	trap 'rm -rf $t' 0
 	trap 'exit 1' 1 2 15
 	cd $t
@@ -56,12 +56,12 @@ test -d $d/$w || (
 	: from inside of another, our root is /ours
 	cd /ours 2>/dev/null || cd /
 	: ours first, as Alpine libraries lack names that ours have
-	for f in dev lib mnt proc sys tmp etc/* usr/lib/*
+	for f in dev lib mnt proc sys tmp etc/*
 	do	rm -rf $r/$f
 		ln -s /ours/$f $r/$f
 	done
 	: here what Alpine has stays
-	for f in usr/* usr/bin/*
+	for f in usr/* usr/bin/* usr/lib/* usr/include/*
 	do	ln -s /ours/$f $r/${f%/*}
 	done 2>/dev/null
 	mv $r $d/$w

@@ -2,7 +2,7 @@
 cd /usr/src
 # as makeall, or one dead server holds up all
 export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30
-T=`mktemp -d -p .`
+T=`mktemp -d ./tmp.XXXXXX`
 trap 'rm -rf $T' 0
 l=
 # all at once, as each waits for a server, and the kernel half a minute
