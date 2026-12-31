@@ -14,10 +14,10 @@ When both goals have been accomplished, then it is understood that: the hook wil
 
 ## Start here: the rules of 2026-12-27
 
-They are the user's, and each is in STYLE.md, where it is decided. The whole shell was put under them that day. `home/local/etc/claude/style` prints what a program can see of them, in all scripts and recipes in some eight seconds. `wp`, the user's own, is all that it should name:
+They are the user's, and each is in STYLE.md, where it is decided. The whole shell was put under them that day. `home/local/etc/claude/style` prints what a program can see of them, in all scripts, recipes and C in some eight seconds. `wp`, the user's own, is all that it should name:
 
 ```
-cd /usr/src; home/local/etc/claude/style install makeall cmake `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'`
+cd /usr/src; home/local/etc/claude/style install makeall cmake `git ls-files | grep '/build$'` `git ls-files cmd home root tests | xargs grep -l '^#!/bin/sh'` `git ls-files '*.[ch]'`
 ```
 
 What it cannot see is left to you, in what has been written since:
@@ -56,6 +56,10 @@ Where the first ones were (2026-12-23), in some 5,000 lines:
 
 ## Where to look
 
+- **What has just become ours.** No visit had read `cmd/ubase`, as its 3,950 lines came two hours after the last one of 2026-12-30. Its `stty` had 858, for what v7 did in 237: nine functions that only set bits, and a column of 14 flags by which a second pass over the table found the members of `sane` or `raw`. Now a combination is a line of the words that it stands for, and the program reads it as it reads yours. So where a function does nothing but set what a table names, or a flag says to which group a line belongs, the group is data too.
+- **Two programs that are one**, as `swapon` and `swapoff`: of the 54 lines of the second, 0 were not in the first. One name can be a link, and `basename(*argv)` says which was called.
+- **The include that nothing needs.** The rewrite of `ubase` had left 22 of them in 20 of its 25 programs, and gcc says nothing of it. `style` does now: it names a header of which no word stands in the file.
+- **A check that nobody hears.** Four tests printed what was wrong, and ended with 0 all the same. An import that nothing used, `sys`, showed it.
 - **All files of one kind, in one sitting.** Each of the 98 recipes was clean by itself, and `style` named nothing in them. Read one after the other, they said the same things again and again. What three do by hand is a rule that is missing. So is it where a page shows lines to copy: recipe(5) had the block for a library inside a program, and fourteen recipes had it, in one form or another.
 - **The one that needs it most** has the general rule already. The X server's recipe builds fourteen parts, by a loop of its own; the others had the short, special form. And ask of each exception what made it necessary: three recipes changed the `.pc` files of what they had just built, and all of it went once `pkg-config` itself knew the place.
 - **Reading a recipe beside `cmake`, and a script beside what calls it**, not alone: they share their variables' names.
@@ -81,6 +85,7 @@ What takes the place of a function:
 - **Where only the layout and the comments change**, `compare/layout` proves it, in a recipe word by word. bash's `declare -f` prints a function as the shell parsed it: it proved `install`, which nothing here could run then.
 - **Then read what was written, all the same.** Four mistakes passed every check, and only reading found them: a variable that `install` already used for the disk, `expr` answering 0 under `set -e`, a line broken inside `${n% *}`, and a stand-in that could not fail.
 - **An address**, asked by the old form and by the new one, side by side: seconds, and no build.
+- **A program that changes a state**, as `stty`: the old and the new get the same words, each on a terminal of its own that begins with the same random modes, and then the modes are compared too, not only what was printed. 12,000 in half a minute, as eight can wait side by side.
 - **A recipe**: `makeall -cmp`, for one or two packages of each kind. All of them at once take hours, and wait for the user's word: name the price first. For the large ones, [setup](README.md#a-recipe-up-to-its-build) builds the parts and runs the configure step: what meson then would compile was the same by the old recipe of mesa and by the new, line by line. Where a file differs that was built before the present compiler, make it by the old recipe with the compiler of today. And the recipe that changes the most is the first to build, however well it reads: libX11's, which no build had tried, would have stopped at its next release, twice over.
 - **Two models of one thing, fed the same random input**: sbase's `test` beside dash's, bash's and v7's own, on thousands of made-up expressions, took minutes, and found two bugs in dash. The test of `ksh` was written anew that way, 40,000 texts.
 
@@ -91,7 +96,16 @@ What takes the place of a function:
 - **A menu under test wrote to the real `/dev/rfkill`**, and Wi-Fi was off for 14 minutes. `compare/script` refuses now to write to anything real.
 - **Stand-ins that could not fail**: `ping` always answered, and a mounted disk stayed in the list, so half of the cases tested nothing, and said "the same". Look at what ran (`SHOW=1`), before you believe it. Nor is a tool of the same day to be believed at its word: `setup -c` called mesa's old recipe "set up" as soon as its first part was made.
 - **A check that is silent** because it asked about the wrong thing: that of the fonts' settings asked about the two that do nothing.
+- **A short line that weighs a lot.** In a static program, a function brings all that it calls: one `sscanf` made `stty` 14 KB larger, a third of it, and one `strdup` 5, as `malloc` came with it. So hold the size of what is built against the old one's too: `nm -S --size-sort` says what came (2026-12-31).
 - **A semicolon in a `:` comment** of `xinitrc`, which the shell would have run. `style` sees it.
+
+## Waits
+
+Asked on 2026-12-31, the first that matters most:
+
+- *First*: **a manner for Python.** It is the language of 25 of our files and of 4,600 lines, nearly all in `tests`, more than the shell of `cmake`, `makeall` and `install` with all the recipes. STYLE.md has not a word on it, and so each session wrote its own: a tab for each level in all of them, but `'` around a string in 18 and `"` in six, `%` in most and f-strings in four, and 566 lines over 80 columns, the longest of 157. What most do already is C's and awk's own way, and could be the rule: a tab, 80 columns, `'`, `%`, one statement a line. Then `style` would read it as it reads C. The price is some ten minutes of Claude's; that nothing has changed is proven by the parsed tree of each file, which must be the same but for the f-strings. Against it: nobody but Claude reads these.
+- *First*: **`pidof` can go**, 98 lines with its page. Until 2026-12-30 it knew what `pgrep` did not, a name of more than 15 letters, as the kernel cuts it there: `transmission-daemon` is all that asks for it, in `menu`, `transadd` and `watchlater`. Now `pgrep` is ours. Eight lines in `readproc` give it the name whole, from the command, and `ps` shows it whole as well. Against it: who types `pidof` from habit finds nothing.
+- *Last*: **`ld` can know what each of our joined libraries holds**, as it knows since 2026-12-28 what musl's libc does: that `-lbz2`, `-llzma` and `-lzstd` are in libz, `-lgif`, `-ljpeg` and `-lwebp` in libpng, `-lssl` and `-lcrypto` in libtls, X's names in libX11. Six recipes put the new name into a `configure` by `sed`, and dwm's and dmenu's by `conf`; recipe(5) has to tell a stranger of it, and a new package stops until somebody has remembered. It is some 15 lines more in a patch of ours, and binutils and those eight built again, for the round of the bloat tour. Against it: a `configure` left at auto would then find bzip2, GIF and the like in packages that do without today, so each has to be looked at once.
 
 ## Weighed, and left as they are
 

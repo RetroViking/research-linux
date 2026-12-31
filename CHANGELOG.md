@@ -184,6 +184,12 @@ A mended fault is no growth, unless it brought a new way to find faults.
   itself. Read in one sitting, they said the same things again and again: an address was written
   twice, 52 times, and 58 libraries were built in three ways. Now a `*` in an address, `part` and
   `whole` say it.
+- **A word of `stty` is other words of `stty`** (2026-12-31). `sane`, `raw` and 40 more were nine
+  functions, and a column of flags that said which bits belong to each, in 858 lines. Now each is a
+  line of text, such as `nl`, which is `-icrnl -onlcr`, and the program has 537. So a new one is a
+  line, and one reads there what it does.
+- **C is read before it is pushed, as the shell is** (2026-12-31). The hook saw scripts alone, and our
+  C had 23 headers of which it used nothing. Now it names those, and what else a program can see.
 - **`makeall` is one road** (2026-12-27). It had 37 functions, and has 17. Each phase stands once,
   in its order. Written out so, it showed a fault that the names had hidden.
 - **A comment is there to stop a hand, and for nothing else** (2026-12-22 to 28). 479 lines of them
