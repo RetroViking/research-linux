@@ -3,62 +3,63 @@
 # does, and which one other header alone does, so that it is a piece of that one
 import collections, glob, os, re
 
-os.chdir("/usr/src")
+os.chdir('/usr/src')
 # FreeType's have a second name each, as FT_GLYPH_H
 line = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*'
 	rb'(?:([<"])([^>"\n]+)[>"]|(FT_\w+_H))', re.M)
-second = dict(re.findall(rb"#define\s+(FT_\w+_H)\s+<([^>]+)>",
-	open("/usr/include/freetype2/freetype/config/ftheader.h", "rb").read()))
+second = dict(re.findall(rb'#define\s+(FT_\w+_H)\s+<([^>]+)>',
+	open('/usr/include/freetype2/freetype/config/ftheader.h', 'rb').read()))
 def names(f):
-	for q, n, m in line.findall(open(f, "rb").read()):
-		yield q == b'"', second.get(m, n).decode("latin-1")
+	for q, n, m in line.findall(open(f, 'rb').read()):
+		yield q == b'"', second.get(m, n).decode('latin-1')
 
-V = max(glob.glob("/lib/gcc/*/*/include"))
-places = ["/usr/include/c++", "/usr/include", V] + \
-	glob.glob("/usr/include/*2") + ["/usr/include/" + d for d in
-	("harfbuzz", "fribidi", "libdrm")]
+V = max(glob.glob('/lib/gcc/*/*/include'))
+places = ['/usr/include/c++', '/usr/include', V] + \
+	glob.glob('/usr/include/*2') + ['/usr/include/' + d for d in
+	('harfbuzz', 'fribidi', 'libdrm')]
 
 own = {}
-for l in glob.glob("*/files") + glob.glob("*/*/files"):
+for l in glob.glob('*/files') + glob.glob('*/*/files'):
 	for f in map(str.strip, open(l)):
-		if f.startswith(("/usr/include/", V)) and os.path.isfile(f):
+		if f.startswith(('/usr/include/', V)) and os.path.isfile(f):
 			own[f] = l[:-6]
 
 def find(name, beside):
 	for d in beside + places:
-		if (f := os.path.normpath(d + "/" + name)) in own:
+		if (f := os.path.normpath(d + '/' + name)) in own:
 			return f
 
 # in the order of their inodes, which on a disk that turns takes a third
-kinds = set("""c cc cpp cxx C h hh hpp hxx S l y m in inc ac m4 build py
-	configure""".split())
+kinds = set('''c cc cpp cxx C h hh hpp hxx S l y m in inc ac m4 build py
+	configure'''.split())
 todo, mine, deps = [], collections.defaultdict(set), {}
-for d in glob.glob("*/src") + glob.glob("*/*/src"):
-	deps[d[:-4]] = " ".join(re.findall(r"^deps='?([^'\n]*)",
-		open(d[:-3] + "build").read(), re.M)).split()
-	for at, _, l in os.walk(d) if d != "sys/src" else ():
+for d in glob.glob('*/src') + glob.glob('*/*/src'):
+	deps[d[:-4]] = ' '.join(re.findall(r"^deps='?([^'\n]*)",
+		open(d[:-3] + 'build').read(), re.M)).split()
+	for at, _, l in os.walk(d) if d != 'sys/src' else ():
 		for f in l:
-			if f.split(".")[-1] in kinds:
-				f = at + "/" + f
+			if f.split('.')[-1] in kinds:
+				f = at + '/' + f
 				todo.append((os.lstat(f).st_ino, f))
-				n = f.split("/")
+				n = f.split('/')
 				for i in 1, 2, 3:
-					mine[d[:-4]].add("/".join(n[-i:]))
+					mine[d[:-4]].add('/'.join(n[-i:]))
 asked = collections.defaultdict(set)
 for _, f in sorted(todo):
 	if os.path.isfile(f):
-		p = f.split("/src/")[0]
+		p = f.split('/src/')[0]
 		for q, n in names(f):
-			# mupdf asks for the FreeType that it brings, but ffmpeg,
+			# mupdf asks for the FreeType that it brings,
+			# but ffmpeg,
 			# which has a tls.h too, for that of LibreSSL
 			if n not in mine[p] or not q and any((g := find(n, []))
-				and own[g].endswith("/" + d) for d in deps[p]):
+				and own[g].endswith('/' + d) for d in deps[p]):
 				asked[n].add(p)
 
 want, users = set(), collections.defaultdict(set)
 for n, who in asked.items():
 	for d in places:
-		f = os.path.normpath(d + "/" + n)
+		f = os.path.normpath(d + '/' + n)
 		if f in own and who - {own[f]}:
 			want.add(f)
 for f in own:
@@ -68,16 +69,16 @@ for f in own:
 
 # C's own names, and C++'s, are for whoever may ask one day
 def standard(f):
-	return own[f] == "lib/musl" and "/bits/" not in f or \
-		re.fullmatch(r"/usr/include/c\+\+/[^/]*", f)
+	return own[f] == 'lib/musl' and '/bits/' not in f or \
+		re.fullmatch(r'/usr/include/c\+\+/[^/]*', f)
 
-print(len(todo), "sources,", len(own), "headers")
-for what, n in ("no source here asks for", 0), ("one other alone asks for", 1):
+print(len(todo), 'sources,', len(own), 'headers')
+for what, n in ('no source here asks for', 0), ('one other alone asks for', 1):
 	l = collections.defaultdict(list)
 	for f in sorted(own):
 		if not standard(f) and f not in want and len(users[f]) == n:
-			l[own[f]].append(f.replace("/usr/include/", "")
-				.replace(V, "gcc"))
-	print(f"\n{sum(map(len, l.values()))} that {what}:")
+			l[own[f]].append(f.replace('/usr/include/', '')
+				.replace(V, 'gcc'))
+	print('\n%d that %s:' % (sum(map(len, l.values())), what))
 	for p, x in sorted(l.items(), key=lambda x: -len(x[1])):
-		print(p, len(x), ":", *x)
+		print(p, len(x), ':', *x)
