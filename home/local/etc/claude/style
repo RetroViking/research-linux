@@ -51,7 +51,7 @@ do	case $i in
 	# others call those of these: you, the lessons, the tests, a recipe
 	# and a recipe can replace two of cmake
 	END {
-		if (f ~ /(rc|learn|sandbox|fit)$/) exit
+		if (f ~ /(rc|learn|sandbox|fit|hidden|env)$/) exit
 		delete at["build"]
 		delete at["up"]
 		b = "(then|do|else|if|while|until|trap)[ \t]"
