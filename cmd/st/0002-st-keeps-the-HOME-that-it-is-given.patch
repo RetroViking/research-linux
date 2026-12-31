@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 12:06:26 +0200
+Subject: [PATCH] st keeps the HOME that it is given
+
+It took the one of /etc/passwd each time, so that a program under test, on a
+screen and in a home of its own (tests/hidden), had the real one again inside st.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ st.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/st.c b/st.c
+index 61b7668..fa47a3b 100644
+--- a/st.c
++++ b/st.c
+@@ -717,7 +717,7 @@ execsh(char *cmd, char **args)
+ 	setenv("LOGNAME", pw->pw_name, 1);
+ 	setenv("USER", pw->pw_name, 1);
+ 	setenv("SHELL", sh, 1);
+-	setenv("HOME", pw->pw_dir, 1);
++	setenv("HOME", pw->pw_dir, 0);
+ 	setenv("TERM", termname, 1);
+ 	setenv("COLORTERM", "truecolor", 1);
+ 
