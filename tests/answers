@@ -1,6 +1,6 @@
 #!/bin/python3 -I
-# state: the letters that were told, and how each of yours on GitHub stood
-import email, email.policy, glob, json, os, re, subprocess, time, urllib.request
+# state: the letters that were told, and when each on GitHub last changed
+import email, email.policy, glob, json, os, re, subprocess, time, urllib.parse, urllib.request
 
 state = os.path.expanduser("~/local/var/state/answers")
 try:
@@ -34,14 +34,18 @@ for t in re.split(r"^From .*\n", box, flags=re.M)[1:] if titles else []:
 if time.time() - old["asked"] > 3600:
 	new["asked"] = time.time()
 	o = subprocess.run(["git", "-C", "/usr/src", "remote", "get-url", "origin"], capture_output=True, text=True).stdout
-	name = re.search(r"github\.com[/:]([^/]+)/", o)
+	me = re.search(r"github\.com[/:]([^/]+)/", o)
 	try:
-		q = "https://api.github.com/search/issues?per_page=100&q=author:" + name[1]
-		for i in json.load(urllib.request.urlopen(q, timeout=4))["items"]:
-			u, merged = i["html_url"], (i.get("pull_request") or {}).get("merged_at")
-			new["hub"][u] = [merged and "merged" or i["state"], i["comments"]]
-			if old["hub"].get(u, new["hub"][u]) != new["hub"][u]:
-				say.append("%s: %s, %d comments: %s" % (u, *new["hub"][u], i["title"]))
+		# by your name in the text, as GitHub's own mentions: missed one for hours
+		for q in "author:" + me[1], '"@%s" -author:%s' % (me[1], me[1]):
+			q = "https://api.github.com/search/issues?per_page=100&q=" + urllib.parse.quote(q)
+			for i in json.load(urllib.request.urlopen(q, timeout=4))["items"]:
+				u, who, at = i["html_url"], i["user"]["login"], i["updated_at"]
+				new["hub"][u] = at
+				# a new one of yours is no answer, nor is any that the first look finds
+				if old["hub"].get(u, at if who == me[1] or not old["asked"] else "") != at:
+					merged = (i.get("pull_request") or {}).get("merged_at")
+					say.append("%s, by %s: %s, %d comments: %s" % (u, who, merged and "merged" or i["state"], i["comments"], i["title"]))
 	except (OSError, ValueError, KeyError, TypeError):
 		pass
 
