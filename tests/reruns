@@ -92,8 +92,8 @@ start = r"""(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|xargs|e
 new = collections.defaultdict(list)
 known = {c for c, note in zip((c for c, r in ran), notes(c for c, r in ran)) if note}
 for command, result in ran:
-	# nor is what this tool has printed a new mistake
-	if "reruns" in command:
+	# nor is what this tool has printed a new mistake, nor what a test got
+	if "reruns" in command or re.search(r"wanted: .*\n\W*t?got: ", result):
 		continue
 	for m in odd.finditer(result):
 		name = re.compile(start + re.escape(m[m.lastindex]) + r"(\s|$)")
