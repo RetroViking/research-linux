@@ -19,6 +19,7 @@ saved, or to a twentieth if that was darker.
 It gives each disk the bfq scheduler,
 keeps a spinning one from parking its heads while in use,
 and has the kernel stop it before the power goes off.
+When a disk is pulled out while it is mounted, its directory is free again.
 For each network card it starts sdhcp, which asks for an address,
 and sets the clock with
 .IR rdate (8)

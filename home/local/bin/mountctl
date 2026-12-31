@@ -93,13 +93,16 @@ case $pick in
 	if doas mount "$dev"
 	then	notify-send '💾 Device Mounted' "$dev mounted"
 		exit
-	fi;;
+	fi
+	: not over another disk, nor over one below it
+	grep -q ' /mnt[ /]' /proc/mounts || to=/mnt;;
 📱*)	notify-send '❗ Note' \
 		'Remember to allow file access on your Android now.'
 esac
 
-to=`find /mnt $HOME ! -path /mnt ! -path "$HOME" -prune -type d \
-	-exec empty {} \; -print 2>/dev/null |
+test "$to" ||
+to=`find $HOME ! -path "$HOME" -prune -type d -exec empty {} \; \
+	-print 2>/dev/null |
 	dmenu -i -p 'Mount this device where?'`
 test "$to"
 if [ ! -d "$to" ]

@@ -126,6 +126,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **What is new comes to you** (2026-12-30). `cron` brings the letters each hour, and the bar shows
   an envelope. On Saturday a letter says what `makeall` would update, because nobody types `makeall`
   by habit.
+- **A disk goes to /mnt, and nobody asks where** (2026-12-31). The menu asked each time, and never named
+  /mnt, which is there for this. And a disk that was pulled out kept its directory until the next start.
+  Now one choice mounts it, and a disk that is gone lets go by itself.
 
 ## 04: less
 

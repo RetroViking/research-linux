@@ -12,7 +12,7 @@ The doctor looks for what is broken. This one looks for what works, but only bec
 
 ## Waits
 
-- *First*: **a disk goes to /mnt at once, and `mountctl` asks where only if something is there already** (2026-12-31). [hier(7)](../root/usr/man/man7/hier.7) keeps /mnt empty for a disk that comes and goes, but the menu names only the empty directories of the home. Nobody saw it, as the home's partition was mounted on /mnt until that day. It is some three lines around its `to=`, not tried yet. Against it: the first disk would not ask, and the second would.
+Nothing waits here: what was asked on 2026-12-31 is done, or stands under "Weighed".
 
 ## How to look
 
@@ -149,6 +149,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 | plug in headphones | the speakers go quiet* |
 | plug in a USB headset | the sound goes to it at once, and back when it is pulled out; its microphone is off, as the laptop's (tried in QEMU, 2026-12-31) |
 | plug in a disk, a stick, a card, a phone | Super+Shift+Z mounts FAT, exFAT, NTFS, ext4, an ISO, a card with its lock on and Android, and says when it can't |
+| pull out a disk without unmounting it | what was not yet written is lost, and its directory is free for the next one, since 2026-12-31 (tried in QEMU); before, it stayed taken until the next start |
 | open a file from someone | `mupdf` shows PDF, EPUB and Word's; that nothing opens the rest is said, since that day |
 | read a page in another script | letters, since that day, but for Tibetan; they were boxes |
 | watch Netflix | not possible, and the README says why |

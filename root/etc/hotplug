@@ -3,7 +3,13 @@ case $ACTION,$SUBSYSTEM in
 *,bluetooth)
 	exec pkill -35 status;;
 remove,net)
-	exec pkill -f "/(sdhcp|wpa_supplicant) .*$INTERFACE"
+	exec pkill -f "/(sdhcp|wpa_supplicant) .*$INTERFACE";;
+remove,block)
+	# pulled out while mounted, a disk would keep its directory
+	# -l, as a terminal may be there, and nothing is left to write to
+	for i in `sed -n "s|^/dev/$DEVNAME \([^ ]*\) .*|\1|p" /proc/mounts`
+	do	/etc/umount -l "`printf %b "$i"`"
+	done
 esac
 
 case $SUBSYSTEM in

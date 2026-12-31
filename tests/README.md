@@ -344,7 +344,8 @@ found no `init`, and alone it did (2026-12-28). It is probably the disk, on whic
 
 A device that comes and goes while X runs needs a second monitor of QEMU's, on a socket, to which one writes `device_add` and
 `device_del`. The computer inside says when, as it reaches this one at 10.0.2.2: `curl http://10.0.2.2:8123/plug`, to some ten
-lines of Python's `http.server` here. So a USB headset was tried on 2026-12-31, and what it had heard was in a file:
+lines of Python's `http.server` here. Keys go the same way, by `sendkey`: the first one of `xdotool` did not reach `dwm`. So a
+USB headset was tried on 2026-12-31, and what it had heard was in a file:
 
 ```
 QEMU='-device qemu-xhci,id=xhci -audiodev none,id=n -global hda-duplex.audiodev=n -audiodev wav,id=u,path=/tmp/heard.wav
