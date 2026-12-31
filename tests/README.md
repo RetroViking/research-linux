@@ -306,6 +306,16 @@ found no `init`, and alone it did (2026-12-28). It is probably the disk, on whic
 `QEMU` holds more options for QEMU. What `hotplugd` and its scripts say goes to the console, which X covers:
 `/etc/hotplugd 2>/hot &` in the copy's `rc` keeps it.
 
+A device that comes and goes while X runs needs a second monitor of QEMU's, on a socket, to which one writes `device_add` and
+`device_del`. The computer inside says when, as it reaches this one at 10.0.2.2: `curl http://10.0.2.2:8123/plug`, to some ten
+lines of Python's `http.server` here. So a USB headset was tried on 2026-12-31, and what it had heard was in a file:
+
+```
+QEMU='-device qemu-xhci,id=xhci -audiodev none,id=n -global hda-duplex.audiodev=n -audiodev wav,id=u,path=/tmp/heard.wav
+	-chardev socket,id=m,path=/tmp/mon,server=on,wait=off -mon chardev=m' uml/vm 'curl http://10.0.2.2:8123/plug'
+device_add usb-audio,id=h,audiodev=u,bus=xhci.0
+```
+
 Two screens want a graphics card that our kernel does not know, QEMU's `virtio-vga`. So copy `sys/obj` to `sys/obj2`, add
 `CONFIG_VIRTIO_MENU`, `CONFIG_VIRTIO_PCI` and `CONFIG_DRM_VIRTIO_GPU` to the config, and make `bzImage` there as `sys/build`
 does, `libelf` first: two minutes. In the copies of `hotplug` and `menu`, `-Virtual-1*` stands for `-eDP-*`, the laptop's own.

@@ -163,6 +163,19 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **A command that fails here does not run** (2026-12-27). Claude typed GNU's options from habit,
   wrote itself a note, and typed them again the next day. Now a hook stops the command, and says
   what to type.
+- **A trial never reaches your screen** (2026-12-31). Claude had started a hidden one by hand 181 times
+  in a week, by some eight lines from memory. Trials had once hidden your terminal, played a book
+  aloud, and put messages on your screen. Now `. tests/hidden` is one line. It gives a screen, a home
+  and silence, and all of it goes as that shell ends.
+- **A habit ends where its tool is given** (2026-12-31). A hook refused `sed -i` and its like 83 times in
+  four days, and each day it was typed again. GNU's `sed` was on the disk all along, for builds. Now what
+  Claude types itself has it, and scripts still get the system's.
+- **A new computer gets nothing that was only tried** (2026-12-31). What was built went to GitHub at
+  once, and from there to each new computer. Now it waits until git has its recipe. And `makeall -cmp`
+  is the first step for a new program: it builds it, and installs and sends nothing.
+- **The kernel knows where its root is** (2026-12-31), as v7's did. Only the firmware said it, by an
+  entry that it can lose, and then nothing started without the ISO. Now it is built in, from the line
+  of / in /etc/fstab, and a copy of the kernel lies where every firmware looks.
 - **What is noted twice is mended** (2026-12-30). Claude had 96 notes, 43 of them the report of a
   day. Their list no longer fitted into a session, and what they warned of came back all the same:
   `makeall` was changed while it ran, 13 days after the first note against it. Now `makeall` allows

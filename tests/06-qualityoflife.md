@@ -12,22 +12,23 @@ Test 05 looks for what is broken. This one looks for what works, but only becaus
 
 ## Waits
 
-- *First*: **the first Firefox of the day** (2026-12-30). It takes 14 seconds to show a page, and 2.4 once its files are in memory: the arm of the disk is what is slow. X with a terminal takes 1.8, and 0.2 from memory. The disk is idle while one types the name and the password. One line more at the end of /etc/rc would read those files then, 456 MB in 9.5 seconds:
-
-  ```
-  cat /bin/X* /bin/dwm /bin/st /lib/*.so* /usr/lib/font/Noto* /usr/lib/firefox/*.so* /usr/lib/firefox/*.ja \
-  	/usr/lib/firefox/browser/*.ja >/dev/null &
-  ```
-  Tried on a hidden screen, from a cold disk: with a login after 8 seconds Firefox took 4, and after 3 seconds 9. It runs once, and ends. v7 did the same for its compiler, by the sticky bit. Against it speaks the user's rule, that nothing needless starts by itself, and that a login within the first second takes 4 seconds, not 2, as the two share the disk. An SSD would do more than this, for every program and every build, without a line. Shall the line go in?
-- *First*, as it goes with the next build of musl: **a name asked for with no network** (2026-12-30). With the Wi-Fi off, each program that looks up an address waits 5 seconds before it says so: `mail`, `git`, `curl`. The kernel answers at once that the question cannot leave, but musl does not look, and waits for a reply. Some five lines in its `res_msend.c` mend this for all of them. Tried on a copy: 5.01 seconds became 0.00, and with a network nothing changed. Against it: one more patch to carry, and for good, as its makers take nothing that an AI wrote ([REFERENCES.md](../REFERENCES.md), "To send a patch"), unless they mend it themselves, as a like case in 2022; and 9 minutes for musl; a static program has it only once it is built again. And whoever asks just as the Wi-Fi comes back gets a no at once, where today musl asks again after 2.5 seconds, and can get through. Shall it go in?
-
-- *First*: **`cmake` and a package that is new** (2026-12-31, seen by a Claude that knew nothing of the system). It waits only for a session with room for `compare/makeall` and `compare/cuts`. Three faults: `./cmake cmd/x 'refs/heads/master <older commit>'`, the very form that `-n` prints, builds the newest and files it under the older one, where the commit alone does as told; `-cmp` of a package that was never installed ends in an error of `sort`, and deletes what it built, where it would be the best first step, as it installs and sends nothing; and a program that comes out dynamic though its recipe says `static=musl` is not named. And one question for the user: `up` sends a package to the public release before its recipe is committed, or has been tried, and `install` then puts it on every new computer. Shall it wait until git knows the recipe?
+Nothing waits here: what was asked on 2026-12-31 is done, or stands under "Weighed".
 
 ## How to look
 
 1. Start from what really happened, not from what could. Read `git log` since this test's last line in `log`, what waits in the other files, above all in [07](07-cleanup.md) (what needs a device is something we have to remember), and bugreports.md. List each time that something was done by hand, was done twice, stopped a run, or was found by the user rather than by the system. For each: what would have made it unnecessary, or told us sooner? Causes shared by several come first. Most of all, read what the user typed: their messages to Claude since then (`~/.claude/projects/*/*.jsonl`), and the history of their shell. What they ask each time is a cost, and so is what they never do. Nearly each session had begun with `/effort` and its slider, as `max` holds for one alone. Then count what the system itself says again and again: `makeall` said 79 times in three days that a program must start again, mostly of files that had not changed.
 2. Then do each job below as a stranger would, with only the README. Count the commands, the decisions, and the waits.
-3. Then leave the list. It holds what we know already, and the best find is a cost so familiar that nobody sees it as one. What do we do every week? What do we wait for? What must we remember? What do we explain to each other again and again? What needs no thought at all on Arch, Alpine, KISS, oasis or OpenBSD, but does here?
+3. Count what repeats, as nobody notices it: the transcripts have each command, its time, and its price in tokens. Four counts, on 2026-12-31, each by some 40 lines of Python in 10 seconds:
+
+   | Counted since 12-24 or 12-27 | What it showed | What came of it |
+   |---|---|---|
+   | which lines and programs Claude types again and again | an X server started by hand 181 times | [`tests/hidden`](README.md#a-screen-that-nobody-sees) |
+   | what the hook refuses most | 83 of 277 were `sed -i` and its like | GNU's `sed` for what Claude types itself |
+   | what is waited for in the foreground | 282 minutes of 19 hours, to see how far a job is | the hook refuses such a `sleep` |
+   | the tokens of each call (`usage`), by the prices of platform.claude.com | 59% went into reading the conversation again, 508,000 tokens on average | nothing: see "Weighed" |
+
+   A script for that uses `multiprocessing` with `get_context('fork')` alone: since Python 3.15 another start makes workers without end.
+4. Then leave the list. It holds what we know already, and the best find is a cost so familiar that nobody sees it as one. What do we do every week? What do we wait for? What must we remember? What do we explain to each other again and again? What needs no thought at all on Arch, Alpine, KISS, oasis or OpenBSD, but does here?
 
 A fix takes a step away. A script, an option or a page that one of us must remember to use adds one: make the next ordinary run (makeall, install, rc) do the work, or say what's wrong. Checks belong where something changes on its own, such as a release or a download, not against our own typos. And makeall has to stay small enough to hold in mind whole: a rare nuisance that takes 30 lines to prevent is better left, and written down here as left.
 
@@ -45,9 +46,9 @@ An example. Four notes, in Claude's memory and in test 01, said how to get aroun
 
 ## What Claude types twice
 
-Claude knows GNU's tools best, and types their options here from habit. It also searched whole trees, resolved to search less, and began again in the next session. `slips` has each such form, and each such tree, and a hook refuses the command: [README.md](README.md#commands-that-fail-here) says how. From 2026-12-27 to 12-30 it refused 260 of 5,990 commands, most of all `sed -i`, and options of GNU's `grep` in scripts, and two of them wrongly.
+Claude knows GNU's tools best, and types their options here from habit. It also searched whole trees, resolved to search less, and began again in the next session. `slips` has each such form, and each such tree, and a hook refuses the command: [README.md](README.md#commands-that-fail-here) says how. From 2026-12-27 to 12-31 it refused 277 commands, most of all `sed -i`. Refusing did not end that habit: the same forms came back each day. What ended it is that Claude's own shell has GNU's `sed` now. So where a refusal comes back, ask if the tool can be given, before the habit is fought.
 
-1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures and the slow searches that `slips` doesn't know, and the lines of `slips` that are no longer true. Then type one on purpose, `date +%N`, and see it refused: the hook reads what Claude Code sends it, and that can change without a word.
+1. Run `./reruns`. It reads all that Claude ran since this test's last line in `log`, and prints the failures and the slow searches that `slips` doesn't know, and the lines of `slips` that are no longer true. Then type one on purpose, `date +%N`, and see it refused, and `type sed`, which must be a function: Claude Code calls the hook and reads `claude/env`, and that can change without a word.
 2. Read Claude's memory (`~/.claude/projects/*/memory`) for commands that did something else than expected, and for what it only says to beware of. A note stops nobody: that `makeall` must not be changed while it runs was noted on 2026-12-17 and again on the 27th, and it was done twice on the 30th. Since then `sh` reads all of it before it begins, by two braces.
 3. Of each, ask where it begins. If v7 or POSIX has the form, our tool falls short: mend it. If not, it's a habit, and gets a line in `slips`. Then the note goes from memory, and so does one that is no longer true.
 4. Read what the hook refused, too. A wrong refusal is its worst fault, as it teaches Claude to go around it. Mend the pattern, and give `recall` the commands of old transcripts again, each as the JSON that the hook gets.
@@ -135,7 +136,7 @@ Gone through on 2026-12-25, by reading the kernel's options and our scripts. Wha
 | plug in a mouse or a keyboard | works* |
 | join them by Bluetooth | not possible, and the menu and `man btd` say so |
 | plug in headphones | the speakers go quiet* |
-| plug in a USB headset | nothing happens: see "Known" |
+| plug in a USB headset | the sound goes to it at once, and back when it is pulled out; its microphone is off, as the laptop's (tried in QEMU, 2026-12-31) |
 | plug in a disk, a stick, a card, a phone | Super+Shift+Z mounts FAT, exFAT, NTFS, ext4, an ISO, a card with its lock on and Android, and says when it can't |
 | open a file from someone | `mupdf` shows PDF, EPUB and Word's; that nothing opens the rest is said, since that day |
 | read a page in another script | letters, since that day, but for Tibetan; they were boxes |
@@ -168,13 +169,13 @@ What archinstall asks, gone through on 2026-12-23:
 | graphics driver | finds: where the packed mesa does not know the card, it builds one that does, since 2026-12-30 |
 | network | takes the ISO's Wi-Fi networks; each network card that is there asks for an address, by `hotplug` |
 | time zone | asks, since 2026-12-28 |
-| keyboard | assumes the US layout; the README has five lines for X, tried with a German one on 2026-12-30 |
-| host's name | assumes `machine` |
-| swap | assumes 8 GB, whatever the memory |
+| keyboard | takes the US layout, as the console has no other; for X, five lines in /etc/xorg.conf, which `makeall` keeps since 2026-12-31 |
+| host's name | not worth asking: only the login's prompt and the router's list show `machine` |
+| swap | not worth asking: 8 GB let a small computer build, and do no harm to a large one |
 | language | English, as musl has no other |
 | mirrors, bootloader, kernels, desktop, applications, clock | not worth asking: there is one of each, and that is the system |
 
-Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest, from the top, need not wait for a second computer: `sys/fit` can be run on the notes of any, such as an `lsmod` that somebody has posted, and two clones of the repo do for two computers. Three rows say "assumes", from five, and that number should fall.
+Until 2026-12-25 a desktop with a cable installed, and then had no network. The rest, from the top, need not wait for a second computer: `sys/fit` can be run on the notes of any, such as an `lsmod` that somebody has posted, and two clones of the repo do for two computers. Of the five rows that said "assumes", the last is the keyboard of the console. Whoever types `loadkeys de` on the ISO would set passwords there that the new console cannot take: since 2026-12-31 `install` types `loadkeys us` first. The cure for good: a program of some 25 lines that gives the console the map which `loadkeys -b` writes on the ISO.
 
 ## Time
 
@@ -186,23 +187,23 @@ Check that each still holds, and delete it once it's mended or decided against. 
 
 - Nobody ran `makeall` by habit, so updates, those of security too, came only when a session of Claude's named a package. On 2026-12-30 it was still not once in the 2,833 lines of the user's shell. The entry for bedtime of Super+Shift+Q waits until `makeall` can be left alone, so Claude runs it. Since that day a letter says on Saturdays what is new, by `/usr/lib/updates`: see if it comes, and what follows it.
 - Each patch that upstream takes is one that we never mend again: [07](07-cleanup.md) sends them.
-- Two computers can follow one repository since 2026-12-30: `/etc/drivers` was the last thing that they shared, and mesa's recipe finds the card. What another one may lack is still in hier(7), as `/etc/brightness` or `/dev/rfkill`, and `hier` names it there each time. `git pull --rebase` brings an installed computer the repo's later changes, patches too, but `makeall` then builds a package whose recipe or patch changed only when it is named, and the README doesn't say how to follow. For the patches, `makeall.saved` in the git of each `src` holds the sum of those that it was built with, so some four lines would see a change.
+- Until 2026-12-31 a session of Claude's began in ~/projects/distro, which is no repository, and the check of its commands held each push to /usr/src once: 264 of 325 such answers in eight days. By Claude Code's manual it trusts the repository in which a session starts, so the user's `rl` starts in /usr/src now. See if it has ended: `Repeat the identical`, in the transcripts.
+- Two computers can follow one repository since 2026-12-30: `/etc/drivers` was the last thing that they shared, and mesa's recipe finds the card. What another one may lack is still in hier(7), as `/etc/brightness` or `/dev/rfkill`, and `hier` names it there each time. `git pull --rebase` brings an installed computer the repo's later changes, patches too, but `makeall` then builds a package whose recipe or patch changed only when it is named, and the README doesn't say how to follow. For the patches, `makeall.saved` in the git of each `src` holds the sum of those that it was built with, so some four lines would see a change. The turns are the place for it: they build again what was built longest ago, and could begin with what has changed since, where a break is likeliest. But `cmake` writes the patches after `time`, so the dates do not say it (2026-12-31).
 - Two of ours stand on what moves. `films` is built on Python's `http.server`, and Python takes parts out of its library: `cgi` is gone, and so is a class of `http.server` itself, though not the one we use. `install` learns which firmware a computer needs from the kernel's log.
-- An installed disk is tied to its computer: it starts only through the entry in the firmware there, which holds the `root=`. The disk itself is found by the numbers of its partitions since 2026-12-30; before, one that the ISO called `sdb`, as the stick was `sda`, was waited for for ever once the stick had gone. The kernel as `/boot/efi/boot/bootx64.efi`, which any firmware starts unasked, with its `root=` in `CONFIG_CMDLINE`, would need none (2026-12-23).
-- The Wi-Fi menu gives a card 3 seconds to look around, enough for this one, with one band. One with three needs some 8, so the list would miss networks until it is opened again (seen on a pretend card, 2026-12-27).
 - A network with WPA3 alone cannot be joined, and the menu says so. Most routers and phones still take WPA2 beside it. Probably the cure, not tried: `wpa_supplicant` with LibreSSL (`CONFIG_TLS=openssl`, `CONFIG_SAE=y`) in the place of its own cryptography, SAE in the menu, and a case in `wifi`.
 - Two of twelve large sites give newsraft no feed: politico.eu, where Cloudflare wants a browser that runs its JavaScript, and reddit, which answers "too many requests". Cloudflare lets newsraft through elsewhere, by its own name. newsraft takes a feed from any command, `$(command)` in `feeds`, as `mdlrss` does, so it will take whatever gets through one day (2026-12-29).
-- A USB headset does nothing: it needs `-F rsnd/2` before `-F snd,1/0` in xinitrc, and `pkill -HUP -x sndiod` in `hotplug`, at `snd/controlC*`.
 - A card of Intel's newer than Haswell wants LLVM, to build its driver: `install` then says that mesa failed. It asks the packed mesa for the card by a C program of three lines, and `MESA_LOADER_DRIVER_OVERRIDE=radeonsi` has mesa take this card for one of AMD's, so both answers were tried here. But no other card has been; `intel-vaapi-driver` decodes only video of that age.
 - Python 3.16 comes in October 2027, and does not see what 3.15 had: type `pypi`, alone, for the programs that it got. pip can compile no module in C since Python's headers went (2026-12-28), so `cffi`, which `yt-dlp`'s `curl_cffi` needs, must have a wheel for 3.16 by then: `python3 -m ensurepip --user`, then `pip3 install --user curl_cffi`.
 - After the install, nothing says that a device has no driver, though the kernel knows: those in `/sys/bus/pci/devices` and `/sys/bus/usb/devices` with no `driver` link. `sys/fit` finds drivers only from the ISO's notes. (Here the webcam and Intel's MEI have none on purpose, and the kernel has none for the fingerprint reader.)
 
 Weighed, and left as they are:
 
+- The first Firefox of the day takes 14 seconds to show a page, and 2.4 once its files are in memory: the disk is slow. A line at the end of /etc/rc that reads them, 456 MB in 9.5 seconds, while one types the password would bring it to 4. The user wants no line that runs at each start (2026-12-31). The system on a faster part of the disk, a question of [03](03-bloat-tour.md), gains 1 second of the 14, timed that day from a copy there.
+- With no network, each program that looks up an address waits 5 seconds before it says so. Five lines in musl's `res_msend.c` would end that, and stay ours for good, as its makers take nothing that an AI wrote. The user leaves it (2026-12-31).
 - The first patches of st, dwm and dmenu hold everything we changed there, in one commit each. Of the commits of two years, 5 of dwm's 24, 1 of st's 11 and none of dmenu's 11 would have met them, each in a line or three. Splitting 5,500 lines would save little of that.
 - `makeall -n` says that a release is out, not whether our patches survive it. A conflict stops its own package alone, and the installed one stays.
 - sbase stays suckless's, for all its 54 patches: "Patching" has the count. What made ubase ours was that its makers had stopped.
-- Claude's check of its own commands knows only the repository in which a session starts, so it holds each `git push` in `/usr/src` once: 91 of 116 such answers in the three days to 2026-12-30. To start there should end it, by the documentation, but Claude's memory lies under the directory where it starts. So push once, when the work is done.
+- A conversation with Claude grows to 1 million tokens before it is summed up, at the user's word (2026-12-31). Claude Code would do it at 370,000 by itself, and by the API's prices the eight days before would have cost 63% of what they did: 59% of it was the conversation, read again at each step. Whoever wants the same gain begins a new session at 40%, and not at 95%: where a test has ended is a good place.
 - `boot` does not run at each login, at the user's word: nothing needless should. The first session of Claude's after a boot runs it, by a hook, since 2026-12-25.
 
 ## When you're done
