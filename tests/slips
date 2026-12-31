@@ -11,6 +11,9 @@
 ^dash( |$)	command -v dash	dash is sh here: sh -n f, sh f
 ^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
+^ip( [a-z-]|$)	command -v ip	no ip: ifconfig shows the interfaces and their addresses, /proc/net/route the routes, and tests/uml/veth makes a cable of two cards
+^(tput|tset|reset|clear)( [a-z]|$)	command -v tput || command -v reset || command -v clear	not here: printf of the escape sequence itself, as ESC c for reset
+^awk .*print[^;}\001]* > [^ ;}]+ [?]	awk 'BEGIN { print 2 > 1 ? 3 : 4 }'	in a print, awk takes > for a file: the test goes into ( )
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
 ^/bin/sed (-[a-zA-Z]+ )*-[a-zA-Z]*i	/bin/sed -i s/a/b/ f	the system's sed, which doas, xargs, -exec and scripts run, has no -i, though /usr/lib/build/sed does: ed -s, or another file and mv
 ^/bin/sed (-[^ ]+ )*--[a-z]	/bin/sed --version	the system's sed, which doas, xargs, -exec and scripts run, has no long options, though /usr/lib/build/sed does: -n, -e, -f, -E and -r

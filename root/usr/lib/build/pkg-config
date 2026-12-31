@@ -78,7 +78,9 @@ do	n=$1 f= l=
 	,egl)	l=EGL;;
 	,dri)	dridriverdir=/lib/dri;;
 	,imlib2)
-		l=Imlib2;;
+		l=Imlib2 Requires='freetype2 x11 libpng';;
+	,libcurl)
+		l=curl Requires='libssl zlib';;
 	,lua)	l=lua Version=5.2;;
 	,pkg-config)
 		pc_path=/lib/pkgconfig;;

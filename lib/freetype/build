@@ -49,7 +49,8 @@ build() {
 	part fribidi-* -Ddocs=false -Dtests=false
 
 	cd $D/lib
-	whole libfreetype.so.6 -lpng -lz -lexpat -lm
+	whole libfreetype.so.6 -Wl,--exclude-libs,libexpat.a \
+		-lpng -lz -lexpat -lm
 
 	# its settings are one file, not 24
 	# in /tmp, each boot would read every font again

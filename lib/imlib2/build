@@ -3,6 +3,7 @@ ver='tag https://git.enlightenment.org/old/legacy-imlib2.git v'
 deps='freetype libpng libX11'
 # each that is wanted by its name, or one that is not found is left out
 conf='
+	--disable-shared --disable-progs
 	--with-gif --with-jpeg
 	--with-png --with-webp
 	--without-heif --without-jxl
@@ -12,23 +13,18 @@ conf='
 	--without-ps --without-raw
 	--without-y4m --without-zlib
 '
-rm='bin/* lib/imlib2 usr/lib/imlib2 usr/include/Imlib2_Loader.h'
+rm='lib/imlib2 usr/lib/imlib2 usr/include/Imlib2_Loader.h'
 
 build() {
 	sed -i 's/-lgif/-lpng/g' configure
-	# libXext is a part of libX11 here
-	sed -i 's/-lXext//' src/lib/Makefile.in
 	std
 	# again, with a loader inside for each kind of picture
 	cd src
 	for i in bmp gif jpeg png pnm webp
-	do	$CC $CFLAGS -fPIC -Dloader=loader_$i -I.. -Ilib \
+	do	$CC $CFLAGS -Dloader=loader_$i -I.. -Ilib \
 			-c modules/loaders/loader_$i.c
 	done
-	$CC $CFLAGS -fPIC -I.. -Ilib -c modules/loaders/exif.c \
+	$CC $CFLAGS -I.. -Ilib -c modules/loaders/exif.c \
 		modules/loaders/ldrs_util.c
-	rm $D/lib/libImlib2.so.*
-	$CC -shared -Wl,-z,defs -Wl,-soname,libImlib2.so.1 \
-		-o $D/lib/libImlib2.so.1 lib/.libs/*.o *.o \
-		-lfreetype -lX11 -lpng -lm
+	ar r $D/lib/libImlib2.a *.o
 }

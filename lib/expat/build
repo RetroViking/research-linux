@@ -3,5 +3,6 @@ ver='tag https://github.com/libexpat/libexpat R_'
 conf='
 	--without-docbook --without-examples
 	--without-tests
+	--disable-shared --with-pic
 '
 rm='bin/*'

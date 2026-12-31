@@ -6,7 +6,8 @@ build() {
 	# libexif, which nothing else reads photographs with
 	unpack https://github.com/libexif/libexif/releases/download/v*/libexif-*.tar.bz2
 	part libexif-* --disable-docs
-	conf="EGPREFIX=/usr/lib/doc/nsxiv LDLIBS=-lfreetype lib_fonts_1=-lXft
+	conf="EGPREFIX=/usr/lib/doc/nsxiv LDLIBS='-lfreetype -lpng'
+		lib_fonts_1=-lXft
 		CPPFLAGS=-I$I/usr/include LDFLAGS=-L$I/lib"
 	std
 }

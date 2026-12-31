@@ -1,2 +1,5 @@
 url=https://github.com/libffi/libffi/releases/download/v*/libffi-*.tar.gz
-conf=--disable-docs
+conf='
+	--disable-docs
+	--disable-shared --with-pic
+'

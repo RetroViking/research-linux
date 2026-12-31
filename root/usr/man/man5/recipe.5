@@ -253,10 +253,20 @@ A security hole in a part
 .I makeall
 names as soon as Alpine has mended it, by the package's parts.
 .PP
-A library that ties two subjects is an archive in /lib, as libXft, which ties fonts to X:
-joined to one of them, it would load the other for each program that uses that one.
+.SH "A LIBRARY WITH MORE USERS"
+is shared only where something asks for it by its name as it runs:
+Firefox, which comes already built, or a plugin, as those of
+.IR cmus (1).
+All the others are archives in /lib, as v7's were, and each program has a copy of the parts that it uses:
+conf says \-\-disable\-shared,
+and \-\-with\-pic too if a shared library takes it in, as libfreetype does with libexpat.
 .I Makeall
 builds what holds a copy of it again when it changes.
+.PP
+LibXft is no part of libX11, as it ties two subjects, fonts and X:
+joined to one of them, it would load the other for each program that uses that one.
+Libtls is shared, though nothing asks for it so:
+an archive would show the 1,227 inner names of LibreSSL to each program that uses it.
 .PP
 Some have a name inside which their user has too:
 libplacebo and mpv have json_parse, libinput and X's driver for it strv_join.

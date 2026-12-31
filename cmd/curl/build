@@ -2,6 +2,7 @@ url=https://curl.se/download/curl-*.tar.xz
 deps='libressl zlib'
 rm='bin/wcurl usr/include/curl/stdcheaders.h'
 conf='
+	--disable-shared
 	--with-openssl --with-zlib
 	--without-libpsl --without-brotli
 	--without-nghttp2 --without-libssh2

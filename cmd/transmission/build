@@ -89,7 +89,7 @@ build() {
 	$t/libutp/%.o: CPPFLAGS += -I$t/libutp/include/libutp
 	EOF
 	ar rc tr.a $o
-	l="tr.a -L$I/lib -levent -levent_pthreads -lcurl -ltls"
+	l="tr.a -L$I/lib -levent -levent_pthreads -lcurl -ltls -lz"
 	c++ $LDFLAGS -o $D/bin/transmission-daemon daemon/daemon.o \
 		daemon/daemon-posix.o $l
 	c++ $LDFLAGS -o $D/bin/transmission-remote utils/remote.o $l
