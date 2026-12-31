@@ -90,16 +90,11 @@ Then the files: `/etc`, and the form of what is in it. For each difference, say 
 
 Some things nobody can prove without the device, so they wait here. Go through them with the user, one by one. What passes leaves the list, and a change to a program that talks to a device brings its line back.
 
+On 2026-12-31 seven passed: the speakers, two Bluetooth devices that connect by themselves, a film on the soundcore, no click in the music, a USB hard disk, the phone both ways, and the pictures in `lf`. `git show ddeee87d:tests/07-cleanup.md` has their lines. The user hardly ever uses a cable, and has no big screen at hand before the spring.
+
 | What to do | What should happen |
 |---|---|
-| Play anything on the laptop's speakers | You hear it. Since 2026-12-29 `sndiod` knows the sound card without ALSA's settings: that it runs is proved, that it sounds is not |
-| Turn on the headphones, then the soundcore | They connect by themselves, with the kernel of 2026-12-27 too |
-| Watch a film on the soundcore | The sound comes 61 ms after the picture, and people notice from some 125. `sndiod -b 11040` cures it, but then the volume keys answer after 230 ms, not 160: only if you see it |
-| Listen while the computer swaps | No click. `btd` allows `sndiod` some 20 ms for each answer. The cure: `rc` starts `sndiod`, which as root takes priority. The bench for `btd` is in `~/projects/distro/bt-trial/bench` |
-| Super+Shift+Z with a USB disk or stick, and Super+Shift+M to take it out | It is there; and it stops turning as you unmount it |
-| Copy a picture to the phone, and one from it | It shows in the phone's Gallery |
 | Plug in a cable, or the phone with USB tethering, and pull it out | The bar says ETH on; then Wi-Fi carries on |
-| Look at a folder of pictures and films in `lf` | They show beside the list, and leave nothing behind as you go on (sixel) |
 | Plug in the big screen before you turn the computer on | The laptop's own goes dark some seconds after the logo, and the login comes on the big one alone. Tried only with a pretend one, in QEMU (2026-12-28) |
 | Or plug it in at the login, and only then log in | The laptop's own goes dark, and the big one alone has the login, then your windows. In QEMU it does (2026-12-30) |
 | Pull that cable with your windows open, and plug it in again | They are on the laptop's screen within two seconds, and then on the big one. Super+F3 has the rest: the laptop's alone, both side by side, the same picture on both |
