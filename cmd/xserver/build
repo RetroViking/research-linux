@@ -10,7 +10,7 @@ conf='
 	-Dprefer_static=true
 	-Dxorg=true -Dxnest=false
 	-Dglamor=true -Dsystemd_logind=false
-	-Dxkb_dir=/usr/lib/xkb -Dxkb_output_dir=/tmp
+	-Dxkb_dir=/usr/lib/X11/xkb -Dxkb_output_dir=/tmp
 	-Dxkb_bin_dir=/bin
 	-Dlog_dir=/tmp -Ddefault_font_path=built-ins
 	-Dlinux_apm=false -Dlinux_acpi=false
@@ -66,8 +66,9 @@ build() {
 	part libinput-* \
 		-Dprefer_static=true -Dmtdev=false \
 		-Dlibwacom=false -Dlua-plugins=disabled \
-		-Ddebug-gui=false -Dtests=false
-	part xkbcomp-* --with-xkb-config-root=/usr/lib/xkb
+		-Ddebug-gui=false -Dtests=false \
+		--datadir=/usr/lib/X11
+	part xkbcomp-* --with-xkb-config-root=/usr/lib/X11/xkb
 	(	cd $I/lib
 		ld -r -o input.o --whole-archive libinput.a libevdev.a libudev.a
 		objcopy --localize-hidden input.o
@@ -79,13 +80,14 @@ build() {
 	cp $I/bin/xkbcomp $D/bin
 	cp $I/usr/man/man1/xkbcomp.1 $D/usr/man/man1
 	# the faults of each touchpad: libinput reads them in this order
-	mkdir -p $D/usr/lib/libinput
-	cat $I/usr/lib/libinput/*.quirks >$D/usr/lib/libinput/all.quirks
+	q=usr/lib/X11/libinput
+	mkdir -p $D/$q
+	cat $I/$q/*.quirks >$D/$q/all.quirks
 	# the keyboards: a file for each kind, as xkbcomp alone reads them
 	# m: those of single makers, which X takes only if a setting names them
 	m='amiga ataritt fujitsu hp ibm jolla nec northgate olpc pc98 sanwa
 		sony sun winbook everex xfree98 *_vndr README'
-	k=$D/usr/lib/xkb
+	k=$D/usr/lib/X11/xkb
 	mkdir -p $k/rules
 	(	cd $I/usr/lib/xkeyboard-config-2
 		for f in $m; do rm -rf */$f; done

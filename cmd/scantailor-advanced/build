@@ -34,7 +34,7 @@ build() {
 	part libxkbcommon-* \
 		-Denable-wayland=false -Denable-tools=false \
 		-Denable-xkbregistry=false \
-		-Dxkb-config-root=/usr/lib/xkb \
+		-Dxkb-config-root=/usr/lib/X11/xkb \
 		-Dx-locale-root=/usr/lib/X11/locale
 	void boost-headers
 	mv $D/x/usr/include/boost .

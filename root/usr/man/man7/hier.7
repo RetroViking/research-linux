@@ -735,9 +735,8 @@ The kernel's, as linux and asm, are links to where its build makes them,
 what programs keep for themselves: data, helpers, and their defaults (/etc has only what you edit)
 .RS
 .IP X11/
-its error messages, and the letters that two keys make together
-.IP applications/
-which files a program opens, for GTK's menus
+X's data: its error messages, the letters that two keys make together, the pointers,
+the faults of each touchpad, and the keyboards: xkb/symbols has their layouts, each after its name
 .IP build/
 the tools only builds run: cc, which copies what it compiled before;
 pkg-config, which tells how to link each library;
@@ -751,10 +750,6 @@ and GTK, its menus and buttons, which nothing else loads
 the fonts, and fontconfig's settings, fonts.conf
 .IP git-core/
 git's commands that are not in git itself, and what it runs on the other side
-.IP glib/
-GTK's settings, compiled
-.IP icons/
-the pointers, all in one file
 .IP learn/
 its lessons, a directory for each subject
 .IP lessecho
@@ -791,8 +786,6 @@ asks makeall on Saturday what is new, and mails it, for
 .IR cron (8)
 .IP vis/
 its settings, in Lua, its helpers, and lexers.lua, which says how to colour each language
-.IP xkb/
-the keyboards: symbols has their layouts, one after the other, each after its name
 .RE
 .IP man/
 this manual,
@@ -967,7 +960,6 @@ It is a link, as one directory is enough.
 .SH "WHAT OTHER LINUX SYSTEMS HAVE"
 There is no /sbin, /usr/local, /run, /var or /usr/share:
 the places above do their work.
-XDG_DATA_DIRS, in /etc/profile, tells GLib and GTK that their data is in /usr/lib.
 .PP
 There are no translations, and no documentation but these pages.
 Each program has one.

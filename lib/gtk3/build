@@ -5,11 +5,10 @@ git=https://github.com/GNOME/gtk
 ref='tags/3.24.*'
 deps='freetype libpng libffi zlib libX11 python'
 f=usr/lib/firefox
-# the input methods: nothing here makes their index
-rm="bin etc usr/include $f/pkgconfig $f/glib-2.0 $f/cairo
-	$f/gtk-3.0/3.0.0/immodules
-	usr/lib/gtk-3.0 usr/lib/themes usr/lib/glib-2.0/[!s]*
-	usr/lib/glib-2.0/schemas/*.xml usr/lib/glib-2.0/schemas/*.dtd"
+# gtk-3.0: input methods, whose index nothing here makes, and a way to print
+# into a file, which Firefox has itself
+rm="bin etc usr/include $f/pkgconfig $f/glib-2.0/include $f/cairo
+	$f/gtk-3.0 usr/lib/gtk-3.0 usr/lib/themes usr/lib/glib-2.0"
 conf='
 	--libdir=/usr/lib/firefox --libexecdir=/usr/lib/firefox
 	--force-fallback-for=atk,cairo,gdk-pixbuf,glib,libepoxy,pango,pixman
@@ -59,6 +58,9 @@ build() {
 	sed -i -e 's/targets += fs.copyfile/files += configure_file/' \
 		-e 's/(f, f,/(copy : true, input : f, output : f,/' \
 		glib/gio/gdbus-2.0/codegen/meson.build
+	# where its data is, but for your own: beside Firefox
+	sed -i 's|/usr/local/share/:/usr/share/|/usr/lib/firefox|' \
+		glib/glib/gutils.c
 	mv at-spi2-core atk
 	# only its tests use it
 	sed -i '/^libxml_dep = /d' atk/meson.build
@@ -73,10 +75,11 @@ build() {
 
 	std
 
-	b=$PWD/build
-	$b/subprojects/glib/gio/glib-compile-schemas \
-		$D/usr/lib/glib-2.0/schemas
-	cd $D/usr/lib/firefox
+	s=glib-2.0/schemas
+	mkdir -p $D/$f/$s
+	build/subprojects/glib/gio/glib-compile-schemas \
+		--targetdir=$D/$f/$s $D/usr/lib/$s
+	cd $D/$f
 	rm libgthread-* libgirepository-* libcairo-script-* libgailutil-*
 	# meson has put what reads pictures into these two as well
 	p=`ar t libgdk_pixbuf-2.0.a`
@@ -88,9 +91,4 @@ build() {
 		`pkg-config --libs libpcre2-8` \
 		-lX11 -lfreetype -lpng -lffi -lz -lm
 	rm names
-	# it had a copy of all of GTK in it
-	$CC -shared -Wl,-z,defs \
-		-o gtk-3.0/3.0.0/printbackends/libprintbackend-file.so \
-		$b/modules/printbackends/libprintbackend-file.so.p/*.o \
-		libgtk-3.so.0
 }

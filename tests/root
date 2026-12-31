@@ -36,7 +36,6 @@ exec doas unshare -m sh -c '
 	/etc/mount -o bind /usr/src/obj $R/usr/src/obj
 	exec chroot $R /bin/doas -u $u /bin/env -i HOME=/usr/$u USER=$u \
 		PATH=/bin TERM=$TERM LC_ALL=en_US.UTF-8 \
-		XDG_DATA_DIRS=/usr/lib \
 		GIT_AUTHOR_NAME=x GIT_AUTHOR_EMAIL=x \
 		GIT_COMMITTER_NAME=x GIT_COMMITTER_EMAIL=x "$@"
 ' sh $R $USER "$@"

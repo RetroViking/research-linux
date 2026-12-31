@@ -10,7 +10,6 @@ rm='usr/lib/firefox/pingsender usr/lib/firefox/removed-files
 
 build() {
 	l=$D/usr/lib/firefox
-	mkdir -p $D/usr/lib/applications
 	void firefox nss nspr libffi libjpeg-turbo libevent
 	mv $D/x/usr/lib/firefox $l
 	# where it looks first, the libraries that are not here
@@ -96,11 +95,4 @@ build() {
 	# it stops here if one more is needed, or a new name was too long
 	LD_LIBRARY_PATH=$l $l/firefox --version
 	ln -s ../usr/lib/firefox/firefox $D/bin
-	# mimeapps.list names it
-	cat >$D/usr/lib/applications/firefox.desktop <<-!
-	[Desktop Entry]
-	Type=Application
-	Name=Firefox
-	Exec=firefox %u
-	!
 }

@@ -70,9 +70,8 @@ test -d $d/$w || (
 touch $d/$w
 find $d/* -prune -mtime +30 -exec rm -rf {} +
 
-XDG_DATA_DIRS=/usr/share:$XDG_DATA_DIRS
 FONTCONFIG_FILE=/usr/lib/font/fonts.conf
-export FONTCONFIG_FILE XDG_DATA_DIRS
+export FONTCONFIG_FILE
 exec doas unshare -m sh -ec '
 	cd $1
 	/etc/mount -B -R /ours ours 2>/dev/null || /etc/mount -B -R / ours

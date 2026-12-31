@@ -28,13 +28,11 @@ else	t=x-scheme-handler/`expr "$u" : '\([^:]*\)'`
 	esac
 fi
 
-d=`sed -n "s|^$t=\([^;]*\);.*|\1|p" $XDG_CONFIG_HOME/mimeapps.list`
-for f in $XDG_DATA_HOME/applications/$d /usr/lib/applications/$d
-do	test -f $f && break
-done
+f=`sed -n "s|^$t=\([^;]*\);.*|$XDG_DATA_HOME/applications/\1|p" \
+	$XDG_CONFIG_HOME/mimeapps.list`
 
 : what Firefox cannot show, it would save once more
-if [ ! -f $f ]
+if [ ! -f "$f" ]
 then	case $t in
 	x-scheme*|text/*|audio/*|video/*|*xml|*json|image/avif)
 		exec $BROWSER "$u"
