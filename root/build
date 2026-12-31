@@ -1,11 +1,15 @@
 # /etc, v7's scripts, the pages, the layout's links and mount points
 build() {
 	cp -R bin etc usr $D
-	# the people and the disks are each computer's own: its /etc keeps them
-	# the first line of a name counts, and who is in a group is in /etc's
+	# the people, disks and keyboards are each computer's own: its /etc
+	# keeps them; the first line of a name counts, or section of xorg.conf
+	# but who is in a group is in /etc's
 	awk -F: '!n[$1]++' etc/passwd /etc/passwd >$D/etc/passwd
 	awk '!n[/^#/ ? $0 : $2]++' etc/fstab /etc/fstab >$D/etc/fstab
 	awk -F: '!n[$1]++' /etc/group etc/group >$D/etc/group
+	awk -v RS= 'match($0, /Identifier.*/) &&
+		!n[substr($0, RSTART, RLENGTH)]++ { print s $0; s = "\n" }' \
+		etc/xorg.conf /etc/xorg.conf >$D/etc/xorg.conf
 	# a change made in /etc itself would be lost
 	# newer than files: since makeall installed it
 	e=`find \`sed -n '\|^/etc/|p' files\` -prune -type f -newer files \

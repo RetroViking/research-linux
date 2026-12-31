@@ -29,6 +29,8 @@ until	echo -n 'Your time zone, such as Europe/Rome: '
 	test -f "/usr/share/zoneinfo/$z"
 do	echo 'No such zone: ls /usr/share/zoneinfo names them.'
 done
+# as the console of the new system is, where you will type the passwords
+loadkeys us 2>/dev/null || :
 echo -n 'Your user name: '
 read user
 case $user in

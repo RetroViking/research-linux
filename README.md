@@ -413,8 +413,8 @@ you do not lose that change. To run a command at set times, add a line to `root/
 in the same way: `cron` sees the change within a minute. Your own settings are in
 `~/local/etc`. Edit them there.
 
-The people, the disks and the drivers of your computer are in `/etc` alone, and `makeall` keeps
-them. To add a person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
+The people, the disks, the drivers and the keyboard of your computer are in `/etc` alone, and `makeall`
+keeps them. To add a person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
 [`man fstab`](root/usr/man/man5/fstab.5).
 
 ### To change the kernel
@@ -497,9 +497,9 @@ After the installation:
   linux-firmware does not have the sound firmware of Intel laptops since about 2019, for
   example.
 - **Correct** the lines of `hier(7)` that are not true on your computer: `makeall` names them.
-- **Name your keyboard**, if it is not American. Add this to `/usr/src/root/etc/xorg.conf`, with the
-  letters of your country, commit, run `makeall root`, and log in again. The console, where you
-  log in, stays American, as that of the ISO is.
+- **Name your keyboard**, if it is not American. Add this to `/etc/xorg.conf`, after an empty line and
+  with the letters of your country, and log in again. The console, where you log in, stays American, as
+  that of the ISO is.
 
   ```
   Section "InputClass"
