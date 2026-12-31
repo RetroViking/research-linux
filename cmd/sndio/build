@@ -4,8 +4,7 @@ url=https://sndio.org/sndio-*.tar.gz
 rm='bin/aucat bin/midicat'
 
 build() {
-	unpack https://www.alsa-project.org/files/pub/lib/alsa-lib-*.tar.bz2
-	part alsa-lib-* \
+	part https://www.alsa-project.org/files/pub/lib/alsa-lib-*.tar.bz2 \
 		--disable-python --without-debug \
 		--without-versioned --disable-topology
 	# all of it, and what is public in both

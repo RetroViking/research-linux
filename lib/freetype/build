@@ -13,12 +13,6 @@ rm="bin/fc-cache bin/fc-cat bin/fc-conflist bin/fc-genconf bin/fc-pattern
 
 build() {
 	I=$D
-	h=https://github.com
-	f=https://gitlab.freedesktop.org/fontconfig/fontconfig
-	t=`release $f.git 'tags/2.[0-9]*'` t=${t% *} t=${t##*/}
-	unpack $f/-/archive/${t:?}/fontconfig-$t.tar.gz
-	unpack $h/harfbuzz/harfbuzz/archive/*.tar.gz
-	unpack $h/fribidi/fribidi/archive/v*.tar.gz
 	# fontconfig alone runs gperf
 	unpack https://ftp.gnu.org/gnu/gperf/gperf-*.tar.gz
 	(	cd gperf-*
@@ -33,20 +27,23 @@ build() {
 		-Dharfbuzz=disabled -Dbrotli=disabled \
 		-Dpng=enabled -Dbzip2=disabled \
 		-Dzlib=enabled
-	part fontconfig-* \
+	f=https://gitlab.freedesktop.org/fontconfig/fontconfig
+	t=`tag $f.git '2.[0-9]*'`
+	part $f/-/archive/${t:?}/fontconfig-$t.tar.gz \
 		-Dbaseconfig-dir=/usr/lib/font \
 		-Ddefault-fonts-dirs=/usr/lib/font \
 		-Dadditional-fonts-dirs= -Ddoc=disabled \
 		-Dtests=disabled -Dnls=disabled \
 		-Dcache-build=disabled
-	part harfbuzz-* \
+	part https://github.com/harfbuzz/harfbuzz/archive/*.tar.gz \
 		-Dtests=disabled -Ddocs=disabled \
 		-Dglib=disabled -Dgobject=disabled \
 		-Dcairo=disabled -Dicu=disabled \
 		-Dsubset=disabled -Draster=disabled \
 		-Dvector=disabled -Dgpu=disabled \
 		-Dutilities=disabled
-	part fribidi-* -Ddocs=false -Dtests=false
+	part https://github.com/fribidi/fribidi/archive/v*.tar.gz \
+		-Ddocs=false -Dtests=false
 
 	cd $D/lib
 	whole libfreetype.so.6 -Wl,--exclude-libs,libexpat.a \

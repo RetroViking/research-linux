@@ -38,8 +38,7 @@ conf='
 
 build() {
 	# PCRE has no build by meson
-	unpack https://github.com/PCRE2Project/pcre2/releases/download/pcre2-*/pcre2-*.tar.bz2
-	part pcre2-*
+	part https://github.com/PCRE2Project/pcre2/releases/download/pcre2-*/pcre2-*.tar.bz2
 
 	# the rest are parts of one build, by the names that GTK gives them
 	# an odd minor version is no release, nor are Pango 1.90 and pixbuf 2.90
@@ -48,8 +47,7 @@ build() {
 	for i in 'glib 2.[0-9][02468].*' 'pango 1.[5-8][02468].*' \
 		'gdk-pixbuf 2.[4-8][02468].*' 'at-spi2-core 2.[0-9][02468].*'
 	do	n=${i% *}
-		t=`release https://github.com/GNOME/$n "tags/${i#* }"`
-		t=${t% *} t=${t##*/}
+		t=`tag https://github.com/GNOME/$n "${i#* }"`
 		unpack $g/$n/${t%.*}/$n-$t.tar.xz
 		mv $n-$t $n
 	done

@@ -18,8 +18,8 @@ rm="usr/lib/ffmpeg
 
 build() {
 	# dav1d decodes AV1, for this library alone
-	unpack https://github.com/videolan/dav1d/archive/*.tar.gz
-	part dav1d-* -Denable_tests=false -Denable_tools=false
+	part https://github.com/videolan/dav1d/archive/*.tar.gz \
+		-Denable_tests=false -Denable_tools=false
 
 	sed -i '/^enabled/s/-lbz2$/-lz/; /^enabled/s/-llzma$/-lz/' configure
 	./configure \

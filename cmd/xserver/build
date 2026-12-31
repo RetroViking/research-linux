@@ -37,7 +37,7 @@ build() {
 	for p in 'libinput/libinput 1.[0-9]*' \
 		'xorg/driver/xf86-input-libinput xf86-input-libinput-1.*' \
 		'xkeyboard-config/xkeyboard-config xkeyboard-config-2.*'
-	do	t=`release $g/${p% *}.git "tags/${p#* }"` t=${t% *} t=${t##*/}
+	do	t=`tag $g/${p% *}.git "${p#* }"`
 		unpack $g/${p% *}/-/archive/${t:?}/a.tar.gz
 	done
 	for p in illiliti/libudev-zero anholt/libepoxy

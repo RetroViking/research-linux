@@ -49,8 +49,7 @@ build() {
 			-C $I --strip-components 1
 	done
 	for p in proto/xorgproto lib/libXxf86vm lib/libxshmfence
-	do	unpack https://www.x.org/releases/individual/$p-*.tar.xz
-		part ${p#*/}-*
+	do	part https://www.x.org/releases/individual/$p-*.tar.xz
 	done
 	std
 	mv $D/lib/gbm/* $D/lib/dri

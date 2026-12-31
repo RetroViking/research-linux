@@ -15,13 +15,11 @@ rm='usr/lib/icons usr/lib/applications'
 build() {
 	# libass draws the subtitles, libplacebo the colours, and libXpresent
 	# says when a frame was seen: nothing else wants them
-	unpack https://www.x.org/releases/individual/lib/libXpresent-*.tar.xz
-	part libXpresent-* \
+	part https://www.x.org/releases/individual/lib/libXpresent-*.tar.xz \
 		PRESENTEXT_CFLAGS=-I/usr/include PRESENTEXT_LIBS=-lX11
 	# it names files of the protocol, which nothing else wants
 	sed -i '/^Requires/d; /^Libs:/s/$/ -lX11/' $I/lib/pkgconfig/xpresent.pc
-	unpack https://github.com/libass/libass/archive/*.tar.gz
-	part libass-*
+	part https://github.com/libass/libass/archive/*.tar.gz
 	# with the submodules that write its table of OpenGL's functions
 	p=https://github.com/haasn/libplacebo
 	git clone -q -b v`tag $p v` \

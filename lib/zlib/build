@@ -9,7 +9,6 @@ build() {
 	I=$D
 	unpack https://sourceware.org/pub/bzip2/bzip2-*.tar.gz
 	g=https://github.com
-	unpack $g/tukaani-project/xz/releases/download/v*/xz-*.tar.xz
 	unpack $g/facebook/zstd/releases/download/v*/zstd-*.tar.gz
 	z=`echo $PWD/zstd-*`
 	export CFLAGS="$CFLAGS -fPIC"
@@ -24,7 +23,7 @@ build() {
 		cp libbz2.a $D/lib
 		cp bzlib.h $D/usr/include
 	)
-	part xz-* \
+	part $g/tukaani-project/xz/releases/download/v*/xz-*.tar.xz \
 		--disable-doc --disable-scripts \
 		--disable-xz --disable-xzdec \
 		--disable-lzmadec --disable-lzmainfo \

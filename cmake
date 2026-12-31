@@ -129,12 +129,17 @@ release() {
 	test "$r" && echo $r ${c:-`echo "$l" | sed -n "s|	$r\$||p"`}
 }
 
+# the number after a prefix, or the whole name, if it has a *
 tag() {
-	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
+	case $2 in
+	*\**)	release $1 "tags/$2" | sed 's|refs/tags/||; s| .*||';;
+	*)	release $1 "tags/$2[0-9]*" | sed "s|refs/tags/$2||; s| .*||"
+	esac
 }
 
 # saved first, as tar takes a failed download for an empty archive
 # UTF-8, as in C it fails on names that are not ASCII
+# top is the directory that came, for part
 unpack() (
 	u=$1
 	shift
@@ -143,6 +148,7 @@ unpack() (
 	esac
 	curl -fLo $D/a $u
 	LC_ALL=en_US.UTF-8 tar -xf $D/a "$@"
+	tar -tf $D/a | sed 's|/.*||; q' >$N/top
 	rm $D/a
 	echo $u >>$N/parts
 )
@@ -152,7 +158,6 @@ unpack() (
 page() {
 	for m
 	do	s=usr/man/man${m##*.}
-		mkdir -p $D/$s
 		curl -fLo $D/$s/$m https://man.archlinux.org/man/$m.raw ||
 		cp /$s/$m $D/$s
 	done
@@ -255,10 +260,15 @@ std() {
 	fi
 }
 
-# $1 is the directory of a library, the rest its options: an archive, in I
+# $1 is a library, its directory or its address, the rest its options:
+# an archive, in I
 # -fPIC, as a shared one may take it in
 part() (
-	cd $1
+	case $1 in
+	https:*)	unpack "$1"
+			cd "`cat $N/top`";;
+	*)	cd $1
+	esac
 	shift
 	if test -f configure
 	then	conf="$* --disable-shared"
@@ -619,11 +629,11 @@ then	cd $D
 	find . -path './lib/lib*.so' -type l -exec rm {} +
 
 	# a link has the page of its program
-	for f in bin/*
+	for f in bin/* etc/*
 	do	test -h $f || continue
 		t=`readlink $f`
 		for m in usr/man/man?/${t##*/}.[0-9]*
-		do	n=${m%/*}/${f#bin/}.${m##*.}
+		do	n=${m%/*}/${f##*/}.${m##*.}
 			test -f $m -a ! -f $n && ln -s ${m##*/} $n
 		done
 	done

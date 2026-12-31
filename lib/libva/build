@@ -19,10 +19,8 @@ build() {
 	sed -i '/^Libs:/s/-lva.*/-lva/' $D/lib/pkgconfig/*.pc
 
 	# the driver, and what libdrm has for Intel's chips, which it alone uses
-	unpack https://www.x.org/releases/individual/lib/libpciaccess-*.tar.xz
-	part libpciaccess-*
-	unpack https://dri.freedesktop.org/libdrm/libdrm-*.tar.xz
-	part libdrm-* \
+	part https://www.x.org/releases/individual/lib/libpciaccess-*.tar.xz
+	part https://dri.freedesktop.org/libdrm/libdrm-*.tar.xz \
 		-Dintel=enabled -Dradeon=disabled \
 		-Damdgpu=disabled -Dnouveau=disabled \
 		-Dvmwgfx=disabled -Dvalgrind=disabled \

@@ -129,7 +129,8 @@ listed \fIpage pattern\fP
 finds what is in the \e(...\e) of the pattern, on any page.
 .TP
 tag \fIrepository\fP [ \fIprefix\fP ]
-finds the newest tag that is the prefix and a number.
+finds the newest tag that is the prefix and a number, and prints the number.
+A prefix with a * in it is the pattern of the whole tag, which it then prints.
 .SH "WHAT BUILD() CAN USE"
 .TP
 std
@@ -153,8 +154,9 @@ gets an archive, and unpacks it with the options of
 A * in its address is the newest version, as in url.
 The package's parts keeps the address.
 .TP
-part \fIdirectory option\fP ...
-builds the library in a directory by std, with these options, as an archive, into $I.
+part \fIlibrary option\fP ...
+builds a library by std, with these options, as an archive, into $I.
+It is named by its directory, or by its address, as unpack takes it.
 .TP
 whole \fIsoname option\fP ...
 makes one shared library of all the archives in the directory where it runs, and deletes them.
@@ -226,14 +228,14 @@ so Firefox's recipe changes those names in its files.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is no package:
-the build() of that program gets it, and part builds it into $I, a directory of its own.
+in the build() of that program, part gets it, and builds it into $I, a directory of its own.
 So its headers, its .pc and its pages are nowhere, and it needs no place in
 .IR hier (7).
 This is how nsxiv has libexif:
 .PP
 .nf
-	unpack https://github.com/libexif/libexif/releases/download/v*/libexif-*.tar.bz2
-	part libexif-* \-\-disable\-docs
+	part https://github.com/libexif/libexif/releases/download/v*/libexif-*.tar.bz2 \e
+		\-\-disable\-docs
 .fi
 .PP
 Then the program finds it by itself, if it asks pkg-config,

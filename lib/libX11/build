@@ -23,8 +23,7 @@ conf='
 
 build() {
 	for f in proto/xcb-proto proto/xorgproto lib/xtrans
-	do	unpack https://www.x.org/releases/individual/$f-*.tar.xz
-		part ${f#*/}-*
+	do	part https://www.x.org/releases/individual/$f-*.tar.xz
 	done
 	p=$I/usr/include
 	# the name by which libX11 opens libXcursor, for the pointers' theme

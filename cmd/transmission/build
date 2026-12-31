@@ -7,8 +7,7 @@ build() {
 	e=libevent/libevent/releases
 	l=`listed https://api.github.com/repos/$e/latest \
 		"\"tag_name\": \"\(release-.*\)\""`
-	unpack https://github.com/$e/download/$l/libevent-${l#release-}.tar.gz
-	part libevent-* \
+	part https://github.com/$e/download/$l/libevent-${l#release-}.tar.gz \
 		--disable-openssl --disable-samples \
 		--disable-libevent-regress
 	export CPPFLAGS=-I$I/usr/include

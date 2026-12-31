@@ -14,15 +14,14 @@ build() {
 	j=https://www.ijg.org/files
 	t=`listed $j/ "jpegsrc\.v\([0-9][0-9a-z]*\)\.tar\.gz"`
 	unpack $j/jpegsrc.v$t.tar.gz
-	w=https://storage.googleapis.com/downloads.webmproject.org/releases/webp
-	unpack $w/libwebp-`latest $w/index.html libwebp`.tar.gz
 	# its own names for its functions, or Firefox, which brings
 	# libjpeg-turbo, would get this one's
 	sed -i 's/#undef NEED_SHORT_EXTERNAL/#define NEED_SHORT_EXTERNAL/' \
 		jpeg-*/jconfig.cfg
 	part .
 	part jpeg-*
-	part libwebp-* \
+	w=https://storage.googleapis.com/downloads.webmproject.org/releases/webp
+	part $w/libwebp-`latest $w/index.html libwebp`.tar.gz \
 		--disable-png --disable-jpeg \
 		--disable-tiff --disable-gif \
 		--disable-gl --disable-libwebpmux

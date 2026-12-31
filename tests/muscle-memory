@@ -19,7 +19,7 @@ xclip.* -in?( |$)	in is what xclip does unless told otherwise
 tesseract.* -l eng( |$)	English is the default, and maimpick is to read Italian too: eng+ita
 ^conf=.*\\$	makeall splits conf as it does rm: a backslash there gives the next option a blank before it, and configure ignores it
 (^|[^0-9&<>])>&2	v7 writes 1>&2, all five times
-^[[:space:]]mkdir (-p )?[$]D/(bin|etc|lib|usr/lib/build|usr/games|usr/man/man[15678])( |$)	cmake has made the directories of the layout in $D
+^[[:space:]]+mkdir (-p )?[$]D/([$]s$|bin|etc|lib|usr/lib/build|usr/games|usr/man/man[15678])( |$)	cmake has made the directories of the layout in $D
 unpack .*`(latest|tag) [$][a-z]+/?( [^`/]*)?`	a * in the address is the newest version
 --whole-archive [^ ]*[*]\.a( \\|( -Wl,--no-whole-archive)?( -l.*)?)$	whole joins the archives here, and says which function is missing
 --prefix=[$](i|PWD)	part builds a library for one program into $I, by std

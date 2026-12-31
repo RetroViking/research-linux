@@ -22,8 +22,7 @@ build() {
 
 	# five small helpers of libxcb, and what each key means
 	for p in util util-image util-keysyms util-renderutil util-wm
-	do	unpack https://xcb.freedesktop.org/dist/xcb-$p-*.tar.xz
-		part xcb-$p-[0-9]*
+	do	part https://xcb.freedesktop.org/dist/xcb-$p-*.tar.xz
 	done
 	unpack https://github.com/xkbcommon/libxkbcommon/archive/xkbcommon-*.tar.gz
 	# yacc is Berkeley's here, and not bison
