@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 05:25:19 +0200
+Subject: [PATCH] uniq: -s counts letters, and not bytes
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+So é and è, or € and a, are one letter to pass over, as for cut -c.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ uniq.c | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/uniq.c b/uniq.c
+index 6620f9d..e93727d 100644
+--- a/uniq.c
++++ b/uniq.c
+@@ -29,8 +29,10 @@ uniqskip(struct line *l)
+ 		while (i < l->len && !isblank(l->data[i]))
+ 			i++;
+ 	}
+-	for (; s && i < l->len; --s, i++)
+-		;
++	/* a character can go on, by bytes that begin with 10 */
++	for (; s && i < l->len; --s)
++		for (i++; i < l->len && (l->data[i] & 0xc0) == 0x80; i++)
++			;
+ 
+ 	return i;
+ }
