@@ -251,8 +251,9 @@ case $built in
 		case $l in ?*) echo "$l"; failed="$failed ${f##*/}"; esac
 	done
 	# a program keeps the files it began with, though they are replaced
-	l=`doas grep -lsE ' /(bin|etc|lib|usr/lib)/.* \(deleted\)$' \
-		/proc/[0-9]*/maps | sed 's/maps$/comm/' | xargs cat | sort -u`
+	l=`doas grep -lE ' /(bin|etc|lib|usr/lib)/.* \(deleted\)$' \
+		/proc/[0-9]*/maps 2>/dev/null |
+		sed 's/maps$/comm/' | xargs cat | sort -u`
 	case " $built " in *' sys '*) l="linux $l"; esac
 	case $l in
 	?*)	echo makeall: the old still run, until started again: $l

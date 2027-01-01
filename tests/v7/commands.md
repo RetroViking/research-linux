@@ -12,10 +12,12 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 - an error ends the line it is in: `${x:-y}` is a `bad substitution`, `$((1+1))` and `f() {` are syntax errors, `! true` is `!: not found`, `export Q=1` is `not an identifier`, and `set -f` a `bad option`.
 - not there at all: functions, `$(…)` (backquotes only), `unset`, `return`, `local`, `getopts`, `type`, `command`, `printf`, `read -r`, `!` before a pipeline, arithmetic `$((…))`, `~`.
 - parameters: `$1`…`$9`, `$*`, `$@`, `$#`, `$-`, `$?`, `$$`, `$!`; `${x-word}`, `${x=word}`, `${x?word}`, `${x+word}`, only without the colon: `${x:-word}` (unset or empty) is System III's. A blank in `word` needs quotes: `${1+"-d $1"}`. No `${#x}`, `${x#…}`, `${x%…}`.
-- `read` takes one blank between two words, and the rest go into the second; and no builtin can be redirected (`read x <file` is `illegal io`), but a loop can (`done <file`).
+- `read` takes one blank between two words, and the rest go into the second. A line that begins with a blank gives an empty first word. No builtin can be redirected (`read x <file` is `illegal io`), but a loop can (`done <file`).
+- a loop, an `if` or a `{ }` whose input or output is redirected runs in a shell of its own, as the end of a pipe does in ours too. So `a=old; { a=new; } >/dev/null; echo $a` prints `old`, and what a `while read` sets is lost after its `done <<!` (asked 2027-01-01).
 - patterns: `*`, `?`, `[a-z]`. In `[!a]`, System III's, `!` is only a character.
 - several assignments on one line are made from the last to the first: `x=1 x=2` leaves 1, and `x=$y y=2` gives 2 to both. Ours go from the first, as POSIX's.
-- separators beside each other count as one, whatever they are: with `IFS=:`, `a::b` is two words, and three here.
+- separators beside each other count as one, whatever they are: with `IFS=:`, `a::b` is two words, and three here. And `IFS` splits what is written in the script too, not only what a variable gives: `echo a:b` has two arguments then.
+- `for i in; do` is a syntax error.
 - an `if` that takes no branch answers with the status of its test, and not 0: `if false; then :; fi; echo $?` prints 1.
 - not among `set`'s: `-f`, and `--`, which is System III's.
 - redirection: `<`, `>`, `>>`, `<<word` (no `<<-`), `<&n`, `>&n`, `<&-`, `>&-`, with a digit before (`2>&1`).
@@ -40,7 +42,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | tr | `-c -d -s`, ranges `a-z`, octal `\012` | classes (`[:alpha:]`), `\n` |
 | ls | `-l -t -a -s -d -r -u -c -i -f -g`. Without `-a` it hides `.` and `..` alone, and shows `.profile`. The 5th and the 6th Editions had hidden all that begins with a dot, by a short cut in the source; v7 mended it, and the 8th to the 10th kept that. Berkeley's hid them again, with `-A` for v7's way: hence today's, but not ours, since 2026-12-29. `-l` has the owner, or with `-g` the group, and not both | `-h`, `-1`, `-A`, `-F`, `-R` |
 | tail | `+n` or `-n`, with `l`, `b` or `c` after: `tail -20`, `tail +3c`; not in its page: `r`, the lines in reverse (`tail -r`) | `-n 20`, `-f` |
-| date | prints, or sets (`date yymmddhhmm.ss`; ours takes POSIX's order, `mmddhhmmyy`); not in its page: `-u` | `+format` (it prints one fixed form, ctime's) |
+| date | prints, or sets (`date yymmddhhmm.ss`, and what stands first may be left out); not in its page: `-u` | `+format` (it prints one fixed form, ctime's) |
 | uniq | `-u -d -c`, `-n` (skip fields), `+n` (skip chars) | `-f`, `-s`, `-i` |
 | diff | `-e -f -b -h` | `-u`, `-c`, `-r`, `-q` |
 | od | `-b -c -d -o -x`, together too (`-bc`), offset `+n[.][b]` | `-t`, `-A`, `-j`, `-N` |
@@ -90,19 +92,26 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | tar | one of `r x t u c`, with `v w f b l m` | `z`, `C`, `-` before the key is not needed |
 | time | `command` | `-p` |
 | at | `time [day] [file]` | |
-| cron | six fields; `%` starts the job's input. Sunday is 7 in its page, but 0 in its source, as here. In ours a `%` is a character like any other | `*/5`, names, `#` |
+| cron | six fields. Sunday is 7 in its page, but 0 in its source. What follows a `%` is the job's input, says its page, but v7 itself ran it as more commands (asked 2027-01-01). In ours a `%` is a character like any other, as `date +%d` needs it | `*/5`, names, `#` |
 
-**What v7 took, and ours takes otherwise.** All that its pages give works here since 2026-12-24, beside POSIX's (sbase's and ubase's last patches): 155 of these forms were run on both, and compared. And since 2026-12-26 thousands of random calls were too, which found what the forms had not: `../compare/commands` asks them again. But for what follows. Nobody has decided on these: Claude left them, most of them because POSIX has them so, which is no reason ([01](../01-v7ification.md)). The next walk takes v7's way, or puts them to the user:
+**What v7 took, and ours takes otherwise.** All that its pages give works here, beside POSIX's: 155 of these forms were run on both on 2026-12-24, and since 2027-01-01 v7 itself judges the forms that only it has, in hundreds of random calls (`../compare/commands ways`). Where nobody loses anything, v7's way was taken that day: `grep -s`, `date`'s order, `ls -g`, `uniq -c`, `wc -cl`, `ps` with the arguments, a `tr` without its second set, and a `basename` of a name that begins with `-`. What follows stays, each for its reason. At the user's word:
 
-- the same letter means another thing: `grep -s` hides the errors alone, and prints the lines (v7's is `-q`); `pr -n` numbers lines; `date` sets in POSIX's order; `ls -g` lists in full by itself, where v7's needed `-lg`; `grep -y` takes a capital in the pattern for both cases, v7's for a capital alone;
+- `ls -l` shows the owner and the group, where v7's shows one of the two;
+- `sed`'s `l` ends each line with `$`, so that blanks at its end are seen, and writes `\033` where v7's wrote `\33`;
+- `ed`'s `u` takes back any last command, where v7's takes back an `s`, on the line where one is. What else OpenBSD's does otherwise goes with it: `0i` works, `l` ends a line with `$`, `P` turns a prompt on, where v7's printed, and a line that `s` changes loses its mark.
+
+And because v7's way would do harm, or nobody would see it:
+
+- `tr -s a` squeezes what is in its only set, as each script today wants it, where v7's squeezes what is in the second. With `-c`, all goes to the last letter of the second set, where v7's pairs them one by one;
+- `pr -t` ends where the text ends, as `pr -tn`, our `cat -n`, must, where v7's fills the page; and `-2` makes two columns of one length on the last page too. `-h` after a file is a name;
+- `basename a/` and `basename /` give the last name, where v7's gives nothing: each `configure` asks for it;
+- `dd seek=2` keeps what stands before in the file, where v7's begins with an empty one;
+- `od -d` has blanks before a number, where v7's has zeros: for the shell of today, `010` is 8;
+- `grep -y` takes a capital in the pattern for both cases, as `-i`, where v7's takes it for a capital alone: twelve lines, for an option that nobody types;
+- `bc` and `dc` end a file at its first error, where v7's go on with the next line;
+- `size` prints the table of binutils, where v7's printed `3392+340+1572 = 5304b = 012270b`;
 - a block is the disk's: `ls -s` and `du` say 8 for a small file, where v7 said 1;
-- `ed`, OpenBSD's since 2026-12-26, does what POSIX changed: `4j`, of one line, does nothing; `0i` works; `u` undoes the last command, and not only a substitution; `l` ends a line with `$`; `P` turns a prompt on; and a line that `s` changes loses its mark. As v7's, it ends a script at its first error;
-- `sed`'s `l` ends each line with `$`, and writes `\v` and `\033` where v7's wrote `\13` and `\33`;
-- `ps` gives the name of the program alone, where v7's gave its arguments too: here they want `-f`;
-- `size` prints binutils' table, where v7's printed `3392+340+1572 = 5304b = 012270b`;
-- `wc -cl` prints in the order of its letters, and ours in its own; and `uniq -c` has four places for its number, and ours seven;
-- `pr -h x f -h y g` gives each file its own title; ours takes `-h` after a file for a name;
-- only v7's source has them, not its pages, and ours still refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
+- only v7's source has them, not its pages, and ours refuse them: `expr length`, `substr`, `index`, `match` and `==` (with them, `expr $f : ...` fails for a file named `index`); `sed -g`, `test -l`, `find -cpio`. `tail -r`, `join -a` alone, `od -h` and `tty -s`, which its source has too, work;
 - a command is not here: see the end.
 
 **Not in v7, which RL's scripts run** (each conversion has to keep, or find v7's way around): `head` (it's `sed 10q`), `cut` (awk, or `expr :`), `paste`, `xargs`, `printf`, `dirname` (`expr "$f" : '\(.*\)/'`), `readlink`, `mktemp`, `env`, `id`, `install`, `seq`, `setsid`, `tput`, `flock`, `pgrep`/`pkill` (v7: `ps` and `kill`), `which` (`command -v`, itself not v7's), `hostname`, `uptime`, `free`, `zcat`, `chroot`, `locale`, and the modern daemons' own clients (`wpa_cli`, `bluetoothctl`, `ip`, …), which have no v7 counterpart.

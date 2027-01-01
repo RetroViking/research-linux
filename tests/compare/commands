@@ -98,8 +98,8 @@ def sed():
 	return {'f': f, 's': C(['', '', '', ':a\ns/o/X/\nta\n']) + p}, \
 		'sed %s-f s f' % C(['', '-n '])
 
-# not asked: -w of what has a shorter match too, which GNU's tries, and two of
-#	-c -l -q
+# not asked: -w of what has a shorter match too, which GNU's tries, two of
+#	-c -l -q, and -s, which is v7's
 def grep():
 	k = C(['', '', '-E', '-F', '-F -w'])
 	def pat():
@@ -115,7 +115,7 @@ def grep():
 		f['g'] = text()
 	return f, 'grep %s %s %s %s f %s' % \
 		(k, C(['', '', '', '-c', '-l', '-q']),
-		some(['-v', '-n', '-i', '-x', '-h', '-s'], 2),
+		some(['-v', '-n', '-i', '-x', '-h'], 2),
 		C(['-e %s -e %s' % (pat(), pat()), '-f p', '-e ' + pat()]),
 		'g' if 'g' in f else '')
 
@@ -153,11 +153,12 @@ def sort():
 	return {'f': text(sep, 9)}, 'sort %s%s%s %s f' % (o,
 		'' if sep == ' ' else " -t '%s'" % sep, k,
 		C(['', '', '', '-c']))
+# not asked: -c, whose column is v7's
 def uniq():
 	return {'f': ''.join(C(['a b', 'a  b', 'a c', 'xa b', 'A b', '', 'a']) +
 		'\n'
 		for _ in range(R.randint(0, 9)))[:C([None, None, -1])]}, \
-		'uniq %s %s f' % (C(['', '-c', '-d', '-u']),
+		'uniq %s %s f' % (C(['', '-d', '-u']),
 			some(['-f 1', '-s 1'], 2))
 def comm():
 	return {n: ''.join(sorted(lines(words=1).splitlines(True)))
@@ -422,7 +423,7 @@ def cmp():
 # not asked: -w where nothing follows, as v7's has a blank after it
 def wc():
 	return {'f': lines(), 'g': lines()}, 'wc ' + \
-		C(['f', 'f g', '-l f g', '-c f',
+		C(['f', 'f g', '-l f g', '-c f', '-cl f', '-wl f', '-cwl f g',
 		'-lc f', '<f', '-l <f', '-wc f g'])
 def tee():
 	return {'f': lines()}, \
@@ -445,6 +446,105 @@ def tree():
 		'ls -s d/ca', 'find d %s -print | sort' % x,
 		'find d %s -exec echo {} \\; | sort' % x, 'find d %s | sort' %
 			x])
+
+# v7's own ways to write what GNU's commands take otherwise
+# not asked, as ours is meant so: a flag 2 of s, an empty name for test -f,
+#	grep -ch, tr's \a, which is a bell now, its -s without a second set,
+#	and its -c with more than one letter there
+# nor, as v7's is a slip of its own: a sort key that ends where it begins,
+#	tail +5r, ! before ! in test, and in s of sed a * with g, or /a/,3 as its
+#	lines
+def ways():
+	def key():
+		m, o = R.randint(0, 3), C(['', '', 'n', 'r', 'f', 'b', 'd', 'nr'])
+		return ' +%d%s' % (m, C([C(['', '.1', '.2']) + o,
+			'%s -%d%s' % (o, m + R.randint(1, 2), C(['', '.1']))]))
+	def sort():
+		t = C([' ', ' ', '\t', ':'])
+		o = C(['', '', '-f', '-r', '-n', '-d', '-bf', '-nr'])
+		k = ''.join(key() for _ in range(C([0, 1, 1, 2])))
+		return {'f': lines(t, 9)}, 'sort %s %s%s f' % (o or k or '-u',
+			'' if t == ' ' else "-t'%s'" % t, k)
+	def uniq():
+		return {'f': ''.join(C(['a b', 'a  b', 'a c', 'xa b', '', 'a',
+			' a b']) + '\n' for _ in range(R.randint(0, 9)))}, \
+			'uniq %s %s %s f' % (C(['', '-c', '-d', '-u']),
+			C(['', '', '-1', '-2']), C(['', '', '+1', '+2']))
+	def join():
+		t = C([' ', ':'])
+		def side(k):
+			l = [[C('abcde'), C(['x', 'y', ''] if t == ':' else
+				'xy'), C('12')] for _ in range(R.randint(0, 6))]
+			for x in l:
+				x[0], x[k-1] = x[k-1], x[0]
+			return ''.join(t.join(x) + '\n'
+				for x in sorted(l, key=lambda x: x[k-1]))
+		j, k = R.randint(1, 2), R.randint(1, 2)
+		return {'f': side(j), 'g': side(k)}, \
+			"join -j1 %d -j2 %d -t'%s' %s %s f g" % (j, k, t,
+			C(['', '-a1', '-a2', '-a']),
+			C(['', '-e E', '-o 1.1 2.2 1.3', '-o 1.2 2.2 2.1 -e E']))
+	def tr():
+		s = ['a-c', 'abc', 'A-Z', '0-9', '\\012', ' ', 'a-zA-Z',
+			'\\141', '\\40-\\176', 'o', 'x-z']
+		o = C(['', '', '-d ', '-s ', '-c ', '-cd ', '-cs ', '-ds '])
+		return {'f': lines()}, 'tr %s%s %s <f' % (o, q(C(s)),
+			C(['', "''"] * ('s' not in o) + [q(C('ab_ '))] +
+				[q(C(s))] * ('c' not in o)))
+	def part():
+		n = R.randint(1, 9)
+		return {'f': lines(most=12)}, C(['tail -%d f', 'tail +%d f',
+			'tail -%dl f', 'tail +%dl f', 'tail -%dc f',
+			'tail +%dc f', 'tail -%dr f', 'tail -%db f',
+			'split -%d f y; cat y??; echo y*']) % n
+	def grep():
+		k = C(['grep', 'egrep', 'fgrep'])
+		def one():
+			return q(C(['ab', 'a*b', 'foo', '[a]', '$x', 'a/b'])
+				if k == 'fgrep' else rx(R.random() < .3)
+				if k == 'grep' else ''.join(C(['a', 'o', '[ab]',
+				'(ab|fo)', '(a|b)']) + C(['', '+', '*', '?'])
+				for _ in range(R.randint(1, 3))) +
+				C(['', '', '$', '|x', '|^b']))
+		return {'f': lines(), 'g': lines()}, \
+			'%s %s %s %s%s f %s; echo $?' % (k,
+			C(['', '', '-h', '-c', '-l', '-s']), some(['-v', '-n',
+			'-b'] + ['-x'] * (k == 'fgrep'), 2),
+			C(['', '-e ']), one(), C(['', 'g', 'none']))
+	def test():
+		def one():
+			return C([C(['-r', '-f', '-d', '-s']) + ' ' +
+				C(['f', 'e', 'd', 'none']),
+				C(['-n ', '-z ']) + q(C(['', 'a'])),
+				q(C(['a', 'f', ''])) + C([' = ', ' != ']) +
+					q(C(['a', ''])),
+				'%s %s %s' % (C(['0', '-1', '02']), C(['-eq',
+					'-ne', '-gt', '-le']), C(['0', '2']))])
+		def all(d=3):
+			k = R.randrange(6) if d else 0
+			return one() if k < 2 else \
+				'! ' * (k == 3) + '\\( %s \\)' % all(d - 1) \
+				if k < 4 else all(d - 1) + C([' -a ', ' -o ']) \
+				+ all(d - 1)
+		return {'f': 'x\n', 'e': ''}, \
+			'mkdir d; if /bin/test %s; then echo y; fi' % all()
+	def script():
+		f, c = sed()
+		f['s'] = re.sub(r'(?m)(s/.*/)2|(s/.*\*.*/)g', r'\1\2',
+			f['s'].replace('l\n', 'p\n').replace(',3', ',$'))
+		return f, c
+	def mode():
+		m = ','.join(C(['u', 'g', 'a', 'go', 'uo', 'o']) + C('+-=') +
+			C(['r', 'w', 'x', 'rw', 'rwx'])
+			for _ in range(C([1, 1, 2, 3])))
+		return {'f': ''}, 'umask 22; chmod %s f; chmod %s f; ' \
+			"ls -l f | sed 's/ .*//'; chmod 600 f" % (C(['644',
+			'755', '511']), C([m, m, m, '-w', '-x', '+x', '+w']))
+	def name():
+		return {}, 'basename %s %s' % (q(''.join(C(['a', 'b.c', '/a',
+			'-x', ' ', 'x.c']) for _ in range(R.randint(1, 4)))),
+			C(['', '.c', 'c', 'x']))
+	return C([sort, uniq, join, tr, part, grep, test, script, mode, name])()
 
 # a page of roff: macros call only those before them,
 # or v7's would go on for ever
@@ -562,8 +662,11 @@ def run(c, path):
 	for f, t in c[0].items():
 		open(w + '/' + f, 'w', encoding=code,
 			errors='surrogateescape').write(t)
+	# v7's two other greps are options here, and test is the program
+	s = c[1].replace('egrep ', 'grep -E ').replace('fgrep ',
+		'grep -F ').replace('/bin/test ', 'env test ')
 	# or an awk that doubles a string in a loop takes all of the memory
-	p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v %s; ' % MEM + c[1]],
+	p = subprocess.Popen(['/bin/sh', '-c', 'ulimit -v %s; ' % MEM + s],
 		cwd=w, start_new_session=True,
 		env={'PATH': path + ':/bin', 'LC_ALL': c[2],
 			'POSIXLY_CORRECT': '1'},
@@ -586,28 +689,33 @@ def run(c, path):
 
 # v7's answers to all the cases, by one script on a tape
 def v7(cases):
-	i, o = d + '/in', d + '/out'
-	os.mkdir(i)
+	tape, o = d + '/in', d + '/out'
+	os.mkdir(tape)
 	os.mkdir(o)
-	with open(i + '/run', 'w') as f:
+	with open(tape + '/run', 'w') as f:
 		f.write('O=`pwd`/out/o\n')
-		for c in cases:
+		for i, c in enumerate(cases):
 			f.write('mkdir w\ncd w\n')
 			for n, t in c[0].items():
 				f.write('cat >%s <<\\!!\n%s!!\n' % (n, t))
-			f.write('(%s) >>$O 2>%s\necho "!!" >>$O\ncd ..\nrm '
-				'-rf w\n' %
-				(c[1], '&1' if '| ed' in c[1] else '/dev/null'))
-	subprocess.run([here + '/../v7/ask', '-t', i, o, 'sh run'], check=True,
-		stdout=subprocess.DEVNULL, env=dict(os.environ, WAIT='120'))
-	return open(o + '/o', encoding='latin-1').read().split('!!\n')
+			f.write('(%s) </dev/null >>$O 2>%s\necho "!!%d" >>$O\n'
+				'cd ..\nrm -rf w\n' % (c[1],
+				'&1' if '| ed' in c[1] else '/dev/null', i))
+	subprocess.run([here + '/../v7/ask', '-t', tape, o, 'sh run'],
+		check=True, stdout=subprocess.DEVNULL,
+		env=dict(os.environ, WAIT='120'))
+	# by their numbers, or an odd one would shift all that follow
+	a = re.split('!!([0-9]+)\n', open(o + '/o', encoding='latin-1',
+		newline='').read())
+	a = dict(zip(a[1::2], a[::2]))
+	return [a.get(str(i), '') for i in range(len(cases))]
 
 # up to the first error, as v7 goes on after one, on a pipe, and ours does not
 def upto(s):
 	l = s.split('\n')
 	return l[:next((i for i, x in enumerate(l) if x[:1] == '?'), len(l))]
 
-V7 = [ed, rev, col, cmp, wc, tee, tree, roff]
+V7 = [ed, rev, col, cmp, wc, tee, tree, roff, ways]
 ALL = [sed, grep, expr, sort, uniq, comm, join, cut, paste, tr, widths, parts,
 	od, printf, test, chmod, dd, names, files, rounds, same, letters, awk]
 LETTERS = str.maketrans({'o': '€', 'f': 'ф'})
@@ -632,7 +740,7 @@ try:
 		for c in sys.argv[1:] or know]
 	# all of v7's in one boot, beside the others
 	old = [g() + ('C',) for g in V7 if g in want
-		for _ in range(N if g is ed else N // 5)]
+		for _ in range(N if g in (ed, ways) else N // 5)]
 	with ThreadPoolExecutor() as e:
 		judge = e.submit(v7, old) if old else None
 		for g in want:

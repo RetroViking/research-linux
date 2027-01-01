@@ -1,0 +1,181 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:04:35 +0200
+Subject: [PATCH] join, tr, basename: what v7's took, asked side by side
+
+- join -e's string stands for a field that is there and empty too, as in v7,
+  POSIX and GNU's. Ours left it empty
+- tr does without its second set, or with an empty one, and copies, as v7's:
+  it had said how it is used
+- basename has no options, so a name that begins with - is a name
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ basename.c |  8 ++++----
+ join.c     | 39 +++++++++++++++------------------------
+ tr.c       | 20 ++++++++++----------
+ 3 files changed, 29 insertions(+), 38 deletions(-)
+
+diff --git a/basename.c b/basename.c
+index aa66f4a..6331275 100644
+--- a/basename.c
++++ b/basename.c
+@@ -18,10 +18,10 @@ main(int argc, char *argv[])
+ 	size_t slen;
+ 	char *p = "";
+ 
+-	ARGBEGIN {
+-	default:
+-		usage();
+-	} ARGEND
++	/* no options, or the name of a file could pass for one */
++	argv0 = *argv, argv++, argc--;
++	if (argc && !strcmp(*argv, "--"))
++		argv++, argc--;
+ 
+ 	if (argc != 1 && argc != 2)
+ 		usage();
+diff --git a/join.c b/join.c
+index 1f7ff73..d901547 100644
+--- a/join.c
++++ b/join.c
+@@ -75,11 +75,14 @@ isfield(char *s)
+ 	       !s[2 + strspn(s + 2, "0123456789")];
+ }
+ 
++/* with -o, what -e gives stands for an empty field too */
+ static void
+-prfield(struct field *fp)
++prfield(struct jline *lp, size_t i)
+ {
+-	if (fwrite(fp->s, 1, fp->len, stdout) != fp->len)
+-		eprintf("fwrite:");
++	if (i < lp->nf && lp->fields[i].len)
++		fwrite(lp->fields[i].s, 1, lp->fields[i].len, stdout);
++	else if (replace && oflag)
++		fputs(replace, stdout);
+ }
+ 
+ static void
+@@ -105,46 +108,34 @@ static void
+ prjoin(struct jline *la, struct jline *lb, size_t jfa, size_t jfb)
+ {
+ 	struct spec *sp;
+-	struct field *joinfield;
+ 	size_t i;
+ 
+-	joinfield = jfa < la->nf ? &la->fields[jfa] :
+-	            jfb < lb->nf ? &lb->fields[jfb] : NULL;
+-
+ 	if (oflag) {
+ 		for (i = 0; i < output.ns; i++) {
+ 			sp = output.specs[i];
+ 
+-			if (sp->fileno == 1) {
+-				if (sp->fldno < la->nf)
+-					prfield(&la->fields[sp->fldno]);
+-				else if (replace)
+-					fputs(replace, stdout);
+-			} else if (sp->fileno == 2) {
+-				if (sp->fldno < lb->nf)
+-					prfield(&lb->fields[sp->fldno]);
+-				else if (replace)
+-					fputs(replace, stdout);
+-			} else if (joinfield) {
+-				prfield(joinfield);
+-			}
++			if (sp->fileno == 1)
++				prfield(la, sp->fldno);
++			else if (sp->fileno == 2)
++				prfield(lb, sp->fldno);
++			else
++				jfa < la->nf ? prfield(la, jfa) : prfield(lb, jfb);
+ 
+ 			if (i < output.ns - 1)
+ 				prsep();
+ 		}
+ 	} else {
+-		if (joinfield)
+-			prfield(joinfield);
++		jfa < la->nf ? prfield(la, jfa) : prfield(lb, jfb);
+ 		for (i = 0; i < la->nf; i++) {
+ 			if (i != jfa) {
+ 				prsep();
+-				prfield(&la->fields[i]);
++				prfield(la, i);
+ 			}
+ 		}
+ 		for (i = 0; i < lb->nf; i++) {
+ 			if (i != jfb) {
+ 				prsep();
+-				prfield(&lb->fields[i]);
++				prfield(lb, i);
+ 			}
+ 		}
+ 	}
+diff --git a/tr.c b/tr.c
+index 3863466..e8e1249 100644
+--- a/tr.c
++++ b/tr.c
+@@ -193,7 +193,7 @@ main(int argc, char *argv[])
+ {
+ 	Rune r, lastrune = -1;
+ 	size_t off1, off2, i, m;
+-	int ret = 0;
++	int ret = 0, map;
+ 
+ 	ARGBEGIN {
+ 	case 'c':
+@@ -210,27 +210,27 @@ main(int argc, char *argv[])
+ 		usage();
+ 	} ARGEND
+ 
+-	if (!argc || argc > 2 || (dflag == sflag && argc != 2) ||
+-	    (dflag && !sflag && argc != 1))
++	if (argc > 2)
+ 		usage();
+ 
+-	set1ranges = makeset(argv[0], &set1, &set1checks);
+-	if (argc == 2) {
++	/* both may be missing, as v7's: then nothing is mapped */
++	if (argc)
++		set1ranges = makeset(argv[0], &set1, &set1checks);
++	if (argc == 2 && *argv[1]) {
+ 		set2ranges = makeset(argv[1], &set2, &set2checks);
+ 		/* sanity checks if we are translating, not squeezing set2 */
+-		if (!dflag && !set2ranges && !set2checks)
+-			eprintf("cannot map to an empty set.\n");
+ 		if (!dflag && set2checks && set2checks != ISLOWERBIT &&
+ 		    set2checks != ISUPPERBIT) {
+ 			eprintf("can only map to 'lower' and 'upper' class.\n");
+ 		}
+ 	}
++	map = !dflag && (set2ranges || set2checks);
+ read:
+ 	if (!efgetrune(&r, stdin, "<stdin>")) {
+ 		ret |= fshut(stdin, "<stdin>") | fshut(stdout, "<stdout>");
+ 		return ret;
+ 	}
+-	if (argc == 1 && sflag)
++	if (!dflag && !map)
+ 		goto write;
+ 	for (i = 0, off1 = 0; i < set1ranges; off1 += rangelen(set1[i]), i++) {
+ 		if (set1[i].start <= r && r <= set1[i].end) {
+@@ -297,7 +297,7 @@ read:
+ 	if (dflag && cflag)
+ 		goto read;
+ write:
+-	if (argc == 1 && sflag && r == lastrune) {
++	if (!map && sflag && r == lastrune) {
+ 		if (check(r, set1checks))
+ 			goto read;
+ 		for (i = 0; i < set1ranges; i++) {
+@@ -305,7 +305,7 @@ write:
+ 				goto read;
+ 		}
+ 	}
+-	if (argc == 2 && sflag && r == lastrune) {
++	if (sflag && r == lastrune) {
+ 		if (set2checks && check(r, set2checks))
+ 			goto read;
+ 		for (i = 0; i < set2ranges; i++) {

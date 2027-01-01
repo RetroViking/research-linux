@@ -50,7 +50,8 @@ static void
 show(struct proc *p)
 {
 	char buf[2 * BUFSIZ], tty[32], wchan[64] = "", user[32], when[6];
-	char *cmd = *p->cmd ? p->cmd : p->name;
+	char *cmd = p->state == 'Z' ? "<defunct>" :
+	            *p->cmd ? p->cmd : p->name;
 	struct winsize w = { 0 };
 	struct passwd *pw;
 	uid_t uid, euid;
@@ -105,11 +106,11 @@ show(struct proc *p)
 		snprintf(buf, sizeof(buf), "%-8s %5d %5d  ? %5s %-5s    "
 		         "%02u:%02u:%02u %s%s%s", user, p->pid, p->ppid, when,
 		         tty, secs / 3600, secs / 60 % 60, secs % 60,
-		         *p->cmd ? "" : "[", cmd, *p->cmd ? "" : "]");
+		         cmd == p->name ? "[" : "", cmd,
+		         cmd == p->name ? "]" : "");
 	} else
-		snprintf(buf, sizeof(buf), "%5d %-6s   %02u:%02u:%02u %s",
-		         p->pid, tty, secs / 3600, secs / 60 % 60, secs % 60,
-		         p->name);
+		snprintf(buf, sizeof(buf), "%5d %-6s %3u:%02u %s", p->pid, tty,
+		         secs / 60, secs % 60, cmd);
 	ioctl(1, TIOCGWINSZ, &w);
 	printf("%.*s\n", w.ws_col ? w.ws_col : (int)sizeof(buf), buf);
 }
@@ -170,7 +171,7 @@ main(int argc, char *argv[])
 	else if (fflag)
 		printf("UID        PID  PPID  C STIME TTY          TIME CMD\n");
 	else
-		printf("  PID TTY          TIME CMD\n");
+		printf("  PID TTY      TIME CMD\n");
 	if (!(dp = opendir("/proc")))
 		eprintf("/proc:");
 	while ((d = readdir(dp)))

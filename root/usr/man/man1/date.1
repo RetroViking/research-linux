@@ -12,11 +12,15 @@ time ] [ +format ]
 .B date
 [
 .B \-u
-] mmddhhmm[[cc]yy]
+] yymmddhhmm [
+.B .ss
+]
 .SH DESCRIPTION
 If no argument is given, the current date and time are printed.
 If a number is given, the current date is set.
-The first
+.I yy
+is the last two digits of the year;
+the first
 .I mm
 is the month number;
 .I dd
@@ -26,16 +30,15 @@ is the hour number (24 hour system);
 the second
 .I mm
 is the minute number;
-.I cc
-is the century, and
-.I yy
-is the last 2 digits of the year number, and is optional.
+.BI . ss
+is optional and is the seconds.
 For example:
 .IP
 date 10080045
 .PP
 sets the date to Oct 8, 12:45 AM.
-The current year is the default if no year is mentioned.
+The year, month and day may be omitted, the current
+values being the defaults.
 The system operates in GMT.
 .I Date
 takes care of the conversion to and from
@@ -69,4 +72,5 @@ Print this one, and not the current date: seconds since 1970.
 cal(1), rdate(8), environ(5)
 .SH DIAGNOSTICS
 `Operation not permitted' if you aren't the super-user
-and you try to change the date.
+and you try to change the date;
+`invalid date format' if the date set is syntactically incorrect.

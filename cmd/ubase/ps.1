@@ -22,7 +22,7 @@ asks even about processes with no terminal, but not the kernel's own;
 .B l
 asks for a long listing.
 The short listing contains the process ID, tty,
-the cumulative execution time of the process and its name.
+the cumulative execution time of the process and its command line.
 .PP
 Of the letters that v7 did not have,
 .B A
@@ -33,7 +33,7 @@ ask about every process,
 about all but the leaders of a session,
 and
 .B f
-for a full listing, with the command line.
+for a full listing, with the owner, the parent and the hour of its start.
 A minus before the letters is not needed.
 .PP
 The long listing is columnar and contains
@@ -86,7 +86,7 @@ CMD
 The command and its arguments.
 .PP
 A process that has exited and has a parent, but has not
-yet been waited for by the parent has the state Z.
+yet been waited for by the parent is marked <defunct>.
 A process is entitled to change its name and arguments,
 so the names cannot be counted on too much.
 .SH FILES

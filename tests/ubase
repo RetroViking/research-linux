@@ -135,7 +135,8 @@ def booted():
 		# and the terminal that each one has
 		('who am i </dev/null', os.environ['USER'] +
 			r' +tty\?\? +\w+ [ \d]\d \d\d:\d\d'),
-		('ps </dev/null | grep -c " ? "', '0'),
+		('ps </dev/null | grep -c " [?] "', '0'),
+		('(sleep 7 &); ps | sed -n "s/.* //p" | grep -x 7', '7'),
 		('stty',
 			r"speed \d+ baud\nerase = '\^\?'; kill = '\^U'\n-nl.*"),
 		('a=$(stty -g); stty raw -echo rows 9; stty; stty size; stty '

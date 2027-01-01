@@ -1,0 +1,252 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 14:51:29 +0200
+Subject: [PATCH] date, grep, ls, uniq, wc: as v7's, where POSIX's are not
+
+- date sets by yymmddhhmm.ss, where what stands first may be left out, and
+  prints what it has set. Nothing here sets it by POSIX's order
+- grep -s prints nothing but errors, as its status is the answer. It had
+  printed the lines and hidden the errors, which 2>/dev/null does
+- ls -g changes the long list, and does not ask for it
+- uniq -c has four places for its number, and not seven
+- wc prints its numbers in the order of its letters
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ date.c | 54 ++++++++++++++----------------------------------------
+ grep.c | 10 ++++------
+ ls.c   |  1 -
+ uniq.c |  2 +-
+ wc.c   | 35 ++++++++++++++++++-----------------
+ 5 files changed, 37 insertions(+), 65 deletions(-)
+
+diff --git a/date.c b/date.c
+index 109f371..13a5794 100644
+--- a/date.c
++++ b/date.c
+@@ -1,5 +1,4 @@
+ /* See LICENSE file for copyright and license details. */
+-#include <ctype.h>
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -10,49 +9,25 @@
+ static void
+ usage(void)
+ {
+-	eprintf("usage: %s [-u] [-d time] [+format | mmddHHMM[[CC]yy]]\n", argv0);
+-}
+-
+-static int
+-datefield(const char *s, size_t i)
+-{
+-	if (!isdigit(s[i]) || !isdigit(s[i+1]))
+-		eprintf("invalid date format: %s\n", s);
+-
+-	return (s[i] - '0') * 10 + (s[i+1] - '0');
++	eprintf("usage: %s [-u] [-d time] [+format | [[yy]mmdd]HHMM[.SS]]\n", argv0);
+ }
+ 
++/* as v7's, the year comes first, and what is left out is that of now */
+ static void
+-setdate(const char *s, struct tm *now)
++setdate(const char *s, struct tm *date)
+ {
+-	struct tm date;
+ 	struct timespec ts;
++	size_t n = strspn(s, "0123456789");
++	char *end;
+ 
+-	switch (strlen(s)) {
+-	case 8:
+-		date.tm_year = now->tm_year;
+-		break;
+-	case 10:
+-		date.tm_year = datefield(s, 8);
+-		if (date.tm_year < 69)
+-			date.tm_year += 100;
+-		break;
+-	case 12:
+-		date.tm_year = ((datefield(s, 8) - 19) * 100) + datefield(s, 10);
+-		break;
+-	default:
++	date->tm_sec = 0;
++	date->tm_isdst = -1;
++	if (n < 4 || n > 10 || n % 2 ||
++	    !(end = strptime(s, &"%y%m%d%H%M"[10 - n], date)) ||
++	    (*end && (!(end = strptime(end, ".%S", date)) || *end)))
+ 		eprintf("invalid date format: %s\n", s);
+-		break;
+-	}
+-
+-	date.tm_mon = datefield(s, 0) - 1;
+-	date.tm_mday = datefield(s, 2);
+-	date.tm_hour = datefield(s, 4);
+-	date.tm_min = datefield(s, 6);
+-	date.tm_sec = 0;
+-	date.tm_isdst = -1;
+ 
+-	ts.tv_sec = mktime(&date);
++	ts.tv_sec = mktime(date);
+ 	if (ts.tv_sec == -1)
+ 		eprintf("mktime:");
+ 	ts.tv_nsec = 0;
+@@ -89,11 +64,10 @@ main(int argc, char *argv[])
+ 	if (argc) {
+ 		if (argc != 1)
+ 			usage();
+-		if (argv[0][0] != '+') {
++		if (argv[0][0] != '+')
+ 			setdate(argv[0], now);
+-			return 0;
+-		}
+-		fmt = &argv[0][1];
++		else
++			fmt = &argv[0][1];
+ 	}
+ 
+ 	strftime(buf, sizeof(buf), fmt, now);
+diff --git a/grep.c b/grep.c
+index d168126..4fddf1c 100644
+--- a/grep.c
++++ b/grep.c
+@@ -25,7 +25,6 @@ static int fflag;
+ static int hflag;
+ static int iflag;
+ static int nflag;
+-static int sflag;
+ static int vflag;
+ static int wflag;
+ static int xflag;
+@@ -150,6 +149,8 @@ grep(FILE *fp, const char *str)
+ 				break;
+ 			case 'l':
+ 				puts(str);
++				/* fallthrough */
++			case 's':	/* as -q, but it reads the other files */
+ 				goto end;
+ 			case 'q':
+ 				exit(Match);
+@@ -239,6 +240,7 @@ main(int argc, char *argv[])
+ 	case 'c':
+ 	case 'l':
+ 	case 'q':
++	case 's':
+ 		mode = ARGC();
+ 		break;
+ 	case 'i':
+@@ -249,9 +251,6 @@ main(int argc, char *argv[])
+ 	case 'n':
+ 		nflag = 1;
+ 		break;
+-	case 's':
+-		sflag = 1;
+-		break;
+ 	case 'v':
+ 		vflag = 1;
+ 		break;
+@@ -294,8 +293,7 @@ main(int argc, char *argv[])
+ 				*argv = "<stdin>";
+ 				fp = stdin;
+ 			} else if (!(fp = fopen(*argv, "r"))) {
+-				if (!sflag)
+-					weprintf("fopen %s:", *argv);
++				weprintf("fopen %s:", *argv);
+ 				match = Error;
+ 				continue;
+ 			}
+diff --git a/ls.c b/ls.c
+index d294215..bfd0b9c 100644
+--- a/ls.c
++++ b/ls.c
+@@ -427,7 +427,6 @@ main(int argc, char *argv[])
+ 		Fflag = 1;
+ 		break;
+ 	case 'g':
+-		lflag = 1;
+ 		gflag = 1;
+ 		break;
+ 	case 'H':
+diff --git a/uniq.c b/uniq.c
+index e93727d..d75e455 100644
+--- a/uniq.c
++++ b/uniq.c
+@@ -111,7 +111,7 @@ main(int argc, char *argv[])
+ opts:
+ 	ARGBEGIN {
+ 	case 'c':
+-		countfmt = "%7ld ";
++		countfmt = "%4ld ";
+ 		break;
+ 	case 'd':
+ 		dflag = 1;
+diff --git a/wc.c b/wc.c
+index 8f1688a..bb779ca 100644
+--- a/wc.c
++++ b/wc.c
+@@ -4,21 +4,26 @@
+ #include "utf.h"
+ #include "util.h"
+ 
+-static int    lflag = 0;
+-static int    wflag = 0;
++static char   order[4];
+ static char   cmode = 0;
+ static size_t tc = 0, tl = 0, tw = 0;
+ 
++static void
++want(char c)
++{
++	if (!strchr(order, c))
++		order[strlen(order)] = c;
++}
++
+ static void
+ output(const char *str, size_t nc, size_t nl, size_t nw)
+ {
++	char *s;
++
+ 	/* v7's columns, but with a blank between two numbers of any length */
+-	if (lflag)
+-		printf("%7zu", nl);
+-	if (wflag)
+-		printf(lflag ? " %6zu" : "%7zu", nw);
+-	if (cmode)
+-		printf(wflag ? " %7zu" : lflag ? " %6zu" : "%7zu", nc);
++	for (s = order; *s; s++)
++		printf(s == order ? "%7zu" : s[-1] == 'w' ? " %7zu" : " %6zu",
++		       *s == 'l' ? nl : *s == 'w' ? nw : nc);
+ 	if (str)
+ 		printf(" %s", str);
+ 	putchar('\n');
+@@ -65,25 +70,21 @@ main(int argc, char *argv[])
+ 
+ 	ARGBEGIN {
+ 	case 'c':
+-		cmode = 'c';
+-		break;
+ 	case 'm':
+-		cmode = 'm';
++		cmode = ARGC();
++		want('c');
+ 		break;
+ 	case 'l':
+-		lflag = 1;
+-		break;
+ 	case 'w':
+-		wflag = 1;
++		want(ARGC());
+ 		break;
+ 	default:
+ 		usage();
+ 	} ARGEND
+ 
+-	if (!lflag && !wflag && !cmode) {
++	if (!*order) {
+ 		cmode = 'c';
+-		lflag = 1;
+-		wflag = 1;
++		strcpy(order, "lwc");
+ 	}
+ 
+ 	if (!argc) {
