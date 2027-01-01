@@ -18,6 +18,10 @@ So `/usr` was not made because the system had no room. It was there first, and i
 
 `/etc` is thus what was left once each other kind of thing had a place of its own: "essential data and dangerous maintenance utilities".
 
+`mount` shows how it came to the second half of that (read 2027-01-01). In the 1st Edition it is a command like any other, in section I, and its page says under BUGS: "Should be usable only by the super-user". By the 3rd, of January 1973, it is `/etc/mount`, in section VIII, and the page adds: "Mounting file systems full of garbage can crash the system". So the danger was whoever typed it, and `/etc` was where no shell looked. Each shell looked into your own directory first, so that a file of yours called `mount` would have run in its place; but that was so for every command, and no page gives it as a reason.
+
+Nor were the data only settings. Of the six files of data in v7's `/etc`, programs write three, and nobody edits them: `utmp`, who is logged in, `mtab`, what is mounted, and `ddate`, when `dump` last ran. Our `brightness` and `btkeys` are of that kind.
+
 ## Three questions place a file
 
 1. **Must it be there when `/usr` is not?** Then it is on the root: what starts the system, and what mends it. To mend was also to compile, as the kernel has its devices compiled in, and `df` the names of the disks. So `cc` is on the root, and `/lib` is there for it, for `as` and for `ld`: their passes, `libc.a`, `crt0.o`.
