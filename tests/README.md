@@ -341,12 +341,12 @@ takes their login from them. It needs two minutes, best in the background, and l
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
-`boot` and `start`, in that home, are those of `tests`. `boot` misses the Wi-Fi, Bluetooth and a driver for GLX there, and should
-miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before they become disks, `$R` the root
-and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is another kernel than
-`/boot/linux`, and `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first time, `try` gets it
-QEMU. It has no GPU: what mesa draws is seen on the real one alone. Do not run it beside `uml/install`: there its kernel
-found no `init`, and alone it did (2026-12-28). It is probably the disk, on which the other writes gigabytes.
+`boot` and `start`, in that home, are those of `tests`. `boot` misses the Wi-Fi, Bluetooth, the graphics card, Firefox and a
+driver for GLX there, and should miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before
+they become disks, `$R` the root and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is
+another kernel than `/boot/linux`, and `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first
+time, `try` gets it QEMU. It has no GPU: what mesa draws is seen on the real one alone. Do not run it beside `uml/install`:
+there its kernel found no `init`, and alone it did (2026-12-28). It is probably the disk, on which the other writes gigabytes.
 
 `QEMU` holds more options for QEMU. What `hotplugd` and its scripts say goes to the console, which X covers:
 `/etc/hotplugd 2>/hot &` in the copy's `rc` keeps it.
@@ -419,7 +419,7 @@ Quality of life starts from these two. Each says nothing of what is well.
 
 ## After a boot
 
-`boot` names what did not come up: a daemon, a disk, the sound, the volume keys, an error in
+`boot` names what did not come up: a daemon, a disk, the sound, the graphics card, the volume keys, an error in
 the kernel's log or X's. Silence is health. Claude runs it by itself, at your first message after each
 start, as `boot once`, a hook in `home/local/etc/claude/settings.json`. Until 2026-12-31 it did not look in the
 first 90 seconds, and did not say so: that silence, too, looked like health.

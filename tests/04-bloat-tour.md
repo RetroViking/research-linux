@@ -92,6 +92,7 @@ What joining taught:
 
 ## How to prove it
 
+- **The graphics card is still at work.** Run `./boot` before the first change, and again once the last one is installed: it asks for the card as `mpv` does, and as Firefox does, and names the one that has lost it. Nothing else says so, as a film plays without the card too, on the processor. It was lost three times in December 2026, each time in another way: `mpv` had been built without VA-API (12-14), mesa without the GLES 1 that Firefox looks for (12-19), and this test had joined libva, whose driver still asked for a name that was gone (12-28).
 - **Build in a root of its own**, a copy of the system ([README.md](README.md#a-copy-of-the-system-to-build-in)), with the real `/usr/src/obj`: so the live system is the old one, for every comparison, until all has passed. Some twenty faults stayed there on the first day, of 48 packages.
 - **Try a program without its suspects**, with the files moved aside, not deleted, on a virtual screen, before and after. And have the check fail once, to prove that it is without them: fontconfig's copies all read the live settings, and so agreed. X took the installed keyboard files, whatever `-xkbdir` said. Mount the copy over the real place, where nobody can go around it: `doas unshare -m sh -c '/etc/mount -o bind copy place && exec doas -u you ...'`.
 - **Headers want no build**: the preprocessor gives the same text and the same macros for each header that is left, in C and in C++98 to C++26, 1,417 questions in three minutes. Look at their sizes too.

@@ -224,6 +224,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
   with it. That a program can also open one by its name, as it runs, was a note in test 04, to be remembered. So
   for four days the driver of the graphics card looked for a library that was gone, and `mpv` decoded films on
   the processor, and said nothing. Now `makeall` names each file that still has the name.
+- **A start says if the graphics card is idle** (2027-01-01). Three times in December `mpv` or Firefox had lost it,
+  each time in another way. A film plays all the same, on the processor, so nobody heard of it. Now `boot` asks for the
+  card as each of the two does, in a twentieth of a second, and names the one that does not get it.
 - **A program stops at its first wrong access to memory** (2026-12-31). A test had to know the right
   answer, and what went well by chance passed all of them. `tests/checked` is a compiler that needs no
   answer, and nearly every test takes what it makes. In its first hour `find`, `awk` and `less` had a

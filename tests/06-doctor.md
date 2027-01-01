@@ -67,11 +67,7 @@ What was changed, and by whom:
 
 - **What Arch did for us.** Its packages count on each other: its kernel config turns off what systemd turns on at boot (SysRq). For each setting taken from Arch, who finished the job there? And what was made to work there, and asks a program for what its build here has not: `mpv`'s ENCODE gave `ffmpeg` the options of x264, which was never here, and said Done each time.
 - **What went with something else.** `vain` names what a program asks for and does not get: X had lost the `Compose` of the C locale, and `mpv` every letter outside ASCII. What a static program looks for in itself, `vain` cannot see, as no file is asked for: `ip` had known no kind of link, as `vlan`, since it is static, as it asks `dlopen` for them, which musl refuses there. Each such program has musl's words in it, `Dynamic loading not supported`: of 260 only `ip`, `ld`, for plugins that are off, and `htop`, for systemd's library. `grep -la` finds them; without the `a` it skips programs, and says nothing.
-- **What falls back to something worse** works, so nobody looks. Ask which road a program took, and not if it arrives. `i` in `mpv` shows `HW: vaapi` while the card decodes the film. This asks the card's driver in the same way, through X, and prints nothing if all is well:
-
-  ```
-  ffmpeg -v error -init_hw_device vaapi=va::0 -f lavfi -i nullsrc -frames:v 1 -f null -
-  ```
+- **What falls back to something worse** works, so nobody looks. Ask which road a program took, and not if it arrives. `i` in `mpv` shows `HW: vaapi` while the card decodes the film, and `boot` asks for the card as `mpv` and Firefox do.
 - **What a part did beside its job**, and the one in its place does not. PipeWire folds six channels into two by what each of them is, and `sndiod` by their numbers: for a week the voices of a film with 5.1 came from the left alone, in `mpv` and in Firefox. Ask with an input whose answer you know: a tone in one channel, and what `sndiod` is given to play, by a second one with `-m mon` on a port where nothing hangs.
 - **A new release of what was sound.** `awk`'s of November lost statements, and said nothing. So what asks at random stays, for each release to answer.
 - **The day after names change**: `uml/install` still called `bsdtar`. Look for an old name in the tests too, and in what Python hands to the shell.
