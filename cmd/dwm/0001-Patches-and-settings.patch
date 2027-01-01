@@ -44,7 +44,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 834 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..7ac74fa 100644
+index d759236..497c00d 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -213,12 +213,12 @@ index d759236..7ac74fa 100644
 +	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 +	{ MODKEY,                       XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
-+	{ Mod1Mask,                     XK_space,                 spawn,          RUN("menu", "sybil") },
++	{ Mod1Mask,                     XK_space,                 spawn,          SHCMD("exec st -n floatterm -g 60x1 -e sh -c 'read -r i; test \"$i\" && setsid -f sybil-add \"$i\"'") },
 +	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv --terminal=no `xclip -o`") },
 +	{ MODKEY,                       XK_BackSpace,             spawn,          RUN("dl", "-d") },
 +	{ MODKEY,                       XK_o,                     spawn,          RUN("watchlater") },
 +	{ MODKEY|ShiftMask,             XK_o,                     spawn,          SHCMD("ls -td $WL/* | mpv --profile=normalize --terminal=no --playlist=-") },
-+	{ MODKEY,                       XK_u,                     spawn,          RUN("ch", "kb") },
++	{ MODKEY,                       XK_u,                     spawn,          RUN("ch", "kb", "ro(std)") },
 +	{ MODKEY,                       XK_e,                     spawn,          RUN(BROWSER, "http://localhost:9091") },
 +	{ MODKEY,                       XK_q,                     killclient,     {0} },
 +	{ MODKEY,                       XK_x,                     spawn,          RUN("dl", "-i") },
@@ -269,8 +269,8 @@ index d759236..7ac74fa 100644
 +
 +	{ MODKEY|ShiftMask,             XK_e,                     spawn,          RUN("menu", "transmission") },
 +	{ MODKEY|ShiftMask,             XK_q,                     spawn,          RUN("menu", "shutdown") },
-+	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("mountctl") },
-+	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("mountctl", "-u") },
++	{ MODKEY|ShiftMask,             XK_z,                     spawn,          RUN("menu", "mount") },
++	{ MODKEY|ShiftMask,             XK_m,                     spawn,          RUN("menu", "unmount") },
 +	{ MODKEY|ShiftMask,             XK_i,                     spawn,          RUN("menu", "wifi") },
 +	{ MODKEY,                       XK_F3,                    spawn,          RUN("menu", "screens") },
 +	{ MODKEY,                       XK_F5,                    spawn,          RUN("pkill", "-HUP", "-x", "dwm") }, /* restart */

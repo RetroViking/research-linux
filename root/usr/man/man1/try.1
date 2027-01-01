@@ -1,0 +1,32 @@
+.TH TRY 1
+.SH NAME
+try \- run a program that is not here
+.SH SYNOPSIS
+.B try
+command [ argument ... ]
+.br
+.B try
+.br
+.B try \-d
+command ...
+.SH DESCRIPTION
+.I Try
+gets a program from Alpine Linux, whose programs are built for musl, as ours are,
+and runs it: try tmux.
+The first time, it comes with all that it needs, into a root of its own.
+There it finds your files, and our commands, and changes nothing in the system;
+but what it writes in your home stays.
+So you can see what a program is before you write its recipe.
+.PP
+Packages that should come with it follow a comma: try zathura,zathura\-pdf\-mupdf book.pdf.
+.PP
+No name lists those that you have, and
+.B \-d
+deletes those that you name.
+What you do not run for a month goes by itself.
+.SH FILES
+.TP
+$XDG_CACHE_HOME/try
+the programs, each in its root
+.SH "SEE ALSO"
+pypi(1), recipe(5)

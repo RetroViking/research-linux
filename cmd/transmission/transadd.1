@@ -1,0 +1,33 @@
+.TH TRANSADD 1
+.SH NAME
+transadd, transd \- get a torrent
+.SH SYNOPSIS
+.B transadd
+magnet-link | file.torrent | words ...
+.br
+.B transd
+.SH DESCRIPTION
+.I Transadd
+gets each torrent that you give it, a magnet link or a file, and starts transmission, if it does not run.
+What is no torrent is words to search for:
+it takes the result that fits your file transadd best,
+and if there is none, it opens a page of yours that searches too.
+.PP
+.I Transd
+starts transmission alone.
+What is finished goes to ~/srv/media/torrents, and what is not, to ~/srv/media/incomplete.
+.PP
+When a torrent is complete, a message says so, and it leaves the list: you share it no more.
+.SH FILES
+.TP
+$XDG_CONFIG_HOME/transadd
+where to search, and what fits:
+at most so many GB, with at least so many who share it
+.TP
+$XDG_DATA_HOME/trackers
+more trackers for each magnet link, new each day
+.TP
+/usr/lib/transmission/tordone
+what transmission runs when a torrent is complete
+.SH "SEE ALSO"
+transmission-daemon(1), transmission-remote(1), menu(1)

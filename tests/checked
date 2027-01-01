@@ -26,7 +26,7 @@ done
 # pattern: what nobody has set is never zero by chance
 # pointer-overflow: a sum on a null pointer, which every processor does
 # -B: our ld, as it finds our libraries by their names
-`dirname $0`/../home/local/bin/try gcc,musl-dev -g -fno-omit-frame-pointer \
+try gcc,musl-dev -g -fno-omit-frame-pointer \
 	-ftrivial-auto-var-init=pattern \
 	-fsanitize=address,undefined -fno-sanitize=pointer-overflow \
 	-static-libasan -static-libubsan \

@@ -1,0 +1,27 @@
+.TH SAFE 1
+.SH NAME
+safe \- copy or move files, and never over another
+.SH SYNOPSIS
+.B safe cp
+file ... target
+.br
+.B safe mv
+file ... target
+.SH DESCRIPTION
+.I Safe
+does what
+.IR cp (1)
+and
+.IR mv (1)
+do, for files and directories.
+But where the name is taken, it takes another:
+a.mp4 becomes a_RENAMED1.mp4.
+Two that run at the same time do not take the same one.
+.PP
+In your shell, cp1 and mv1 are short for the two.
+.SH "SEE ALSO"
+cp(1), mv(1), sendto(1)
+.SH DIAGNOSTICS
+The exit status is 1 if a file was not copied or moved; the others were.
+.SH BUGS
+It keeps the end of a name, as .mp4, only if its list has it.

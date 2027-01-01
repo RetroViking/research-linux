@@ -1,0 +1,25 @@
+.TH MARKS 1
+.SH NAME
+marks \- give a PDF a table of contents
+.SH SYNOPSIS
+.B marks
+book.pdf list
+.SH DESCRIPTION
+.I Marks
+puts bookmarks into a PDF, as a book that you scanned has none.
+A reader shows them beside the pages, and a click goes to the chapter.
+Those that the PDF had go.
+.PP
+The list has a line for each, its page and its title:
+.PP
+.nf
+	7 Preface
+	11 I. The river
+.fi
+.PP
+The pages are counted from the first one of the file, and not as they are printed.
+A line without a number is passed over.
+.SH "SEE ALSO"
+mupdf(1), mutool(1), intro(1), on scans and books
+.SH BUGS
+It knows one level of titles, with no chapters inside chapters.

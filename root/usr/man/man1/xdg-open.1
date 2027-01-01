@@ -1,0 +1,36 @@
+.TH XDG-OPEN 1
+.SH NAME
+xdg-open \- open a file or an address in the program for it
+.SH SYNOPSIS
+.B xdg-open
+[ file | directory | address ]
+.SH DESCRIPTION
+.I Xdg-open
+opens what you give it, or the address that you copied.
+.PP
+For a file,
+.IR mime (1)
+says what it is, and your mimeapps.list, which program is for that.
+What the list does not name, Firefox opens, if it can show it.
+If not, a message says that nothing opens it.
+.PP
+Of the addresses, a film and a video of YouTube play,
+a picture and a PDF are fetched and shown,
+a torrent goes to transmission, and a song is saved where you are, by your script dl.
+Firefox opens the others, and what cannot be fetched.
+.PP
+It does here what the plumber does in Plan 9.
+The right button of the mouse in
+.IR st (1)
+gives it what is under the pointer,
+and the programs that open links call it by this name,
+which is that of the other Linux systems.
+.SH FILES
+.TP
+$XDG_CONFIG_HOME/mimeapps.list
+which program opens which type
+.TP
+$XDG_DATA_HOME/applications
+how each of them is started
+.SH "SEE ALSO"
+file(1), st(1), newsraft(1)

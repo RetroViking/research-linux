@@ -2,7 +2,12 @@
 say() {
 	i=$1
 	shift
-	notify-send -i $PIX/$i.png "$@"
+	notify-send -i $i "$@"
+}
+
+fail() {
+	notify-send "$1" "$2"
+	exit 1
 }
 
 : $1 on or off, $2 its past, $3 the command, $4 the icon
@@ -42,10 +47,17 @@ said() {
 : wpa_cli exits 0 even when it fails
 ok() { test "`wpa_cli -i $w "$@"`" = OK; }
 
+: for mount, umount and mtpfs
+case $1 in
+*mount)	set -e
+	PATH=$PATH:/etc T=/tmp/menu$$
+	trap 'rm -f $T' 0
+esac
+
 case $1 in
 
 emoji)
-	c=`cut -d ';' -f1 $XDG_DATA_HOME/chars/* | dmenu -i -l 30`
+	c=`cut -d ';' -f1 /usr/pub/emoji /usr/pub/font-awesome | dmenu -i -l 30`
 	test "$c" && echo -n ${c%% *} | xclip -sel c &&
 	xdotool key Shift+Insert;;
 
@@ -70,17 +82,127 @@ shutdown)
 			'/usr/src/makeall && doas poweroff; exec $SHELL'
 	esac;;
 
-sybil)
-	if [ -f $DOTS/bin/sybil-add ]
-	then	st -n floatterm -g 60x1 -e sh -c 'read -r i
-			test "$i" && setsid -f sybil-add "$i"'
-	else	notify-send 'Script is missing'
-	fi;;
+mount)
+	: a phone calls its files MTP, and is mounted by the port of its cable
+	for p in `grep -l MTP /sys/bus/usb/devices/*/interface`
+	do	p=${p%:*}
+		m=`cat $p/manufacturer $p/product 2>/dev/null` || :
+		grep -q "^${p##*/} " /proc/mounts ||
+		printf '📱%s (%s)\n' ${p##*/} "`echo $m`"
+	done >$T
+	: a disk without partitions counts too, an empty card reader does not
+	: which has size 0, and a name in place of a model
+	for p in /sys/class/block/*
+	do	d=`readlink -f $p`
+		if [ -f $p/partition ]
+		then	d=${d%/*}
+		else	set -- $p/*/partition `cat $p/size`
+			test -d $p/device -a ! -f $1 -a $2 != 0 || continue
+		fi
+		grep -q " `cat $p/dev` " /proc/self/mountinfo && continue
+		m=`cd $d/device; cat vendor model name 2>/dev/null` || :
+		n=`cat $p/size`
+		: expr fails when it prints 0, as for an extended partition
+		n=`expr $n / 2048` || :
+		test $n -lt 1024 && n=${n}M || n=`expr $n / 1024`G
+		printf '💾/dev/%s (%s, %s)\n' ${p##*/} $n "`echo $m`"
+	done >>$T
+	test -s $T
+	pick=`dmenu -i -p 'Mount which device?' <$T`
+
+	case $pick in
+	💾*)	dev=${pick#💾}
+		dev=${dev%% (*}
+		if doas mount "$dev"
+		then	notify-send '💾 Device Mounted' "$dev mounted"
+			exit
+		fi
+		: not over another disk, nor over one below it
+		grep -q ' /mnt[ /]' /proc/mounts || to=/mnt;;
+	📱*)	notify-send '❗ Note' \
+			'Remember to allow file access on your Android now.'
+	esac
+
+	test "$to" ||
+	to=`find $HOME ! -path "$HOME" -prune -type d -exec empty {} \; \
+		-print 2>/dev/null |
+		dmenu -i -p 'Mount this device where?'`
+	test "$to"
+	if [ ! -d "$to" ]
+	then	a=`(echo No; echo Yes) |
+			dmenu -i -p "$to does not exist. Create it?"`
+		case $a in
+		Yes)	mkdir -p "$to" || doas mkdir -p "$to"
+		esac
+	fi
+
+	own="-o uid=`id -u`,gid=`id -g`"
+	case $pick in
+	💾*)	: ext4 takes no owner, a disc or a locked card wants -r
+		for o in "$own" '' -r
+		do	doas mount $o "$dev" "$to" 2>/dev/null || continue
+			test "$o" = -r && to="$to, read-only"
+			notify-send '💾 Device Mounted' "$dev mounted to $to"
+			exit
+		done
+		fail "💾 $dev not mounted";;
+	📱*)	port=${pick#📱}
+		: it waits a minute for that
+		doas mtpfs $own ${port%% *} "$to" ||
+		fail '🤖 Android not mounted' \
+			'Unlock it, allow file access, and try again.'
+		notify-send '🤖 Android Mounted' "Android device mounted to $to"
+	esac;;
+
+unmount)
+	: %b undoes what the kernel writes for a blank
+	while read -r dev to _
+	do	case $dev,$to in
+		*,/boot*|*,/)	;;
+		[0-9]*)	printf '📱%b (%s)\n' "$to" $dev;;
+		/dev/*)	n=`cat /sys/class/block/${dev##*/}/size`
+			n=`expr $n / 2048` || :
+			test $n -lt 1024 && n=${n}M || n=`expr $n / 1024`G
+			printf '💾%b (%s, %s)\n' "$to" $dev $n
+		esac
+	done </proc/mounts >$T
+	test -s $T
+	pick=`dmenu -i -p 'Unmount which device?' <$T`
+	test "$pick"
+
+	: from the first slash, however many bytes the icon takes
+	to=/${pick#*/}
+	to=${to% (*}
+	: not -l, which succeeds while the disk is still being written
+	doas umount "$to" || fail "$to not unmounted" \
+		'Something still uses it: close that, and try again.'
+	msg="$pick has been unmounted"
+
+	: a USB disk unplugged spinning retracts its heads hard
+	: deleted, it is gone until replugged, so not a stick or a card reader
+	part=${pick##*/}
+	disk=`readlink -f "/sys/class/block/${part%%,*}" 2>/dev/null` || :
+	test -f "$disk/partition" && disk=${disk%/*}
+	case $disk,`cat "$disk/removable" 2>/dev/null` in
+	*/usb*,0)
+		for p in $disk $disk/${disk##*/}*
+		do	grep -q " `cat $p/dev` " /proc/self/mountinfo && disk=
+		done
+		if [ "$disk" ]
+		then	cd $disk/device
+			set -- scsi_disk/*/manage_runtime_start_stop delete
+			echo 1 | doas tee "$@" >/dev/null ||
+			fail "$to unmounted" \
+				"Its disk, ${disk##*/}, did not stop."
+			msg="$msg, and its disk stopped: unplug it"
+		fi
+	esac
+	notify-send 'Device unmounted' "$msg";;
 
 screens)
 	: with auto, from hotplug, when a screen has come or gone
 	: l the panel of the laptop, o the other screen, f the last o
-	f=$XDG_RUNTIME_DIR/screens l=
+	f=${XDG_RUNTIME_DIR?}/screens l=
 	: hotplug turns the panel off before X, if another screen is there
 	for i in /sys/class/drm/*-eDP-* /sys/class/drm/*-LVDS-* \
 		/sys/class/drm/*-DSI-*
@@ -260,6 +382,10 @@ transmission)
 	if pgrep -x transmission-daemon >/dev/null
 	then	turn off disabled 'transmission-remote --exit' transmission
 	else	turn on enabled transd transmission
-	fi
+	fi;;
+
+*)	echo usage: menu bt, emoji, kill, mount, screens, shutdown, \
+		transmission, tsp, unmount or wifi 1>&2
+	exit 1
 
 esac

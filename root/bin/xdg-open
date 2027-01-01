@@ -17,7 +17,8 @@ else	t=x-scheme-handler/`expr "$u" : '\([^:]*\)'`
 	*.torrent)
 		t=application/x-bittorrent;;
 	*.mp3|*.flac|*.opus|*.mp3?source*)
-		exec dl -o . -d "$u";;
+		: of the home, and where it is not, the browser plays it
+		dl -o . -d "$u" && exit;;
 	*.png|*.jpg|*.jpeg|*.gif|*.webp|*.pdf|*.cbz|*.cbr)
 		f=/tmp/`basename "$u"`
 		: or the browser, which can log in, or say what is wrong

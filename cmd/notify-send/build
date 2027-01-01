@@ -3,3 +3,9 @@ conf='
 	-D_XOPEN_SOURCE=700 -I/usr/include/freetype2
 	-lImlib2 -lXft -lfreetype -lX11 -lpng -lm
 '
+
+build() {
+	std
+	mkdir $D/usr/lib/notify-send
+	cp *.png $D/usr/lib/notify-send
+}

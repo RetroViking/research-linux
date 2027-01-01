@@ -360,6 +360,8 @@ recipe of the worse one deletes it, and says why.
 
 A command that you write yourself needs less: its source, `cmd/<name>/<name>.c` or a script without the
 `.c`, its page, `<name>.1`, and a recipe of one line, `static=musl`. A page in section 8 puts it in `/etc`.
+A script can do without a recipe too: put it in `root/bin`, and its page in `root/usr/man/man1`, and run
+`makeall root`. What only you need, or is a matter of taste, stays in `~/local/bin`.
 
 To try a program, you need no recipe: `try <command>` gets it from Alpine, with all that it needs,
 and runs it. If it is written in Python, `pypi <name>` gets it into your home. Both delete it with
@@ -413,8 +415,9 @@ makeall st
 The settings of the system are in `root/etc`. Edit them there, commit, and run
 `makeall root`, which installs them in `/etc`. If you changed `/etc` itself, it stops, so that
 you do not lose that change. To run a command at set times, add a line to `root/etc/crontab`
-in the same way: `cron` sees the change within a minute. Your own settings are in
-`~/local/etc`. Edit them there.
+in the same way: `cron` sees the change within a minute. The scripts of the system, as `menu` and
+`status`, are beside them, in `root/bin`, and go to `/bin` by the same command. Your own settings
+are in `~/local/etc`. Edit them there.
 
 The people, the disks, the drivers and the keyboard of your computer are in `/etc` alone, and `makeall`
 keeps them. To add a person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
@@ -548,7 +551,7 @@ To leave, type `exit`, then `umount -R /mnt`.
 are. Two pages explain them:
 
 - [`man intro`](root/usr/man/man1/intro.1): the keys, the menus that open with one (Bluetooth,
-  Wi-Fi, disks and phones), what our patches add to the shell, our scripts, bookmarks, and films
+  Wi-Fi, disks and phones), what our patches add to the shell, your scripts, bookmarks, and films
   on your television.
 - [`man environ`](root/usr/man/man5/environ.5): which directory is for what.
 

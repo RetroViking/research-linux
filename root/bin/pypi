@@ -1,6 +1,6 @@
 #!/bin/sh
 : a directory for each program, as two may want one library in two versions
-d=$XDG_DATA_HOME/pypi
+d=${XDG_DATA_HOME?}/pypi
 del=
 case $1 in
 -d)	del=$1

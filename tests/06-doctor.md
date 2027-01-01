@@ -10,7 +10,7 @@ Inspect the whole codebase for health, starting in order of priority with critic
 
 ## Stress the programs
 
-Don't only read the programs: try to break them, on purpose. Put each one in a situation that real life could bring, chosen to trip it, and see whether it stops safely or does something disastrous: deletes or overwrites the wrong files, leaves half a file where a good one was, fills the disk, stops the boot, locks you out. Start with those that can do the most harm (makeall, install, rc, shutdown, hotplug, mountctl, safe, sendto). For example:
+Don't only read the programs: try to break them, on purpose. Put each one in a situation that real life could bring, chosen to trip it, and see whether it stops safely or does something disastrous: deletes or overwrites the wrong files, leaves half a file where a good one was, fills the disk, stops the boot, locks you out. Start with those that can do the most harm (makeall, install, rc, shutdown, hotplug, `menu mount`, safe, sendto). For example:
 
 - the disk fills up, or the power goes, in the middle of an update or a move;
 - the Wi-Fi drops halfway through a download, or the server sends an error page in place of the file;
@@ -126,7 +126,7 @@ How to ask:
 
 So look elsewhere first:
 
-- `btd` (18 million turns of headphones that lie), `sdhcp`, `mail`, `mtpfs`, `file` (240,000 files), `notify-send`, `tar`, `mountctl` with odd names and a disk pulled out;
+- `btd` (18 million turns of headphones that lie), `sdhcp`, `mail`, `mtpfs`, `file` (240,000 files), `notify-send`, `tar`, `menu mount` with odd names and a disk pulled out;
 - rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu;
 - `less` (1,000 sessions, odd files), `newsraft` (290 sets of damaged feeds), Firefox's films, sounds, letters, printing to a file, messages and clipboard, the screen that stays lit while a film plays, a clock that is sixteen years late (`cron`, `e2fsck`), the player's cuts, the pictures of the screen, and the release, which holds what is installed;
 - under the memory checker, on 2026-12-31: all of our own C (`ubase` with `init` as process 1, `sdhcp` and `hotplugd`, `mail`, `mtpfs`, `btd` with headphones that lie, `notify-send`, `file`, `st-sixel` on 400 pictures), sbase and OpenBSD's five (16,000 questions, and 27,000 runs of sbase's with any options), `dash`, `ksh`, `nroff`, and `st` with 120 sessions of garbage; Python, by its own 10,473 tests, and musl, by its makers';
@@ -150,7 +150,7 @@ Raise one again only if its reason no longer holds:
 - At the critical temperature, 127 degrees here, the kernel runs `/sbin/poweroff`, which is not here, and so writes the disks and cuts the power at once: at that heat, the better way.
 - `vis` draws the whole screen for each of a thousand cursors, and hears no signal meanwhile. The report of its other faults says so.
 - `awk` takes `[[:alpha:]]` for ASCII's letters alone, and refuses a `^` in the middle of an expression, as its authors have it.
-- `cp` says that it is done before the disk has the copy, as v7's and all others do: it deletes nothing. Before you pull out a disk, `mountctl` lets go of it.
+- `cp` says that it is done before the disk has the copy, as v7's and all others do: it deletes nothing. Before you pull out a disk, `menu unmount` lets go of it.
 - `passwd` writes in place, and waits for no disk: its hashes are all of one length, so after a cut the old password is there.
 - `nroff` dies of a macro's argument of some thousand letters, and reads past its table where `.tl` has more than four quotes.
 - What `compare/speed` still names, 13 of 126 (2026-12-31), for texts of 2 MB. `tr` and `wc` need 0.1 seconds, as they read letter by letter, and GNU's by the block. `grep -i`, and a pattern with a star, need as much, which is musl's regex, and `sed` half of it. `awk` splits all of a line before it prints one field: 0.4 seconds, for a line of 500,000. And `ls -l` reads /etc/passwd again for each file, 14 µs. Nobody here waits for any of them.

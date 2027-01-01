@@ -1,5 +1,5 @@
 #!/bin/sh
-test -r "$1" || exit
+test -r "$1/." || exit
 d=$1
 set -- "$d"/* "$d"/.[!.]* "$d"/..?*
 case $* in

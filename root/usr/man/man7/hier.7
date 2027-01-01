@@ -58,6 +58,8 @@ joins files
 .IP gcc
 .IP g++
 the C compiler, and that of C++, cf /lib/gcc
+.IP ch
+changes the volume, the light of the screen, and the keyboard, for the keys
 .IP chgrp
 .IP chown
 change whose a file is
@@ -110,6 +112,8 @@ the window manager
 prints its arguments
 .IP ed
 the editor, for scripts; v7's
+.IP empty
+says if a directory is empty
 .IP env
 runs a command in another environment
 .IP expand
@@ -189,6 +193,8 @@ lists a directory
 lists what is on USB
 .IP mail
 shows your letters, and sends one to a user, or to an address
+.IP maimpick
+takes a picture of the screen
 .IP make
 builds what is older than its source
 .IP makeall
@@ -197,6 +203,10 @@ builds and installs the system,
 a link to /usr/src/makeall
 .IP man
 the manual: v7's script, which has nroff format a page
+.IP marks
+gives a PDF a table of contents
+.IP menu
+the menus that open with a key: Wi-Fi, Bluetooth, disks, screens, and how to leave
 .IP mime
 the same, but as its MIME type, for lf and xdg-open
 .IP mkdir
@@ -213,6 +223,8 @@ plays films
 shows PDF and EPUB files, and takes them apart
 .IP mv
 moves, or renames
+.IP netdiag
+finds out why the internet stopped, and tries to mend it
 .IP newsraft
 reads news feeds
 .IP nice
@@ -261,6 +273,8 @@ prints by a pattern
 what is running
 .IP pwd
 where you are
+.IP pypi
+gets programs that are written in Python
 .IP python3
 a language, cf /usr/lib/python*.zip
 .IP random
@@ -275,12 +289,18 @@ where a link leads
 reverses lines
 .IP rm
 removes files
+.IP safe
+copies and moves, and never over another
 .IP scantailor-advanced
 cleans scanned pages
 .IP sed
 edits text as it passes
+.IP sendto
+copies or moves files to a bookmark, for lf and nsxiv
 .IP seq
 counts
+.IP setbg
+sets the wallpaper
 .IP setmail
 asks for the address from which
 .IR mail (1)
@@ -289,6 +309,8 @@ writes to other computers
 runs a program apart from the terminal
 .IP sh
 the shell that runs scripts
+.IP shortcuts
+makes your bookmarks into commands, for ksh and lf
 .IP size
 how large a program's parts are
 .IP sleep
@@ -303,6 +325,8 @@ cuts a file in pieces
 .IP st
 .IP st-sixel
 the terminal; and what draws a picture in it
+.IP status
+writes the text of the bar
 .IP strings
 the text in a program
 .IP strip
@@ -327,9 +351,14 @@ how long a command takes
 sets a file's time
 .IP tr
 changes letters
+.IP transadd
+.IP transd
+get a torrent, and start what gets them
 .IP transmission-daemon
 .IP transmission-remote
 BitTorrent, and what gives it orders
+.IP try
+runs a program that is not here
 .IP tsort
 puts things in order of need, for
 .IR makeall (8)
@@ -361,6 +390,8 @@ speaks to wpa_supplicant
 makes arguments of lines
 .IP xclip
 the clipboard
+.IP xdg-open
+opens a file, or an address, in the program for it
 .IP xdotool
 types and clicks for you
 .IP xhidecursor
@@ -536,7 +567,7 @@ attach a file system, and detach it
 .IP mtab
 mounted file table: a link to /proc/self/mounts
 .IP mtpfs
-mounts an Android phone, for mountctl,
+mounts an Android phone, for menu,
 .IR mtpfs (8)
 .IP passwd
 password file, each computer's own,
@@ -731,7 +762,7 @@ standard #include files, and each library's.
 The kernel's, as linux and asm, are links to where its build makes them,
 /usr/src/sys/obj
 .IP lib/
-what programs keep for themselves: data, helpers, and their defaults (/etc has only what you edit)
+what programs keep for themselves: data, helpers, and their defaults
 .RS
 .IP X11/
 X's data: its error messages, the letters that two keys make together, the pointers,
@@ -755,6 +786,8 @@ its lessons, a directory for each subject
 a helper of
 .IR less (1),
 which quotes a name
+.IP notify-send/
+the pictures of our messages
 .IP post
 sends a letter to an address, and brings yours, for
 .IR mail (1)
@@ -779,7 +812,7 @@ how English and Italian letters look, for tesseract
 .IP tmac/
 nroff's macros, v7's: tmac.an for this manual, tmac.s for papers
 .IP transmission/
-its web page
+its web page, and tordone, which it runs as a torrent is complete
 .IP updates
 asks makeall on Saturday what is new, and mails it, for
 .IR cron (8)
@@ -809,6 +842,9 @@ public files
 .IP ascii
 the character set,
 .IR ascii (7)
+.IP emoji
+.IP font-awesome
+more characters, and the name of each, for menu
 .RE
 .IP spool/
 what waits
@@ -859,7 +895,7 @@ a package too: what /usr/games has
 .IP home/
 what a new home gets: local/, your settings, scripts and data
 .IP root/
-a package too: the repo's own files, /etc, v7's scripts and these pages
+a package too: the repo's own files, /etc, the scripts of /bin, v7's and ours, and these pages
 .IP obj/
 what the compiler made, so that nothing is compiled twice
 .IP tests/

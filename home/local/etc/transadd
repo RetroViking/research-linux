@@ -1,0 +1,5 @@
+# where transadd(1) searches, and the page that it opens when that has nothing
+D=https://nyaa.si
+S=https://example.com/search
+# at most so many GB with at least so many seeders: the first that holds
+P='3:10 6:15'

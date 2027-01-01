@@ -1,0 +1,31 @@
+.TH PYPI 1
+.SH NAME
+pypi \- get programs that are written in Python
+.SH SYNOPSIS
+.B pypi
+name ...
+.br
+.B pypi
+.br
+.B pypi \-d
+name ...
+.SH DESCRIPTION
+.I Pypi
+gets programs from pypi.org, which has most of those that are written in Python:
+pypi gallery\-dl.
+So you can try one without a recipe.
+Each has a directory of its own, with the libraries that it needs, as two programs can want
+one library in two versions.
+.PP
+No name updates all that you have, and
+.B \-d
+deletes those that you name.
+.SH FILES
+.TP
+$XDG_DATA_HOME/pypi
+the programs
+.TP
+$DOTS/bin
+links to their commands
+.SH "SEE ALSO"
+try(1), python3(1), recipe(5)

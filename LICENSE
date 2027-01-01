@@ -21,7 +21,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 A package's patches (*.patch) change its upstream's source, and are under that source's
-licence. home/local/share/chars/emoji and home/local/share/chars/font-awesome come from Luke
+licence. root/usr/pub/emoji and root/usr/pub/font-awesome come from Luke
 Smith's voidrice, and are under its licence, the GNU GPL 3.
 
 root/usr/doc and root/usr/pub/ascii, and parts of games, cmd/file, cmd/learn, cmd/mail,

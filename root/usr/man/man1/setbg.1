@@ -1,0 +1,23 @@
+.TH SETBG 1
+.SH NAME
+setbg \- set the wallpaper
+.SH SYNOPSIS
+.B setbg
+[
+.B \-s
+] [ picture | directory ]
+.SH DESCRIPTION
+.I Setbg
+puts a picture behind your windows: the one that you name,
+or one of a directory, by chance.
+With no name, it is the last one again, as at your login.
+It fills the screen, and what does not fit is cut off.
+.PP
+.B \-s
+says nothing.
+.SH FILES
+.TP
+$XDG_DATA_HOME/bg
+a link to the picture
+.SH "SEE ALSO"
+hsetroot(1), fortune(6)

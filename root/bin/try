@@ -1,6 +1,6 @@
 #!/bin/sh
 : each has a root of its own, Alpine files with links to ours for the rest
-d=$XDG_CACHE_HOME/try
+d=${XDG_CACHE_HOME?}/try
 case $1 in
 -d)	shift
 	cd $d && rm -rf "$@"

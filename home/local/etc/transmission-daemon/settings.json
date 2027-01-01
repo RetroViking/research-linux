@@ -1,5 +1,5 @@
 {
     "rename-partial-files": false,
     "script-torrent-done-enabled": true,
-    "script-torrent-done-filename": "tordone"
+    "script-torrent-done-filename": "/usr/lib/transmission/tordone"
 }

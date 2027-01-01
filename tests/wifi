@@ -20,7 +20,7 @@ then	r=../../cmd/wpa_supplicant
 fi
 mkdir -p $T/n/etc/stub
 cp ap $T/n/etc
-cat ${MENU-../../home/local/bin/menu} >$T/n/etc/menu
+cat ${MENU-../../root/bin/menu} >$T/n/etc/menu
 cat >$T/n/etc/ap.conf <<\!
 network={
 	ssid="home"
@@ -50,8 +50,8 @@ test "$1" = -t || echo "$1" >/tmp/said
 chmod 755 $T/n/etc/stub/*
 
 cat >$T/n/etc/try <<\!
-w='wpa_cli -i wlan0' PIX=/x PATH=/etc/stub:$PATH
-export PIX PATH
+w='wpa_cli -i wlan0' PATH=/etc/stub:$PATH
+export PATH
 : hotplug gives both to the system, some seconds after the login
 : and wlan1 is the access point here
 until	pgrep -f 'sdhcp .*wlan1' && $w status

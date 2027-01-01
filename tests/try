@@ -1,5 +1,5 @@
 #!/bin/sh
-T=`readlink -f ${1:-/usr/src/home/local/bin/try}`
+T=`readlink -f ${1:-/usr/src/root/bin/try}`
 # on the disk, as /tmp is memory
 t=`mktemp -d $XDG_CACHE_HOME/try.XXXXXX` || exit
 trap 'rm -rf $t' 0
@@ -62,7 +62,7 @@ is 'a package beside it' 'jq*onig*' sh -c '$T jq,oniguruma-dev --version
 is 'a window of GTK' '*pypi - Mousepad*' sh -c 't=$XDG_CACHE_HOME
 	. /usr/src/tests/hidden
 	XDG_CACHE_HOME=$t i=0
-	$T mousepad /usr/src/home/local/bin/pypi &
+	$T mousepad /usr/src/root/bin/pypi &
 	until	w=`xdotool search --onlyvisible --class mousepad` ||
 		test $i = 40
 	do	sleep 1

@@ -1,15 +1,9 @@
 #!/bin/sh
-: T trackers, I icon, D searched, S opened when D has nothing
-T=$XDG_DATA_HOME/trackers
-I=$PIX/transmission.png
-D=https://nyaa.si
-S=https://example.com/search
-: P at most GB:at least seeders. The first that holds wins, by its best seeded
-P='3:10 6:15'
+T=${XDG_DATA_HOME?}/trackers
 
 pgrep -x transmission-daemon >/dev/null || {
 	transd
-	notify-send -i $I Transmission Starting...
+	notify-send -i transmission Transmission Starting...
 	sleep 2
 }
 
@@ -21,7 +15,10 @@ fi
 for i
 do	case $i in
 	magnet:\?*|*.torrent)	;;
-	*)	s=$i
+	*)	: D searched, S opened when D has nothing
+		: P at most GB:at least seeders, the first that holds wins
+		. ${XDG_CONFIG_HOME?}/transadd
+		s=$i
 		i=`curl -sLG $D/ -d page=rss -d c=0_0 -d f=0 \
 			--data-urlencode "q=$i" | awk -v P="$P" '
 		BEGIN { n = split(P, L, /[: ]/) }
@@ -52,10 +49,10 @@ do	case $i in
 		: it ends with 0 also when it refuses
 		case $r in
 		*'"name":"'*)
-			notify-send -i $I 'Torrent added' \
+			notify-send -i transmission 'Torrent added' \
 				"`expr "$r" : '.*"name":"\([^"]*\)'`"
 			pkill -12 status;;
-		*)	notify-send -i $I 'Torrent not added' \
+		*)	notify-send -i transmission 'Torrent not added' \
 				"`expr "$r" : '.*"message":"\([^"]*\)'`"
 		esac
 	else	$BROWSER "$S/$s"

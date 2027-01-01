@@ -1,0 +1,53 @@
+.TH CH 1
+.SH NAME
+ch \- change the volume, the light of the screen, or the keyboard
+.SH SYNOPSIS
+.B ch vol
+number + | \-
+.br
+.B ch vol mute
+.br
+.B ch br
+number + | \-
+.br
+.B ch kb
+layout
+.SH DESCRIPTION
+.I Ch
+changes one of three things, and shows in the corner of the screen what it is now.
+.TP
+.B vol
+The volume of what you hear, the speakers or the headphones, by so many hundredths:
+ch vol 5 +.
+.B Mute
+silences it, and the next
+.B mute
+brings it back.
+.TP
+.B br
+The light of the screen, in the same way: ch br 5 \-.
+Its steps look equal to the eye, and are not equal for the lamp.
+.TP
+.B kb
+The layout of the keyboard: the one that you name, as de or 'ro(std)',
+or the American, if that one is on already.
+The names are in /usr/lib/X11/xkb/symbols.
+.PP
+The keys run it, and
+.IR intro (1)
+says which.
+.SH FILES
+.TP
+$XDG_STATE_HOME/volume
+the volume of the speakers, for your next login
+.TP
+/etc/brightness
+the light of the screen, which
+.I shutdown
+writes, for the next start
+.SH "SEE ALSO"
+sndioctl(1), notify-send(1), session(8)
+.SH BUGS
+The volume is that of a session, so root changes it by
+.IR session (8).
+To change the light, you must be root, or in the group video.

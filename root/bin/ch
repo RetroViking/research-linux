@@ -5,7 +5,7 @@ case $1 in
 vol)
 	# p of 100, d the device: 0 is the speakers, whose p is kept for xinitrc
 	# a held key's steps, one at a time; mute is 0, and in ch.mute what was
-	r=$XDG_RUNTIME_DIR/ch
+	r=${XDG_RUNTIME_DIR?}/ch
 	exec 7>$r.step
 	flock -w .05 7 || exit
 	{ read p; read d; } <<-!
@@ -34,8 +34,8 @@ vol)
 	p=`sndioctl -n output.level`
 	p=${p%.*}${p#*.} p=${p#0} p=${p#0} p=${p#0} p=$(((p+5)/10))
 	case $p in
-	0)	set -- -i $PIX/volume-mute.png Volume Muted;;
-	*)	set -- -h int:value:$p -i $PIX/volume-on.png Volume $p%
+	0)	set -- -i volume-mute Volume Muted;;
+	*)	set -- -h int:value:$p -i volume-on Volume $p%
 	esac
 	exec notify-send -u low -t 2000 -r 9993 "$@";;
 
@@ -55,13 +55,13 @@ br)
 	p=0
 	while test $(($f)) -lt $n; do p=$((p+1)); done
 	exec notify-send -u low -t 1000 -r 9994 \
-		-h int:value:$p -i $PIX/brightness.png Brightness $p%;;
+		-h int:value:$p -i brightness Brightness $p%;;
 
 kb)
 	# no setxkbmap here: xkbcomp names the layout now, and loads the other
-	l='ro(std)'
+	l=${2?name a layout, as de}
 	xkbcomp $DISPLAY - 2>/dev/null |
-		grep -q '^xkb_symbols.*ro(std)' && l=us
+		grep -q "^xkb_symbols.*+$l+" && l=us
 	exec xkbcomp -w 0 - $DISPLAY <<-!
 	xkb_keymap {
 	xkb_keycodes { include "evdev+aliases(qwerty)" };
@@ -70,5 +70,9 @@ kb)
 	xkb_symbols { include "pc+$l+inet(evdev)" };
 	};
 	!
+	;;
+
+*)	echo 'usage: ch vol 5 +, ch vol mute, ch br 5 -, ch kb de' 1>&2
+	exit 1
 
 esac

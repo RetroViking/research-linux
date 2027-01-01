@@ -1,0 +1,31 @@
+.TH SHORTCUTS 1
+.SH NAME
+shortcuts \- make your bookmarks into commands
+.SH SYNOPSIS
+.B shortcuts
+.SH DESCRIPTION
+Write directories in bm-dirs, and files in bm-files, each on a line, after a short name:
+.PP
+.nf
+	mm  $XDG_MUSIC_DIR
+.fi
+.PP
+.I Shortcuts
+makes an alias of each.
+In your shell, mm goes to the directory and lists it, and that of a file edits the file.
+A directory becomes a variable too: cp a $mm.
+In
+.IR lf (1),
+f and the short name go to the directory, and F and the short name edit the file.
+.PP
+It runs at your login.
+After a change, type ref, which runs it, and has your shell read the result.
+.SH FILES
+.TP
+$XDG_CONFIG_HOME/shell/bm-dirs, bm-files
+your bookmarks
+.TP
+$XDG_CONFIG_HOME/shell/shortcutrc, lf/shortcutrc
+what it makes of them
+.SH "SEE ALSO"
+ksh(1), lf(1), sendto(1)

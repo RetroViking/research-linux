@@ -1,0 +1,37 @@
+.TH STATUS 1
+.SH NAME
+status \- the text of the bar
+.SH SYNOPSIS
+.B status
+.SH DESCRIPTION
+.I Status
+writes in the bar of
+.IR dwm (1),
+each ten seconds:
+.PP
+an envelope, if a letter has come;
+.br
+the battery, if it is not full;
+.br
+TSP, the downloads that are not finished, and in brackets those that wait;
+.br
+TORR, the torrents that are not finished;
+.br
+how full the disk and the memory are, and the temperature of the processor;
+.br
+Bluetooth, Wi-Fi, the date and the time;
+.br
+ETH for a cable, and VPN.
+.PP
+[ ! ] is a warning.
+After WIFI, the internet does not answer: see
+.IR netdiag (1).
+After DISK, the disk made an error, and your files want a copy on another one.
+After BATT, a quarter or less is left.
+[ w ] means that Wi-Fi looks for a network, and [ off ] that it is turned off.
+.PP
+Your session starts it.
+A signal has it look at once:
+10 at the downloads, 12 at the torrents, and 35 at Bluetooth, Wi-Fi and the mail.
+.SH "SEE ALSO"
+dwm(1), menu(1), netdiag(1), mail(1)

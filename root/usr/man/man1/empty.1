@@ -1,0 +1,19 @@
+.TH EMPTY 1
+.SH NAME
+empty \- ask if a directory is empty
+.SH SYNOPSIS
+.B empty
+directory
+.SH DESCRIPTION
+.I Empty
+succeeds if nothing is in the directory, not even a name that begins with a dot.
+It prints nothing, as it is for scripts:
+.PP
+.nf
+	empty p && rmdir p
+.fi
+.SH "SEE ALSO"
+test(1), rmdir(1)
+.SH DIAGNOSTICS
+The exit status is 0 if the directory is empty,
+and 1 if it is not, if you cannot read it, or if it is no directory.

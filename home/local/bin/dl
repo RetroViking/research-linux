@@ -67,7 +67,7 @@ do	case $url in
 				--output-dir "${dir:-$WL}" \
 				"$url"`
 		esac
-		notify-send -i $PIX/dlpending.png 'Queuing download' \
+		notify-send -i dlpending 'Queuing download' \
 			"[$o] $name"
 		pkill -10 status
 		{	if tsp -w $id
@@ -76,7 +76,7 @@ do	case $url in
 				[vat]*)	name=`tsp -c $id | tr '\015' '\012' |
 						tail -1`
 				esac
-				notify-send -i $PIX/dlcomplete.png \
+				notify-send -i dlcomplete \
 					'Download complete' "[$o] $name"
 			else	msg=`tsp -c $id | tail -3`
 				a=`notify-send -u critical -A copy \

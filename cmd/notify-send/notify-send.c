@@ -494,6 +494,7 @@ main(int argc, char *argv[])
 	char *action = NULL;
 	Window w;
 	XEvent e;
+	char ours[PATH_MAX];
 	int c;
 
 	while ((c = getopt(argc, argv, "A:h:i:r:t:u:")) != -1)
@@ -505,7 +506,10 @@ main(int argc, char *argv[])
 			sscanf(optarg, "int:value:%d", &m.bar);
 			break;
 		case 'i':
-			if (!realpath(optarg, m.icon))
+			snprintf(ours, sizeof(ours),
+			         "/usr/lib/notify-send/%s.png", optarg);
+			if (!realpath(ours, m.icon) &&
+			    !realpath(optarg, m.icon))
 				*m.icon = '\0';
 			break;
 		case 'r':

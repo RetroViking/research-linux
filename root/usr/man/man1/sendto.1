@@ -1,0 +1,23 @@
+.TH SENDTO 1
+.SH NAME
+sendto \- copy or move files to a bookmark
+.SH SYNOPSIS
+.B sendto cp
+.br
+.B sendto mv
+.SH DESCRIPTION
+.I Sendto
+reads the names of files, one on each line, asks to which of your bookmarks they go,
+and copies or moves them there, by
+.IR safe (1).
+.IR Lf (1)
+and
+.IR nsxiv (1)
+give it the files that you marked.
+.SH FILES
+.TP
+$XDG_CONFIG_HOME/shell/bm-dirs
+your bookmarks,
+.IR shortcuts (1)
+.SH "SEE ALSO"
+safe(1), shortcuts(1)

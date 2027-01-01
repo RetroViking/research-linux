@@ -1,0 +1,25 @@
+.TH NETDIAG 1
+.SH NAME
+netdiag \- find out why the internet stopped
+.SH SYNOPSIS
+.B netdiag
+.SH DESCRIPTION
+Run it when the internet has stopped, and before you restart:
+a restart takes away what it would have found.
+.PP
+.I Netdiag
+first prints the state of the network, and what the kernel says.
+Then it asks the router and three computers of the internet if they are there.
+If all is well, it ends.
+If not, it repairs the Wi-Fi card, in three ways, the mildest first:
+it turns Wi-Fi off and on, it takes the card from its driver and gives it back,
+and it has the kernel find the card again.
+After each one it asks again, and if that one helped, it says so.
+.SH FILES
+.TP
+$XDG_STATE_HOME/netdiag-\fIdate\fP.txt
+all that it printed, to read later
+.SH "SEE ALSO"
+menu(1), ping(8), ifconfig(1)
+.SH BUGS
+It repairs Wi-Fi alone, and no cable.

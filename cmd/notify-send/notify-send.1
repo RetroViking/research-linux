@@ -32,9 +32,9 @@ waits until the message goes, and prints the answer if it was clicked.
 draws a bar, as for the volume.
 .TP
 .B \-i
-draws a picture beside the text, of a format that
+draws a picture beside the text: a file, of a format that
 .IR nsxiv (1)
-knows.
+knows, or one of /usr/lib/notify-send by its name, as volume\-on.
 .TP
 .B \-r
 takes the place of the message that had the same number.
@@ -50,6 +50,13 @@ When the last one goes, nothing is left running.
 .PP
 The colours, the sizes and the times are at the top of its source,
 /usr/src/cmd/notify-send/notify-send.c.
+.SH FILES
+.TP
+/usr/lib/notify-send
+the pictures of our own messages.
+They are PNG, as nothing here reads SVG for it.
+To convert one, which draws gradients in black:
+mutool draw \-c rgba \-w 50 \-h 50 \-o x.png x.svg
 .SH ENVIRONMENT
 DISPLAY and XAUTHORITY say which screen.
 What starts outside X, as from

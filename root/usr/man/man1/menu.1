@@ -1,0 +1,87 @@
+.TH MENU 1
+.SH NAME
+menu \- the menus that open with a key
+.SH SYNOPSIS
+.B menu
+bt | emoji | kill | mount | screens | shutdown | transmission | tsp | unmount | wifi
+.SH DESCRIPTION
+.I Menu
+asks you what you want, by
+.IR dmenu (1),
+and does it.
+.IR Intro (1)
+says which key opens which.
+.TP
+.B bt
+Bluetooth headphones and speakers: connect, disconnect, pair or forget them,
+or turn Bluetooth off.
+The percentage is the battery that a connected one has left, if it tells.
+Before you pair a device, put it in its pairing mode: the menu looks for 10 seconds.
+.TP
+.B emoji
+A character, by its name in /usr/pub/emoji or /usr/pub/font-awesome.
+It goes where you type.
+.TP
+.B kill
+Ends a program of yours that does not answer.
+.TP
+.BR mount , " unmount"
+A disk, or an Android phone.
+A disk goes to /mnt.
+The menu asks where only if another one is there already, or for a phone.
+A phone only charges, until you unlock it and choose file transfer in its USB
+notification: you have a minute for that.
+Unmount a disk before you pull it out, or you can lose what you copied.
+This also stops a USB hard disk safely.
+To mount it again, pull it out and put it in.
+.IP
+To empty a USB stick that had an installer on it, so that it is for files again,
+see in /proc/partitions which disk it is, as sda can be the disk of the computer.
+Then
+doas /etc/mkfs.fat \-I /dev/sdb
+deletes all that is on it.
+Pull it out, and put it in.
+.TP
+.B screens
+When another one is connected: that one alone, the laptop's alone,
+both side by side, or the same picture on both, for a projector.
+Until you choose, the other screen is alone: from the start, if it was there,
+and as soon as you plug it in.
+Without it, the laptop's comes back:
+.IR hotplug (8)
+runs menu screens auto, which asks nothing.
+.TP
+.B shutdown
+Shut down, restart, or log out, which starts a new login.
+The last entry, for bedtime, updates the system with
+.IR makeall (8),
+and then shuts down.
+If a package fails, it does not: its terminal stays open, and says which.
+.TP
+.B transmission
+Starts the program that gets torrents, or stops it.
+.TP
+.B tsp
+Stops a download that is not finished, or another job of
+.IR tsp (1).
+.TP
+.B wifi
+Join, leave or forget a network, or turn Wi-Fi off.
+The password shows as you type it.
+The computer remembers each network that you join, with its password,
+and joins by itself the strongest one that it knows.
+So you can go to another house and come back, and do nothing.
+Only
+.I Forget
+makes it forget one.
+The menu cannot join a network that has only WPA3, or that asks for a user name,
+because
+.IR wpa_supplicant (8)
+is built without a TLS library.
+.IR Rc (8)
+says how to join one without X.
+Where there is no Wi-Fi, a phone can share its own internet:
+join its hotspot with this menu,
+or connect it by its USB cable, and turn on USB tethering in its settings.
+.SH "SEE ALSO"
+intro(1), bt(1), wpa_cli(8), mtpfs(8)
