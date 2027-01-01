@@ -107,8 +107,8 @@ for f in files:
 start = r'(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|' \
 	r'''xargs|exec|env|command|setsid|nohup)\s)\s*|["'])''' \
 	r'(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*'
-# and whoever asks a program for its usage gets it, and may try one by a path
-# of its own: $B/ch, and not ch or /bin/ch
+# and whoever asks a program for its usage gets it, also by its name alone, and
+# may try one by a path of its own: $B/ch, and not ch or /bin/ch
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
 new = collections.defaultdict(list)
@@ -125,10 +125,11 @@ for command, result in ran:
 			n + r'(?![\w.+-])', re.M)
 		l = next((l.strip() for l in command.split('\n')
 			if name.search(l)), '')
+		asks = n + r'( [\w-]+)* (--help|-h|-\?)(?![\w-])'
+		if 'usage: ' in m[0].lower():
+			asks += '|' + start + n + r'\s*(\d?[<>|;&)]|$)'
 		if l and command not in known and not tried.search(
-				command) and not re.search(
-				n + r'( [\w-]+)* (--help|-h|-\?)(?![\w-])',
-				l):
+				command) and not re.search(asks, l):
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:
