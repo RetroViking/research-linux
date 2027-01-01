@@ -553,8 +553,9 @@ It reads the page in `../root`, not the installed one, or the page you name: `./
 Then it runs `pages`, which reads our own pages: each option that the source of sbase and of our own C takes must have a word
 in its page, and each reference, as ls(1), must lead to a page that is here. Our pages of sbase's commands are v7's text, in
 `../root/usr/man`, as the makers' own are lists of options: on 2026-12-28 the page of `rm` did not name its `-i`, and 74
-references led nowhere. When a release brings an option, write it there. It does not see if a sentence is true: for that,
-run what the sentence says.
+references led nowhere. When a release brings an option, write it there. What sections 2 and 3 say of a function goes to `cc`
+beside its header, which refuses a type that is not its own. It does not see if a sentence is true: for that, run what the
+sentence says. Last, `troff` sets each paper of `/usr/doc`, and must not complain.
 
 It reads the pages of others too, and names each request and letter in them that `nroff` does not know, as `nroff` passes over
 those without a word. `../cmd/troff/toman` puts each page into v7's language as it is installed: teach it what is new, or add

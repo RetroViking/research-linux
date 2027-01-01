@@ -1,10 +1,9 @@
 #!/bin/python3 -I
 # our own pages: each option of sbase and of our own C has a word in its page,
-# and
-#	each reference leads to a page that is here. What sections 2 and 3
+#	each reference leads to a page that is here, and what sections 2 and 3
 #	say of a function, its header says too
-# all pages: nroff knows each request and letter,
-# as it says nothing of the others
+# all pages: nroff knows each request and letter, as it says nothing of others
+# the papers: troff has no complaint
 import glob, os, re, subprocess, sys
 os.chdir('/usr/src')
 ours = [p for g in ('root/usr/man/man?/*', 'cmd/*.[1-9]', 'cmd/*/*.[1-9]',
@@ -63,7 +62,7 @@ for l in subprocess.run(['cc', '-fsyntax-only', '-w', '-x', 'c', '-'],
 		capture_output=True).stderr.split('\n'):
 	if ' error: ' in l:
 		say(l)
-# no paper is set with a complaint. Side by side, as troff starts slowly
+# side by side, as troff starts slowly
 papers = [(p, subprocess.Popen('tbl %s | eqn | troff -ms >/dev/null' % p,
 	shell=True, text=True, stderr=subprocess.PIPE))
 	for p in glob.glob('root/usr/doc/*') if p[-4:] != '/run']
