@@ -298,8 +298,9 @@ Use it for `vis` too, though it opens no window: what is deleted in it goes into
 What to know there: it has no OpenGL, so `mpv` needs `--vo=x11`, and nothing that the graphics card does is tried. Wait for a
 window by `xdotool search`, as the first program of a home takes longer. `dwm` looks at a signal
 only at its next event, so there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave
-that out. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
-`xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
+that out. To a window that has the focus, `--window` types a real key all the same, which `dwm` can take. The first program of
+GTK notes on the screen which OpenGL it found, and then the second loads none, until `xprop -root -remove GDK_VISUALS`. On a
+real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 
 ## The compiler that remembers
 
