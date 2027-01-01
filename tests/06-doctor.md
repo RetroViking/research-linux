@@ -4,6 +4,10 @@ Inspect the whole codebase for health, starting in order of priority with critic
 
 [REFERENCES.md](../REFERENCES.md) names what other people have made, "The other small systems" first: how do they do what is sick here?
 
+## Waits
+
+- *First*, at each visit: ask the user what has seemed odd since the last one, and also what they were not sure of. On 2027-01-01 they had seen four faults in `mpv` that no test knew, one for a week, and had thought that they were imagining it.
+
 ## Stress the programs
 
 Don't only read the programs: try to break them, on purpose. Put each one in a situation that real life could bring, chosen to trip it, and see whether it stops safely or does something disastrous: deletes or overwrites the wrong files, leaves half a file where a good one was, fills the disk, stops the boot, locks you out. Start with those that can do the most harm (makeall, install, rc, shutdown, hotplug, mountctl, safe, sendto). For example:
