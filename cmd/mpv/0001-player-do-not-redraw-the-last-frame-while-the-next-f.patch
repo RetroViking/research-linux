@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 01:23:35 +0200
+Subject: [PATCH] player: do not redraw the last frame while the next file
+ loads
+
+The window keeps the last frame until the first one of the next file is there.
+But --reset-on-next-file, profiles and scripts set the options of the next file
+before that, so the last frame was drawn again with them: a picture that one
+had zoomed jumped back to its own size for a moment, and only then the next one
+came.  Wait for up to a second, as is done while seeking.
+
+Fixes: https://github.com/mpv-player/mpv/issues/7293
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ player/core.h     | 3 +++
+ player/loadfile.c | 1 +
+ player/playloop.c | 8 ++++++++
+ 3 files changed, 12 insertions(+)
+
+diff --git a/player/core.h b/player/core.h
+index f0124c7..ac6df51 100644
+--- a/player/core.h
++++ b/player/core.h
+@@ -411,6 +411,9 @@ typedef struct MPContext {
+     // used to prevent hanging in some error cases
+     double start_timestamp;
+ 
++    // when the last file ended, or 0 once the next one plays
++    double end_timestamp;
++
+     // Timestamp from the last time some timing functions read the
+     // current time, in nanoseconds.
+     // Used to turn a new time value to a delta from last time.
+diff --git a/player/loadfile.c b/player/loadfile.c
+index d4427df..e45880a 100644
+--- a/player/loadfile.c
++++ b/player/loadfile.c
+@@ -2153,6 +2153,7 @@ terminate_playback:
+         current->reloading = false;
+     if (!reloading)
+         m_config_restore_backups(mpctx->mconfig);
++    mpctx->end_timestamp = mp_time_sec();
+ 
+     TA_FREEP(&mpctx->filter_root);
+     talloc_free(mpctx->filtered_tags);
+diff --git a/player/playloop.c b/player/playloop.c
+index 0f9d5a9..ab07c43 100644
+--- a/player/playloop.c
++++ b/player/playloop.c
+@@ -690,6 +690,13 @@ static void handle_osd_redraw(struct MPContext *mpctx)
+         mp_set_timeout(mpctx, 0.1);
+         return;
+     }
++    // Nor while the next file loads, if that is quick: the last frame would be
++    // seen with options that are for the next one, e.g. without its zoom.
++    double wait = mpctx->end_timestamp + 1 - mp_time_sec();
++    if (mpctx->stop_play != PT_STOP && wait > 0) {
++        mp_set_timeout(mpctx, wait);
++        return;
++    }
+     bool want_redraw = osd_query_and_reset_want_redraw(mpctx->osd) ||
+                        vo_want_redraw(mpctx->video_out);
+     if (!want_redraw)
+@@ -1186,6 +1193,7 @@ static void handle_playback_restart(struct MPContext *mpctx)
+     if (!mpctx->restart_complete) {
+         mpctx->hrseek_active = false;
+         mpctx->restart_complete = true;
++        mpctx->end_timestamp = 0;
+         mpctx->current_seek = (struct seek_params){0};
+         handle_playback_time(mpctx);
+         mp_notify(mpctx, MPV_EVENT_PLAYBACK_RESTART, NULL);

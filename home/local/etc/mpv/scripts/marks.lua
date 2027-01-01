@@ -1,9 +1,9 @@
--- marks on files, and the whole list as a grid of small pictures
--- a file is the one that you see, alone or under the frame in the grid
+-- the list of files, pictures as a grid and songs as lines, and marks on them
+-- a file is the one that you see, or the one in the frame of the list
 local utils = require 'mp.utils'
-local S, G = 160, 8     -- a small picture, and the room around it
-local marks, doomed, queue, busy = {}, {}, {}, 0
-local at, page, cols, rows, open, timer
+local S, L, G = 160, 20, 8      -- a small picture, a line, the room around them
+local marks, doomed, queue, busy, keys = {}, {}, {}, 0, {}
+local kind, open, at, pos, first, cols, rows, W, H, out, timer
 local osd = mp.create_osd_overlay('ass-events')
 local raw = os.getenv('XDG_RUNTIME_DIR') .. '/mpv.' .. utils.getpid()
 -- mpv wants each colour times its alpha
@@ -17,7 +17,7 @@ local function path(i)
 end
 
 local function file()
-	return path(open and at or mp.get_property_number('playlist-pos-1'))
+	return path(open and at or pos)
 end
 
 local function find(list, f)
@@ -27,26 +27,26 @@ local function find(list, f)
 end
 
 local function place(i)
-	i = (i - 1) % (cols * rows)
-	return G + i % cols * (S + G), G + math.floor(i / cols) * (S + G)
+	i = i - first
+	return G + i % cols * (W + G), G + math.floor(i / cols) * (H + G)
 end
 
 -- two at a time; mpv takes a picture from a file alone, and then keeps it
 local function work()
-	local i, p = table.remove(queue, 1), page
+	local i, f = table.remove(queue, 1), first
 	if not i then return end
 	busy = busy + 1
 	mp.command_native_async({name = 'subprocess', playback_only = false,
 		capture_stdout = true, args = {'ffmpeg', '-nostdin',
 		'-v', 'quiet', '-i', path(i), '-frames:v', '1',
 		'-vf', small, '-f', 'rawvideo', '-'}}, function(_, r)
-		if page == p and #r.stdout == S * S * 4 then
+		if first == f and #r.stdout == S * S * 4 then
 			local x, y = place(i)
-			local f = io.open(raw, 'w')
-			f:write(r.stdout)
-			f:close()
-			mp.commandv('overlay-add', (i - 1) % (cols * rows),
-				x, y, raw, 0, 'bgra', S, S, S * 4)
+			local o = io.open(raw, 'w')
+			o:write(r.stdout)
+			o:close()
+			mp.commandv('overlay-add', i - f, x, y, raw, 0,
+				'bgra', S, S, S * 4)
 			os.remove(raw)
 		end
 		busy = busy - 1
@@ -56,106 +56,189 @@ end
 
 local function clear()
 	for i = 0, 63 do mp.commandv('overlay-remove', i) end
-	page, queue = nil, {}
+	first, queue = nil, {}
+end
+
+local function wipe()
+	clear()
 	osd:remove()
 end
 
 local function box(x, y, w, h, colour)
-	return ('{\\an7\\pos(%d,%d)\\bord0\\shad0\\1c&H%s&\\p1}m 0 0 l %d 0 ' ..
-		'%d %d 0 %d'):format(x, y, colour, w, w, h, h)
+	out[#out + 1] = ('{\\an7\\pos(%d,%d)\\bord0\\shad0\\1c&H%s&\\p1}' ..
+		'm 0 0 l %d 0 %d %d 0 %d'):format(x, y, colour, w, w, h, h)
+end
+
+local function text(x, y, colour, s)
+	out[#out + 1] = ('{\\an1\\pos(%d,%d)\\fs20\\bord0\\q2\\1c&H%s&}%s')
+		:format(x, y, colour, mp.command_native{'escape-ass', s})
 end
 
 local function draw()
-	local w, h = mp.get_osd_size()
+	local song, w, h = kind == 'song', mp.get_osd_size()
 	local count = mp.get_property_number('playlist-count')
-	cols = math.max(math.floor((w - G) / (S + G)), 1)
+	osd.res_x, osd.res_y, W, H = w, h, S, S
+	if song then
+		-- beside the cover, and over the bar: mpv.conf leaves the room
+		w = w * mp.get_property_number('video-margin-ratio-left')
+		h = h - h * mp.get_property_number('video-margin-ratio-bottom')
+		W, H = w - 2 * G, L
+	end
+	cols = math.max(math.floor((w - G) / (W + G)), 1)
 	-- mpv has room for 64
-	rows = math.max(math.min(math.floor((h - 32) / (S + G)),
+	rows = math.max(math.min(math.floor((h - 32) / (H + G)),
 		math.floor(64 / cols)), 1)
 	at = math.max(math.min(at, count), 1)
-	local p = math.floor((at - 1) / (cols * rows))
-	local first = p * cols * rows + 1
-	local last = math.min(first + cols * rows - 1, count)
-	if p ~= page then
+	local n = cols * rows
+	local f = math.floor((at - 1) / n) * n + 1
+	if song then
+		f = math.max(math.min(at - math.floor(n / 2), count - n + 1), 1)
+	elseif f ~= first then
 		clear()
-		page = p
-		for i = first, last do queue[#queue + 1] = i end
-		for _ = busy, 1 do work() end
+		for i = f, math.min(f + n - 1, count) do
+			queue[#queue + 1] = i
+		end
 	end
-	local d = {box(0, 0, w, h, '000000')}
-	for i = first, last do
+	first, out = f, {}
+	for _ = busy, 1 do work() end
+	box(0, 0, w, h, '000000')
+	for i = f, math.min(f + n - 1, count) do
 		local x, y = place(i)
+		local p = path(i)
 		if i == at then
-			d[#d + 1] = box(x - 3, y - 3, S + 6, S + 6, 'FFFFFF')
-			d[#d + 1] = box(x, y, S, S, '000000')
+			box(x - 3, y - 3, W + 6, H + 6, 'FFFFFF')
+			box(x, y, W, H, '000000')
 		end
-		if find(marks, path(i)) then
-			d[#d + 1] = box(x, y + S, S, 5, '00D7FF')
+		if song then
+			text(x, y + H, i == pos and '00D7FF' or 'FFFFFF',
+				p:match('[^/]*$'))
 		end
-		if find(doomed, path(i)) then
-			d[#d + 1] = box(x, y + S, S, 5, '2020FF')
-		end
+		if find(marks, p) then box(x, y + H, W, 5, '00D7FF') end
+		if find(doomed, p) then box(x, y + H, W, 5, '2020FF') end
 	end
-	d[#d + 1] = ('{\\an1\\pos(%d,%d)\\fs20\\bord0}%d/%d  %s%s'):format(G,
-		h - 6, at, count,
-		mp.command_native{'escape-ass', file():match('[^/]*$')},
-		marks[1] and '  ' .. #marks .. ' marked' or '')
-	osd.res_x, osd.res_y, osd.data = w, h, table.concat(d, '\n')
+	if not song then
+		text(G, h - 6, 'FFFFFF', ('%d/%d  %s%s'):format(at, count,
+			file():match('[^/]*$'),
+			marks[1] and '  ' .. #marks .. ' marked' or ''))
+	end
+	osd.data = table.concat(out, '\n')
 	osd:update()
 end
 
--- by so many pictures, rows and pages
-local go = {
+-- with a song these do what they do elsewhere
+local aside = {h = 1, LEFT = 1, l = 1, RIGHT = 1, MBTN_RIGHT = 1, ESC = 1}
+
+local function close()
+	open = false
+	for k in pairs(keys) do mp.remove_key_binding('list-' .. k) end
+end
+
+-- shows the list, or opens what is in its frame; that of the songs stays
+local function enter()
+	if not open then
+		open, at = true, mp.get_property_number('playlist-pos-1')
+		for k, f in pairs(keys) do
+			if kind ~= 'song' or not aside[k] then
+				mp.add_forced_key_binding(k, 'list-' .. k, f,
+					'repeatable')
+			end
+		end
+		return draw()
+	end
+	if kind ~= 'song' then
+		close()
+		if at == pos then return wipe() end
+	end
+	mp.commandv('playlist-play-index', at - 1)
+end
+mp.add_key_binding(nil, 'list', enter)
+
+-- by so many files, rows and pages
+for k, v in pairs{
 	h = {-1, 0, 0}, LEFT = {-1, 0, 0}, l = {1, 0, 0}, RIGHT = {1, 0, 0},
 	k = {0, -1, 0}, UP = {0, -1, 0}, j = {0, 1, 0}, DOWN = {0, 1, 0},
 	WHEEL_UP = {0, -1, 0}, WHEEL_DOWN = {0, 1, 0},
-	PGUP = {0, 0, -1}, PGDWN = {0, 0, 1}, g = {-1e9, 0, 0}, G = {1e9, 0, 0},
-}
+	u = {0, 0, -1}, PGUP = {0, 0, -1}, d = {0, 0, 1}, PGDWN = {0, 0, 1},
+	g = {-1e9, 0, 0}, G = {1e9, 0, 0},
+} do
+	keys[k] = function()
+		at = at + v[1] + (v[2] + v[3] * rows) * cols
+		draw()
+	end
+end
 
-local function grid()
-	open = not open
-	if not open then
-		for k in pairs(go) do mp.remove_key_binding('grid-' .. k) end
-		mp.remove_key_binding('grid-click')
-		if at == mp.get_property_number('playlist-pos-1') then
-			return clear()
-		end
-		return mp.commandv('playlist-play-index', at - 1)
-	end
-	at = mp.get_property_number('playlist-pos-1')
-	for k, v in pairs(go) do
-		mp.add_forced_key_binding(k, 'grid-' .. k, function()
-			at = at + v[1] + (v[2] + v[3] * rows) * cols
-			draw()
-		end, {repeatable = true})
-	end
-	mp.add_forced_key_binding('MBTN_LEFT', 'grid-click', function()
-		local m, was = mp.get_property_native('mouse-pos'), at
-		at = page * cols * rows + 1 +
-			math.min(math.floor(m.y / (S + G)), rows - 1) * cols +
-			math.min(math.floor(m.x / (S + G)), cols - 1)
-		if at == was then grid() else draw() end
-	end)
+function keys.o()
+	at = pos
 	draw()
 end
-mp.add_key_binding(nil, 'grid', grid)
+
+function keys.ESC()
+	at = pos
+	enter()
+end
+
+local function under()
+	local m = mp.get_property_native('mouse-pos')
+	local c, r = math.floor(m.x / (W + G)), math.floor(m.y / (H + G))
+	return c < cols and r < rows and first + r * cols + c
+end
+
+function keys.MBTN_LEFT()
+	local i, old = under(), at
+	if not i then return end
+	at = i
+	if i == old or kind == 'song' then enter() else draw() end
+end
 
 -- the grid goes once the other picture is there
 mp.register_event('playback-restart', function()
-	if page and not open then clear() end
+	if first and not open then wipe() end
 end)
 
-mp.observe_property('osd-dimensions', 'native', function()
+local function renew()
 	if open then
-		clear()
+		first = nil
 		draw()
 	end
+end
+mp.observe_property('osd-dimensions', nil, renew)
+mp.observe_property('playlist', nil, renew)
+
+-- the frame goes along with the music, unless you have moved it
+mp.observe_property('playlist-pos-1', 'number', function(_, p)
+	if at == pos then at = p end
+	pos = p
+	if open then draw() end
 end)
 
--- a picture has keys of its own in input.conf, but not the cover of a song
-mp.observe_property('current-tracks/video', 'native', function(_, t)
-	local yes = t and t.image and not t.albumart
-	mp.commandv(yes and 'enable-section' or 'disable-section', 'image')
+-- a song and a picture have looks and keys of their own, in mpv.conf and
+-- input.conf, which stay until there is a file of another kind: between two
+-- files there is none, and the last picture would be seen without them
+mp.add_hook('on_loaded', 50, function()
+	local t = mp.get_property_native('current-tracks/video')
+	local k, name = nil, mp.get_property('filename'):lower()
+	if not t or t.albumart then
+		k = 'song'
+	elseif t.image or find(mp.get_property_native('image-exts'),
+			name:match('[^.]*$')) then
+		-- a GIF that moves too; and a zoom is of one picture alone
+		k = 'picture'
+		for _, o in ipairs{'zoom', 'align-x', 'align-y'} do
+			mp.set_property('file-local-options/video-' .. o, 0)
+		end
+	end
+	if k == kind then return end
+	if kind then
+		if open then close() end
+		mp.commandv('disable-section', kind)
+		mp.commandv('apply-profile', kind, 'restore')
+	end
+	kind = k
+	if k then
+		mp.commandv('enable-section', k)
+		mp.commandv('apply-profile', k)
+	end
+	if k == 'song' then enter() end
 end)
 
 local function flip(list, on, off)
@@ -165,9 +248,17 @@ local function flip(list, on, off)
 	mp.osd_message(i and off or on)
 	if open then draw() end
 end
-mp.add_key_binding(nil, 'mark', function()
+
+local function mark()
 	flip(marks, 'marked', 'unmarked')
-end)
+end
+mp.add_key_binding(nil, 'mark', mark)
+
+function keys.MBTN_RIGHT()
+	at = under() or at
+	mark()
+end
+
 mp.add_key_binding('DEL', 'delete_file', function()
 	flip(doomed, 'deleting current file', 'undeleting current file')
 end)
@@ -186,10 +277,8 @@ local function give(letter)
 				mp.commandv('playlist-remove', i - 1)
 			end
 		end
-		if open then
-			clear()
-			draw()
-		elseif ('lrf'):find(letter) then
+		renew()
+		if not open and ('lrf'):find(letter) then
 			mp.commandv('playlist-play-index', 'current', 'yes')
 		end
 	end)

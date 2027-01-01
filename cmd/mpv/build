@@ -41,4 +41,7 @@ build() {
 	page mpv.1
 }
 
-check() { tests/card $D; }
+check() {
+	tests/card $D
+	tests/mpv $D
+}

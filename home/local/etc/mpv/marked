@@ -9,7 +9,9 @@ rotate() {
 		case `mime "$f"` in
 		image/jpeg)
 			jpegtran -rotate $1 -copy all -outfile "$t" "$f";;
-		*)	ffmpeg -nostdin -v error -i "$f" -vf $2 -y "$t"
+		image/*)
+			ffmpeg -nostdin -v error -i "$f" -vf $2 -y "$t";;
+		*)	false
 		esac && mv "$t" "$f" || rm -f "$t"
 	done
 }

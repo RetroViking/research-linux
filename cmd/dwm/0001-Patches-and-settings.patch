@@ -44,7 +44,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 862 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..f9a5057 100644
+index d759236..75d58c9 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -209,7 +209,7 @@ index d759236..f9a5057 100644
 +	{ MODKEY|ShiftMask,             XK_equal,                 spawn,          RUN("ch", "vol", "15", "+") },
 +
 +	/* one at a time */
-+	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pgrep -f 'mpv.*/music$' >/dev/null || exec mpv --terminal=no ~/music") },
++	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pgrep -f 'mpv.*/music$' >/dev/null || exec mpv --terminal=no --directory-filter-types-remove=image ~/music") },
 +	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 +	{ MODKEY,                       XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
@@ -229,9 +229,9 @@ index d759236..f9a5057 100644
 +	{ MODKEY,                       XK_p,                     tompv,          {.ui = XF86XK_AudioPlay} },
 +	{ MODKEY|ShiftMask,             XK_p,                     tompv,          {.ui = XF86XK_AudioPause} },
 +	{ MODKEY,                       XK_bracketleft,           tompv,          {.ui = XF86XK_AudioRewind} },
-+	{ MODKEY|ShiftMask,             XK_bracketleft,           tompv,          {.ui = XK_Down} },
++	{ MODKEY|ShiftMask,             XK_bracketleft,           tompv,          {.ui = XK_F5} },
 +	{ MODKEY,                       XK_bracketright,          tompv,          {.ui = XF86XK_AudioForward} },
-+	{ MODKEY|ShiftMask,             XK_bracketright,          tompv,          {.ui = XK_Up} },
++	{ MODKEY|ShiftMask,             XK_bracketright,          tompv,          {.ui = XK_F6} },
 +	{ MODKEY,                       XK_backslash,             view,           {0} },
 +
 +	{ MODKEY,                       XK_a,                     togglegaps,     {0} },
@@ -288,7 +288,7 @@ index d759236..f9a5057 100644
 +	{ 0,                            XF86XK_AudioStop,         tompv,          {.ui = XF86XK_AudioStop} },
 +	{ 0,                            XF86XK_AudioRewind,       tompv,          {.ui = XF86XK_AudioRewind} },
 +	{ 0,                            XF86XK_AudioForward,      tompv,          {.ui = XF86XK_AudioForward} },
-+	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pgrep -f 'mpv.*/music$' >/dev/null || exec mpv --terminal=no ~/music") },
++	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pgrep -f 'mpv.*/music$' >/dev/null || exec mpv --terminal=no --directory-filter-types-remove=image ~/music") },
 +	{ 0,                            XK_KP_Add,                spawn,          SHCMD("transadd `xclip -o`") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 +	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },

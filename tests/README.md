@@ -150,9 +150,9 @@ and give it the variables. The date of the directory says when.
 A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
 something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
 `compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
-`xdo`, `card`, for whatever stands between a film and the graphics card (mesa, libva, ffmpeg, mpv, Firefox), and, once
-`uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are run by hand: a new look nobody can
-judge but you.
+`xdo`, `mpv`, which is for its settings too, `card`, for whatever stands between a film and the graphics card (mesa, libva,
+ffmpeg, mpv, Firefox), and, once `uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are
+run by hand: a new look nobody can judge but you.
 
 On its first day, 2027-01-01, it was given four bad builds that December had brought unseen, and it refused each: an `awk` that
 lost statements, as its makers had released it, and the `mpv`, the libva and the mesa by which films went to the processor.
@@ -295,6 +295,9 @@ an option that this one has not.
 
 Use it for `vis` too, though it opens no window: what is deleted in it goes into X's clipboard, and that was the user's on
 2026-12-31, by a key of `less` that starts the editor.
+
+What is there for 30 ms no picture shows, and a person sees it: `ffmpeg -f x11grab -framerate 50 -i $DISPLAY -t 1 -f framemd5 -`
+writes a sum for each moment, and `uniq` leaves one for each change. So `mpv` counts the steps from one picture to the next.
 
 What to know there: each home is new, so time the second run of a program, as the first makes its caches (`mpv`'s fonts took
 0.12 s, 2027-01-01). It has no OpenGL, so `mpv` needs `--vo=x11`, and nothing that the graphics card does is tried. Wait for a
