@@ -4,6 +4,7 @@
 # grep, sed and sleep home/local/etc/claude/env gives it,
 # \n is for that tool alone, \001 a ( or | in quotes, and \002 the () of a function in a script
 # after !~ comes what makes the command right
+# - goes last in brackets, as recall puts a newline after each [^, and \n-x would be a range
 # and so does a PATH with /etc, or /usr/lib/build, where what to type says it is there
 # the proof fails for as long as the line is true, beside a file f that has the lines a and b
 # tree is a directory, ~ your home, that grep -r, find and du take minutes for
@@ -25,7 +26,7 @@
 ^/etc/mount .*(rbind| --[a-z])	! /etc/mount -o rbind f f && strings /etc/mount | grep -qx rbind	mount has no rbind, and no long options: /etc/mount -B -R for all of a tree, and -o bind for one directory
 ^ps (-[aAdeflx]+ )*(-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
 ^pgrep (-[aflnox]+ |-u [^ ]+ )*-[aflnox]*[^aflnoxu -]	pgrep -c init	pgrep has only -aflnox and -u user: pgrep -f name | wc -l counts
-^pgrep (-[aflnox]+ |-u [^ ]+ )*[^-'" ][^'" ]* +[^-'"<>0-9# ]	pgrep -x init cron	pgrep takes one pattern: pgrep 'init|cron', in quotes
+^pgrep (-[aflnox]+ |-u [^ ]+ )*[^'" -][^'" ]* +[^'"<>0-9# -]	pgrep -x init cron	pgrep takes one pattern: pgrep 'init|cron', in quotes
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time
 ^ls (-[^ ]+ )*-[a-zA-Z]*[CGmwxX]	ls -C f	ls has no columns: ls | pr -t -5
 v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf /usr/src/tests/v7/v7.tar.gz bin/head # v7/ask 'ls | head'	v7 has no head (sed 10q), nor cut, xargs, printf, env, id, seq: tests/v7/commands.md says what it has
