@@ -159,7 +159,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
 | **Messages.** Short notes that programs show you. | `notify-send`, and `wall` as the system stops | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox |
-| **Documents.** | `mupdf` to read, Microsoft's Word on the web to write | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
+| **Documents.** | `mupdf` to read; `troff` to write letters and papers, as in v7, and `pdf`, which draws its pages; Microsoft's Word on the web for what others send | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
 | **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
 
 ### The administration

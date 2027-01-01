@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:26:52 +0200
+Subject: [PATCH] dev: a special character is looked for in every font
+
+Plan 9's troff finds its width in a special font, and leaves it to the
+postprocessor to find it there too. It was not printed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ dev.c | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/dev.c b/dev.c
+index d0caf06..87d9be7 100644
+--- a/dev.c
++++ b/dev.c
+@@ -116,9 +116,16 @@ void dev_close(void)
+ 
+ struct glyph *dev_glyph(char *c, int fn)
+ {
++	struct glyph *g;
++	int i;
+ 	if (!strncmp("GID=", c, 4))
+ 		return font_glyph(fn_font[fn], c + 4);
+-	return font_find(fn_font[fn], c);
++	g = font_find(fn_font[fn], c);
++	/* other troffs do not say which font a special character is in */
++	for (i = NFONTS - 1; !g && i > 0; i--)
++		if (fn_font[i])
++			g = font_find(fn_font[i], c);
++	return g;
+ }
+ 
+ /* return the font struct at pos */

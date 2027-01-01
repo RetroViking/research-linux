@@ -1,0 +1,255 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:28:14 +0200
+Subject: [PATCH] eqn takes each bracket and root in the height that fits
+
+It had stacked pieces, each an em high, as the phototypesetter's font had them.
+Libertinus Math has each bracket in 12 heights, and the root in 7, which
+lib/fonts/tables names (5 or sr3. So a tall one is one letter, as its maker
+drew it, around the axis of a fraction; what is taller than the last one is
+that one, in more points.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/cmd/eqn/paren.c | 164 ++++++++++++--------------------------------
+ src/cmd/eqn/sqrt.c  |  41 +++++------
+ 2 files changed, 58 insertions(+), 147 deletions(-)
+
+diff --git a/src/cmd/eqn/paren.c b/src/cmd/eqn/paren.c
+index e7d7d7c..be6a463 100644
+--- a/src/cmd/eqn/paren.c
++++ b/src/cmd/eqn/paren.c
+@@ -1,135 +1,55 @@
+ #include "e.h"
+ 
+-#define abs(x) ((x) > 0 ? (x) : (-(x)))
++/* the font for mathematics has a bracket in 12 heights beside its own, from
++ * FIRST ems by STEP, all around AXIS. One that must be taller is the last */
++#define AXIS	.27
++#define FIRST	.917
++#define STEP	.242
++#define LAST	(FIRST + 12 * STEP)
+ 
+-extern void brack(int, char *, char *, char *);
++static void bracket(int c, char *floor, char *ceiling, int n, int size)
++{
++	char own[2] = { c, '\0' };
++	char *s = c == 'f' ? floor : c == 'c' ? ceiling : own;
++
++	if (c == 'n' || c == '\0')	/* nothing */
++		return;
++	if (n && (s != own || strchr("()[]{}|", c)))
++		printf("%s\\C'%s%d'%s", DPS(ps,size), s, n, DPS(size,ps));
++	else
++		printf(s == own ? "%s" : "\\(%s", s);
++}
+ 
+ void paren(int leftc, int p1, int rightc)
+ {
+-	int n, m, j;
+-	double h1, b1;
+-	double v, bv;	/* v = shift of inside, bv = shift of brackets */
+-	extern double Parenbase, Parenshift, Parenheight;
++	double h, up, down;	/* in ems, up and down from the line */
++	int n = 0, size = ps;
+ 
+-	bv = ttype == DEVPOST ? Parenshift : 0;	/* move brackets down this much */
+-	h1 = eht[p1];
+-	b1 = ebase[p1];
+ 	yyval = p1;
+ 	lfont[yyval] = rfont[yyval] = 0;
+-	n = REL(h1,ps) + 0.99;	/* ceiling */
+-	if (n < 2)
+-		n = 1;
+-	m = n - 2;
+-	if (leftc == '{' || rightc == '}') {
+-		n = n%2 ? n : n+1;
+-		if (n < 3)
+-			n = 3;
+-		m = n-3;
++	down = REL(ebase[p1], ps);
++	up = REL(eht[p1], ps) - down;
++	/* as in TeX, a tenth of what it holds may stand out */
++	h = .9 * 2 * max(up - AXIS, down + AXIS);
++	if (h > LAST) {
++		n = 12;
++		size = EFFPS((int) (ps * h / LAST + .99));
++		h = LAST * size / ps;
++	} else {
++		if (h > FIRST)
++			n = (h - FIRST) / STEP + .99;
++		h = FIRST + n * STEP;
+ 	}
+-	eht[yyval] = EM((double) n + Parenheight, ps);
+-	ebase[yyval] = eht[yyval]/2 - EM(Parenbase, ps);
+-
+-	/* try to cope with things that are badly centered */
+-	/* (top heavy or bottom heavy) */
+-	if (abs(h1/2 - b1) >= EM(0.5, ps))
+-		v = REL(-ebase[yyval] + (eht[yyval]-h1)/2 + b1, ps);
+-	else
+-		v = 0;	/* don't shift it at all */
++	up = max(up, h/2 + AXIS);
++	down = max(down, h/2 - AXIS);
++	eht[yyval] = EM(up + down, ps);
++	ebase[yyval] = EM(down, ps);
+ 
+-	printf(".ds %d \\^", (int)yyval);	/* was \| */
+-	if (bv)
+-		printf("\\v'%gm'", bv);
+-	switch (leftc) {
+-	case 'n':	/* nothing */
+-	case '\0':
+-		break;
+-	case 'f':	/* floor */
+-		if (n <= 1)
+-			printf("\\(lf");
+-		else
+-			brack(m, "\\(bv", "\\(bv", "\\(lf");
+-		break;
+-	case 'c':	/* ceiling */
+-		if (n <= 1)
+-			printf("\\(lc");
+-		else
+-			brack(m, "\\(lc", "\\(bv", "\\(bv");
+-		break;
+-	case '{':
+-		printf("\\b'\\(lt");
+-		for(j = 0; j < m; j += 2) printf("\\(bv");
+-		printf("\\(lk");
+-		for(j = 0; j < m; j += 2) printf("\\(bv");
+-		printf("\\(lb'");
+-		break;
+-	case '(':
+-		brack(m, "\\(lt", "\\(bv", "\\(lb");
+-		break;
+-	case '[':
+-		brack(m, "\\(lc", "\\(bv", "\\(lf");
+-		break;
+-	case '|':
+-		brack(m, "|", "|", "|");
+-		break;
+-	default:
+-		brack(m, (char *) &leftc, (char *) &leftc, (char *) &leftc);
+-		break;
+-	}
+-	if (bv)
+-		printf("\\v'%gm'", -bv);
+-	if (v)
+-		printf("\\v'%gm'\\*(%d\\v'%gm'", -v, p1, v);
+-	else
+-		printf("\\*(%d", p1);
+-	if (rightc) {
+-		if (bv)
+-			printf("\\v'%gm'", bv);
+-		switch (rightc) {
+-		case 'f':	/* floor */
+-			if (n <= 1)
+-				printf("\\(rf");
+-			else
+-				brack(m, "\\(bv", "\\(bv", "\\(rf");
+-			break;
+-		case 'c':	/* ceiling */
+-			if (n <= 1)
+-				printf("\\(rc");
+-			else
+-				brack(m, "\\(rc", "\\(bv", "\\(bv");
+-			break;
+-		case '}':
+-			printf("\\b'\\(rt");
+-			for(j = 0; j < m; j += 2) printf("\\(bv");
+-			printf("\\(rk");
+-			for(j = 0; j < m; j += 2) printf("\\(bv");
+-			printf("\\(rb'");
+-			break;
+-		case ']':
+-			brack(m, "\\(rc", "\\(bv", "\\(rf");
+-			break;
+-		case ')':
+-			brack(m, "\\(rt", "\\(bv", "\\(rb");
+-			break;
+-		case '|':
+-			brack(m, "|", "|", "|");
+-			break;
+-		default:
+-			brack(m, (char *) &rightc, (char *) &rightc, (char *) &rightc);
+-			break;
+-		}
+-		if (bv)
+-			printf("\\v'%gm'", -bv);
+-	}
++	printf(".ds %d \\^", (int)yyval);
++	bracket(leftc, "lf", "lc", n, size);
++	printf("\\*(%d", p1);
++	bracket(rightc, "rf", "rc", n, size);
+ 	printf("\n");
+-	dprintf(".\tcurly: h=%g b=%g n=%d v=%g l=%c, r=%c\n",
+-		eht[yyval], ebase[yyval], n, v, leftc, rightc);
+-}
+-
+-void brack(int m, char *t, char *c, char *b)
+-{
+-	int j;
+-	printf("\\b'%s", t);
+-	for( j=0; j < m; j++)
+-		printf("%s", c);
+-	printf("%s'", b);
++	dprintf(".\tparen: h=%g b=%g n=%d l=%c, r=%c\n",
++		eht[yyval], ebase[yyval], n, leftc, rightc);
+ }
+diff --git a/src/cmd/eqn/sqrt.c b/src/cmd/eqn/sqrt.c
+index 0963fe4..78bfc71 100644
+--- a/src/cmd/eqn/sqrt.c
++++ b/src/cmd/eqn/sqrt.c
+@@ -1,35 +1,26 @@
+ #include "e.h"
+ 
++/* how far each root of the font for mathematics rises above the line, in ems */
++static double top[] = { .913, 1.213, 1.663, 2.113, 2.463, 2.913, 3.363, 3.813 };
++
+ void sqrt(int p2)
+ {
+-	static int af = 0;
+-	int nps;	/* point size for radical */
+-	double radscale = 0.95;
++	double h = REL(eht[p2], ps), b = REL(ebase[p2], ps);
++	int n, size = ps;
+ 
+-	if (ttype == DEVPOST)
+-		radscale = 1.05;
+-	nps = ps * radscale * eht[p2] / EM(1.0,ps) + 0.99;	/* kludgy */
+-	nps = max(EFFPS(nps), ps);
++	for (n = 0; n < 7 && top[n] < h - .1; n++)
++		;
++	if (top[n] < h - .1)	/* the last one, in more points */
++		size = EFFPS((int) (ps * h / top[n] + .99));
+ 	yyval = p2;
+-	if (ttype == DEVCAT || ttype == DEVAPS)
+-		eht[yyval] = EM(1.2, nps);
+-	else if (ttype == DEVPOST)
+-		eht[yyval] = EM(1.15, nps);
+-	else		/* DEV202, DEVPOST */
+-		eht[yyval] = EM(1.15, nps);
+-	dprintf(".\tS%d <- sqrt S%d;b=%g, h=%g, nps=%d\n",
+-		(int)yyval, p2, ebase[yyval], eht[yyval], nps);
++	eht[yyval] = EM(max(top[n] + .1, 1.15), size);
++	dprintf(".\tS%d <- sqrt S%d;b=%g, h=%g, n=%d\n",
++		(int)yyval, p2, ebase[yyval], eht[yyval], n);
+ 	printf(".as %d \\|\n", (int)yyval);
+ 	nrwid(p2, ps, p2);
+-	if (af++ == 0)
+-		printf(".af 10 01\n");	/* make it two digits when it prints */
+-	printf(".nr 10 %.3fu*\\n(.su/10\n", 9.2*eht[p2]);	/* this nonsense */
+-			/* guesses point size corresponding to height of stuff */
+-	printf(".ds %d \\v'%gm'\\s(\\n(10", (int)yyval, REL(ebase[p2],ps));
+-	if (ttype == DEVCAT || ttype == DEVAPS)
+-		printf("\\v'-.2m'\\(sr\\l'\\n(%du\\(rn'\\v'.2m'", p2);
+-	else		/* DEV202, DEVPOST so far */
+-		printf("\\(sr\\l'\\n(%du\\(rn'", p2);
+-	printf("\\s0\\v'%gm'\\h'-\\n(%du'\\^\\*(%d\n", REL(-ebase[p2],ps), p2, p2);
++	printf(".ds %d \\v'%gm'%s\\C'sr%d'\\v'-%gm'\\D'l \\n(%du 0'\\v'%gm'%s",
++		(int)yyval, b, DPS(ps,size), n, top[n] - .02, p2, top[n] - .02,
++		DPS(size,ps));
++	printf("\\v'%gm'\\h'-\\n(%du'\\^\\*(%d\n", -b, p2, p2);
+ 	lfont[yyval] = rfont[yyval] = ROM;
+ }

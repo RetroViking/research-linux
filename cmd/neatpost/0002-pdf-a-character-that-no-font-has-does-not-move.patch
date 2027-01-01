@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:26:52 +0200
+Subject: [PATCH] pdf: a character that no font has does not move
+
+None does, says CSTR 97: c prints at the current position, and h moves. Other
+troffs write an unpaddable space as 50 and a blank, and count on it: what
+followed by a relative motion stood too far to the right, as the numerator of
+each fraction of eqn.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pdf.c | 9 ++-------
+ 1 file changed, 2 insertions(+), 7 deletions(-)
+
+diff --git a/pdf.c b/pdf.c
+index f39a1e3..f13c57f 100644
+--- a/pdf.c
++++ b/pdf.c
+@@ -503,14 +503,9 @@ static void out_fontup(void)
+ 
+ void outc(char *c)
+ {
+-	struct glyph *g;
+-	struct font *fn;
+-	g = dev_glyph(c, o_f);
+-	fn = g ? g->font : dev_font(o_f);
+-	if (!g) {
+-		outrel(*c == ' ' && fn ? font_swid(fn, o_s) : 1, 0);
++	struct glyph *g = dev_glyph(c, o_f);
++	if (!g)
+ 		return;
+-	}
+ 	o_i = o_loadfont(g);
+ 	out_fontup();
+ 	o_queue(g);

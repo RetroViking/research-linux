@@ -44,10 +44,13 @@ asks = re.compile(r"^[.'][ \t]*(\w[^\s\\\\]?)", re.M)
 make = re.compile(r'\.[ \t]*(?:de|am|ig|rn \S+)[ \t]+(\S\S?)')
 known = set(''.join(x) for x in re.findall(r"PAIR\('(.)', *'(.)'\)",
 	open(T + 'src/src/cmd/troff/ni.c').read())) | \
-	set(make.findall(open(T + 'tmac.an').read())) | {'TS', 'T&', 'TE'} | \
+	set(make.findall(open(T + 'tmac.an').read())) | \
+	{'TS', 'T&', 'TE', 'EQ', 'EN'} | \
 	{'mY'} # less's page calls it, and has it nowhere
+# those that both the terminal and the paper have
 letters = set(re.findall(r'^(\S+) \d', open('/usr/lib/term/tab.utf').read(),
-	re.M))
+	re.M)) & {l.split()[0] for f in 'RS'
+	for l in open('/usr/lib/font/devutf/' + f) if l.split()}
 for p in glob.glob('/usr/man/man?/*'):
 	if os.path.islink(p):
 		continue

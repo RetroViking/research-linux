@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:32:07 +0200
+Subject: [PATCH] eqn: the accents have names of their own
+
+In our tables ^ and ~ are the letters that one types, as a page of the manual
+wants them, and not accents, as on the phototypesetter.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/cmd/eqn/tuning.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/cmd/eqn/tuning.c b/src/cmd/eqn/tuning.c
+index d26b12f..eaa6b9b 100644
+--- a/src/cmd/eqn/tuning.c
++++ b/src/cmd/eqn/tuning.c
+@@ -100,11 +100,11 @@ struct tune {
+   /* diacrit.c */
+ 	{ "vec_def",	"\\f1\\v'-.5m'\\s-3\\(->\\s0\\v'.5m'\\fP" },      /* was \s-2 & .45m */
+ 	{ "dyad_def",	"\\f1\\v'-.5m'\\s-3\\z\\(<-\\|\\(->\\s0\\v'.5m'\\fP" },
+-	{ "hat_def",	"\\f1\\v'-.05m'\\s+1^\\s0\\v'.05m'\\fP" },	/* was .1 */
+-	{ "tilde_def",	"\\f1\\v'-.05m'\\s+1~\\s0\\v'.05m'\\fP" },
++	{ "hat_def",	"\\f1\\v'-.05m'\\s+1\\(a^\\s0\\v'.05m'\\fP" },	/* was .1 */
++	{ "tilde_def",	"\\f1\\v'-.05m'\\s+1\\(a~\\s0\\v'.05m'\\fP" },
+ 	{ "dot_def",	"\\f1\\v'-.67m'.\\v'.67m'\\fP" },
+ 	{ "dotdot_def",	"\\f1\\v'-.67m'..\\v'.67m'\\fP" },
+-	{ "utilde_def",	"\\f1\\v'1.0m'\\s+2~\\s-2\\v'-1.0m'\\fP" },
++	{ "utilde_def",	"\\f1\\v'1.0m'\\s+2\\(a~\\s-2\\v'-1.0m'\\fP" },
+   /* funny.c */
+ 	{ "sum_def",	"\\|\\v'.3m'\\s+5\\(*S\\s-5\\v'-.3m'\\|" },
+ 	{ "union_def",	"\\|\\v'.3m'\\s+5\\(cu\\s-5\\v'-.3m'\\|" },

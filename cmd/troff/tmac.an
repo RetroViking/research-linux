@@ -1,4 +1,4 @@
-'	# v7's, but the page has no end: one head, and one foot
+'	# v7's, but on a terminal the page has no end: one head, and one foot
 '	# reset the basic page layout
 .de }E
 .}f
@@ -17,10 +17,12 @@
 '	# handle the head of the page
 .de }H
 .ev 1
+.if t 'sp .5i
 .ft 1
 .ps 10
 .tl @\\*(]H@\\*(]D@\\*(]H@
-'sp 1
+.ie n 'sp 1
+.el 'sp .5i
 .ev
 .ns
 ..
@@ -29,16 +31,19 @@
 .ev 1
 .ft 1
 .ps 10
-'sp 1
-.tl @\\*(]W@\\*(]L@\\*(]H@
+.ie n 'sp 1
+.el 'sp .5i
+.ie n .tl @\\*(]W@\\*(]L@\\*(]H@
+.el .tl @\\*(]W@\\*(]L@%@
+.if t 'bp
 .ev
 ..
 '	# the end of a page is where its text ends
 .de }M
 .br
 .}N
-.}F
-.pl \\n(nlu
+.if n .}F
+.if n .pl \\n(nlu
 ..
 '	# set title and heading
 .de TH
@@ -54,7 +59,9 @@
 .wh 0 }H
 .em }M
 .if \\n(nl .bp 1
-.pl 9999i
+.if n .pl 9999i
+.if t .pl 29.7c
+.if t .wh -1i }F
 .}E
 .DT
 .nr )I .5i

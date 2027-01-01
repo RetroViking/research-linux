@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:26:52 +0200
+Subject: [PATCH] post: the paper is A4
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ post.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/post.c b/post.c
+index e31226d..2bee5c0 100644
+--- a/post.c
++++ b/post.c
+@@ -24,8 +24,8 @@
+ #define ILNLEN		1024	/* line limit of input files */
+ 
+ static char *ps_title;		/* document title */
+-static int ps_pagewidth = 2159;	/* page width (tenths of a millimetre) */
+-static int ps_pageheight = 2794;/* page height (tenths of a millimetre) */
++static int ps_pagewidth = 2100;	/* page width (tenths of a millimetre) */
++static int ps_pageheight = 2970;/* page height (tenths of a millimetre) */
+ static int ps_linewidth = 40;	/* drawing line thickness in thousandths of an em */
+ static int o_pages;		/* output pages */
+ 
+@@ -638,7 +638,7 @@ static char *usage =
+ 	"Usage: neatpost [options] <input >output\n"
+ 	"Options:\n"
+ 	"  -F dir  \tset font directory (" TROFFFDIR ")\n"
+-	"  -p size \tset paper size (letter); e.g., a4, 2100x2970\n"
++	"  -p size \tset paper size (a4); e.g., letter, 2100x2970\n"
+ 	"  -t title\tspecify document title\n"
+ 	"  -w lwid \tdrawing line thickness in thousandths of an em (40)\n"
+ 	"  -l      \tlandscape mode\n"

@@ -1,0 +1,50 @@
+.TH PDF 1
+.SH NAME
+pdf \- troff's pages as a PDF file
+.SH SYNOPSIS
+.B pdf
+[ option ] ...
+<input >output
+.SH DESCRIPTION
+.IR Troff (1)
+says which letter goes where on a page, in the language of a typesetter.
+.I Pdf
+reads that, and writes the pages as PDF, with the letters themselves in it.
+Usage is almost always
+.PP
+	troff \-ms letter | pdf >letter.pdf
+.br
+	mupdf letter.pdf
+.PP
+It does what the phototypesetter did in v7.
+The options are:
+.TP
+.BI \-p " size"
+The paper is of this
+.IR size ,
+as letter, a5, or 2100x2970, in tenths of a millimetre.
+It is a4 otherwise.
+.I Troff
+has to know it too:
+.I .pl 11i
+sets the length of a page for it.
+.TP
+.B \-l
+The paper lies on its side.
+.TP
+.BI \-t " title"
+What a reader shows as the title of the file.
+.TP
+.BI \-w " n"
+How thick a line is, in thousandths of the size of the letters, 40 otherwise.
+.TP
+.BI \-F " directory"
+The fonts are there, and not in /usr/lib/font.
+.SH FILES
+/usr/lib/font/devutf
+.SH "SEE ALSO"
+troff(1), eqn(1), tbl(1), mupdf(1)
+.SH BUGS
+Each font that a page uses is in the file whole, so a letter of one page has a megabyte.
+.I Mutool clean \-gggz a.pdf b.pdf
+makes it three times smaller.

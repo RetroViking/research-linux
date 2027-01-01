@@ -1,13 +1,15 @@
 .TH TBL 1
 .SH NAME
-tbl \- format tables for nroff
+tbl \- format tables for nroff or troff
 .SH SYNOPSIS
 .B tbl
 [ files ] ...
 .SH DESCRIPTION
 .I Tbl
 is a preprocessor for formatting tables for
-.IR nroff (1).
+.I nroff
+or
+.IR troff (1).
 The input files are copied to the standard output,
 except for lines between .TS and .TE
 command lines, which are assumed to describe tables
@@ -62,8 +64,15 @@ If no arguments are given,
 .I tbl
 reads the standard input,
 so it may be used as a filter.
+When it is used with
+.I eqn
+the
+.I tbl
+command should be first, to minimize the volume
+of data passed through
+pipes.
 .SH SEE ALSO
-nroff(1)
+troff(1), eqn(1)
 .br
 M. E. Lesk,
 .I TBL.

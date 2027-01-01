@@ -43,7 +43,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^stat [^=]	stat f	no stat: ls -l, test, or os.stat of python3
 \n((.|\n)*(-[hL] |-type l)(.|\n)*\n)?readlink "?[^ "-]*[$].* !~ 2>|-[hL] |-type l	! readlink f 2>&1 | grep -q . # l=`readlink $f`	readlink speaks of each file that is no link, where GNU's says nothing: test -h before it, or 2>/dev/null after
 ^readlink( -[a-z]+)* +("[^"]*"|'[^']*'|[^"'<>)# \001-])("[^"]*"|'[^']*'|[^"'<>) ])* +("[^"]*"|'[^']*'|[^"'<>)# \001-])("[^"]*"|'[^']*'|[^"'<>) ])*( |[)]|$)	readlink -f f f	readlink takes one name: for i in a b; do readlink -f $i; done
-^man -	! man -k cat 2>&1 | grep -q 'not found'	man takes a section and names, no options: the pages are /usr/man/man?/
+^man -[^t]	! man -k cat 2>&1 | grep -q 'not found'	man takes -t, a section and names: the pages are /usr/man/man?/
 ^rsync( |$)	command -v rsync	no rsync: cp -R, or tar
 ^(gunzip|bzip2|bunzip2|bzcat|xz|unxz|xzcat)( [^=]|$)	command -v gunzip || command -v bzip2 || command -v xz	not here: zcat opens .gz, .bz2, .xz and .zst, gzip -d undoes a .gz in its place, and tar -cjf or -cJf makes the other two
 ^date .*%[0-9]*N	date +%N | grep -q [0-9]	date has no %N, and prints nothing for it: bash has EPOCHREALTIME

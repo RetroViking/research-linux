@@ -5,9 +5,16 @@ man \- macros to typeset manual
 .B
 nroff  \-man\ 
 file ...
+.PP
+.B
+troff  \-man\ 
+file ...
 .SH DESCRIPTION
 These macros are used to lay out pages of this manual.
-The page has no end: one head, and one foot, where its text ends.
+On a terminal the page has no end: one head, and one foot, where its text ends.
+On paper, by
+.IR troff (1),
+each has both.
 .PP
 Pages come in other languages too: BSD's mdoc, and what
 .I groff

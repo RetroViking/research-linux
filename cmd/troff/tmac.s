@@ -1,4 +1,6 @@
 .nr TN 0
+.	\"	A4
+.if t .pl 29.7c
 .\"	RT -  reset everything to normal state
 .de RT
 .if !\\n(1T .BG
@@ -644,11 +646,9 @@ Computing Science Technical Report No. \\*(MN
 .	\"EM end up macro - process left over keep-release
 .de EM
 .br
-.if \\n(TB=0 .if t .wh -1p CM
 .if \\n(TB \&\c
 .if \\n(TB 'bp
 .if \\n(TB .NP
-.if \\n(TB .ch CM 160
 ..
 .	\"NP new page
 .de NP
@@ -657,7 +657,6 @@ Computing Science Technical Report No. \\*(MN
 .if \\n(FM+\\n(HM>=\\n(.p .ex
 .nr PX \\n(.s
 .nr PF \\n(.f
-.if t .CM
 .if \\n(HM=0 .nr HM 1i
 'sp \\n(HMu/2u
 .lt \\n(LTu
@@ -1067,20 +1066,6 @@ Piscataway, New Jersey 08854
 .de TD
 .LP
 .nr TZ 0
-..
-.	\"CM - cut mark
-.de CM
-.po 0
-.lt 7.6i
-.ft 1
-.ps 10
-.vs 4p
-.tl '--''--'
-.po
-.vs
-.lt
-.ps
-.ft
 ..
 .	\"B - bold font
 .de B

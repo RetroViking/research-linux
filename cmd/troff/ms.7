@@ -6,9 +6,15 @@ ms \- macros for formatting manuscripts
 .B "nroff \-ms"
 [ options ]
 file ... 
+.br
+.B "troff \-ms"
+[ options ]
+file ... 
 .SH DESCRIPTION
 This package of 
 .I nroff
+and
+.I troff
 macro definitions provides a canned formatting
 facility for tech%nical papers in various formats.
 When producing 2-column output on a terminal, filter
@@ -18,6 +24,8 @@ the output through
 The macro requests are defined below.
 Many
 .I nroff
+and
+.I troff
 requests are unsafe in conjunction with
 this package, however these requests may be used with
 impunity after the first .PP:
@@ -31,13 +39,16 @@ impunity after the first .PP:
 \&.na	no alignment of right margin
 .fi
 .PP
-Output of
+Output of the
+.I eqn
+and
 .IR  tbl (1)
-is acceptable as input.
+preprocessors
+for equations and tables is acceptable as input.
 .SH FILES
 /usr/lib/tmac/tmac.s
 .SH "SEE ALSO"
-nroff(1), tbl(1), col(1)
+eqn(1), troff(1), tbl(1), col(1)
 .tr &.
 .SH REQUESTS 
 .ta \w'..ND \fIdate\fR 'u +\w'Initial 'u +\w'Cause 'u

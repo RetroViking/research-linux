@@ -39,4 +39,9 @@ build() {
 	unpack $g/alerque/libertinus/releases/download/v*/Libertinus-*.zip \
 		-C $d --strip-components 3 '*/static/OTF/LibertinusSans-*' \
 		'*/static/OTF/LibertinusSerif-*' '*/static/OTF/LibertinusMath-*'
+	# what troff and pdf have to know of six of them
+	unpack $g/aligrudi/neatmkfn/archive/HEAD.tar.gz -C $N \
+		--strip-components 1
+	make -C $N CC=$CC
+	./tables $N/mkfn $d
 }

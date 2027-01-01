@@ -1,9 +1,10 @@
-sec= all=
+sec= cmd=n all=
 cd /usr/man
 for i
 do	shift
 	: a number is a section, but for the last, as in man 1
 	case $#,$i in
+	*,-t)	cmd=t;;
 	[1-9]*,[0-9]*)	sec=$i;;
 	*)	fil=`echo man$sec*/"$i".[0-9]*`
 		case $fil in
@@ -12,6 +13,9 @@ do	shift
 		esac
 	esac
 done
-case $all in
-?*)	tbl $all | nroff -man | less
+case $cmd$all in
+n?*)	tbl $all | nroff -man | less;;
+t?*)	trap 'rm -f /tmp/man$$; exit' 0 1 2 15
+	tbl $all | eqn | troff -man | pdf >/tmp/man$$
+	mupdf /tmp/man$$
 esac

@@ -1,0 +1,133 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:26:52 +0200
+Subject: [PATCH] pdf: the text can be searched, and OpenType fonts are
+ embedded as such
+
+Without a ToUnicode map no reader can search or copy the text. An .otf file
+has its outlines in the PostScript way: as a CIDFontType2, in FontFile2, some
+readers refuse it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ pdf.c | 62 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++-
+ 1 file changed, 61 insertions(+), 1 deletion(-)
+
+diff --git a/pdf.c b/pdf.c
+index 516e1ff..f39a1e3 100644
+--- a/pdf.c
++++ b/pdf.c
+@@ -134,6 +134,13 @@ static int fonttype(char *path)
+ 	return '1';
+ }
+ 
++/* an OpenType font with PostScript outlines */
++static int fontotf(char *path)
++{
++	char *ext = strrchr(path, '.');
++	return ext && (!strcmp(".otf", ext) || !strcmp(".otc", ext));
++}
++
+ /* write the object corresponding to the given font */
+ static void pfont_write(struct pfont *ps)
+ {
+@@ -185,9 +192,57 @@ static void encodehex(struct sbuf *d, char *s, int n)
+ 	sbuf_str(d, ">\n");
+ }
+ 
++/* the first character of UTF-8 string *s; advances *s */
++static int utf8next(char **s)
++{
++	unsigned char *u = (void *) *s;
++	int n = u[0] < 0xc0 ? 0 : u[0] < 0xe0 ? 1 : u[0] < 0xf0 ? 2 : 3;
++	int c = n ? u[0] & (0x3f >> n) : u[0];
++	int i;
++	for (i = 1; i <= n && (u[i] & 0xc0) == 0x80; i++)
++		c = (c << 6) | (u[i] & 0x3f);
++	*s += i;
++	return c;
++}
++
++/* write the map from the glyphs of a font to characters; returns its object ID */
++static int writeunicode(struct pfont *ps, struct font *fn)
++{
++	struct sbuf *sb = sbuf_make();
++	int id, i, c;
++	sbuf_str(sb, "/CIDInit /ProcSet findresource begin\n");
++	sbuf_str(sb, "12 dict begin\nbegincmap\n");
++	sbuf_str(sb, "/CMapName /Neatpost def\n/CMapType 2 def\n");
++	sbuf_str(sb, "1 begincodespacerange\n<0000> <ffff>\nendcodespacerange\n");
++	for (i = ps->gbeg; i <= ps->gend; i++) {
++		char *s = font_glget(fn, i)->name;
++		if (s[0] == 'c' && isdigit((unsigned char) s[1]))
++			continue;	/* it has no name */
++		sbuf_printf(sb, "1 beginbfchar\n<%04x> <", i);
++		while (*s) {
++			c = utf8next(&s);
++			if (c > 0xffff)
++				sbuf_printf(sb, "%04x%04x", 0xd7c0 + (c >> 10),
++						0xdc00 | (c & 0x3ff));
++			else
++				sbuf_printf(sb, "%04x", c);
++		}
++		sbuf_str(sb, ">\nendbfchar\n");
++	}
++	sbuf_str(sb, "endcmap\nend\nend\n");
++	id = obj_beg(0);
++	pdfout("<< /Length %d >>\nstream\n", sbuf_len(sb));
++	pdfmem(sbuf_buf(sb), sbuf_len(sb));
++	pdfout("endstream\n");
++	obj_end();
++	sbuf_free(sb);
++	return id;
++}
++
+ /* write the object corresponding to this CID font */
+ static void pfont_writecid(struct pfont *ps)
+ {
++	int uni_obj;
+ 	int cid_obj;
+ 	struct font *fn = dev_fontopen(ps->desc);
+ 	int gcnt = 0;
+@@ -196,7 +251,7 @@ static void pfont_writecid(struct pfont *ps)
+ 	cid_obj = obj_beg(0);
+ 	pdfout("<<\n");
+ 	pdfout("  /Type /Font\n");
+-	pdfout("  /Subtype /CIDFontType2\n");
++	pdfout("  /Subtype /CIDFontType%d\n", fontotf(ps->path) ? 0 : 2);
+ 	pdfout("  /BaseFont /%s\n", ps->name);
+ 	pdfout("  /CIDSystemInfo <</Ordering(Identity)/Registry(Adobe)/Supplement 0>>\n");
+ 	pdfout("  /FontDescriptor %d 0 R\n", ps->des);
+@@ -209,6 +264,7 @@ static void pfont_writecid(struct pfont *ps)
+ 	pdfout(" ] ]\n");
+ 	pdfout(">>\n");
+ 	obj_end();
++	uni_obj = writeunicode(ps, fn);
+ 	/* the font object */
+ 	obj_beg(ps->obj);
+ 	pdfout("<<\n");
+@@ -217,6 +273,7 @@ static void pfont_writecid(struct pfont *ps)
+ 	pdfout("  /BaseFont /%s\n", ps->name);
+ 	pdfout("  /Encoding /Identity-H\n");
+ 	pdfout("  /DescendantFonts [%d 0 R]\n", cid_obj);
++	pdfout("  /ToUnicode %d 0 R\n", uni_obj);
+ 	pdfout(">>\n");
+ 	obj_end();
+ 	font_close(fn);
+@@ -260,6 +317,8 @@ static int writedesc(struct font *fn)
+ 			pdfout("  /Filter /ASCIIHexDecode\n");
+ 			pdfout("  /Length %d\n", sbuf_len(sb));
+ 			pdfout("  /Length1 %d\n", l1);
++			if (fontotf(font_path(fn)))
++				pdfout("  /Subtype /OpenType\n");
+ 			if (fntype == '1')
+ 				pdfout("  /Length2 %d\n", l2);
+ 			if (fntype == '1')
+@@ -288,6 +347,7 @@ static int writedesc(struct font *fn)
+ 	pdfout("  /Descent 100\n");
+ 	if (str_obj >= 0)
+ 		pdfout("  /FontFile%s %d 0 R\n",
++			fontotf(font_path(fn)) ? "3" :
+ 			fntype == 't' ? "2" : "", str_obj);
+ 	pdfout(">>\n");
+ 	obj_end();

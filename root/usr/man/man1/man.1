@@ -4,6 +4,8 @@ man \- print sections of this manual
 .SH SYNOPSIS
 .B man
 [
+.B \-t
+] [
 .I section
 ]
 .I title ...
@@ -25,6 +27,12 @@ after
 has laid out their tables, and
 .IR less (1)
 pages them.
+With
+.BR \-t ,
+.IR troff (1)
+sets them in type, and
+.IR mupdf (1)
+shows them.
 .PP
 .I Man
 is a shell script: read
@@ -33,6 +41,6 @@ to see how it works.
 .SH FILES
 /usr/man/man?*/*
 .SH SEE ALSO
-nroff(1), tbl(1), less(1), man(7)
+troff(1), tbl(1), less(1), mupdf(1), man(7)
 .SH DIAGNOSTICS
 `title not found'

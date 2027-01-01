@@ -1,0 +1,68 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 15:28:14 +0200
+Subject: [PATCH] troff draws its rules, as the letters of a font do not join
+ any more
+
+\l repeated a letter of the font, \(ru, \(ul or \(rn, and \L \(br. On the
+phototypesetter these touched each other. In an OpenType font they have a gap
+on both sides, or are not there, so a fraction had a row of dashes, and a table
+of tbl no vertical line. Now both are one line, by \D'l', where such a letter
+stood before. Any other letter is repeated as it was, and nroff does not change.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/cmd/troff/n9.c | 26 ++++++++++++++++++++++++++
+ 1 file changed, 26 insertions(+)
+
+diff --git a/src/cmd/troff/n9.c b/src/cmd/troff/n9.c
+index 7c09de0..1f3a05c 100644
+--- a/src/cmd/troff/n9.c
++++ b/src/cmd/troff/n9.c
+@@ -17,6 +17,22 @@ Tchar setz(void)
+ 	return(i);
+ }
+ 
++/* a line of dx, or down by dy, so many units above this one: a drawing
++ * function, as the rules of a font do not join any more */
++static Tchar *rule(Tchar *i, int dx, int dy, int up)
++{
++	vflag = 1;
++	*i++ = makem(-up);
++	i[4] = makem(dy);
++	i[6] = makem(up);
++	vflag = 0;
++	i[0] = i[5] = DRAWFCN | chbits | ZBIT;
++	i[1] = DRAWLINE | chbits | ZBIT;
++	i[2] = '.' | chbits | ZBIT;
++	i[3] = makem(dx);
++	return i + 7;
++}
++
+ void setline(void)
+ {
+ 	Tchar *i;
+@@ -53,6 +69,11 @@ s0:
+ 		*i++ = makem(length);
+ 		length = -length;
+ 	}
++	if (TROFF && (cbits(c) == RULE || cbits(c) == UNDERLINE || cbits(c) == ROOTEN)) {
++		i = rule(i, length, 0, cbits(c) == ROOTEN ? 3*EM/4 :
++			cbits(c) == UNDERLINE ? -EM/8 : 0);
++		goto s1;
++	}
+ 	if (!(cnt = length / w)) {
+ 		*i++ = makem(-(temp = ((w - length) / 2)));
+ 		*i++ = c;
+@@ -189,6 +210,11 @@ void setvline(void)
+ 		c = BOXRULE | chbits;	/*default box rule*/
+ 	} else
+ 		getch();
++	if (TROFF && cbits(c) == BOXRULE) {
++		*rule(vlbuf, 0, i, -EM/8) = 0;	/* to meet \(ul */
++		pushback(vlbuf);
++		return;
++	}
+ 	c |= ZBIT;
+ 	neg = 0;
+ 	if (i < 0) {

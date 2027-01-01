@@ -1,14 +1,20 @@
-.TH NROFF 1
+.TH TROFF 1
 .SH NAME
-nroff \- text formatting
+troff, nroff \- text formatting and typesetting
 .SH SYNOPSIS
+.B troff
+[ option ] ...
+[ file ] ...
+.PP
 .B nroff
 [ option ] ...
 [ file ] ...
 .SH DESCRIPTION
-.I Nroff
+.I Troff
 formats text in the named
 .I files
+for printing;
+.I nroff
 for a terminal.
 What stands on a line of its own after a dot is a request to it,
 as .sp 2, which leaves two lines empty;
@@ -21,7 +27,33 @@ come the larger ones, of
 and
 .IR ms (7).
 .PP
-The bold letters, and the lines under the italic ones,
+.I Troff
+writes where each letter goes on the page,
+and
+.IR pdf (1)
+draws them there.
+A letter, or a paper with tables and equations, is set by
+.PP
+	tbl paper | eqn | troff \-ms | pdf >paper.pdf
+.PP
+where a letter can be as short as
+.PP
+.nf
+	.LP
+	Dear Ms Rossi,
+	.PP
+	Thank you for your letter of the 12th.
+	It came \efIyesterday\efP.
+	.sp 2
+	Yours faithfully,
+.fi
+.PP
+Its fonts are R, I, B and BI, which are Libertinus,
+CW, of letters that are all of one width, and S, for mathematics.
+Sizes go from 6 to 36 points.
+.PP
+.I Nroff's
+bold letters, and the lines under the italic ones,
 are written over each other with backspaces:
 .IR less (1)
 shows them so, and
@@ -97,18 +129,29 @@ Invoke the simultaneous input-output mode of the
 .B rd
 request.
 .TP
+.B \-a
+.I Troff
+only: send a printable ASCII approximation
+of the results to the standard output.
+.TP
 .BI \-T name
 Prepare output for another terminal, by
-.BI /usr/lib/term/tab. name\fR.
+.BI /usr/lib/term/tab. name\fR,
+or for other fonts, by
+.BI /usr/lib/font/dev name\fR.
 .B Utf
-is the only one here.
+is the only one here of each.
 .TP
 .B \-e
-Produce equally-spaced words in adjusted
+.I Nroff
+only:
+produce equally-spaced words in adjusted
 lines, using full terminal resolution.
 .TP
 .B \-h
-Use output tabs during horizontal spacing
+.I Nroff
+only:
+use output tabs during horizontal spacing
 to speed output and reduce output character count.
 Tab settings are assumed to be every
 8 nominal character widths.
@@ -117,6 +160,8 @@ Tab settings are assumed to be every
 /usr/lib/tmac/tmac.*	standard macro files
 .br
 /usr/lib/term/tab.utf	the characters of the terminal
+.br
+/usr/lib/font/devutf	the letters of each font, and their widths
 .br
 /usr/src/cmd/troff/toman	puts the pages of others into the language of
 .IR man (7)
@@ -127,12 +172,11 @@ J. F. Ossanna,
 B. W. Kernighan,
 .I A TROFF Tutorial
 .br
-tbl(1), col(1), man(7), ms(7)
+tbl(1), eqn(1), pdf(1), col(1), man(7), ms(7)
 .SH BUGS
 A request that it does not know is passed over without a word.
 .br
 It is Kernighan's
 .I troff
-of the later editions, as Plan 9 has it, which typesets too.
-But that needs a program for the printer, and the widths of its fonts,
-and neither is here.
+of the later editions, as Plan 9 has it.
+V7's wrote to the phototypesetter itself.

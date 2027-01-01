@@ -1,0 +1,10 @@
+# it writes PostScript and text too, which nobody here reads
+git=https://github.com/aligrudi/neatpost
+ref=heads/master
+static=musl
+
+build() {
+	make pdf CC=$CC LDFLAGS=$LDFLAGS FDIR=/usr/lib/font
+	cp pdf $D/bin
+	cp ../pdf.1 $D/usr/man/man1
+}

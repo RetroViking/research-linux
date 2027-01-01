@@ -1,0 +1,56 @@
+#!/bin/sh
+: mkfn, and the directory of the fonts, which gets devutf
+: a line for each glyph, in the order of the font, as its place is its number
+: also has names of v7, and tall those of the heights that eqn asks for
+cd $2
+mkdir devutf
+while read n f s
+do	$1 -o -t $n -f /usr/lib/font/$f $s <$f | awk -v n=$n '
+	BEGIN {
+		split("€ Eu ‾ rn □ sq ☞ rh | br ≅ ~= ffi Fi ffl Fl √ sr0 " \
+			"ha ^ ti ~ @ at ö :o", a)
+		for (i = 1; i in a; i += 2)
+			also[a[i]] = a[i + 1]
+		split("parenleft ( parenright ) bracketleft [ bracketright ] " \
+			"braceleft { braceright } bar | uni2308 lc uni2309 " \
+			"rc uni230A lf uni230B rf radical sr", a)
+		for (i = 1; i in a; i += 2)
+			tall[a[i]] = a[i + 1]
+	}
+	/^(name|fontname|fontpath|spacewidth|special)/
+	/^char[ \t]/ {
+		if (!c++) {
+			if (n ~ /[RIB]/)
+				print "ligatures fi fl ff ffi ffl 0"
+			print "charset"
+		}
+		# the cent has this name, and not the ligature
+		if ($5 == "c_t")
+			$2 = "---"
+		# what one types, and not the accent, which is \(a^
+		if ($3 == "\"" && $2 ~ /^[\^~]$/)
+			next
+		sub(/^char[ \t]*/, "")
+		print
+		if ($1 in also)
+			print also[$1] "\t\""
+		if (split($4, t, ".size") == 2 && t[1] in tall)
+			print tall[t[1]] t[2] "\t\""
+	}' >devutf/$n
+done <<!!
+R LibertinusSerif-Regular.otf
+I LibertinusSerif-Italic.otf
+B LibertinusSerif-Bold.otf
+BI LibertinusSerif-BoldItalic.otf
+CW NotoSansMono-Regular.ttf
+S LibertinusMath-Regular.otf -s
+!!
+cat >devutf/DESC <<!!
+fonts 6 R I B BI CW S
+sizes 6 7 8 9 10 11 12 13 14 16 18 20 24 28 36 0
+res 720
+hor 1
+vert 1
+unitwidth 10
+charset
+!!

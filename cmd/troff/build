@@ -1,16 +1,16 @@
 # Ossanna's of v7, as Kernighan wrote it again, and plan9port keeps it
-# its release is the last change of the two, not of the whole tree
-# the second by date, so none where one did not answer
+# its release is the last change of the three, not of the whole tree
+# the third by date, so none where one did not answer
 url='https://github.com/9fans/plan9port/archive/$v.tar.gz'
-ver='for j in troff tbl
+ver='for j in troff tbl eqn
 	do	curl -fsS "https://api.github.com/repos/9fans/plan9port/commits?path=src/cmd/$j&per_page=1"
 	done \
 	| sed -n "s/^    \"sha\": \"\(.*\)\",/\1/p
 		s/^        \"date\": \"\(.*\)\"/\1/p" \
 	| paste - - - \
 	| sort -k3 \
-	| sed -n "2s/	.*//p"'
-tar='--strip-components 1 */src/cmd/troff */src/cmd/tbl \
+	| sed -n "3s/	.*//p"'
+tar='--strip-components 1 */src/cmd/troff */src/cmd/tbl */src/cmd/eqn \
 	*/troff/term/tab.utf'
 static=musl
 
@@ -24,9 +24,16 @@ build() {
 		-DNTERMDIR='"usr/lib/term/tab."' \
 		-DNDEVNAME='"utf"' -DTDEVNAME='"utf"' \
 		-DTEXHYPHENS='""' -DALTHYPHENS='""' \
-		-o $D/bin/nroff src/cmd/troff/*.c
+		-o $D/bin/troff src/cmd/troff/*.c
+	# which of the two it is, it knows by its name
+	ln -s troff $D/bin/nroff
 	$CC $CFLAGS $LDFLAGS -I. -include plan9.h \
 		-o $D/bin/tbl src/cmd/tbl/*.c
+	(	cd src/cmd/eqn
+		yacc -d eqn.y
+		$CC $CFLAGS $LDFLAGS -std=gnu89 -I. -I../../.. \
+			-include plan9.h -o $D/bin/eqn *.c
+	)
 	cat troff/term/tab.utf ../tab >$D/usr/lib/term/tab.utf
 	cp ../tmac.* $D/usr/lib/tmac
 	cp ../*.1 $D/usr/man/man1
