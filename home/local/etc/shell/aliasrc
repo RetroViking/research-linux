@@ -12,8 +12,13 @@ se() {
 	c=`find $DOTS/bin /usr/src/root/bin -type f -print | sort |
 		vis-menu -l 20` &&
 	$EDITOR $c
-	# into /bin, where it runs
-	case $c in /usr/src/*) /usr/src/makeall root; esac
+	# into /bin, where it runs; the next makeall does the rest
+	# by mv, as makeall -b goes back to the very file that is there
+	case $c in
+	/usr/src/*)
+		doas cp $c /bin/.se &&
+		doas mv /bin/.se /bin/${c##*/}
+	esac
 }
 g() {
 	l=${1:-`xclip -o`}
