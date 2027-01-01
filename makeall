@@ -18,7 +18,9 @@ die() {
 
 # a command is in cmd, a library in lib, the kernel is sys
 dir() {
-	for d in $1 */$1; do test -f $d/build && echo $d && return; done
+	for d in $1 */$1
+	do	test -f $d/build -o -f $d/files && echo $d && return
+	done
 }
 
 needs() {
@@ -215,6 +217,13 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	1)	failed="$failed $p"
 	esac
 done
+case $opt$# in
+0)	for f in */files */*/files
+	do	p=${f%/files}
+		test -f $p/build ||
+		echo "makeall: git has no recipe for $p: makeall -d ${p##*/}"
+	done
+esac
 # here, or the thousands of lines of the builds would hide them
 cat $NEWS $N/.alpine 2>/dev/null
 

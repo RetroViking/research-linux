@@ -1,5 +1,5 @@
 #!/bin/python3 -I
-# ubase [directory]: asks the commands of cmd/ubase what they must answer: the
+# cmd [directory]: asks the commands in cmd itself what they must answer: the
 # installed ones, or those in the bin and etc of a directory
 import ctypes, os, pty, random, re, select, shutil, signal, socket, struct, \
 	subprocess
@@ -490,7 +490,7 @@ def outside():
 	u = subprocess.Popen([here + 'uml/linux', 'mem=500M', 'rw',
 		'rootfstype=hostfs', 'rootflags=/', 'quiet', 'con=null',
 		'con0=null,fd:1', 'ssl=null', 'uml_dir=' + d, 'init=' + here +
-			'ubase', 'dir=' + new],
+			'cmd', 'dir=' + new],
 		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
 		stderr=subprocess.DEVNULL, start_new_session=True)
 	end = threading.Timer(60, os.killpg, (u.pid, signal.SIGKILL))
@@ -636,7 +636,7 @@ if os.getpid() == 1:
 	inside()
 elif os.getuid():
 	# all at once, as they wait more than they work
-	r = subprocess.Popen(['doas', here + 'ubase'] + sys.argv[1:])
+	r = subprocess.Popen(['doas', here + 'cmd'] + sys.argv[1:])
 	network = outside()
 	booted()
 	network()

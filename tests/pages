@@ -7,7 +7,8 @@
 # as it says nothing of the others
 import glob, os, re, subprocess, sys
 os.chdir('/usr/src')
-ours = [p for g in ('root/usr/man/man?/*', 'cmd/*/*.[1-9]', 'games/*.[1-9]')
+ours = [p for g in ('root/usr/man/man?/*', 'cmd/*.[1-9]', 'cmd/*/*.[1-9]',
+	'games/*.[1-9]')
 	for p in glob.glob(g)]
 have = {os.path.basename(p) for p in glob.glob('/usr/man/man?/*') + ours}
 text = {os.path.basename(p): open(p).read() for p in ours}
@@ -19,7 +20,8 @@ def say(*a):
 
 # ours, where sbase has one of the same name
 for n, c in {os.path.basename(c)[:-2]: c for c in
-		glob.glob('cmd/sbase/src/*.c') + glob.glob('cmd/*/*.c')}.items():
+		glob.glob('cmd/sbase/src/*.c') + glob.glob('cmd/*/*.c') +
+		glob.glob('cmd/*.c')}.items():
 	t = open(c).read()
 	page = text.get(n + '.1') or text.get(n + '.8')
 	if not page or 'ARGBEGIN' not in t:

@@ -23,7 +23,7 @@ A recipe does not change the source.
 A change to the source is a commit in the package's src, which
 .I makeall
 saves as a patch.
-A program written here, as cmd/clipkeep, has no git and no url:
+A program written here, as cmd/learn, has no git and no url:
 its source is beside its recipe, and its version is the sum of its files,
 so that
 .I makeall
@@ -32,13 +32,15 @@ The section of its page says where it goes:
 \fIname\fP.c with \fIname\fP.1 is /bin/\fIname\fP,
 with \fIname\fP.8 /etc/\fIname\fP, and with \fIname\fP.6 /usr/games/\fIname\fP;
 without a .c, \fIname\fP is a script.
-So this is all of random's:
+So this is all of clipkeep's:
 .PP
 .nf
-	static=musl
+	deps=libX11
+	conf=\-lX11
 .fi
 .PP
-One directory can hold several programs, as cmd/ubase does.
+One directory can hold several programs, as cmd itself does,
+with mount.c, ps.c and the rest of our own.
 What they share is a file without a page, which conf gives to each:
 .PP
 .nf

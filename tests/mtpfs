@@ -12,11 +12,11 @@ def outside():
 		sys.exit('mtpfs: run ' + here + '/uml/mklinux first')
 	d, env = tempfile.mkdtemp(), os.environ.get
 	try:
-		subprocess.check_call([env('CC', 'cc'), '-static',
+		subprocess.check_call([env('CC', 'cc'), '-static', '-D_GNU_SOURCE',
 			'-fno-link-libatomic', '-O1', '-fsanitize=undefined',
 			'-fsanitize-undefined-trap-on-error', '-o',
 			d + '/mtpfs',
-			env('SRC', here + '/../cmd/mtpfs/mtpfs.c')])
+			env('SRC', here + '/../cmd/mtpfs.c')])
 		u = subprocess.Popen([here + '/uml/linux', 'mem=700M', 'rw',
 			'rootfstype=hostfs', 'rootflags=/', 'quiet', 'con=null',
 			'con0=null,fd:1', 'ssl=null', 'uml_dir=' + d,

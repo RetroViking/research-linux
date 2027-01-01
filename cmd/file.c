@@ -4,7 +4,6 @@
  * its words, and how it tells one language from another, are v7's
  * run as mime, it says the MIME type alone, for scripts and mimeapps.list
  */
-#define _GNU_SOURCE
 #include <sys/stat.h>
 #include <sys/sysmacros.h>
 

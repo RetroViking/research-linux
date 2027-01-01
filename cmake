@@ -13,6 +13,9 @@ case $1 in
 	shift
 esac
 P=${1%/} p=${P##*/}
+# what is its own: in cmd lie the other packages too
+F=$P
+case $P in cmd) F=':(glob)cmd/*'; esac
 
 # the lock, which makeall has already, and hands on
 case $opt in
@@ -69,7 +72,7 @@ up() {
 	printf 'protocol=https\nhost=github.com\n\n' |
 		git credential fill >/dev/null 2>&1 || return
 	# or a new computer gets what nobody has tried, and git does not know
-	case `git status --porcelain $P` in
+	case `git status --porcelain "$F"` in
 	?*)	touch $P/unsent
 		echo "$p: not sent: the next makeall after its commit does it"
 		return
@@ -307,7 +310,11 @@ save() {
 
 git= ref= url= ver= conf= static= rm= skip= tar=
 build() { std; }
-. ./$P/build
+# one that git pull took away has none
+case $opt in
+-d)	;;
+*)	. ./$P/build
+esac
 
 case $opt in
 -n)	# twice, as a server can fail for a moment
@@ -318,7 +325,7 @@ case $opt in
 		then	eval "$ver"
 		elif test "$url"
 		then	latest $url
-		else	git ls-files -co --exclude-standard $P | sort |
+		else	git ls-files -co --exclude-standard "$F" | sort |
 				xargs cksum | cksum
 		fi | grep . && break
 	done
@@ -328,7 +335,7 @@ case $opt in
 esac
 
 for f in */files */*/files
-do	test $f = $P/files || cat $f
+do	test $f = $P/files -o ! -f "${f%files}build" || cat $f
 done | sort >$N/others
 # files on stdin, the deepest first; a directory only once empty
 del='while read f
@@ -336,7 +343,12 @@ del='while read f
 	done; :'
 
 case $opt in
--d)	# deps can miss a library that is linked, or loaded by name
+-d)	case `echo $P/*/build` in
+	*/\*/build)
+		;;
+	*)	die "makeall: $P has the other packages in it"
+	esac
+	# deps can miss a library that is linked, or loaded by name
 	# but not one that the package brings itself
 	l=`sed -n 's|^/lib/\(lib[^/]*\.so\)|\1|p' $P/files 2>/dev/null`
 	case $l in

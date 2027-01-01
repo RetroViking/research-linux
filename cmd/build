@@ -1,0 +1,10 @@
+static=musl
+conf='-D_GNU_SOURCE util.c'
+
+build() {
+	std
+	chmod u+s $D/bin/su $D/bin/passwd
+	ln -s file $D/bin/mime
+	ln -s pgrep $D/bin/pkill
+	ln -s swapon $D/etc/swapoff
+}

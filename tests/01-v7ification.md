@@ -43,7 +43,7 @@ List both systems, directory by directory: `v7/ls` asks the two disks, and print
 - The archive from tuhs (v7/v7.tar.gz) has the files of every directory, etc included, but no device files and no running system: for /dev, and for the output of commands, ask v7 itself (`v7/ask 'ls -al /dev' 'ps -alx'`).
 - If the directory contains source code, verify that things are the same file-structure wise between the two OSes. For example, if v7 groups source code by commands, libraries, games, do the same for RL. If some programs have dedicated directories in v7, but not for others, make RL match too.
 - For modern necessities like audio, bluetooth and graphics, those are acceptable and necessary, but should as much as possible be in the v7 'spirit'
-- For the man pages: jot down what each program supports ([v7/commands.md](v7/commands.md) has it for v7's commands: complete it, or correct it). For RL's own man pages: don't reinvent the wheel or start from scratch: start with v7's text and modify from there, adding any features that are missing there but present in sbase, ubase, and elsewhere. Those of the core commands are in `../root/usr/man`, and `pages` holds them to the sources. What the 20 or so others that v7 had too (`ar`, `awk`, `cc`, `ld`, `make`, `sh`, `ed`, `diff`, `tar`) say is their makers'.
+- For the man pages: jot down what each program supports ([v7/commands.md](v7/commands.md) has it for v7's commands: complete it, or correct it). For RL's own man pages: don't reinvent the wheel or start from scratch: start with v7's text and modify from there, adding any features that are missing there but present in ours. Those of the core commands are in `../root/usr/man`, and `pages` holds them to the sources. What the 20 or so others that v7 had too (`ar`, `awk`, `cc`, `ld`, `make`, `sh`, `ed`, `diff`, `tar`) say is their makers'.
 - V7's crontab is /usr/lib/crontab; v8 has it in /etc, as RL does. v8 can be referenced on occasion for things missing in v7, like fstab.
 
 Once you are done with the first directory, do the same for the second, then third until you walk the whole tree. Don't ask questions unless it truly can't be determined from context and absolutely needs my input.
@@ -69,7 +69,7 @@ What do the lines more do, and who here needs it? Where Plan 9 has no number, it
 
 ```
 mkdir /tmp/v; tar -xf v7/v7.tar.gz -C /tmp/v usr/src/cmd
-for f in ../cmd/sbase/src/*.c ../cmd/ubase/*.c
+for f in ../cmd/sbase/src/*.c ../cmd/*.c
 do	v=/tmp/v/usr/src/cmd/`basename $f`
 	test -f $v && echo `cat $v | wc -l` `cat $f | wc -l` $f
 done | awk '{ printf "%.1f %s\n", $2 / $1, $0 }' | sort -rn | head -20

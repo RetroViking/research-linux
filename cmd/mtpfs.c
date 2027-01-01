@@ -4,7 +4,6 @@
  * this asks the phone for them, in MTP, on the cable that usbfs opens
  * the kernel remembers what it was told, and the phone tells what it changes
  */
-#define _GNU_SOURCE /* daemon */
 #include <sys/ioctl.h>
 #include <sys/mount.h>
 #include <sys/stat.h>

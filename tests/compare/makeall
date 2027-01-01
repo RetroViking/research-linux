@@ -415,6 +415,27 @@ false/' $S/cmd/mu/build >$T/mu
 	mv $T/gitconfig $T/away
 	step 'who has no token sends nothing' late
 	step 'and -u says why' -u late
+	mv $T/away $T/gitconfig
+
+	# what lies in cmd itself is a package, beside those in it
+	recipe cmd <<-\!
+	build() { cp tool.sh $D/bin/tool; }
+	!
+	echo '#!/bin/sh' >$S/cmd/tool.sh
+	step 'a package around the others' cmd
+	echo '# more' >>$S/cmd/page/pager
+	step 'no newer as one of those changes' -n cmd
+	(cd $S && git add cmd/build cmd/tool.sh && git commit -qm cmd)
+	step 'and sent, though that one is not committed' -u cmd
+	echo '# more' >>$S/cmd/tool.sh
+	step 'newer as it changes itself' -n cmd
+	step 'it cannot go, as they would go with it' -d cmd
+	rm $S/cmd/page/build
+	recipe cmd/heir <<-\!
+	build() { echo >$D/bin/pager; }
+	!
+	step 'one whose recipe is gone, and another that has its file'
+	step 'the first goes, and leaves it' -d page
 	) 2>&1 | sed "s|$T/$v|$T|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g
 		s/^index [0-9a-f.]*/index/" >$T/$v.said &
 done

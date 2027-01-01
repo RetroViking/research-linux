@@ -119,7 +119,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
 | **Shell.** It reads what you type, and starts the programs you name. It can also read its commands from a file, and that file is then a new program. | OpenBSD's `ksh` for you, `dash` for scripts | Stephen Bourne's `sh` | `bash` for you. For scripts, `dash` (Ubuntu) or `bash` (Fedora) |
-| **Core utilities.** The skills of the computer: to join files (`cat`), sort lines (`sort`), find words (`grep`). The shell joins them into larger skills. | sbase of suckless, ubase, which was theirs and is ours now, and five of OpenBSD's (`ed`, `diff`, `patch`, `pr`, `col`) | The 153 programs of `/bin` | GNU's coreutils, findutils, grep, sed and more. In Ubuntu, the coreutils are now those rewritten in Rust |
+| **Core utilities.** The skills of the computer: to join files (`cat`), sort lines (`sort`), find words (`grep`). The shell joins them into larger skills. | sbase of suckless, our own (`mount`, `ps`, `login` and more), and five of OpenBSD's (`ed`, `diff`, `patch`, `pr`, `col`) | The 153 programs of `/bin` | GNU's coreutils, findutils, grep, sed and more. In Ubuntu, the coreutils are now those rewritten in Rust |
 | **awk.** A small language for text in columns. | `awk` of its authors | `awk` | `gawk` or `mawk` |
 | **Editor.** You write text with it. | `vis`, and `ed` for scripts | `ed` | `nano` or `vim`, and a graphical one |
 | **Pager.** It shows a long text one screen at a time. | `less` | None: many terminals wrote on paper | `less` |
@@ -299,7 +299,8 @@ alone: see "Work in progress".
 [`man makeall`](root/usr/man/man8/makeall.8) has the details.
 
 A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library, `games` for
-the games, `sys` for the kernel, `root` for the files that this repository itself supplies.
+the games, `sys` for the kernel, `root` for the files that this repository itself supplies. `cmd`
+itself is a package too, for our own small commands, each a file, such as `cmd/mount.c`, as in v7.
 You write two things there: `build`, the recipe, and your changes to the source, which
 `makeall` saves as patches. It makes all the rest. This is the full recipe of xrandr, which
 lists the screens:
@@ -358,10 +359,10 @@ There are three kinds of programs:
 There is one program for each job, and `makeall` refuses two packages with the same file. The
 recipe of the worse one deletes it, and says why.
 
-A command that you write yourself needs less: its source, `cmd/<name>/<name>.c` or a script without the
-`.c`, its page, `<name>.1`, and a recipe of one line, `static=musl`. A page in section 8 puts it in `/etc`.
-A script can do without a recipe too: put it in `root/bin`, and its page in `root/usr/man/man1`, and run
-`makeall root`. What only you need, or is a matter of taste, stays in `~/local/bin`.
+A command that you write yourself needs no recipe: put its source in `cmd`, as `<name>.c`, and its page
+beside it, as `<name>.1`, or as `<name>.8`, if it belongs in `/etc`. Then run `makeall cmd`. A script goes
+into `root/bin`, and its page into `root/usr/man/man1`: run `makeall root`. What only you need, or is a
+matter of taste, stays in `~/local/bin`.
 
 To try a program, you need no recipe: `try <command>` gets it from Alpine, with all that it needs,
 and runs it. If it is written in Python, `pypi <name>` gets it into your home. Both delete it with
@@ -442,7 +443,7 @@ there. Two packages can stop the computer itself:
 - **musl.** The dynamic programs share it, and the static ones have it in them. If only the
   dynamic programs fail, run `makeall -b musl`, which uses static programs alone. If the shell,
   `doas` and `mv` fail too, go into the system from the ISO (see "To repair the system"), and
-  copy the files back from the `old` directories, `cmd/*/old` and `lib/musl/old`.
+  copy the files back from the `old` directories, `cmd/old`, `cmd/*/old` and `lib/musl/old`.
 
 ## Installing it
 

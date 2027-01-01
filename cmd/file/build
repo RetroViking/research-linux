@@ -1,7 +1,0 @@
-# the usual one has a table of 10 MB, most of it for what nothing here opens
-static=musl
-
-build() {
-	std
-	ln -s file $D/bin/mime
-}

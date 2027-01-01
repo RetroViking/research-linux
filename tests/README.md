@@ -227,12 +227,12 @@ input will do, and any of these tests can try what it made. A test that compiles
 
 ```
 CC=/usr/src/tests/checked ./mail
-./checked -D_GNU_SOURCE -o /tmp/new/id ../cmd/ubase/id.c ../cmd/ubase/util.c
+./checked -D_GNU_SOURCE -o /tmp/new/id ../cmd/id.c ../cmd/util.c
 MEM=unlimited OURS=/tmp/new compare/commands
 ```
 The reports are files, `/tmp/checked.*`, with the line and who called it: look there after each run, as a test can swallow what a
 program says. For a package, copy what git has of its `src`, and give its `make` or `configure` this `CC`, `-O1`, and
-/usr/lib/build in `PATH`. In `uml/ask` it wants musl's loader and libgcc_s in the `lib` of its directory, and in `ubase` that
+/usr/lib/build in `PATH`. In `uml/ask` it wants musl's loader and libgcc_s in the `lib` of its directory, and in `cmd` that
 `su` and `passwd` are root's. Some need a larger stack (`ulimit -s`).
 
 On its first day, 2026-12-31, all of our own C was clean. In that of others, which had passed every test here, it found that `find
@@ -498,15 +498,15 @@ that it holds. It prints what is wrong, and a count. `ksh new old` compares two 
 you say, and `SEED` others. Run both after each release of oksh, whose patches 0001 to 0003 are OpenBSD's own: they go by
 themselves, or by `git rebase --skip`.
 
-## The commands of ubase
+## Our own commands
 
-`ubase` asks the commands of `cmd/ubase` what they must answer, in three places at once. Most of the questions go to our
+`cmd` asks the commands that lie in `cmd` itself what they must answer, in three places at once. Most of the questions go to our
 system, booted by `uml/ask`: to `init`, `mount`, `pgrep` and others. 25 end in a password, where a copy of `/etc` covers the
 real one for the test alone. And `sdhcp` and `hotplugd` run in a kernel of their own, with a cable of two ends: at the other
 one sits a server that answers, or not, or talks nonsense, while the link comes and goes. It takes some 30 seconds, and
 prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and `etc` of a directory: run it on
 them before they are installed, as nobody can start the computer or log in without these. Not in `/tmp`, which takes no
-setuid program. They are ours since 2026-12-30, so no maker sees a fault before we do.
+setuid program. Most were suckless's `ubase` until 2026-12-30: now no maker sees a fault before we do.
 
 ## Mail
 
@@ -519,7 +519,7 @@ and it read 2,140 as mblaze does (`try mshow`). A letter built to cost time hold
 
 ## The phone
 
-`mtpfs` builds `cmd/mtpfs`, and tries it on a phone that it plays itself, inside `uml/linux`, whose USB
+`mtpfs` builds `cmd/mtpfs.c`, and tries it on a phone that it plays itself, inside `uml/linux`, whose USB
 port is its own device: the kernel's real usbfs and FUSE, and no root. It takes some 90 seconds, and
 prints what is wrong, and a count. The phone answers as Android's own source does, and says when it
 is asked for what would hang a real one, or lose its files: to write past an end, to delete a full
