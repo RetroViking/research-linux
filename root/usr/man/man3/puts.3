@@ -1,0 +1,40 @@
+.TH PUTS 3
+.SH NAME
+puts, fputs \- put a string on a stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int puts(const char *s);"
+.PP
+.B "int fputs(const char *s, FILE *stream);"
+.SH DESCRIPTION
+.I Puts
+copies the null-terminated string
+.I s
+to the standard output stream
+.I stdout
+and appends a
+newline character.
+.PP
+.I Fputs
+copies the null-terminated string
+.I s
+to the named output
+.IR stream .
+.PP
+Neither routine copies the terminal null character.
+.SH "SEE ALSO"
+fopen(3), gets(3),
+putc(3), printf(3),
+ferror(3),
+fread(3) for
+.I fwrite
+.SH DIAGNOSTICS
+Both return
+.B EOF
+upon error.
+.SH BUGS
+.I Puts
+appends a newline,
+.I fputs
+does not, all in the name of backward compatibility.

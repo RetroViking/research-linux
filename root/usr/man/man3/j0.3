@@ -1,0 +1,27 @@
+.TH J0 3
+.SH NAME
+j0, j1, jn, y0, y1, yn \- bessel functions
+.SH SYNOPSIS
+.B "#include <math.h>"
+.PP
+.B "double j0(double x);"
+.PP
+.B "double j1(double x);"
+.PP
+.B "double jn(int n, double x);"
+.PP
+.B "double y0(double x);"
+.PP
+.B "double y1(double x);"
+.PP
+.B "double yn(int n, double x);"
+.SH DESCRIPTION
+These functions calculate Bessel functions of the first
+and second kinds for real arguments and integer orders.
+.SH DIAGNOSTICS
+Negative arguments cause
+.IR y0 ,
+.IR y1 ,
+and
+.I yn
+to return a value that is not a number, and 0 minus infinity.

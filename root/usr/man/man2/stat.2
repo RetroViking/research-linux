@@ -1,0 +1,90 @@
+.TH STAT 2
+.SH NAME
+stat, lstat, fstat \- get file status
+.SH SYNOPSIS
+.B "#include <sys/stat.h>"
+.PP
+.B "int stat(const char *name, struct stat *buf);"
+.PP
+.B "int lstat(const char *name, struct stat *buf);"
+.PP
+.B "int fstat(int fildes, struct stat *buf);"
+.SH DESCRIPTION
+.I Stat
+obtains detailed information about a named file.
+If that is a symbolic link,
+.I stat
+tells of the file to which it leads, and
+.I lstat
+of the link.
+.I Fstat
+obtains the same information about an open file
+known by the file descriptor from a successful
+.IR open ,
+.IR creat ,
+.I dup
+or
+.IR pipe (2)
+call.
+.PP
+.I Name
+points to a null-terminated string naming
+a file;
+.I buf
+is the address of a buffer
+into which information is placed concerning the file.
+It is unnecessary to have any
+permissions at all with respect to the file, but all directories
+leading to the file must be searchable.
+The structure pointed to by buf
+has these members, among others:
+.PP
+.nf
+.ta \w'struct timespec  'u +\w'st_blocks;  'u
+dev_t	st_dev;	the device that the file is on
+ino_t	st_ino;	its i-number there
+mode_t	st_mode;	its type and its permissions, see below
+nlink_t	st_nlink;	how many links it has
+uid_t	st_uid;	its owner
+gid_t	st_gid;	its group
+dev_t	st_rdev;	which device it is, for a special file
+off_t	st_size;	its size in bytes
+blkcnt_t	st_blocks;	what it takes of the disk, in 512 bytes
+time_t	st_atime;	when it was last read
+time_t	st_mtime;	when it was last written
+time_t	st_ctime;	when its i-node was last changed
+.fi
+.PP
+.I St_mode
+is encoded according to these `#define' statements:
+.PP
+.nf
+.ta \w'S_IFSOCK  'u +\w'0140000  'u
+S_IFMT	0170000	type of file
+S_IFREG	0100000	regular
+S_IFDIR	0040000	directory
+S_IFCHR	0020000	character special
+S_IFBLK	0060000	block special
+S_IFIFO	0010000	pipe
+S_IFLNK	0120000	symbolic link
+S_IFSOCK	0140000	socket
+.fi
+.PP
+S_ISREG(buf.st_mode), S_ISDIR and so on ask for one of them.
+The lower bits are those of
+.IR chmod (2).
+.PP
+.I St_atime
+is the time the file was last read.
+For reasons of efficiency, it is set once a day at most,
+or at the first read after the file was written.
+.I St_mtime
+is the time the file was last written or created.
+It is not set by changes of owner, group, link count, or mode.
+.I St_ctime
+is set both by writing and changing the i-node.
+.SH "SEE ALSO"
+ls(1), chmod(2), utime(2), directory(3)
+.SH DIAGNOSTICS
+Zero is returned if a status is available;
+\-1 if the file cannot be found.

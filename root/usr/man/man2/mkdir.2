@@ -1,0 +1,39 @@
+.TH MKDIR 2
+.SH NAME
+mkdir, rmdir \- make or remove a directory
+.SH SYNOPSIS
+.B "#include <sys/stat.h>"
+.br
+.B "#include <unistd.h>"
+.PP
+.B "int mkdir(const char *name, mode_t mode);"
+.PP
+.B "int rmdir(const char *name);"
+.SH DESCRIPTION
+.I Mkdir
+makes a directory
+.IR name ,
+with the entries `.' and `..' in it.
+Its mode is
+.IR mode ,
+as modified by the process's mode mask; see
+.IR umask (2).
+.PP
+.I Rmdir
+removes the directory
+.IR name ,
+which must have no entry but those two.
+.PP
+In v7, where only the super-user could make a directory, by
+.IR mknod ,
+both were programs, which ran as the super-user:
+.IR mkdir (1)
+and
+.IR rmdir (1).
+.SH "SEE ALSO"
+chmod(2), umask(2), unlink(2), directory(3)
+.SH DIAGNOSTICS
+Zero is returned if the directory has been made, or removed;
+\-1 if
+.I name
+exists already, or is not empty; if its directory does not exist, or cannot be written.

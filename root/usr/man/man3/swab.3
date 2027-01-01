@@ -1,0 +1,20 @@
+.TH SWAB 3
+.SH NAME
+swab \- swap bytes
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "void swab(const void *from, void *to, ssize_t nbytes);"
+.SH DESCRIPTION
+.I Swab
+copies
+.I nbytes
+bytes pointed to by
+.I from
+to the position pointed to by
+.IR to ,
+exchanging adjacent even and odd bytes.
+It is useful for carrying binary data between
+this machine and those that put the high byte first, as a network does.
+.I Nbytes
+should be even.

@@ -1,0 +1,59 @@
+.TH GETOPT 3
+.SH NAME
+getopt \- get the options of a command
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "int getopt(int argc, char *const argv[], const char *optstring);"
+.PP
+.B "extern char *optarg;"
+.br
+.B "extern int optind;"
+.SH DESCRIPTION
+.I Getopt
+returns the next option letter in
+.I argv
+that is one of the letters of
+.IR optstring .
+A letter with a colon after it there takes an argument,
+in the same word or in the next one, and
+.I optarg
+points to that.
+.PP
+At the end of the options it returns \-1, and
+.I optind
+is the index in
+.I argv
+of the first argument that is none.
+An argument of two minuses ends them too.
+.PP
+For a command that takes
+.B \-a
+and
+.BI \-o " file":
+.PP
+.nf
+	while ((c = getopt(argc, argv, "ao:")) != -1)
+		switch (c) {
+		case 'a':
+			aflag++;
+			break;
+		case 'o':
+			ofile = optarg;
+			break;
+		default:
+			fprintf(stderr, "usage: cmd [-a] [-o file] file ...\en");
+			exit(2);
+		}
+	for (; optind < argc; optind++)
+		...
+.fi
+.PP
+It is not v7's, but System III's.
+In v7 each command looked through
+.I argv
+in its own way.
+.SH DIAGNOSTICS
+For a letter that is not in
+.I optstring
+it says so on the standard error file, and returns `?'.

@@ -1,0 +1,42 @@
+.TH FORK 2
+.SH NAME
+fork \- spawn new process
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "pid_t fork(void);"
+.SH DESCRIPTION
+.I Fork
+is the way in which new processes are created.
+The new process's core image is a copy of
+that of the caller of
+.IR fork .
+The only distinction
+is the fact
+that the value returned in the old (parent) process
+contains the process ID
+of the new (child) process,
+while the value returned in the child is 0.
+Process ID's range from 1 to 32,767.
+This process ID is used by
+.IR wait (2).
+.PP
+Files open before the fork
+are shared, and have a common read-write pointer.
+In particular,
+this is the way that standard input and output
+files are passed and also how
+pipes are set up.
+.SH "SEE ALSO"
+wait(2), exec(2)
+.SH DIAGNOSTICS
+Returns \-1 and fails to create a process if:
+there is inadequate memory,
+the user is not super-user and has too many processes,
+or the system's process table is full.
+.SH BUGS
+What the buffers of
+.IR stdio (3)
+hold at that moment is copied too, and written twice:
+.I fflush
+comes before it.

@@ -1,0 +1,20 @@
+.TH SINH 3
+.SH NAME
+sinh, cosh, tanh \- hyperbolic functions
+.SH SYNOPSIS
+.B "#include <math.h>"
+.PP
+.B "double sinh(double x);"
+.PP
+.B "double cosh(double x);"
+.PP
+.B "double tanh(double x);"
+.SH DESCRIPTION
+These functions compute the designated hyperbolic functions
+for real arguments.
+.SH DIAGNOSTICS
+.I Sinh
+and
+.I cosh
+return infinity, of appropriate sign,
+when the correct value would overflow.

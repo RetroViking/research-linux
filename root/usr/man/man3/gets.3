@@ -1,0 +1,63 @@
+.TH GETS 3
+.SH NAME
+fgets, getline \- get a string from a stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "char *fgets(char *s, int n, FILE *stream);"
+.PP
+.B "ssize_t getline(char **linep, size_t *sizep, FILE *stream);"
+.SH DESCRIPTION
+.I Fgets
+reads
+.IR n \-1
+characters, or up to a newline
+character, whichever comes first,
+from the
+.I stream
+into the string
+.IR s .
+The last character read into
+.I s
+is followed by a null character.
+.I Fgets
+returns its first argument.
+.PP
+.I Getline
+reads a whole line, however long.
+It gets the memory for it by
+.IR malloc (3),
+more as it needs more, and keeps its address in
+.I *linep
+and its size in
+.IR *sizep ,
+which are 0 before the first call.
+It returns how many characters the line has:
+.PP
+.nf
+	char *line = 0;
+	size_t size = 0;
+
+	while (getline(&line, &size, stdin) > 0)
+		printf("%s", line);
+.fi
+.PP
+Both keep the newline, which the last line may lack.
+.PP
+V7's
+.I gets
+read a line from the standard input, and left the newline out.
+It is not in C any more, as it did not know how long
+.I s
+was, and wrote over what came after it.
+.SH "SEE ALSO"
+puts(3),
+getc(3), scanf(3), fread(3),
+ferror(3)
+.SH DIAGNOSTICS
+.I Fgets
+returns the constant pointer
+.B NULL
+upon end of file or error, and
+.I getline
+\-1.

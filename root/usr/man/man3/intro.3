@@ -1,0 +1,63 @@
+.TH INTRO 3
+.SH NAME
+intro \- introduction to library functions
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "#include <math.h>"
+.SH DESCRIPTION
+This section describes functions that may be found
+in the C library, other than those functions
+that directly invoke UNIX system primitives,
+which are described in section 2.
+They are v7's, as far as the library of today has them,
+and the few later ones
+that nearly every program needs.
+.PP
+The library is
+.IR libc ,
+which is automatically loaded by the C compiler
+.IR cc (1).
+Here it is musl.
+V7 had the functions of mathematics in a library of their own,
+.IR libm ,
+and
+.I ld
+wanted `\-lm' for them:
+it may still be there, and does nothing.
+.PP
+Declarations for these functions may be obtained
+from include files indicated on the appropriate pages.
+A program that lacks one of them is refused.
+.PP
+The functions that read and write by a buffer constitute the
+`standard I/O package',
+see
+.IR stdio (3).
+.SH FILES
+/lib/libc.a
+.br
+/lib/libc.so
+.SH SEE ALSO
+stdio(3),
+nm(1), ld(1), cc(1), intro(2)
+.br
+B. W. Kernighan and D. M. Ritchie,
+.I The C Programming Language
+.br
+.IR "UNIX Programming" ,
+in /usr/doc/uprog
+.SH DIAGNOSTICS
+Functions of mathematics return infinity, or a value that is not a number,
+when the function is undefined for the
+given arguments or when the value is not representable:
+.I isinf
+and
+.I isnan
+of <math.h> ask for these.
+V7 set
+.I errno
+(see
+.IR intro (2))
+to EDOM
+or ERANGE. This library does not.

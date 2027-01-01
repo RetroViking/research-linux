@@ -1,0 +1,91 @@
+.TH CTIME 3
+.SH NAME
+ctime, localtime, gmtime, asctime, mktime, strftime \- convert date and time to ASCII
+.SH SYNOPSIS
+.B "#include <time.h>"
+.PP
+.B "char *ctime(const time_t *clock);"
+.PP
+.B "struct tm *localtime(const time_t *clock);"
+.PP
+.B "struct tm *gmtime(const time_t *clock);"
+.PP
+.B "char *asctime(const struct tm *tm);"
+.PP
+.B "time_t mktime(struct tm *tm);"
+.PP
+.B "size_t strftime(char *s, size_t n, const char *format, const struct tm *tm);"
+.SH DESCRIPTION
+.I Ctime
+converts a time pointed to by
+.I clock
+such as returned by
+.IR time (2)
+into ASCII
+and returns a pointer to a
+26-character string
+in the following form.
+All the fields have constant width.
+.PP
+    Sun Sep 16 01:03:52 1973\en\e0
+.PP
+.I Localtime
+and
+.I gmtime
+return pointers to structures containing
+the broken-down time.
+.I Localtime
+corrects for the time zone and possible daylight savings time;
+.I gmtime
+converts directly to GMT, which is the time UNIX uses.
+.I Asctime
+converts a broken-down time to ASCII and returns a pointer
+to a 26-character string.
+.PP
+The structure declaration from the include file is:
+.PP
+.nf
+	struct tm {
+		int	tm_sec;
+		int	tm_min;
+		int	tm_hour;
+		int	tm_mday;
+		int	tm_mon;
+		int	tm_year;
+		int	tm_wday;
+		int	tm_yday;
+		int	tm_isdst;
+	};
+.fi
+.PP
+These quantities give the time on a 24-hour clock,
+day of month (1-31), month of year (0-11),
+year \- 1900, day of week
+(Sunday = 0), day of year (0-365),
+and a flag that is nonzero if daylight saving time is in effect.
+.PP
+When local time is called for,
+the program consults TZ in the environment, or else /etc/localtime, to determine the time zone.
+.PP
+.I Mktime
+goes the other way, from local time.
+It mends what is out of its range, such as the 32nd of a month.
+.I Strftime
+writes the time into the
+.I n
+bytes at
+.IR s ,
+in the form that
+.I format
+says, with the letters of
+.IR date (1).
+.SH FILES
+/etc/localtime
+.SH "SEE ALSO"
+date(1), time(2)
+.SH DIAGNOSTICS
+.I Strftime
+returns how many bytes it wrote, without the null byte, or 0 if they did not fit.
+.SH BUGS
+The return values of the first four point to static data
+whose content is overwritten by each call.

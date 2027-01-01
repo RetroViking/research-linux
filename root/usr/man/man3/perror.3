@@ -1,0 +1,39 @@
+.TH PERROR 3
+.SH NAME
+perror, strerror \- system error messages
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "void perror(const char *s);"
+.PP
+.B "#include <string.h>"
+.PP
+.B "char *strerror(int errnum);"
+.SH DESCRIPTION
+.I Perror
+produces a short error message
+on the standard error file
+describing the last error encountered during a call
+to the system from a C program.
+First the argument string
+.I s
+is printed, then a colon, then the message and a new-line.
+Most usefully, the argument string is the name
+of the file that the error concerns, or of the program which incurred the error.
+The error number is taken from the external variable
+.I errno
+(see
+.IR intro (2)),
+which is set when errors occur but not cleared when
+non-erroneous calls are made.
+.PP
+To simplify variant formatting
+of messages,
+.I strerror
+returns the message of the error
+.IR errnum ,
+without the newline.
+V7 had them in a table,
+.IR sys_errlist .
+.SH "SEE ALSO"
+intro(2)

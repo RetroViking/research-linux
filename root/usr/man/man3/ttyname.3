@@ -1,0 +1,31 @@
+.TH TTYNAME 3
+.SH NAME
+ttyname, isatty \- find name of a terminal
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "char *ttyname(int fildes);"
+.PP
+.B "int isatty(int fildes);"
+.SH DESCRIPTION
+.I Ttyname
+returns a pointer to the null-terminated path name
+of the terminal device associated with file descriptor
+.IR fildes .
+.PP
+.I Isatty
+returns 1 if
+.I fildes
+is associated with a terminal device, 0 otherwise.
+.SH FILES
+/dev/*
+.SH SEE ALSO
+tty(1), ioctl(2), tty(4)
+.SH DIAGNOSTICS
+.I Ttyname
+returns a null pointer (0) if
+.I fildes
+does not describe a terminal device in directory `/dev'.
+.SH BUGS
+The return value points to static data
+whose content is overwritten by each call.

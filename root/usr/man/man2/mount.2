@@ -1,0 +1,73 @@
+.TH MOUNT 2
+.SH NAME
+mount, umount \- mount or remove file system
+.SH SYNOPSIS
+.B "#include <sys/mount.h>"
+.PP
+.B "int mount(const char *special, const char *name, const char *type, unsigned long flags, const void *data);"
+.PP
+.B "int umount(const char *name);"
+.SH DESCRIPTION
+.I Mount
+announces to the system that a removable file system has
+been mounted on
+the block-structured special file
+.IR special ;
+from now on, references to file
+.I name
+will refer to
+the root file on the newly mounted file system.
+.I Special
+and
+.I name
+are pointers to null-terminated strings
+containing the appropriate path names.
+.I Type
+says what file system it is, as ext4 or vfat,
+and
+.I data
+is a string with what this type alone understands, or 0.
+.PP
+.I Name
+must exist already.
+.I Name
+must be a directory (unless the root of the mounted file system
+is not a directory).
+Its old contents
+are inaccessible while the file system
+is mounted.
+.PP
+The
+.I flags
+argument determines, with MS_RDONLY, that
+the file system cannot be written on; if it is 0 writing
+is allowed.
+.PP
+.I Umount
+announces to the system that the
+file system on
+.I name
+is no longer there.
+.I Name
+reverts to its ordinary interpretation.
+.PP
+Both are restricted to the super-user.
+.SH "SEE ALSO"
+mount(8), umount(8)
+.SH DIAGNOSTICS
+.I Mount
+returns 0 if the action occurred; \-1 if
+.I special
+is inaccessible or not an appropriate file; if
+.I name
+does not exist; if
+.I special
+is already mounted there; or if it has no file system of this
+.IR type .
+.PP
+.I Umount
+returns 0 if the action occurred; \-1 if
+nothing is mounted on
+.IR name ,
+or if there are active files in the mounted
+file system.

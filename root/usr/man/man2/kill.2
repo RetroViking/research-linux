@@ -1,0 +1,47 @@
+.TH KILL 2
+.SH NAME
+kill \- send signal to a process
+.SH SYNOPSIS
+.B "#include <signal.h>"
+.PP
+.B "int kill(pid_t pid, int sig);"
+.SH DESCRIPTION
+.I Kill
+sends the signal
+.I sig
+to the process specified by the
+process number.
+See
+.IR signal (2)
+for a list of signals.
+The signal 0 is not sent, but asks if it could be.
+.PP
+The real or effective user ID of the sending process
+must be the real one of the receiving process, otherwise
+this call is restricted to the super-user.
+.PP
+If the process number is 0,
+the signal is sent to all processes in the
+sender's process group, the sender too;
+see
+.IR tty (4).
+If it is less than \-1, the signal goes to the process group
+that has this number without the minus.
+.PP
+If the process number is \-1,
+the signal is broadcast to all processes of the user,
+or, if the user is the super-user, universally,
+except to the sender and to process 1, the
+initialization process,
+see
+.IR init (8).
+.PP
+Processes may send signals to themselves.
+.SH "SEE ALSO"
+signal(2), kill(1)
+.SH DIAGNOSTICS
+Zero is returned if the signal is sent;
+\-1 is returned if the process does not
+have the same user ID and the
+user is not super-user, or if the process
+does not exist.

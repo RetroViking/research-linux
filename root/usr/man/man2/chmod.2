@@ -1,0 +1,38 @@
+.TH CHMOD 2
+.SH NAME
+chmod \- change mode of file
+.SH SYNOPSIS
+.B "#include <sys/stat.h>"
+.PP
+.B "int chmod(const char *name, mode_t mode);"
+.SH DESCRIPTION
+The file whose name
+is given as the null-terminated string pointed to by
+.I name
+has its mode changed to
+.IR mode .
+Modes are constructed by ORing together some
+combination of the following:
+.PP
+.RS
+.nf
+04000 set user ID on execution
+02000 set group ID on execution
+01000 only its owner removes a file from this directory
+00400 read by owner
+00200 write by owner
+00100 execute (search on directory) by owner
+00070 read, write, execute (search) by group
+00007 read, write, execute (search) by others
+.fi
+.RE
+.PP
+Only the owner of a file (or the super-user) may change the mode.
+.SH "SEE ALSO"
+chmod(1), stat(2), umask(2)
+.SH DIAGNOSTICS
+Zero is returned if the mode is changed;
+\-1 is returned if
+.I name
+cannot be found or if current user
+is neither the owner of the file nor the super-user.

@@ -1,0 +1,34 @@
+.TH CHOWN 2
+.SH NAME
+chown \- change owner and group of a file
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "int chown(const char *name, uid_t owner, gid_t group);"
+.SH DESCRIPTION
+The file
+whose name is given by the null-terminated string pointed
+to by
+.I name
+has its
+.I owner
+and
+.I group
+changed as specified.
+One that is \-1 stays as it was.
+Only the super-user may
+give a file to another owner,
+because if users were able to give files away,
+they could defeat the
+file-space accounting procedures.
+The owner may give it to another
+.I group
+in which the owner is.
+.PP
+An executable file loses its set-user-ID and set-group-ID bits.
+.SH "SEE ALSO"
+chown(1), passwd(5)
+.SH DIAGNOSTICS
+Zero is returned if the owner is changed;
+\-1 is returned
+on illegal owner changes.

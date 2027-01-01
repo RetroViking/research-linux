@@ -1,0 +1,21 @@
+.TH END 3
+.SH NAME
+end, etext, edata \- last locations in program
+.SH SYNOPSIS
+.B "extern char end[];"
+.br
+.B "extern char etext[];"
+.br
+.B "extern char edata[];"
+.SH DESCRIPTION
+These names refer neither to routines
+nor to locations with interesting contents.
+The address of
+.I etext
+is the first address above the program text,
+.I edata
+above the initialized data region, and
+.I end
+above the uninitialized data region.
+.SH "SEE ALSO"
+ld(1), nm(1), malloc(3)

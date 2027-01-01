@@ -1,0 +1,79 @@
+.TH MALLOC 3
+.SH NAME
+malloc, free, realloc, calloc \- main memory allocator
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "void *malloc(size_t size);"
+.PP
+.B "void free(void *ptr);"
+.PP
+.B "void *realloc(void *ptr, size_t size);"
+.PP
+.B "void *calloc(size_t nelem, size_t elsize);"
+.SH DESCRIPTION
+.I Malloc
+and
+.I free
+provide a simple general-purpose memory allocation package.
+.I Malloc
+returns a pointer to a block of at least
+.I size
+bytes.
+.PP
+The argument to
+.I free
+is a pointer to a block previously allocated by
+.IR malloc ;
+this space is made available for further allocation.
+A null pointer does nothing.
+.PP
+Needless to say, grave disorder will result if the space
+assigned by
+.I malloc
+is overrun or if some random number is handed to
+.IR free .
+.PP
+.I Realloc
+changes the size of the block pointed to by
+.I ptr
+to
+.I size
+bytes and returns a pointer to the (possibly moved)
+block.
+The contents will be unchanged up to the
+lesser of the new and old sizes.
+.PP
+.I Calloc
+allocates space for
+an array of
+.I nelem
+elements of size
+.IR elsize .
+The space is initialized to zeros.
+.PP
+Each of the allocation routines returns a pointer
+to space suitably aligned (after possible pointer coercion)
+for storage of any type of object.
+.PP
+In v7 a block that was free could still be given to
+.IR realloc ,
+and its contents were left undisturbed.
+Nobody may look at one here.
+.SH DIAGNOSTICS
+.IR Malloc ,
+.I realloc
+and
+.I calloc
+return a null pointer (0) if there is no available memory.
+The program is stopped
+if the arena has been detectably corrupted by storing outside the bounds
+of a block, or by freeing it twice.
+.SH BUGS
+When
+.I realloc
+returns 0,
+the block
+pointed to by
+.I ptr
+is still there: so its answer goes into another variable first.

@@ -1,10 +1,11 @@
 #!/bin/python3 -I
 # our own pages: each option of sbase and of our own C has a word in its page,
 # and
-#	each reference leads to a page that is here
+#	each reference leads to a page that is here. What sections 2 and 3
+#	say of a function, its header says too
 # all pages: nroff knows each request and letter,
 # as it says nothing of the others
-import glob, os, re, sys
+import glob, os, re, subprocess, sys
 os.chdir('/usr/src')
 ours = [p for g in ('root/usr/man/man?/*', 'cmd/*/*.[1-9]', 'games/*.[1-9]')
 	for p in glob.glob(g)]
@@ -39,6 +40,24 @@ for p, t in text.items():
 		read += 1
 		if n.lower() + '.' + s not in have and n + '.' + s not in have:
 			say('%s: no %s(%s)' % (p, n, s))
+# all in one file: what declares, then a use of each, then what the page has
+head, use, said = [], [], []
+for p, t in sorted(text.items()):
+	for l in re.findall(r'^\.B "?(.*?)"?$', t.split('.SH DESC')[0], re.M) \
+			if p[-1] in '23' else []:
+		if l[0] == '#':
+			head.append(l)
+		elif l[-1] == ';' and '(char *)0' not in l and \
+				(m := re.match(r'.*?(\w+)\)?\(', l)):
+			use.append('#line 1 "%s"\nvoid *x%d = (void *)%s;' %
+				(p, len(use), m[1]))
+			said.append('#undef %s\n#line 1 "%s"\n%s' % (m[1], p, l))
+read += len(use)
+for l in subprocess.run(['cc', '-fsyntax-only', '-w', '-x', 'c', '-'],
+		input='\n'.join(head + use + said) + '\n', text=True,
+		capture_output=True).stderr.split('\n'):
+	if ' error: ' in l:
+		say(l)
 T = 'cmd/troff/'
 asks = re.compile(r"^[.'][ \t]*(\w[^\s\\\\]?)", re.M)
 make = re.compile(r'\.[ \t]*(?:de|am|ig|rn \S+)[ \t]+(\S\S?)')

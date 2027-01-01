@@ -1,0 +1,25 @@
+.TH GETPASS 3
+.SH NAME
+getpass \- read a password
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "char *getpass(const char *prompt);"
+.SH DESCRIPTION
+.I Getpass
+reads a password from the file
+.IR /dev/tty ,
+after prompting with the null-terminated string
+.I prompt
+and disabling echoing.
+A pointer is returned to a null-terminated string
+of at most 127 characters.
+.SH FILES
+/dev/tty
+.SH "SEE ALSO"
+crypt(3)
+.SH DIAGNOSTICS
+Returns NULL (0) if /dev/tty cannot be opened.
+.SH BUGS
+The return value points to static data
+whose content is overwritten by each call.

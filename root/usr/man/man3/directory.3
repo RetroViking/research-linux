@@ -1,0 +1,56 @@
+.TH DIRECTORY 3
+.SH NAME
+opendir, readdir, rewinddir, closedir \- read a directory
+.SH SYNOPSIS
+.B "#include <dirent.h>"
+.PP
+.B "DIR *opendir(const char *name);"
+.PP
+.B "struct dirent *readdir(DIR *dirp);"
+.PP
+.B "void rewinddir(DIR *dirp);"
+.PP
+.B "int closedir(DIR *dirp);"
+.SH DESCRIPTION
+.I Opendir
+opens the directory
+.I name
+and returns a pointer to be used to identify it
+in subsequent operations.
+.PP
+.I Readdir
+returns a pointer to the next entry,
+with the members
+.IR d_name ,
+a null-terminated string, and
+.IR d_ino ,
+the i-number.
+The entries `.' and `..' are among them, and there is no order.
+.PP
+.I Rewinddir
+goes back to the first entry, and
+.I closedir
+closes the directory.
+.PP
+In v7 a directory was read as any other file, by
+.IR read (2):
+an entry was 16 bytes, 2 for the i-number and 14 for the name.
+.PP
+This lists the current directory:
+.PP
+.nf
+	DIR *dp = opendir(".");
+	struct dirent *d;
+
+	while (dp && (d = readdir(dp)))
+		puts(d->d_name);
+.fi
+.SH "SEE ALSO"
+ls(1), stat(2), mkdir(2)
+.SH DIAGNOSTICS
+.I Opendir
+returns a null pointer if
+.I name
+is no directory, or cannot be read.
+.I Readdir
+returns one at the end.

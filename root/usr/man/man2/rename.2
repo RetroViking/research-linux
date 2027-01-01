@@ -1,0 +1,32 @@
+.TH RENAME 2
+.SH NAME
+rename \- change the name of a file
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int rename(const char *from, const char *to);"
+.SH DESCRIPTION
+.I Rename
+gives the file, or the directory,
+.I from
+the name
+.IR to ,
+which may be in another directory of the same file system.
+If there is a file
+.I to
+already, it goes.
+At no moment is there none of that name, even if the power fails,
+so a program that replaces a file writes a new one beside it, and then renames that.
+.PP
+V7 made a second link, and removed the first.
+.SH "SEE ALSO"
+mv(1), link(2), unlink(2)
+.SH DIAGNOSTICS
+Zero is returned if the name is changed;
+\-1 if
+.I from
+cannot be found, if a directory cannot be written,
+if the two are on two file systems,
+or if
+.I to
+is a directory with files in it.

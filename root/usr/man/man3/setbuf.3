@@ -1,0 +1,41 @@
+.TH SETBUF 3
+.SH NAME
+setbuf, setvbuf \- assign buffering to a stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "void setbuf(FILE *stream, char *buf);"
+.PP
+.B "int setvbuf(FILE *stream, char *buf, int type, size_t size);"
+.SH DESCRIPTION
+.I Setbuf
+is used after a stream has been opened but before it
+is read or written.
+It causes the character array
+.I buf
+to be used instead of an automatically allocated buffer.
+If
+.I buf
+is the constant pointer
+.BR NULL ,
+input/output will be completely unbuffered.
+.PP
+A manifest constant
+.B BUFSIZ
+tells how big an array is needed:
+.PP
+	char buf[BUFSIZ];
+.PP
+.I Setvbuf
+says more: with a
+.I type
+of _IOLBF the stream is written line by line,
+with _IOFBF as its buffer is full, and with _IONBF at once.
+.PP
+Output streams directed to terminals
+are normally buffered line by line,
+and the standard error stream
+.I stderr
+is not buffered.
+.SH "SEE ALSO"
+fopen(3), getc(3), putc(3), malloc(3)

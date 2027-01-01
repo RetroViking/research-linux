@@ -1,0 +1,31 @@
+.TH UNGETC 3
+.SH NAME
+ungetc \- push character back into input stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int ungetc(int c, FILE *stream);"
+.SH DESCRIPTION
+.I Ungetc
+pushes the character
+.I c
+back on an input stream.
+That character will be returned by the next
+.I getc
+call on that stream.
+.I Ungetc
+returns
+.IR c .
+.PP
+One character of pushback is guaranteed.
+Attempts to push EOF are rejected.
+.PP
+.IR Fseek (3)
+erases all memory of pushed back characters.
+.SH "SEE ALSO"
+getc(3), setbuf(3), fseek(3)
+.SH DIAGNOSTICS
+.I Ungetc
+returns
+.B EOF
+if it can't push a character back.

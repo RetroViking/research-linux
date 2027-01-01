@@ -1,0 +1,39 @@
+.TH GETLOGIN 3
+.SH NAME
+getlogin \- get login name
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "char *getlogin(void);"
+.SH DESCRIPTION
+.I Getlogin
+returns a pointer to
+the login name
+as found in LOGNAME of the environment, where
+.IR login (1)
+puts it.
+It may be used
+in conjunction
+with
+.I getpwnam
+to locate the correct
+password file entry
+when the same userid
+is shared by several
+login names.
+.PP
+The correct procedure
+for determining the login name
+is to first call
+.I getlogin
+and if it fails,
+to call
+.IR getpwuid .
+.SH "SEE ALSO"
+getpwent(3), getuid(2), environ(5)
+.SH DIAGNOSTICS
+Returns NULL (0) if name not found.
+.SH BUGS
+Anybody can change the environment: to know who somebody is, ask
+.IR getuid (2).
+V7 looked into /etc/utmp.

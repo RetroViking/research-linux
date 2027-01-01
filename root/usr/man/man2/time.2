@@ -1,0 +1,38 @@
+.TH TIME 2
+.SH NAME
+time, clock_gettime \- get date and time
+.SH SYNOPSIS
+.B "#include <time.h>"
+.PP
+.B "time_t time(time_t *tloc);"
+.PP
+.B "int clock_gettime(clockid_t clock, struct timespec *tp);"
+.SH DESCRIPTION
+.I Time
+returns the time since 00:00:00 GMT, Jan. 1, 1970, measured
+in seconds.
+.PP
+If
+.I tloc
+is nonnull,
+the return value is also stored in the
+place to which
+.I tloc
+points.
+.PP
+The
+.I clock_gettime
+entry fills in a structure pointed to by its second argument:
+.PP
+.nf
+	struct timespec {
+		time_t	tv_sec;	/* seconds */
+		long	tv_nsec;	/* and billionths of one */
+	};
+.fi
+.PP
+CLOCK_REALTIME is the same time as above.
+CLOCK_MONOTONIC counts since the computer was started,
+and nobody sets it: it is the one to measure with.
+.SH "SEE ALSO"
+date(1), times(2), ctime(3)

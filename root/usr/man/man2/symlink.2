@@ -1,0 +1,41 @@
+.TH SYMLINK 2
+.SH NAME
+symlink, readlink \- make or read a symbolic link
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "int symlink(const char *text, const char *name);"
+.PP
+.B "ssize_t readlink(const char *name, char *buf, size_t size);"
+.SH DESCRIPTION
+.I Symlink
+makes a file
+.I name
+that holds only the name
+.IR text .
+Whoever opens it gets the file that
+.I text
+names, or an error, if there is none:
+.I symlink
+does not ask.
+If
+.I text
+does not begin with `/', it is looked up from the directory of the link,
+and not from that of the process.
+Unlike a
+.IR link (2),
+it may lead to another file system, or to a directory.
+.PP
+.I Readlink
+puts what the link holds into the
+.I size
+bytes at
+.IR buf ,
+and returns how many there are.
+It adds no null byte, and cuts off without a word what does not fit.
+.SH "SEE ALSO"
+ln(1), readlink(1), link(2), stat(2)
+.SH DIAGNOSTICS
+\-1 is returned if
+.I name
+exists already, or if it is no symbolic link.

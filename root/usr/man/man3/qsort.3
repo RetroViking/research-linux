@@ -1,0 +1,38 @@
+.TH QSORT 3
+.SH NAME
+qsort \- sort an array
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "void qsort(void *base, size_t nel, size_t width, int (*compar)(const void *, const void *));"
+.SH DESCRIPTION
+.I Qsort
+sorts an array in its place.
+It was an implementation
+of the quicker-sort algorithm in v7, and has the name from there.
+The first argument is a pointer to the base of the data;
+the second is the number of elements;
+the third is the width of an element
+in bytes;
+the last is the name of the comparison routine
+to be called with two arguments which are pointers
+to the elements being compared.
+The routine must return
+an integer less than, equal to, or greater than 0
+according as the first argument is to be considered
+less than, equal to, or greater than the second.
+.PP
+For an array of pointers to strings, as
+.I argv
+is:
+.PP
+.nf
+	int compar(const void *a, const void *b)
+	{
+		return strcmp(*(char **)a, *(char **)b);
+	}
+.fi
+.SH "SEE ALSO"
+sort(1)
+.SH BUGS
+The order of two elements that are equal is not kept.

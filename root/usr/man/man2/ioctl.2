@@ -1,0 +1,42 @@
+.TH IOCTL 2
+.SH NAME
+ioctl \- control device
+.SH SYNOPSIS
+.B "#include <sys/ioctl.h>"
+.PP
+.B "int ioctl(int fildes, int request, ...);"
+.SH DESCRIPTION
+.I Ioctl
+performs a variety of functions
+on character special files (devices).
+Each device has requests of its own,
+with a name for each in an include file,
+and most take a pointer, as the third argument,
+to what is given or asked.
+This one asks how large the window of a terminal is:
+.PP
+.nf
+	struct winsize w;
+
+	if (ioctl(0, TIOCGWINSZ, &w) == 0)
+		printf("%d lines, %d columns\en", w.ws_row, w.ws_col);
+.fi
+.PP
+How a terminal treats what is typed, see
+.IR tty (4),
+is asked by
+.I tcgetattr
+and set by
+.IR tcsetattr ,
+of <termios.h>.
+V7's
+.I gtty
+and
+.I stty
+did so.
+.SH "SEE ALSO"
+stty(1), tty(4)
+.SH DIAGNOSTICS
+Zero is returned if the call was successful;
+\-1 if the file descriptor does not refer to
+the kind of file for which it was intended.

@@ -1,0 +1,37 @@
+.TH WRITE 2
+.SH NAME
+write \- write on a file
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "ssize_t write(int fildes, const void *buffer, size_t nbytes);"
+.SH DESCRIPTION
+A file descriptor is a word returned from a
+successful
+.IR open ,
+.IR creat ,
+.IR dup ,
+or
+.IR pipe (2)
+call.
+.PP
+.I Buffer
+is the address of
+.I nbytes
+contiguous
+bytes which are written on the output file.
+The number of characters actually written is returned.
+On a file of a disk it should be regarded as an error
+if this is not the same as requested.
+A pipe or a terminal may take less, and is then given the rest.
+.PP
+Writes which are multiples
+of 4096 characters long and begin on a 4096-byte boundary
+in the file
+are more efficient than any others.
+.SH "SEE ALSO"
+creat(2), open(2), pipe(2), sync(2)
+.SH DIAGNOSTICS
+Returns
+\-1 on error: bad descriptor, buffer address, or
+count; physical I/O errors.

@@ -1,0 +1,66 @@
+.TH PUTC 3
+.SH NAME
+putc, putchar, fputc, putw \- put character or word on a stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int putc(int c, FILE *stream);"
+.PP
+.B "int putchar(int c);"
+.PP
+.B "int fputc(int c, FILE *stream);"
+.PP
+.B "int putw(int w, FILE *stream);"
+.SH DESCRIPTION
+.I Putc
+appends the character
+.I c
+to the named output
+.IR stream .
+It returns the character written.
+.PP
+.I Putchar(c)
+is defined as
+.IR "putc(c, stdout)" .
+.PP
+.I Fputc
+behaves like
+.IR putc ,
+but is a genuine function, and never a macro.
+.PP
+.I Putw
+appends word
+(i.e.
+.BR int )
+.I w
+to the output
+.IR stream .
+It returns 0.
+.I Putw
+neither assumes nor causes special alignment in the file.
+.PP
+The standard stream
+.I stdout
+is buffered as a whole if the
+output does not refer to a terminal, and line by line if it does;
+this default may be changed by
+.IR setbuf (3).
+The standard stream
+.I stderr
+is by default unbuffered unconditionally.
+When an output stream is unbuffered information appears on the
+destination file or terminal as soon as written;
+when it is buffered many characters are saved up and written as a block.
+.I Fflush
+(see
+.IR fclose (3))
+may be used to force the block out early,
+such as a question that does not end its line.
+.SH "SEE ALSO"
+fopen(3), fclose(3), getc(3),
+puts(3), printf(3),
+fread(3)
+.SH DIAGNOSTICS
+These functions return the constant
+.B EOF
+upon error.

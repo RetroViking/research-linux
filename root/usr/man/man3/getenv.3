@@ -1,0 +1,31 @@
+.TH GETENV 3
+.SH NAME
+getenv, setenv, unsetenv \- value for environment name
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "char *getenv(const char *name);"
+.PP
+.B "int setenv(const char *name, const char *value, int overwrite);"
+.PP
+.B "int unsetenv(const char *name);"
+.SH DESCRIPTION
+.I Getenv
+searches the environment list
+(see
+.IR environ (5))
+for a string of the form
+.IB name = value
+and returns
+.I value
+if such a string is present, otherwise 0 (NULL).
+.PP
+.I Setenv
+puts such a string there, for this process and those that it will begin.
+One that is there stays as it is if
+.I overwrite
+is 0.
+.I Unsetenv
+takes it away.
+.SH SEE ALSO
+environ(5), exec(2)

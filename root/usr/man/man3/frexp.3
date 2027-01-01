@@ -1,0 +1,38 @@
+.TH FREXP 3
+.SH NAME
+frexp, ldexp, modf \- split into mantissa and exponent
+.SH SYNOPSIS
+.B "#include <math.h>"
+.PP
+.B "double frexp(double value, int *eptr);"
+.PP
+.B "double ldexp(double value, int exp);"
+.PP
+.B "double modf(double value, double *iptr);"
+.SH DESCRIPTION
+.I Frexp
+returns the mantissa of a double
+.I value
+as a double quantity,
+.IR x ,
+of magnitude less than 1
+and stores an integer
+.I n
+such that
+.I value
+=
+.IR x *2** n
+indirectly through
+.IR eptr .
+.PP
+.I Ldexp
+returns the quantity
+.IR value *2** exp .
+.PP
+.I Modf
+returns the fractional part of
+.IR value ,
+with its sign,
+and stores the integer part indirectly
+through
+.IR iptr .

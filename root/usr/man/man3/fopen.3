@@ -1,0 +1,80 @@
+.TH FOPEN 3
+.SH NAME
+fopen, freopen, fdopen \- open a stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "FILE *fopen(const char *filename, const char *type);"
+.PP
+.B "FILE *freopen(const char *filename, const char *type, FILE *stream);"
+.PP
+.B "FILE *fdopen(int fildes, const char *type);"
+.SH DESCRIPTION
+.I Fopen
+opens the file named by
+.I filename
+and associates a stream with it.
+.I Fopen
+returns a pointer to be used to identify
+the stream in subsequent operations.
+.PP
+.I Type
+is a character string having one of the following values:
+.TP 5
+"r"
+open for reading
+.ns
+.TP 5
+"w"
+create for writing
+.ns
+.TP 5
+"a"
+append: open for writing at end
+of file, or create for writing
+.PP
+A + after the letter opens the file for both;
+between reading and writing it wants an
+.IR fseek (3).
+An e at the end has
+.IR exec (2)
+close it.
+.PP
+.I Freopen
+substitutes the named file in place
+of the open
+.IR stream .
+It returns the original value of
+.IR stream .
+The original stream is closed.
+.PP
+.I Freopen
+is typically used to attach the preopened
+constant names,
+.BR stdin ,
+.BR stdout ,
+.BR stderr ,
+to specified files.
+.PP
+.I Fdopen
+associates a stream with a file descriptor obtained from
+.IR open ,
+.IR dup ,
+.IR creat ,
+or
+.IR pipe (2).
+The
+.I type
+of the stream must agree with the mode of the open file.
+.SH "SEE ALSO"
+open(2),
+fclose(3)
+.SH DIAGNOSTICS
+.I Fopen
+and
+.I freopen
+return the pointer
+.B NULL
+if
+.I filename
+cannot be accessed.

@@ -1,0 +1,52 @@
+.TH SETJMP 3
+.SH NAME
+setjmp, longjmp \- non-local goto
+.SH SYNOPSIS
+.B "#include <setjmp.h>"
+.PP
+.B "int setjmp(jmp_buf env);"
+.PP
+.B "void longjmp(jmp_buf env, int val);"
+.SH DESCRIPTION
+These routines are useful for dealing with errors
+and interrupts encountered in
+a low-level subroutine of a program.
+.PP
+.I Setjmp
+saves its stack environment in
+.I env
+for later use by
+.IR longjmp .
+It returns value 0.
+.PP
+.I Longjmp
+restores the environment saved by the last call of
+.IR setjmp .
+It then returns in such a way that execution
+continues as if the call of
+.I setjmp
+had just returned the value
+.I val
+(or 1, if that is 0)
+to the function that invoked
+.IR setjmp ,
+which must not itself have returned in the interim.
+All accessible data have values as of the time
+.I longjmp
+was called,
+but for the variables of that function itself
+that were changed since
+.IR setjmp :
+these are kept only if they are
+.IR volatile .
+.SH "SEE ALSO"
+signal(2)
+.SH BUGS
+A signal is held back while the function that catches it runs.
+Who leaves that by
+.I longjmp
+never hears this signal again:
+.I sigsetjmp(env, 1)
+and
+.I siglongjmp
+see to that too.

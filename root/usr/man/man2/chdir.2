@@ -1,0 +1,33 @@
+.TH CHDIR 2
+.SH NAME
+chdir, chroot \- change default directory
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "int chdir(const char *dirname);"
+.PP
+.B "int chroot(const char *dirname);"
+.SH DESCRIPTION
+.I Dirname
+is the address of the pathname of a directory, terminated by a null byte.
+.I Chdir
+causes this directory
+to become the current working directory,
+the starting point for path names not beginning with `/'.
+.PP
+.I Chroot
+sets the root directory, the
+starting point for path names beginning with `/'.
+The call is restricted to the super-user.
+.SH "SEE ALSO"
+sh(1), chroot(1)
+.SH DIAGNOSTICS
+Zero is returned if the directory is changed; \-1
+is returned
+if the given name is not that of a directory
+or is not searchable.
+.SH BUGS
+.I Chroot
+leaves the working directory where it was, and from there `..' still leads out:
+.I chdir("/")
+belongs after it.

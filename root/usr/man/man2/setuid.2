@@ -1,0 +1,24 @@
+.TH SETUID 2
+.SH NAME
+setuid, setgid \- set user and group ID
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "int setuid(uid_t uid);"
+.PP
+.B "int setgid(gid_t gid);"
+.SH DESCRIPTION
+The user ID (group ID) of the current process is set to
+the argument.
+For the super-user, both the effective and the real ID are set,
+and there is no way back.
+Anybody else sets the effective ID alone,
+to the real one, or back to the one that the program began with.
+.SH "SEE ALSO"
+getuid(2), exec(2)
+.SH DIAGNOSTICS
+Zero is returned if the user (group) ID is set;
+\-1 is returned otherwise.
+A program that gives up its privileges must look at this answer.
+.SH BUGS
+The super-user gives up the group first, as it can no longer do so afterwards.

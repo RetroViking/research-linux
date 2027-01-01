@@ -1,0 +1,36 @@
+.TH CRYPT 3
+.SH NAME
+crypt \- password encryption
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "char *crypt(const char *key, const char *salt);"
+.SH DESCRIPTION
+.I Crypt
+is the password encryption routine.
+.PP
+The first argument to
+.I crypt
+is a user's typed password.
+The second says how to encrypt it:
+`$6$', up to 16 characters chosen from the
+set [a-zA-Z0-9./], and another `$'.
+The
+.I salt
+string is used to perturb the algorithm, SHA-512,
+so that the same password looks otherwise for each user.
+The returned value points to the encrypted password,
+in the same alphabet as the salt.
+It begins with the salt itself,
+so that it can be given as the
+.I salt
+to see if a password is the right one.
+.PP
+V7's salt was of two characters, and its algorithm the DES.
+Both still work, and can be broken in a day.
+.SH "SEE ALSO"
+passwd(1), passwd(5), login(1), getpass(3)
+.SH BUGS
+The return value
+points to static data whose content is overwritten
+by each call.

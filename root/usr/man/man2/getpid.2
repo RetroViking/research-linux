@@ -1,0 +1,19 @@
+.TH GETPID 2
+.SH NAME
+getpid, getppid \- get process identification
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "pid_t getpid(void);"
+.PP
+.B "pid_t getppid(void);"
+.SH DESCRIPTION
+.I Getpid
+returns
+the process ID of
+the current process,
+and
+.I getppid
+that of its parent.
+.SH "SEE ALSO"
+fork(2), mktemp(3)

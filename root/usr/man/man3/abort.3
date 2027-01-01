@@ -1,0 +1,19 @@
+.TH ABORT 3
+.SH NAME
+abort \- generate a fault
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "void abort(void);"
+.SH DESCRIPTION
+.I Abort
+sends the process the signal SIGABRT,
+which normally terminates
+it with a core dump, which may be used for debugging.
+Nothing is written out of the buffers.
+.PP
+On the PDP-11 it was an instruction, IOT.
+.SH SEE ALSO
+signal(2), exit(2), assert(3)
+.SH DIAGNOSTICS
+Usually `Aborted' from the shell.

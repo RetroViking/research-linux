@@ -1,0 +1,20 @@
+.TH ABS 3
+.SH NAME
+abs, labs \- integer absolute value
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "int abs(int i);"
+.PP
+.B "long labs(long i);"
+.SH DESCRIPTION
+.I Abs
+and
+.I labs
+return
+the absolute value of their integer operand.
+.SH SEE ALSO
+floor(3) for
+.I fabs
+.SH BUGS
+You get what the hardware gives on the largest negative integer.

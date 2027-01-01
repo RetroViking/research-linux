@@ -1,0 +1,192 @@
+.TH EXEC 2
+.SH NAME
+execl, execv, execle, execve, execlp, execvp, environ \- execute a file
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "int execl(const char *name, const char *arg0, ..., (char *)0);"
+.PP
+.B "int execv(const char *name, char *const argv[]);"
+.PP
+.B "int execle(const char *name, const char *arg0, ..., (char *)0, char *const envp[]);"
+.PP
+.B "int execve(const char *name, char *const argv[], char *const envp[]);"
+.PP
+.B "int execlp(const char *name, const char *arg0, ..., (char *)0);"
+.PP
+.B "int execvp(const char *name, char *const argv[]);"
+.PP
+.B "extern char **environ;"
+.SH DESCRIPTION
+.I Exec
+in all its forms
+overlays the calling process with the named file, then
+transfers to the
+entry point of the core image of the file.
+There can be no return from a successful exec; the calling
+core image is lost.
+.PP
+Files remain open across
+.I exec
+unless they were opened with O_CLOEXEC;
+see
+.IR open (2).
+Ignored signals remain ignored across
+these calls, but
+signals that are caught (see
+.IR signal (2))
+are reset
+to their default values.
+.PP
+Each user has a
+.I real
+user ID and group ID and an
+.I effective
+user ID and group ID.
+The
+real
+ID
+identifies the person using the system;
+the
+effective
+ID
+determines their access privileges.
+.I Exec
+changes the effective user and group ID to
+the owner of the executed file if the file has the `set-user-ID'
+or `set-group-ID'
+modes.
+The
+real
+user ID is not affected.
+.PP
+The
+.I name
+argument
+is a pointer to the name of the file
+to be executed.
+The pointers
+.IR arg0 ,
+.I arg1
+and so on
+address null-terminated strings.
+Conventionally
+.I arg0
+is the name of the
+file.
+.PP
+From C, two interfaces are available.
+.I Execl
+is useful when a known file with known arguments is
+being called;
+the arguments to
+.I execl
+are the character strings
+constituting the file and the arguments;
+the first argument is conventionally
+the same as the file name (or its last component).
+A null pointer must end the argument list,
+and it must be written as one: 0 alone is a shorter thing on this machine.
+.PP
+The
+.I execv
+version is useful when the number of arguments is unknown
+in advance;
+the arguments to
+.I execv
+are the name of the file to be
+executed and a vector of strings containing
+the arguments.
+The last argument string must be followed
+by a 0 pointer.
+.PP
+When a C program is executed,
+it is called as follows:
+.PP
+	int main(int argc, char *argv[], char *envp[])
+.PP
+where
+.I argc
+is the argument count
+and
+.I argv
+is an array of character pointers
+to the arguments themselves.
+As indicated,
+.I argc
+is conventionally at least one
+and the first member of the array points to a
+string containing the name of the file.
+.PP
+.I Argv
+is directly usable in another
+.I execv
+because
+.IR argv [ argc ]
+is 0.
+.PP
+.I Envp
+is a pointer to an array of strings that constitute
+the
+.I environment
+of the process.
+Each string consists of a name, an `=', and a null-terminated value.
+The array of pointers is terminated by a null pointer.
+The shell
+.IR sh (1)
+passes an environment entry for each shell variable
+that was exported when the program is called.
+See
+.IR environ (5)
+for some conventionally
+used names.
+The C run-time start-off routine places
+.I envp
+in the global cell
+.IR environ ,
+which is used
+by
+.I execv
+and
+.I execl
+to pass the environment to any subprograms executed by the
+current program.
+.I Execle
+and
+.I execve
+pass the one that they are given.
+.PP
+.I Execlp
+and
+.I execvp
+are called with the same arguments as
+.I execl
+and
+.IR execv ,
+but duplicate the shell's actions in searching for an executable
+file in a list of directories.
+The directory list is PATH, from the environment.
+A file that the system refuses, as it has no magic number, they give to the shell,
+as
+.IR sh (1)
+does.
+.SH FILES
+.ta \w'/bin/sh  'u
+/bin/sh	shell, invoked if command file found
+by
+.I execlp
+or
+.I execvp
+.SH "SEE ALSO"
+fork(2), environ(5)
+.SH DIAGNOSTICS
+If the file cannot be found,
+if it is not executable,
+if it does not start with a valid magic number,
+or if the arguments require too much space,
+a return
+constitutes the diagnostic;
+the return value is \-1.
+Even for the super-user,
+at least one of the execute-permission bits must be set for
+a file to be executed.

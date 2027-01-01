@@ -1,0 +1,33 @@
+.TH MKTEMP 3
+.SH NAME
+mktemp, mkstemp \- make a unique file name
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "char *mktemp(char *template);"
+.PP
+.B "int mkstemp(char *template);"
+.SH DESCRIPTION
+.I Mktemp
+replaces
+.I template
+by a unique file name, and returns the
+address of the template.
+The template should look like a file name with six trailing
+X's, which will be replaced with
+letters and digits by chance.
+It must be an array, and not a constant.
+.PP
+Between this call and
+.IR open (2),
+somebody else can make a file of this name.
+.I Mkstemp
+makes the file too, for its owner alone,
+and returns a file descriptor.
+.SH "SEE ALSO"
+mktemp(1), open(2), unlink(2)
+.SH DIAGNOSTICS
+.I Mktemp
+leaves an empty template if it found no name, and
+.I mkstemp
+returns \-1.

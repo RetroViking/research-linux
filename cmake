@@ -586,7 +586,7 @@ then	cd $D
 		rm -f usr/man/man?/${f##*/}.[0-9]*
 	done
 	rm -rf usr/lib/locale usr/lib/doc usr/lib/info usr/lib/gtk-doc \
-		usr/lib/help usr/man/man3 lib/systemd usr/lib/systemd \
+		usr/lib/help lib/systemd usr/lib/systemd \
 		lib/udev usr/lib/udev usr/lib/sysusers.d \
 		usr/lib/tmpfiles.d etc/bash_completion.d \
 		usr/lib/bash-completion usr/lib/fish usr/lib/zsh \
@@ -639,9 +639,11 @@ then	cd $D
 			test -f $m -a ! -f $n && ln -s ${m##*/} $n
 		done
 	done
-	# what is written here has none without a reason
+	# what is written here has nothing without a reason
+	# section 3 of others is of their libraries, and ours of C's
 	case $git$url in
-	?*)	find . -depth -type d -exec rmdir {} + 2>/dev/null || :
+	?*)	rm -rf usr/man/man3
+		find . -depth -type d -exec rmdir {} + 2>/dev/null || :
 	esac
 	for m in usr/man/*
 	do	case $m in

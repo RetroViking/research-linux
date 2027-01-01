@@ -1,0 +1,22 @@
+.TH SLEEP 3
+.SH NAME
+sleep \- suspend execution for interval
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "unsigned sleep(unsigned seconds);"
+.SH DESCRIPTION
+The current process is suspended from execution for the number
+of seconds specified by the argument,
+and an arbitrary amount longer because of other activity
+in the system.
+.PP
+A signal that is caught ends it, and then it returns
+how many whole seconds were left.
+Otherwise it returns 0.
+.PP
+For parts of a second there is
+.I nanosleep
+of <time.h>.
+.SH "SEE ALSO"
+sleep(1), alarm(2), pause(2)

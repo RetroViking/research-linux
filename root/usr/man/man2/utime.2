@@ -1,0 +1,29 @@
+.TH UTIME 2
+.SH NAME
+utime \- set file times
+.SH SYNOPSIS
+.B "#include <utime.h>"
+.PP
+.B "int utime(const char *file, const struct utimbuf *timep);"
+.SH DESCRIPTION
+The
+.I utime
+call
+uses the
+`accessed' and `updated' times,
+.I timep->actime
+and
+.IR timep->modtime ,
+to set the corresponding recorded times for
+.IR file .
+If
+.I timep
+is 0, both are the current time.
+.PP
+The caller must be the owner of the file or the super-user.
+For the current time it is enough that the caller may write the file.
+The `inode-changed' time of the file is set to the current time.
+.SH SEE ALSO
+touch(1), stat(2)
+.SH DIAGNOSTICS
+Zero is returned if the times are set; \-1 otherwise.

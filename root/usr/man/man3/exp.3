@@ -1,0 +1,63 @@
+.TH EXP 3
+.SH NAME
+exp, log, log10, pow, sqrt \- exponential, logarithm, power, square root
+.SH SYNOPSIS
+.B "#include <math.h>"
+.PP
+.B "double exp(double x);"
+.PP
+.B "double log(double x);"
+.PP
+.B "double log10(double x);"
+.PP
+.B "double pow(double x, double y);"
+.PP
+.B "double sqrt(double x);"
+.SH DESCRIPTION
+.I Exp
+returns the exponential function of
+.IR x .
+.PP
+.I Log
+returns the natural logarithm of
+.IR x ;
+.I log10
+returns the base 10 logarithm.
+.PP
+.I Pow
+returns
+.I x
+to the power
+.IR y .
+.PP
+.I Sqrt
+returns the square root of
+.IR x .
+.SH SEE ALSO
+hypot(3),
+sinh(3),
+intro(3)
+.SH DIAGNOSTICS
+.I Exp
+and
+.I pow
+return infinity when the correct value would
+overflow.
+.I Pow
+returns a value that is not a number
+when
+.I x
+is negative and
+.I y
+non-integral, and 1 when
+both arguments are 0.
+.PP
+.I Log
+returns minus infinity when
+.I x
+is zero, and a value that is not a number when it is negative.
+.PP
+.I Sqrt
+returns a value that is not a number when
+.I x
+is negative.

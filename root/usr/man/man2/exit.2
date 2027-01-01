@@ -1,0 +1,37 @@
+.TH EXIT 2
+.SH NAME
+exit, _exit \- terminate process
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.br
+.B "#include <unistd.h>"
+.PP
+.B "void exit(int status);"
+.PP
+.B "void _exit(int status);"
+.SH DESCRIPTION
+.I Exit
+is the normal means of terminating a process.
+.I Exit
+closes all the process's files and notifies the parent process
+if it is executing a
+.IR wait .
+The low-order 8 bits of
+.I status
+are available to the parent process.
+.PP
+This call can never return.
+.PP
+The C function
+.I exit
+first writes out what the buffers of
+.IR stdio (3)
+still hold.
+The function
+.I _exit
+circumvents all cleanup:
+it is for a child whose
+.I exec
+failed, or the same buffers would be written twice.
+.SH "SEE ALSO"
+wait(2)

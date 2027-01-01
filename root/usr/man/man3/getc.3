@@ -1,0 +1,59 @@
+.TH GETC 3
+.SH NAME
+getc, getchar, fgetc, getw \- get character or word from stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int getc(FILE *stream);"
+.PP
+.B "int getchar(void);"
+.PP
+.B "int fgetc(FILE *stream);"
+.PP
+.B "int getw(FILE *stream);"
+.SH DESCRIPTION
+.I Getc
+returns the next character from the named input
+.IR stream .
+.PP
+.I Getchar()
+is identical to
+.IR getc(stdin) .
+.PP
+.I Fgetc
+behaves like
+.IR getc ,
+but is a genuine function, and never a macro.
+.PP
+.I Getw
+returns the next
+word from the named input
+.IR stream .
+It returns the constant
+.B EOF
+upon end of file or error, but since that is a good
+integer value,
+.I feof
+and
+.IR ferror (3)
+should be used to check the success of
+.IR getw .
+.I Getw
+assumes no special alignment in the file.
+.SH "SEE ALSO"
+fopen(3), putc(3),
+gets(3), scanf(3),
+fread(3),
+ungetc(3)
+.SH DIAGNOSTICS
+These functions return the integer constant
+.B EOF
+at end of file or upon read error.
+.SH BUGS
+What they return goes into an
+.IR int ,
+and not into a
+.IR char ,
+where the byte 0377 and
+.B EOF
+would be the same.

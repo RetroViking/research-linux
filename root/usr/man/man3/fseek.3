@@ -1,0 +1,49 @@
+.TH FSEEK 3
+.SH NAME
+fseek, ftell, rewind \- reposition a stream
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int fseek(FILE *stream, long offset, int ptrname);"
+.PP
+.B "long ftell(FILE *stream);"
+.PP
+.B "void rewind(FILE *stream);"
+.SH DESCRIPTION
+.I Fseek
+sets the position of the next input or output
+operation on the
+.IR stream .
+The new position is at the signed distance
+.I offset
+bytes
+from the beginning, the current position, or the end of the file,
+according as
+.I ptrname
+has the value 0, 1, or 2
+(SEEK_SET, SEEK_CUR, SEEK_END).
+.PP
+.I Fseek
+undoes any effects of
+.IR ungetc (3).
+.PP
+.I Ftell
+returns the current value of the offset relative to the beginning
+of the file associated with the named
+.IR stream .
+It is measured in bytes on UNIX;
+on some other systems it is a magic cookie,
+and the only foolproof way to obtain an
+.I offset
+for
+.IR fseek .
+.PP
+.I Rewind(stream)
+is equivalent to
+.IR "fseek(stream, 0L, 0)" .
+.SH "SEE ALSO"
+lseek(2),
+fopen(3)
+.SH DIAGNOSTICS
+.I Fseek
+returns \-1 for improper seeks.

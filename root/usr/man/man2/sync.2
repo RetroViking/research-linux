@@ -1,0 +1,27 @@
+.TH SYNC 2
+.SH NAME
+sync, fsync \- write out what is in memory
+.SH SYNOPSIS
+.B "#include <unistd.h>"
+.PP
+.B "void sync(void);"
+.PP
+.B "int fsync(int fildes);"
+.SH DESCRIPTION
+.I Sync
+causes all information in core
+memory that should be on disk to be written out.
+This includes modified super blocks,
+modified i-nodes, and delayed block I/O.
+.PP
+.I Fsync
+does so for one open file, and returns once it is on the disk.
+A program that must not lose what it has saved, if the power fails, calls it before
+.IR close .
+Without it, the system writes a file out within half a minute or so.
+.SH "SEE ALSO"
+sync(1), rename(2)
+.SH DIAGNOSTICS
+.I Fsync
+returns \-1 if the disk refused something,
+or if the descriptor is of no file on a disk.

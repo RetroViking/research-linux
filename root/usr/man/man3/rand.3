@@ -1,0 +1,29 @@
+.TH RAND 3
+.SH NAME
+rand, srand \- random number generator
+.SH SYNOPSIS
+.B "#include <stdlib.h>"
+.PP
+.B "void srand(unsigned seed);"
+.PP
+.B "int rand(void);"
+.SH DESCRIPTION
+.I Rand
+uses a multiplicative congruential
+random number generator
+to return successive pseudo-random
+numbers in the range from 0 to RAND_MAX,
+which is 2147483647.
+.PP
+The generator is reinitialized by calling
+.I srand
+with 1 as argument.
+It can be set to a random starting point by calling
+.I srand
+with whatever you like as argument,
+as the time.
+.SH "SEE ALSO"
+random(1)
+.SH BUGS
+Whoever sees some of the numbers can tell the next ones.
+For a password, read /dev/urandom.

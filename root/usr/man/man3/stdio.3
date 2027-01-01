@@ -1,0 +1,79 @@
+.TH STDIO 3
+.SH NAME
+stdio \- standard buffered input/output package
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "FILE *stdin;"
+.br
+.B "FILE *stdout;"
+.br
+.B "FILE *stderr;"
+.SH DESCRIPTION
+The functions described here constitute an efficient
+user-level buffering scheme.
+The functions
+.I getc
+and
+.IR putc (3)
+handle characters quickly.
+The higher level routines
+.IR "fgets, scanf, fscanf, fread, puts, fputs, printf, fprintf, fwrite"
+use the same buffers;
+they can be freely intermixed.
+.PP
+A file with associated buffering is called a
+.IR stream ,
+and is declared to be a pointer to a defined type
+.BR FILE .
+.IR Fopen (3)
+creates certain descriptive data for a stream
+and returns a pointer to designate the stream in all
+further transactions.
+There are three normally open streams with constant
+pointers declared in
+the include file and associated with the standard open files:
+.TP 10n
+.B stdin
+standard input file
+.ns
+.TP
+.B stdout
+standard output file
+.ns
+.TP
+.B stderr
+standard error file
+.PP
+A constant `pointer'
+.B NULL
+(0)
+designates no stream at all.
+.PP
+An integer constant
+.B EOF
+(\-1) is returned
+upon end of file or error by integer functions that
+deal with streams.
+.PP
+Any routine that uses the standard input/output package
+must include the header file <stdio.h> of pertinent
+macro definitions.
+.SH "SEE ALSO"
+open(2), close(2), read(2), write(2),
+fopen(3), fclose(3), ferror(3), fseek(3), setbuf(3),
+getc(3), gets(3), scanf(3), fread(3),
+putc(3), puts(3), printf(3), popen(3)
+.SH DIAGNOSTICS
+The value
+.B EOF
+is returned uniformly to indicate that
+input (output) has been attempted on an output (input) stream,
+or that it failed.
+.SH BUGS
+What a program writes may fail only as its buffer is emptied, at its end, where nobody looks.
+A program that matters asks
+.I fflush
+or
+.IR fclose (3)
+for the answer.

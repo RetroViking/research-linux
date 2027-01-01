@@ -1,0 +1,66 @@
+.TH OPEN 2
+.SH NAME
+open \- open for reading or writing
+.SH SYNOPSIS
+.B "#include <fcntl.h>"
+.PP
+.B "int open(const char *name, int mode, ...);"
+.SH DESCRIPTION
+.I Open
+opens the file
+.I name
+for reading
+(if
+.I mode
+is 0, O_RDONLY),
+writing (if
+.I mode
+is 1, O_WRONLY) or for both reading and writing
+(if
+.I mode
+is 2, O_RDWR).
+.I Name
+is the address of a string of characters representing
+a path name, terminated by a null character.
+.PP
+Later systems let
+.I mode
+say more, by ORing it with any of these:
+.TP 14
+O_CREAT
+If the file does not exist, it is made, as by
+.IR creat (2);
+a third argument gives the mode of it.
+.TP
+O_EXCL
+With O_CREAT: if it exists, that is an error.
+.TP
+O_TRUNC
+What the file had is dropped.
+.TP
+O_APPEND
+Each
+.I write
+goes to the end of the file, as it is at that moment.
+.TP
+O_NONBLOCK
+Neither this call nor a
+.I read
+of a terminal, a pipe or another device waits: see EAGAIN in
+.IR intro (2).
+.TP
+O_CLOEXEC
+.IR Exec (2)
+closes the file.
+.PP
+The file is positioned at the beginning (byte 0).
+The returned file descriptor, the lowest that is free, must be used for subsequent calls
+for other input-output functions on the file.
+.SH "SEE ALSO"
+creat(2), read(2), write(2), dup(2), close(2), fopen(3)
+.SH DIAGNOSTICS
+The value \-1 is returned
+if the file does not exist,
+if one of the necessary directories
+does not exist or is not searchable, if the file is not
+readable (resp. writable), or if too many files are open.

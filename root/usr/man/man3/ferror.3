@@ -1,0 +1,43 @@
+.TH FERROR 3
+.SH NAME
+feof, ferror, clearerr, fileno \- stream status inquiries
+.SH SYNOPSIS
+.B "#include <stdio.h>"
+.PP
+.B "int feof(FILE *stream);"
+.PP
+.B "int ferror(FILE *stream);"
+.PP
+.B "void clearerr(FILE *stream);"
+.PP
+.B "int fileno(FILE *stream);"
+.SH DESCRIPTION
+.I Feof
+returns non-zero when end of file has been read on the named input
+.IR stream ,
+otherwise zero.
+It does not look ahead: the last byte of a file is not yet its end.
+.PP
+.I Ferror
+returns non-zero when an error has occurred reading or writing
+the named
+.IR stream ,
+otherwise zero.
+Unless cleared by
+.IR clearerr ,
+the error indication lasts until
+the stream is closed.
+.PP
+.I Clearerr
+resets the error indication on the named
+.IR stream ,
+and the end of file.
+.PP
+.I Fileno
+returns the integer file descriptor
+associated with the
+.IR stream ,
+see
+.IR open (2).
+.SH "SEE ALSO"
+fopen(3), open(2)

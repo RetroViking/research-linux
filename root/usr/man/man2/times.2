@@ -1,0 +1,34 @@
+.TH TIMES 2
+.SH NAME
+times \- get process times
+.SH SYNOPSIS
+.B "#include <sys/times.h>"
+.PP
+.B "clock_t times(struct tms *buffer);"
+.SH DESCRIPTION
+.I Times
+returns time-accounting information
+for the current process
+and for the terminated child processes
+of the current process.
+All times are in 1/HZ seconds,
+where HZ=100;
+.I sysconf(_SC_CLK_TCK)
+asks for it.
+.PP
+After the call, the buffer will appear as follows:
+.PP
+.nf
+	struct tms {
+		clock_t	tms_utime;	/* user time */
+		clock_t	tms_stime;	/* system time */
+		clock_t	tms_cutime;	/* user time, children */
+		clock_t	tms_cstime;	/* system time, children */
+	};
+.fi
+.PP
+The children times are the sum
+of the children's process times and
+their children's times.
+.SH "SEE ALSO"
+time(1), time(2)
