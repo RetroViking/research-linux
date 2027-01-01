@@ -109,6 +109,7 @@ start = r'(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|' \
 	r'(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*'
 # and whoever asks a program for its usage gets it, also by its name alone, and
 # may try one by a path of its own: $B/ch, and not ch or /bin/ch
+# and a function that the command makes itself is no program that is missing
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
 new = collections.defaultdict(list)
@@ -129,7 +130,8 @@ for command, result in ran:
 		if 'usage: ' in m[0].lower():
 			asks += '|' + start + n + r'\s*(\d?[<>|;&)]|$)'
 		if l and command not in known and not tried.search(
-				command) and not re.search(asks, l):
+				command) and not re.search(asks, l) and \
+				m[m.lastindex] + '()' not in command:
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:
