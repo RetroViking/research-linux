@@ -160,7 +160,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Messages.** Short notes that programs show you. | `notify-send`, and `wall` as the system stops | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox |
 | **Documents.** | `mupdf` to read; `troff` to write letters and papers, as in v7, with `proof`, which shows its pages, and `pdf`, which makes a file of them; Microsoft's Word on the web for what others send | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
-| **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
+| **Pictures, films and music.** | `mpv` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
 
 ### The administration
 
@@ -205,7 +205,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (43 of the 204 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, `cmus`, Python), so they need shared libraries. The rest share those libraries, because we do not keep one library twice. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
+| **Dynamic programs** (40 of the 201 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, Python), so they need shared libraries. The rest share those libraries, because we do not keep one library twice. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system, and the kernel refuses another `make`. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |

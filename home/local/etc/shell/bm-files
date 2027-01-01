@@ -13,9 +13,9 @@ cfa	$XDG_CONFIG_HOME/shell/aliasrc		# aliases, which kshrc reads
 cfp	$XDG_CONFIG_HOME/shell/profile		# login settings, which /etc/profile reads
 cfn	$XDG_CONFIG_HOME/newsraft/config	# newsraft (RSS reader)
 cfu	$XDG_CONFIG_HOME/newsraft/feeds	# RSS feeds for newsraft
-cfmc	$XDG_CONFIG_HOME/cmus/rc		# cmus (music player) settings and keys
+cfmv	$XDG_CONFIG_HOME/mpv/input.conf		# mpv (films, pictures, music) keys
 cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
 cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
-cfX	$XDG_CONFIG_HOME/nsxiv/exec/key-handler	# nsxiv (image viewer) key/script handler
+cfX	$XDG_CONFIG_HOME/mpv/marked		# what Ctrl+x and a letter does in mpv
 cfd	/usr/src/cmd/dwm/src/config.def.h	# dwm config: commit it in src, then makeall dwm
 tt	$NOTES_FILE

@@ -1,5 +1,5 @@
 : for compare/screen: keys, patches and a restart; the terminals are the st of the system
-: no key that reaches the live session: super+F5 signals its dwm too, super+p its cmus
+: no key that reaches the live session: super+F5 signals its dwm too
 k() { xdotool key $1; }
 : st is silenced, as it prints an error, or none, when its shell ends
 o() { st "$@" 2>/dev/null & xdotool sleep .25; }
@@ -71,16 +71,16 @@ xdotool mousemove 10 760 click 1
 xdotool mousemove 700 760 click 2
 xprop -root -f WM_NAME 8s -set WM_NAME 'a status'
 : swallowing
-o -T parent -e sh -c 'nsxiv /usr/src/cmd/notify-send/wifi-on.png; sleep 99'; xdotool sleep .4
+o -T parent -e sh -c 'mupdf /usr/src/cmd/notify-send/wifi-on.png; sleep 99'; xdotool sleep .4
 k super+k
 k super+j
 k q
-cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'nsxiv /usr/src/cmd/notify-send/wifi-on.png; :'; xdotool sleep .4
+cp /bin/sh 'a shell'; o -T parent -e './a shell' -c 'mupdf /usr/src/cmd/notify-send/wifi-on.png; :'; xdotool sleep .4
 k q
-o -T parent -e sh -c 'setsid nsxiv /usr/src/cmd/notify-send/wifi-on.png; :'; xdotool sleep .4
+o -T parent -e sh -c 'setsid mupdf /usr/src/cmd/notify-send/wifi-on.png; :'; xdotool sleep .4
 k q
 : a restart keeps the tags, and a hidden terminal
-o -T parent -e sh -c 'nsxiv /usr/src/cmd/notify-send/wifi-on.png; sleep 99'; xdotool sleep .4
+o -T parent -e sh -c 'mupdf /usr/src/cmd/notify-send/wifi-on.png; sleep 99'; xdotool sleep .4
 : the text of the bar wakes dwm, which sees a signal only at an event
 kill -1 $p; xprop -root -f WM_NAME 8s -set WM_NAME 'a status'; xdotool sleep .3
 k super+2

@@ -44,11 +44,14 @@ and
 .IR bc (1).
 .TP
 Super+M
-.IR cmus (1).
+plays ~/music, from where you left it.
 Super+P stops the music and goes on, Super+, and Super+. change the song,
 and Super+[ and Super+] go 10 seconds back and on.
 With Shift, these two go a minute,
 Super+, starts the song again, and Super+. repeats the songs, or not.
+They go to the
+.IR mpv (1)
+that you looked at last, so to a film too.
 .TP
 Super+Tab
 plays the film at the address.
@@ -157,12 +160,6 @@ R changes the names in
 E unpacks an archive, Z makes one, b sets the wallpaper, and t shows the pictures.
 The first lines of ~/local/etc/lf/icons and of colors explain both.
 .TP
-.IR nsxiv (1)
-shows pictures.
-Mark some, press Ctrl+X, then a letter:
-s copies the picture, y its name, l and r turn it left and right, f upside down,
-m moves it to a bookmark, c copies it there, w sets the wallpaper, and d deletes it.
-.TP
 ~/local/etc/mimeapps.list
 Which program opens which type of file.
 Firefox opens the types that it does not name, if it can show them:
@@ -174,19 +171,26 @@ I turns them back, and F1 shows the keys.
 It does not read DjVu.
 .TP
 .IR mpv (1)
-plays films.
-c begins a cut and ends it, and C gives it up.
+plays films and music, and shows pictures.
+Of a film, c begins a cut and ends it, and C gives it up.
 a chooses what a cut becomes: a copy, an encoded copy, or a line in a list beside the film.
 n writes a bookmark beside it, which is a chapter of the film from then on.
 = and \- choose a number for the names of these files.
-Del marks the film, which goes as mpv ends, or marks it no longer;
+Del marks the film, or the picture, which goes as mpv ends, or marks it no longer;
 Alt+Del shows the marks, and Ctrl+Shift+Del drops them all.
 g goes back to the beginning, BackSpace to the film before, < and > to the first and the last,
 and h makes low voices louder.
 A film begins at the volume of the last one, or at its own, if you closed it in its middle.
-.TP
-.IR cmus (1)
-plays music, with the keys and colours of ncmpcpp: ~/local/etc/cmus/rc shows them.
+.IP
+A song shows the list, and / finds one by some letters of its name.
+.IP
+Of a picture, n shows the next, and p the one before.
++ and \- change its size, = gives it its own, and h, j, k and l move it.
+Enter shows all of them as a grid, where these four move the frame, and opens the one in it.
+m marks a picture, here or there.
+Then press Ctrl+X, and a letter, for those that you marked, or for this one:
+s copies the picture, y its name, l and r turn it left and right, f upside down,
+m moves it to a bookmark, c copies it there, w sets the wallpaper, and d deletes it.
 .TP
 .IR calendar (1)
 reminds you of dates.
