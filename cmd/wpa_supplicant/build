@@ -1,5 +1,5 @@
 url=https://w1.fi/releases/wpa_supplicant-*.tar.gz
-static=musl
+deps=libressl
 rm=bin/wpa_passphrase
 
 build() {
@@ -18,19 +18,28 @@ build() {
 	export LDFLAGS="$LDFLAGS -L$I/lib"
 
 	cd wpa_supplicant
-	# internal: WPA2 needs no TLS library
+	# WPA3 wants the curves of LibreSSL
+	sed -i 's/-lssl//; s/-lcrypto/-ltls/' Makefile
 	cat >.config <<-EOF
 	CONFIG_DRIVER_NL80211=y
-	CONFIG_TLS=internal
-	CONFIG_INTERNAL_LIBTOMMATH=y
+	CONFIG_TLS=openssl
+	CONFIG_SAE=y
 	CONFIG_CTRL_IFACE=y
 	CONFIG_GETRANDOM=y
 	CONFIG_ELOOP_POLL=y
 	CFLAGS += -DCONFIG_CTRL_IFACE_DIR=\"/tmp/wpa_supplicant\"
 	EOF
 	make
+	rm wpa_cli
+	make wpa_cli LDFLAGS=-static
 	make install DESTDIR=$D BINDIR=/bin
 	mv $D/bin/wpa_supplicant $D/etc
 	cp doc/docbook/*.5 $D/usr/man/man5
 	cp doc/docbook/wpa_supplicant.8 doc/docbook/wpa_cli.8 $D/usr/man/man8
+}
+
+check() {
+	if [ -x tests/uml/ap ]
+	then	WIFI=$D tests/wifi
+	fi
 }

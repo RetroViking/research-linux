@@ -4,21 +4,25 @@ T=`mktemp -d`
 trap 'rm -rf $T' 0
 trap 'exit 1' 1 2 15
 
-: ours plays no access point
+: ours plays no access point: this is its recipe, with one option more
 if [ ! -x ap ]
-then	r=../../cmd/wpa_supplicant
-	git -C $r/src archive HEAD | tar -xf - -C $T
-	{	sed -n 's/^	CONFIG_/CONFIG_/p' $r/build
-		echo CONFIG_AP=y
-	} >$T/wpa_supplicant/.config
-	PATH=/usr/lib/build:$PATH make -C $T/wpa_supplicant \
-		CC=/usr/lib/build/musl-gcc LDFLAGS=-static wpa_supplicant \
-		>$T/log 2>&1 && mv $T/wpa_supplicant/wpa_supplicant ap || {
+then	r=cmd/wpa_supplicant
+	sed 's/^	CONFIG_SAE=y/&\
+	CONFIG_AP=y/' ../../$r/build >$T/build
+	sed "s|\. \./\$P/build|. $T/build|" ../../cmake >$T/cmake
+	sh $T/cmake -cmp $r "`cat ../../$r/version`" >$T/log 2>&1
+	cp ../../tmp.wpa_supplicant/etc/wpa_supplicant ap || {
 		tail $T/log
 		exit 1
 	}
 fi
+mkdir -p $T/n/bin $T/n/lib
+cp -P /lib/libc.so /lib/ld-musl-x86_64.so.1 /lib/libtls.so.* $T/n/lib
 mkdir -p $T/n/etc/stub
+if [ "$WIFI" ]
+then	cp $WIFI/etc/wpa_supplicant $T/n/etc
+	cp $WIFI/bin/wpa_cli $T/n/bin
+fi
 cp ap $T/n/etc
 cat ${MENU-../../root/bin/menu} >$T/n/etc/menu
 cat >$T/n/etc/ap.conf <<\!
@@ -32,6 +36,8 @@ network={
 	psk="secret123"
 }
 !
+sed 's/WPA-PSK/SAE\
+	ieee80211w=2/' $T/n/etc/ap.conf >$T/n/etc/ap3.conf
 
 : the next answer: a line offered that has it, or itself, and none is Esc
 cat >$T/n/etc/stub/dmenu <<\!
@@ -59,7 +65,7 @@ do	sleep 1
 done >/dev/null 2>&1
 doas pkill -f wlan1
 sleep 1
-doas /etc/ap -B -i wlan1 -c /etc/ap.conf >/dev/null
+doas /etc/ap -B -i wlan1 -c /etc/${AP-ap}.conf >/dev/null
 : until it is there, and the menu is the first to look for it
 until	grep -q up /sys/class/net/wlan1/operstate
 do	sleep 1
@@ -110,8 +116,15 @@ on='joined, 1 saved' off='not joined, 1 saved' no='not joined, 0 saved'
 	'doas /etc/ap -B -i wlan1 -c /tmp/ap.conf >/dev/null; sleep 5' \
 	"try 'a new password' 'home refused its password, $off' home" \
 	>$T/3 2>&1 &
+./ask -n $T/n 'AP=ap3; . /etc/try' \
+	"try 'WPA3 alone' 'Joining home, $on' home secret123" \
+	"try 'WPA3, turned off' 'Wi-Fi disabled, $off' Turn" \
+	"try 'WPA3, turned on' 'Wi-Fi enabled, $on' Yes" \
+	"try 'WPA3, forgotten' 'home forgotten, $no' Forget home" \
+	"try 'WPA3, wrong password' 'home refused the password, $no' \
+		home wrongpass" >$T/4 2>&1 &
 wait
-sed '/^\$ /d' $T/[123] >$T/out
+sed '/^\$ /d' $T/[1-4] >$T/out
 grep -v '^ok$' $T/out
 echo "`grep -c . $T/out` answers, `grep -vc '^ok$' $T/out` wrong"
-test `grep -c '^ok$' $T/out` = 12
+test `grep -c '^ok$' $T/out` = 17

@@ -79,6 +79,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
   BlueZ, `dunst` and the bus of D-Bus did it. Now OpenBSD's `sndiod` does, with `btd`, 1,700 lines
   after a program of FreeBSD's, and `notify-send`, 560. The two BSDs had shown that it needs no
   more.
+- **Wi-Fi with WPA3** (2027-01-01). Some new routers and phones take nothing else, and every other system could join
+  them. `wpa_supplicant` had a small crypto of its own, without the curves that this wants. Now it has LibreSSL's, which
+  was here already, and the menu asks for the password as before.
 - **One C library, musl** (2026-12-24 to 26). glibc stayed for a few programs that come already
   built. But Void Linux had a Firefox for musl, and the others went, or are built here now. The C
   library is one file of 0.6 MB, for all.
