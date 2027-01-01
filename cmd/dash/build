@@ -8,3 +8,5 @@ build() {
 	mv $D/bin/dash $D/bin/sh
 	mv $D/usr/man/man1/dash.1 $D/usr/man/man1/sh.1
 }
+
+check() { DASH=$D/bin/sh tests/compare/shells; }

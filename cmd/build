@@ -8,3 +8,10 @@ build() {
 	ln -s pgrep $D/bin/pkill
 	ln -s swapon $D/etc/swapoff
 }
+
+# nobody can start the computer, or log in, without some of these
+check() {
+	if [ -x tests/uml/linux ]
+	then	tests/cmd $D
+	fi
+}

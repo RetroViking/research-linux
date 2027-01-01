@@ -23,3 +23,5 @@ build() {
 	mv nl getconf md5sum sha1sum sha512sum ../usr/lib/build
 	mv xinstall ../usr/lib/build/install
 }
+
+check() { OURS=$D/bin tests/compare/commands; }

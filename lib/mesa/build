@@ -56,3 +56,5 @@ build() {
 	std
 	mv $D/lib/gbm/* $D/lib/dri
 }
+
+check() { tests/card $D; }

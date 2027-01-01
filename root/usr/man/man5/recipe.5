@@ -121,6 +121,14 @@ It installs into $D, where the directories of
 .IR hier (7)
 for commands, libraries, the tools of builds and pages are there already:
 cp xclip $D/bin
+.TP
+check()
+asks the new program, which is in $D, before it takes the place of the old one:
+check() { tests/less $D/bin/less; }
+It runs in /usr/src, with the commands of a login.
+If one of its commands fails, the package does, and the old program stays.
+Make it ask what has gone wrong once, or what nobody would see at once.
+It should need no network, and no more than a minute.
 .SH "WHAT VER CAN USE"
 .TP
 latest \fIpage name\fP

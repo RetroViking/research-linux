@@ -211,7 +211,7 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. Of Claude Code there is no source. |
-| **`makeall` needs you there** | It is meant to run at night, alone. But each test still finds a fault in it or in what it builds: it has 275 lines, and its `cmake` 831, where v7's had 42 and 144, and it joins some 90 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. Since January 2027 it tries what it has built before it installs it, where a script can judge that. But each test still finds a fault in it or in what it builds: it has 282 lines, and its `cmake` 843, where v7's had 42 and 144, and it joins some 90 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 
@@ -345,7 +345,8 @@ There are three kinds of programs:
    number.
 5. **Try it**, as you will use it. A program can build without an error, and not start: `quark`
    asked for a user that is not here. The next sections say how to change its source. To build it
-   again, run `./cmake cmd/<name>`.
+   again, run `./cmake cmd/<name>`. What a script can try of it goes into `check()`, in the recipe:
+   then `makeall` asks it of each new release, and keeps the old one if the answer is wrong.
 6. **Run `makeall <name>`**, which updates it to the newest, and moves your changes there. Only then
    is the recipe finished: that of `nroff` built its first release well, and failed at the next one.
    Try the program again.

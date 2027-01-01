@@ -28,3 +28,5 @@ build() {
 		-o $D/etc/rdate usr.sbin/rdate/*.c lib/libc/*/*.c -lm
 	cp usr.sbin/rdate/rdate.8 $D/usr/man/man8
 }
+
+check() { OURS=$D/bin tests/compare/commands ed col rounds; }

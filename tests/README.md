@@ -118,6 +118,17 @@ without the variables of a login (`env -i`, `doas -u`, a chroot). Two did on 202
 `/etc/vol`, now `/etc/session`, by which each press of a volume key made `~/.cache`. Deleting it is no cure: find who ran the program,
 and give it the variables. The date of the directory says when.
 
+## What makeall asks by itself
+
+A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
+something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
+`compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
+`card`, for whatever stands between a film and the graphics card (mesa, libva, ffmpeg, mpv, Firefox), and, once `uml/mklinux` has
+been run, `cmd` and `wifi`. Each takes a minute at the most. The others are run by hand: a new look nobody can judge but you.
+
+On its first day, 2027-01-01, it was given four bad builds that December had brought unseen, and it refused each: an `awk` that
+lost statements, as its makers had released it, and the `mpv`, the libva and the mesa by which films went to the processor.
+
 ## Comparing old and new
 
 What is rewritten must do what it did. Eight tools show whether it does; each prints what
@@ -199,11 +210,11 @@ to see the difference show.
   `ways`, the forms that it alone has, such as `sort +1 -2`, all in one boot; the file that should come out judges
   `diff` and `patch`, and what went in judges `same`: twenty filters that have nothing to do, and must give back each
   byte. For the others it is GNU's commands, whose source it gets, and makes once, in four minutes, and for `awk`
-  GNU's, by `try`. `letters`, of several bytes, which GNU's count as so many, brings its own answers. Run it after
-  each change to sbase, to OpenBSD's programs or to musl, and after a release of theirs, of `awk` or of `nroff`.
-  `SEED=2` asks others, `N` is how many of each, 300 unless you say, and `OURS` where our commands are, and `MEM` the
-  KB that each may have. On its first day, 2026-12-26, twenty of our commands answered 880 of them wrongly, and some
-  lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
+  GNU's, by `try`. `letters`, of several bytes, which GNU's count as so many, brings its own answers. `makeall` runs
+  it, and by hand it belongs after a change to musl. Without a disk that has v7 on it, v7's part is left out. `SEED=2`
+  asks others, `N` is how many of each, 300 unless you say, and `OURS` where our commands are, and `MEM` the KB that
+  each may have. On its first day, 2026-12-26, twenty of our commands answered 880 of them wrongly, and some lost
+  data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
 
 - `compare/speed` asks how long our commands take, in 25 seconds, best with nothing else at work. It gives each a text of 80 KB,
   and then one four times as long, once as one long line and once as many short ones, and names what needs more than eight
@@ -212,12 +223,11 @@ to see the difference show.
   all short. So nobody had seen, until 2026-12-31, that `sed` took 62 seconds for a `y` on one line of 232 KB, nor that `tail`
   took 3.6 for one of 4 MB: both take some 10 ms now.
 
-- `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15 seconds,
-  and prints those in which `dash`, or the shell you name, stands alone, made as small as they can be.
-  Run it after each release of `dash`, which is `/bin/sh`: `DASH=` names another one, not yet installed,
-  and `SEED` and `N` ask others, or more. `ksh` is often alone: it counts bytes, not letters. On its
-  first day, 2026-12-26, it found that `"$@"$a` passed an empty argument where `a` has two blanks in a
-  row.
+- `compare/shells [shell]` gives `dash`, `ksh` and `bash` the same random scripts, 1,500 in 15
+  seconds, and prints those in which `dash`, or the shell you name, stands alone, made as small as
+  they can be. `DASH=` names another one, not yet installed, and `SEED` and `N` ask others, or more.
+  `ksh` is often alone: it counts bytes, not letters. On its first day, 2026-12-26, it found that
+  `"$@"$a` passed an empty argument where `a` has two blanks in a row.
 
 ## A judge that sees memory
 
@@ -449,8 +459,8 @@ an answer whenever you work together, and not in test 07 alone: tell the user, a
 without a reboot: a new network, a wrong password, one that is too short, Esc, a password that changed,
 off and on, leave and forget. It says what is wrong, and a count, in 40 seconds, and needs `uml/mklinux`
 first. The first time it takes a minute and a half more, to make the network: `uml/ap`, our `wpa_supplicant` with
-one option more. Run it after each release of `wpa_supplicant`, before you turn the computer off, and
-after a change to `menu`: `MENU` names another one to try.
+one option more. Run it after a change to `menu`: `MENU` names another one to try, and `WIFI` a directory with another
+`etc/wpa_supplicant` and `bin/wpa_cli`.
 
 ## The messages
 
@@ -463,7 +473,7 @@ change to that program, and look at a message too: it does not see letters that 
 `firefox` starts one on a hidden screen, with a profile of its own, and has others give it addresses, as Super+e does,
 and each script that opens a page: one, three at once, and one after a crash. It also downloads a file whose type the
 server does not name, as many do, and sees that it opens. It takes some ten seconds, and prints what
-is wrong, and a count. Run it after a new Firefox, and after a change to GTK, whose GLib carries the address
+is wrong, and a count. `FIREFOX` names another one. `makeall` runs it for GTK too, whose GLib carries the address
 (`lib/gtk3/glib.diff`). It is here because the bus went on 2026-12-25, and this with it, and only the user saw it.
 
 ## Programs that are not here
@@ -477,26 +487,27 @@ too, as Firefox, it ran ours.
 
 ## The editor
 
-`vis` types random keys to `vis`, each session in a terminal of its own, on copies of our own files, some of them with an
-empty first line, in Latin-1, or cut short. It may not die, nor hang, and undoing all must give the file back. It takes 50
-seconds, or `SECS`, and prints the fewest keys of what goes wrong, and a count. `SEED` types others, and `VIS` names another
-editor. Run it after each build of `vis`, which follows its makers' development branch: where it hangs it hears no signal,
-and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sessions of 81, by two faults. Give it another
-`SEED` each time: until 2026-12-31 it had only its first, and the sixth killed the editor, by a macro that calls itself.
+`vis` types random keys to `vis`, each session in a terminal of its own, on copies of our own files, some of them with an empty
+first line, in Latin-1, or cut short. It may not die, nor hang, and undoing all must give the file back. It takes 50 seconds, or
+`SECS`, and prints the fewest keys of what goes wrong, and a count. `SEED` types others, and `VIS` names another editor. Where
+`vis` hangs it hears no signal, and what one has typed is lost. On its first day, 2026-12-29, it hung in 14 sessions of 81, by two
+faults. Give it another `SEED` each time that you run it by hand, as `makeall` always gives it the first: the sixth killed the
+editor, by a macro that calls itself (2026-12-31), and the third hung it, by a count that had stayed from a key that did nothing
+(2027-01-01).
 
 ## The pager
 
 `less [program]` types random keys to `less`, on odd files, in windows that get their size as it starts, as `dwm` gives it. It
 may not die, nor hang. It takes 35 seconds, and prints what goes wrong, and a count; `N` and `SEED` ask others. Run it after each
-release, on one that `checked` has made, as the installed one hides most faults: our patch is not with its makers yet.
+release on one that `checked` has made too, as the one that `makeall` asks hides most faults: our patch is not with its makers yet.
 
 ## The shell that you type to
 
 `ksh` types keys to `ksh`, and holds the screen that they leave against a model of `st`'s: 24 cases, with letters of two columns
 and of none, those that killed it once, and random ones, which must look the same once Ctrl+L draws them anew, and be the line
 that it holds. It prints what is wrong, and a count. `ksh new old` compares two of them, colours too. `N` asks more, 40 unless
-you say, and `SEED` others. Run both after each release of oksh, whose patches 0001 to 0003 are OpenBSD's own: they go by
-themselves, or by `git rebase --skip`.
+you say, and `SEED` others. `makeall` runs the first, and the second is for you to run after each release of oksh, whose patches
+0001 to 0003 are OpenBSD's own: they go by themselves, or by `git rebase --skip`.
 
 ## Our own commands
 
@@ -504,15 +515,15 @@ themselves, or by `git rebase --skip`.
 system, booted by `uml/ask`: to `init`, `mount`, `pgrep` and others. 25 end in a password, where a copy of `/etc` covers the
 real one for the test alone. And `sdhcp` and `hotplugd` run in a kernel of their own, with a cable of two ends: at the other
 one sits a server that answers, or not, or talks nonsense, while the link comes and goes. It takes some 30 seconds, and
-prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and `etc` of a directory: run it on
-them before they are installed, as nobody can start the computer or log in without these. Not in `/tmp`, which takes no
+prints what is wrong, and two counts. It asks the installed ones, or those in the `bin` and `etc` of a directory, and `makeall` has
+it ask each new build, as nobody can start the computer or log in without these. Not in `/tmp`, which takes no
 setuid program. Most were suckless's `ubase` until 2026-12-30: now no maker sees a fault before we do.
 
 ## Mail
 
 `mail` builds `cmd/mail` and tries it on a mailbox of its own, in five seconds: each command, 60 senders
 at once, a full disk, an interrupt at a bad moment, and letters to an address and from it, by two pretend servers of the
-internet. It prints what is wrong, and a count. Run it after a change to that program: it is setuid root, and your letters
+internet. It prints what is wrong, and a count. The program is setuid root, and your letters
 are in its hands. `rmail` reads what strangers send. On 2026-12-29 it took 10,325 letters of nine lists of GNU's
 (lists.gnu.org/archive/mbox/<list>/2026-12), and 14,000 damaged at random, without a failure or a control character left,
 and it read 2,140 as mblaze does (`try mshow`). A letter built to cost time holds it up for some 10 seconds, once.
@@ -533,8 +544,8 @@ arguments the tests, if not all. Run it after a change to that program, and try 
 `learn/try` types to each lesson of `cmd/learn` a wrong answer, and then the right one, which is in
 `learn/answers`, as a student would. That of a lesson on C is the program that it prints itself once it
 is passed. `learn/try` also goes through the courses, and tries interrupts and a window that closes. It
-takes some fifteen seconds, and prints what is wrong, and a count. Run it after a change to `learn`, to
-its lessons, or to what they teach: `ed`, sbase, `dash`, `cc`. A new lesson needs its answer.
+takes some fifteen seconds, and prints what is wrong, and a count. `makeall` runs it after a change to `learn` or
+its lessons, and you after one to what they teach: `ed`, sbase, `dash`, `cc`. A new lesson needs its answer.
 `learn/try 'editor 9.1a'` tries one.
 
 `git diff 'HEAD^{/^learn.s lessons, to the byte}' -- ../cmd/learn/lib` shows what in the lessons is not

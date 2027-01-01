@@ -71,6 +71,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
   it. This is Plan 9's plumber, and oasis has one too. The first ash, from which our `sh` comes, had
   no history of commands for the same reason: Kenneth Almquist, its author, wanted that in the
   terminal driver, where every program would have it.
+- **A new program is tried before it is installed** (2027-01-01). Our tests were there, and their page said "run it
+  after each release", so somebody had to remember it, and in December four bad builds were in use for days. Alpine, Void
+  and Chimera have a `check()` in each recipe. Now ours have it too: `makeall` asks it of each new build, and keeps the
+  old one if the answer is wrong. The four of December, given to it again, were all refused.
 - **Sound, headphones and messages, without a desktop** (2026-12-25 to 27). PipeWire, WirePlumber,
   BlueZ, `dunst` and the bus of D-Bus did it. Now OpenBSD's `sndiod` does, with `btd`, 1,700 lines
   after a program of FreeBSD's, and `notify-send`, 560. The two BSDs had shown that it needs no
@@ -240,7 +244,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   the processor, and said nothing. Now `makeall` names each file that still has the name.
 - **A start says if the graphics card is idle** (2027-01-01). Three times in December `mpv` or Firefox had lost it,
   each time in another way. A film plays all the same, on the processor, so nobody heard of it. Now `boot` asks for the
-  card as each of the two does, in a twentieth of a second, and names the one that does not get it.
+  card as each of the two does, in a fifth of a second, and names the one that does not get it.
 - **A program stops at its first wrong access to memory** (2026-12-31). A test had to know the right
   answer, and what went well by chance passed all of them. `tests/checked` is a compiler that needs no
   answer, and nearly every test takes what it makes. In its first hour `find`, `awk` and `less` had a

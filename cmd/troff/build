@@ -39,3 +39,5 @@ build() {
 	cp ../*.1 $D/usr/man/man1
 	cp ../*.7 $D/usr/man/man7
 }
+
+check() { OURS=$D/bin tests/compare/commands roff; }

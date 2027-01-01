@@ -9,3 +9,5 @@ build() {
 	mkdir $D/usr/lib/notify-send
 	cp *.png $D/usr/lib/notify-send
 }
+
+check() { tests/notify; }

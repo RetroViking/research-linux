@@ -30,7 +30,8 @@ def run(*a, **k):
 	started.append(p)
 	return p
 def firefox(path):
-	return run('firefox', '-profile', T + '/profile', site + path)
+	return run(os.environ.get('FIREFOX', 'firefox'),
+		'-profile', T + '/profile', site + path)
 def check(what, ok):
 	global wrong, checks
 	checks += 1

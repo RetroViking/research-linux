@@ -143,7 +143,17 @@ do	(
 	recipe cmd/nover <<-\!
 	ver=false
 	!
-	step 'five that fail'
+	recipe cmd/wrong <<-\!
+	ver='echo 1'
+	build() { echo no >$D/bin/wrong; }
+	check() { grep -qx yes $D/bin/wrong; echo went on; }
+	!
+	recipe cmd/right <<-\!
+	ver='echo 1'
+	build() { echo yes >$D/bin/right; }
+	check() { grep -qx yes $D/bin/right; pwd >/dev/null; }
+	!
+	step 'six that fail, and one whose check is right'
 	echo 'int x;' >$S/cmd/ga/src/ga.c
 	git -C $S/cmd/ga/src commit -qam 'mine too'
 	cd $U/ga

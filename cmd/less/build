@@ -5,3 +5,5 @@ static=musl
 conf='--with-regex=posix'
 # the terminal opens a link, in every program
 rm=usr/lib/less-osc8-open
+
+check() { N=200 tests/less $D/bin/less; }

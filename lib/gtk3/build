@@ -90,3 +90,6 @@ build() {
 		-lX11 -lfreetype -lpng -lffi -lz -lm
 	rm names
 }
+
+# its GLib carries an address from one Firefox to the other
+check() { LD_LIBRARY_PATH=$D/usr/lib/firefox tests/firefox; }

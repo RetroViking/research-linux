@@ -162,10 +162,11 @@ do	case $i in
 	}
 	{ if (here) mine = mine "\n\n" $0; else theirs = theirs "\n\n" $0 }
 	# others call those of these: you, the lessons, the tests, a recipe
-	# and a recipe can replace two of cmake
+	# and a recipe can replace three of cmake
 	END {
 		if (f ~ /(rc|learn|sandbox|fit|hidden|env)$/) exit
 		delete at["build"]
+		delete at["check"]
 		delete at["up"]
 		b = "(then|do|else|if|while|until|trap)[ \t]"
 		b = "(\n|[;&|(){`!\047\"]|" b ")[ \t]*"

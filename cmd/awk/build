@@ -9,3 +9,5 @@ build() {
 	cp a.out $D/bin/awk
 	cp awk.1 $D/usr/man/man1
 }
+
+check() { OURS=$D/bin tests/compare/commands awk; }

@@ -1,0 +1,38 @@
+#!/bin/sh
+# card [directory]: the graphics card, as mpv and as Firefox ask for it
+# or as they would with the files in there, where they have it with those of now
+# one can lose it alone
+test "$DISPLAY" || exit 0
+if [ "$1" ]
+then	$0 >/dev/null || exit 0
+fi
+d=$1 bad=0
+LD_LIBRARY_PATH=$d/lib LIBVA_DRIVERS_PATH=$d/lib/dri:/lib/dri PATH=$d/bin:$PATH
+export LD_LIBRARY_PATH LIBVA_DRIVERS_PATH PATH
+t=`mktemp -d`
+trap 'rm -r $t' 0
+
+# one without VA-API still decodes by the card, but cannot show it from there
+ffmpeg -v error -f lavfi -i testsrc=d=1 -c:v mpeg2video $t/a.mpg
+case `mpv --no-config --vo=help
+	mpv --no-config \
+		--vo=null --ao=null \
+		--hwdec=vaapi-copy --hwdec-codecs=all \
+		$t/a.mpg </dev/null 2>&1` in
+*' vaapi '*'hardware decoding (vaapi'*)
+	;;
+*)	echo no graphics card for mpv
+	bad=1
+esac
+# by EGL, and the file of the card
+g=usr/lib/firefox/gfxtest
+if [ -x $d/$g ]
+then	g=$d/$g
+else	g=/$g
+fi
+if	! $g glx -f 1 | grep -qx EGL ||
+	! $g vaapi -d /dev/dri/renderD128 | grep -qx TRUE
+then	echo no graphics card for Firefox
+	bad=1
+fi
+exit $bad

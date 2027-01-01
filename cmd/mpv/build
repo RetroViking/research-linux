@@ -40,3 +40,5 @@ build() {
 	std
 	page mpv.1
 }
+
+check() { tests/card $D; }

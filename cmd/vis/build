@@ -42,3 +42,5 @@ build() {
 	mv $D/bin/vis-* $D/usr/lib/vis
 	mv $D/usr/lib/vis/vis-menu $D/bin
 }
+
+check() { VIS=$D/bin/vis SECS=20 tests/vis; }

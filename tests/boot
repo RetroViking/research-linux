@@ -22,13 +22,7 @@ done </etc/fstab
 grep -q '^/' /proc/swaps || echo no swap
 test -d /sys/class/bluetooth/hci0 || echo no Bluetooth controller
 sndioctl -n -f snd/0 output.level >/dev/null 2>&1 || echo no sound card
-# one can lose it alone: mpv asks through X, Firefox by EGL and the card's file
-ffmpeg -init_hw_device vaapi=va:$DISPLAY -version >/dev/null 2>&1 ||
-	echo no graphics card for mpv
-g=/usr/lib/firefox/gfxtest
-$g glx -f 1 | grep -qx EGL &&
-	$g vaapi -d /dev/dri/renderD128 | grep -qx TRUE ||
-	echo no graphics card for Firefox
+`dirname $0`/card
 # as keyd runs it, but by 0, so that only the message shows
 doas env -i PATH=/bin /etc/session ch vol 0 + || echo the volume keys fail
 # -r with the levels, of which 0 to 3 are err and worse

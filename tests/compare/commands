@@ -740,6 +740,12 @@ try:
 	want = [know.get(c) or sys.exit(c + ': not here. These are: ' +
 		' '.join(know))
 		for c in sys.argv[1:] or know]
+	# not everybody has a disk with v7 on it
+	if subprocess.run([here + '/../v7/ask'], stderr=subprocess.DEVNULL,
+			stdout=subprocess.DEVNULL).returncode:
+		print('not asked, without v7:', *(g.__name__ for g in want
+			if g in V7))
+		want = [g for g in want if g not in V7]
 	# all of v7's in one boot, beside the others
 	old = [g() + ('C',) for g in V7 if g in want
 		for _ in range(N if g in (ed, ways) else N // 5)]

@@ -7,3 +7,5 @@ build() {
 	cp post rmail $D/usr/lib
 	mkdir -p $D/usr/spool/mail
 }
+
+check() { tests/mail; }

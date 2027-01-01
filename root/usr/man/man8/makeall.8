@@ -196,6 +196,15 @@ When a file moves from one package to another, build the one that loses it first
 But if the system cannot start without it, as /etc/init,
 only take its line out of the \fIfiles\fP of that package, so that it is never missing.
 .TP
+Asks it
+what the recipe's check() says, as
+.IR recipe (5)
+has it: so random keys go to a new vis before you type any.
+If it fails, the old one stays, and the new one is in $D,
+to be looked at, until the next
+.I makeall
+clears it.
+.TP
 Installs it
 Each file goes into place by a rename, so that a running program keeps its old copy.
 A file that came out as it was before stays, with its date,

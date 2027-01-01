@@ -96,3 +96,9 @@ build() {
 	LD_LIBRARY_PATH=$l $l/firefox --version
 	ln -s ../usr/lib/firefox/firefox $D/bin
 }
+
+check() {
+	LD_LIBRARY_PATH=$D/usr/lib/firefox \
+		FIREFOX=$D/usr/lib/firefox/firefox tests/firefox
+	tests/card $D
+}

@@ -310,6 +310,7 @@ save() {
 
 git= ref= url= ver= conf= static= rm= skip= tar=
 build() { std; }
+check() { :; }
 # one that git pull took away has none
 case $opt in
 -d)	;;
@@ -692,6 +693,17 @@ then	(cd $D; find . ! -name . -print | sed s/.// | sort) >files.new
 	doas chown -R 0:0 $D
 	case $s in ?*) doas chmod u+s $s; esac
 fi
+case $opt in
+-[br])	;;
+*)	# the new one is asked before it takes the place of the old
+	# as after a login, and with a full share of the processor, or what
+	# is slow would pass for what hangs
+	trap 'rm -r $N
+		echo "$p: fails its check, and is in $D, not installed" 1>&2' 0
+	echo 0 2>/dev/null >/proc/self/autogroup || :
+	(cd $S; unset CC LC_ALL MAKEFLAGS; PATH=/bin; check)
+	trap 'doas rm -rf $D $N' 0
+esac
 
 # what is there, and the same: tar has \040 for a blank, \133 for [
 o='!all,mode,uid,gid,type,link,size,cksum'

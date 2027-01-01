@@ -45,7 +45,7 @@ def fill(r):
 disks.tree(d, new, fill)
 h = d + 'root/usr/' + user
 shutil.copytree('/usr/src/home/local', h + '/local', symlinks=True)
-for f in 'boot', 'start':
+for f in 'boot', 'card', 'start':
 	shutil.copy2(disks.here + '../' + f, h)
 # the answers go to a disk of their own, as the kernel has no serial line
 out = chr(ord('a') + 1 + sum(l.startswith('/dev/')
