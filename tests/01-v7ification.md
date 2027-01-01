@@ -63,7 +63,7 @@ One would think that Plan 9's are the shortest. Counted on 2026-12-30, without e
 | `tr` | 122 | 326 | 279 | `ls` | 380 | 298 | 463 |
 | `join` | 201 | 340 | 451 | `sync` | 4 | | 19 |
 | `ln` | 50 | | 114 | `yes` | 6 | | 19 |
-| `cron` | 228 | 615 | 504 | `chown` | 45 | | 90 |
+| `chown` | 45 | | 90 | | | | |
 
 What do the lines more do, and who here needs it? Where Plan 9 has no number, it has no such program, and [its table](../REFERENCES.md#plan-9-by-the-same-people) says what they do in its place. This names the others, longest beside v7's first:
 

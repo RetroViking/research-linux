@@ -17,8 +17,10 @@ def say(*a):
 	wrong += 1
 	print(*a)
 
-for c in glob.glob('cmd/sbase/src/*.c') + glob.glob('cmd/*/*.c'):
-	n, t = os.path.basename(c)[:-2], open(c).read()
+# ours, where sbase has one of the same name
+for n, c in {os.path.basename(c)[:-2]: c for c in
+		glob.glob('cmd/sbase/src/*.c') + glob.glob('cmd/*/*.c')}.items():
+	t = open(c).read()
 	page = text.get(n + '.1') or text.get(n + '.8')
 	if not page or 'ARGBEGIN' not in t:
 		continue

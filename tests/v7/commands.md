@@ -92,7 +92,7 @@ What a page leaves in doubt, v7 itself answers: `./ask 'expr length abcde' who` 
 | tar | one of `r x t u c`, with `v w f b l m` | `z`, `C`, `-` before the key is not needed |
 | time | `command` | `-p` |
 | at | `time [day] [file]` | |
-| cron | six fields. Sunday is 7 in its page, but 0 in its source. What follows a `%` is the job's input, says its page, but v7 itself ran it as more commands (asked 2027-01-01). In ours a `%` is a character like any other, as `date +%d` needs it | `*/5`, names, `#` |
+| cron | six fields. Sunday is 7 in its page, but 0 in its source. What follows a `%` is the job's input, says its page, but v7 itself ran it as more commands (asked 2027-01-01). In ours a `%` is a character like any other, as `date +%d` needs it | `*/5`, `#` |
 
 **What v7 took, and ours takes otherwise.** All that its pages give works here, beside POSIX's: 155 of these forms were run on both on 2026-12-24, and since 2027-01-01 v7 itself judges the forms that only it has, in hundreds of random calls (`../compare/commands ways`). Where nobody loses anything, v7's way was taken that day: `grep -s`, `date`'s order, `ls -g`, `uniq -c`, `wc -cl`, `ps` with the arguments, a `tr` without its second set, and a `basename` of a name that begins with `-`. What follows stays, each for its reason. At the user's word:
 
