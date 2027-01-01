@@ -531,15 +531,17 @@ arguments the tests, if not all. Run it after a change to that program, and try 
 ## The lessons
 
 `learn/try` types to each lesson of `cmd/learn` a wrong answer, and then the right one, which is in
-`learn/answers`, as a student would. It also goes through the courses, and tries interrupts and a
-window that closes. It takes some five seconds, and prints what is wrong, and a count. Run it after a
-change to `learn`, to its lessons, or to what they teach: `ed`, sbase, `dash`. A new lesson needs its
-answer. `learn/try 'editor 9.1a'` tries one.
+`learn/answers`, as a student would. That of a lesson on C is the program that it prints itself once it
+is passed. `learn/try` also goes through the courses, and tries interrupts and a window that closes. It
+takes some fifteen seconds, and prints what is wrong, and a count. Run it after a change to `learn`, to
+its lessons, or to what they teach: `ed`, sbase, `dash`, `cc`. A new lesson needs its answer.
+`learn/try 'editor 9.1a'` tries one.
 
 `git diff 'HEAD^{/^learn.s lessons, to the byte}' -- ../cmd/learn/lib` shows what in the lessons is not
-v7's. On its first day, 2026-12-26, v7's own `learn` got the same answers, and refused eleven: three
-that nobody could pass there, two that we had changed, and six where its commands answer otherwise, or
-the lesson before had left files.
+v7's, and with `course in C` in the place of `lessons`, what is not in those on C. On 2026-12-26 v7's own
+`learn` got the answers of the other three courses, and refused eleven: three that nobody could pass
+there, two that we had changed, and six where its commands answer otherwise, or the lesson before had
+left files.
 
 ## Comparing the disk with hier(7)
 

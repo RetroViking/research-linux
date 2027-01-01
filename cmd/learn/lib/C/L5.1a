@@ -3,24 +3,25 @@
 Write a program that copies exactly three characters
 from its input to its output.
 When compiled and tested, type ready.
-#once #create Ref
+#create Ref
 XY
-#once #create z1
+#create z1
 XY
 marks the spot.
 #user
-a.out <z1 >z2
-#cmp z2 Ref
+./a.out <z1 >z2
+cmp -s z2 Ref
 #succeed
 /* Here is one possible solution */
 
-main()
+#include <stdio.h>
+
+int main()
 {
 	putchar(getchar());
 	putchar(getchar());
 	putchar(getchar());
 }
-#log
 #next
 5.1b 10
 5.2a 5

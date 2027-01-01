@@ -6,7 +6,7 @@ Note that all that is wanted is the total number of
 five letter words - nothing was said about distinct
 words.  Just count the number of times exactly five
 characters appear between spaces.
-#once #create Ref
+#create Ref
 This is a passage of text which contains
 exactly twelve words of five letters.
 Words may appear at the start or at the final
@@ -14,17 +14,18 @@ part of a line.  Other words show up in
 the middle.  Avoid counting seven or eight letters
 but every five must be noted.
 #user
-a.out <Ref >xxx
+./a.out <Ref >xxx
 grep 12 xxx >/dev/null
 #succeed
 /*	one way to count five letter words */
- #include <stdio.h>
 
-main()
+#include <stdio.h>
+
+int main()
 {
 	int since, wdnum, c;
 
-	since = 0;
+	since = wdnum = 0;
 	while ((c=getchar()) != EOF) {
 		if (c == ' ' || c == '\t' || c == '\n') {
 			if (since == 5)
@@ -36,6 +37,5 @@ main()
 	}
 	printf("%d\n", wdnum);
 }
-#log
 #next
 15.1a 10

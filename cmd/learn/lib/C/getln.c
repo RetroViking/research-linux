@@ -1,8 +1,6 @@
 #include <stdio.h>
 
-getline(s, lim)	/* get line into s, return length */
-char s[];
-int lim;
+int getln(char s[], int lim)	/* get line into s, return length */
 {
 	int c, i;
 

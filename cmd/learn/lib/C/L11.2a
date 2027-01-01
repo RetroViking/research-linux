@@ -8,22 +8,29 @@ the program 'x' to be compiled now.
 There is a file in this directory named "getnum.o"
 that contains a subroutine "getnum" that will read digits
 from the standard input, convert them to binary, and
-return an integer value.
+return an integer value.  Declare it before main, as
+
+int getnum();
 
 Write a program which reads an integer and prints
 it back in octal.  Compile and test as usual.
-#once #create Ref
+#create Ref
 254
-#once cp %s/getnum.o .
+#
+cc -c $d/getnum.c
 #user
-a.out <Ref >test
+./a.out <Ref >test
 grep 376 test >/dev/null
 #succeed
 /*	One way: */
 
-main() {
+#include <stdio.h>
+
+int getnum();
+
+int main()
+{
 	printf("%o\n", getnum());
 }
-#log
 #next
 11.1a 10

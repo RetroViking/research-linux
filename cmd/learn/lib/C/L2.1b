@@ -7,15 +7,16 @@ it.  Please do the computation with the program -
 if you do it by hand, I'll give you credit for the
 work, but it's just stupid.
 #user
-a.out >test
+./a.out >test
 grep 4751 test >/dev/null
 #succeed
 /* Here is one possible solution */
 
-main()
+#include <stdio.h>
+
+int main()
 {
 	printf("%d\n", 23 + 197 + 23*197);
 }
-#log
 #next
 2.1c 10

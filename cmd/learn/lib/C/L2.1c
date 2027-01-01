@@ -5,12 +5,9 @@ What value is printed by this printf statement?
 	printf("%.3f", 3.141592654);
 
 Type "answer XXX", where XXX is the value.
-#copyin
 #user
-#uncopyin
 #match 3.142
 #fail
 Remember about rounding?
-#log
 #next
 2.1d 10

@@ -12,7 +12,7 @@ one of the following messages:
 anything else	eh?
 Leave the routine on errmess.c, compiled and tested
 as usual.  Then type "ready".
-#once #create Ref
+#create Ref
 eh?
 eh?
 I give up.
@@ -20,23 +20,28 @@ fatal error
 bad syntax error
 syntax error
 ?
-#once #create tzaqc.c
-main()
+#create tzaqc.c
+void errmess(int n);
+
+int main()
 {
-	errmess (23069);
-	errmess (-2000);
-	errmess (5);
-	errmess (4);
-	errmess (3);
-	errmess (2);
-	errmess (1);
+	errmess(23069);
+	errmess(-2000);
+	errmess(5);
+	errmess(4);
+	errmess(3);
+	errmess(2);
+	errmess(1);
 }
 #user
-cc tzaqc.c errmess.o
-a.out >xxx
-#cmp Ref xxx
+cc tzaqc.c errmess.c
+./a.out >xxx
+cmp -s Ref xxx
 #succeed
 /*  a possible solution */
+
+#include <stdio.h>
+
 char *message[] = {
 	"eh?",
 	"?",
@@ -44,13 +49,13 @@ char *message[] = {
 	"bad syntax error",
 	"fatal error",
 	"I give up.",
-	};
-errmess(n)
+};
+
+void errmess(int n)
 {
 	if (n < 0 || n > 5)
 		n = 0;
 	printf("%s\n", message[n]);
 }
-#log
 #next
 41.1a 10

@@ -10,44 +10,54 @@ Name your routine myexp(), not exp().  You can test it, then,
 by comparing it with the system routine as well as by
 comparing it with tables.  Leave it on file
 myexp.c, and then type "ready".
-#once #create reldif.c
-double reldif(a,b)
- double a,b;
+#create reldif.c
+double reldif(double a, double b)
 {
-double c,d;
-if (a==0. && b==0.) return(0.);
-c = a>0 ? a : -a;
-d = b>0 ? b : -b;
-c = c>d ? c : d;
-return( (a-b)/c );
+	double c, d;
+
+	if (a==0. && b==0.)
+		return(0.);
+	c = a>0 ? a : -a;
+	d = b>0 ? b : -b;
+	c = c>d ? c : d;
+	d = (a-b)/c;
+	return(d>0 ? d : -d);
 }
-#once #create tzaqc.c
-main()
+#create tzaqc.c
+#include <math.h>
+#include <stdio.h>
+
+double myexp(double x);
+double reldif(double a, double b);
+
+int main()
 {
-double x,y, log(), myexp(), reldif();
-for(x=1.; x<5.; x=+ 0.2)
-  {
-  y = myexp(x);
- if (reldif(x, log(y)) >1.e-5) return(1);
-  }
-return(0);
+	double x;
+
+	for (x=1.; x<5.; x += 0.2)
+		if (reldif(x, log(myexp(x))) > 1.e-5)
+			return(1);
+	return(0);
 }
-exp()
+
+double exp(double x)
 {
-printf("Cheat! you called the system routine\n");
-return(1.2);
+	printf("Cheat! you called the system routine\n");
+	return(1.2);
 }
 #user
-cc tzaqc.c myexp.o reldif.c
-a.out
+cc tzaqc.c myexp.c reldif.c
+./a.out
 #succeed
 /* one way */
-double myexp(x)
-double x;
+
+double dabs(double x);
+
+double myexp(double x)
 {
-	double term, sum, dabs();
+	double term, sum;
 	int n;
-	
+
 	term = sum = 1.0;
 	n = 1;
 	while (dabs(term) > dabs(sum)/1.e8) {
@@ -57,11 +67,9 @@ double x;
 	return(sum);
 }
 
-double dabs(x)
-double x;
+double dabs(double x)
 {
 	return(x>0 ? x : -x);
 }
-#log
 #next
 50.1a 10

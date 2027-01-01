@@ -8,28 +8,37 @@ the program 'x' to be compiled now.
 
 The file "getnum.o" contains a subroutine "getnum" which
 reads an integer and returns its value.
+Declare it before main, as
+
+int getnum();
+
 Write a program which reads a number and decides
 whether or not it is a multiple of 23.  If so print
 "yes" and otherwise print "no".
 Compile and test; then type "ready".
-#once #create Ref1
+#create Ref1
 23000
-#once #create Ref2
+#create Ref2
 23001
-#once cp %s/getnum.o .
+#
+cc -c $d/getnum.c
 #user
-a.out <Ref1 >z1
-a.out <Ref2 >z2
+./a.out <Ref1 >z1
+./a.out <Ref2 >z2
 grep yes z1 >/dev/null && grep no z2 >/dev/null
 #succeed
 /*	One way: */
 
-main() {
+#include <stdio.h>
+
+int getnum();
+
+int main()
+{
 	if (getnum()%23 == 0)
 		printf("yes\n");
 	else
 		printf("no\n");
 }
-#log
 #next
 12.1a 10

@@ -3,16 +3,17 @@
 The program in Ref.c has an error in it.
 Find it, fix it, and run it.
 Then type ready.
-#once #create Ref.c
-main()
+#create Ref.c
+#include <stdio.h>
+
+int main()
 {
 	printf("hello\");
 }
-#once #create Ref
+#create Ref
 hello
 #user
-a.out >x
-#cmp x Ref
-#log
+./a.out >x
+cmp -s x Ref
 #next
 1.1d 10

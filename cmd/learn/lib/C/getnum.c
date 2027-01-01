@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-getnum()
+int getnum()
 {
 	int c, n;
 

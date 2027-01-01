@@ -6,7 +6,7 @@ Celsius that prints from 0 to 300
 degrees in steps of 20.
 Modify it to print from 300 down to 0
 in steps of 50. Type ready when you're done.
-#once #create Ref
+#create Ref
  300  148.9
  250  121.1
  200   93.3
@@ -14,10 +14,12 @@ in steps of 50. Type ready when you're done.
  100   37.8
   50   10.0
    0  -17.8
-#once #create Ref.c
-/* print Fahrenheit-Celsius table 
+#create Ref.c
+/* print Fahrenheit-Celsius table
 	for f = 0, 20, ..., 300 */
-main()
+#include <stdio.h>
+
+int main()
 {
 	int lower, upper, step;
 	float fahr, celsius;
@@ -34,12 +36,14 @@ main()
 	}
 }
 #user
-a.out >x
-#cmp Ref x
+./a.out >x
+cmp -s Ref x
 #succeed
-Here's our solution:
+/* Here's our solution: */
 
-main()	/* Fahrenheit-Celsius 300 ... 0 by 50 */
+#include <stdio.h>
+
+int main()	/* Fahrenheit-Celsius 300 ... 0 by 50 */
 {
 	int lower, upper, step;
 	float fahr;
@@ -51,6 +55,5 @@ main()	/* Fahrenheit-Celsius 300 ... 0 by 50 */
 	for (fahr = upper; fahr >= lower; fahr = fahr - step)
 		printf("%4.0f %6.1f\n", fahr, (5.0/9.0) * (fahr-32.0));
 }
-#log
 #next
 3.1b 10

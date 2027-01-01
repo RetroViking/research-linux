@@ -3,7 +3,7 @@ Write a program which reads a file with lines of up
 to 200 characters and shortens them to 60 characters
 by throwing away any characters past the first 60.
 Compile and test it; then type "ready".
-#once #create Ref
+#create Ref
 hoboken harrison newark roseville avenue grove street
 east orange brick church orange highland avenue east orange 
 mountain station south orange maplewood millburn short hills
@@ -12,7 +12,7 @@ new providence murray hill berkeley heights
 
 gillette stirling millingon lyons basking ridgexxxxxxxxxxxxx
 bernardsville far hills peapack gladstone
-#once #create badin
+#create badin
 hoboken harrison newark roseville avenue grove street
 east orange brick church orange highland avenue east orange brick church orange highland avenue east orange brick church orange highland avenue
 mountain station south orange maplewood millburn short hills
@@ -22,13 +22,14 @@ new providence murray hill berkeley heights
 gillette stirling millingon lyons basking ridgexxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 bernardsville far hills peapack gladstone
 #user
-a.out <badin >xxx
-#cmp Ref xxx
+./a.out <badin >xxx
+cmp -s Ref xxx
 #succeed
 /*	one way to do this */
- #include <stdio.h>
 
-main()
+#include <stdio.h>
+
+int main()
 {
 	char line[61];
 	int c, k;
@@ -46,9 +47,8 @@ main()
 }
 
 /* Note that this version works regardless of
-how long the lines are.  If you use getline,
+how long the lines are.  If you use getln,
 is the same thing true??
- */
-#log
+*/
 #next
 16.2b 10

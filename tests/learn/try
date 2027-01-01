@@ -15,6 +15,19 @@ for l in open(here + '/answers'):
 	else:
 		k = l.strip()
 		answers[k] = ''
+# what a lesson on C prints as right, typed: a main program, or the function
+# that its check compiles, with what the lesson brings
+for f in os.listdir(T + '/C'):
+	text = open(T + '/C/' + f).read()
+	code = re.search(r'\n#succeed\n(.*?\n)#(fail|next)', text, re.S)
+	if code and 'C ' + f[1:] not in answers:
+		ours = re.search(r'\ncc tzaqc\.c (\w+)', text)
+		lib = re.search(r'\n(cc -c|cp) \$d/(\w+)', text)
+		cc = 'cc -c %s.c' % ours[1] if ours else 'cc x.c'
+		if lib:
+			cc += ' %s.%s' % (lib[2], 'oc'[lib[1] == 'cp'])
+		answers['C ' + f[1:]] = 'ed %s.c\na\n%s.\nw\nq\n%s\nready\n' % (
+			ours[1] if ours else 'x', code[1], cc)
 # leaving ed is all that these ask
 idle = {'editor 3.1a', 'editor 3.1b'}
 # what runs with & ignores ^C, and so would all it starts
@@ -44,7 +57,7 @@ class Learn:
 	def say(self, s):
 		os.write(self.fd, s.encode())
 	def until(self, *want):
-		end = time.time() + 5
+		end = time.time() + 20
 		while time.time() < end:
 			for w in want:
 				m = re.search(w, self.out)
@@ -118,7 +131,8 @@ def walk(c, speed, bad=0, skip=False):
 
 # a course of its own, T/n, of these lessons, one after the other
 def chain(n, ks):
-	os.mkdir('%s/%d' % (T, n))
+	shutil.copytree(T + '/C', '%s/%d' % (T, n),
+		ignore=shutil.ignore_patterns('L*'))
 	names = [k.replace(' ', '') for k in ks]
 	open('%s/%d/L0' % (T, n), 'w').write('#next\n' + names[0] + '\n')
 	for k, name, then in zip(ks, names, names[1:] + ['']):
@@ -160,9 +174,9 @@ n = min(4, len(names))
 work = [(chain, i, names[i*len(names)//n:(i+1)*len(names)//n])
 	for i in range(n)]
 if not sys.argv[1:]:
-	for c in 'files', 'editor', 'morefiles':
+	for c in 'files', 'editor', 'morefiles', 'C':
 		after = {f[1:]: [x[0] for x in lesson(c, f[1:])[1]]
-			for f in os.listdir(T + '/' + c)}
+			for f in os.listdir(T + '/' + c) if f[0] == 'L'}
 		ls, led = {*after}, {'0'}.union(*after.values())
 		ok('%s: no list leads to these, or they are not there: %s' %
 			(c, ls ^ led), ls == led)

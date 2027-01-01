@@ -494,7 +494,7 @@ It runs on the installation disk of Arch Linux, which knows the hardware.
 
 After the installation:
 
-- **Type `learn`**, if these commands are new to you. It teaches files, the editor `ed` and pipes,
+- **Type `learn`**, if these commands are new to you. It teaches files, the editor `ed`, pipes and C,
   a small step at a time: it explains, you do it, and it checks.
 - **Read what `install` said.** It names on the screen each package that failed: run
   `makeall <name>`. If it was mesa, X works, but slowly, as your graphics card has no driver.

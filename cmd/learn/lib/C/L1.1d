@@ -8,18 +8,20 @@ A quote is \"
 A backslash is \\
 
 Compile it, test it, then type ready.
-#once #create Ref
+#create Ref
 A tab is \t
 A backspace is \b
 A quote is \"
 A backslash is \\
 #user
-a.out >x
-#cmp x Ref
+./a.out >x
+cmp -s x Ref
 #succeed
-One solution:
+/* One solution: */
 
-main()
+#include <stdio.h>
+
+int main()
 {
 	printf("A tab is \\t\n");
 	printf("A backspace is \\b\n");
@@ -28,6 +30,5 @@ main()
 }
 #fail
 Watch out for those backslashes.
-#log
 #next
 1.1e 10

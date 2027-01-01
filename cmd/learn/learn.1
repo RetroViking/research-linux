@@ -32,9 +32,11 @@ The subjects are
 .IR editor ,
 which is
 .IR ed (1);
-and
 .IR morefiles ,
-which goes on to grep, pr, wc, tail and pipes.
+which goes on to grep, pr, wc, tail and pipes;
+and
+.IR C ,
+the language that the system is written in.
 .PP
 A lesson explains something and gives you a task.
 Type commands until it is done, and then `ready',
@@ -54,7 +56,8 @@ A subject is a directory of /usr/lib/learn,
 and lesson 3.1a is the file L3.1a in it.
 .I Learn
 makes an empty directory, and does there what the lesson says, line by line.
-A line that begins with # is one of these words.
+A line that begins with # is one of these words,
+or text, as #include and #define are.
 The text of a word is the lines after it, up to the next #.
 .TP
 .B #print
@@ -98,7 +101,8 @@ and the speed that it is for.
 It must not lead back to a lesson before it.
 L0 has only this, and the last lesson of a course has none.
 .PP
-Any other line is a command of the shell.
+Any other line is a command of the shell,
+where $d is the directory of the subject.
 The lesson is passed if the last one succeeds:
 .PP
 .nf
@@ -136,8 +140,8 @@ also makes possible baffling mistakes.
 Each command has a shell of its own, so cd is not allowed,
 and a command must fit on one line.
 .br
-The lessons are v7's, corrected where this system answers otherwise.
-Those on troff's macros, on eqn and on C are not here:
-the first waits for its answers to be tried with
-.IR nroff (1),
-there is no eqn, and the last was never finished.
+The lessons are v7's, corrected where this system, or the C of today, is otherwise.
+It had two subjects more, which are not here: the macros of
+.IR ms (7),
+and
+.IR eqn (1).

@@ -3,10 +3,16 @@
 Write a program that removes trailing blanks
 and tabs from each line of input, and deletes
 entirely blank lines.  To make your job easier,
-you can use the function getline; its source
-is in getline.c.
-Type read when you are done.
-#once #create Ref
+you can use the function getln; its source
+is in getln.c.  Declare it before main:
+
+int getln(char s[], int lim);
+
+and name both files to cc: cc x.c getln.c
+(The book calls it getline, but that is now the name
+of another function, in the C library.)
+Type ready when you are done.
+#create Ref
   This  file  contains
 some trailing     		
 blanks 
@@ -16,18 +22,38 @@ and tabs
 	
  	 
 and some empty lines.
-#once #create Ref1
+#create Ref1
   This  file  contains
 some trailing
 blanks
 and tabs
 and some empty lines.
-#once cp %s/getline.c .
+#
+cp $d/getln.c .
 #user
-a.out <Ref >test
-#cmp test Ref1
+./a.out <Ref >test
+cmp -s test Ref1
 #succeed
-No answer yet - sorry.
-#log
+/* One way: */
+
+#include <stdio.h>
+
+int getln(char s[], int lim);
+
+int main()
+{
+	char line[500];
+	int n;
+
+	while ((n = getln(line, 500)) > 0) {
+		while (n > 0 && (line[n-1] == ' ' || line[n-1] == '\t'
+		 || line[n-1] == '\n'))
+			n--;
+		line[n] = '\0';
+		if (n > 0)
+			printf("%s\n", line);
+	}
+}
 #next
-10 10
+11.1a 10
+11.2a 5

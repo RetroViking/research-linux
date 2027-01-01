@@ -5,38 +5,54 @@ you can put different routines on different files.  Write
 a function "length(s)" which if given a character array argument
 "s" returns the length of that string.
 Put this on a file named "length.c", and leave
-the object file in "length.o".
-Write the main program for
-testing this somewhere else.  Type "ready" when you have compiled
+the object file in "length.o", as
+
+  cc -c length.c
+
+does.  Write the main program for
+testing this somewhere else, and declare there
+
+int length(char *s);
+
+before main.  Type "ready" when you have compiled
 and tested your program and are happy with it.
-#once #create Ref
+#create Ref
 This file contains several lines of quite different lengths.
 
 You should get
 all of them exactly
 r
 right.
-#once #create answer
+#create answer
 60
 0
 14
 19
 1
 6
-#once #create tzaqc.c
-main() {
+#create tzaqc.c
+#include <stdio.h>
+#include <string.h>
+
+int length(char *s);
+
+int main()
+{
 	char s[200];
-	while (gets(s))
+
+	while (fgets(s, 200, stdin)) {
+		*strchr(s, '\n') = '\0';
 		printf("%d\n", length(s));
+	}
 }
 #user
-cc tzaqc.c length.c 
-a.out <Ref >value
-#cmp value answer
+cc tzaqc.c length.o
+./a.out <Ref >value
+cmp -s value answer
 #succeed
 /*	 one way */
-length(s)
-char *s;
+
+int length(char *s)
 {
 	int k;
 
@@ -44,6 +60,5 @@ char *s;
 		;
 	return(k);
 }
-#log
 #next
 19.1a 10

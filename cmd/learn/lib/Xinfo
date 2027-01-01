@@ -1,6 +1,7 @@
 files - basic file handling commands
 editor - text editor; must know about files first.
 morefiles - more on file manipulations and other useful stuff
+C - writing programs in the C language;  must know editor
 
 This is probably the proper order, but after you
 have the "files" course and know the basics of "editor",

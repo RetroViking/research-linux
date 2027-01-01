@@ -3,19 +3,25 @@ Write a program which reads two numbers and
 prints the larger one in decimal. Use the same
 "getnum" subroutine.  Compile, test and type
 "ready" as usual.
-#once #create Ref1
+#create Ref1
 14039 89
-#once #create Ref2
+#create Ref2
 20022 23001
-#once cp %s/getnum.o .
+#
+cc -c $d/getnum.c
 #user
-a.out <Ref1 >x1
-a.out <Ref2 >x2
+./a.out <Ref1 >x1
+./a.out <Ref2 >x2
 grep 14039 x1 >/dev/null && grep 23001 x2 >/dev/null
 #succeed
 /*	One way: */
 
-main() {
+#include <stdio.h>
+
+int getnum();
+
+int main()
+{
 	int n1, n2;
 
 	n1 = getnum();
@@ -30,6 +36,5 @@ main() {
 	else
 		printf("%d\n", n2);
  */
-#log
 #next
 12.1b 10

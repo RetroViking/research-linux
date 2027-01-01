@@ -11,7 +11,11 @@ disk = os.environ.get('DISK') or \
 if not os.path.exists(disk):
 	sys.exit('ask: no disk at ' + disk)
 wait = int(os.environ.get('WAIT', 10))
+# however it ends: the disk is 174 MB, in memory
+for s in signal.SIGHUP, signal.SIGTERM:
+	signal.signal(s, lambda *_: sys.exit(1))
 d = tempfile.mkdtemp()
+atexit.register(shutil.rmtree, d)
 shutil.copy(disk, d + '/disk')
 with open(d + '/ini', 'w') as f:
 	f.write('set cpu 11/70\nset cpu 2M\nset rp0 rp06\n'
@@ -31,14 +35,8 @@ pid, tty = pty.fork()
 if pid == 0:
 	os.chdir(d)
 	os.execv('/bin/pdp11', ['pdp11', 'ini'])
+atexit.register(os.kill, pid, 9)
 out, pos = b'', 0
-
-# however it ends: the disk is 174 MB, in memory
-signal.signal(signal.SIGTERM, lambda *_: sys.exit(1))
-@atexit.register
-def end():
-	os.kill(pid, 9)
-	shutil.rmtree(d)
 
 # what came before w, looked for after the last one found
 def until(w, wait=wait):

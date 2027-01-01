@@ -11,16 +11,17 @@ big	if the number is >100 and <=1000
 huge	if the number is >1000.
 
 Type "ready" when you're done.
-#once cp %s/getnum.o .
-#once cp %s/getnum.c .
-#once #create Ref
+#
+cc -c $d/getnum.c
+cp $d/getnum.c .
+#create Ref
 1001
 1000
 999
 101
 100
 1
-#once #create Ref1
+#create Ref1
 huge
 big
 big
@@ -28,12 +29,17 @@ big
 small
 small
 #user
-a.out <Ref >test
-#cmp Ref1 test
+./a.out <Ref >test
+cmp -s Ref1 test
 #succeed
 /* One way:*/
 
-main() {
+#include <stdio.h>
+
+int getnum();
+
+int main()
+{
 	int n;
 
 	while ((n = getnum()) >= 0)
@@ -54,7 +60,6 @@ main() {
 	Also it's a good idea to indent the else-if's
 	exactly the way they are here; otherwise
 	you'll lose track of what's going on.
-**/
-#log
+*/
 #next
 13.1a 10

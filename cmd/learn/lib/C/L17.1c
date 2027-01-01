@@ -6,7 +6,7 @@ Start with the pair 1,1).
 Print each number on a separate line as a five digit
 number (remember %3d in printf? %5d does five digits).
 Compile and test your program; then type "ready".
-#once #create Ref
+#create Ref
     2
     3
     5
@@ -28,11 +28,13 @@ Compile and test your program; then type "ready".
 10946
 17711
 #user
-a.out >xxx
-#cmp xxx Ref
+./a.out >xxx
+cmp -s xxx Ref
 #succeed
 /*	 one way */
-main()
+#include <stdio.h>
+
+int main()
 {
 	int f1, f2, t, count;
 
@@ -45,6 +47,5 @@ main()
 		printf("%5d\n", t);
 	}
 }
-#log
 #next
 18.1a 10

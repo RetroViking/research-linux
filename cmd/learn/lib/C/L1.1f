@@ -5,15 +5,16 @@ the value of the character 'X' in
 octal.  Compile it and run it.
 Then type ready.
 #user
-a.out >test
+./a.out >test
 grep 130 test >/dev/null
 #succeed
-A possible solution:
+/* A possible solution: */
 
-main()
+#include <stdio.h>
+
+int main()
 {
 	printf("%o\n", 'X');
 }
-#log
 #next
 2.1a 10

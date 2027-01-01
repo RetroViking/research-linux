@@ -1,35 +1,29 @@
 #print
 Write a program that counts the blanks, tabs, and newlines
-in its input, and prints the total.  Don't forget to
-define the value of EOF at the beginning of your program.
-The best way is to add
+in its input, and prints the total.  At the end of its input
+getchar returns EOF, whose value is defined in stdio.h: so
+don't forget
 
- #include <stdio.h>
+#include <stdio.h>
 
 as the first line of your program.
-The must____ be in column 1.
-(See page 143 of the C book.)
-You may also have to say
-
-cc name.c -lS
-
-to compile the program.
-#once #create Ref
+(See section 7.1 of the C book.)
+#create Ref
 This is some junk that
 contains
 	blanks
 	tabs
 	and newlines.
 #user
-a.out <Ref >test1
-a.out </dev/null >test2
+./a.out <Ref >test1
+./a.out </dev/null >test2
 grep 13 test1 >/dev/null && grep 0 test2 >/dev/null
 #succeed
-One possible solution:
+/* One possible solution: */
 
- #include <stdio.h>
+#include <stdio.h>
 
-main()
+int main()
 {
 	int n, c;
 
@@ -40,9 +34,8 @@ main()
 	printf("%d\n", n);
 }
 
-This program won't work on huge files, because an int
-isn't big enough.
-#log
+/* This program won't work on huge files, because an int
+isn't big enough. */
 #next
 5.1e 10
 5.2e 5

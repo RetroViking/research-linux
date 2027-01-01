@@ -7,7 +7,7 @@ heading at the top:
 Fahrenheit-Celsius Conversion
   F:     C:
 Type ready when you're satisfied.
-#once #create Ref
+#create Ref
 Fahrenheit-Celsius Conversion
   F:     C:
    0  -17.8
@@ -26,10 +26,12 @@ Fahrenheit-Celsius Conversion
  260  126.7
  280  137.8
  300  148.9
-#once #create Ref.c
-/* print Fahrenheit-Celsius table 
+#create Ref.c
+/* print Fahrenheit-Celsius table
 	for f = 0, 20, ..., 300 */
-main()
+#include <stdio.h>
+
+int main()
 {
 	int lower, upper, step;
 	float fahr, celsius;
@@ -46,10 +48,9 @@ main()
 	}
 }
 #user
-a.out >x
-#cmp Ref x
+./a.out >x
+cmp -s Ref x
 #fail
 Make sure you get the spacing right.
-#log
 #next
 2.1b 10

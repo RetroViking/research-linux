@@ -3,15 +3,20 @@ Using the "getnum" routine on "getnum.o", write a program
 that reads a list of positive numbers and prints their sum.  Stop reading
 numbers when "getnum" returns a negative or zero value.
 Compile and test your program; then type "ready".
-#once #create Ref
+#create Ref
 5 43 293 400 75 832 903 33
-#once cp %s/getnum.o .
+#
+cc -c $d/getnum.c
 #user
-a.out <Ref >xxx
+./a.out <Ref >xxx
 grep 2584 xxx >/dev/null
 #succeed
-/* Read numbers and count */
-main()
+/* Read numbers and add them up */
+#include <stdio.h>
+
+int getnum();
+
+int main()
 {
 	int s, n;
 
@@ -20,7 +25,6 @@ main()
 		s += n;
 	printf("Sum is %d\n", s);
 }
-#log
 #next
 14.2b 5
 15.1a 10

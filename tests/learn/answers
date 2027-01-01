@@ -1783,3 +1783,49 @@ editor 74.1a
 	w
 	q
 	ready
+C 0.1a
+	yes
+C 1.1a
+	ed x.c
+	a
+	#include <stdio.h>
+	
+	int main()
+	{
+		printf("hello\n");
+	}
+	.
+	w
+	q
+	cc x.c
+	./a.out
+	ready
+C 1.1c
+	ed Ref.c
+	/hello/s/\\/&n/
+	w
+	q
+	cc Ref.c
+	ready
+C 1.1e
+	answer "#@"
+C 2.1a
+	ed Ref.c
+	/lower = 0/i
+		printf("Fahrenheit-Celsius Conversion\n");
+		printf("  F:     C:\n");
+	.
+	w
+	q
+	cc Ref.c
+	ready
+C 2.1c
+	answer 3.142
+C 2.1d
+	answer %3.1f
+C 2.1e
+	yes
+C 3.1b
+	answer 12
+C 4.1a
+	no

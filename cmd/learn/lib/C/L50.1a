@@ -7,7 +7,7 @@ not more than 500 distinct words appear in the file.
 By the way, the file has been distorted so that
 the most frequent word is NOT 'the' - don't try to cheat.
 Compile and test your program.
-#once #create Ref
+#create Ref
 I cat sat silent some time, then turned to Harris and said:
 ``My cat mind is made up.''
 Something cat in my tone struck him; and when he glanced
@@ -59,87 +59,36 @@ point cat of numbers and spectacular effect, it was the most
 imposing cat expedition that had ever marched from Zermatt.
 I cat commanded the chief guide to arrange the men and
 #user
-a.out <Ref >xxx
+./a.out <Ref >xxx
 grep cat xxx >/dev/null
 #succeed
- # define SIZE 499
- # define CSIZE 2500
-struct word {char *spell; int occur;} wordv[SIZE];
-char cspace[CSIZE];
-char *cstore cspace;
-main ()
+/* One way: a list of the words, looked through from its
+   start for each word.  For a longer file, section 6.6 of
+   the C book has a faster one. */
+
+#include <stdio.h>
+#include <string.h>
+
+struct word {
+	char spell[50];
+	int occur;
+} wordv[501];	/* one more, so that the last is always empty */
+
+int main()
 {
-char nword[25], *cp, *wd;
-int k, max;
-struct word *p;
-while (getword(nword) != 0)
-	{
-	p = wordv+ hshsearch(nword);
-	if (p->occur != 0)
+	char w[50];
+	struct word *p, *max;
+
+	while (scanf("%49s", w) == 1) {
+		for (p = wordv; p->occur > 0 && strcmp(p->spell, w) != 0; p++)
+			;
+		strcpy(p->spell, w);
 		p->occur++;
-	else
-		{
-		p->spell = cstore;
-		p->occur = 1;
-		cp = nword;
-		while (*cstore++ = *cp++);
-		}
 	}
-max=0;
-wd ="";
-for(p=wordv; p<wordv+SIZE; p++)
-	if (p->occur>max)
-		{
-		max=p->occur;
-		wd = p->spell;
-		}
-printf("The word '%s' occurred %d times\n", wd, max);
+	max = wordv;
+	for (p = wordv; p->occur > 0; p++)
+		if (p->occur > max->occur)
+			max = p;
+	printf("The word '%s' occurred %d times\n", max->spell, max->occur);
 }
-getword(s)
-	char *s;
-{
-	int c;
-	while ((c=getchar()) ==  ' ' || c ==  '\n');
-	if (c==0) return(0);
-	*s++ = c;
-	while ( (c = getchar()) != '\n' && c != ' ')
-		if (c == 0)
-			return(0);
-		else *s++ = c;
-	*s = 0;
-	return(1);
-	}
-hshsearch (s)
-	char *s;
-	{
-	int k, k2, i;
-	char *p;
-	p = s;
-	k =0;
-	while (*s)
-		k = (*s++ + k + k<<5) & 077777;
-	k = k%SIZE;
-	k2 = (k >> 3) %SIZE;
-	if (k2 == 0) k2 = 17;
-	for (i=0; i<SIZE; i++)
-		{
-		if (wordv[k].occur == 0)
-			return(k);
-		if (comp(wordv[k].spell,p) == '=')
-			return(k);
-		k = (k+k2) % SIZE;
-		}
-	printf("hash table full\n");
-	exit();
-	}
-comp(s,t)
-	char *s, *t;
-{
-int c,d;
-while ( (c= *s++) == (d= *t++))
-	if (c==0)
-		return('=');
-return(c>d? '>': '<');
-}
-#log
 #next

@@ -1,10 +1,10 @@
 #print
 Does the # of a "#define" statement absolutely
 have to go in column 1?  Answer yes or no.
-#copyin
 #user
-#uncopyin
-#match yes
-#log
+#match no
+It had to until 1989, and people still put it there.
+#bad yes
+It had to until 1989.
 #next
 5.1a 10

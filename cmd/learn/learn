@@ -9,8 +9,9 @@ trap '' 1
 trap i=1 2
 
 : 'the lesson as a script, its texts here-documents up to the next #'
+: 'these letters begin our words, and not #include or #define'
 trans='
-	/^#[a-z]/i\
+	/^#[bcfmnpsu]/i\
 #
 	/^#next/q
 	s/^#print/cat <<\\#/

@@ -1,22 +1,27 @@
 #print
-Using the familar "getnum.o" routine
+Using the familiar "getnum.o" routine
 write a program that reads numbers one per line and determines
 for each if it is prime. Print "prime"
 for a prime number and "composite" for a non-prime number.
 Compile, test, and type "ready".
-#once #create Ref
+#create Ref
 10039
 17947
-#once #create Ref1
+#create Ref1
 prime
 composite
-#once cp %s/getnum.o .
+#
+cc -c $d/getnum.c
 #user
-a.out <Ref >x1
-#cmp x1 Ref1
+./a.out <Ref >x1
+cmp -s x1 Ref1
 #succeed
 /* A slow but sure prime-tester */
-main()
+#include <stdio.h>
+
+int getnum();
+
+int main()
 {
 	int p, i, comp;
 
@@ -33,6 +38,5 @@ main()
 			printf("prime\n");
 	}
 }
-#log
 #next
 15.1a 10

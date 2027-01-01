@@ -3,38 +3,35 @@ Write a function named "rev(s)" which reverses
 the string "s" in place. Name the file that contains
 the function "rev.c".
 When you're satisfied, type "ready".
-#once #create Ref
+#create Ref
 cbax0987654321
-#once #create tzaqc.c
-main(){
-	char *s1, *s2, *s3, *s4;
-	s1 = "abc";
-	s2 = "x";
-	s3 = "";
-	s4 = "1234567890";
+#create tzaqc.c
+#include <stdio.h>
+
+void rev(char *s);
+
+int main()
+{
+	char s1[] = "abc", s2[] = "x", s3[] = "", s4[] = "1234567890";
+
 	rev(s1);
 	rev(s2);
 	rev(s3);
 	rev(s4);
-	printf(s1);
-	printf(s2);
-	printf(s3);
-	printf(s4);
-	printf("\n");
+	printf("%s%s%s%s\n", s1, s2, s3, s4);
 }
 #user
-cc tzaqc.c rev.o
-a.out >value
-#cmp value Ref
+cc tzaqc.c rev.c
+./a.out >value
+cmp -s value Ref
 #succeed
-/* One way:*/
+/* One way: */
 
-rev (s)
-char *s;
+void rev(char *s)
 {
 	char *p;
 	int t;
-	
+
 	for (p=s; *p; p++)
 		;
 	for (p--; p > s; p--, s++) {
@@ -43,6 +40,5 @@ char *s;
 		*s = t;
 	}
 }
-#log
 #next
 32.1a 10
