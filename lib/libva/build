@@ -30,6 +30,7 @@ build() {
 	rm $I/lib/libdrm.a $I/lib/pkgconfig/libdrm.pc
 	unpack https://github.com/intel/intel-vaapi-driver/archive/*.tar.gz
 	(	cd intel-vaapi-driver-*
+		sed -i 's/libva-x11\.so/libva.so/' src/i965_output_dri.c
 		conf=-Dprefer_static=true
 		std
 	)
