@@ -36,7 +36,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 /dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
 ^du -[a-zA-Z]*[mcb]	du -m f	du has no -m, -c or -b: du -sk, du -sh
 ^(perl|strace|gdb|ss|netstat|lsof|script|gawk)( [^=]|$)	command -v perl || command -v strace || command -v ss	not here: awk for perl and gawk, /proc/net/tcp and /proc/PID/fd for ss and lsof, pty of python3 for script, tests/vain for strace; try gdb runs Alpine's, and so any other
-^/bin/sleep [0-9]*[.][0-9]	/bin/sleep 0.1	the system's sleep, which scripts run, takes whole seconds: xdotool sleep .1, or in bash read -rt .1 <> <(:)
+^/bin/sleep [0-9]*[.][0-9]	/bin/sleep 0.1	the system's sleep, which scripts run, takes whole seconds: xdo sleep .1, or in bash read -rt .1 <> <(:)
 ^/bin/grep (-[^ ]+ )*-[a-zA-Z]*[ABCPamorz]	/bin/grep -o a f	the system's grep, which doas, xargs, -exec and scripts run, has no -r -o -a -m -A -B -C -P: /usr/lib/build/grep has
 \nXvfb .* !~ -(auth|help|s|xkbdir)( |$)	test ! -f /usr/src/tests/hidden # `Xvfb :1`	. /usr/src/tests/hidden, first in the command, gives the rest of it a screen that nobody sees, a home of its own and no sound, and ends them with it; shot FILE is a picture
 ^([.] /usr/src/tests/hidden(.|\n)*\n)?cp .*home/local/.* "?(~|[$]HOME|/usr/[a-z]+)/local/(bin|etc|share)/ !~ hidden(.|\n)*(~|[$]HOME)/local/[a-z]+/$	cmp -s ~/local/etc/transadd /usr/src/home/local/etc/transadd # `cp /usr/src/home/local/etc/transadd ~/local/etc/`	the live ~/local has lines that the repo lacks, and cp has erased them twice: git diff HEAD -- home/local ':!home/local/etc/claude' | patch -V none -d ~/local -p3, and chmod 755 a new script

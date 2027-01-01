@@ -1,0 +1,2 @@
+deps=libX11
+conf=-lX11

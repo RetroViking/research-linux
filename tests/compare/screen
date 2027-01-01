@@ -22,7 +22,7 @@ do	(
 		esac
 		n=`expr $n + 1`
 		eval "$l" </dev/null >>log 2>&1
-		xdotool sleep ${W:-.15}
+		xdo sleep ${W:-.15}
 		shot $n.png
 		printf '%s\n' "`cat $n.png log | cksum` $n $l"
 		>log

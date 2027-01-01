@@ -1,0 +1,53 @@
+.TH XDO 1
+.SH NAME
+xdo \- type and click for you
+.SH SYNOPSIS
+.B xdo
+word ...
+.SH DESCRIPTION
+.I Xdo
+does one word after the other, as if you did it with the keyboard and the mouse:
+.TP
+.BI key " a b c"
+types these keys.
+A key has its name of X, as Return, F5 or XF86AudioPlay,
+and shift, ctrl, alt and super can stand before it, as in ctrl+shift+a.
+.BR Keydown " and " keyup
+do one half of it.
+.TP
+.BI type " text"
+types the text, in ASCII.
+.TP
+.BI "mousemove [\-\-window " w "] " "x y"
+puts the pointer there, on the screen or in window
+.IR w .
+.TP
+.BI "click [\-\-repeat " n "] " button
+presses a button of the mouse: 1 is the left one, 3 the right, 4 and 5 are the wheel.
+.BR Mousedown " and " mouseup
+do one half of it.
+.TP
+.BI "search [\-\-sync] [\-\-onlyvisible] \-\-class " name
+prints the number of each window of this class, as st or mpv.
+With \-\-sync it waits until there is one.
+.TP
+.BI windowfocus " w"
+gives window
+.I w
+the keyboard.
+.BI Windowsize " w x y"
+changes its size, and
+.BI getwindowname " w"
+prints its title.
+.TP
+.BI sleep " seconds"
+waits, also for a part of a second, as .2.
+.SH DIAGNOSTICS
+Exit status is 1 if search found nothing, or a key has no such name.
+.SH "SEE ALSO"
+xprop(1), menu(1)
+.SH BUGS
+What it types goes the way of the real keys.
+So a key that
+.IR dwm (1)
+has taken for itself does there what it always does.
