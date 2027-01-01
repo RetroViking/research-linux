@@ -285,7 +285,7 @@ size than 1366x768.
 
 ```
 . /usr/src/tests/hidden
-dwm & st -e man ls & xdotool sleep 1
+dwm & st -e man ls & xdo sleep 1
 shot /tmp/ls.png
 ```
 In the week to 2026-12-31 Claude had started such a screen by hand 181 times, each time by some eight lines from memory. 128 of
@@ -297,11 +297,9 @@ Use it for `vis` too, though it opens no window: what is deleted in it goes into
 
 What to know there: each home is new, so time the second run of a program, as the first makes its caches (`mpv`'s fonts took
 0.12 s, 2027-01-01). It has no OpenGL, so `mpv` needs `--vo=x11`, and nothing that the graphics card does is tried. Wait for a
-window by `xdotool search`, as the first program of a home takes longer. `dwm` looks at a signal only at its next event, so
-there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave that out. To a window
-that has the focus, `--window` types a real key all the same, which `dwm` can take. The first program of GTK notes on the screen
-which OpenGL it found, and then the second loads none, until `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and
-mesa writes `/.cache`, unless `HOME` is elsewhere.
+window by `xdo search`, as the first program of a home takes longer. `dwm` looks at a signal only at its next event, so there
+`kill -9` ends it. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
+`xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 
 ## The compiler that remembers
 
@@ -392,7 +390,7 @@ there its kernel found no `init`, and alone it did (2026-12-28). It is probably 
 
 A device that comes and goes while X runs needs a second monitor of QEMU's, on a socket, to which one writes `device_add` and
 `device_del`. The computer inside says when, as it reaches this one at 10.0.2.2: `curl http://10.0.2.2:8123/plug`, to some ten
-lines of Python's `http.server` here. Keys go the same way, by `sendkey`: the first one of `xdotool` did not reach `dwm`. So a
+lines of Python's `http.server` here. Keys go the same way, by `sendkey`: the first one of `xdo` did not reach `dwm`. So a
 USB headset was tried on 2026-12-31, and what it had heard was in a file:
 
 ```

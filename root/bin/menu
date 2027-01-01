@@ -66,7 +66,7 @@ case $1 in
 emoji)
 	c=`cut -d ';' -f1 /usr/pub/emoji /usr/pub/font-awesome | dmenu -i -l 30`
 	test "$c" && echo -n ${c%% *} | xclip -sel c &&
-	xdotool key Shift+Insert;;
+	xdo key shift+Insert;;
 
 kill)
 	p=`pgrep -lu $USER | dmenu -l 15 -i -p 'Select process to kill'`

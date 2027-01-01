@@ -12,7 +12,7 @@ is() {
 	esac
 }
 up() { pgrep -f "^$N" | grep -c .; }
-z() { xdotool sleep $1; }
+z() { xdo sleep $1; }
 
 : m thinks after 1.5 s that nobody is here, and takes 60 ms to go
 for i in n m
@@ -51,14 +51,14 @@ do	(
 	case $t in
 
 	clicks)
-		xdotool mousemove 10 700
+		xdo mousemove 10 700
 		$N -t 9000 -A yes a b >$T/a &
 		p=$!
 		z .5
-		xdotool mousemove 1100 70 click 4 click 5
+		xdo mousemove 1100 70 click 4 click 5
 		z .1
 		is 'after the wheel' 2 `up`
-		xdotool click 1
+		xdo click 1
 		wait $p
 		is 'a click' yes "`cat $T/a`"
 		for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21
@@ -67,21 +67,21 @@ do	(
 		$N -t 0 -A yes a b >$T/a &
 		p=$!
 		z .5
-		xdotool click 3
+		xdo click 3
 		wait $p
 		z .1
 		is 'a right click' '' "`cat $T/a`"
 		is 'left after it' 0 `up`;;
 
 	ends)
-		xdotool mousemove 10 700
+		xdo mousemove 10 700
 		$N -t 300 -A yes a b >$T/b
 		is 'the end' '' "`cat $T/b`"
 		$N -t 300 a
-		xdotool mousemove 1100 70
+		xdo mousemove 1100 70
 		z .8
 		is 'under the pointer' 1 `up`
-		xdotool mousemove 10 700
+		xdo mousemove 10 700
 		z .6
 		is 'without it' 0 `up`
 		$N -t 900 -A yes a &
@@ -104,7 +104,7 @@ do	(
 		is 'no display' 1 $?;;
 
 	absent)
-		xdotool mousemove 10 700
+		xdo mousemove 10 700
 		z 1.6
 		$N -u low -t 300 a
 		z .9
@@ -112,7 +112,7 @@ do	(
 		$N -t 300 a
 		z .9
 		is 'nobody here' 1 `up`
-		xdotool mousemove 20 600
+		xdo mousemove 20 600
 		z .7
 		is 'somebody back' 0 `up`;;
 
@@ -139,13 +139,13 @@ do	(
 	screens)
 		xrandr --setmonitor L 1366/361x768/203+0+0 screen >/dev/null
 		xrandr --setmonitor R 1920/500x1080/280+1366+0 none >/dev/null
-		xdotool mousemove 2000 900
+		xdo mousemove 2000 900
 		$N -t 9000 -A yes a b >$T/s &
 		p=$!
 		z .5
 		xrandr --delmonitor R
 		z .2
-		xdotool mousemove 1100 70 click 1
+		xdo mousemove 1100 70 click 1
 		wait $p
 		is 'when its screen goes' yes "`cat $T/s`";;
 

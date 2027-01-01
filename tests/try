@@ -63,12 +63,12 @@ is 'a window of GTK' '*pypi - Mousepad*' sh -c 't=$XDG_CACHE_HOME
 	. /usr/src/tests/hidden
 	XDG_CACHE_HOME=$t i=0
 	$T mousepad /usr/src/root/bin/pypi &
-	until	w=`xdotool search --onlyvisible --class mousepad` ||
+	until	w=`xdo search --onlyvisible --class mousepad` ||
 		test $i = 40
 	do	sleep 1
 		i=`expr $i + 1`
 	done
-	xdotool getwindowname `echo $w | sed "s/ .*//"`
+	xdo getwindowname `echo $w | sed "s/ .*//"`
 	kill $!'
 
 is 'what nobody ran for a month' try/zsh sh -c 'mkdir try/old
