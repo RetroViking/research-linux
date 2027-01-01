@@ -180,7 +180,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   manners a script keeps to. A hook reads each changed script before it is pushed.
 - **What serves everybody is in `/bin`** (2027-01-01). Our scripts lay in each home, from a habit older than
   the system. So the volume keys and the cable of a screen, which are root's, ran `ch` and `menu` out of
-  whoever's home it was, and a second person would have had copies that grow old. Now 16 of them are commands,
+  whoever's home it was, and a second person would have had copies that grow old. Now 15 of them are commands,
   each with its page, and what they lean on went along: the pictures to `notify-send`, which draws them, and
   the emoji to `/usr/pub`, beside v7's `ascii`. A home keeps what is a matter of taste.
 - **The idea is two paragraphs and 14 rules** (2026-12-27). It was an essay and eight principles,

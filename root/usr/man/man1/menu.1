@@ -4,6 +4,9 @@ menu \- the menus that open with a key
 .SH SYNOPSIS
 .B menu
 bt | emoji | kill | mount | screens | shutdown | transmission | tsp | unmount | wifi
+.br
+.B menu screenshot
+[ seconds ]
 .SH DESCRIPTION
 .I Menu
 asks you what you want, by
@@ -50,6 +53,18 @@ and as soon as you plug it in.
 Without it, the laptop's comes back:
 .IR hotplug (8)
 runs menu screens auto, which asks nothing.
+.TP
+.B screenshot
+A picture of the screen: a part that you select with the mouse,
+the window in front, or all of it.
+It goes into $XDG_PICTURES_DIR, or is copied, so that you can paste it.
+From a part, you can also copy the text, as
+.IR tesseract (1)
+reads it, in English and Italian.
+A click where you should drag takes the whole screen.
+.IP
+With a number, it waits so many seconds first,
+so that you can open what closes as soon as you press a key.
 .TP
 .B shutdown
 Shut down, restart, or log out, which starts a new login.

@@ -47,6 +47,12 @@ said() {
 : wpa_cli exits 0 even when it fails
 ok() { test "`wpa_cli -i $w "$@"`" = OK; }
 
+: the screen, or the part that the options name, after s seconds
+shot() {
+	ffmpeg -nostdin -v error -f x11grab -framerate 5 -draw_mouse 0 "$@" \
+		-i $DISPLAY -ss $s -frames:v 1 -c:v png -f image2pipe -
+}
+
 : for mount, umount and mtpfs
 case $1 in
 *mount)	set -e
@@ -242,6 +248,32 @@ screens)
 	esac
 	setbg -s;;
 
+screenshot)
+	d=${XDG_PICTURES_DIR?} s=${2-0}
+	mkdir -p $d
+	c=`printf '%s\n' 'a selected area' 'current window' 'full screen' \
+		'a selected area (copy)' 'current window (copy)' \
+		'full screen (copy)' 'copy selected image to text' |
+		dmenu -l 7 -i -p "Screenshot which area${2+ in $2 s}?"`
+	case $c in
+	*selected*)
+		k=selected
+		set -- -select_region 1;;
+	*window*)
+		k=window
+		set -- -window_id `xprop -root _NET_ACTIVE_WINDOW |
+			sed 's/.* //'`;;
+	full*)	k=full
+		set --;;
+	*)	exit
+	esac
+	case $c in
+	*text)	shot "$@" | tesseract stdin - -l eng+ita | xclip -sel clip;;
+	*copy*)	shot "$@" | xclip -sel clip -t image/png;;
+	*)	f=$d/pic-$k-`date +%Y%m%d_%H%M%S`.png
+		shot "$@" >$f || rm $f
+	esac;;
+
 bt)
 	n=Bluetooth s=35
 	if [ "`cat /sys/class/bluetooth/hci0/rfkill*/soft`" -ne 0 ]
@@ -384,8 +416,8 @@ transmission)
 	else	turn on enabled transd transmission
 	fi;;
 
-*)	echo -n 'usage: menu bt, emoji, kill, mount, screens, shutdown, ' 1>&2
-	echo transmission, tsp, unmount or wifi 1>&2
+*)	echo -n 'usage: menu bt, emoji, kill, mount, screens, screenshot, ' 1>&2
+	echo shutdown, transmission, tsp, unmount or wifi 1>&2
 	exit 1
 
 esac

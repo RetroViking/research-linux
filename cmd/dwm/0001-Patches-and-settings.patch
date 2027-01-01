@@ -44,7 +44,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 834 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..497c00d 100644
+index d759236..f8033aa 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -277,8 +277,8 @@ index d759236..497c00d 100644
 +	{ MODKEY,                       XK_space,                 zoom,           {0} },
 +	{ MODKEY|ShiftMask,             XK_space,                 togglefloating, {0} },
 +
-+	{ 0,                            XK_Print,                 spawn,          RUN("maimpick") },
-+	{ ShiftMask,                    XK_Print,                 spawn,          RUN("maimpick", "5") },
++	{ 0,                            XK_Print,                 spawn,          RUN("menu", "screenshot") },
++	{ ShiftMask,                    XK_Print,                 spawn,          RUN("menu", "screenshot", "5") },
 +
 +	/* the volume keys are bound in keyd: /etc/keyd/default.conf */
 +	{ 0,                            XF86XK_AudioPrev,         spawn,          RUN("cmus-remote", "-r") },
