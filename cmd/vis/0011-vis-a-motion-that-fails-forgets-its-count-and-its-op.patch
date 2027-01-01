@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 17:45:48 +0200
+Subject: [PATCH] vis: a motion that fails forgets its count and its operator
+
+`;` with nothing to repeat left both pending, so `5;` and `x` deleted five
+letters, `d;` and `w` a word, and 12; 12`a @b ran the macro 1,212 times.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ vis-motions.c | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/vis-motions.c b/vis-motions.c
+index 36b80e2..e7714ed 100644
+--- a/vis-motions.c
++++ b/vis-motions.c
+@@ -289,10 +289,8 @@ bool vis_motion(Vis *vis, enum VisMotion motion, ...) {
+ 	{
+ 		const char *pattern = va_arg(ap, char*);
+ 		Regex *regex = vis_regex(vis, pattern);
+-		if (!regex) {
+-			vis_cancel(vis);
++		if (!regex)
+ 			goto err;
+-		}
+ 		text_regex_free(regex);
+ 		if (motion == VIS_MOVE_SEARCH_FORWARD)
+ 			motion = VIS_MOVE_SEARCH_REPEAT_FORWARD;
+@@ -385,6 +383,7 @@ bool vis_motion(Vis *vis, enum VisMotion motion, ...) {
+ 	return true;
+ err:
+ 	va_end(ap);
++	vis_cancel(vis);
+ 	return false;
+ }
+ 
