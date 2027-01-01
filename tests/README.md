@@ -402,8 +402,9 @@ Quality of life starts from these two. Each says nothing of what is well.
 
 - `patches [package ...]` tries our commits on each upstream's development branch, and
   names those that the next release would stop on, and those that upstream has already,
-  which `makeall` will drop by itself. It touches nothing in `src`, and takes half a minute, nearly all of it for the
-  kernel: `patches vis musl` tries two alone.
+  which `makeall` will drop by itself. What they mend in another way stops nothing, and ours stays beside it. So such a patch
+  has a last line in its message, as `Until src/var.c has setenv`, and `patches` says when it has. It touches nothing in
+  `src`, and takes half a minute, nearly all of it for the kernel: `patches vis musl` tries two alone.
 - `alpine` names each package that Alpine has in a newer version, but for those that follow a branch. `makeall -n` says the
   same, but not of an upstream that renamed its tags, or that publishes its fixes elsewhere: ours then stays on the old
   release, and nothing says so. It also names the security holes that Alpine mended by a patch in the very release that is here

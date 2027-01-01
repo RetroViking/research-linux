@@ -83,6 +83,13 @@ do	p=${f##*/}
 		esac
 	done
 	git diff --quiet $new $c && echo "$p: upstream has it all"
+	# what they mended in another way goes in beside ours, and stops nothing
+	git log --format=%B $b..$m \
+	| sed -n 's/^Until \([^ ]*\) has /\1 /p' \
+	| while read -r f w
+	do	git show $new:$dir$f | grep -qF "$w" &&
+		echo "$p: $f has $w: the patch that says so can go"
+	done
 	) &
 done
 wait

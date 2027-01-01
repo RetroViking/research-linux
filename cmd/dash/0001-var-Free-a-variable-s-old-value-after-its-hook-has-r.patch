@@ -25,8 +25,8 @@ this way in gcc's build, at the same file every time.
 
 Free the old value once the hook has run.
 
-On dash@vger.kernel.org, Ahmed Yasir has mended it another way, by setenv, on
-2026-12-26. When this one stops on that, skip it.
+On dash@vger.kernel.org, Ahmed Yasir has mended it another way, on 2026-12-26.
+Until src/var.c has setenv
 ---
  src/var.c | 11 +++++++++--
  1 file changed, 9 insertions(+), 2 deletions(-)

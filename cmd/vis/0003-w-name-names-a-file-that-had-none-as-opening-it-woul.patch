@@ -1,11 +1,13 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RetroViking <43185554+RetroViking@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 02:57:15 +0200
-Subject: [PATCH] :w <name> names a file that had none, as opening it would: it
+Subject: [PATCH] w <name> names a file that had none, as opening it would: it
  took the path, but kept the name it shows by, which vis derives from the path
  only at open and at :cd, so the status line and file.name still said there
  was none
 
+A maker of vis has mended it another way since, in its pull request 1490.
+Until sam.c has path_split(file->filepath, NULL, &file->name)
 ---
  sam.c      | 2 ++
  vis-core.h | 3 +++
