@@ -225,6 +225,11 @@ A configure that has the old name in itself gets the new one by sed, before std 
 .PP
 A program that comes already built asks for each part by its name:
 so Firefox's recipe changes those names in its files.
+One that is built here can open a part by its name too, as it runs:
+sed changes that name in its source, as libva's recipe does for its driver.
+What still has the name of a library that went,
+.IR makeall (8)
+says.
 .SH "A LIBRARY WITH ONE USER"
 A library is shared so that many programs can use one copy.
 If only one uses it, it is no package:

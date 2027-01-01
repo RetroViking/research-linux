@@ -157,11 +157,12 @@ to see the difference show.
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
 - `compare/makeall [commit [directory]]` takes `makeall` and its `cmake`, as they were in that commit, the last one
-  unless you say, and as they are here, or in that directory, side by side, through 84 steps in a
+  unless you say, and as they are here, or in that directory, side by side, through 86 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back,
-  a library joined from its parts, two programs of ours that only their pages describe.
+  a library joined from its parts, one that a program opens by its name, two programs of ours that only their pages
+  describe.
   It takes 15 seconds, and nothing it does leaves `/tmp`.
 
 - `compare/cuts [directory]` stops `makeall` at some 40 moments of a new release, of the same by the package's name,
@@ -252,7 +253,8 @@ an option that this one has not.
 Use it for `vis` too, though it opens no window: what is deleted in it goes into X's clipboard, and that was the user's on
 2026-12-31, by a key of `less` that starts the editor.
 
-What to know there: wait for a window by `xdotool search`, as the first program of a home takes longer. `dwm` looks at a signal
+What to know there: it has no OpenGL, so `mpv` needs `--vo=x11`, and nothing that the graphics card does is tried. Wait for a
+window by `xdotool search`, as the first program of a home takes longer. `dwm` looks at a signal
 only at its next event, so there `kill -9` ends it. GTK does not hear `xdotool key --window`: give the window the focus, and leave
 that out. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
 `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.

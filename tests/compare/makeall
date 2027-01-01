@@ -333,6 +333,8 @@ false/' $S/cmd/mu/build >$T/mu
 		echo 'int lz(void); int main(void) { return lz(); }' >\$D/z.c
 		\$CC -o \$D/bin/ours \$D/z.c -L\$R/lib -llz
 		rm \$D/z.c
+		# a name is all that says what it opens as it runs
+		echo liblz.so.1 >\$D/bin/opens
 	}
 	!
 	w='lz ours'

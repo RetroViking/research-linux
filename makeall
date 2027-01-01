@@ -230,7 +230,12 @@ then	for f in */files */*/files
 	do	echo "$l" >>$N/.libs
 	done
 	sort -u $N/.libs >$N/.stays
-	comm -23 gone $N/.stays | doas xargs rm -f
+	comm -23 gone $N/.stays | tee $N/.gone | doas xargs rm -f
+	# what opens one by its name, as it runs, is linked with none
+	sed 's|.*/||' $N/.gone \
+	| /usr/lib/build/grep -raosFf - /bin /etc /lib /usr/lib \
+	| sort -u \
+	| sed 's/\(.*\):\(.*\)/makeall: \1 names \2, which is gone/'
 	cat $N/.stays >gone
 fi
 test -s gone || rm -f gone
