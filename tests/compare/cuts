@@ -25,10 +25,8 @@ if not sys.argv[2:]:
 		for what in ('its name', 'a trim', 'back')]
 	ends += [p.wait() for p in ps]
 	sys.exit(any(ends))
-what, disk = sys.argv[2], sys.argv[3:]
-fails = disk == ['fails']
-if fails:
-	disk = []
+what, disk = sys.argv[2], [d for d in sys.argv[3:] if d != 'fails']
+fails = 'fails' in sys.argv
 args = OPS[what]
 T = tempfile.mkdtemp(prefix='cuts', dir=(disk or ['/tmp'])[0]) + '/'
 G = T + 'src/cmd/ga/'

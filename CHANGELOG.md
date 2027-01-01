@@ -207,6 +207,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
   empty program, or the old source under the name of the new release. Now the next run ends as one
   that nobody stopped, and a test proves it by some 300 cuts.
+- **A command that fails in the middle is heard** (2027-01-01). `makeall` had been cut at each moment,
+  and on full disks, but no single command in it had ever failed. Where `find` did, the list of a
+  package's files was empty: the package was deleted, and `makeall` said that all was well. Now a test
+  has one after the other fail, and each time `makeall` stops, or has done all.
 - **The system starts in a window** (2026-12-23 and 27). A change to `init`, the kernel or X waited
   for the next restart, and in six days 21 sessions began with a look at one. Now `uml/ask` starts a
   copy in seconds, and `uml/vm` the whole computer in a minute, with X.

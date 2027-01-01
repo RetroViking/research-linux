@@ -29,6 +29,7 @@ What to use:
 
 - `uml/ask` boots the system on copies of its disks, cuts its power and turns it off: for init, rc, shutdown, getty, login, cron, and for what a power cut leaves on a real ext4 and FAT. For the kernel itself, and X, there is QEMU: [README.md](README.md#our-system-booted-without-a-reboot).
 - For a program that changes files in steps (makeall), cut it at every moment of a run, not at one, and ask of each: does the next run end as an uncut one does? Then the same with 40, 60, 80 KB of disk left. Each found what the other did not.
+- **Have one command after the other fail**, once in each run, by a stand-in of its name that does nothing and ends with 2: each run must say so, or have done all the same. In a pipe, `set -e` hears only the last, so an empty list passed for a whole one, and `makeall` deleted a package and said that all was well (2027-01-01). `compare/cuts` does it for `makeall`. In another script, look by eye for what is made by a pipe or backquotes, and then decides what is deleted: so `pypi`, without a network, took each program for one that has no command.
 - For what may run twice, run it twice, 200 times.
 - For a program that reads what it cannot trust (st, dwm, dmenu), a copy built with -fsanitize=undefined -fsanitize-trap=all, which needs no library, and with a malloc whose blocks end at an unmapped page. One of dwm must not start programs: the keys pressed at random would reach poweroff.
 - Break the test first. Half of the tests of one visit said that nothing was wrong because they did nothing: an empty variable, an option sbase lacks, a check that could not fail.
@@ -89,6 +90,9 @@ What a program says, and what it hears:
 - **A field that a parser could not read** keeps what was there before (`ps`): give each program two records, the first good, the second odd.
 - **What goes on after a mistake of the user's**: a Wi-Fi password mistyped once was kept, and never asked for again. Two answers in a row, the first wrong.
 
+- **A letter of several bytes**, in each question that has text. In `sh`, no pattern of a `case` matched what `${f##*/}` had left of a name with an accent, and `uniq -s` counted bytes. GNU's commands cannot judge that, but what should come out is a line of Python, or what `bash` says.
+- **A mend of ours that the makers have made in another way** stops nothing, and stays beside theirs: `Until`, in [README.md](README.md#what-the-updates-will-bring).
+
 What is deleted, and when:
 
 - **Who deletes a thing once it is written elsewhere, and does not wait for the disk.** ext4 has a deletion on the disk after 5 seconds, and what was written after 30, so a cut between the two loses both. Each program had passed every test that cut the power in the middle, as this is just after the end. It takes 20 seconds to ask, and 8 lies between 5 and 30:
@@ -114,7 +118,14 @@ How to ask:
 
 - **Without knowing the answer**: a program that `checked` has made stops at the first wrong access to memory, so any input will do, and what goes well by chance shows ([README.md](README.md#a-judge-that-sees-memory)). Three faults in its first hour, 2026-12-31, and it led to two more. After a release of `less`, `awk`, `vis` or sbase, its test goes over a checked one too.
 - **How long it takes**: the questions here were all short, and `sed` needed a minute for a line of 232 KB (`compare/speed`).
-- **The same test with another seed.** `vis` had passed its test at each build, always with the first one, and the sixth killed it.
+- **The same test with another seed.** `vis` had passed its test at each build, always with the first one, and the sixth killed it. And `sh` passed `compare/shells` with one seed of 2027-01-01, and failed two of its scripts with the next.
+- **A question that is too rare is none.** Once a fault is known, give the old program the test that should have seen it, and count: 3,000 scripts passed it still, though `case` and é were both in them. A kind of its own, for that, had it fail 8 of 1,500.
+- **The disk's own count** of what went wrong, as the kernel hears of a bad sector only once something reads it. Reallocated, pending and uncorrectable sectors should be 0. Where `hotplug` has told a disk not to park its heads, `Load_Cycle_Count` stands still:
+
+  ```
+  try smartctl,smartmontools -V; d=~/local/var/cache/try/smartctl,smartmontools/usr
+  doas env LD_LIBRARY_PATH=$d/lib `find $d -name smartctl -type f` -H -A /dev/sda
+  ```
 - **A judge need not be a program**: the kernel's own `/proc` for `ps`, Python for `tar`, the file that should come out for `diff` and `patch`, and v7's own for a program that has just come: `nroff` answered 40 random pages, and 5 showed that it did not hyphenate.
 - **Ask what no test has asked.** `compare/commands` had 102 of the 295 options that sbase and ubase take, and `tail -m` printed everything.
 - **Start a kernel fifty times, and not once.** With two SATA disks, `sda` was the second one in 2 of 32 starts, and the root was not found. In QEMU without its firmware a start takes 8 seconds, and four of them go side by side: a root that `mke2fs` makes, of `sh`, `dd` and `halt`, whose `init` writes a word to the other disk.
@@ -130,7 +141,8 @@ So look elsewhere first:
 - rc, init, getty, login and shutdown (24 power cuts, full disks, a missing home, a broken one, 30 poweroffs), a USB disk pulled out, passwd with a full /tmp, vis and strip on a full disk, st (2,000 files of garbage), dwm (110,000 hostile acts), dmenu;
 - `less` (1,000 sessions, odd files), `newsraft` (290 sets of damaged feeds), Firefox's films, sounds, letters, printing to a file, messages and clipboard, the screen that stays lit while a film plays, a clock that is sixteen years late (`cron`, `e2fsck`), the player's cuts, the pictures of the screen, and the release, which holds what is installed;
 - under the memory checker, on 2026-12-31: all of our own C (`ubase` with `init` as process 1, `sdhcp` and `hotplugd`, `mail`, `mtpfs`, `btd` with headphones that lie, `notify-send`, `file`, `st-sixel` on 400 pictures), sbase and OpenBSD's five (16,000 questions, and 27,000 runs of sbase's with any options), `dash`, `ksh`, `nroff`, and `st` with 120 sessions of garbage; Python, by its own 10,473 tests, and musl, by its makers';
-- `nroff` (1,000 pages, against v7's), `install` whole, with its new home, `try`, the X programs and those of the terminal after the bloat tour (`vain`), the phone (248 cases).
+- `nroff` (1,000 pages, against v7's), `install` whole, with its new home, `try`, the X programs and those of the terminal after the bloat tour (`vain`), the phone (248 cases);
+- on 2027-01-01: `menu mount` and `unmount` on a real disk in `uml/ask`, pulled out too, the settings that `rc` and `hotplug` write (asked of the kernel), the names of libraries in 331 programs, Firefox's own question to the graphics card, `yt-dlp` with node, and `cut`, `tr`, `fold` and 14 others with letters of several bytes.
 
 ## Weighed, and left as they are
 
@@ -151,10 +163,10 @@ Raise one again only if its reason no longer holds:
 - `vis` draws the whole screen for each of a thousand cursors, and hears no signal meanwhile. The report of its other faults says so.
 - `awk` takes `[[:alpha:]]` for ASCII's letters alone, and refuses a `^` in the middle of an expression, as its authors have it.
 - `cp` says that it is done before the disk has the copy, as v7's and all others do: it deletes nothing. Before you pull out a disk, `menu unmount` lets go of it.
-- `passwd` writes in place, and waits for no disk: its hashes are all of one length, so after a cut the old password is there.
+- After an error of the disk, the next start checks all of it, and then starts once more. It says nothing meanwhile, but it takes 23 seconds here, for 866 GB (2027-01-01).
 - `nroff` dies of a macro's argument of some thousand letters, and reads past its table where `.tl` has more than four quotes.
 - What `compare/speed` still names, 13 of 126 (2026-12-31), for texts of 2 MB. `tr` and `wc` need 0.1 seconds, as they read letter by letter, and GNU's by the block. `grep -i`, and a pattern with a star, need as much, which is musl's regex, and `sed` half of it. `awk` splits all of a line before it prints one field: 0.4 seconds, for a line of 500,000. And `ls -l` reads /etc/passwd again for each file, 14 µs. Nobody here waits for any of them.
 
 ## When you're done
 
-Three numbers go into the line of `log`, to compare with those of the last visits: how many `compare/speed` names (`slow`), and the seconds and the megabytes that `start` says (`start`, its three seconds together, and `memory`, that of the programs). On 2026-12-31 they were slow 13, start 4.6 and memory 68.
+Three numbers go into the line of `log`, to compare with those of the last visits: how many `compare/speed` names (`slow`), and the seconds and the megabytes that `start` says (`start`, its three seconds together, and `memory`, that of the programs). On 2027-01-01 they were slow 12, start 4.0 and memory 68.
