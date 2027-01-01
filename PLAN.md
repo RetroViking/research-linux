@@ -1,21 +1,15 @@
 # Test 01, begun 2027-01-01
 
-The user's answers of that day, to what the file wants asked first:
+Done: v7's ways in eight commands, troff with eqn and pdf, sections 2 and 3, learn C, the walk, the checks.
 
-- **Typeset pages: yes, with eqn.** The tall brackets of an equation are mended first.
-- **v7's sections 2 and 3: yes**, each page tried and made true here, in the place of the Linux project's pages; and
-  `learn C`, v7's course, in today's C.
-- `ls -l` with the owner and the group, `sed -n l` with its `$`, and `ed`'s `u` for any command **stay as they are**.
+The user's second answers, of the same day, all yes:
 
-To do, in this order:
+1. **cron**: ours, after v7's, in the place of sbase's. It is on the branch `cron`, to be put on master; sbase's commit
+   b884c1c and its patch go, and `cron` into the rm of its recipe. sbase first, then ubase and root.
+2. **cmd/mount.c**: ubase's 25 programs in `cmd` itself, each with its page beside it; file, random, unmute and mtpfs
+   too. makeall and cmake: the package `cmd` is what lies in that directory, and not below it. `makeall -d cmd` refuses.
+3. **Papers and letters**: /usr/doc holds v7's sources and `run` (`-t` sets in type); four more, trofftut, eqn, eqnguide,
+   msmacros; `learn macros`; `proof`, which `man -t` uses too. Not the course on eqn: weighed, its 76 checks are for
+   printing terminals.
 
-1. v7's ways, where nobody loses anything: `grep -s`, `date`'s order, `ls -g` alone, `wc -cl`, `uniq -c`, `ps` with the
-   arguments, and a `%` in the crontab. With their pages, `commands.md` and the tests.
-2. `cron`: sbase's has 504 lines, v7's 228. One of ours, after v7's, ready to be asked about.
-3. Typeset pages: `troff`, `eqn`, `pdf`, the tables of widths, `man -t`.
-4. Sections 2 and 3.
-5. `learn C`.
-6. v7 as the judge of more commands in `compare/commands`.
-7. The walk, by `v7/ls`, and the sources side by side.
-8. Ask, all at once: what the visit has found, such as ubase's commands in `cmd` itself, `cmd/mount.c`; v7's courses on
-   `-ms` and `eqn`.
+Then the closing: the file of 01, tests/README.md, REFERENCES.md, 03, the changelog, memory, letters to makers, this file.

@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 16:08:47 +0200
+Subject: [PATCH] post: a page may have the number 0
+
+---
+ post.c | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/post.c b/post.c
+index 2bee5c0..9e05c0c 100644
+--- a/post.c
++++ b/post.c
+@@ -27,7 +27,7 @@ static char *ps_title;		/* document title */
+ static int ps_pagewidth = 2100;	/* page width (tenths of a millimetre) */
+ static int ps_pageheight = 2970;/* page height (tenths of a millimetre) */
+ static int ps_linewidth = 40;	/* drawing line thickness in thousandths of an em */
+-static int o_pages;		/* output pages */
++static int o_pages = -1;	/* output pages; the first may be 0 */
+ 
+ /* bookmarks */
+ static char (*mark_desc)[256];	/* bookmark description */
+@@ -464,7 +464,7 @@ static void postcmd(int c)
+ 		outc(cs);
+ 		break;
+ 	case 'p':
+-		if (o_pages)
++		if (o_pages >= 0)
+ 			docpageend(o_pages);
+ 		o_pages = nextnum();
+ 		docpagebeg(o_pages);
+@@ -497,7 +497,7 @@ static void post(void)
+ 	while ((c = next()) >= 0)
+ 		if (!isspace(c))
+ 			postcmd(c);
+-	if (o_pages)
++	if (o_pages >= 0)
+ 		docpageend(o_pages);
+ 	if (name_n)
+ 		outname(name_n, name_desc, name_page, name_offset);
