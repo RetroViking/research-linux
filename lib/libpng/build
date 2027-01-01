@@ -1,6 +1,6 @@
 # each kind of picture, in one library: PNG, JPEG, GIF and WebP
 # not libjpeg-turbo, two or three times faster, which needs CMake
-# jpegtran stays, for nsxiv to rotate photos without loss
+# jpegtran stays, for mpv to turn photos without loss
 git=https://github.com/pnggroup/libpng
 ref='tags/v1.6.*'
 deps=zlib

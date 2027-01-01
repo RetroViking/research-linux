@@ -246,11 +246,10 @@ If only one uses it, it is no package:
 in the build() of that program, part gets it, and builds it into $I, a directory of its own.
 So its headers, its .pc and its pages are nowhere, and it needs no place in
 .IR hier (7).
-This is how nsxiv has libexif:
+This is how mpv has libass, which draws the subtitles:
 .PP
 .nf
-	part https://github.com/libexif/libexif/releases/download/v*/libexif-*.tar.bz2 \e
-		\-\-disable\-docs
+	part https://github.com/libass/libass/archive/*.tar.gz
 .fi
 .PP
 Then the program finds it by itself, if it asks pkg-config,
@@ -272,8 +271,8 @@ names as soon as Alpine has mended it, by the package's parts.
 .PP
 .SH "A LIBRARY WITH MORE USERS"
 is shared only where something asks for it by its name as it runs:
-Firefox, which comes already built, or a plugin, as those of
-.IR cmus (1).
+Firefox, which comes already built, or a plugin, as a module of
+.IR python3 (1).
 All the others are archives in /lib, as v7's were, and each program has a copy of the parts that it uses:
 conf says \-\-disable\-shared,
 and \-\-with\-pic too if a shared library takes it in, as libfreetype does with libexpat.

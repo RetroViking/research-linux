@@ -165,6 +165,11 @@ A mended fault is no growth, unless it brought a new way to find faults.
   125 MB of packages that nothing else needed, a wrapper to start it, and a script to clean up after
   it. Now `st` reads sixel, a standard of the 1980s, in 140 lines, far fewer than the patches that
   others had for it. The program was not the whole cost: what stood around it went with it.
+- **One program shows films and pictures, and plays music** (2027-01-02). `nsxiv` and `cmus` did two of
+  these, with lists, marks and keys of their own, in 61,195 lines of C, and the music keys reached `cmus`
+  alone. `mpv` was here for films. Now a script of 235 lines shows its list as a grid, where one marks some,
+  and `dwm` sends the music keys to the `mpv` that one looked at last. The user had asked for it, and heard a
+  no at first, as Claude had counted somebody else's script, and not what would go.
 - **We count the files that a person sees, and not megabytes** (2026-12-27 to 29). Three visits had
   counted megabytes, and passed by 28 small files that one could hold. In files, 9,100 became 2,000,
   and `ls /lib` is one screen.

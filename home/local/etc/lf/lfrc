@@ -21,29 +21,12 @@ set cutfmt "\033[7;38;2;164;42;42m"
 cmd open &{{
 	case `mime "$f"` in
 	text/*|application/json|inode/x-empty)
-		lf -remote "send $id \$$EDITOR \$fx"
-		exit;;
-	image/gif|video/*|audio/*)
-		e='mkv|mp[34]|avi|webm|wmv|m4[ab]|flac|opus|gif';;
-	image/jpeg|image/png|image/webp|image/bmp|image/x-*)
-		: xdg-open gives SVG and AVIF to Firefox
-		e='jpe?g|bmp|png|webp';;
+		lf -remote "send $id \$$EDITOR \$fx";;
+	image/[!s]*|video/*|audio/*)
+		: with those of its kind beside it, but SVG is for Firefox
+		setsid -f mpv --terminal=no --autocreate-playlist=same "$f" \
+			>/dev/null 2>&1;;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
-		exit
-	esac
-
-	: l those of its kind beside it, i its place among them
-	l=/tmp/lfopen$$
-	trap 'rm -f $l' 0
-	trap 'exit 1' 1 2 15
-	cd "${f%/*}"
-	i=`{	printf '%s\n' * | grep -iE "\.($e)\$"
-		printf '%s\n' "${f##*/}"
-	} | sort -n | uniq | tee $l | grep -nxF -e "${f##*/}" | cut -d: -f1`
-	case $e in
-	jpe*)	setsid -f nsxiv -afiq -n $i <$l;;
-	*)	setsid -f mpv --terminal=no --playlist=- \
-			--playlist-start=`expr $i - 1` >/dev/null 2>&1 <$l
 	esac
 }}
 
@@ -116,6 +99,7 @@ map f
 map F
 map W $setsid -f $TERMINAL >/dev/null 2>&1
 map Y copy-quoted
-map t $nsxiv -t "`pwd`" # opens thumbnail mode
+# the pictures of the directory as a grid
+map t $mpv --terminal=no --directory-filter-types=image --input-commands='script-binding grid' .
 nmap <esc> cd ~/srv/media/tv
 source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script

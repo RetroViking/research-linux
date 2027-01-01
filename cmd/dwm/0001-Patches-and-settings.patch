@@ -40,11 +40,11 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  config.def.h | 220 ++++++++++++-----
  drw.c        |  15 +-
  dwm.1        | 169 ++++++++-----
- dwm.c        | 653 ++++++++++++++++++++++++++++++++++++++++++++-------
- 4 files changed, 834 insertions(+), 223 deletions(-)
+ dwm.c        | 681 ++++++++++++++++++++++++++++++++++++++++++++-------
+ 4 files changed, 862 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..15c3ab3 100644
+index d759236..f9a5057 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -208,8 +208,8 @@ index d759236..15c3ab3 100644
 +	{ MODKEY,                       XK_equal,                 spawn,          RUN("ch", "vol", "3", "+") },
 +	{ MODKEY|ShiftMask,             XK_equal,                 spawn,          RUN("ch", "vol", "15", "+") },
 +
-+	/* one cmus, as the music plays in its window */
-+	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pgrep -x cmus >/dev/null || exec $TERMINAL -e cmus") },
++	/* one at a time */
++	{ MODKEY,                       XK_m,                     spawn,          SHCMD("pgrep -f 'mpv.*/music$' >/dev/null || exec mpv --terminal=no ~/music") },
 +	{ MODKEY,                       XK_semicolon,             spawn,          RUN(TERMINAL, "-e", "jsh", "-c", "np") },
 +	{ MODKEY,                       XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
@@ -226,12 +226,12 @@ index d759236..15c3ab3 100644
 +	{ MODKEY|ShiftMask,             XK_w,                     spawn,          RUN(TERMINAL, "-e", "wpa_cli") },
 +	{ MODKEY,                       XK_r,                     spawn,          RUN(TERMINAL, "-e", "lf") },
 +	{ MODKEY|ShiftMask,             XK_r,                     spawn,          RUN(TERMINAL, "-e", "htop") },
-+	{ MODKEY,                       XK_p,                     spawn,          RUN("cmus-remote", "-u") },
-+	{ MODKEY|ShiftMask,             XK_p,                     spawn,          RUN("cmus-remote", "-U") },
-+	{ MODKEY,                       XK_bracketleft,           spawn,          RUN("cmus-remote", "-k", "-10") },
-+	{ MODKEY|ShiftMask,             XK_bracketleft,           spawn,          RUN("cmus-remote", "-k", "-60") },
-+	{ MODKEY,                       XK_bracketright,          spawn,          RUN("cmus-remote", "-k", "+10") },
-+	{ MODKEY|ShiftMask,             XK_bracketright,          spawn,          RUN("cmus-remote", "-k", "+60") },
++	{ MODKEY,                       XK_p,                     tompv,          {.ui = XF86XK_AudioPlay} },
++	{ MODKEY|ShiftMask,             XK_p,                     tompv,          {.ui = XF86XK_AudioPause} },
++	{ MODKEY,                       XK_bracketleft,           tompv,          {.ui = XF86XK_AudioRewind} },
++	{ MODKEY|ShiftMask,             XK_bracketleft,           tompv,          {.ui = XK_Down} },
++	{ MODKEY,                       XK_bracketright,          tompv,          {.ui = XF86XK_AudioForward} },
++	{ MODKEY|ShiftMask,             XK_bracketright,          tompv,          {.ui = XK_Up} },
 +	{ MODKEY,                       XK_backslash,             view,           {0} },
 +
 +	{ MODKEY,                       XK_a,                     togglegaps,     {0} },
@@ -257,10 +257,10 @@ index d759236..15c3ab3 100644
 +	{ MODKEY,                       XK_t,                     spawn,          RUN("menu", "tsp") },
 +	{ MODKEY,                       XK_n,                     spawn,          SHCMD("exec $TERMINAL -e vis $XDG_DATA_HOME/vimwiki/index.md") },
 +	{ MODKEY,                       XK_slash,                 spawn,          RUN(TERMINAL, "-e", "newsraft") },
-+	{ MODKEY,                       XK_comma,                 spawn,          RUN("cmus-remote", "-r") },
-+	{ MODKEY|ShiftMask,             XK_comma,                 spawn,          RUN("cmus-remote", "-k", "0") },
-+	{ MODKEY,                       XK_period,                spawn,          RUN("cmus-remote", "-n") },
-+	{ MODKEY|ShiftMask,             XK_period,                spawn,          RUN("cmus-remote", "-R") },
++	{ MODKEY,                       XK_comma,                 tompv,          {.ui = XF86XK_AudioPrev} },
++	{ MODKEY|ShiftMask,             XK_comma,                 tompv,          {.ui = XK_Home} },
++	{ MODKEY,                       XK_period,                tompv,          {.ui = XF86XK_AudioNext} },
++	{ MODKEY|ShiftMask,             XK_period,                tompv,          {.ui = XK_F7} },
 +
 +	{ MODKEY,                       XK_Left,                  focusmon,       {.i = -1 } },
 +	{ MODKEY|ShiftMask,             XK_Left,                  tagmon,         {.i = -1 } },
@@ -281,14 +281,14 @@ index d759236..15c3ab3 100644
 +	{ ShiftMask,                    XK_Print,                 spawn,          RUN("menu", "screenshot", "5") },
 +
 +	/* the volume keys are bound in keyd: /etc/keyd/default.conf */
-+	{ 0,                            XF86XK_AudioPrev,         spawn,          RUN("cmus-remote", "-r") },
-+	{ 0,                            XF86XK_AudioNext,         spawn,          RUN("cmus-remote", "-n") },
-+	{ 0,                            XF86XK_AudioPause,        spawn,          RUN("cmus-remote", "-U") },
-+	{ 0,                            XF86XK_AudioPlay,         spawn,          RUN("cmus-remote", "-u") },
-+	{ 0,                            XF86XK_AudioStop,         spawn,          RUN("cmus-remote", "-s") },
-+	{ 0,                            XF86XK_AudioRewind,       spawn,          RUN("cmus-remote", "-k", "-10") },
-+	{ 0,                            XF86XK_AudioForward,      spawn,          RUN("cmus-remote", "-k", "+10") },
-+	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pgrep -x cmus >/dev/null || exec $TERMINAL -e cmus") },
++	{ 0,                            XF86XK_AudioPrev,         tompv,          {.ui = XF86XK_AudioPrev} },
++	{ 0,                            XF86XK_AudioNext,         tompv,          {.ui = XF86XK_AudioNext} },
++	{ 0,                            XF86XK_AudioPause,        tompv,          {.ui = XF86XK_AudioPause} },
++	{ 0,                            XF86XK_AudioPlay,         tompv,          {.ui = XF86XK_AudioPlay} },
++	{ 0,                            XF86XK_AudioStop,         tompv,          {.ui = XF86XK_AudioStop} },
++	{ 0,                            XF86XK_AudioRewind,       tompv,          {.ui = XF86XK_AudioRewind} },
++	{ 0,                            XF86XK_AudioForward,      tompv,          {.ui = XF86XK_AudioForward} },
++	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pgrep -f 'mpv.*/music$' >/dev/null || exec mpv --terminal=no ~/music") },
 +	{ 0,                            XK_KP_Add,                spawn,          SHCMD("transadd `xclip -o`") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 +	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
@@ -630,7 +630,7 @@ index ddc8321..5f05c04 100644
  dwm is customized by creating a custom config.h and (re)compiling the source
  code. This keeps it fast, secure and simple.
 diff --git a/dwm.c b/dwm.c
-index 84cebd8..07fc07e 100644
+index 84cebd8..0b0ff19 100644
 --- a/dwm.c
 +++ b/dwm.c
 @@ -23,6 +23,7 @@
@@ -740,7 +740,7 @@ index 84cebd8..07fc07e 100644
  static Monitor *recttomon(int x, int y, int w, int h);
  static void resize(Client *c, int x, int y, int w, int h, int interact);
  static void resizeclient(Client *c, int x, int y, int w, int h);
-@@ -197,24 +219,33 @@ static void scan(void);
+@@ -197,24 +219,34 @@ static void scan(void);
  static int sendevent(Client *c, Atom proto);
  static void sendmon(Client *c, Monitor *m);
  static void setclientstate(Client *c, long state);
@@ -767,6 +767,7 @@ index 84cebd8..07fc07e 100644
 +static void togglesmartgaps(const Arg *arg);
  static void toggletag(const Arg *arg);
  static void toggleview(const Arg *arg);
++static void tompv(const Arg *arg);
  static void unfocus(Client *c, int setfocus);
  static void unmanage(Client *c, int destroyed);
  static void unmapnotify(XEvent *e);
@@ -774,7 +775,7 @@ index 84cebd8..07fc07e 100644
  static void updatebarpos(Monitor *m);
  static void updatebars(void);
  static void updateclientlist(void);
-@@ -233,6 +264,19 @@ static int xerrordummy(Display *dpy, XErrorEvent *ee);
+@@ -233,6 +265,19 @@ static int xerrordummy(Display *dpy, XErrorEvent *ee);
  static int xerrorstart(Display *dpy, XErrorEvent *ee);
  static void zoom(const Arg *arg);
  
@@ -794,7 +795,7 @@ index 84cebd8..07fc07e 100644
  /* variables */
  static const char broken[] = "broken";
  static char stext[256];
-@@ -256,16 +300,21 @@ static void (*handler[LASTEvent]) (XEvent *) = {
+@@ -256,16 +301,21 @@ static void (*handler[LASTEvent]) (XEvent *) = {
  	[MapRequest] = maprequest,
  	[MotionNotify] = motionnotify,
  	[PropertyNotify] = propertynotify,
@@ -818,7 +819,7 @@ index 84cebd8..07fc07e 100644
  
  /* configuration, allows nested code to access above variables */
  #include "config.h"
-@@ -296,6 +345,7 @@ applyrules(Client *c)
+@@ -296,6 +346,7 @@ applyrules(Client *c)
  		&& (!r->class || strstr(class, r->class))
  		&& (!r->instance || strstr(instance, r->instance)))
  		{
@@ -826,7 +827,7 @@ index 84cebd8..07fc07e 100644
  			c->isfloating = r->isfloating;
  			c->tags |= r->tags;
  			for (m = mons; m && m->num != r->monitor; m = m->next);
-@@ -307,7 +357,7 @@ applyrules(Client *c)
+@@ -307,7 +358,7 @@ applyrules(Client *c)
  		XFree(ch.res_class);
  	if (ch.res_name)
  		XFree(ch.res_name);
@@ -835,7 +836,7 @@ index 84cebd8..07fc07e 100644
  }
  
  int
-@@ -417,7 +467,7 @@ attachstack(Client *c)
+@@ -417,7 +468,7 @@ attachstack(Client *c)
  void
  buttonpress(XEvent *e)
  {
@@ -844,7 +845,7 @@ index 84cebd8..07fc07e 100644
  	Arg arg = {0};
  	Client *c;
  	Monitor *m;
-@@ -432,15 +482,20 @@ buttonpress(XEvent *e)
+@@ -432,15 +483,20 @@ buttonpress(XEvent *e)
  	}
  	if (ev->window == selmon->barwin) {
  		i = x = 0;
@@ -868,7 +869,7 @@ index 84cebd8..07fc07e 100644
  			click = ClkStatusText;
  		else
  			click = ClkWinTitle;
-@@ -514,9 +569,33 @@ cleanupmon(Monitor *mon)
+@@ -514,9 +570,33 @@ cleanupmon(Monitor *mon)
  void
  clientmessage(XEvent *e)
  {
@@ -902,7 +903,7 @@ index 84cebd8..07fc07e 100644
  	if (!c)
  		return;
  	if (cme->message_type == netatom[NetWMState]) {
-@@ -572,7 +651,7 @@ configurenotify(XEvent *e)
+@@ -572,7 +652,7 @@ configurenotify(XEvent *e)
  				for (c = m->clients; c; c = c->next)
  					if (c->isfullscreen)
  						resizeclient(c, m->mx, m->my, m->mw, m->mh);
@@ -911,7 +912,7 @@ index 84cebd8..07fc07e 100644
  			}
  			focus(NULL);
  			arrange(NULL);
-@@ -603,11 +682,11 @@ configurerequest(XEvent *e)
+@@ -603,11 +683,11 @@ configurerequest(XEvent *e)
  			}
  			if (ev->value_mask & CWWidth) {
  				c->oldw = c->w;
@@ -925,7 +926,7 @@ index 84cebd8..07fc07e 100644
  			}
  			if ((c->x + c->w) > m->mx + m->mw && c->isfloating)
  				c->x = m->mx + (m->mw / 2 - WIDTH(c) / 2); /* center in x direction */
-@@ -643,20 +722,41 @@ createmon(void)
+@@ -643,20 +723,41 @@ createmon(void)
  	m->nmaster = nmaster;
  	m->showbar = showbar;
  	m->topbar = topbar;
@@ -968,7 +969,7 @@ index 84cebd8..07fc07e 100644
  }
  
  void
-@@ -700,7 +800,7 @@ dirtomon(int dir)
+@@ -700,7 +801,7 @@ dirtomon(int dir)
  void
  drawbar(Monitor *m)
  {
@@ -977,7 +978,7 @@ index 84cebd8..07fc07e 100644
  	int boxs = drw->fonts->h / 9;
  	int boxw = drw->fonts->h / 6 + 2;
  	unsigned int i, occ = 0, urg = 0;
-@@ -711,32 +811,35 @@ drawbar(Monitor *m)
+@@ -711,32 +812,35 @@ drawbar(Monitor *m)
  
  	/* draw status first so it can be overdrawn by tags later */
  	if (m == selmon) { /* status is only drawn on selected monitor */
@@ -1020,7 +1021,7 @@ index 84cebd8..07fc07e 100644
  		if (m->sel) {
  			drw_setscheme(drw, scheme[m == selmon ? SchemeSel : SchemeNorm]);
  			drw_text(drw, x, 0, w, bh, lrpad / 2, m->sel->name, 0);
-@@ -747,7 +850,7 @@ drawbar(Monitor *m)
+@@ -747,7 +851,7 @@ drawbar(Monitor *m)
  			drw_rect(drw, x, 0, w, bh, 1, 1);
  		}
  	}
@@ -1029,7 +1030,7 @@ index 84cebd8..07fc07e 100644
  }
  
  void
-@@ -785,7 +888,7 @@ expose(XEvent *e)
+@@ -785,7 +889,7 @@ expose(XEvent *e)
  	XExposeEvent *ev = &e->xexpose;
  
  	if (ev->count == 0 && (m = wintomon(ev->window)))
@@ -1038,7 +1039,7 @@ index 84cebd8..07fc07e 100644
  }
  
  void
-@@ -844,8 +947,8 @@ focusstack(const Arg *arg)
+@@ -844,8 +948,8 @@ focusstack(const Arg *arg)
  
  	if (!selmon->sel || (selmon->sel->isfullscreen && lockfullscreen))
  		return;
@@ -1049,7 +1050,7 @@ index 84cebd8..07fc07e 100644
  		if (!c)
  			for (c = selmon->clients; c && !ISVISIBLE(c); c = c->next);
  	} else {
-@@ -999,6 +1102,13 @@ isuniquegeom(XineramaScreenInfo *unique, size_t n, XineramaScreenInfo *info)
+@@ -999,6 +1103,13 @@ isuniquegeom(XineramaScreenInfo *unique, size_t n, XineramaScreenInfo *info)
  }
  #endif /* XINERAMA */
  
@@ -1063,7 +1064,7 @@ index 84cebd8..07fc07e 100644
  void
  keypress(XEvent *e)
  {
-@@ -1034,12 +1144,17 @@ killclient(const Arg *arg)
+@@ -1034,12 +1145,17 @@ killclient(const Arg *arg)
  void
  manage(Window w, XWindowAttributes *wa)
  {
@@ -1082,12 +1083,12 @@ index 84cebd8..07fc07e 100644
  	/* geometry */
  	c->x = c->oldx = wa->x;
  	c->y = c->oldy = wa->y;
-@@ -1054,15 +1169,27 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1054,15 +1170,27 @@ manage(Window w, XWindowAttributes *wa)
  	} else {
  		c->mon = selmon;
  		applyrules(c);
 +		term = termforwin(c);
- 	}
++	}
 +	/* restore the tags and monitor saved by setclienttagprop() before a restart */
 +	if (XGetWindowProperty(dpy, w, netatom[NetClientInfo], 0L, 2L, False, XA_CARDINAL,
 +	    &type, &format, &n, &extra, (unsigned char **)&data) == Success && data) {
@@ -1098,7 +1099,7 @@ index 84cebd8..07fc07e 100644
 +					c->mon = m;
 +		}
 +		XFree(data);
-+	}
+ 	}
 +	setclienttagprop(c);
  
 -	if (c->x + WIDTH(c) > c->mon->wx + c->mon->ww)
@@ -1116,7 +1117,7 @@ index 84cebd8..07fc07e 100644
  
  	wc.border_width = c->bw;
  	XConfigureWindow(dpy, w, CWBorderWidth, &wc);
-@@ -1083,11 +1210,17 @@ manage(Window w, XWindowAttributes *wa)
+@@ -1083,11 +1211,17 @@ manage(Window w, XWindowAttributes *wa)
  		(unsigned char *) &(c->win), 1);
  	XMoveResizeWindow(dpy, c->win, c->x + 2 * sw, c->y, c->w, c->h); /* some windows require this */
  	setclientstate(c, NormalState);
@@ -1134,7 +1135,7 @@ index 84cebd8..07fc07e 100644
  	focus(NULL);
  }
  
-@@ -1113,21 +1246,6 @@ maprequest(XEvent *e)
+@@ -1113,21 +1247,6 @@ maprequest(XEvent *e)
  		manage(ev->window, &wa);
  }
  
@@ -1156,7 +1157,7 @@ index 84cebd8..07fc07e 100644
  void
  motionnotify(XEvent *e)
  {
-@@ -1228,7 +1346,13 @@ propertynotify(XEvent *e)
+@@ -1228,7 +1347,13 @@ propertynotify(XEvent *e)
  	Window trans;
  	XPropertyEvent *ev = &e->xproperty;
  
@@ -1171,7 +1172,7 @@ index 84cebd8..07fc07e 100644
  		updatestatus();
  	else if (ev->state == PropertyDelete)
  		return; /* ignore */
-@@ -1258,10 +1382,29 @@ propertynotify(XEvent *e)
+@@ -1258,10 +1383,29 @@ propertynotify(XEvent *e)
  	}
  }
  
@@ -1203,7 +1204,7 @@ index 84cebd8..07fc07e 100644
  }
  
  Monitor *
-@@ -1432,6 +1575,7 @@ sendmon(Client *c, Monitor *m)
+@@ -1432,6 +1576,7 @@ sendmon(Client *c, Monitor *m)
  	c->tags = m->tagset[m->seltags]; /* assign tags of target monitor */
  	attach(c);
  	attachstack(c);
@@ -1211,7 +1212,7 @@ index 84cebd8..07fc07e 100644
  	if (c->isfullscreen)
  		resizeclient(c, m->mx, m->my, m->mw, m->mh);
  	focus(NULL);
-@@ -1472,6 +1616,14 @@ sendevent(Client *c, Atom proto)
+@@ -1472,6 +1617,14 @@ sendevent(Client *c, Atom proto)
  	return exists;
  }
  
@@ -1226,7 +1227,7 @@ index 84cebd8..07fc07e 100644
  void
  setfocus(Client *c)
  {
-@@ -1510,6 +1662,16 @@ setfullscreen(Client *c, int fullscreen)
+@@ -1510,6 +1663,16 @@ setfullscreen(Client *c, int fullscreen)
  	}
  }
  
@@ -1243,7 +1244,7 @@ index 84cebd8..07fc07e 100644
  void
  setlayout(const Arg *arg)
  {
-@@ -1550,8 +1712,11 @@ setup(void)
+@@ -1550,8 +1713,11 @@ setup(void)
  	/* do not transform children into zombies when they terminate */
  	sigemptyset(&sa.sa_mask);
  	sa.sa_flags = SA_NOCLDSTOP | SA_NOCLDWAIT | SA_RESTART;
@@ -1256,7 +1257,7 @@ index 84cebd8..07fc07e 100644
  
  	/* clean up any zombies (inherited from .xinitrc etc) immediately */
  	while (waitpid(-1, NULL, WNOHANG) > 0);
-@@ -1575,6 +1740,9 @@ setup(void)
+@@ -1575,6 +1741,9 @@ setup(void)
  	wmatom[WMTakeFocus] = XInternAtom(dpy, "WM_TAKE_FOCUS", False);
  	netatom[NetActiveWindow] = XInternAtom(dpy, "_NET_ACTIVE_WINDOW", False);
  	netatom[NetSupported] = XInternAtom(dpy, "_NET_SUPPORTED", False);
@@ -1266,7 +1267,7 @@ index 84cebd8..07fc07e 100644
  	netatom[NetWMName] = XInternAtom(dpy, "_NET_WM_NAME", False);
  	netatom[NetWMState] = XInternAtom(dpy, "_NET_WM_STATE", False);
  	netatom[NetWMCheck] = XInternAtom(dpy, "_NET_SUPPORTING_WM_CHECK", False);
-@@ -1582,6 +1750,9 @@ setup(void)
+@@ -1582,6 +1751,9 @@ setup(void)
  	netatom[NetWMWindowType] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE", False);
  	netatom[NetWMWindowTypeDialog] = XInternAtom(dpy, "_NET_WM_WINDOW_TYPE_DIALOG", False);
  	netatom[NetClientList] = XInternAtom(dpy, "_NET_CLIENT_LIST", False);
@@ -1276,7 +1277,7 @@ index 84cebd8..07fc07e 100644
  	/* init cursors */
  	cursor[CurNormal] = drw_cur_create(drw, XC_left_ptr);
  	cursor[CurResize] = drw_cur_create(drw, XC_sizing);
-@@ -1635,6 +1806,10 @@ showhide(Client *c)
+@@ -1635,6 +1807,10 @@ showhide(Client *c)
  	if (!c)
  		return;
  	if (ISVISIBLE(c)) {
@@ -1287,7 +1288,7 @@ index 84cebd8..07fc07e 100644
  		/* show clients top down */
  		XMoveResizeWindow(dpy, c->win, c->x, c->y, c->w, c->h);
  		if ((!c->mon->lt[c->mon->sellt]->arrange || c->isfloating) && !c->isfullscreen)
-@@ -1647,32 +1822,53 @@ showhide(Client *c)
+@@ -1647,32 +1823,53 @@ showhide(Client *c)
  	}
  }
  
@@ -1361,7 +1362,7 @@ index 84cebd8..07fc07e 100644
  }
  
  void
-@@ -1680,6 +1876,7 @@ tag(const Arg *arg)
+@@ -1680,6 +1877,7 @@ tag(const Arg *arg)
  {
  	if (selmon->sel && arg->ui & TAGMASK) {
  		selmon->sel->tags = arg->ui & TAGMASK;
@@ -1369,7 +1370,7 @@ index 84cebd8..07fc07e 100644
  		focus(NULL);
  		arrange(selmon);
  	}
-@@ -1696,28 +1893,40 @@ tagmon(const Arg *arg)
+@@ -1696,28 +1894,40 @@ tagmon(const Arg *arg)
  void
  tile(Monitor *m)
  {
@@ -1424,7 +1425,7 @@ index 84cebd8..07fc07e 100644
  		}
  }
  
-@@ -1726,7 +1935,8 @@ togglebar(const Arg *arg)
+@@ -1726,7 +1936,8 @@ togglebar(const Arg *arg)
  {
  	selmon->showbar = !selmon->showbar;
  	updatebarpos(selmon);
@@ -1434,7 +1435,7 @@ index 84cebd8..07fc07e 100644
  	arrange(selmon);
  }
  
-@@ -1744,6 +1954,53 @@ togglefloating(const Arg *arg)
+@@ -1744,6 +1955,53 @@ togglefloating(const Arg *arg)
  	arrange(selmon);
  }
  
@@ -1488,7 +1489,7 @@ index 84cebd8..07fc07e 100644
  void
  toggletag(const Arg *arg)
  {
-@@ -1754,6 +2011,7 @@ toggletag(const Arg *arg)
+@@ -1754,6 +2012,7 @@ toggletag(const Arg *arg)
  	newtags = selmon->sel->tags ^ (arg->ui & TAGMASK);
  	if (newtags) {
  		selmon->sel->tags = newtags;
@@ -1496,7 +1497,41 @@ index 84cebd8..07fc07e 100644
  		focus(NULL);
  		arrange(selmon);
  	}
-@@ -1789,6 +2047,19 @@ unmanage(Client *c, int destroyed)
+@@ -1771,6 +2030,33 @@ toggleview(const Arg *arg)
+ 	}
+ }
+ 
++/* a key for the mpv that had the focus last, on whatever tag: one that is sent
++ * so, unlike one that is typed, does not come back to our own grabs */
++void
++tompv(const Arg *arg)
++{
++	Client *c;
++	Monitor *m;
++	XClassHint ch;
++	XEvent ev = { .xkey = { .root = root, .same_screen = True,
++		.keycode = XKeysymToKeycode(dpy, arg->ui) } };
++
++	for (m = mons; m; m = m->next)
++		for (c = m->stack; c; c = c->snext) {
++			if (!XGetClassHint(dpy, c->win, &ch))
++				continue;
++			if (!strcmp(ch.res_class, "mpv"))
++				ev.xkey.window = c->win;
++			XFree(ch.res_class);
++			XFree(ch.res_name);
++			if (!ev.xkey.window)
++				continue;
++			for (ev.type = KeyPress; ev.type <= KeyRelease; ev.type++)
++				XSendEvent(dpy, c->win, False, NoEventMask, &ev);
++			return;
++		}
++}
++
+ void
+ unfocus(Client *c, int setfocus)
+ {
+@@ -1789,6 +2075,19 @@ unmanage(Client *c, int destroyed)
  {
  	Monitor *m = c->mon;
  	XWindowChanges wc;
@@ -1516,7 +1551,7 @@ index 84cebd8..07fc07e 100644
  
  	detach(c);
  	detachstack(c);
-@@ -1821,7 +2092,8 @@ unmapnotify(XEvent *e)
+@@ -1821,7 +2120,8 @@ unmapnotify(XEvent *e)
  			setclientstate(c, WithdrawnState);
  		else
  			unmanage(c, 0);
@@ -1526,7 +1561,7 @@ index 84cebd8..07fc07e 100644
  }
  
  void
-@@ -1846,6 +2118,32 @@ updatebars(void)
+@@ -1846,6 +2146,32 @@ updatebars(void)
  	}
  }
  
@@ -1559,7 +1594,7 @@ index 84cebd8..07fc07e 100644
  void
  updatebarpos(Monitor *m)
  {
-@@ -2017,7 +2315,7 @@ updatestatus(void)
+@@ -2017,7 +2343,7 @@ updatestatus(void)
  {
  	if (!gettextprop(root, XA_WM_NAME, stext, sizeof(stext)))
  		strcpy(stext, "dwm-"VERSION);
@@ -1568,7 +1603,7 @@ index 84cebd8..07fc07e 100644
  }
  
  void
-@@ -2072,6 +2370,175 @@ view(const Arg *arg)
+@@ -2072,6 +2398,175 @@ view(const Arg *arg)
  	arrange(selmon);
  }
  
@@ -1744,7 +1779,7 @@ index 84cebd8..07fc07e 100644
  Client *
  wintoclient(Window w)
  {
-@@ -2161,6 +2628,8 @@ main(int argc, char *argv[])
+@@ -2161,6 +2656,8 @@ main(int argc, char *argv[])
  		fputs("warning: no locale support\n", stderr);
  	if (!(dpy = XOpenDisplay(NULL)))
  		die("dwm: cannot open display");
@@ -1753,7 +1788,7 @@ index 84cebd8..07fc07e 100644
  	checkotherwm();
  	setup();
  #ifdef __OpenBSD__
-@@ -2169,6 +2638,8 @@ main(int argc, char *argv[])
+@@ -2169,6 +2666,8 @@ main(int argc, char *argv[])
  #endif /* __OpenBSD__ */
  	scan();
  	run();
