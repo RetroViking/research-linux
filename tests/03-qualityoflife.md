@@ -12,7 +12,6 @@ The doctor looks for what is broken. This one looks for what works, but only bec
 
 ## Waits
 
-- *First*, if the user has not answered it yet (asked on 2027-01-01): links in the place of copies, as the scripts of `/bin` have them, for the 230 pages of the manual that are ours, and for the five scripts of `~/local/bin` that are the same in `home/local`. A page would then show its change at once, and a script of theirs would be changed once, and not twice.
 - 34 settings lie both in `home/local` and in `~/local`, and somebody has to keep them the same: 145 commands from 2026-12-20 to 2027-01-01, and 127 more to compare them. Links are no cure, as what the user types into a setting would lie in a public repository. Find another.
 
 ## How to look

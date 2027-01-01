@@ -32,10 +32,12 @@ sort -u $t/page >$t/p
 # and tmp.* is what makeall -cmp left to look at
 sort -u $t/disk | grep -v '^/usr/src/\(gone$\|tmp\.\)' | comm -23 - $t/p |
 	sed 's/^/not in hier(7): /'
-for f in /bin/* /etc/* /usr/games/*
+for f in /bin/* /etc/* /usr/games/* /usr/lib/useful/*
 do	set -- /usr/man/man?/${f##*/}.*
 	if [ -f $f -a -x $f -a ! -f $1 ]
 	then	echo "no page: $f"
+	elif [ -h $f -a ! -f $f -a ! -d $f ]
+	then	echo "leads nowhere: $f"
 	fi
 done
 # what the pages say, which it counts; nothing, when all is well

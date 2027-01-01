@@ -84,8 +84,10 @@ known = set(''.join(x) for x in re.findall(r"PAIR\('(.)', *'(.)'\)",
 letters = set(re.findall(r'^(\S+) \d', open('/usr/lib/term/tab.utf').read(),
 	re.M)) & {l.split()[0] for f in 'RS'
 	for l in open('/usr/lib/font/devutf/' + f) if l.split()}
-for p in glob.glob('/usr/man/man?/*'):
-	if os.path.islink(p):
+# each once, as a link leads to the page of ours, or to that of another name
+for p in {os.path.realpath(p) for p in glob.glob('/usr/man/man?/*')}:
+	if not os.path.exists(p):
+		say('a page is a link to %s, which is not there' % p)
 		continue
 	t = open(p, errors='replace').read()
 	odd = {'.' + r for r in set(asks.findall(t)) - known -
@@ -96,5 +98,12 @@ for p in glob.glob('/usr/man/man?/*'):
 	read += 1
 	if odd:
 		say(os.path.basename(p) + ': nroff knows no', *sorted(odd))
+# nobody converts ours, as /usr/man has links to them
+def done(*p):
+	return b''.join(open(f, 'rb').read() for f in p) == subprocess.run(
+		[T + 'toman', *p], capture_output=True).stdout
+for p in [] if done(*ours) else ours:
+	if not done(p):
+		say(p + ': write it as toman does')
 print('%d read, %d wrong' % (read, wrong))
 sys.exit(wrong > 0)

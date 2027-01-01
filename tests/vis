@@ -9,7 +9,7 @@ env = os.environ.get
 PROG, SECS, FIRST = env('VIS', '/bin/vis'), int(env('SECS', 50)), \
 	int(env('SEED', 1)) * 10000
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-FILES = [f for g in ('home/local/bin/*', 'root/bin/*', 'tests/*.md',
+FILES = [f for g in ('root/usr/lib/useful/*', 'root/bin/*', 'tests/*.md',
 	'cmd/*/build', 'root/etc/*')
 	for f in glob.glob(g) if os.path.isfile(f)]
 WORDS = ['foo', 'bar', 'ă', '漢', '10', '-', '"q"', '(a)', '{', '}', "it's",

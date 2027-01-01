@@ -1,0 +1,21 @@
+.TH WATCHLATER 1
+.SH NAME
+watchlater \- sort what came by torrent
+.SH SYNOPSIS
+.B watchlater
+[ directory ]
+.SH DESCRIPTION
+.I Watchlater
+sorts the
+.IR directory ,
+or else ~/srv/media/torrents.
+It moves each film, .mp4 or .mkv, to ~/videos/Watchlist,
+and each directory that has music to ~/music.
+Of the other directories it deletes those that hold less than 10 megabytes,
+and only what comes along with a film, as pictures, subtitles and texts.
+.PP
+It does nothing while transmission runs, or has a torrent that is not finished.
+.PP
+A message says what came of it: sorted, or leftovers, where something is still there.
+.SH "SEE ALSO"
+dl(1), safe(1), transadd(1)

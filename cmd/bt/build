@@ -9,6 +9,6 @@ build() {
 	$CC $CFLAGS $LDFLAGS "$s" -I$D/s -o $D/etc/btd btd.c $D/s/sbc/*.c
 	$CC $CFLAGS $LDFLAGS "$s" -o $D/bin/bt bt.c
 	rm -r $D/s
-	cp bt.1 $D/usr/man/man1
-	cp btd.8 $D/usr/man/man8
+	ln -s $PWD/bt.1 $D/usr/man/man1
+	ln -s $PWD/btd.8 $D/usr/man/man8
 }

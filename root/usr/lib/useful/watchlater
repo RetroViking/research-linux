@@ -6,7 +6,7 @@ case `pgrep -x transmission-daemon
 ?*)	notify-send 'transmission has not finished'
 	exit 1
 esac
-chdir "${1-$HOME/srv/media/torrents}" || exit
+chdir "${1-$HOME/srv/media/torrents}" || exec notify-send 'no such directory'
 empty . && exec notify-send 'nothing to sort'
 mkdir -p $WL $XDG_MUSIC_DIR
 

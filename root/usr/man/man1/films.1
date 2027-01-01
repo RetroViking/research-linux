@@ -1,0 +1,24 @@
+.TH FILMS 1
+.SH NAME
+films \- show your films to the television
+.SH SYNOPSIS
+.B films
+.SH DESCRIPTION
+While
+.I films
+runs, all devices on your network can see ~/srv/media/movies and ~/srv/media/tv,
+and can change nothing.
+It starts as you log in.
+.PP
+In NOVA, the Android video player, add a WebDAV share:
+the address of this computer, which
+.IR ifconfig (1)
+shows beside wlan0, or eth0 with a cable,
+port 8080, path /.
+NOVA knows an episode by S01E05 or 1x05 in its name,
+or by a directory
+.IR show "/Season 1/."
+.PP
+The internet cannot see the films, because the router stops it.
+.SH "SEE ALSO"
+quark(8)

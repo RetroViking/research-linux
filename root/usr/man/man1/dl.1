@@ -1,0 +1,57 @@
+.TH DL 1
+.SH NAME
+dl \- download what an address leads to
+.SH SYNOPSIS
+.B dl \-vatid
+[
+.B \-p
+] [
+.BI \-o " directory"
+] [ address ... ]
+.br
+.B dl \-c
+.I command
+[ address ... ]
+.SH DESCRIPTION
+.I Dl
+gets what each
+.I address
+leads to, or each one in the text that you selected last, if you give none.
+.TP
+.B \-v
+the video, into ~/videos/W
+.TP
+.B \-a
+its sound, into ~/music
+.TP
+.B \-t
+its picture, into ~/pictures
+.TP
+.B \-i
+the pictures of a page, into ~/pictures
+.TP
+.B \-d
+the file itself, into ~/videos/Watchlist
+.TP
+.BI \-c " command"
+gives the address to this command, and gets nothing itself
+.TP
+.B \-p
+the whole playlist, and not one video of it
+.TP
+.BI \-o " directory"
+puts it there
+.PP
+Only \-v, \-a and \-t go together.
+.PP
+Each download waits for its turn:
+.IR tsp (1)
+shows them.
+A message says when one begins, and when it has ended.
+Where one fails, the message says why, and a click on it copies the address.
+.SH "SEE ALSO"
+pypi(1), tsp(1), watchlater(1), yt-dlp(1)
+.SH BUGS
+\-i needs gallery\-dl, which
+.IR pypi (1)
+gets.

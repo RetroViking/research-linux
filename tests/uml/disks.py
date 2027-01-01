@@ -52,12 +52,15 @@ def tree(d, new, fill):
 					' '.join('--exclude ' + s
 						for s in skip),
 					'sh', n + '/' + p, r + p])
-	# a script of ours in bin is a link to its source
-	for f in os.scandir(r + 'bin'):
-		t = f.is_symlink() and os.readlink(f)
-		if t and t.startswith('/usr/src/'):
-			os.makedirs(r + os.path.dirname(t), exist_ok=True)
-			shutil.copy2(os.environ.get('R', '') + t, r + t)
+	# a script of ours is a link to its source
+	for p, _, fs in [*os.walk(r + 'bin'), *os.walk(r + 'usr/lib')]:
+		for f in fs:
+			t = os.path.join(p, f)
+			t = os.path.islink(t) and os.readlink(t)
+			if t and t.startswith('/usr/src/'):
+				os.makedirs(r + os.path.dirname(t),
+					exist_ok=True)
+				shutil.copy2(os.environ.get('R', '') + t, r + t)
 	write(r + 'etc/shadow',
 		'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))
 	os.chmod(r + 'etc/shadow', 0o600)

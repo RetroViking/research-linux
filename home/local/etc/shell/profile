@@ -1,6 +1,6 @@
 set -a
 
-PATH=$PATH:$DOTS/bin
+PATH=$PATH:$DOTS/bin:/usr/lib/useful
 EDITOR=vis
 TERMINAL=st
 BROWSER=firefox

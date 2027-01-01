@@ -46,6 +46,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **A script is its own source, as v7's were** (2027-01-01). v7's `cmake` knows only what is compiled, and
   `man` or `spell` had no second copy among the sources. Ours had, and what one changed in a script ran only
   after `makeall root`, 10 seconds that copied 250 files. Now `/bin` has a link to each, and what you save runs.
+  So with our pages, as v7's had one place too: `man` shows what you have just written.
 - **One writes a letter here, and sees it in type** (2027-01-01). Word on the web was the only way. Now one
   writes it in `vis`, by v7's macros: `troff -ms letter | proof` shows it, and `pdf` makes the file to send.
   `man -t ls` shows a page of the manual as it was printed, and `/usr/doc/run -t shell` v7's own papers, whose
@@ -213,7 +214,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   the system. So the volume keys and the cable of a screen, which are root's, ran `ch` and `menu` out of
   whoever's home it was, and a second person would have had copies that grow old. Now 15 of them are commands,
   each with its page, and what they lean on went along: the pictures to `notify-send`, which draws them, and
-  the emoji to `/usr/pub`, beside v7's `ascii`. A home keeps what is a matter of taste.
+  the emoji to `/usr/pub`, beside v7's `ascii`. What is of use to some, as `dl`, is in `/usr/lib/useful`.
 - **The idea is two paragraphs and 14 rules** (2026-12-27). It was an essay and eight principles,
   and nobody could keep them in mind. The [README](README.md#the-idea) has them.
 - **What three recipes do by hand is a rule** (2026-12-30). Each of the 98 recipes was clean by

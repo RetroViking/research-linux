@@ -35,7 +35,7 @@ build() {
 	c++ $LDFLAGS -o $D/bin/tesseract $o `pkg-config --static --libs lept`
 	t=$D/usr/lib/tessdata
 	mkdir -p $t/configs
-	cp ../tesseract.1 $D/usr/man/man1
+	ln -s $S/$P/tesseract.1 $D/usr/man/man1
 	cp tessdata/pdf.ttf $t
 	cp tessdata/configs/pdf tessdata/configs/txt $t/configs
 	for l in eng ita

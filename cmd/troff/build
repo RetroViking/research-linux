@@ -36,8 +36,8 @@ build() {
 	)
 	cat troff/term/tab.utf ../tab >$D/usr/lib/term/tab.utf
 	cp ../tmac.* $D/usr/lib/tmac
-	cp ../*.1 $D/usr/man/man1
-	cp ../*.7 $D/usr/man/man7
+	ln -s $S/$P/*.1 $D/usr/man/man1
+	ln -s $S/$P/*.7 $D/usr/man/man7
 }
 
 check() { OURS=$D/bin tests/compare/commands roff; }

@@ -1,0 +1,26 @@
+.TH NP 1
+.SH NAME
+np \- sort your notes
+.SH SYNOPSIS
+.B np
+[ file ]
+.SH DESCRIPTION
+.I Np
+goes through the notes of the
+.IR file ,
+or else of $NOTES_FILE, each of them a line.
+It shows one, and asks in which category it belongs:
+each category is a file in $NOTES_DIR.
+You can add a category, or delete the note.
+.PP
+When none is left,
+it mails you the notes of all categories, and empties them.
+.SH "SEE ALSO"
+mail(1), environ(5)
+.SH BUGS
+It is written for
+.IR jsh ,
+the Bourne shell of System V, in which ^ is a pipe.
+This system does not have it yet, so
+.I np
+does not run here.

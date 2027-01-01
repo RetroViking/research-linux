@@ -1,0 +1,18 @@
+.TH BFUP 1
+.SH NAME
+bfup \- get the newest settings of Betterfox for Firefox
+.SH SYNOPSIS
+.B bfup
+.SH DESCRIPTION
+Betterfox is a list of settings that make Firefox faster, and keep it from telling about you.
+.I Bfup
+gets the newest one, and puts yours after it, those of ~/local/etc/firefox/custom.js.
+Firefox reads them as it starts.
+.PP
+What you changed in about:config is lost, unless it is in custom.js.
+.SH "SEE ALSO"
+firefox(1)
+.br
+https://github.com/yokoffing/Betterfox
+.SH BUGS
+Leave Firefox first: it writes its own settings as it ends.

@@ -9,8 +9,8 @@ alias \
 
 mcd() { mkdir -p "$1" && cd "$1"; }
 se() {
-	c=`find $DOTS/bin /usr/src/root/bin -type f -print | sort |
-		vis-menu -l 20` &&
+	c=`find $DOTS/bin /usr/src/root/bin /usr/src/root/usr/lib/useful \
+		-type f -print | sort | vis-menu -l 20` &&
 	$EDITOR $c
 }
 g() {

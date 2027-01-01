@@ -53,19 +53,17 @@ Super+, starts the song again, and Super+. repeats the songs, or not.
 Super+Tab
 plays the film at the address.
 Super+Z saves it, Super+Shift+D its sound, Super+X the pictures of the page,
-and Super+BackSpace the file itself: they run
-.IR dl ,
-below.
+and Super+BackSpace the file itself:
+.IR dl (1).
 Super+T shows what is not saved yet: choose one to stop it.
 .TP
 + of the number keys
 gets a torrent: select its magnet link, or words to search for, and press it:
 .IR transadd (1).
 Super+Shift+E starts and stops transmission, which gets them, and Super+E shows it.
-Super+O puts the films that came in ~/videos/Watchlist, and the music in ~/music,
-and deletes what else came with them, if it is small.
-It does nothing while transmission runs, or has a torrent that is not finished.
-Super+Shift+O plays the Watchlist, the newest first.
+Super+O sorts the films and the music that came:
+.IR watchlater (1).
+Super+Shift+O plays the films, the newest first.
 .TP
 Print
 saves a picture of the screen, a window or a part, copies it, or copies the text in it:
@@ -233,19 +231,18 @@ or git gives them the token that it saved last.
 /usr/games
 is out of PATH, as in v7: type /usr/games/fortune.
 .TP
-dl
-downloads the addresses that you give it, or that you copied:
-\-v the video, \-a its sound, \-t its picture, \-i the pictures of a page, \-d the file itself.
-\-c "\fIcommand\fP" gives each address to a command of yours.
-\-p takes the whole playlist, and \-o \fIdirectory\fP says where to.
-.TP
-watchlater
-does what Super+O does, in a directory that you name.
-.TP
-bfup
-gets the newest settings of Betterfox for Firefox,
-and puts yours after them, those of ~/local/etc/firefox/custom.js.
-What you changed in about:config is lost.
+/usr/lib/useful
+has scripts that not everybody wants:
+.IR dl (1)
+downloads,
+.IR watchlater (1)
+sorts what came,
+.IR films (1)
+shows your films to the television,
+.IR bfup (1)
+brings the newest settings for Firefox, and
+.IR np (1)
+sorts your notes.
 .TP
 cp1, mv1
 copy and move files, and never over another:
@@ -296,16 +293,6 @@ For a book that has only pictures, make a picture of each page, then a list of t
 .PP
 The words are then in text.txt,
 and text.pdf is the book, in which you can search.
-.SH "FILMS ON YOUR TELEVISION"
-While you are logged in, all devices on your network can see
-~/srv/media/movies and ~/srv/media/tv, and can change nothing.
-In NOVA, the Android video player, add a WebDAV share:
-the address of this computer, which ifconfig shows beside wlan0, or eth0 with a cable,
-port 8080, path /.
-NOVA knows an episode by S01E05 or 1x05 in its name,
-or by a directory
-.IR show "/Season 1/."
-The internet cannot see the films, because the router stops it.
 .SH "SEE ALSO"
 environ(5), hier(7), rc(8);
 /usr/src/README.md, which says what to do when something is wrong

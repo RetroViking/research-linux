@@ -364,7 +364,8 @@ recipe of the worse one deletes it, and says why.
 A command that you write yourself needs no recipe: put its source in `cmd`, as `<name>.c`, and its page
 beside it, as `<name>.1`, or as `<name>.8`, if it belongs in `/etc`. Then run `makeall cmd`. A script goes
 into `root/bin`, and its page into `root/usr/man/man1`: run `makeall root`, once, as `/bin` gets a link to
-the script. What only you need, or is a matter of taste, stays in `~/local/bin`.
+the script. One that is of use to some, but not to everybody, as `dl`, goes into `root/usr/lib/useful` in the
+same way. What only you need stays in `~/local/bin`.
 
 To try a program, you need no recipe: `try <command>` gets it from Alpine, with all that it needs,
 and runs it. If it is written in Python, `pypi <name>` gets it into your home. Both delete it with

@@ -6,5 +6,5 @@ static=musl
 build() {
 	make pdf CC=$CC LDFLAGS=$LDFLAGS FDIR=/usr/lib/font
 	cp pdf $D/bin
-	cp ../pdf.1 $D/usr/man/man1
+	ln -s $S/$P/pdf.1 $D/usr/man/man1
 }

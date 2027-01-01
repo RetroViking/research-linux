@@ -259,8 +259,7 @@ std() {
 			then	$CC $CFLAGS $LDFLAGS -o $D/$d/$n $n.c "$@"
 			else	ln -s $PWD/$n $D/$d
 			fi
-			# a link, where one page is of two programs
-			cp -P $m $D/usr/man/man${m##*.}
+			ln -s $PWD/$m $D/usr/man/man${m##*.}
 		done
 	fi
 }

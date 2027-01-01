@@ -1,8 +1,12 @@
 # /etc, v7's scripts, the pages, the layout's links and mount points
 build() {
-	cp -R etc usr $D
-	# a script is its own source, as in v7, and not the result of a build
-	ln -s $S/makeall $S/root/bin/* $D/bin
+	cp -R etc $D
+	# text is its own source, as in v7, and not the result of a build
+	find bin usr ! -type d -print | while read f
+	do	mkdir -p $D/${f%/*}
+		ln -s $S/root/$f $D/$f
+	done
+	ln -s $S/makeall $D/bin
 	# the people, disks and keyboards are each computer's own: its /etc
 	# keeps them; the first line of a name counts, or section of xorg.conf
 	# but who is in a group is in /etc's

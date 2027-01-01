@@ -99,7 +99,7 @@ build() {
 		$D/usr/man/man1
 	ln -s $S/$P/transadd $S/$P/transd $D/bin
 	cp ../tordone $D/usr/lib/transmission
-	cp ../transadd.1 $D/usr/man/man1
+	ln -s $S/$P/transadd.1 $D/usr/man/man1
 	ln -s transadd.1 $D/usr/man/man1/transd.1
 	cd web/public_html
 	cp images/favicon.svg $w/images
