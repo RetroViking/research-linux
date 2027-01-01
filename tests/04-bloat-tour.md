@@ -112,7 +112,7 @@ What a deletion breaks without a word:
 - `headers` says that nothing asks for `expat_config.h`: Python does, which has one of its own in its source, and does not use it here.
 - X does not start without a drawing of the keyboard (`geometry`), though no program here shows one: its rules must name all five kinds (`xkb/maprules.c`), and an include that fails takes the keyboard along (tried 2026-12-31).
 - Name what goes, and not what stays, and read the list before you ask. Eighty of git's pages were to go as its plumbing, where git(1) counts 70, and the user was asked twice.
-- What runs on still asks for the old files: `sndiod` for ALSA's settings, each time it opens the card, and X for the keyboards, when one is plugged in. So those stay until the next start, whose check (`~/local/var/state/boot`) takes them away.
+- What runs on still asks for the old files, as X does for the keyboards, when one is plugged in. So those stay until the next start, whose check (`~/local/var/state/boot`) takes them away.
 - A path that moves can be in other programs too, as the keyboards' is in ScanTailor. Hide the old one from the program alone, by a mount in `unshare -m`, and see if it does as before.
 
 And of `makeall`:

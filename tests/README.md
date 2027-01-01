@@ -459,7 +459,7 @@ an answer whenever you work together, and not in test 07 alone: tell the user, a
 without a reboot: a new network, a wrong password, one that is too short, Esc, a password that changed,
 off and on, leave and forget. It says what is wrong, and a count, in 40 seconds, and needs `uml/mklinux`
 first. The first time it takes a minute and a half more, to make the network: `uml/ap`, our `wpa_supplicant` with
-one option more. Run it after a change to `menu`: `MENU` names another one to try, and `WIFI` a directory with another
+one option more, and the LibreSSL that it was built with. Run it after a change to `menu`: `MENU` names another one to try, and `WIFI` a directory with another
 `etc/wpa_supplicant` and `bin/wpa_cli`.
 
 ## The messages

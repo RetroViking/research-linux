@@ -5,25 +5,29 @@ trap 'rm -rf $T' 0
 trap 'exit 1' 1 2 15
 
 : ours plays no access point: this is its recipe, with one option more
-if [ ! -x ap ]
+: and its LibreSSL stays with it, as the next can have another number
+if [ ! -d ap ]
 then	r=cmd/wpa_supplicant
 	sed 's/^	CONFIG_SAE=y/&\
 	CONFIG_AP=y/' ../../$r/build >$T/build
 	sed "s|\. \./\$P/build|. $T/build|" ../../cmake >$T/cmake
 	sh $T/cmake -cmp $r "`cat ../../$r/version`" >$T/log 2>&1
-	cp ../../tmp.wpa_supplicant/etc/wpa_supplicant ap || {
+	mkdir $T/ap
+	cp ../../tmp.wpa_supplicant/etc/wpa_supplicant $T/ap/ap &&
+	cp /lib/libtls.so.* $T/ap &&
+	cp -R $T/ap ap || {
 		tail $T/log
 		exit 1
 	}
 fi
-mkdir -p $T/n/bin $T/n/lib
+mkdir -p $T/n/bin $T/n/lib $T/n/etc/stub
+cp ap/lib* $T/n/lib
 cp -P /lib/libc.so /lib/ld-musl-x86_64.so.1 /lib/libtls.so.* $T/n/lib
-mkdir -p $T/n/etc/stub
 if [ "$WIFI" ]
 then	cp $WIFI/etc/wpa_supplicant $T/n/etc
 	cp $WIFI/bin/wpa_cli $T/n/bin
 fi
-cp ap $T/n/etc
+cp ap/ap $T/n/etc
 cat ${MENU-../../root/bin/menu} >$T/n/etc/menu
 cat >$T/n/etc/ap.conf <<\!
 network={
