@@ -11,13 +11,12 @@ mcd() { mkdir -p "$1" && cd "$1"; }
 se() {
 	c=`find $DOTS/bin /usr/src/root/bin -type f -print | sort |
 		vis-menu -l 20` &&
+	s=`cksum $c` &&
 	$EDITOR $c
-	# into /bin, where it runs; the next makeall does the rest
-	# by mv, as makeall -b goes back to the very file that is there
+	# into /bin, where it runs
 	case $c in
 	/usr/src/*)
-		doas cp $c /bin/.se &&
-		doas mv /bin/.se /bin/${c##*/}
+		test "$s" = "`cksum $c`" || /usr/src/makeall root
 	esac
 }
 g() {
