@@ -22,7 +22,7 @@ BEGIN {
 
 	url = "((https?|file|gopher|gemini|ftps?|git)://|www[.]|magnet:[?])"
 	url = url "[A-Za-z0-9._~:/?#@!$&()*+,;=%-]+"
-	name = "[A-Za-z0-9¡-￿_./~+-]*[A-Za-z0-9¡-￿_/~+-]"
+	name = "[A-Za-z0-9\u00a1-\uffff_./~+-]*[A-Za-z0-9\u00a1-\uffff_/~+-]"
 	if (t = at(url)) {
 		# not what ends a sentence, or closes a bracket not opened in it
 		sub(t ~ /[(]/ ? "[.,:;!?]+$" : "[.,:;!?)]+$", "", t)

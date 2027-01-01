@@ -91,6 +91,7 @@ What a program says, and what it hears:
 - **What goes on after a mistake of the user's**: a Wi-Fi password mistyped once was kept, and never asked for again. Two answers in a row, the first wrong.
 
 - **A letter of several bytes**, in each question that has text. In `sh`, no pattern of a `case` matched what `${f##*/}` had left of a name with an accent, and `uniq -s` counted bytes. GNU's commands cannot judge that, but what should come out is a line of Python, or what `bash` says.
+- **A letter that two programs do not measure alike.** `lf` counts the cells of the screen by its own table, and `st` by musl's. So a soft hyphen, an accent after its letter, an emoji with a skin tone and a U+FFFF that nobody saw each left a piece of the last file on the screen (2027-01-01). Show such a program a file with a line of each kind, and then an empty one: what is still there is the fault. `xterm`, by `try`, says which of the two is right: `printf 'a\u00adb\033[6n'` has a terminal answer where its cursor is.
 - **A mend of ours that the makers have made in another way** stops nothing, and stays beside theirs: `Until`, in [README.md](README.md#what-the-updates-will-bring).
 
 What is deleted, and when:
@@ -159,6 +160,7 @@ Raise one again only if its reason no longer holds:
 - cp leaves half a file on a full disk, as v7's, GNU's and the BSDs' do, for the target may be a device, or have been there before. mv and safe do not.
 - A disk that fills in the middle of git's own checkout leaves a src that makeall asks you to undo: it cannot tell git's half work from yours.
 - st puts the cursor on the wrong line after ESC[2147483647B, and nothing worse: upstream's sum overflows, and is then kept on the screen.
+- `st` shows no accent that comes after its letter, as in names from a Mac (`e` and U+0301), since a cell holds one character: of 23,143 names in the user's home, one had any (2027-01-01). To draw both would be some 30 lines more, at a guess.
 - At the critical temperature, 127 degrees here, the kernel runs `/sbin/poweroff`, which is not here, and so writes the disks and cuts the power at once: at that heat, the better way.
 - `vis` draws the whole screen for each of a thousand cursors, and hears no signal meanwhile. The report of its other faults says so.
 - `awk` takes `[[:alpha:]]` for ASCII's letters alone, and refuses a `^` in the middle of an expression, as its authors have it.

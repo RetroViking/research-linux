@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 14:04:14 +0200
+Subject: [PATCH] an accent without a cell erases no letter
+
+A character of no width, as the accent in an e followed by U+0301, was put at
+the cursor, where the next letter stands or will stand: printf 'abc\033[2D\314\201'
+showed the accent in the place of the b. And where the next cell was blank, it
+stayed there, as a program that had written one letter cleaned one cell: lf left
+such marks on the screen. st cannot draw two characters in one cell, so the
+accent goes, as it did wherever a letter followed it.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ st.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/st.c b/st.c
+index fa47a3b..7511dc0 100644
+--- a/st.c
++++ b/st.c
+@@ -2724,6 +2724,10 @@ check_control_code:
+ 		 */
+ 		return;
+ 	}
++	/* an accent without a cell would erase the letter in the next one */
++	if (width == 0)
++		return;
++
+ 	if (selected(term.c.x, term.c.y))
+ 		selclear();
+ 

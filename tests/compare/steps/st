@@ -12,6 +12,8 @@ for i in 0 1 2 3 4 7 8 9 '1;3' '1;4;3' 31 '1;34' 42 '38;5;208' '48;5;27' '38;2;1
 t "\r\n$b"; e '1;31m'; t "$b"; e m
 t "$s"; xdotool sleep .5
 for i in 3 1 '1;3'; do e ${i}m; t "$s"; e m; done; xdotool sleep .6
+: an accent without a cell, where the b is
+t 'abc\033[2D\314\201\r\n'
 : the scrollback
 i=0; while test $i -lt 200; do t 'line %d %0*d\r\n' $i `expr $i % 90` 0; i=`expr $i + 1`; done
 k alt+k
