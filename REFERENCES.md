@@ -13,7 +13,7 @@ All these addresses answered on 2026-12-31, but for one, which says so.
 ## v7, and the people who made it
 
 - **v7 itself**: its programs, their source, its pages and its papers, in [one archive](https://www.tuhs.org/Archive/Distributions/Research/Henry_Spencer_v7/v7.tar.gz). [tests/README.md](tests/README.md#v7) says where it goes, how to ask the running system a question, and how to find a file in all the old Unixes. [Here](https://www.tuhs.org/Archive/Distributions/Research/) are the editions before and after it, and [here](https://www.tuhs.org/cgi-bin/utree.pl?file=V8/etc) the 8th's `/etc`, for what v7 did not have.
-- **Its papers.** Fifteen are in `/usr/doc`: on the shell, `ed`, `awk`, `sed`, `make`, `bc`, `dc`, C, the whole system, `troff`, `eqn` and the macros `-ms`. `/usr/doc/run shell` prints one, and with `-t` shows it as it was printed on paper. The others are in the archive, as source for `troff`, and `tar -xOf tests/v7/v7.tar.gz usr/doc/summary` lists them. `usr/doc/setup` and `usr/doc/regen` say why the system has its form.
+- **Its papers.** Sixteen are in `/usr/doc`: on the shell, `ed`, `awk`, `sed`, `make`, `bc`, `dc`, C, the whole system, `troff`, `tbl`, `eqn` and the macros `-ms`. `/usr/doc/run shell` prints one, and with `-t` shows it as it was printed on paper. The others are in the archive, as source for `troff`, and `tar -xOf tests/v7/v7.tar.gz usr/doc/summary` lists them. `usr/doc/setup` and `usr/doc/regen` say why the system has its form.
 - **What we found in it**: [commands.md](tests/v7/commands.md) says what its shell and its commands take, and where ours differ, and [layout.md](tests/v7/layout.md) why each directory is there.
 - [**Program design in the UNIX environment**](https://harmful.cat-v.org/cat-v/unix_prog_design.pdf), by Pike and Kernighan, 1984. Saved: `unix_prog_design`. The README's idea starts from it. Read it before you judge if an option or a program belongs here.
 - [**A Research UNIX Reader**](https://www.cs.dartmouth.edu/~doug/reader.pdf), by Doug McIlroy, 1987: how each part came, from the 1st Edition to the 9th, by one who was there.
@@ -93,7 +93,7 @@ Read these before you choose a program or a library to add. A name on a list is 
   curl https://repology.org/api/v1/project/scantailor-advanced | tr , '\012' | sed -n 's/.*"repo": *"\([^"]*\).*/\1/p' | sort -u
   ```
 - **Finished manual pages** of any program that Arch has: <https://man.archlinux.org/man/mpv.1.raw>, for example. `page`, in a recipe, brings them.
-- **`troff` into PDF**: [neatpost](https://github.com/aligrudi/neatpost), by Ali Gholami Rudi, and [the tables of widths](https://github.com/aligrudi/neatmkfn) for it. Tried on 2026-12-30: test 01 has the question.
+- **`troff` into PDF**: [neatpost](https://github.com/aligrudi/neatpost), by Ali Gholami Rudi, which is our `pdf` since 2027-01-01, and [neatmkfn](https://github.com/aligrudi/neatmkfn), which makes the tables of widths from our own fonts.
 - **Wayland, in the manner of suckless**: [neuswc](https://git.sr.ht/~shrub900/neuswc). Test 02 says when to look again.
 
 ## To write scripts

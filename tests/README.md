@@ -193,17 +193,17 @@ to see the difference show.
   In a line of the steps, `P` is the program. `W` is the seconds from a step to its picture, `.15`
   unless you say, and `OUT` where the first two pictures that differ go.
 
-- `compare/commands [name ...]` asks our core commands, and a judge, the same random questions,
-  some 7,000 in a minute. A name is that of a kind of question: `files` has `cp`, `mv`, `ln` and `rm`, and `tree` `ls` and
-  `find`. A wrong one prints them all. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and
-  `nroff`, all in one boot; the file that should come out judges `diff` and `patch`, and what went in judges `same`: twenty
-  filters that have nothing to do, and must give back each byte. For the others it is GNU's commands,
-  whose source it gets, and makes once, in four
-  minutes, and for `awk` GNU's, by `try`. `letters`, of several bytes, which GNU's count as so many, brings its own answers.
-  Run it after each change to sbase, to OpenBSD's programs or to musl, and
-  after a release of theirs, of `awk` or of `nroff`. `SEED=2` asks others, `N` is how many of each, 300 unless you say, and
-  `OURS` where our commands are, and `MEM` the KB that each may have. On its first day, 2026-12-26, twenty of our commands answered 880 of
-  them wrongly, and some lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
+- `compare/commands [name ...]` asks our core commands, and a judge, the same random questions, some 7,000 in a
+  minute. A name is that of a kind of question: `files` has `cp`, `mv`, `ln` and `rm`, and `tree` `ls` and `find`. A
+  wrong one prints them all. v7 itself judges `ed`, `rev`, `col`, `cmp`, `tee`, `ls`, `find` and `nroff`, and, as
+  `ways`, the forms that it alone has, such as `sort +1 -2`, all in one boot; the file that should come out judges
+  `diff` and `patch`, and what went in judges `same`: twenty filters that have nothing to do, and must give back each
+  byte. For the others it is GNU's commands, whose source it gets, and makes once, in four minutes, and for `awk`
+  GNU's, by `try`. `letters`, of several bytes, which GNU's count as so many, brings its own answers. Run it after
+  each change to sbase, to OpenBSD's programs or to musl, and after a release of theirs, of `awk` or of `nroff`.
+  `SEED=2` asks others, `N` is how many of each, 300 unless you say, and `OURS` where our commands are, and `MEM` the
+  KB that each may have. On its first day, 2026-12-26, twenty of our commands answered 880 of them wrongly, and some
+  lost data. On 2026-12-29 `awk` lost each statement but the first of a block within a block.
 
 - `compare/speed` asks how long our commands take, in 25 seconds, best with nothing else at work. It gives each a text of 80 KB,
   and then one four times as long, once as one long line and once as many short ones, and names what needs more than eight
@@ -565,7 +565,7 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
 
 - `v7/v7.tar.gz` is v7 itself: its programs, their source (`usr/src`) and their pages
   (`usr/man`; hier(7) is `usr/man/man7/hier.7`), and its papers, as troff source (`usr/doc`;
-  `usr/doc/summary` lists what the system had). Fifteen of them are in our `/usr/doc` too. The
+  `usr/doc/summary` lists what the system had). Sixteen of them are in our `/usr/doc` too. The
   archive isn't in git. To get it, here:
 
   ```
@@ -586,7 +586,8 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
 - To add a paper to `/usr/doc`, join its parts as `usr/doc/run` there does, take out a `.fp` of a font that is not
   here, and look at it: `/usr/doc/run -t`. `refer` is in v7 alone, and prints each entry of its own list empty: so in `awk`,
   `shell` and `cacm` the entries of `usr/dict/papers/Rv7man` were first written out between `.[` and `.]`. And of
-  `uprog/cwscript` only its first four rules hold here, as the others are for the letters of one typesetter. Our `nroff`
+  `uprog/cwscript` only its first four rules hold here, as the others are for the letters of one typesetter. `tbl` says by
+  itself which of its references to a page is wrong, as on another size of paper. Our `nroff`
   prints the same words as v7's did (2027-01-01): eleven of them lay here as its text until then.
 - `v7/ls [directory ...]` lists each directory of v7 beside ours, as the two disks have them, in some nine seconds: what v7 alone
   has, and where ours has it elsewhere, and what is ours alone. Its hier(7) names a quarter of the files.

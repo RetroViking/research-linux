@@ -36,13 +36,25 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **Our commands are asked, and not only read** (2026-12-26). A command passed for right if its
   source looked right. Now it gets thousands of random questions, and so does v7's own, or GNU's. On
   the first day ours answered 880 of 6,000 wrongly, and some lost data.
-- **`ubase` is ours** (2026-12-30). `mount`, `login`, `ps`, `init` and 21 others came from people
-  who had stopped working on them, and we carried patches for them. Now they are 25 programs in
-  `cmd/ubase`, as v7's commands were v7's own, and each does what its page says.
+- **Our own commands are files of `cmd`** (2026-12-30 to 2027-01-01), such as `cmd/mount.c`, as v7's were.
+  `mount`, `login`, `ps`, `init` and 21 others came from suckless's `ubase`, whose people had stopped working
+  on them, and we carried patches. Now they are ours, and so is `cron`, 125 lines after v7's, for 504. Whoever
+  writes a command puts it there, with its page, and needs neither a directory nor a recipe.
 - **Two scripts build the system, as in v7** (2026-12-28). There was one, of 866 lines, and nobody
   could read a part of it alone. Now `makeall` goes through the packages, and `cmake` makes one of
   them.
-- **What v7 had for people is back** (2026-12-25 to 29). `learn` teaches by 357 lessons. `mail`
+- **One writes a letter here, and sees it in type** (2027-01-01). Word on the web was the only way. Now one
+  writes it in `vis`, by v7's macros: `troff -ms letter | proof` shows it, and `pdf` makes the file to send.
+  `man -t ls` shows a page of the manual as it was printed, and `/usr/doc/run -t shell` v7's own papers, whose
+  sources lie there again, and not the text that somebody had printed once.
+- **One can learn C here, and look it up** (2027-01-01). The manual had commands alone. Now `learn C` has
+  v7's 57 lessons, put into the C of today, and sections 2 and 3 have 88 pages, v7's text made true for our
+  kernel and our library. The test types the very program that each lesson shows as right, and holds each page
+  against the headers.
+- **v7 itself says what v7 did** (2027-01-01). GNU's commands judged most of ours, also where v7 had it
+  otherwise. Now v7 is asked in the forms that it alone has, all in one boot. On the first day `date`, `grep`,
+  `uniq`, `wc` and four more were not as v7's.
+- **What v7 had for people is back** (2026-12-25 to 2027-01-01). `learn` teaches by 429 lessons. `mail`
   writes to any address, as v7's did by telephone. `calendar` reminds you of dates, and `/usr/doc`
   has the papers. `fortune` takes a line of a file at random, and so `setbg` takes a picture with
   it, as a game does in the paper on Plan 9's shell. In `setbg` it took the place of four lines of

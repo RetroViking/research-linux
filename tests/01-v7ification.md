@@ -6,8 +6,6 @@ Your task: help me bring the two OSes (Research Linux and unix v7) closer togeth
 
 ## Waits
 
-- *First*: **typeset pages** (tried on 2026-12-30). Show `~/projects/distro/typeset/sample.pdf`: a letter in English, Italian and Romanian, then v7's guide to `eqn`, 11 pages from its own source, and the page of `ls`. All of it was set by the `nroff` that is installed, which is `troff` if it is called so, and neatpost, 2,900 lines of C whose maker still works on it, made the PDF. It would bring `troff`, as a second name, `eqn`, from the same source, a program `pdf` (70 KB), and seven tables of widths, made from our own fonts. Then `man -t ls` works, as in v7, and one can write a letter in `vis`, and needs Word on the web only for what others send. Two things had to be mended in neatpost, 59 lines, which could go to its maker: text that can be searched and copied, and fonts that every reader takes. Not right yet: the tall brackets of an equation come in pieces. Shall it come?
-- *First*: what stands in [v7/commands.md](v7/commands.md) under "What v7 took, and ours takes otherwise", on which nobody has decided. Take v7's way, or put them to the user as one question, with what each would cost.
 - *Last*, if the user has asked for them: **two old shells** as packages, beside dash, which stays `sh`. They were put off on purpose on 2026-12-22. `jsh` is the Heirloom Bourne shell, by the name that Solaris gave it, which turns its job control on; and `osh` is Geoff Collyer's port of v7's `sh`, as v7 kept its own previous shell, Thompson's, as `/bin/osh`. `np` is written for `jsh`, its `^` pipes on purpose, and dwm's Super+; runs it so: until `jsh` is built, that key does nothing. REFERENCES.md, "To write scripts", says where both are.
 
 ## From inside
@@ -23,13 +21,10 @@ Ask when a thing began, too, and not only how v7 had it: the 5th and 6th Edition
 Four walks passed by `find`, until the user said it on 2026-12-29: v7's prints nothing unless `-print` says so, and ours printed by itself. It had been seen, and written down in a comment of the tool that asks at random: "not asked: what -print adds by itself". So the difference was known, and kept from the only two who could judge it, the user and the next visit. Three habits did it:
 
 - **POSIX was taken for a reason.** It is none. What a command of v7 did, it does here, says the README: so v7's way is taken, without a question, unless something here breaks by it. Builds are no reason either, as they have tools of their own in `/usr/lib/build`: `find` is there twice since that day.
-- **What was left as it is was written where nobody reads it**: in a comment, in the middle of a page, or in this file under "stays". It goes into [v7/commands.md](v7/commands.md), under "What v7 took, and ours takes otherwise", which says who decided it: the user, or nobody yet.
-- **The judge was GNU's**, for 22 of the 29 kinds of question of `compare/commands`. What GNU changed since v7 cannot show there. v7 can judge those too, which was tried for an hour on 2026-12-29, and not finished: each question must write a file of its own, with an empty input, or one odd answer shifts all that follow; and it must be asked in v7's forms (`sort -t:` in one word, `+1 -2` and not `-k`, no `\(` for `expr`), or v7 only refuses it. What it showed at once is in the list: `sed`'s `l`.
+- **What was left as it is was written where nobody reads it**: in a comment, in the middle of a page, or in this file under "stays". It goes into [v7/commands.md](v7/commands.md), under "What v7 took, and ours takes otherwise", which says who decided it: the user, or nobody yet. On 2027-01-01 the user decided on all of it.
+- **The judge was GNU's**, for 22 of the 29 kinds of question of `compare/commands`. What GNU changed since v7 cannot show there. Since 2027-01-01 v7 itself judges the forms that it alone has (`ways`), all in one boot. Each answer has a number, or one odd one shifts all that follow, and each command an empty input. On its first day 49 of 360 were otherwise, in eight commands: `date`, `grep`, `ls`, `uniq`, `wc`, `join`, `tr` and `basename`. Still asked of GNU's alone is what both take, such as `sed`'s `s` and `sort`'s order.
 
-And a no has a date. `nroff` had been turned down on 2026-12-21, as 148 of 526 pages were in BSD's language, and lost most of their text in it. A week later 36 of 363 were, nobody had counted again, and it came back only because the user asked. What its return makes possible, and nobody has tried:
-
-- `learn`'s lessons on `-ms`, of which v7 had a course; and `/usr/doc`, printed by our own `nroff` and not by v7's in SIMH: `sed` differs in 1 line of 730, `bc` in 3 of 977. Three of the papers want `eqn` first, which is in the same source, or `refer`, which is in v7's alone.
-- Two papers more: Kernighan's tutorial on troff, which teaches the language of these pages (`usr/doc/trofftut`), and Lesk's on `tbl`, if it is anywhere: v7's archive has it not.
+And a no has a date. `nroff` had been turned down on 2026-12-21, as 148 of 526 pages were in BSD's language, and lost most of their text in it. A week later 36 of 363 were, nobody had counted again, and it came back only because the user asked. What its return made possible waited four days more, until somebody asked that too: `troff`, `eqn`, the papers as their sources, and two courses of `learn`. So when something comes, ask what its absence had kept out.
 
 ## The how
 
@@ -90,12 +85,15 @@ Two ports of v7 to the computers of today are in REFERENCES.md. They show which 
 - **To build what nothing had built since something left**: `dash` wanted `nl`, which had gone the day before.
 - **To ask of each name in /bin who runs it.** Those that one program alone runs are its helpers, and go in /usr/lib. And to read what we say ourselves: hier(7) puts what only builds run in /usr/lib/build, and called two programs of /bin "for builds".
 - **v7's source beside ours, once a question had shown where.**
+- **To use at once what has just come.** v7's papers, set in type some hours after `troff` came, showed that `pdf` lost each page with the number 0, that `nroff` did not know the bar of a pipe, and that v7's own `refer` had left the sources of three papers empty. A letter and a page of the manual have none of the three.
+- **To let the test type what a lesson shows as right.** Nobody had ever run the programs that v7's course on C prints once a lesson is passed: the last one never ended, and two added to a variable that nothing had set.
 
 ## Traps
 
 - **A check that found nothing had read nothing**, eight times: a list with paths from another directory; an empty X server that forgets all once its last client leaves; grep's `-w`, which hid the very line that it looked for; the old commands, not built, so that the new ones answered for them; a pattern for `ed -` that took `sed -` too; a file compared with itself. Print how much was read beside what was found, and ask it first something that must be wrong.
 - **A judge can be wrong as well.** GNU's `sed` loses the text of `c` where the file ends before the range, and v7's does not. v7's `ed` passes over a letter in `s/a*b/x/g`.
 - **Half of the faults that a new test prints on its first day are the test's.** A question whose text did not end in a newline shifted every answer after it, and looked like fifty faults: number the answers.
+- **A source that is not built.** sbase brings twenty programs that its recipe deletes, such as `nohup`, which is v7's here. Read its `rm` first, or a true page is called false by a program that is not installed.
 - **Commands that never end** slow the machine down, until its slowness passes for a finding.
 - **A namespace does not hold everything.** To try `mount -o remount` in one turned the real root to reading alone for an instant, as the disk is one for all: that belongs in `uml/ask`. And a test of `kill 0` killed itself.
 
@@ -103,6 +101,8 @@ Two ports of v7 to the computers of today are in REFERENCES.md. They show which 
 
 Raise one again only if its reason no longer holds:
 
+- `learn eqn`, v7's fifth course, stays out (2027-01-01, at the user's word): its 76 lessons look at what a terminal drew that printed on paper, so each check would have to be another one. The guide that it follows is in `/usr/doc`.
+- `makeall` names a package whose recipe is gone from git, and leaves it to `makeall -d` (2027-01-01). If it deleted it by itself, as a follower of this repository would like, a damaged checkout would take the whole system with it.
 - The password hashes stay in /etc/shadow: in /etc/passwd, where v7 had them, any user could read them, daemon included.
 - /etc/fstab stays: v7's rc mounted /usr by name, but v8 had fstab.
 - accton, ddate, update, write and mesg don't come back: there is one user, and Linux syncs the disks itself. wall is back since 2026-12-28, as it is not only for other people: each shutdown of the time spoke by it. There were three kinds, each with a wall of its own, all in TUHS's trees (`v7/tuhs shutdown`, `v7/tuhs wall`):
