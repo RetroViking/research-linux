@@ -43,6 +43,8 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^stat [^=]	stat f	no stat: ls -l, test, or os.stat of python3
 \n((.|\n)*(-[hL] |-type l)(.|\n)*\n)?readlink "?[^ "-]*[$].* !~ 2>|-[hL] |-type l	! readlink f 2>&1 | grep -q . # l=`readlink $f`	readlink speaks of each file that is no link, where GNU's says nothing: test -h before it, or 2>/dev/null after
 ^readlink( -[a-z]+)* +("[^"]*"|'[^']*'|[^"'<>)# \001-])("[^"]*"|'[^']*'|[^"'<>) ])* +("[^"]*"|'[^']*'|[^"'<>)# \001-])("[^"]*"|'[^']*'|[^"'<>) ])*( |[)]|$)	readlink -f f f	readlink takes one name: for i in a b; do readlink -f $i; done
+^mutool( [a-z]+)?( 2>)? *(;|$)	mutool clean	that prints only its usage, which man mutool explains
+\n(ksh|bash) -c *\nchdir( |$)	ksh -c 'chdir /'	ksh and bash have no chdir, which is sh's, dash's: cd
 ^man -[^t]	! man -k cat 2>&1 | grep -q 'not found'	man takes -t, a section and names: the pages are /usr/man/man?/
 ^rsync( |$)	command -v rsync	no rsync: cp -R, or tar
 ^(gunzip|bzip2|bunzip2|bzcat|xz|unxz|xzcat)( [^=]|$)	command -v gunzip || command -v bzip2 || command -v xz	not here: zcat opens .gz, .bz2, .xz and .zst, gzip -d undoes a .gz in its place, and tar -cjf or -cJf makes the other two
@@ -55,7 +57,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
 ^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's, though /usr/lib/build/find does
 ^/bin/find .* -size [+-]?[0-9]+[bkMGw]	/bin/find f -size +1k	the system's find, which doas and scripts run, counts -size in blocks of 512 bytes, or in bytes with c: +14 is above 7k
-^sh (-[a-z]+ )*[^ ]*tests/(compare/(commands|cuts|shells)|uml/(ask|install|vm)|v7/ask|learn/try|firefox|headers|libs|mail|mtpfs|pages|reruns|vis)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
+^sh (-[a-z]+ )*[^ ]*tests/(cmd|compare/(commands|cuts|shells)|uml/(ask|install|vm)|v7/ask|learn/try|firefox|headers|libs|mail|mtpfs|pages|reruns|vis)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
 ^[a-zA-Z_][a-zA-Z0-9_]*[-+.:@][^ ]*\002	sh -c 'c++() { :; }'	dash takes no function with a + - or . in its name, as c++ or notify-send: a stand-in for such a command is a script of that name, in a directory that PATH has first
 ^tail (-[^ ]+ )*-[a-zA-Z]*[qvsF]	tail -q f	tail has only -f, -c, -m, -n and -r, and takes no -q: one tail for each file
 ^(mke2fs|mkfs[.]ext[234])( |$)	command -v mke2fs	not here: tests/uml/mke2fs makes an ext4 for the trials, and /etc/mkfs.fat a FAT
