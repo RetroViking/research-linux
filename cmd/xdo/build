@@ -1,2 +1,4 @@
 deps=libX11
 conf=-lX11
+
+check() { tests/xdo $D; }

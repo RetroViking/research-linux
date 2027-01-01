@@ -150,8 +150,9 @@ and give it the variables. The date of the directory says when.
 A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
 something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
 `compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
-`card`, for whatever stands between a film and the graphics card (mesa, libva, ffmpeg, mpv, Firefox), and, once `uml/mklinux` has
-been run, `cmd` and `wifi`. Each takes a minute at the most. The others are run by hand: a new look nobody can judge but you.
+`xdo`, `card`, for whatever stands between a film and the graphics card (mesa, libva, ffmpeg, mpv, Firefox), and, once
+`uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are run by hand: a new look nobody can
+judge but you.
 
 On its first day, 2027-01-01, it was given four bad builds that December had brought unseen, and it refused each: an `awk` that
 lost statements, as its makers had released it, and the `mpv`, the libva and the mesa by which films went to the processor.

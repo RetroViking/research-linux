@@ -68,7 +68,34 @@ fake(int type, int detail, int x, int y)
 	nap(.01);
 }
 
-/* ctrl+shift+a: down in this order, and up in the other */
+/* the keys that give k: one, or Shift before it; 0 if none does */
+static int
+keys(KeySym k, KeyCode *c)
+{
+	XKeyEvent e = { .display = dpy, .keycode = XKeysymToKeycode(dpy, k) };
+	int n = 0;
+
+	if (!e.keycode)
+		return 0;
+	if (XLookupKeysym(&e, 0) != k)
+		c[n++] = XKeysymToKeycode(dpy, XK_Shift_L);
+	c[n++] = e.keycode;
+	return n;
+}
+
+/* down in this order, and up in the other */
+static void
+press(KeyCode *c, int n, int down, int up)
+{
+	int i;
+
+	for (i = 0; down && i < n; i++)
+		fake(KeyPress, c[i], 0, 0);
+	while (up && n--)
+		fake(KeyRelease, c[n], 0, 0);
+}
+
+/* as ctrl+shift+a */
 static void
 key(char *s, int down, int up)
 {
@@ -76,41 +103,29 @@ key(char *s, int down, int up)
 		{ "alt", XK_Alt_L }, { "ctrl", XK_Control_L },
 		{ "shift", XK_Shift_L }, { "super", XK_Super_L },
 	};
-	KeyCode c[8];
+	KeyCode c[16];
 	KeySym k;
 	int i, n = 0;
 
-	for (s = strtok(strdup(s), "+"); s && n < 8; s = strtok(NULL, "+")) {
+	for (s = strtok(strdup(s), "+"); s && n < 14; s = strtok(NULL, "+")) {
 		k = XStringToKeysym(s);
 		for (i = 0; i < 4; i++)
 			if (!strcasecmp(s, mod[i].name))
 				k = mod[i].sym;
-		if (!(c[n++] = XKeysymToKeycode(dpy, k)))
+		if (!(i = keys(k, c + n)))
 			die(s);
+		n += i;
 	}
-	for (i = 0; down && i < n; i++)
-		fake(KeyPress, c[i], 0, 0);
-	while (up && n--)
-		fake(KeyRelease, c[n], 0, 0);
+	press(c, n, down, up);
 }
 
 static void
 type(char *s)
 {
-	KeyCode c, shift = XKeysymToKeycode(dpy, XK_Shift_L);
-	int up;
+	KeyCode c[2];
 
-	for (; *s; s++) {
-		c = XKeysymToKeycode(dpy, *s == '\n' ? XK_Return : *s);
-		up = *s != '\n' && XLookupKeysym(&(XKeyEvent){ .display = dpy,
-			.keycode = c }, 0) != *s;
-		if (up)
-			fake(KeyPress, shift, 0, 0);
-		fake(KeyPress, c, 0, 0);
-		fake(KeyRelease, c, 0, 0);
-		if (up)
-			fake(KeyRelease, shift, 0, 0);
-	}
+	for (; *s; s++)
+		press(c, keys(*s == '\n' ? XK_Return : *s, c), 1, 1);
 }
 
 /* each below w of this class that is to be seen, or all */

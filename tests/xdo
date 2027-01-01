@@ -1,0 +1,15 @@
+#!/bin/sh
+: 'xdo [directory]: types into a terminal that nobody sees, and reads what came'
+PATH=$1/bin:$PATH
+. ${0%/*}/hidden
+cd $XDG_RUNTIME_DIR
+st -e sh -c 'exec cat >typed' 2>/dev/null &
+w=`xdo search --sync --onlyvisible \
+	--class st | sed '$!d'`
+xdo windowfocus $w sleep .5 \
+	key G plus question a shift+b Return \
+	type 'Mixed Case, 50% & "x" {y}' key Return sleep .5
+echo 'G+?aB
+Mixed Case, 50% & "x" {y}' | cmp -s - typed && exit
+echo xdo typed: `cat typed`
+exit 1

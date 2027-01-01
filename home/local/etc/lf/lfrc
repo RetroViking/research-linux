@@ -100,6 +100,9 @@ map F
 map W $setsid -f $TERMINAL >/dev/null 2>&1
 map Y copy-quoted
 # the pictures of the directory as a grid
-map t $mpv --terminal=no --directory-filter-types=image --input-commands='script-binding grid' .
+map t ${{
+	mpv --terminal=no --directory-filter-types=image \
+		--input-commands='script-binding grid' .
+}}
 nmap <esc> cd ~/srv/media/tv
 source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script
