@@ -155,6 +155,13 @@ do	case $i in
 	here && gsub(/(^|[ \047"`])(--[a-z]|-D[a-z][^ =]*=)/, "&") > 2 {
 		say(FNR, "a line for each long option, or for two short ones")
 	}
+	here && /(^|[ )])[a-zA-Z_][a-zA-Z0-9_]*\(\) +[a-z]/ {
+		s = $0
+		gsub(/\047[^\047]*\047|"[^"]*"/, "", s)
+		sub(/.*\(\) */, "", s)
+		if (s ~ /[|&]|;[^;]/)
+			say(FNR, "without braces, a function is one command")
+	}
 	here && /(^| )trap .* 0$/ { bare = FNR }
 	here && /(^| )trap .* 2( |$)/ { named = 1 }
 	here && match($0, /^ *[a-zA-Z_][a-zA-Z0-9_]*\(\)/) {

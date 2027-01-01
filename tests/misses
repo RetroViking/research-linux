@@ -32,3 +32,4 @@
 2027-01-01	05	nature	/etc/brightness is a state, and no setting
 2027-01-01	06	used	lf left a bracket of one script on the next
 2027-01-01	03	twice	the scripts of /bin were copies, and se ran makeall root after a mere look
+2027-01-01	05	used	wp: of its four sites, one had given nothing since 2026-12-13, when grep -o became a pipe

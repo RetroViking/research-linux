@@ -497,7 +497,7 @@ The v7 programmers saw this by eye, without rules: the eye is the lawgiver, and 
 The shell is very human, and has many undocumented things:
 
 - Terminators can be chained without separators: `esac fi done`, instead of `esac; fi; done`.
-- Functions can sometimes do without `{ ; }`.
+- Functions can sometimes do without `{ ; }`, if they are one command: `f() sed p`. But in `f() sed p | cut -c1` the pipe ends the function: `f` is made in the first part of it, which is a shell of its own, and then it is gone.
 - In the traditional Bourne shell, you could sometimes leave a command substitution unterminated:
   ```
   var=`command
