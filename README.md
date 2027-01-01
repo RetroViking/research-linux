@@ -18,13 +18,25 @@ subject has its place:
 | what others wrote and made, that helps us | [REFERENCES.md](REFERENCES.md) |
 | how we make the system better, and what is left to do | [tests/README.md](tests/README.md) |
 
+## Where it comes from
+
+It began with two looks. `ls /lib` on Unix v7 shows 18 files, and on Arch Linux there are some
+44,000 below it. And in [oasis](https://github.com/oasislinux/etc), a small Linux system, the
+longest script of `/etc` has 16 lines: nine short commands, and air between them. A person can see
+such a system whole.
+
+So what we want is a clean system. We do not do it to save anything: a disk is large, and what is
+clean is small by itself.
+
 ## The idea
 
 Research Linux is what Unix v7 would be, if it had stayed as it was and had only taken in what a
 computer needs today, such as video and Bluetooth. The new parts go in as v7 itself would have
 made them. They are consistent with its philosophy and its design, and do not break them.
 
-Think of the system as one body: its programs are the organs, and each of them has one job.
+Think of the system as one body: its programs are the organs, and each of them has one job. What is
+there twice, or needs somebody to look after it, is a symptom. Do not ask what it costs, and do not
+hide it: find the illness that it comes from, and cure that.
 
 These rules follow. They are for each person, and each AI, who changes something here. When two
 of them seem to disagree, or none covers your case, the two paragraphs above decide.
@@ -72,10 +84,15 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
     does not break it, and it changes only when we change it. Then each update is shorter, and there
     are fewer patches to other people's programs to carry, and to send to them. In this way `btd`
     took the place of BlueZ and D-Bus.
-12. **Static, with little to depend on.** A static program has its libraries in it, so no update can
-    break it. We do not manage dependency hell: we make its cause needless, at the deepest level.
-    Before you add a library, ask what wants it, and if that must be here at all. "Where we go" has
-    the goal, and "Work in progress" what is still far from it.
+12. **Static, with little to depend on.** In v7 and in Plan 9, a library is there once, as an
+    archive, and a program has in it the parts that it uses. So no update can break it, and nothing
+    is missing when it starts. Elsewhere a program looks for its libraries each time that it starts.
+    This is dynamic linking, which v7 did not know and Plan 9 did not accept, and it is the illness.
+    Its symptoms are a library that is there in two or three versions, the links between them, and
+    the package manager that keeps them in step. We do not manage dependency hell: we make its cause
+    needless, at the deepest level, by one more static program each time. Before you add a library,
+    ask what wants it, and if that must be here at all. "Where we go" has the goal, and "Work in
+    progress" what is still far from it.
 13. **Each language is itself.** The shell joins programs, C has its libraries, and Python its
     modules. None tries to be another, and a script keeps to the manner of one shell, from its
     first line to its last: see [STYLE.md](STYLE.md).
@@ -205,7 +222,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (40 of the 201 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, Python), so they need shared libraries. The rest share those libraries, because we do not keep one library twice. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
+| **Dynamic programs** (40 of the 201 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, Python), so they ask for shared libraries by their names. A static program that uses one of these would want it a second time, as an archive: one symptom more, and no cure. So the rest are dynamic too, until nobody asks for the library by its name. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system, and the kernel refuses another `make`. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
@@ -226,10 +243,10 @@ lessons of `learn`.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts
 that it used, once, when it was made. Here `/lib` holds 18 shared libraries, from 80 on 27 December
-2026. `ls` shows 36 names, which is one screen. `mpv` loads 15 libraries each time it starts, and
-Firefox 8. Each one is a file to find on the disk, some 15 milliseconds at the first start, and one
-more that must be there in the right version. Their number must fall, until most names in `/lib` end
-in `.a` and `.o`. There are four ways, the best first:
+2026. `ls` shows 36 names, which is one screen; v7 had 18. `mpv` loads 15 libraries each time it
+starts, and Firefox 8. Each one is a file to find on the disk, some 15 milliseconds at the first
+start, and one more that must be there in the right version. Their number must fall, until most
+names in `/lib` end in `.a` and `.o`. There are four ways, the best first:
 
 1. **Remove the need**: the program that asks for the library, or the part of it that does.
 2. **One user, no library**: what one program alone uses is built inside it, by its recipe.

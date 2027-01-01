@@ -241,8 +241,7 @@ What still has the name of a library that went,
 .IR makeall (8)
 says.
 .SH "A LIBRARY WITH ONE USER"
-A library is shared so that many programs can use one copy.
-If only one uses it, it is no package:
+A library that only one program uses is no package:
 in the build() of that program, part gets it, and builds it into $I, a directory of its own.
 So its headers, its .pc and its pages are nowhere, and it needs no place in
 .IR hier (7).

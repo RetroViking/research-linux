@@ -282,6 +282,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
 
 ## 07: true to what it says
 
+- **The README says what we want, and why** (2027-01-02). It gave the rules, and not where they come from. So
+  Claude took "no library is there twice" for a matter of the disk, and found a letter that spoke against it.
+  Now it begins with the two looks that began all, and a thing that is there twice is a symptom: one asks for
+  the illness, and not for the price. The user had to say it.
 - **A report to other makers is a letter, ready to go** (2026-12-31). 67 of them waited in a list, in
   our own words, and a quarter were out of date. Now each is seen on its makers' newest source, and
   written as they want it. And what we send is the very patch that we carry, so that ours goes by
