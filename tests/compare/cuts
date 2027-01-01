@@ -7,7 +7,8 @@ new = os.path.abspath(sys.argv[1]) if sys.argv[1:] else here + '../..'
 OPS = {'a release': '', 'its name': 'ga', 'a trim': '-r ga', 'back': '-b ga',
 	'two turns': '', 'a git pull': 'ga', 'a new clone': 'ga'}
 # side by side, each with a root of its own; and then on a small disk that is
-# filled, which root mounts where nobody else sees it
+# filled, which root mounts where nobody else sees it; and then uncut, where one
+# command after the other fails
 if not sys.argv[2:]:
 	me = [sys.executable, '-I', os.path.abspath(__file__), new]
 	ps = [subprocess.Popen(me + [what]) for what in OPS]
@@ -20,8 +21,14 @@ if not sys.argv[2:]:
 		for what in OPS]
 	ends += [p.wait() for p in ps]
 	os.rmdir(d)
+	ps = [subprocess.Popen(me + [what, 'fails'])
+		for what in ('its name', 'a trim', 'back')]
+	ends += [p.wait() for p in ps]
 	sys.exit(any(ends))
 what, disk = sys.argv[2], sys.argv[3:]
+fails = disk == ['fails']
+if fails:
+	disk = []
 args = OPS[what]
 T = tempfile.mkdtemp(prefix='cuts', dir=(disk or ['/tmp'])[0]) + '/'
 G = T + 'src/cmd/ga/'
@@ -32,8 +39,8 @@ def sh(c, **k):
 		(T[:-1], here, c)], stdin=subprocess.DEVNULL,
 		stderr=subprocess.STDOUT, stdout=subprocess.PIPE, text=True,
 		start_new_session=True, **k)
-def run(args):
-	return sh('cd $S && sh ./makeall ' + args)
+def run(args, how=''):
+	return sh('cd $S && %s sh ./makeall %s' % (how, args))
 # built then, in so many seconds
 def aged(f, seconds, *when):
 	open(f, 'w').write('%d\n' % seconds)
@@ -145,6 +152,25 @@ try:
 	t, want = (time.time() - t) * 1000, state()
 	step = int(os.environ.get('STEP', 0)) or max(t // 40, 1)
 	n, bad = 0, {}
+	# which ran, and what of / is not as it should be, if it ended well
+	def fail(i):
+		copy(T + '1/', T)
+		open(T + 'ran', 'w').close()
+		p = run(args, 'FAIL=%d PATH=$T/fails:$PATH' % i)
+		p.communicate()
+		return open(T + 'ran').read().split(), not p.returncode and \
+			differ(want[0], dict(tree(T + 'root')))
+	if fails:
+		n = len(fail(0)[0])
+		for i in range(1, n + 1):
+			ran, lost = fail(i)
+			if lost:
+				bad[i] = '%s: %s' % (ran[i - 1], lost[:9])
+		print('%s, %d commands failed, %d without a word' %
+			(what, n, len(bad)))
+		for i in bad:
+			print('\t' + bad[i])
+		sys.exit(bad != {})
 	for i in range(0, 240, 12) if disk else range(0, int(t + step),
 			int(step)):
 		copy(T + '1/', T)

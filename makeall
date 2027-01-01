@@ -79,7 +79,7 @@ all=`for b in */build */*/build
 		for d in \`needs $p\`
 		do	echo $d $p
 		done
-	done | tsort`
+	done | tsort` || exit
 
 case $opt$# in
 -[br]0)	die "makeall: $opt acts on the packages named";;

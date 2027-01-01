@@ -405,6 +405,12 @@ false/' $S/cmd/mu/build >$T/mu
 	}
 	!
 	step 'static in its recipe alone' late
+	# as where a new makefile installs elsewhere
+	recipe cmd/late <<-\!
+	ver='echo 3'
+	build() { :; }
+	!
+	step 'one that brings no files stays as it was' late
 	(cd $S && git checkout -q cmd/late)
 	mv $T/gitconfig $T/away
 	step 'who has no token sends nothing' late

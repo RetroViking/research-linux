@@ -79,7 +79,9 @@ up() {
 		awk -F\" -v f=$p.tar.zst "$sent"`
 	if	{	sed s/.// $P/files
 			for f in $P/files $P/version $P/parts
-			do	test -f $f && echo usr/src/$f
+			do	if test -f $f
+				then	echo usr/src/$f
+				fi
 			done
 		} | tar --zstd --numeric-owner -cnf $t/$p.tar.zst \
 			-C / -T - &&
@@ -119,9 +121,9 @@ latest() {
 release() {
 	# refs/original/refs/heads/master matches heads/master too
 	t='[0-9]([-_.][a-z]|[a-z][a-z0-9])[a-z0-9.]*|\.9[0-9]+'
-	l=`git ls-remote --sort=version:refname $1 "refs/$2" \
-	| grep "	refs/${2%%/*}/" \
-	| grep -Eiv "($t)(\^\{})?\$"`
+	# alone, or the newest of half a list would be an old one
+	l=`git ls-remote --sort=version:refname $1 "refs/$2"` || return
+	l=`echo "$l" | grep "	refs/${2%%/*}/" | grep -Eiv "($t)(\^\{})?\$"`
 	# v1.0^{}, the commit of tag v1.0, can sort after v1.0.1
 	r=`echo "$l" | grep -v '\^{}$' | sed -n '$s/.*	//p'`
 	c=`echo "$l" | sed -n "s|	$r^{}\$||p"`
@@ -654,8 +656,14 @@ then	cd $D
 		cmp -s $N/page $m || cp -f $N/page $m
 	done
 	cd $S/$P
+fi
 
-	(cd $D; find . ! -name . -print | sed s/.// | sort) >files.new
+# or a list that breaks off would pass for whole: what it lacks is deleted
+# not before, as a recipe may end a pipe early
+set -o pipefail
+if test "$opt" != -b
+then	(cd $D; find . ! -name . -print | sed s/.// | sort) >files.new
+	test -s files.new || die "$p: its build has made no files"
 	grep -Ev -e '^/(bin|boot|etc|lib)(/|$)' \
 		-e '^/usr/(doc|games|include|lib|man|pub|spool)(/|$)' \
 		-e '^/(dev|mnt|proc|sys|tmp|usr|usr/bin)$' files.new &&
@@ -675,7 +683,7 @@ fi
 o='!all,mode,uid,gid,type,link,size,cksum'
 for i in $D /
 do	sed s/.// files.new | tar -cnf - --format=mtree \
-		--options "$o" -C $i -T - 2>/dev/null
+		--options "$o" -C $i -T - 2>/dev/null || :
 done | sort | uniq -d | sed -n '/^\.\//{
 	s|^\.\([^ ]*\) .*|\1|
 	s/\\040/ /g; s/\\133/[/g
@@ -683,8 +691,9 @@ done | sort | uniq -d | sed -n '/^\.\//{
 }' | sort >$N/same
 case $opt in
 -cmp)	# one that is new here has no files yet
-	cat files files.new 2>/dev/null | sort -u |
-		comm -23 - $N/same >$N/differ
+	{	cat files 2>/dev/null || :
+		cat files.new
+	} | sort -u | comm -23 - $N/same >$N/differ
 	rm files.new
 	test ! -s $N/differ && exit
 	sed "s/^/$p: differs: /" $N/differ

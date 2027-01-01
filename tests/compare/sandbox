@@ -97,7 +97,35 @@ setup() {
 	!
 	echo '[credential] helper = "!echo username=a; echo password=a;:"' \
 		>$T/gitconfig
-	chmod 755 $T/bin/*
+	# where FAIL is set, for each command of the two scripts, but rm, which
+	# says itself that it failed: while ga has a new list of its files, that
+	# of the number FAIL does nothing, and ends with 2, as 1 answers in grep
+	cat >$T/fail <<-\!
+	#!/bin/sh
+	c=${0##*/} PATH=/usr/lib/build:$T/bin:/bin
+	if [ -f $T/src/cmd/ga/files.new ]
+	then	exec 3>>$T/ran
+		flock 3
+		echo $c >&3
+		test `wc -l <$T/ran` = $FAIL && exit 2
+		exec 3>&-
+	fi
+	f=`command -v $c`
+	case $c in
+	doas|sh|xargs)
+		PATH=$T/fails:$PATH
+	esac
+	exec $f "$@"
+	!
+	chmod 755 $T/bin/* $T/fail
+	mkdir -p $T/fails
+	for f in /bin/* /usr/lib/build/*
+	do	case ${f##*/} in
+		flock|rm|rmdir|test|\[|echo|printf|kill|pwd|true|false)
+			;;
+		*)	ln -sf ../fail $T/fails/${f##*/}
+		esac
+	done
 
 	# ga, from git: links, a setuid command, a -config, what trim drops
 	# and [, as tar writes it \133
@@ -200,6 +228,7 @@ install: ga
 
 # / becomes $R in all that runs as root of the two scripts in $1
 box() {
+	f='${FAIL:+$T/fails:}'
 	for i in makeall cmake
 	do	sed "s|^S=/usr/src|S=$S|
 			s|^cd /usr/src|cd $S|
@@ -207,7 +236,8 @@ box() {
 			s|-C / -T -|-C \$R -T -|
 			s|for i in \$D /$|for i in \$D \$R|
 			/-h \"\\\$f\" && [ce]/s|\"\\\$f\"|\"\$R\$f\"|g
-			s|^\(	*\)PATH=/bin$|\1PATH=\$T/bin:/bin|
+			s|^\(	*\)PATH=/bin$|\1PATH=$f\$T/bin:/bin|
+			s|/usr/lib/build:\$PATH|$f&|
 			/readelf -d/s|\$1\`|\$1 \| sed \"s,^,\$R,\"\`|
 			s|/bin /etc /lib /usr/lib|\$R/* \| sed \"s,^\$R,,\"|
 			s|/bin/\\* /etc/\\*|\$R/bin/*|

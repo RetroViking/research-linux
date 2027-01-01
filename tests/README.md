@@ -157,7 +157,7 @@ to see the difference show.
   `SHOW=1` what ran, as one that always answers yes tests nothing.
 
 - `compare/makeall [commit [directory]]` takes `makeall` and its `cmake`, as they were in that commit, the last one
-  unless you say, and as they are here, or in that directory, side by side, through 86 steps in a
+  unless you say, and as they are here, or in that directory, side by side, through 87 steps in a
   small `/usr/src` of its own: new releases, a changed soname, your commits, a conflict,
   packages that fail, an upload offline, a removal, a package trimmed, a version gone back
   to, a run cut short, the turns of old packages, a server that is gone, a patch that `git revert` took back,
@@ -168,15 +168,19 @@ to see the difference show.
 - `compare/cuts [directory]` stops `makeall` at some 40 moments of a new release, of the same by the package's name,
   of `-r`, of `-b`, of two turns, of a patch that a `git pull` changed and of a new clone, as a power cut would, runs it
   again, and names the moments whose end is not that of a run that nobody cut, with what ran then, and what the second run
-  said. Then it fills the disk instead, but for 0, 12, 24 ... 228 KB, and gives the room back before the second run. It takes
-  some 90 seconds, the seven side by side, each in the same small `/usr/src`, which `compare/sandbox` makes. Run it after
-  each change to `makeall` or `cmake`. `STEP` is the milliseconds between two cuts, where you want others.
+  said. Then it fills the disk instead, but for 0, 12, 24 ... 228 KB, and gives the room back before the second run. Last, it
+  cuts nothing, and has one command after the other fail, some 60 on each of three roads, while there is a new list of files:
+  it names those after which `makeall` says that all is well, and / is not. It takes some two minutes, the seven side by side,
+  each in the same small `/usr/src`, which `compare/sandbox` makes. Run it after each change to `makeall` or `cmake`. `STEP` is
+  the milliseconds between two cuts, where you want others.
   On its first day, 2026-12-26, `-b` lost the good version at 21 of 76 moments, and `-r` a link, as
   `/bin/sh` is one. On 2026-12-28 two faults made on purpose passed both of these tools: nothing had cut a release that
   nobody named, and the stand-in for `chown` left the setuid bit, which the real one clears. On 2026-12-29 the first full
   disk had `-b` forget which release it had left, so that the next `makeall` would have installed that one again. On
   2026-12-30 the first new clone showed the worst: a disk that was full as it began left half a repository, and the next
-  `makeall` took `/usr/src` itself for the package's source, and overwrote it.
+  `makeall` took `/usr/src` itself for the package's source, and overwrote it. On 2027-01-01 the first command that failed
+  was the `find` of a pipe, where `set -e` hears only the last: the list of the new files was empty, and so all of the
+  package was deleted, without a word.
 
 - `compare/screen old new steps` runs two builds of an X program, each on a server of its own,
   through the same steps, a line of commands each, and says after which of them the screens
