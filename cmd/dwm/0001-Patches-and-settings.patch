@@ -44,7 +44,7 @@ Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
  4 files changed, 834 insertions(+), 223 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..f8033aa 100644
+index d759236..15c3ab3 100644
 --- a/config.def.h
 +++ b/config.def.h
 @@ -1,117 +1,207 @@
@@ -289,7 +289,7 @@ index d759236..f8033aa 100644
 +	{ 0,                            XF86XK_AudioRewind,       spawn,          RUN("cmus-remote", "-k", "-10") },
 +	{ 0,                            XF86XK_AudioForward,      spawn,          RUN("cmus-remote", "-k", "+10") },
 +	{ 0,                            XF86XK_AudioMedia,        spawn,          SHCMD("pgrep -x cmus >/dev/null || exec $TERMINAL -e cmus") },
-+	{ 0,                            XK_KP_Add,                spawn,          SHCMD("xdotool key ctrl+c && transadd `xclip -o`") },
++	{ 0,                            XK_KP_Add,                spawn,          SHCMD("transadd `xclip -o`") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 +	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
 +	{ 0,                            XF86XK_DOS,               spawn,          RUN(TERMINAL) },
