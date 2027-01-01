@@ -1,6 +1,8 @@
 # /etc, v7's scripts, the pages, the layout's links and mount points
 build() {
-	cp -R bin etc usr $D
+	cp -R etc usr $D
+	# a script is its own source, as in v7, and not the result of a build
+	ln -s $S/makeall $S/root/bin/* $D/bin
 	# the people, disks and keyboards are each computer's own: its /etc
 	# keeps them; the first line of a name counts, or section of xorg.conf
 	# but who is in a group is in /etc's
@@ -30,7 +32,6 @@ build() {
 	for i in asm asm-generic drm linux sound video
 	do	ln -s ../src/sys/obj/usr/include/$i $D/usr/include
 	done
-	ln -s /usr/src/makeall $D/bin/makeall
 	# their page is that of init, which cmd has
 	ln -s init.8 $D/usr/man/man8/poweroff.8
 	ln -s init.8 $D/usr/man/man8/reboot.8

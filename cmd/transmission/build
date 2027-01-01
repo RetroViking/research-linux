@@ -97,7 +97,7 @@ build() {
 	mkdir -p $w/images
 	cp daemon/transmission-daemon.1 utils/transmission-remote.1 \
 		$D/usr/man/man1
-	cp ../transadd ../transd $D/bin
+	ln -s $S/$P/transadd $S/$P/transd $D/bin
 	cp ../tordone $D/usr/lib/transmission
 	cp ../transadd.1 $D/usr/man/man1
 	ln -s transadd.1 $D/usr/man/man1/transd.1

@@ -11,13 +11,7 @@ mcd() { mkdir -p "$1" && cd "$1"; }
 se() {
 	c=`find $DOTS/bin /usr/src/root/bin -type f -print | sort |
 		vis-menu -l 20` &&
-	s=`cksum $c` &&
 	$EDITOR $c
-	# into /bin, where it runs
-	case $c in
-	/usr/src/*)
-		test "$s" = "`cksum $c`" || /usr/src/makeall root
-	esac
 }
 g() {
 	l=${1:-`xclip -o`}

@@ -35,6 +35,8 @@ Until 2026-12-30 each line of `log` told all that the visit had found: `git show
    What changes in `home/local` goes to the user's own `~/local` too, as a patch, before the commit:
    `git diff HEAD -- home/local ':!home/local/etc/claude' | patch -V none -d ~/local -p3`. Never as a copy,
    which twice has erased lines that only the live file had: `slips` refuses it. The hooks run from here.
+   What changes in `root/bin` runs at once, for the user too, as `/bin` has links to it: try it as a copy, elsewhere, and
+   check out nothing older in `/usr/src` itself.
 7. Ask, all at once, what the file says to ask *last*, and what the visit has found.
 8. Correct what the test's file says that is no longer true. A way to look that found something, or a trap, goes there, under
    its subject, and not into Claude's memory. What has grown goes into the changelog, in the part of that test: what was

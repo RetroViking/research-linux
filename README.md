@@ -362,8 +362,8 @@ recipe of the worse one deletes it, and says why.
 
 A command that you write yourself needs no recipe: put its source in `cmd`, as `<name>.c`, and its page
 beside it, as `<name>.1`, or as `<name>.8`, if it belongs in `/etc`. Then run `makeall cmd`. A script goes
-into `root/bin`, and its page into `root/usr/man/man1`: run `makeall root`. What only you need, or is a
-matter of taste, stays in `~/local/bin`.
+into `root/bin`, and its page into `root/usr/man/man1`: run `makeall root`, once, as `/bin` gets a link to
+the script. What only you need, or is a matter of taste, stays in `~/local/bin`.
 
 To try a program, you need no recipe: `try <command>` gets it from Alpine, with all that it needs,
 and runs it. If it is written in Python, `pypi <name>` gets it into your home. Both delete it with
@@ -417,9 +417,11 @@ makeall st
 The settings of the system are in `root/etc`. Edit them there, commit, and run
 `makeall root`, which installs them in `/etc`. If you changed `/etc` itself, it stops, so that
 you do not lose that change. To run a command at set times, add a line to `root/etc/crontab`
-in the same way: `cron` sees the change within a minute. The scripts of the system, as `menu` and
-`status`, are beside them, in `root/bin`, and go to `/bin` by the same command. Your own settings
-are in `~/local/etc`. Edit them there.
+in the same way: `cron` sees the change within a minute. Your own settings are in `~/local/etc`. Edit
+them there.
+
+The scripts of the system, as `menu` and `status`, are beside them, in `root/bin`, and `/bin` has links
+to them. So what you change there runs at once, without `makeall`. If it is good, commit it.
 
 The people, the disks, the drivers and the keyboard of your computer are in `/etc` alone, and `makeall`
 keeps them. To add a person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,

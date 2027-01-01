@@ -1,5 +1,5 @@
 # a copy of this system, as disk images without root, for ask and ../vm
-import os, subprocess
+import os, shutil, subprocess
 
 here = os.path.dirname(os.path.abspath(__file__)) + '/'
 user = os.environ['USER']
@@ -52,6 +52,12 @@ def tree(d, new, fill):
 					' '.join('--exclude ' + s
 						for s in skip),
 					'sh', n + '/' + p, r + p])
+	# a script of ours in bin is a link to its source
+	for f in os.scandir(r + 'bin'):
+		t = f.is_symlink() and os.readlink(f)
+		if t and t.startswith('/usr/src/'):
+			os.makedirs(r + os.path.dirname(t), exist_ok=True)
+			shutil.copy2(os.environ.get('R', '') + t, r + t)
 	write(r + 'etc/shadow',
 		'root:%s:::::::\n%s:%s:::::::\n' % (hash, user, hash))
 	os.chmod(r + 'etc/shadow', 0o600)

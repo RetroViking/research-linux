@@ -43,6 +43,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **Two scripts build the system, as in v7** (2026-12-28). There was one, of 866 lines, and nobody
   could read a part of it alone. Now `makeall` goes through the packages, and `cmake` makes one of
   them.
+- **A script is its own source, as v7's were** (2027-01-01). v7's `cmake` knows only what is compiled, and
+  `man` or `spell` had no second copy among the sources. Ours had, and what one changed in a script ran only
+  after `makeall root`, 10 seconds that copied 250 files. Now `/bin` has a link to each, and what you save runs.
 - **One writes a letter here, and sees it in type** (2027-01-01). Word on the web was the only way. Now one
   writes it in `vis`, by v7's macros: `troff -ms letter | proof` shows it, and `pdf` makes the file to send.
   `man -t ls` shows a page of the manual as it was printed, and `/usr/doc/run -t shell` v7's own papers, whose
