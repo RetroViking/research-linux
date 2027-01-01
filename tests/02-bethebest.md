@@ -51,6 +51,8 @@ The start was timed on 2026-12-30, by the kernel's log and by when each process 
 
 A name on a list is only a lead: see that it still lives, and that it does what ours does. herbe, for example, shows notes without D-Bus or a daemon, in 220 lines, but one after another, where `ch` replaces its own as the volume changes: xnotify, in 2,200, says that it can do that too, but opens a new window each time, and leaves out a word wider than itself. So try the very thing that you would choose it for, beside ours, before you propose it.
 
+And count both sides: what goes, with all that is there for it alone, and what comes, by the smallest version that does the job. Write that one, and count it, as somebody else's says nothing. On 2027-01-01 `mpv` was refused as a viewer of pictures for a script of 1,442 lines, and for two times that were taken in a home without a font cache. The user did not believe it. Ours has some 180, for 20,320 of C that go, and a large photo opens sooner than in `nsxiv`.
+
 ### Weighed, and left
 
 Each was tried or looked up on the day given. Look again only if its reason has gone.
@@ -89,7 +91,6 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - XLibre, another team's X server (2027-01-01): X.Org has made its first large release in five years, 26.1, which is here, and both mend the same holes.
 - [Ladybird](https://ladybird.org), the first new browser in many years (2027-01-01): its first public release is of 23 November 2026, and makes no promise of security yet. It needs Qt 6.10 in the place of GTK, and Rust and CMake to build, and no system on musl has it. Look again when its makers call it ready.
 - [pdpmake](https://github.com/rmyorston/pdpmake), a `make` after POSIX alone (2027-01-01): oasis has it, but beside GNU's, which its page on the kernel asks for. Of 28 of our packages it stops at the makefiles of 11, those of the kernel, musl, git and mupdf among them. So GNU's would stay, and this one be a second for the same job.
-- `mpv` for `nsxiv` too (2027-01-01): it shows what `nsxiv` shows, and TIFF and JPEG 2000. Once its files are in memory, a screenshot takes it 0.34 s, not 0.12, and a photo of 12 megapixels 0.45, not 0.35. But it has no grid of small pictures, where one marks some, to move or to delete them. [mpv-gallery-view](https://github.com/occivink/mpv-gallery-view) is one, read and not tried: 1,442 lines of Lua, 64 pictures at the most, each made by a process of its own, and kept in a directory that nothing empties. And no library would go but libexif, as `st`, `notify-send` and `hsetroot` want Imlib2 too. On Plan 9 the line ran elsewhere: `page` shows pictures and documents, what stands still. Look again if the user no longer opens the grid (`t` in `lf`). Then `lf` need not list the files beside one either, as `autocreate-playlist=same` does it.
 - `less` in a window of less than 20 columns, and `vis` in one of a line or two, can draw for ever (2026-12-31): no window here is so small.
 
 ## Overcome our own limits
