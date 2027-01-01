@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 05:18:34 +0200
+Subject: [PATCH] expand: Preserve MBCHAR in subevalvar when EXP_MBCHAR is set
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+In a UTF-8 locale the script
+
+	x=é
+	case "${x#a}" in é) echo yes;; *) echo no; esac
+
+prints no.  evalcase asks for its word with EXP_MBCHAR, as pmatch wants
+each multi-byte character marked in the string as in the pattern.
+9c9fee9 ("expand: Preserve MBCHAR in argstr when EXP_MBCHAR is set")
+keeps the marks of the text itself, but subevalvar still drops those of
+a value that it has trimmed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/expand.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/expand.c b/src/expand.c
+index 60fbf5e..561e071 100644
+--- a/src/expand.c
++++ b/src/expand.c
+@@ -678,7 +678,7 @@ static char *subevalvar(char *start, char *str, int strloc, int startloc,
+ 			int varflags, int flag)
+ {
+ 	int subtype = varflags & VSTYPE;
+-	int quotes = flag & QUOTES_ESC;
++	int quotes = flag & (QUOTES_ESC | EXP_MBCHAR);
+ 	char *startp;
+ 	char *loc;
+ 	long amount;

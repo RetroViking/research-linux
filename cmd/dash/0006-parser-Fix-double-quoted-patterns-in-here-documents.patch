@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Fri, 1 Jan 2027 05:18:34 +0200
+Subject: [PATCH] parser: Fix double-quoted patterns in here-documents
+
+The script
+
+	x="a*b" y="*"
+	cat <<EOF
+	${x#a"$y"}
+	EOF
+
+prints *b instead of b.  A here-document keeps no CTLQUOTEMARK, so the
+quotes around $y are lost, and its * matches anything.
+
+Keep the mark there too, unless the quote is inside an expansion whose
+word is quoted already, as in ${x-"$y"}.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ src/parser.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/parser.c b/src/parser.c
+index e44b3c3..abea246 100644
+--- a/src/parser.c
++++ b/src/parser.c
+@@ -1110,7 +1110,7 @@ readtoken1(int firstc, char const *syntax, char *eofmark, int striptabs)
+ csquote:
+ 				synstack->syntax = SQSYNTAX;
+ quotemark:
+-				if (eofmark == NULL) {
++				if (!eofmark || !synstack->dqvarnest) {
+ 					USTPUTC(CTLQUOTEMARK, out);
+ 				}
+ 				break;
