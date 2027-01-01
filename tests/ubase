@@ -207,6 +207,7 @@ class Cable:
 			'cd /etc; '
 			'echo head >resolv.conf.head; echo tail '
 			'>resolv.conf.tail')
+		self.link('up')
 		self.s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 		self.s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
 		self.s.setsockopt(socket.SOL_SOCKET, socket.SO_BINDTODEVICE,
@@ -254,9 +255,10 @@ class Cable:
 			7: 'Release'}.get(self.o[TYPE][0])
 		if note:
 			then, self.last = self.last, time.time()
-			self.note(kind, *['%.0f' % (self.last - then)] if then
-				else [], *[to] if to != '255.255.255.255'
-				else [])
+			# on a busy computer a timer is late, and never early
+			self.note(kind, *['%d' % (self.last - then + .2)]
+				if then else [], *[to]
+				if to != '255.255.255.255' else [])
 		return kind
 	def reply(self, kind, opts=FULL, to='10.9.0.50', xid=None, raw=None):
 		o = {TYPE: bytes([kind]), SERVER: ip('10.9.0.1'), **opts}
@@ -272,11 +274,15 @@ class Cable:
 			self.get()
 			self.reply(k, opts, to)
 		time.sleep(.4)
+	# the kernel tells of it once a second at most, and later when busy
+	def link(self, how):
+		while ('up' in self.there('ifconfig eth0')) != (how == 'up'):
+			time.sleep(.05)
+		time.sleep(.1)
 	def cable(self, *how):
 		for h in how:
 			sh('ifconfig veth0 ' + h)
-			# the kernel tells of a link once a second at most
-			time.sleep(1.1 if h == 'down' else .6)
+			self.link(h)
 		self.last = None
 
 # what it sent last, as RFC 2131 has it,
@@ -398,6 +404,11 @@ case $SUBSYSTEM in tty) exit 1; esac
 		while on:
 			sh('veth v0 v1; veth v0')
 			time.sleep(.02)
+	# until it has done all that waits
+	def still():
+		n = -1
+		while n != (n := os.path.getsize('/tmp/events')):
+			time.sleep(1)
 	t = threading.Thread(target=turmoil)
 	t.start()
 	p = subprocess.Popen(['/dev/try/hotplugd'],
@@ -405,9 +416,9 @@ case $SUBSYSTEM in tty) exit 1; esac
 	time.sleep(3)
 	on.clear()
 	t.join()
-	time.sleep(.5)
+	still()
 	sh('echo change >/sys/devices/virtual/mem/null/uevent')
-	time.sleep(.3)
+	still()
 	seen, told = [e.split('\t')
 		for e in open('/tmp/events').read().split('\n')[:-1]], set()
 	while select.select([l], [], [], 0)[0]:
