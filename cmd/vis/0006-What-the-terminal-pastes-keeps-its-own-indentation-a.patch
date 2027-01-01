@@ -91,7 +91,7 @@ index 2c9ced0..402d18b 100644
  }
  
 diff --git a/vis-core.h b/vis-core.h
-index 6d7890d..35d0547 100644
+index 1f64af5..20609b7 100644
 --- a/vis-core.h
 +++ b/vis-core.h
 @@ -210,6 +210,7 @@ struct Vis {
