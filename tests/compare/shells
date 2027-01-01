@@ -8,6 +8,8 @@ SH = {'dash': [os.environ.get('DASH', '/bin/sh')], 'ksh': ['/bin/ksh'],
 	'bash': ['/bin/bash', '--posix']}
 R = random.Random(int(os.environ.get('SEED', 1)))
 N = int(os.environ.get('N', 1500))
+# a name of a file need be no text: \udc84 is the byte 204
+sys.stdout.reconfigure(errors='surrogateescape')
 C, some = R.choice, lambda f, *n: [f() for _ in range(C(n))]
 alone = (sys.argv + ['dash'])[1]
 
@@ -15,10 +17,10 @@ FILES = 'a|b|ab|a b|.h|x1|-n|c.d|é|[q]|d/e|d/f|d/.g'.split('|')
 VALUES = ['', 'x', 'a b', ' a  b ', '*', 'a:b::c', '\\', 'a\\nb', "it's", '"q"',
 	'$x', '~', '-n', 'l1\nl2', 'é', 'a\tb', '[a]', '?', '0', '010', '-3',
 	':', 'a:', ':a', 'abcabc', 'a/b/c.d', '\\*', '\n', ' ', 'a\\', '&', '}',
-	'x#y', '%']
+	'x#y', '%', 'x/né.é', '\udc84é']
 PATTERNS = ['*', '?', 'a*', '*b', '[a-c]', '[!a]', '*:', ':*', '"*"', '\\*',
 	'*/*', 'x', '*[0-9]*', '"$a"', '$b', '[[:alpha:]]*', '[]a]', '*\\\\*',
-	'?é*', '*.*']
+	'?é*', '*.*', '*é', 'n?*', '"$c"', 'x"$b"']
 BARE = ['a', 'b', '-', ':', '/', '*', '?', '\\*', '\\\\', '\\"', "\\'", '\\ ',
 	'\\$', '~', '=', 'é', '[ab]', '[!a]*', '\\\n', ',']
 QUOTED = ['a', ' ', "'", '\\"', '\\\\', '\\$', '*', '~', ':', 'é', '\\n', '\\`',
@@ -70,11 +72,17 @@ def true():
 	return C(['test "%s" = "%s"' % (word(1, True), word(1, True)),
 		'test -n "%s"' % word(1, True), 'test "$#" -gt 1', 'false',
 		'! false'])
+# what is left of a value: is it all of it, and in a here-document
+def rest():
+	n, cut = name(), C(['#', '##', '%', '%%'])
+	return C(['case "${%s%s%s}" in\n"$%s") echo y;;\n*) echo n\nesac' %
+			(n, cut, C(PATTERNS), n),
+		'cat <<!\n${%s%s"$%s"}\n!' % (n, cut, name())])
 def command(d=2):
 	body = lambda: '\n'.join(some(lambda: command(d - 1), 1, 2))
 	return C([simple, lambda: "printf '[%s]' " + words(),
 		lambda: '%s=%s' % (name(), word()), lambda: 'set -- ' + words(),
-		lambda: '%s=%s' % (name(), q(C(VALUES))),
+		lambda: '%s=%s' % (name(), q(C(VALUES))), rest,
 		lambda: "printf '(%s)' $?",
 		lambda: 'IFS=' +
 			q(C([' \t\n', ':', '', ' :', 'a', '\n', 'x:', '\\'])),
@@ -83,7 +91,7 @@ def command(d=2):
 		lambda: 'echo $((%s))' % sum()] + ([
 		lambda: 'if %s\nthen %s\nelse %s\nfi' %
 			(true(), body(), body()),
-		lambda: 'case %s in\n%s|%s) %s;;\n*) %s\nesac' %
+		lambda: 'case %s in\n%s|%s) %s\n;;\n*) %s\nesac' %
 			(word(1), C(PATTERNS),
 			C(PATTERNS), body(), body()),
 		lambda: 'for i in %s\ndo %s\nprintf "i=%%s," "$i"\ndone' %
@@ -108,7 +116,7 @@ def run(sh, lines):
 	os.mkdir(d + '/d')
 	for f in FILES:
 		open(d + '/' + f, 'w').close()
-	with open(top + '/s', 'w') as f:
+	with open(top + '/s', 'w', errors='surrogateescape') as f:
 		f.write('\n'.join(lines) + '\necho " $?"\n')
 	try:
 		p = subprocess.run(SH[sh] + [top + '/s'], cwd=d, timeout=5,
