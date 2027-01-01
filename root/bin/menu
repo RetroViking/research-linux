@@ -384,8 +384,8 @@ transmission)
 	else	turn on enabled transd transmission
 	fi;;
 
-*)	echo usage: menu bt, emoji, kill, mount, screens, shutdown, \
-		transmission, tsp, unmount or wifi 1>&2
+*)	echo -n 'usage: menu bt, emoji, kill, mount, screens, shutdown, ' 1>&2
+	echo transmission, tsp, unmount or wifi 1>&2
 	exit 1
 
 esac
