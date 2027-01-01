@@ -696,8 +696,8 @@ fi
 case $opt in
 -[br])	;;
 *)	# the new one is asked before it takes the place of the old
-	# as after a login, and with a full share of the processor, or what
-	# is slow would pass for what hangs
+	# as after a login, and with a full share of the processor
+	# or what is slow would pass for what hangs
 	trap 'rm -r $N
 		echo "$p: fails its check, and is in $D, not installed" 1>&2' 0
 	echo 0 2>/dev/null >/proc/self/autogroup || :
