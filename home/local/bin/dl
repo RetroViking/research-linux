@@ -21,8 +21,10 @@ shift `expr $OPTIND - 1`
 case $# in
 0)	set - `xclip -o`
 esac
-case $# in
-0)	notify-send 'no urls provided'
+case $* in
+*http://*|*https://*)
+	;;
+*)	notify-send 'no urls provided'
 	exit 1
 esac
 

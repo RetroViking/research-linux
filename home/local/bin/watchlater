@@ -7,7 +7,7 @@ case `pgrep -x transmission-daemon
 	exit 1
 esac
 chdir "${1-$HOME/srv/media/torrents}" || exit
-empty . && exit
+empty . && exec notify-send 'nothing to sort'
 mkdir -p $WL $XDG_MUSIC_DIR
 
 find . -type f \( -name '*.[mM][pP]4' -o -name '*.[mM][kK][vV]' \) \

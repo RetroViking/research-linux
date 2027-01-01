@@ -114,7 +114,7 @@ mount)
 		test $n -lt 1024 && n=${n}M || n=`expr $n / 1024`G
 		printf '💾/dev/%s (%s, %s)\n' ${p##*/} $n "`echo $m`"
 	done >>$T
-	test -s $T
+	test -s $T || fail 'No disk or phone to mount'
 	pick=`dmenu -i -p 'Mount which device?' <$T`
 
 	case $pick in
@@ -173,7 +173,7 @@ unmount)
 			printf '💾%b (%s, %s)\n' "$to" $dev $n
 		esac
 	done </proc/mounts >$T
-	test -s $T
+	test -s $T || fail 'No disk or phone is mounted'
 	pick=`dmenu -i -p 'Unmount which device?' <$T`
 	test "$pick"
 
