@@ -169,6 +169,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **A network card is one line** (2026-12-31). Two scripts switched a card on by `ip`, 57,768 lines with
   15 pages, which had wanted seven repairs in three weeks. Now `ifconfig` does it, 111 lines of ours after
   Berkeley's of 1983, and it says which address the computer has.
+- **Sound without ALSA's library** (2027-01-01). 130,414 lines stood between `sndiod` and the sound card, of which it
+  called 49 functions. Twelve calls of the kernel's do all that they did, in a file of 337 lines, and not one sample
+  of what the card plays is another.
 - **What had one user here is gone** (2026-12-20 to 27). Perl was 1,681 files, in the end for one
   script of the kernel, npm 1,650 for one command a week, and util-linux 122 MB of source for six
   commands. `jq`, `gh`, `rsync` and `scrot` had one job each. A program that was here already does

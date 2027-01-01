@@ -23,6 +23,7 @@ build() {
 	done)
 	rm -r $D/x
 	# Firefox does not start without D-Bus's library, and no bus is here
+	# nor without ALSA's, by which it would speak to musical instruments
 	# this one has each name that it asks for, and says so
 	{	cat <<-\?
 		struct error { const char *name, *message; };
@@ -38,7 +39,8 @@ build() {
 		?
 		nm -D $l/libxul.so | sed -En 's/@.*//
 			/(error_init|init_default|get_private)$/d
-			s/.* U (dbus_.*)/long \1() { return 0; }/p'
+			s/.* U (dbus_.*)/long \1() { return 0; }/p
+			s/.* U (snd_.*)/long \1() { return -2; }/p'
 	} | $CC -shared -fPIC -Wl,-soname,libdbus-1.so.3 \
 		-o $l/libdbus-1.so.3 -x c -
 	# it asks for each piece of what is one library here by its name: that
@@ -53,7 +55,7 @@ build() {
 		    b"libfreetype.so.6":
 		        rb"lib(freetype|fontconfig|harfbuzz).*",
 		    b"libpng.so.16": rb"libwebp.*",
-		    b"libsndio.so.9": rb"libasound.*",
+		    b"libdbus-1.so.3": rb"libasound.*",
 		}
 		opened = {
 		    b"libXss.so.1": b"libX11.so.6",
@@ -61,7 +63,6 @@ build() {
 		    b"libatk-1.0.so.0": b"libgtk-3.so.0",
 		    b"libva-drm.so.2": b"libva.so.2",
 		    b"libsndio.so.7.0": b"libsndio.so.9",
-		    b"libasound.so.2": b"libsndio.so.9",
 		}
 		for f in sys.argv[1:]:
 		    b = bytearray(open(f, "rb").read())

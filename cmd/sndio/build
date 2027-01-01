@@ -1,22 +1,21 @@
-# ALSA's library, which opens the sound card, is inside: only Firefox asks for
-# it too, for instruments that nobody has here
+# asoundlib.h is what sndio asks of ALSA's library, by the kernel's own calls
 url=https://sndio.org/sndio-*.tar.gz
 rm='bin/aucat bin/midicat'
 
 build() {
-	part https://www.alsa-project.org/files/pub/lib/alsa-lib-*.tar.bz2 \
-		--disable-python --without-debug \
-		--without-versioned --disable-topology
-	# all of it, and what is public in both
-	echo '{ global: mio_*; sio*; *snd_*; local: *; };' >names
-	l=-Wl,--version-script=../names,--whole-archive
-	sed -i "s|^LDADD =|& $l -lasound -Wl,--no-whole-archive|" \
-		libsndio/Makefile.in
+	mkdir alsa
+	cp ../asoundlib.h alsa
+	sed -i 's/SND_PCM_/SNDRV_PCM_/g' libsndio/sio_alsa.c
+	sed -i 's/-lasound//' configure
+	# an instrument is a file to read and to write here too, by another name
+	>libsndio/mio_alsa.c
+	sed -i 's|"/dev/rmidi"|"/dev/snd/midiC"|; s|X "%u"|X "%uD0"|' \
+		libsndio/mio_rmidi.c
 	./configure \
 		--prefix=/usr --exec-prefix=/usr \
 		--bindir=/bin --libdir=/lib \
 		--datadir=/usr/lib --mandir=/usr/man \
-		CFLAGS="$CFLAGS -I$I/usr/include" LDFLAGS=-L$I/lib
+		--enable-rmidi CFLAGS="$CFLAGS -I$PWD"
 	make
 	make install DESTDIR=$D
 }
