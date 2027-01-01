@@ -31,6 +31,9 @@ build() {
 	do	ln -s ../src/sys/obj/usr/include/$i $D/usr/include
 	done
 	ln -s /usr/src/makeall $D/bin/makeall
+	# their page is that of init, which cmd has
+	ln -s init.8 $D/usr/man/man8/poweroff.8
+	ln -s init.8 $D/usr/man/man8/reboot.8
 	# v7's mount wrote it there; the kernel lists it itself
 	ln -s /proc/self/mounts $D/etc/mtab
 }
