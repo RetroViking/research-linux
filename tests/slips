@@ -19,11 +19,13 @@
 ^/bin/sed (-[^ ]+ )*--[a-z]	/bin/sed --version	the system's sed, which doas, xargs, -exec and scripts run, has no long options, though /usr/lib/build/sed does: -n, -e, -f, -E and -r
 ^file -[^f]	! file -b f | grep -q 'cannot stat'	file has only -f: it prints the name, a tab and v7's words, and mime prints the MIME type alone
 ^(tac|column|shuf|base64|unzip|zip|watch|truncate|fmt|locale|lsblk|findmnt|top|nc|wget)( [^=]|$)	command -v column || command -v lsblk	not here: /usr/games/fortune f for shuf -n1 f, tar -xf for unzip, curl for wget, /proc/partitions and /proc/mounts for lsblk and findmnt
-^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
+^(dmesg|mount|umount|swapon|swapoff|e2fsck|mknod|hwclock|rdate|hdparm)( -| [/$]| ?[0-9]*[<>]|$)	command -v dmesg || command -v mount	it is in /etc, out of PATH: /etc/dmesg, /etc/mount
 ^bsdtar( |$)	command -v bsdtar	it is tar here, that of libarchive, which opens every kind
 ^(nl|install|objcopy|getconf|md5sum|sha1sum|sha512sum|zstd)( [^=]|$)	command -v nl || command -v objcopy || command -v md5sum || command -v zstd	for builds alone, in /usr/lib/build; pr -tn for nl, cksum and sha256sum are in /bin, and tar --zstd and zcat do zstd
 ^/etc/mount .*(rbind| --[a-z])	! /etc/mount -o rbind f f && strings /etc/mount | grep -qx rbind	mount has no rbind, and no long options: /etc/mount -B -R for all of a tree, and -o bind for one directory
 ^ps (-[aAdeflx]+ )*(-[aAdeflx]*[^aAdeflx -]|aux)	ps -o pid	ps has only -aAdeflx: ps -ef, pgrep -a, or /proc/PID/stat, status and cmdline
+^pgrep (-[aflnox]+ |-u [^ ]+ )*-[aflnox]*[^aflnoxu -]	pgrep -c init	pgrep has only -aflnox and -u user: pgrep -f name | wc -l counts
+^pgrep (-[aflnox]+ |-u [^ ]+ )*[^-'" ][^'" ]* +[^-'"<>0-9# ]	pgrep -x init cron	pgrep takes one pattern: pgrep 'init|cron', in quotes
 ^ls .*--[a-z]	ls --color f	ls has no long options: ls -l, or os.stat of python3 for the exact time
 ^ls (-[^ ]+ )*-[a-zA-Z]*[CGmwxX]	ls -C f	ls has no columns: ls | pr -t -5
 v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf /usr/src/tests/v7/v7.tar.gz bin/head # v7/ask 'ls | head'	v7 has no head (sed 10q), nor cut, xargs, printf, env, id, seq: tests/v7/commands.md says what it has
@@ -51,6 +53,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
 ^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's, though /usr/lib/build/find does
+^/bin/find .* -size [+-]?[0-9]+[bkMGw]	/bin/find f -size +1k	the system's find, which doas and scripts run, counts -size in blocks of 512 bytes, or in bytes with c: +14 is above 7k
 ^sh (-[a-z]+ )*[^ ]*tests/(compare/(commands|cuts|shells)|uml/(ask|install|vm)|v7/ask|learn/try|firefox|headers|libs|mail|mtpfs|pages|reruns|vis)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
 ^[a-zA-Z_][a-zA-Z0-9_]*[-+.:@][^ ]*\002	sh -c 'c++() { :; }'	dash takes no function with a + - or . in its name, as c++ or notify-send: a stand-in for such a command is a script of that name, in a directory that PATH has first
 ^tail (-[^ ]+ )*-[a-zA-Z]*[qvsF]	tail -q f	tail has only -f, -c, -m, -n and -r, and takes no -q: one tail for each file

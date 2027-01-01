@@ -73,6 +73,7 @@ hook {
 			index($0, "sh " f)
 	}
 	# in quotes a | joins no commands, and -r is no option, but after sh -c,
+	# in an EDITOR, which git gives to sh,
 	# or where our own system is booted to run them
 	# and several lines are a message, or a program of awk's or Python's
 	$0 = ""
@@ -83,7 +84,7 @@ hook {
 		$0 = $0 p
 		boot = boot && p ~ /^ *$/ || /uml[^\n]*(ask|vm) [^\n|;&]*$/
 		text = substr(text, RSTART + RLENGTH)
-		if (boot || /sh -[a-z]*c *$/)
+		if (boot || /(sh -[a-z]*c *|EDITOR=)$/)
 			q = "\n" own(substr(q, 2, length(q) - 2)) "\n"
 		else if (q ~ /\n/)
 			q = ""
