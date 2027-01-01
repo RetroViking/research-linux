@@ -7,7 +7,6 @@ Inspect the whole codebase for health, starting in order of priority with critic
 ## Waits
 
 - *First*, at each visit: ask the user what has seemed odd since the last one, and also what they were not sure of. On 2027-01-01 they had seen four faults in `mpv` that no test knew, one for a week, and had thought that they were imagining it.
-- *Last*: **47 GB of the disk are kept for root**, 5 of each 100, as `mkfs.ext4` does if nobody says otherwise (2027-01-01). They are for the day when the home has filled the disk, so that the system goes on. For that, 1 of 100 is enough, 9 GB. `tune2fs -m 1`, by `try`, gives the home the other 38 at once, without a restart, and `-m 1` in `install` would do so on a new computer. Against it: ext4 scatters files on a disk that is nearly full, and then the home could fill more of it. Shall it?
 
 ## Stress the programs
 

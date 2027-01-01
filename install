@@ -61,7 +61,8 @@ size=512M, type=U
 type=L
 EOF
 	mkfs.fat -F 32 ${p}1 >/dev/null
-	mkfs.ext4 -qF ${p}2
+	# of 100, 1 for root alone: unasked it is 5, or 50 GB of a terabyte
+	mkfs.ext4 -qF -m 1 ${p}2
 	mount ${p}2 /mnt
 	mkdir /mnt/boot
 	mount ${p}1 /mnt/boot

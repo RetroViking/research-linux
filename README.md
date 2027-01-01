@@ -522,10 +522,12 @@ After the installation:
 ### What install does
 
 It makes two parts on the disk: `/boot` (512 MB), which the firmware reads, and the root, with
-a swap file of 8 GB. It unpacks the packages, clones this repository into `/usr/src`, and
-writes your name, your disk, your time zone, your passwords and your Wi-Fi networks in `/etc`.
-Then it builds a kernel with the drivers and the firmware that the ISO used on your computer. It
-also asks the packed mesa for your graphics card, and builds another if that one does not know it.
+a swap file of 8 GB. One part in 100 of the root is only for the system, so that it still works
+when your files fill the disk. It unpacks the packages, clones this repository into
+`/usr/src`, and writes your name, your disk, your time zone, your passwords and your Wi-Fi
+networks in `/etc`. Then it builds a kernel with the drivers and the firmware that the ISO used on
+your computer. It also asks the packed mesa for your graphics card, and builds another if that one
+does not know it.
 
 Last, it puts two entries first in the boot menu of the firmware: `Research Linux`, and
 `Research Linux, old kernel`. There is no boot loader. If the firmware loses these entries one day,
