@@ -4,6 +4,7 @@
 cd ${0%/*}
 t=`mktemp -d`
 trap 'rm -r $t' 0
+trap 'exit 1' 1 2 15
 WAIT=60 ./ask 'find / -print' \
 | tr -d '\015' \
 | sed -n 's|^//*|/|; /^\/usr\/s[ry][cs]\//d; s|^/|v7 /|p' >$t/v7

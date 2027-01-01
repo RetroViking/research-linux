@@ -35,6 +35,7 @@ cmd open &{{
 	: l those of its kind beside it, i its place among them
 	l=/tmp/lfopen$$
 	trap 'rm -f $l' 0
+	trap 'exit 1' 1 2 15
 	cd "${f%/*}"
 	i=`{	printf '%s\n' * | grep -iE "\.($e)\$"
 		printf '%s\n' "${f##*/}"
@@ -71,6 +72,7 @@ cmd zip ${{
 cmd bulk-rename ${{
 	old=`mktemp` new=`mktemp`
 	trap 'rm $old $new' 0
+	trap 'exit 1' 1 2 15
 	if [ "$fs" ]
 	then	printf '%s\n' $fs | sed 's|.*/||'
 	else	printf '%s\n' *

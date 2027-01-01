@@ -3,6 +3,7 @@
 : as newsraft, since Cloudflare refuses curl, and a bare Mozilla
 t=/tmp/mdlrss$$ n=20 p=1
 trap 'rm -f $t' 0
+trap 'exit 1' 1 2 15
 while	test $n = 20 -a $p -le 5
 do	curl -fsLA newsraft "$1&page=$p" >$t
 	cat $t

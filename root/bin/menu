@@ -58,6 +58,7 @@ case $1 in
 *mount)	set -e
 	PATH=$PATH:/etc T=/tmp/menu$$
 	trap 'rm -f $T' 0
+	trap 'exit 1' 1 2 15
 esac
 
 case $1 in

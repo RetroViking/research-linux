@@ -1,6 +1,7 @@
 #!/bin/sh
 t=`mktemp`
 trap 'rm $t' 0
+trap 'exit 1' 1 2 15
 cat >$t <<\!
 var pdf = Document.openDocument(scriptArgs[0])
 var it = pdf.outlineIterator()

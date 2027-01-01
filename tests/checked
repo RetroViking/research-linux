@@ -4,6 +4,7 @@
 # they say it in files, /tmp/checked.*, as a test may swallow what is printed
 o=`mktemp /tmp/checked.o.XXXXXX`
 trap 'rm $o' 0
+trap 'exit 1' 1 2 15
 # leaks are no fault
 cat >$o <<\!
 #define O "log_path=/tmp/checked:exitcode=99:detect_leaks=0:" \

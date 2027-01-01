@@ -4,6 +4,7 @@ cd /usr/src
 export GIT_HTTP_LOW_SPEED_LIMIT=1 GIT_HTTP_LOW_SPEED_TIME=30
 T=`mktemp -d ./tmp.XXXXXX`
 trap 'rm -rf $T' 0
+trap 'exit 1' 1 2 15
 l=
 # all at once, as each waits for a server, and the kernel half a minute
 for f in `printf '%s\n' sys/*.patch */*/*.patch |

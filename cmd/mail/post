@@ -42,6 +42,7 @@ esac
 # the letter, and whoever stands on its Cc line, for curl
 d=`mktemp -d`
 trap 'rm -r $d' 0
+trap 'exit 1' 1 2 15
 >$d/cc
 
 # C, as RFC 2047 wants the bytes of a letter

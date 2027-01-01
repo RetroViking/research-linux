@@ -4,7 +4,9 @@
 #	say of a function, its header says too
 # all pages: nroff knows each request and letter, as it says nothing of others
 # the papers: troff has no complaint
-import glob, os, re, subprocess, sys
+import glob, os, re, signal, subprocess, sys
+# makeall runs it, where Ctrl+C would print a traceback
+signal.signal(signal.SIGINT, signal.SIG_DFL)
 os.chdir('/usr/src')
 ours = [p for g in ('root/usr/man/man?/*', 'cmd/*.[1-9]', 'cmd/*/*.[1-9]',
 	'games/*.[1-9]')

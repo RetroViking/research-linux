@@ -3,6 +3,7 @@
 # and ... for a list that is not compared
 t=`mktemp -d`
 trap 'rm -r $t' 0
+trap 'exit 1' 1 2 15
 awk '
 /^\.RS/	{ d[++n] = p; dots[n] = 0 }
 /^\.RE/	{ if (!dots[n]) print "disk " d[n]; n-- }

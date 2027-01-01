@@ -505,6 +505,7 @@ The shell is very human, and has many undocumented things:
 - Some shells accept `for i do` but not `for i; do`, contrary to every other kind of command. `"$@"` and `${1+"$@"}` behave differently too, on purpose.
 - `chdir` is an undocumented alias for `cd`: the Thompson shell's name for it since the first edition, kept in v7 for compatibility, deactivated in System III, and reactivated in SunOS 4 and SVR4, where it has stayed: even dash and zsh have it, though OpenBSD's ksh doesn't ([Sven Mascheck's history of the Bourne shell](https://www.in-ulm.de/~mascheck/bourne/index.html)). Use it sparingly, e.g. where it fits beside `mkdir` and `rmdir`.
 - `trap` was sometimes used for locks: `trap "" 1 2 3 15`, then `trap 1 2 3 15` to reset.
+- A signal that ends a script passes over its `trap ... 0`, in dash and ksh as in v7, which was asked, though not in bash. So v7's scripts name the signals too: `trap "rm $tmp; exit" 0 1 2 13 15`, in `calendar`. Ours do it in a second line, `trap 'exit 1' 1 2 15`, by which the first one is reached, and the script says that it failed.
 
 Flaunting these too often looks try-hard, but a well-timed quirk is gold: across all the scripts, show every facet of the shell, known and unknown.
 

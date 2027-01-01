@@ -11,6 +11,7 @@ LD_LIBRARY_PATH=$d/lib LIBVA_DRIVERS_PATH=$d/lib/dri:/lib/dri PATH=$d/bin:$PATH
 export LD_LIBRARY_PATH LIBVA_DRIVERS_PATH PATH
 t=`mktemp -d`
 trap 'rm -r $t' 0
+trap 'exit 1' 1 2 15
 
 # one without VA-API still decodes by the card, but cannot show it from there
 ffmpeg -v error -f lavfi -i testsrc=d=1 -c:v mpeg2video $t/a.mpg

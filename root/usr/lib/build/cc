@@ -53,6 +53,7 @@ esac
 
 i=/tmp/cc$$.$e
 trap 'rm -f $i $i.err' 0
+trap 'exit 1' 1 2 15
 alone='eval $r "$@" $m -c -o "$o" "$s"; exit'
 $r "$@" $m -E -o $i "$s" 2>$i.err || $alone
 # another file inside, which the text does not show

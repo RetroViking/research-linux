@@ -155,6 +155,8 @@ do	case $i in
 	here && gsub(/(^|[ \047"`])(--[a-z]|-D[a-z][^ =]*=)/, "&") > 2 {
 		say(FNR, "a line for each long option, or for two short ones")
 	}
+	here && /(^| )trap .* 0$/ { bare = FNR }
+	here && /(^| )trap .* 2( |$)/ { named = 1 }
 	here && match($0, /^ *[a-zA-Z_][a-zA-Z0-9_]*\(\)/) {
 		n = $1
 		sub(/\(.*/, "", n)
@@ -164,6 +166,9 @@ do	case $i in
 	# others call those of these: you, the lessons, the tests, a recipe
 	# and a recipe can replace three of cmake
 	END {
+		if (bare && !named)
+			say(bare, "passed over by a signal: " \
+				"trap \047exit 1\047 1 2 15")
 		if (f ~ /(rc|learn|sandbox|fit|hidden|env)$/) exit
 		delete at["build"]
 		delete at["check"]

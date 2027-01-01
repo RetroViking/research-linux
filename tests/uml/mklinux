@@ -13,6 +13,7 @@ t=/usr/src/.uml
 rm -rf $t
 mkdir -p $t/linux/arch $t/e2
 trap 'rm -rf $t' 0
+trap 'exit 1' 1 2 15
 ln -s $s/[!a]* $t/linux
 ln -s $s/arch/[!u]* $t/linux/arch
 git -C $s archive HEAD arch/um | tar -xf - -C $t/linux
