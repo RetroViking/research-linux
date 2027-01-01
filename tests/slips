@@ -52,6 +52,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^unshare .*-([a-zA-Z]*[frCT]|-)	unshare -r true	unshare has only -m -u -i -n -p -U: no -f, -r or --
 ^sort (-[^ ]+ )*-[a-zA-Z]*[VhRz]	sort -V f	sort has no -V, -h, -R or -z: sort -t. -k1,1n -k2,2n
 ^/bin/sed .*s/[^/]*/[^/]*\\t	test "$(printf a | /bin/sed 's/a/\t/')" != t	the system's sed, which doas, xargs, -exec and scripts run, puts a t where the replacement has a backslash and t, though /usr/lib/build/sed does not: type the tab itself
+=\nwc -l <[^ ]*\n(([^t]|t[^r]).*\n((.|\n)*\n)?)?/bin/sed (-n )?"?[0-9]+,[$] !~ \nexpr 	n=`wc -l <f`; /bin/sed "1,${n}d" f	wc puts blanks before its number, and the system's sed takes none after a comma, both as in v7, though /usr/lib/build/sed does: n=`wc -l <f | tr -d ' '`
 ^(cp -[a-zA-Z]*[nuT]|mv -[a-zA-Z]*[nvuT]|rm -[a-zA-Z]*v|mkdir -[a-zA-Z]*v|ln -[a-zA-Z]*[nrTv])	cp -n f g	cp, mv, rm, mkdir and ln have what POSIX gives them: no -n, -u, -T, no -r of ln, and -v only in cp
 ^date (-[^ ]+ )*(-d *["']?[@a-z]|-r|-I|--)	date -d @0	date -d takes the seconds since 1970, without @, and there is no -r, -I or --date
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
