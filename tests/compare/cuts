@@ -43,6 +43,10 @@ def run(args, how=''):
 def aged(f, seconds, *when):
 	open(f, 'w').write('%d\n' % seconds)
 	os.utime(f, *when)
+# too long for a turn, which would hide what a cut has left undone
+def late():
+	for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
+		aged(f, 9999)
 def ok(p):
 	said = p.communicate()[0]
 	if p.returncode or 'failed' in said:
@@ -60,8 +64,9 @@ def tree(d):
 				os.readlink(f) if os.path.islink(f) else \
 				hashlib.md5(open(f, 'rb').read()).digest() \
 				if os.path.isfile(f) else ''
-# what is in /, noted of ga, and lies about; and in old, for -b, as an update
-#	that begins again after its files are there has them for the ones before
+# what is in /, noted of ga, lies about, and is in the release; and in old,
+#	for -b, as an update that begins again after its files are there has
+#	them for the ones before
 def state():
 	return dict(tree(T + 'root')), \
 		[open(G + f).read() if os.path.exists(G + f) else ''
@@ -70,6 +75,7 @@ def state():
 		sorted(f for f in os.listdir(T + 'src') + os.listdir(G)
 			if f.startswith('tmp.') or
 			f in ('back', 'files.new')), \
+		sorted(os.listdir(T + 'has')), \
 		what == 'back' and dict(tree(G + 'old'))
 def differ(a, b):
 	return [k for k in {**a, **b} if a.get(k) != b.get(k)] \
@@ -116,9 +122,7 @@ try:
 		r"for i in 1 2 3 4 5 6 7 8 9; do printf '\techo %s >$B/f%s\n' "
 		'$i $i; done >>Makefile')
 	ok(run('ga'))
-	# too long for a turn
-	for f in glob.glob(T + 'src/*/time') + glob.glob(T + 'src/*/*/time'):
-		aged(f, 999)
+	late()
 	if what in ('a release', 'its name'):
 		release(3,
 			"sed '/f7$/d' Makefile >m && mv m Makefile && echo "
@@ -173,6 +177,8 @@ try:
 			int(step)):
 		copy(T + '1/', T)
 		ran = (full if disk else cut)(i)
+		if what != 'two turns':
+			late()
 		n += 1
 		# -b, once through, would go forth again
 		if what == 'back' and state()[:2] == want[:2] and \

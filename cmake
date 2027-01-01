@@ -71,10 +71,11 @@ up() {
 	# whoever only follows this repository has no token for it
 	printf 'protocol=https\nhost=github.com\n\n' |
 		git credential fill >/dev/null 2>&1 || return
+	# first, as one cut short can leave the release without p
+	touch $P/unsent
 	# or a new computer gets what nobody has tried, and git does not know
 	case `git status --porcelain "$F"` in
-	?*)	touch $P/unsent
-		echo "$p: not sent: the next makeall after its commit does it"
+	?*)	echo "$p: not sent: the next makeall after its commit does it"
 		return
 	esac
 	t=`mktemp -d $S/tmp.XXXXXX`
@@ -95,8 +96,7 @@ up() {
 		github -o /dev/null -H 'Content-Type: application/zstd' \
 			-X POST -T $t/$p.tar.zst "$1?name=$p.tar.zst"
 	then	rm -f $P/unsent
-	else	touch $P/unsent
-		echo "$p: not uploaded: the next makeall sends it" 1>&2
+	else	echo "$p: not uploaded: the next makeall sends it" 1>&2
 	fi
 	rm -r $t
 }
