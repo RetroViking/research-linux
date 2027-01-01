@@ -27,7 +27,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
 ## 01: nearer to v7
 
 - **A person can read how the computer starts** (2026-12-13 to 30). On Arch, systemd did it. Now
-  `/etc/init` runs `/etc/rc`, which has 54 lines, and then a login on each terminal that `/etc/ttys`
+  `/etc/init` runs `/etc/rc`, which has 53 lines, and then a login on each terminal that `/etc/ttys`
   names. `init` itself is ours, and has 153 lines.
 - **The manual says what v7's said** (2026-12-28 and 29). The pages of the core commands were
   suckless's, lists of options: that of `rm` did not name `-i`, and 74 references led to no page.
