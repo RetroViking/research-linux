@@ -11,10 +11,10 @@ os.chdir('/usr/src/tests')
 # 200, as a page printed on one line is no refusal
 # and b.invalid is an address, of the domain that nobody can have
 # a shell in the scratch directory that names no line is one that a test types
-# to
+# to, and a script that lies in / runs in a machine that a test has made
 odd = re.compile(r'''^usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ usage:\ \2\b
-	| ^(?!\S*/scratchpad/[^:\s]*:\ [^:\s]+:\ not)
+	| ^(?!\S*/scratchpad/[^:\s]*:\ [^:\s]+:\ not|/\w+:\ \d)
 		(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
 	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ parameter\ ')|unrecogni[sz]ed)
 	''', re.M | re.I | re.X)

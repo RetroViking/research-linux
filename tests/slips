@@ -62,6 +62,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^tail (-[^ ]+ )*-[a-zA-Z]*[qvsF]	tail -q f	tail has only -f, -c, -m, -n and -r, and takes no -q: one tail for each file
 ^(mke2fs|mkfs[.]ext[234])( |$)	command -v mke2fs	not here: tests/uml/mke2fs makes an ext4 for the trials, and /etc/mkfs.fat a FAT
 --unidiff-zero	git init -q . && git add f && printf '%s\n' --- +++ | sed 's|$| f|' >p && printf '@@ -1,0 +3 @@\n+x\n' >>p && git apply -p0 --cached --unidiff-zero p && git show :f | sed -n 2p | grep x	it puts each piece by the number of its line, and so, without a word, beside its place where a piece before it was left out: git diff -U1, and git apply --cached without this
+^flock (-[^ ]+ )*(/usr/src|/tmp|[.]+|[^ ]*/)( |$)	flock . true	flock makes the file that it locks, so it takes no directory by its name: (flock 9; command) 9</usr/src
 ^aucat( |$)	command -v aucat	no aucat: mpv --no-video --ao=sndio f plays a sound
 ^[^ ]*v7_shell/sh -[a-z]*n	printf 'while read x\ndo :\ndone\n' >w; ~/local/src/v7_shell/sh -n w & sleep 1; ! kill -9 $!	v7's shell with -n never ends at a while read, as it runs nothing: run the script in it, by WITH of tests/compare/script
 tree /|/usr	test `find /usr -print | head -9000 | grep -c .` -lt 9000	the sources too, 170,000 files: the lists of the packages name each file of the system: grep NAME /usr/src/*/files /usr/src/*/*/files
