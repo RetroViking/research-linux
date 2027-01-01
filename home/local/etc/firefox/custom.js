@@ -16,6 +16,7 @@ user_pref("gfx.webrender.all", true);
 user_pref("gfx.x11-egl.force-enabled", true);
 user_pref("layout.css.prefers-color-scheme.content-override", 0);
 user_pref("layout.spellcheckDefault", 0);
+user_pref("media.forcestereo.enabled", true);
 user_pref("media.hardware-video-decoding.force-enabled", true);
 user_pref("media.rdd-vpx.enabled", false);
 user_pref("media.videocontrols.picture-in-picture.video-toggle.enabled", false);
