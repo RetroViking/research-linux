@@ -205,7 +205,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (43 of the 186 in `/bin`, December 2026) | Firefox comes already built, and some others load code while they run (the graphics drivers, `cmus`, Python), so they need shared libraries. The rest share those libraries, because we do not keep one library twice. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
+| **Dynamic programs** (43 of the 204 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, `cmus`, Python), so they need shared libraries. The rest share those libraries, because we do not keep one library twice. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
