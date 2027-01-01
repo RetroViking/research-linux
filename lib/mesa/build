@@ -36,6 +36,8 @@ build() {
 		done
 		echo $d
 	done | sort -u | paste -sd , -`
+	# libdrm's, of which mesa has a copy
+	echo '#include "util/libsync.h"' >include/libsync.h
 	# byacc knows it by its older name alone
 	find src -name '*.y*' -exec sed -i \
 		's/^%define parse.error verbose/%error-verbose/' {} +
