@@ -3,18 +3,11 @@
 cron \- clock daemon
 .SH SYNOPSIS
 .B /etc/cron
-[
-.B \-n
-] [
-.B \-f
-file ]
 .SH DESCRIPTION
 .I Cron
 executes commands at specified dates and times
 according to the instructions in the file
-/etc/crontab, or in the
-.I file
-given.
+/etc/crontab.
 Since
 .I cron
 never exits,
@@ -26,9 +19,6 @@ process through the file
 /etc/rc;
 see
 .IR init (8).
-With
-.B \-n
-it stays where it was started, and says there what goes wrong.
 .PP
 Crontab
 consists of lines of six fields each.
@@ -39,25 +29,28 @@ minute (0-59),
 hour (0-23),
 day of the month (1-31),
 month of the year (1-12),
-and day of the week (0-6 with 0=sunday).
+and day of the week (1-7 with 1=monday; 0 is sunday too).
 Each of these patterns may
 contain a number in the range above;
 two numbers separated by
 a minus
 meaning a range inclusive;
-a list of numbers separated by
-commas meaning any of the numbers;
 an asterisk meaning all legal values;
-or an asterisk, a slash and a number
-meaning every so many of them.
+or a list of these separated by
+commas meaning any of them.
+A slash and a number after a range or an asterisk
+mean every so many of its values.
 The sixth field is a string
-that is executed by the Shell at the
-specified times.
+that is executed by the Shell, as the super-user, at the
+times on which all five agree.
 A line that begins with a # is a comment.
 .PP
 Crontab is examined by
 .I cron
 every minute.
+If it changed, and a line of it is wrong,
+.I cron
+says so on the console.
 .SH FILES
 /etc/crontab
 .SH "SEE ALSO"

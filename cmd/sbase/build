@@ -6,7 +6,7 @@ static=musl
 rm='share usr/man bin/bc bin/dc bin/ed bin/make bin/tar bin/true
 	bin/false bin/nohup bin/logger bin/tftp bin/printenv bin/whoami
 	bin/logname bin/link bin/unlink bin/uudecode bin/uuencode bin/pathchk
-	bin/cols bin/sponge
+	bin/cols bin/sponge bin/cron
 	bin/sha224sum bin/sha384sum bin/sha512-224sum bin/sha512-256sum'
 
 build() {
@@ -18,7 +18,7 @@ build() {
 	# for v7's shell, which has no [ of its own
 	ln -s test $D/bin/[
 	cd $D/bin
-	mv mknod cron ../etc
+	mv mknod ../etc
 	# only builds run these: dash's nl, the kernel's and gcc's the sums
 	mv nl getconf md5sum sha1sum sha512sum ../usr/lib/build
 	mv xinstall ../usr/lib/build/install

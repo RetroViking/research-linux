@@ -49,6 +49,5 @@ ifconfig lo up
 /etc/hotplugd &
 keyd &
 /etc/btd &
-: -n, or it writes to syslog, which is not here
-/etc/cron -n &
+/etc/cron
 { date; echo; } >/dev/console
