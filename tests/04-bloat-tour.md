@@ -135,7 +135,6 @@ Counted in files. Raise one again only if its reason no longer holds:
 - mesa's libraries (5), and libdril_dri.so in /lib/dri, X's second way to OpenGL, if glamor fails: see "`/lib`" above.
 - git's helpers (11, in /usr/lib/git-core): shell that git itself runs, and links to one program.
 - `gio-launch-desktop`, beside Firefox: GLib starts each program by it, and to do without takes a patch of GLib. `lessecho`: `less` calls it for each name after `:e`, and for Tab.
-- `hdparm`, for one setting of the disk that turns: the kernel has no file for it, and a program of ours in its place would be a file too.
 - X's list of other names for the locales (locale.alias), though most lead nowhere: a login that says `de_DE.utf8` is found by it.
 - NotoSansCJK-Bold: Firefox takes it for bold Chinese, Japanese and Korean. Libertinus Math: it alone has the letters of formulas, and without it Firefox draws boxes for them.
 - GNU's grep and sed, in /usr/lib/build: builds, and our recipes, use what POSIX's have not, as `sed -i`. bc is the kernel's and yours.

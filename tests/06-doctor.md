@@ -117,7 +117,7 @@ How to ask:
 - **How long it takes**: the questions here were all short, and `sed` needed a minute for a line of 232 KB (`compare/speed`).
 - **The same test with another seed.** `vis` had passed its test at each build, always with the first one, and the sixth killed it. And `sh` passed `compare/shells` with one seed of 2027-01-01, and failed two of its scripts with the next.
 - **A question that is too rare is none.** Once a fault is known, give the old program the test that should have seen it, and count: 3,000 scripts passed it still, though `case` and é were both in them. A kind of its own, for that, had it fail 8 of 1,500.
-- **The disk's own count** of what went wrong, as the kernel hears of a bad sector only once something reads it. Reallocated, pending and uncorrectable sectors should be 0. Where `hotplug` has told a disk not to park its heads, `Load_Cycle_Count` stands still:
+- **The disk's own count** of what went wrong, as the kernel hears of a bad sector only once something reads it. Reallocated, pending and uncorrectable sectors should be 0, and disk(8) says at each start if they are not. Where `hotplug` has told a disk not to park its heads, `Load_Cycle_Count` stands still:
 
   ```
   try smartctl,smartmontools -V; d=~/local/var/cache/try/smartctl,smartmontools/usr

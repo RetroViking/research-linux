@@ -16,9 +16,10 @@ the radios' switches to wheel.
 It sets the backlight to the brightness
 .I shutdown
 saved, or to a twentieth if that was darker.
-It gives each disk the bfq scheduler,
-keeps a spinning one from parking its heads while in use,
-and has the kernel stop it before the power goes off.
+It gives each disk the bfq scheduler, keeps one that turns from parking its heads,
+and says on the console if it has begun to fail, by
+.IR disk (8).
+It has the kernel stop one that turns before the power goes off.
 When a disk is pulled out while it is mounted, its directory is free again.
 For each network card it starts sdhcp, which asks for an address,
 and sets the clock with

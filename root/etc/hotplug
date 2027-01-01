@@ -99,12 +99,12 @@ snd/*)	own audio 660;;
 rfkill)	own wheel 660;;
 sd[a-z]|mmcblk[0-9])
 	echo bfq >/sys$DEVPATH/queue/scheduler
+	# what it says goes to the console, above the login
+	/etc/disk $f 1>&2
 	read r </sys$DEVPATH/queue/rotational
 	case $r in
 	0)	exit
 	esac
-	# a USB bridge may refuse
-	/etc/hdparm -B 254 -S 0 $f 2>/dev/null
 	for m in /sys$DEVPATH/device/scsi_disk/*/manage_shutdown
 	do	echo 1 >$m
 	done

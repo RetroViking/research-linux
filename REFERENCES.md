@@ -146,4 +146,6 @@ For test 03.
 
 ## For one program
 
+- `disk`: [what SMART says before a disk dies](https://www.backblaze.com/blog/what-smart-stats-indicate-hard-drive-failures/), counted by Backblaze on 67,814 disks. Five of its counts matter, and 23.3% of the disks that died had none of them.
+- `sndio`: its repository, whose history says why: `git clone https://caoua.org/git/sndio` (a browser gets nothing there). Our `asoundlib.h` was written beside ALSA's `src/pcm/pcm_hw.c`, and the kernel's `include/uapi/sound/asound.h`.
 - `mail`: [NeoMutt on OAuth](https://docs.neomutt.org/howto/oauth.html), the way to log in at Gmail without an app password. Weighed on 2026-12-30, and left for now: at Gmail both end when the password of the account changes.

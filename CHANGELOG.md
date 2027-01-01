@@ -241,6 +241,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
   heard no letter outside ASCII, and a script said "Done" and made no file. Now `makeall` names each
   program that no longer starts, a login whose X fails says why and leaves a shell, and `tests/vain`
   shows what a program looks for and does not find.
+- **A disk says that it begins to fail** (2027-01-01). It counts its own faults, and nobody read them, but a test, now
+  and then. `hdparm`, 7,765 lines, was here to keep its heads from parking. Now `disk`, 60 lines, does both as the
+  disk comes, and what it finds stands above the login.
 - **A library does not go without a word** (2027-01-01). `makeall` deleted one as soon as nothing was linked
   with it. That a program can also open one by its name, as it runs, was a note in test 04, to be remembered. So
   for four days the driver of the graphics card looked for a library that was gone, and `mpv` decoded films on

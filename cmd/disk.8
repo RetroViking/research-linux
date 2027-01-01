@@ -1,0 +1,31 @@
+.TH DISK 8
+.SH NAME
+disk \- keep a disk turning, and say if it fails
+.SH SYNOPSIS
+.B /etc/disk
+.I device
+.SH DESCRIPTION
+A disk that turns puts its heads away as soon as nobody reads for some seconds,
+and each time wears them.
+.I Disk
+has it keep them out, and turn, until the power goes.
+.PP
+Then it asks each disk, also one that does not turn, what it has counted of its own faults:
+sectors that went bad, and for which it took others;
+times that it could not read;
+and sectors that it cannot read now.
+Where all of them are 0, it says nothing.
+A company with 67,000 disks had such a count on three of four that died,
+and on one of 24 that went on:
+so copy your files to another disk.
+.PP
+.IR Hotplug (8)
+runs it for each disk as it comes, so also at each start:
+what it says then stands above the login.
+.SH "SEE ALSO"
+hotplug(8)
+.SH DIAGNOSTICS
+Exit status is 1 if the disk has counted a fault.
+.SH BUGS
+One disk of four dies, and has said nothing.
+The bridge of a disk on USB may not pass on what it is asked.
