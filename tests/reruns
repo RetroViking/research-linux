@@ -107,7 +107,8 @@ for f in files:
 start = r'(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|' \
 	r'''xargs|exec|env|command|setsid|nohup)\s)\s*|["'])''' \
 	r'(?:-\S+\s+(?:\w+\s+)??|\w+=\S*\s+)*'
-# and whoever asks a program for its usage gets it
+# and whoever asks a program for its usage gets it, and may try one by a path
+# of its own: $B/ch, and not ch or /bin/ch
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount
 new = collections.defaultdict(list)
@@ -118,13 +119,16 @@ for command, result in ran:
 	if 'reruns' in command or re.search(r'wanted: .*\n\W*t?got: ', result):
 		continue
 	for m in odd.finditer(result):
-		name = re.compile(start + re.escape(m[m.lastindex]) + r'(\s|$)')
+		n = re.escape(m[m.lastindex])
+		name = re.compile(start + n + r'(\s|$)')
+		tried = re.compile(start + r'(?!/(?:bin|etc)/)[^\s;|&(`"]*/' +
+			n + r'(?![\w.+-])', re.M)
 		l = next((l.strip() for l in command.split('\n')
 			if name.search(l)), '')
-		if l and command not in known and not re.search(
-				re.escape(m[m.lastindex]) +
-					r'( [\w-]+)* (--help|-h|-\?)(?![\w-])',
-					l):
+		if l and command not in known and not tried.search(
+				command) and not re.search(
+				n + r'( [\w-]+)* (--help|-h|-\?)(?![\w-])',
+				l):
 			new[m[0].strip()[:70]].append(l)
 			break
 if not one:
