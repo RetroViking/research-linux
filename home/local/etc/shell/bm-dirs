@@ -12,7 +12,7 @@ mn  /mnt
 tv  $HOME/srv/media/tv
 flm $HOME/srv/media/movies
 pp  $XDG_PICTURES_DIR
-sc  $DOTS/bin
+sc  /usr/lib/useful
 src $DOTS/src
 vv  $XDG_VIDEOS_DIR
 n   $NOTES_DIR

@@ -2,6 +2,7 @@
 build() {
 	cp -R etc $D
 	# text is its own source, as in v7, and not the result of a build
+	# files alone: what later came into a link would go into the sources
 	find bin usr ! -type d -print | while read f
 	do	mkdir -p $D/${f%/*}
 		ln -s $S/root/$f $D/$f

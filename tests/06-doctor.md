@@ -153,6 +153,7 @@ Raise one again only if its reason no longer holds:
 - The log of X names fbdev and vesa as missing: it tries them after modesetting, which draws.
 - When the RAM fills, the kernel doesn't stop the biggest program (/sys/kernel/mm/lru_gen/min_ttl_ms, 0): that would be a long build. What prevents the freeze is building with care, one at a time.
 - Nothing here copies your home elsewhere: I back up what I care about myself.
+- Where a package has a link for what was a directory, `makeall` puts the link inside of it. And where it has a directory for what was a link to one, its files go through the link, and take the place of what lies there (both tried in the sandbox of `compare/makeall`, 2027-01-01). No release has done either, and no recipe of ours makes a link to a directory but for `/usr/bin` and the kernel's headers.
 - cp leaves half a file on a full disk, as v7's, GNU's and the BSDs' do, for the target may be a device, or have been there before. mv and safe do not.
 - A disk that fills in the middle of git's own checkout leaves a src that makeall asks you to undo: it cannot tell git's half work from yours.
 - st puts the cursor on the wrong line after ESC[2147483647B, and nothing worse: upstream's sum overflows, and is then kept on the screen.

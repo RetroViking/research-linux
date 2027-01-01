@@ -61,8 +61,8 @@ and another had counted 101 runs of `makeall root`, and put them under builds.
 
 1. **The problem counts, and not the cure that they propose.** "Should `/usr` be the repo? You have to remember to synchronise
    both" got a no, for good reasons, and the copies stayed. If their cure will not do, find one that does, or the problem goes
-   under "Waits", in their words. And "no, it's fine" to a cure of yours gives no reason: when the same problem comes up
-   elsewhere, propose it again.
+   under "Waits", in their words. And a no to a cure of yours may rest on what you did not tell them: write down its reason,
+   or that you do not know it, and when the same problem comes up elsewhere, say how things are now, and propose it again.
 2. **Mend it, and then say of what kind it is**, in a sentence that does not name the thing: "one thing in two places, which
    somebody has to keep the same".
 3. **Look for the rest of that kind, at once and everywhere**, by a few lines of a program if one can see it. Mend what that
