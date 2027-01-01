@@ -1,0 +1,27 @@
+.TH WAIT 1
+.SH NAME
+wait \- await completion of process
+.SH SYNOPSIS
+.B wait
+[
+.I process
+]
+.SH DESCRIPTION
+Wait until all processes started with
+.B &
+have completed.
+With the number of one
+.IR process ,
+as $! in
+.IR sh (1)
+has it, wait for that one, and return its exit status.
+.PP
+Because the
+.IR wait (2)
+system call
+must be executed in the parent process,
+the Shell itself executes
+.IR wait ,
+without creating a new process.
+.SH "SEE ALSO"
+sh(1), ksh(1)
