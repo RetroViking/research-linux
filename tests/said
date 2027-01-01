@@ -1,0 +1,35 @@
+#!/bin/python3 -I
+# said [day]: what the user wrote since then, or since the last visit of a test
+import glob, json, os, re, sys, time
+
+here = os.path.dirname(os.path.realpath(__file__))
+day = sys.argv[1] if sys.argv[1:] else \
+	[l[:10] for l in open(here + '/log') if ' done' in l][-1]
+since = time.mktime(time.strptime(day, '%Y-%m-%d'))
+# what Claude Code writes in the user's place begins with a tag, or so
+other = re.compile(r'<|\[(Request|SYSTEM)|Stop hook|Caveat:|Base directory'
+	r'|This session is being')
+note = re.compile(r'(?s)<system-reminder>.*?</system-reminder>')
+said = {}
+
+def when(stamp):
+	t = time.strptime(stamp[:19], '%Y-%m-%dT%H:%M:%S')
+	return time.mktime(t) - time.timezone
+
+for f in glob.glob(os.path.expanduser('~/.claude/projects/*/*.jsonl')):
+	if os.path.getmtime(f) < since:
+		continue
+	for l in open(f, errors='replace'):
+		d = json.loads(l) if '"type":"user"' in l else {}
+		if d.get('type') != 'user' or d.get('isMeta') or \
+				d.get('isSidechain'):
+			continue
+		t, c = when(d['timestamp']), d['message']['content']
+		for b in [{'text': c}] if isinstance(c, str) else c:
+			x = note.sub('', b.get('text', '')).strip()
+			# a session that goes on in another file has it twice
+			if x and t >= since and not other.match(x):
+				said.setdefault(x, t)
+for x, t in sorted(said.items(), key=lambda s: s[1]):
+	print(time.strftime('%m-%d %H:%M', time.localtime(t)), *x.split())
+	print()

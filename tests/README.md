@@ -10,6 +10,7 @@ Each kind of knowledge has one place, so that nothing is told twice:
 | how to look, and the traps | the file of the test, by subject, and not visit by visit |
 | what is left to do, or waits for the user's word | the file of the test that will do it, under "Waits" |
 | what was tried, and why it stays as it is | the same, under "Weighed" |
+| what the user had to find, by its kind | `misses`: see [What the user finds](#what-the-user-finds) |
 | what has grown, and why that is better | [CHANGELOG.md](../CHANGELOG.md) |
 | what there is to read | [REFERENCES.md](../REFERENCES.md) |
 | what trips Claude in any session, and what only the user or their computer has | Claude's own memory, by subject too: no report of a visit, and no trap that is here |
@@ -29,7 +30,9 @@ Until 2026-12-30 each line of `log` told all that the visit had found: `git show
 3. If the test is a new one, and `PLAN.md` is here from an earlier one, move what is still open in it to the test that it
    belongs to, but for what was decided against, and delete it.
 4. Add a line to `log`, such as `2026-12-22 v7ification begun`, and commit it.
-5. Read "Waits" in the test's file, and ask the user what it says to ask *first*.
+5. Read "Waits" in the test's file, and ask the user what it says to ask *first*. Then run `said`: it prints what they wrote
+   since the last visit of any test. What they had to point out, and has no line in `misses`, gets one. The kind that has the
+   most lines comes first in this visit, as there the tests are blind: `grep -v '^#' misses | cut -f3 | sort | uniq -c`.
 6. Do the test, by the global `CLAUDE.md`'s rules: fix the bugs, and keep what changes a feature or the design for step 7.
    Before proposing a change, see that it wasn't decided against: `git log -i --grep=<name>` says so, as does your memory.
    What changes in `home/local` goes to the user's own `~/local` too, as a patch, before the commit:
@@ -38,14 +41,36 @@ Until 2026-12-30 each line of `log` told all that the visit had found: `git show
    What changes in `root/bin` runs at once, for the user too, as `/bin` has links to it: try it as a copy, elsewhere, and
    check out nothing older in `/usr/src` itself.
 7. Ask, all at once, what the file says to ask *last*, and what the visit has found.
-8. Correct what the test's file says that is no longer true. A way to look that found something, or a trap, goes there, under
-   its subject, and not into Claude's memory. What has grown goes into the changelog, in the part of that test: what was
+8. Correct what the test's file says that is no longer true. Each visit also looks in a way that no visit has tried. One that
+   finds something stays, with the day and what it found, and one that has found nothing in two visits goes: so the file
+   changes by what works, and does not only grow. A trap goes there too, and not into Claude's memory. What has grown goes into the changelog, in the part of that test: what was
    there before, what is there now, and why that is better, in three or four lines. Many a visit brings none, as a mended
    fault is told by its commit.
 9. Put `done` in the place of `begun`, with nothing after it but the numbers that the next visit compares, and commit and
-   push.
+   push. One of them is the lines that `misses` got since the last visit of any test, as `misses 2`: the tests work if it falls.
 
 A new test is a new file, with the next number.
+
+## What the user finds
+
+What the user has to point out, though a test is there for it, is a fault of that test, and the tests grow by it: in any session,
+and not only in a visit. Until 2027-01-01 the thing was mended, and its test got one more question, about that thing alone. So
+the user had to find the next of its kind too. The scripts of `/bin` were copies of those in `root/bin`, and that was in front
+of Claude six times in 13 days. The user had asked about such copies three times. One visit had written down that v7's had none,
+and another had counted 101 runs of `makeall root`, and put them under builds.
+
+1. **The problem counts, and not the cure that they propose.** "Should `/usr` be the repo? You have to remember to synchronise
+   both" got a no, for good reasons, and the copies stayed. If their cure will not do, find one that does, or the problem goes
+   under "Waits", in their words. And "no, it's fine" to a cure of yours gives no reason: when the same problem comes up
+   elsewhere, propose it again.
+2. **Mend it, and then say of what kind it is**, in a sentence that does not name the thing: "one thing in two places, which
+   somebody has to keep the same".
+3. **Look for the rest of that kind, at once and everywhere**, by a few lines of a program if one can see it. Mend what that
+   finds, or propose it. For the scripts it took ten seconds, and found 39 files of the user's home and 230 pages.
+4. **Give it a line in `misses`**, and a new kind, if none fits. If the look found more than the thing itself, it goes into the
+   file of its test.
+
+The hook asks for this before each push.
 
 ## What waits
 

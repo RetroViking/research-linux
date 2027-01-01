@@ -115,6 +115,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
   takes a second.
 - **`setmail` asks three questions** (2026-12-30): your address, its password, your name. Then it
   tries them. Before, one read a page, and wrote a file by hand.
+- **The tests learn from what the user finds** (2027-01-01). It was mended, and its test got one more question, about that thing
+  alone, so the user had to find the next of its kind too. Now `tests/misses` has each by its kind, the rest of the kind is
+  looked for at once, and a visit begins where the most were missed. On the first evening that showed four keys that did
+  nothing without a word, 39 files that were kept the same by hand, and 230 pages.
 - **"Do the next test" is all that one has to type** (2026-12-22). Each session began with a long
   explanation of what to look for. Now seven files say it, and this one says what came of it.
 - **A key opens each menu** (2026-12-21 to 28): to join a network, connect headphones, mount a disk,

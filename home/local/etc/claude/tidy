@@ -74,7 +74,9 @@ sed -n '
 	echo -n 'If that was coding work, do the steps in the section of your '
 	echo -n 'global CLAUDE.md headed When a coding task is done, unless '
 	case $1 in
-	push)	echo you already have. Then push again, as it was held back.;;
+	push)	echo you already have. Did the user have to point something
+		echo out? Then tests/README.md, What the user finds, comes
+		echo first. Then push again, as it was held back.;;
 	*)	echo you already have. Otherwise stop.
 	esac
 	# live scripts without the x they have here

@@ -1,0 +1,34 @@
+# what the user had to find, though a test was there for it: README.md says what to do with the next one
+# the day, the number of the test, the kind, and what it was, with a tab between
+# used: nobody had used it as a person does
+# twice: one thing in two places, which somebody has to keep the same
+# v7: v7 had it otherwise, and a reason of ours stood in its way
+# habit: it was inherited, and nobody had chosen it
+# letter: a rule was kept to the letter, against its sense
+# hand: done by hand, or by a note, where the system could do it
+# unit: it was counted, and nobody asked what the number meant
+# nature: it was treated as what it is not
+2026-12-22	06	used	a disk of USB could not be mounted from the menu
+2026-12-25	04	unit	X's libraries, 25 files: weighed in megabytes, they were not worth joining
+2026-12-25	06	used	the volume keys showed no message, after notify-send had changed
+2026-12-25	06	used	nobody could log in: xinitrc had lost its x
+2026-12-25	03	twice	should /usr be the repo? asked again on 12-31, as both places have to be kept the same
+2026-12-26	01	v7	1, a script of v7's, was not here
+2026-12-27	05	letter	empty had a test -e, and a golfed double no; safe had lost the x of a comparison
+2026-12-27	06	used	Alt+V pasted lines out of their places, and in bursts
+2026-12-28	04	habit	seven programs that compress, from the time on Arch
+2026-12-28	06	used	a directory .cache in /
+2026-12-29	01	v7	find printed without -print
+2026-12-29	01	v7	mandoc for nroff, asked for once before, and refused
+2026-12-29	05	letter	the line of the bar: one of its parts was written in another way than its neighbours
+2026-12-29	06	used	the emoji in the bar stood askew
+2026-12-30	06	used	a letter each hour that Gmail had refused the login
+2026-12-30	06	used	a login said that it could not open the display
+2026-12-30	03	hand	mail was set up by writing a file
+2026-12-30	03	hand	Claude's notes warned of what it did again all the same
+2026-12-31	07	used	cb had no page
+2027-01-01	06	used	mpv without the graphics card, with voices from one side, and its volume forgotten
+2027-01-01	03	habit	the scripts for everybody lay in one home
+2027-01-01	05	nature	/etc/brightness is a state, and no setting
+2027-01-01	06	used	lf left a bracket of one script on the next
+2027-01-01	03	twice	the scripts of /bin were copies, and se ran makeall root after a mere look

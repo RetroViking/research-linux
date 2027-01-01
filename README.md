@@ -252,9 +252,10 @@ in `.a` and `.o`. There are four ways, the best first:
 
 `makeall claude` gets Claude Code, which `install` cannot bring, as its makers let nobody else give
 it on. Start it in `/usr/src`, and tell it "do the next test", or "do test 04". It does one test in a
-session, corrects what is wrong, and asks you about what changes the design. What has grown goes into
-[CHANGELOG.md](CHANGELOG.md). What is left to do waits in the file of the test that will do it, and in
-no other list. [tests/README.md](tests/README.md) gives the procedure.
+session, corrects what is wrong, and asks you about what changes the design. What you have to find
+yourself, though a test is there for it, goes into `tests/misses`: the tests learn from it. What has
+grown goes into [CHANGELOG.md](CHANGELOG.md). What is left to do waits in the file of the test that
+will do it, and in no other list. [tests/README.md](tests/README.md) gives the procedure.
 
 Claude Code reads this file, `STYLE.md` and `CHANGELOG.md` without help, and `home/local/etc/claude`
 has its instructions for all projects. Two hooks there correct it: before a push, `tidy` says what
