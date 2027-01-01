@@ -57,16 +57,26 @@ hook {
 			if (line[i] ~ "^[ \t]*" end "$")
 				end = ""
 			# nor a comment, whose apostrophe is no quote
-			else if (script && line[i] !~ /^[ \t]*#/)
+			else if (script && line[i] !~ /^[ \t]*#/) {
+				gsub(/"""|\047\047\047/, "\n", line[i])
 				text = text "\n" own(line[i])
+			}
 			continue
 		}
 		text = text "\n" line[i]
-		split(line[i], w, /<<-?[\\'"]?/)
-		end = w[2]
-		sub(/[^A-Za-z!].*/, "", end)
+		# the last one, as a << before it stands in quotes
+		for (j = split(line[i], w, /<<-?[\\'"]?/); j > 1 && !end; j--) {
+			end = w[j]
+			sub(/[^A-Za-z!].*/, "", end)
+		}
 		# or it goes into a file that the same command runs
-		f = w[1]
+		# and Python names that one inside
+		f = w[j]
+		if (line[i] ~ /python/ &&
+			match($0, /open\([\047"][^\047"]+[\047"], *[\047"]w/)) {
+			f = "> " substr($0, RSTART + 6)
+			sub(/[\047"].*/, " ", f)
+		}
 		script = line[i] ~ /sh( [^;|&]*)?<</ ||
 			line[i + 1] ~ /^#!.*sh/ ||
 			sub(/.*> */, "", f) && sub(/ .*/, "", f) &&

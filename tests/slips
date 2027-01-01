@@ -33,7 +33,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^/bin/sed .*,[+][0-9]+[pd]	/bin/sed -n '1,+1p' f	the system's sed, which doas, xargs, -exec and scripts run, has no ,+N, though /usr/lib/build/sed does
 ^(meson|ninja|samu|pkg-config|m4|b?yacc|flex|nasm|gperf|tic|musl-gcc|[ef]grep)( [^=]|$)	command -v meson || command -v pkg-config || command -v egrep	the tools of builds are out of PATH: /usr/lib/build/meson; and grep -E for egrep
 ^timeout [-0-9$]	timeout 1 true	no timeout: the shell tool has its own; or cmd & p=$!; sleep N; kill $p
-/dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
+[^"]/dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
 ^du -[a-zA-Z]*[mcb]	du -m f	du has no -m, -c or -b: du -sk, du -sh
 ^(perl|strace|gdb|ss|netstat|lsof|script|gawk)( [^=]|$)	command -v perl || command -v strace || command -v ss	not here: awk for perl and gawk, /proc/net/tcp and /proc/PID/fd for ss and lsof, pty of python3 for script, tests/vain for strace; try gdb runs Alpine's, and so any other
 ^/bin/sleep [0-9]*[.][0-9]	/bin/sleep 0.1	the system's sleep, which scripts run, takes whole seconds: xdo sleep .1, or in bash read -rt .1 <> <(:)
