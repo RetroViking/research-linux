@@ -8,21 +8,23 @@ case $1 in
 '')	cd $d && set -- *
 esac
 for p
-do	for f in $DOTS/bin/*
-	do	case `readlink $f 2>/dev/null` in
-		$d/$p/*)	rm $f
-		esac
-	done
-
-	l=
+do	l= new=
+	test -d $d/$p || new=1
 	case $del in
 	'')	: again on what is there, for the day that python3 is a new one
 		python3 -m venv $d/$p
 		: it warns that LibreSSL is not OpenSSL
-		PYTHONWARNINGS=ignore $d/$p/bin/pip install -U pip $p
+		: what was there stays if that fails, as without a network
+		PYTHONWARNINGS=ignore $d/$p/bin/pip install -U pip $p ||
+		test "$new" || continue
 		l=`$d/$p/bin/pip show -f $p | sed -n 's|^  [./]*/bin/||p'`
 		test "$l" || echo $p: it has no program 1>&2
 	esac
+	for f in $DOTS/bin/*
+	do	case `readlink $f 2>/dev/null` in
+		$d/$p/*)	rm $f
+		esac
+	done
 	for f in $l
 	do	ln -s $d/$p/bin/$f $DOTS/bin
 	done
