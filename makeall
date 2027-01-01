@@ -127,6 +127,12 @@ case $opt$# in
 	done
 esac
 
+# what you do goes before what it builds
+# nice is for the disk, as the kernel shares the processor out by terminal
+# and takes no second change of that within a tenth of a second
+renice -n 19 $$ >/dev/null
+trap 'rm -r $N; echo 0 2>/dev/null >/proc/self/autogroup' 0
+
 built= failed=
 # +p is its turn: last, where its failure stops nobody else
 for p in $all $turn
@@ -209,6 +215,7 @@ do	# why it is built: its turn, its name, or what it needs that is new
 	# not before, or what is up to date would fail too
 	case $broke in ?*) die "$p: not built, as $broke failed"; esac
 	echo "== $p $v$m"
+	echo 19 2>/dev/null >/proc/self/autogroup
 	./cmake $how $P "$v" || die "$p: failed"
 	case $opt in -cmp) exit 2; esac
 	)

@@ -135,6 +135,8 @@ A mended fault is no growth, unless it brought a new way to find faults.
   script can.
 - **Claude hears what other makers answer, whenever we work** (2026-12-31). It looked only in test 07,
   when its turn came. Now a hook names each answer once, from the mailbox and from GitHub, by `tests/answers`.
+- **A build gives way to what you do** (2027-01-01). A heavy page took Firefox 26 seconds beside a build, and takes 15
+  now. `nice` alone did nothing, as the kernel shares the processor out by terminal: one line tells it so.
 - **What is new comes to you** (2026-12-30). `cron` brings the letters each hour, and the bar shows
   an envelope. On Saturday a letter says what `makeall` would update, because nobody types `makeall`
   by habit.
