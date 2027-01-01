@@ -2,7 +2,7 @@
 Here's a new document.  In the file "Ascent" is a supposed memo.
 It begins immediately with the text, but the paragraphs are
 marked with ".PP" commands.  Add the initial material
-as follows and run it of as a TM:
+as follows and run it off as a TM:
   Title: Ascending the Riffelberg
   Author: Mark Twain
   Author's address:  Hannibal, Mo.
@@ -15,7 +15,7 @@ as follows and run it of as a TM:
     Why climb Everest?
     Because it is there, said Mallory.
   Other keywords: Mountaineering
-  Cover sheet numbers: just use 1 2 3 4 5 6 
+  Cover sheet numbers: just use 1 2 3 4 5 6
 OK?  You can still look at "decl" to see the format.
 #create Ref
 .TM 75-1868-1 39199 39425-2
@@ -138,7 +138,7 @@ seen in the Alps before.  The applause it brought forth was
 deeply gratifying to me, and I rode by with my plug hat in
 my hand to testify my appreciation of it.  It was the only
 testimony I could offer, for I was too full to speak.
-#once #create Ascent
+#create Ascent
 .PP
 I sat silent some time, then turned to Harris and said:
 ``My mind is made up.''
@@ -245,7 +245,8 @@ seen in the Alps before.  The applause it brought forth was
 deeply gratifying to me, and I rode by with my plug hat in
 my hand to testify my appreciation of it.  It was the only
 testimony I could offer, for I was too full to speak.
-#once nroff -ms Ref >X1 &
+#
+nroff -ms Ref >X1
 #create decl
 .TM 75-1776-1 12345 12345
 .ND July 4, 1776
@@ -285,22 +286,10 @@ it is the right of the people to alter or to abolish it, and
 to institute new government, laying its foundation on such
 principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
-#create script
-1,$-264d
-w
-q
 #copyout
 #user
-#uncopyout
-e - .ocopy <script
-#cmp X1 .ocopy
+tail -n `wc -l <X1` .ocopy | cmp -s - X1
 #fail
-Sorry, that wasn't right.
-
 To see exactly what you are doing, after
 making your insertions, compare the file
 with file "Ref" using "diff".
-
-OK, maybe you'll get a chance to do it over:
-
-#log

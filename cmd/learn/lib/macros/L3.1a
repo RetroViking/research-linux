@@ -13,9 +13,7 @@ from file "para2", or you can type it in again.  It is
 not necessary to keep every word on exactly
 the line it was, since the program will rearrange them.
 But the ".PP" must be on a line by itself.  Then
-run off the the new version.
-
-
+run off the new version.
 #create Ref
 .PP
 When in the course of human events, it becomes
@@ -37,7 +35,8 @@ it is the right of the people to alter or to abolish it, and
 to institute new government, laying its foundation on such
 principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
-#once nroff -ms Ref >X2 &
+#
+nroff -ms Ref >X1
 #create decl
 .PP
 When in the course of human events, it becomes
@@ -62,9 +61,6 @@ shall seem most likely to effect their safety and happiness.
 #print para2
 #copyout
 #user
-#uncopyout
-tail -66 .ocopy >X1
-#cmp X1 X2
-#log
+tail -n `wc -l <X1` .ocopy | cmp -s - X1
 #next
 4.1a 10

@@ -59,7 +59,8 @@ it is the right of the people to alter or to abolish it, and
 to institute new government, laying its foundation on such
 principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
-#once nroff -ms -o0 Ref >X1 &
+#
+nroff -ms -o0 Ref >X1
 #create decl
 .TM 75-1776-1 12345 12345
 .TL
@@ -96,9 +97,6 @@ principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
 #copyout
 #user
-#uncopyout
-tail -66 .ocopy >X2
-#cmp X1 X2
-#log
+tail -n `wc -l <X1` .ocopy | cmp -s - X1
 #next
 14.1a 10

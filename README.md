@@ -159,7 +159,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 | **Menu.** You type some letters of a name, and choose. | `dmenu` | None | The desktop's menu |
 | **Messages.** Short notes that programs show you. | `notify-send`, and `wall` as the system stops | `write` and `wall`, from other people | The desktop's |
 | **Web.** | Firefox | None | Firefox |
-| **Documents.** | `mupdf` to read; `troff` to write letters and papers, as in v7, and `pdf`, which draws its pages; Microsoft's Word on the web for what others send | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
+| **Documents.** | `mupdf` to read; `troff` to write letters and papers, as in v7, with `proof`, which shows its pages, and `pdf`, which makes a file of them; Microsoft's Word on the web for what others send | `troff`, which made pages for a typesetting machine | LibreOffice and a PDF viewer |
 | **Pictures, films and music.** | `nsxiv`, `mpv` and `cmus` | `graph` and `plot`, which drew curves; no films or music | The desktop's |
 
 ### The administration
@@ -495,7 +495,7 @@ It runs on the installation disk of Arch Linux, which knows the hardware.
 
 After the installation:
 
-- **Type `learn`**, if these commands are new to you. It teaches files, the editor `ed`, pipes and C,
+- **Type `learn`**, if these commands are new to you. It teaches files, the editor `ed`, pipes, papers and C,
   a small step at a time: it explains, you do it, and it checks.
 - **Read what `install` said.** It names on the screen each package that failed: run
   `makeall <name>`. If it was mesa, X works, but slowly, as your graphics card has no driver.

@@ -174,7 +174,7 @@ n = min(4, len(names))
 work = [(chain, i, names[i*len(names)//n:(i+1)*len(names)//n])
 	for i in range(n)]
 if not sys.argv[1:]:
-	for c in 'files', 'editor', 'morefiles', 'C':
+	for c in 'files', 'editor', 'morefiles', 'macros', 'C':
 		after = {f[1:]: [x[0] for x in lesson(c, f[1:])[1]]
 			for f in os.listdir(T + '/' + c) if f[0] == 'L'}
 		ls, led = {*after}, {'0'}.union(*after.values())

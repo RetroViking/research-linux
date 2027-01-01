@@ -538,8 +538,8 @@ its lessons, or to what they teach: `ed`, sbase, `dash`, `cc`. A new lesson need
 `learn/try 'editor 9.1a'` tries one.
 
 `git diff 'HEAD^{/^learn.s lessons, to the byte}' -- ../cmd/learn/lib` shows what in the lessons is not
-v7's, and with `course in C` in the place of `lessons`, what is not in those on C. On 2026-12-26 v7's own
-`learn` got the answers of the other three courses, and refused eleven: three that nobody could pass
+v7's, and with `course in C` or `course in macros` in the place of `lessons`, what is not in those. On 2026-12-26 v7's own
+`learn` got the answers of the first three courses, and refused eleven: three that nobody could pass
 there, two that we had changed, and six where its commands answer otherwise, or the lesson before had
 left files.
 
@@ -565,7 +565,7 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
 
 - `v7/v7.tar.gz` is v7 itself: its programs, their source (`usr/src`) and their pages
   (`usr/man`; hier(7) is `usr/man/man7/hier.7`), and its papers, as troff source (`usr/doc`;
-  `usr/doc/summary` lists what the system had). Eleven of them are printed in `/usr/doc`. The
+  `usr/doc/summary` lists what the system had). Fifteen of them are in our `/usr/doc` too. The
   archive isn't in git. To get it, here:
 
   ```
@@ -576,16 +576,18 @@ the macro to `tmac.an`, or the letter to `tab`, and then `makeall -r <package>`.
 - `v7/layout.md` says why each directory of v7 is there, and what that means here.
 - `v7/ask 'command' ...` boots v7 in SIMH, on a copy of its disk, and prints what it answers, in
   some six seconds: for what neither its pages nor its source make plain, and what the archive can't show, as
-  `v7/ask 'ls -al /dev' 'ps -alx'`. It also printed the papers
-  of `/usr/doc`, as `usr/doc/run` says for each: `WAIT=90 v7/ask 'cd /usr/doc; nroff -ms sed >/tmp/x' 'cat /tmp/x'`.
+  `v7/ask 'ls -al /dev' 'ps -alx'`.
   `WAIT` is the seconds that an answer may take, 10 unless you say, and `DISK` another disk with v7.
   A command is typed at v7's terminal, where `#` erases a letter, and `@` the line.
   With `-t in out` it takes the files of the directory `in` to v7 on a tape, and what the commands
   leave in `out` there comes back into yours, which must exist: for what is too long to type.
   v7's own `learn` first wants `cd /usr/lib/learn; mkdir play log files; cd files; ar x ../files.a`.
   Then `learn files -` asks which lesson, some fifteen times: it closes no file, and v7 gives it 20.
-  To add one, take out its `.if n .ls 2`, which leaves every second line empty, put it through `col -b`,
-  and compare each backslash, `>>` and `"` with the source: `nroff` lost some.
+- To add a paper to `/usr/doc`, join its parts as `usr/doc/run` there does, take out a `.fp` of a font that is not
+  here, and look at it: `/usr/doc/run -t`. `refer` is in v7 alone, and prints each entry of its own list empty: so in `awk`,
+  `shell` and `cacm` the entries of `usr/dict/papers/Rv7man` were first written out between `.[` and `.]`. And of
+  `uprog/cwscript` only its first four rules hold here, as the others are for the letters of one typesetter. Our `nroff`
+  prints the same words as v7's did (2027-01-01): eleven of them lay here as its text until then.
 - `v7/ls [directory ...]` lists each directory of v7 beside ours, as the two disks have them, in some nine seconds: what v7 alone
   has, and where ours has it elsewhere, and what is ours alone. Its hier(7) names a quarter of the files.
 - `v7/tuhs name` names each file called so in all the trees that the Unix Heritage Society keeps, from the PDP-7's to

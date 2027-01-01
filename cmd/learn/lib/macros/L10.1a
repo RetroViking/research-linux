@@ -8,7 +8,6 @@ If you only want the cover sheet, you need the command
 which prints only page zero.  Try printing
 only the cover sheet of the file "decl".
 Then type "ready" as usual.
-#once nroff -ms -o0 decl >X1 &
 #create decl
 .RP
 .TL
@@ -42,11 +41,10 @@ it is the right of the people to alter or to abolish it, and
 to institute new government, laying its foundation on such
 principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
+#
+nroff -ms -o0 decl >X1
 #copyout
 #user
-#uncopyout
-tail -66 .ocopy >X2
-#cmp X1 X2
-#log
+tail -n `wc -l <X1` .ocopy | cmp -s - X1
 #next
 11.1a 10

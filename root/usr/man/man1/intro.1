@@ -194,12 +194,23 @@ On that day, and on the day before, you get the line by
 and each new terminal says that you have mail.
 .TP
 .IR learn (1)
-teaches the commands for files, the editor ed, grep, pipes and C, with lessons of 1979.
+teaches the commands for files, the editor ed, grep, pipes, how to write a paper, and C, with lessons of 1979.
 It explains, you do it, and it checks: type learn.
 .TP
 /usr/doc
 Papers of the same year that teach the shell, ed, awk, sed and more.
-Begin with less /usr/doc/beginners.
+Begin with /usr/doc/run beginners, which prints one in the terminal,
+or /usr/doc/run \-t beginners, which shows it as it was printed on paper.
+.TP
+.IR troff (1)
+sets a letter or a paper in type.
+Write it in
+.IR vis (1)
+by the macros of
+.IR ms (7),
+and troff \-ms letter | proof shows it.
+With pdf >letter.pdf in the place of proof, you can send it.
+Man \-t ls shows a page of this manual so.
 .TP
 .IR git (1)
 asks for your name and password when you first push to GitHub,

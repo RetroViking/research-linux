@@ -3,7 +3,7 @@ This script deals with the use of the "-ms" macro
 package to produce Bell Laboratories style documents.
 Before trying it, you should be familiar with the
 editor.  To test that, please enter the file
-typed below, _______exactly __as __is, into file "decl".  Then
+typed below, EXACTLY as is, into file "decl".  Then
 type "ready".
 
 #create Ref
@@ -17,7 +17,6 @@ respect to the opinions of mankind requires that they should
 declare the causes which impel them to the separation.
 #print Ref
 #user
-#cmp decl Ref
-#log
+cmp -s decl Ref
 #next
 2.1a 10

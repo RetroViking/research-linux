@@ -1,0 +1,31 @@
+.TH PROOF 1
+.SH NAME
+proof \- show the pages that troff has set
+.SH SYNOPSIS
+.B proof
+[
+.I file
+]
+.SH DESCRIPTION
+.I Proof
+reads the output of
+.IR troff (1)
+from
+.IR file ,
+or from the standard input,
+and shows its pages on the screen as they would be printed, in
+.IR mupdf (1).
+To see a letter while you write it, type
+.PP
+	troff \-ms letter | proof
+.PP
+Space and b turn the pages, and q ends it.
+.PP
+The name is that of the 8th Edition, whose
+.I proof
+showed them on the first terminal that could draw.
+.SH FILES
+/tmp/proof*
+.SH "SEE ALSO"
+troff(1), ms(7), mupdf(1);
+pdf(1), for a file to send

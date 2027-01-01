@@ -15,7 +15,5 @@ do	shift
 done
 case $cmd$all in
 n?*)	tbl $all | nroff -man | less;;
-t?*)	trap 'rm -f /tmp/man$$; exit' 0 1 2 15
-	tbl $all | eqn | troff -man | pdf >/tmp/man$$
-	mupdf /tmp/man$$
+t?*)	tbl $all | eqn | troff -man | proof
 esac

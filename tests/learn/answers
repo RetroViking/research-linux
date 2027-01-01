@@ -1829,3 +1829,162 @@ C 3.1b
 	answer 12
 C 4.1a
 	no
+macros 1.1a
+	ed decl
+	a
+	.PP
+	When in the course of human events, it becomes
+	necessary for one people to dissolve the political bands which have
+	connected them with another, and to assume among the
+	powers of the earth the separate and equal station to which
+	the laws of Nature and of Nature's God entitle them, a decent
+	respect to the opinions of mankind requires that they should
+	declare the causes which impel them to the separation.
+	.
+	w
+	q
+	ready
+macros 2.1a
+	nroff -ms decl
+	ready
+macros 3.1a
+	ed decl
+	$a
+	.PP
+	.
+	$r para2
+	w
+	q
+	nroff -ms decl
+	ready
+macros 4.1a
+	ed decl
+	1i
+	.TL
+	Declaration of Independence
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 5.1a
+	ed decl
+	2a
+	.AU
+	Thomas Jefferson
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 6.1a
+	ed decl
+	/Jefferson/a
+	.AI
+	The Continental Congress
+	Philadelphia, Pa. 19104
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 7.1a
+	ed decl
+	/19104/a
+	.AB
+	This paper describes advances in scattering
+	theory of colonies from mother countries.
+	.AE
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 8.1a
+	ed decl
+	1i
+	.IM
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 9.1a
+	ed decl
+	1c
+	.RP
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 10.1a
+	nroff -ms -o0 decl
+	ready
+macros 11.1a
+	ed decl
+	1c
+	.TM 75-1776-1 12345 12345
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 12.1a
+	ed decl
+	/^\.AU/c
+	.AU "MH 2A-111" 1776
+	.
+	/^\.AE/a
+	.CS 1 2 3 4 5 6
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 13.1a
+	ed decl
+	1a
+	.ND July 4, 1776
+	.
+	/^\.AB/i
+	.OK
+	Democracy
+	Tyranny
+	.
+	w
+	q
+	nroff -ms -o0 decl
+	ready
+macros 14.1a
+	ed decl
+	/^\.AI/i
+	.AU "MH 2B-222" 1824
+	Richard Henry Lee
+	.
+	w
+	q
+	nroff -ms decl
+	ready
+macros 15.1a
+	ed Ascent
+	1i
+	.TM 75-1868-1 39199 39425-2
+	.TL
+	Ascending the Riffelberg
+	.AU "MH 2C-520" 9876
+	Mark Twain
+	.AI
+	Hannibal, Mo.
+	.OK
+	Mountaineering
+	.AB
+	Why climb Everest?
+	Because it is there, said Mallory.
+	.AE
+	.CS 1 2 3 4 5 6
+	.
+	w
+	q
+	nroff -ms Ascent
+	ready

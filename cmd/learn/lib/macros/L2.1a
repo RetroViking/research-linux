@@ -16,10 +16,12 @@ powers of the earth the separate and equal station to which
 the laws of Nature and of Nature's God entitle them, a decent
 respect to the opinions of mankind requires that they should
 declare the causes which impel them to the separation.
-#copyin
 #user
-#uncopyin
 #match nroff -ms decl
-#log
+To see it as it would be printed, say
+
+  troff -ms decl | proof
+
+and type q when you have seen enough.
 #next
 3.1a 10

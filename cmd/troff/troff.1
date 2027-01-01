@@ -28,13 +28,14 @@ and
 .IR ms (7).
 .PP
 .I Troff
-writes where each letter goes on the page,
-and
+writes where each letter goes on the page.
+.IR Proof (1)
+shows the pages, and
 .IR pdf (1)
-draws them there.
+makes a file of them.
 A letter, or a paper with tables and equations, is set by
 .PP
-	tbl paper | eqn | troff \-ms | pdf >paper.pdf
+	tbl paper | eqn | troff \-ms | proof
 .PP
 where a letter can be as short as
 .PP
@@ -172,7 +173,9 @@ J. F. Ossanna,
 B. W. Kernighan,
 .I A TROFF Tutorial
 .br
-tbl(1), eqn(1), pdf(1), col(1), man(7), ms(7)
+tbl(1), eqn(1), proof(1), pdf(1), col(1), man(7), ms(7);
+.br
+/usr/doc/run \-t trofftut, which teaches it
 .SH BUGS
 A request that it does not know is passed over without a word.
 .br

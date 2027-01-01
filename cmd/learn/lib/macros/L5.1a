@@ -35,7 +35,8 @@ it is the right of the people to alter or to abolish it, and
 to institute new government, laying its foundation on such
 principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
-#once nroff -ms Ref >X2 &
+#
+nroff -ms Ref >X1
 #create decl
 .TL
 Declaration of Independence
@@ -61,9 +62,6 @@ principles and organizing its powers in such form, as to them
 shall seem most likely to effect their safety and happiness.
 #copyout
 #user
-#uncopyout
-tail -66 .ocopy >X1
-#cmp X1 X2
-#log
+tail -n `wc -l <X1` .ocopy | cmp -s - X1
 #next
 6.1a 10

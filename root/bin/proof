@@ -1,0 +1,3 @@
+trap 'rm -f /tmp/proof$$; exit' 0 1 2 15
+cat "$@" | pdf >/tmp/proof$$
+mupdf /tmp/proof$$

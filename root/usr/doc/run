@@ -1,0 +1,14 @@
+: 'run [-t] paper'
+cd /usr/doc
+p=${2-$1}
+if test ! -f "$p" -o "$p" = run
+then	ls
+	exit 1
+fi
+: no date, which would be that of today, and no second line empty
+(echo .ND; echo .rm ls; cat $p) \
+| tbl \
+| case $1 in
+-t)	eqn | troff -ms | proof;;
+*)	nroff -ms | col | less -s
+esac

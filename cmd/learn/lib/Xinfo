@@ -1,6 +1,7 @@
 files - basic file handling commands
 editor - text editor; must know about files first.
 morefiles - more on file manipulations and other useful stuff
+macros - "-ms" macros for memos & papers;  must know editor
 C - writing programs in the C language;  must know editor
 
 This is probably the proper order, but after you
