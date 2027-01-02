@@ -728,7 +728,7 @@ index 7033a28..60c34c7 100644
  		usage();
  	} ARGEND
 diff --git a/tail.c b/tail.c
-index bbc5ad5..5184722 100644
+index 86f53dd..7018012 100644
 --- a/tail.c
 +++ b/tail.c
 @@ -13,6 +13,7 @@
