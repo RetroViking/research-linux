@@ -9,7 +9,7 @@ build() {
 	# TERM names st-256color alone
 	# not in rm, which would take st's page with the entry st
 	rm $TERMINFO/s/st $TERMINFO/s/st-[!2]*
-	cp ../st-copyout ../st-plumb $D/usr/lib
+	ln -s $S/$P/st-copyout $S/$P/st-plumb $D/usr/lib
 	$CC $CFLAGS $LDFLAGS -o $D/bin/st-sixel ../st-sixel.c \
 		`pkg-config --libs imlib2`
 	for i in st-copyout st-plumb st-sixel
