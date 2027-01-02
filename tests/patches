@@ -28,6 +28,7 @@ do	p=${f##*/}
 	# the piece of it that has a patch, in a directory of its own there
 	libX11)	u=https://gitlab.freedesktop.org/xorg/lib/libxcursor.git
 		dir=libXcursor/;;
+	less)	u=https://github.com/gwsw/less;;
 	openbsd)	u=https://github.com/openbsd/src;;
 	sndio)	u=https://github.com/ratchov/sndio;;
 	sys)	u=https://github.com/torvalds/linux;;

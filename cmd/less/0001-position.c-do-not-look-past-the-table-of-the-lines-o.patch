@@ -10,6 +10,9 @@ into other memory: 1 of 500 starts of less, in a window that grew meanwhile,
 showed the file from line 924.  A tiling window manager gives each new window
 its size as less starts in it.
 
+Its makers have mended it in another way since, on 2026-12-03 and 12-13. So
+this goes with the first release after 710: git rebase --skip.
+
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
  position.c | 8 ++++----
