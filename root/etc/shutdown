@@ -19,7 +19,8 @@ kill -s TERM -- -1
 echo System going down. Bye | /etc/wall
 : at once, as a power button held down does not wait for umount
 sync &
-: the threads of the kernel have 1 there, and 1 is this script
+: the threads of the kernel have a 1 there
+: the pattern leaves out process 1, which is this script
 i=0
 while grep -q 'Kthread:.0' /proc/[0-9][0-9]*/status 2>/dev/null
 do	case $i in

@@ -26,7 +26,7 @@ Many others have asked what a minimalist distro is, and have put real work into 
   | `libsndio.a` | sndiod, sndioctl |
   | `libstdc++.a`, in `/lib/gcc`, with the next gcc | tesseract, scantailor, both of transmission, gcc, g++ |
 
-  Left are X's two servers, `mpv`, `ffmpeg`, `ffprobe`, Python, Node and Claude Code. `ls /lib` would show 41 names, where it shows 36. A release of one of these libraries builds again what holds it, some three minutes each time. And 34 recipes would lose their `static=musl`, as that would be the rule, and the eight the exception. The user had chosen the fewest files, on 2026-12-18 and 27. Since then a library is one file, and not five, and on 2027-01-02 they called a library that is there twice the symptom, and dynamic linking the illness: today we keep 31 programs ill, so that the symptom does not show. The first round of builds takes an hour, without those of C++.
+  Left are X's two servers, `mpv`, `ffmpeg`, `ffprobe`, Python, Node and Claude Code. `ls /lib` would show 41 names, where it shows 36. A release of one of these libraries builds again what holds it, some three minutes each time. And 33 recipes would lose their `static=musl`, as that would be the rule, and the eight the exception. The user had chosen the fewest files, on 2026-12-18 and 27. Since then a library is one file, and not five, and on 2027-01-02 they called a library that is there twice the symptom, and dynamic linking the illness: today we keep 31 programs ill, so that the symptom does not show. The first round of builds takes an hour, without those of C++.
 - **A faster Firefox** (2026-12-31) waits for Void's answer, which `answers` will name: [issue 64594](https://github.com/void-linux/void-packages/issues/64594) asks them to turn on `lto`, which their recipe has. In 2022 they had refused `pgo`, as they have too few machines ([39652](https://github.com/void-linux/void-packages/issues/39652)). If they do it, it comes with an update, and there is nothing to do. If not, it goes under "Weighed". Alpine's, 27% faster ("Reading the others" has the numbers), is no way out: it stayed at 154 from 29 August to 4 November, while Mozilla mended holes in five releases, where Void has each within a day. A recipe that takes Alpine's where it is as new as Void's, some 30 lines more, was offered to the user that day, and not chosen.
 
 ## The spirit and the letter
@@ -126,5 +126,11 @@ To be the best is also to overcome what limits the system today. "Work in progre
 - What needs it, in the end? Follow the chain to the programs that we really use: one of them replaced, or built without an option, can free all that was there only for it.
 - How do the others live without it? oasis is static throughout, and Void builds Firefox on musl.
 - What is the smallest way out: an option, a patch, another program, a small one that answers in its place (as libudev-zero does for systemd's library, and twenty lines of Firefox's recipe for D-Bus's), or to do without what it gives?
+
+The number that `log` has of this test is that of the dynamic programs in `/bin`:
+
+```
+find /bin -type f | while read f; do readelf -d $f 2>/dev/null | grep -q NEEDED && echo; done | wc -l
+```
 
 A step that only brings the end nearer counts too. If a limit can't be overcome yet, write in its row of the README what would have to change first.
