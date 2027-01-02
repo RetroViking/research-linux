@@ -298,7 +298,7 @@ is another program, 21 years younger, and is not here.)
 | `makeall -d dwm` | removes `dwm` |
 | `makeall -b dwm` | goes back to the version of `dwm` before the last build |
 | `makeall -cmp dwm` | builds `dwm`, says what differs from the one that is installed, and installs nothing |
-| `makeall -r dwm` | builds nothing, and deletes what the recipe of `dwm` now says to delete |
+| `makeall -r dwm` | builds nothing, deletes what the recipe of `dwm` now says to delete, and links a new setting beside it |
 | `makeall -u` | builds nothing, and sends the installed packages to GitHub, where `install` gets them |
 
 At the end of a full update, `makeall` also builds again the packages that were built longest ago, as
