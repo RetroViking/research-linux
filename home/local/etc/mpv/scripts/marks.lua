@@ -39,7 +39,7 @@ local function place(n)
 end
 
 -- mpv takes a picture from a file alone, and then keeps it
-local function show(n)
+local function put(n)
 	local x, y = place(n)
 	local o = io.open(raw, 'w')
 	o:write(have[page[n]])
@@ -60,7 +60,7 @@ local function work()
 		if #r.stdout == S * S * 4 then
 			have[p] = r.stdout
 			local n = first and find(page, p)
-			if n then show(n) end
+			if n then put(n) end
 		end
 		busy = busy - 1
 		work()
@@ -106,7 +106,7 @@ local function draw()
 			local p = page[i]
 			if p and old[p] then
 				have[p] = old[p]
-				show(i)
+				put(i)
 			else
 				mp.commandv('overlay-remove', i - 1)
 				queue[#queue + 1] = p
