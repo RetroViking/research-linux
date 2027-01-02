@@ -48,7 +48,9 @@ step() {
 		then	m=
 			test -x $f && m=x
 			test -u $f && m=${m}s
-			echo "$f $m `cksum <$f`"
+			# other commands may write other bytes, as a new cc
+			test "$WITH" || m="$m `cksum <$f`"
+			echo "$f $m"
 		else	echo $f
 		fi
 	done
