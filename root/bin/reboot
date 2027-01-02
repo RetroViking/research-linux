@@ -1,2 +1,3 @@
 #!/bin/sh
-exec kill -INT 1
+: it stays until shutdown ends it, or the shell would prompt meanwhile
+kill -INT 1 && exec sleep 99

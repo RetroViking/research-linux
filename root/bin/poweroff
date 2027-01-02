@@ -1,2 +1,3 @@
 #!/bin/sh
-exec kill -USR1 1
+: it stays until shutdown ends it, or the shell would prompt meanwhile
+kill -USR1 1 && exec sleep 99

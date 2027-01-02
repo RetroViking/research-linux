@@ -1,8 +1,9 @@
 #!/bin/sh
-: a carriage return, as in v8, since X keeps its terminal raw
+: as in v8, a newline first, or it stands in the line of a prompt
+: and a carriage return, since X keeps its terminal raw
 : each alone, as one that Ctrl+S has stopped takes nothing
 r=`printf '\r'`
 m=`sed "s/$/$r/" $1` || exit
 for i in `who | sed 's/[^ ]* *\([^ ]*\).*/\1/'`
-do	printf 'Broadcast Message ...\r\n\r\n%s\n' "$m" >/dev/$i &
+do	printf '\r\nBroadcast Message ...\r\n\r\n%s\n' "$m" >/dev/$i &
 done

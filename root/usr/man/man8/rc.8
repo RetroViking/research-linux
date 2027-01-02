@@ -69,12 +69,17 @@ for
 to set again at boot,
 has
 .IR dwm (1)
-ask each window to close, stops every process,
-waits until they have ended, for half a minute at most each time,
-tells who is logged in, by
+ask each window to close,
+hangs up who is logged in on a terminal, so that
+.IR ed (1)
+saves what it has, as v7's did,
+and stops every process.
+It tells who was logged in, by
 .IR wall (8),
-as v8's did, and in the words of DEC's v7M,
-resets the console's modes, so that an error shows as lines, not as a staircase,
+as v8's did, and in the words of DEC's v7M.
+It waits until all have ended, for half a minute at most each time,
+and kills who is still there.
+Then it resets the console's modes, so that an error shows as lines, not as a staircase,
 unmounts the file systems,
 and powers the machine off, or reboots it.
 .SH "CABLE AND WI-FI"

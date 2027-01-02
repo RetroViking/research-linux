@@ -10,23 +10,25 @@ do	sleep 1
 	i=`expr $i + 1`
 done
 
+: a login shell passes over TERM, and its command begins with -
+: first, or it prompts as what it waits for ends, and ed cannot save
+: two seconds, as ksh takes one
+pkill -HUP -f '^-' && sleep 2
 kill -s TERM -- -1
-: a login shell passes over that, and its command begins with -
-pkill -HUP -f '^-'
 : after TERM, or that would end it too
 echo System going down. Bye | /etc/wall
 : at once, as a power button held down does not wait for umount
 sync &
-: the threads of the kernel have no command, and 1 is this script
+: the threads of the kernel have 1 there, and 1 is this script
 i=0
-while grep -q . /proc/[0-9][0-9]*/cmdline 2>/dev/null && test $i -lt 30
-do	sleep 1
+while grep -q 'Kthread:.0' /proc/[0-9][0-9]*/status 2>/dev/null
+do	case $i in
+	30)	kill -s KILL -- -1;;
+	33)	break
+	esac
+	sleep 1
 	i=`expr $i + 1`
 done
-kill -s KILL -- -1
-: 3 s to close their files, or umount fails
-: kill cannot say if all are gone, as it counts the threads of the kernel
-sleep 3
 
 : or a program killed in raw mode leaves a staircase
 stty sane
