@@ -8,6 +8,6 @@ bind d select-next-page
 bind u select-prev-page
 bind a toggle-read
 # as newsboat's macros; c, newsraft's own, copies the link
-bind , exec-quiet setsid -f mpv --terminal=no "%l"
+bind , exec-quiet setsid -f mpv "%l"
 bind t exec-quiet dl -v "%l"
 bind m exec-quiet dl -a "%l"

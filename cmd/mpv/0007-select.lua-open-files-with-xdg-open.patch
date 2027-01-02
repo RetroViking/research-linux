@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 14:26:04 +0200
+Subject: [PATCH] select.lua: open files with xdg-open
+
+gio is a program of GLib's, and is not there where only its library is.  Then
+four entries of the menu did nothing, without a word.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ player/lua/select.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/player/lua/select.lua b/player/lua/select.lua
+index 78e3b5d..4febc5b 100644
+--- a/player/lua/select.lua
++++ b/player/lua/select.lua
+@@ -707,7 +707,7 @@ local function system_open(path)
+     elseif platform == "darwin" then
+         args = {"open", path}
+     else
+-        args = {"gio", "open", path}
++        args = {"xdg-open", path}
+     end
+ 
+     mp.commandv("run", unpack(args))

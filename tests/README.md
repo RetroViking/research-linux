@@ -150,7 +150,7 @@ and give it the variables. The date of the directory says when.
 A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
 something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
 `compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
-`xdo`, `mpv`, which is for its settings and those of `lf` too, `card`, for whatever stands between a film and the graphics card (mesa, libva,
+`xdo`, `mpv`, which is for its settings, those of `lf`, `dwm` and the sound of a pause too, `card`, for whatever stands between a film and the graphics card (mesa, libva,
 ffmpeg, mpv, Firefox), and, once `uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are
 run by hand: a new look nobody can judge but you.
 
@@ -297,7 +297,10 @@ Use it for `vis` too, though it opens no window: what is deleted in it goes into
 2026-12-31, by a key of `less` that starts the editor.
 
 What is there for 30 ms no picture shows, and a person sees it: `ffmpeg -f x11grab -framerate 50 -i $DISPLAY -t 1 -f framemd5 -`
-writes a sum for each moment, and `uniq` leaves one for each change. So `mpv` counts the steps from one picture to the next.
+writes a sum for each moment, and `uniq` leaves one for each change. So `mpv` counts the steps from one picture to the next. As
+raw frames it wants `-fps_mode passthrough`: ffmpeg made up those that it thought missing, a thousand copies of the first, and so
+nothing seemed to change (2027-01-02). What a window manager uncovers for a moment stays to be seen if the program stands still
+meanwhile, by `kill -STOP`: the wallpaper was there in 8 of 8 pictures, and the camera had missed it in 2 of 9.
 
 What only the graphics card shows is filmed on the real screen, and nobody sees that either. `film.c` makes a window there, far
 outside, which `dwm` passes over, and runs a program in it. It presses what its stdin says, and prints each moment at which the

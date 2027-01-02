@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 14:06:39 +0200
+Subject: [PATCH] player: resume a playlist at the position that was saved last
+
+A file keeps its saved position until it is played again, so a playlist or a
+directory soon has more than one.  mpv then began with the first of them in the
+order of the list: after one quits at the tenth song, and the third had been
+left at some time before, the third comes.
+
+So take the one that was written last.
+
+Fixes: https://github.com/mpv-player/mpv/issues/7366
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ player/configfiles.c | 15 ++++++++++-----
+ 1 file changed, 10 insertions(+), 5 deletions(-)
+
+diff --git a/player/configfiles.c b/player/configfiles.c
+index 46ad9cc..d019bb9 100644
+--- a/player/configfiles.c
++++ b/player/configfiles.c
+@@ -439,7 +439,7 @@ bool mp_load_playback_resume(struct MPContext *mpctx, const char *file)
+     return resume;
+ }
+ 
+-// Returns the first file that has a resume config.
++// Returns the file whose resume config was written last.
+ // Compared to hashing the playlist file or contents and managing separate
+ // resume file for them, this is simpler, and also has the nice property
+ // that appending to a playlist doesn't interfere with resuming (especially
+@@ -449,13 +449,18 @@ struct playlist_entry *mp_check_playlist_resume(struct MPContext *mpctx,
+ {
+     if (!mpctx->opts->position_resume)
+         return NULL;
++    struct playlist_entry *last = NULL;
++    time_t last_time = 0;
+     for (int n = 0; n < playlist->num_entries; n++) {
+         struct playlist_entry *e = playlist->entries[n];
+         char *conf = mp_get_playback_resume_config_filename(mpctx, e->filename);
+-        bool exists = conf && mp_path_exists(conf);
++        // Not st_mtime, which can be that of the file: see copy_mtime().
++        struct stat st;
++        if (conf && stat(conf, &st) == 0 && (!last || st.st_ctime > last_time)) {
++            last = e;
++            last_time = st.st_ctime;
++        }
+         talloc_free(conf);
+-        if (exists)
+-            return e;
+     }
+-    return NULL;
++    return last;
+ }

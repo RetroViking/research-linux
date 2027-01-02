@@ -24,10 +24,8 @@ cmd open &{{
 		lf -remote "send $id \$$EDITOR \$fx";;
 	image/[!s]*|video/*|audio/*)
 		: with those of its kind beside it, but SVG is for Firefox
-		: that an .m4b is sound, mpv does not know
-		setsid -f mpv --terminal=no --autocreate-playlist=same \
-			--directory-mode=ignore --audio-exts-append=m4b \
-			"$f" >/dev/null 2>&1;;
+		setsid -f mpv --autocreate-playlist=same \
+			--directory-mode=ignore "$f" >/dev/null 2>&1;;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
 	esac
 }}
@@ -104,7 +102,7 @@ map Y copy-quoted
 # the pictures of the directory as a grid
 map t &{{
 	: 2 is that there was nothing to show
-	setsid -f sh -c 'mpv --terminal=no --directory-filter-types=image \
+	setsid -f sh -c 'mpv --directory-filter-types=image \
 		--directory-mode=ignore --script-opts-append=marks-grid=yes .
 	test $? = 2 && notify-send "no pictures here"' >/dev/null 2>&1
 }}

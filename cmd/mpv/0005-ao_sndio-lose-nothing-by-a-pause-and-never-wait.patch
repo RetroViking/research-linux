@@ -1,0 +1,203 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 14:06:39 +0200
+Subject: [PATCH] ao_sndio: lose nothing by a pause, and never wait
+
+sndio cannot pause.  So the driver dropped its buffer, and the common code then
+played silence for as long as the buffer had been.  With sndiod's defaults one
+waited for 0.5 s after each pause, and 0.2 s of the sound was never heard.  Keep
+what was written last, and write again what was dropped.
+
+Also, sndio takes only appbufsz frames at once, and the rest of bufsz as the
+device plays.  The first write after a start or a pause is larger, so it blocked
+for 0.16 s, with the lock that the core wants: the picture stood still too.  Open
+the device without blocking, and keep what it has no room for yet.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ audio/out/ao_sndio.c | 84 +++++++++++++++++++++++++++++++++++---------
+ 1 file changed, 67 insertions(+), 17 deletions(-)
+
+diff --git a/audio/out/ao_sndio.c b/audio/out/ao_sndio.c
+index 309ea4a..7f01824 100644
+--- a/audio/out/ao_sndio.c
++++ b/audio/out/ao_sndio.c
+@@ -28,6 +28,7 @@
+ #include "common/msg.h"
+ 
+ #include "audio/format.h"
++#include "osdep/timer.h"
+ #include "ao.h"
+ #include "internal.h"
+ 
+@@ -36,6 +37,11 @@ struct priv {
+     struct sio_par par;
+     int delay;
+     bool playing;
++    bool paused;
++    int64_t heard_at;   // when one hears it again after a pause, or 0
++    char *buf;          // the last bufsz frames that were written
++    size_t buf_size;
++    size_t unsent;      // bytes at its end that sndio had no room for yet
+     int vol;
+     int havevol;
+     struct pollfd *pfd;
+@@ -61,7 +67,7 @@ static const struct mp_chmap sndio_layouts[] = {
+ static void uninit(struct ao *ao);
+ 
+ 
+-/* Make libsndio call movecb(). */
++/* Make libsndio call movecb(), and take what it has room for. */
+ static void process_events(struct ao *ao)
+ {
+     struct priv *p = ao->priv;
+@@ -70,6 +76,19 @@ static void process_events(struct ao *ao)
+     while (poll(p->pfd, n, 0) < 0 && errno == EINTR);
+ 
+     sio_revents(p->hdl, p->pfd);
++
++    if (p->unsent)
++        p->unsent -= sio_write(p->hdl, p->buf + p->buf_size - p->unsent, p->unsent);
++}
++
++/* The frames before silence. After a pause, they begin with those of others that
++ * are in the device already. */
++static int unheard(struct ao *ao)
++{
++    struct priv *p = ao->priv;
++    int64_t wait = p->heard_at ? p->heard_at - mp_time_ns() : 0;
++
++    return p->delay + MP_TIME_NS_TO_S(MPMAX(wait, 0)) * p->par.rate;
+ }
+ 
+ /* Call-back invoked to notify of the hardware position. */
+@@ -79,6 +98,7 @@ static void movecb(void *addr, int delta)
+     struct priv *p = ao->priv;
+ 
+     p->delay -= delta;
++    p->heard_at = 0;
+ }
+ 
+ /* Call-back invoked to notify about volume changes. */
+@@ -108,7 +128,7 @@ static int init(struct ao *ao)
+ 
+     /* Opening device. */
+     MP_VERBOSE(ao, "Using '%s' audio device.\n", device);
+-    p->hdl = sio_open(device, SIO_PLAY, 0);
++    p->hdl = sio_open(device, SIO_PLAY, 1);
+     if (p->hdl == NULL) {
+         MP_ERR(ao, "Can't open audio device %s.\n", device);
+         goto err_out;
+@@ -178,6 +198,9 @@ static int init(struct ao *ao)
+     if (!p->pfd)
+         goto err_out;
+ 
++    p->buf_size = p->par.bufsz * p->par.bps * p->par.pchan;
++    p->buf = talloc_zero_size(p, p->buf_size);
++
+     ao->device_buffer = p->par.bufsz;
+     MP_VERBOSE(ao, "bufsz = %i, appbufsz = %i, round = %i\n",
+         p->par.bufsz, p->par.appbufsz, p->par.round);
+@@ -234,18 +257,21 @@ static void reset(struct ao *ao)
+ {
+     struct priv *p = ao->priv;
+ 
+-    if (p->playing) {
++    if (p->playing || p->paused) {
+         p->playing = false;
+ 
+ #if HAVE_SNDIO_1_9
+-        if (!sio_flush(p->hdl)) {
++        if (!p->paused && !sio_flush(p->hdl)) {
+             MP_ERR(ao, "reset: couldn't sio_flush()\n");
+ #else
+         if (!sio_stop(p->hdl)) {
+             MP_ERR(ao, "reset: couldn't sio_stop()\n");
+ #endif
+         }
++        p->paused = false;
+         p->delay = 0;
++        p->unsent = 0;
++        p->heard_at = 0;
+         if (!sio_start(p->hdl)) {
+             MP_ERR(ao, "reset: sio_start() fail.\n");
+         }
+@@ -260,23 +286,43 @@ static void start(struct ao *ao)
+     process_events(ao);
+ }
+ 
++#if HAVE_SNDIO_1_9
++/* sndio cannot pause, only drop what is not in the device yet, whose buffer is
++ * the rest of bufsz. So write that again: silence in its place would be a gap. */
++static bool set_pause(struct ao *ao, bool paused)
++{
++    struct priv *p = ao->priv;
++    int device = p->par.bufsz - p->par.appbufsz;
++
++    if (paused) {
++        process_events(ao);
++        p->paused = sio_flush(p->hdl);
++        p->delay = MPCLAMP(unheard(ao) - device, 0, (int)p->par.appbufsz);
++        p->unsent = p->delay * ao->sstride;
++        return p->paused;
++    }
++
++    p->paused = false;
++    p->playing = true;
++    p->heard_at = mp_time_ns() + MP_TIME_S_TO_NS(device / (double)p->par.rate);
++    bool ok = sio_start(p->hdl);
++    process_events(ao);
++    return ok;
++}
++#endif
++
+ static bool audio_write(struct ao *ao, void **data, int samples)
+ {
+     struct priv *p = ao->priv;
+     const size_t size = (samples * ao->sstride);
+-    size_t rc;
+ 
+-    rc = sio_write(p->hdl, data[0], size);
+-    if (rc != size) {
+-        MP_WARN(ao, "audio_write: unexpected partial write: required: %zu, written: %zu.\n",
+-            size, rc);
+-        reset(ao);
+-        p->playing = false;
+-        return false;
+-    }
++    memmove(p->buf, p->buf + size, p->buf_size - size);
++    memcpy(p->buf + p->buf_size - size, data[0], size);
++    p->unsent += size;
+     p->delay += samples;
++    process_events(ao);
+ 
+-    return true;
++    return !sio_eof(p->hdl);
+ }
+ 
+ static void get_state(struct ao *ao, struct mp_pcm_state *state)
+@@ -291,10 +337,11 @@ static void get_state(struct ao *ao, struct mp_pcm_state *state)
+     /* how many samples are already in the buffer to be played */
+     state->queued_samples = p->delay;
+     /* delay in seconds between first and last sample in buffer */
+-    state->delay = p->delay / (double)p->par.rate;
++    int left = unheard(ao);
++    state->delay = left / (double)p->par.rate;
+ 
+-    /* report unexpected EOF / underrun */
+-    if ((state->queued_samples &&
++    /* report unexpected EOF / underrun, but not of what is not heard yet */
++    if ((state->queued_samples && left == p->delay &&
+         (state->queued_samples < state->free_samples) &&
+         p->playing) || sio_eof(p->hdl))
+     {
+@@ -316,6 +363,9 @@ const struct ao_driver audio_out_sndio = {
+     .uninit    = uninit,
+     .control   = control,
+     .reset     = reset,
++#if HAVE_SNDIO_1_9
++    .set_pause = set_pause,
++#endif
+     .start     = start,
+     .write     = audio_write,
+     .get_state = get_state,

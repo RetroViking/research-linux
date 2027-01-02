@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 14:26:04 +0200
+Subject: [PATCH] x11: quit as usual when the server goes away
+
+Xlib ends the process when the connection is lost, so at the end of a session
+--save-position-on-quit saved nothing.  Do as on Wayland, and as if the window
+were closed.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ video/out/x11_common.c | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+
+diff --git a/video/out/x11_common.c b/video/out/x11_common.c
+index f113192..533f906 100644
+--- a/video/out/x11_common.c
++++ b/video/out/x11_common.c
+@@ -143,6 +143,7 @@ static const struct bstr x11_icons[] = {
+ };
+ 
+ static struct mp_log *x11_error_output;
++static struct input_ctx *x11_error_input;
+ static atomic_int x11_error_silence;
+ 
+ static bool rc_overlaps(struct mp_rect rc1, struct mp_rect rc2);
+@@ -324,6 +325,15 @@ static int x11_errorhandler(Display *display, XErrorEvent *event)
+     return 0;
+ }
+ 
++// The server is gone, and Xlib calls exit() as soon as this returns. So first
++// quit as if the window were closed, which saves the position.
++static int x11_io_errorhandler(Display *display)
++{
++    mp_input_put_key(x11_error_input, MP_KEY_CLOSE_WIN);
++    mp_sleep_ns(MP_TIME_S_TO_NS(1));
++    return 0;
++}
++
+ void vo_x11_silence_xlib(int dir)
+ {
+     atomic_fetch_add(&x11_error_silence, dir);
+@@ -696,6 +706,8 @@ bool vo_x11_init(struct vo *vo)
+     vo->x11 = x11;
+ 
+     x11_error_output = x11->log;
++    x11_error_input = x11->input_ctx;
++    XSetIOErrorHandler(x11_io_errorhandler);
+     XSetErrorHandler(x11_errorhandler);
+     x11->present = mp_present_initialize(x11, x11->opts, VO_MAX_SWAPCHAIN_DEPTH);
+ 
+@@ -914,6 +926,7 @@ void vo_x11_uninit(struct vo *vo)
+         XCloseIM(x11->xim);
+     if (x11->display) {
+         XSetErrorHandler(NULL);
++        XSetIOErrorHandler(NULL);
+         x11_error_output = NULL;
+         XCloseDisplay(x11->display);
+     }

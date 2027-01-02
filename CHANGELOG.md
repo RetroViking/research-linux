@@ -116,6 +116,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
   takes a second.
 - **`setmail` asks three questions** (2026-12-30): your address, its password, your name. Then it
   tries them. Before, one read a page, and wrote a file by hand.
+- **A song and a film go on where you left them, however you left** (2027-01-02). Only a closed window kept the place. A shutdown
+  or a logout lost it, and where two songs had one, `mpv` took the first in the list: so Super+M played now this and now that, and
+  the user could not say what was meant. Now the end of X and of the computer are as a closed window, and the last place counts.
 - **The tests learn from what the user finds** (2027-01-01). It was mended, and its test got one more question, about that thing
   alone, so the user had to find the next of its kind too. Now `tests/misses` has each by its kind, the rest of the kind is
   looked for at once, and a visit begins where the most were missed. On the first evening that showed four keys that did

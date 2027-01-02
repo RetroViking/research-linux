@@ -3,6 +3,7 @@
 local utils = require 'mp.utils'
 local S, G = 160, 8     -- a small picture, the room around it
 local marks, doomed, queue, busy, keys = {}, {}, {}, 0, {}
+local page, have = {}, {}       -- the files in the grid, their small pictures
 local cols, rows = 1, 1
 local kind, open, at, pos, first, out, timer
 local start = mp.get_opt('marks-grid')
@@ -12,6 +13,10 @@ local raw = os.getenv('XDG_RUNTIME_DIR') .. '/mpv.' .. utils.getpid()
 local small = ('scale=%d:%d:force_original_aspect_ratio=decrease,' ..
 	'pad=%d:%d:-1:-1:black@0,format=gbrap,premultiply=inplace=1,' ..
 	'format=bgra'):format(S, S, S, S)
+
+local function num(what)
+	return mp.get_property_number('playlist-' .. what)
+end
 
 local function path(i)
 	return utils.join_path(mp.get_property('working-directory'),
@@ -28,41 +33,43 @@ local function find(list, f)
 	end
 end
 
-local function place(i)
-	i = i - first
-	return G + i % cols * (S + G), G + math.floor(i / cols) * (S + G)
+local function place(n)
+	n = n - 1
+	return G + n % cols * (S + G), G + math.floor(n / cols) * (S + G)
 end
 
--- two at a time; mpv takes a picture from a file alone, and then keeps it
+-- mpv takes a picture from a file alone, and then keeps it
+local function show(n)
+	local x, y = place(n)
+	local o = io.open(raw, 'w')
+	o:write(have[page[n]])
+	o:close()
+	mp.commandv('overlay-add', n - 1, x, y, raw, 0, 'bgra', S, S, S * 4)
+	os.remove(raw)
+end
+
+-- two at a time
 local function work()
-	local i, f = table.remove(queue, 1), first
-	if not i then return end
+	local p = table.remove(queue, 1)
+	if not p then return end
 	busy = busy + 1
 	mp.command_native_async({name = 'subprocess', playback_only = false,
 		capture_stdout = true, args = {'ffmpeg', '-nostdin',
-		'-v', 'quiet', '-i', path(i), '-frames:v', '1',
+		'-v', 'quiet', '-i', p, '-frames:v', '1',
 		'-vf', small, '-f', 'rawvideo', '-'}}, function(_, r)
-		if first == f and #r.stdout == S * S * 4 then
-			local x, y = place(i)
-			local o = io.open(raw, 'w')
-			o:write(r.stdout)
-			o:close()
-			mp.commandv('overlay-add', i - f, x, y, raw, 0,
-				'bgra', S, S, S * 4)
-			os.remove(raw)
+		if #r.stdout == S * S * 4 then
+			have[p] = r.stdout
+			local n = first and find(page, p)
+			if n then show(n) end
 		end
 		busy = busy - 1
 		work()
 	end)
 end
 
-local function clear()
+local function wipe()
 	for i = 0, 63 do mp.commandv('overlay-remove', i) end
 	first, queue = nil, {}
-end
-
-local function wipe()
-	clear()
 	osd:remove()
 end
 
@@ -73,7 +80,7 @@ end
 
 local function draw()
 	local w, h = mp.get_osd_size()
-	local count = mp.get_property_number('playlist-count')
+	local count = num('count')
 	osd.res_x, osd.res_y = math.max(w, 1), math.max(h, 1)
 	out = {}
 	box(0, 0, osd.res_x, osd.res_y, '000000')
@@ -90,17 +97,26 @@ local function draw()
 	local n = cols * rows
 	local f = math.floor((at - 1) / n) * n + 1
 	if f ~= first then
-		clear()
+		local old = have
+		first, page, have, queue = f, {}, {}, {}
 		for i = f, math.min(f + n - 1, count) do
-			queue[#queue + 1] = i
+			page[#page + 1] = path(i)
+		end
+		for i = 1, 64 do
+			local p = page[i]
+			if p and old[p] then
+				have[p] = old[p]
+				show(i)
+			else
+				mp.commandv('overlay-remove', i - 1)
+				queue[#queue + 1] = p
+			end
 		end
 	end
-	first = f
 	for _ = busy, 1 do work() end
-	for i = f, math.min(f + n - 1, count) do
+	for i, p in ipairs(page) do
 		local x, y = place(i)
-		local p = path(i)
-		if i == at then
+		if f + i - 1 == at then
 			box(x - 3, y - 3, S + 6, S + 6, 'FFFFFF')
 			box(x, y, S, S, '000000')
 		end
@@ -127,7 +143,7 @@ local function enter()
 		if at == pos then return wipe() end
 		return mp.commandv('playlist-play-index', at - 1)
 	end
-	open, at = true, mp.get_property_number('playlist-pos-1')
+	open, at = true, num('pos-1')
 	for k, f in pairs(keys) do
 		mp.add_forced_key_binding(k, 'grid-' .. k, f, 'repeatable')
 	end
@@ -163,7 +179,8 @@ end
 local function under()
 	local m = mp.get_property_native('mouse-pos')
 	local c, r = math.floor(m.x / (S + G)), math.floor(m.y / (S + G))
-	return first and c < cols and r < rows and first + r * cols + c
+	local n = r * cols + c
+	return first and c < cols and page[n + 1] and first + n
 end
 
 function keys.MBTN_LEFT()
@@ -245,7 +262,9 @@ end
 mp.add_key_binding(nil, 'mark', mark)
 
 function keys.MBTN_RIGHT()
-	at = under() or at
+	local i = under()
+	if not i then return end
+	at = i
 	mark()
 end
 
@@ -253,22 +272,32 @@ mp.add_key_binding('DEL', 'delete_file', function()
 	flip(doomed, 'deleting current file', 'undeleting current file')
 end)
 
--- to ~~/marked go those marked, or this one
+-- to ~~/marked go those marked in the grid, or the one that you see
 local function give(letter)
-	local l = marks[1] and marks or {file()}
+	local l = open and marks[1] and marks or {file()}
 	mp.command_native_async({name = 'subprocess', playback_only = false,
 		args = {mp.command_native{'expand-path', '~~/marked'}, letter},
 		stdin_data = table.concat(l, '\n') .. '\n'}, function()
 		-- what it moved or deleted leaves the list
-		for i = mp.get_property_number('playlist-count'), 1, -1 do
-			local m = find(l, path(i))
-			if m and not utils.file_info(l[m]) then
-				table.remove(l, m)
+		for i = num('count'), 1, -1 do
+			local p = path(i)
+			if find(l, p) and not utils.file_info(p) then
+				local m = find(marks, p)
+				if m then table.remove(marks, m) end
+				if open and i < at then at = at - 1 end
+				-- mpv ends with the last one, if it shows that
+				if i > 1 and i == num('count') and
+					i == num('pos-1') then
+					mp.commandv('playlist-prev')
+				end
 				mp.commandv('playlist-remove', i - 1)
 			end
 		end
+		if not ('lrf'):find(letter) then return end
+		-- and what it turned is shown anew
+		for _, p in ipairs(l) do have[p] = nil end
 		renew()
-		if not open and ('lrf'):find(letter) then
+		if find(l, path(pos)) then
 			mp.commandv('playlist-play-index', 'current', 'yes')
 		end
 	end)
