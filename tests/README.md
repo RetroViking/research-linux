@@ -53,12 +53,12 @@ A new test is a new file, with the next number.
 
 ## What a program here may ask
 
-Besides the seven tests, this directory holds programs. Until 2027-01-02 most of them knew one program of the system by its name, and had written down what it must answer: 26 of the 70 files, 6,600 lines. Each had found faults on the day that it was written. After that they said that all was well, or were wrong themselves, as the computer was busy, or as we had changed something on purpose. So a program stays here only if both are true:
+Besides the seven tests, this directory holds programs. Until 2027-01-02, 27 of its 70 files, 6,700 lines, knew one program or one script by its name, and most had written down what it must answer. Each had found faults on the day that it was written. After that they said that all was well, or were wrong themselves, as the computer was busy, or as we had changed something on purpose. So a program stays here only if both are true:
 
 - **It asks one thing of all programs, or of the system as a whole.** Then a new program is asked without a line of ours, and one that goes leaves none behind.
 - **It does not say what is right.** The system as it runs is the judge of the next one, or a second program that does the same job. So nothing has to be rewritten because the user wants another colour.
 
-What you need to try one program goes into your scratch directory, and is not kept. What left is in git, for the day that one of those programs is changed: `git show f2cb154c:tests/mail` prints one, and `git ls-tree -r --name-only f2cb154c tests` names them all.
+What you need to try one program goes into your scratch directory, and is not kept. What left is in git, for the day that one of those programs is changed: `git show 48e57187:tests/mail` prints one, and `git ls-tree -r --name-only 48e57187 tests` names them all.
 
 ## What the user finds
 
@@ -182,7 +182,7 @@ version on purpose once, to see the difference show.
   st -e man ls & xdo sleep .5
   xdo key super+j
   ```
-  `git show f2cb154c:tests/compare/steps/dwm` has 79 steps for `dwm`, and there are some for `st` and `dmenu`. `OUT` is where the first
+  `git show 48e57187:tests/compare/steps/dwm` has 79 steps for `dwm`, and there are some for `st` and `dmenu`. `OUT` is where the first
   two pictures that differ go.
 
 - `compare/commands [name ...]` asks our core commands, and a judge, the same random questions, some 7,900 in a minute, or only
@@ -229,7 +229,7 @@ your home from a program that looks for them in /etc/passwd, as `mail` and `lf` 
 What is there for 30 ms no picture shows, and a person sees it: `ffmpeg -f x11grab -framerate 50 -i $DISPLAY -t 1 -f framemd5 -`
 writes a sum for each moment, and `uniq` leaves one for each change. As raw frames it wants `-fps_mode passthrough`. What a window
 manager uncovers for a moment stays to be seen if the program stands still meanwhile, by `kill -STOP`. What only the graphics card
-shows was filmed on the real screen, far outside of what one sees: `git show f2cb154c:tests/film.c`.
+shows was filmed on the real screen, far outside of what one sees: `git show 48e57187:tests/film.c`.
 
 What to know there: each home is new, so time the second run of a program, as the first makes its caches. It has no OpenGL, so `mpv`
 needs `--vo=x11`. Wait for a window by `xdo search`, some ten times and no more: `--sync` has no end, and with a program that does
