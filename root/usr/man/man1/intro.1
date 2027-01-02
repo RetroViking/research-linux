@@ -142,7 +142,8 @@ opens the line in
 .IR vis (1),
 and runs it when you quit.
 .PP
-To add a key, write an alias such as _O in ~/local/etc/shell/kshrc.
+To add a key, write an alias such as _O in ~/local/etc/shell/kshrc:
+it is yours, and /etc/ksh.kshrc has those of everybody.
 All your shells share one history.
 The shell of root has the keys of Emacs, and forgets its history when you leave it.
 .PP
@@ -163,10 +164,11 @@ C copies what you marked to a bookmark, and M moves it.
 R changes the names in
 .IR vis (1),
 E unpacks an archive, Z makes one, b sets the wallpaper, and t shows the pictures.
-The first lines of ~/local/etc/lf/icons and of colors explain both.
+The first lines of /etc/lf/icons and of colors explain both.
 .TP
-~/local/etc/mimeapps.list
-Which program opens which type of file.
+.IR xdg-open (1)
+knows which program opens which type of file,
+and a line in ~/local/etc/mimeapps.list changes that for you.
 Firefox opens the types that it does not name, if it can show them:
 for the others, a message says that nothing opens them.
 .TP

@@ -530,6 +530,18 @@ the file systems to mount, each computer's own,
 part of
 .IR login (1),
 .IR getty (8)
+.IP gitconfig
+.IP gtk-3.0/
+.IP htoprc
+.IP ksh.kshrc
+.IP lf/
+.IP mpv/
+.IP vis/
+.IP yt-dlp.conf
+the settings of git, GTK, htop, ksh, lf, mpv, vis and yt-dlp, for every user:
+links to their sources, beside the recipe of each;
+yours are in your home,
+.IR environ (5)
 .IP group
 group file, each computer's own,
 .IR group (5)
@@ -617,6 +629,11 @@ the Wi-Fi networks,
 .IR wpa_supplicant.conf (5);
 written by
 .IR wpa_cli (8)
+.IP xdg/
+what Firefox gives to
+.IR xdg-open (1)
+.IP xinitrc
+what X starts: the bar, the wallpaper, the sound and dwm
 .IP xorg.conf
 X's settings, and the keyboard of this computer, if it is not American,
 .IR xorg.conf (5)
@@ -787,9 +804,11 @@ pkg-config, which tells how to link each library;
 install, yacc, m4 and flex, GNU's grep and sed, a find that prints by itself, meson, ...
 .IP firefox/
 a program that comes already built, in a directory of its own;
-and GTK, its menus and buttons, which nothing else loads
+GTK, its menus and buttons, which nothing else loads;
+and applications/, by which it knows
+.IR xdg-open (1)
 .IP font/
-the fonts, and fontconfig's settings, fonts.conf;
+the fonts, and fontconfig's settings, fonts.conf, with ours in local.conf;
 devutf, what troff knows of six of them: a table of the letters, and how wide each is
 .IP git-core/
 git's commands that are not in git itself, and what it runs on the other side

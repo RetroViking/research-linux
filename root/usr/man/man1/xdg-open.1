@@ -10,9 +10,25 @@ opens what you give it, or the address that you copied.
 .PP
 For a file,
 .IR mime (1)
-says what it is, and your mimeapps.list, which program is for that.
-What the list does not name, Firefox opens, if it can show it.
+says what it is.
+Films, songs and pictures open in mpv, books and letters in mupdf, text in vis, and a directory in lf.
+The rest opens in Firefox, if that can show it.
 If not, a message says that nothing opens it.
+.PP
+For another program, write a line in your mimeapps.list, as on other Linux systems:
+.PP
+.nf
+	image/png=paint.desktop
+.fi
+.PP
+and how it is started in applications/paint.desktop:
+.PP
+.nf
+	[Desktop Entry]
+	Type=Application
+	Name=Paint
+	Exec=paint %f
+.fi
 .PP
 Of the addresses, a film and a video of YouTube play,
 a picture and a PDF are fetched and shown,
@@ -28,9 +44,12 @@ which is that of the other Linux systems.
 .SH FILES
 .TP
 $XDG_CONFIG_HOME/mimeapps.list
-which program opens which type
+which program opens which type for you
 .TP
 $XDG_DATA_HOME/applications
 how each of them is started
+.TP
+/etc/xdg/mimeapps.list
+gives to it what Firefox does not show itself
 .SH "SEE ALSO"
 file(1), st(1), newsraft(1)

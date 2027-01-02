@@ -29,17 +29,26 @@ else	t=x-scheme-handler/`expr "$u" : '\([^:]*\)'`
 	esac
 fi
 
-f=`sed -n "s|^$t=\([^;]*\);.*|$XDG_DATA_HOME/applications/\1|p" \
-	$XDG_CONFIG_HOME/mimeapps.list`
-
-: what Firefox cannot show, it would save once more
-if [ ! -f "$f" ]
-then	case $t in
-	x-scheme*|text/*|audio/*|video/*|*xml|*json|image/avif)
-		exec $BROWSER "$u"
-	esac
-	exec notify-send "Nothing here opens `basename "$u"`" "$t"
+: yours first, with %f, %U and the like as the file, quoted for eval
+f=`sed -n "s|^$t=\([^;]*\).*|$XDG_DATA_HOME/applications/\1|p" \
+	$XDG_CONFIG_HOME/mimeapps.list 2>/dev/null`
+if [ -f "$f" ]
+then	eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$u"/;s/%.//g;p;q;}' $f`"
 fi
 
-: %f, %U and the like become the file, quoted for eval
-eval "exec `sed -n '/^Exec=/{s///;s/%[fFuU]/"$u"/;s/%.//g;p;q;}' $f`"
+case $t in
+inode/directory)
+	exec st -e lf "$u";;
+text/plain|text/x-shellscript|text/troff|inode/x-empty)
+	exec st -e ${EDITOR-vis} "$u";;
+application/pdf|application/postscript|application/epub*|*officedocument*)
+	exec mupdf -I "$u";;
+application/x-bittorrent|*/magnet)
+	exec transadd "$u";;
+image/[!sv]*|video/*|audio/*)
+	exec mpv "$u";;
+x-scheme*|text/*|*xml|*json)
+	exec $BROWSER "$u";;
+*)	: what Firefox cannot show, it would save once more
+	exec notify-send "Nothing here opens `basename "$u"`" "$t"
+esac

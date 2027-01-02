@@ -12,7 +12,7 @@ sets TERM;
 sets HOME, SHELL, USER, LOGNAME and PATH.
 Every login shell then reads /etc/profile,
 which sets the rest of the names below,
-and your own settings, $XDG_CONFIG_HOME/shell/profile.
+and your own settings, $XDG_CONFIG_HOME/shell/profile, which can change them.
 .TP
 PATH
 The directories in which
@@ -70,7 +70,12 @@ looks there every ten minutes, and says when a letter has come.
 ENV
 The file each
 .IR ksh (1)
-reads as it starts: $XDG_CONFIG_HOME/shell/kshrc.
+reads as it starts: /etc/ksh.kshrc,
+which then reads yours, $XDG_CONFIG_HOME/shell/kshrc.
+.TP
+XINITRC
+What X starts: /etc/xinitrc.
+For another one, set it in your profile.
 .SH FILES
 /etc/profile, $XDG_CONFIG_HOME/shell/profile
 .SH "SEE ALSO"

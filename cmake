@@ -669,6 +669,14 @@ then	cd $D
 		cmp -s $N/page $m || cp -f $N/page $m
 	done
 	cd $S/$P
+	# text is its own source, as in v7, and not the result of a build: what
+	# lies beside the recipe as in / is a link there, if build made none
+	# files alone: what later came into a link would go into the sources
+	find bin etc usr ! -type d -print 2>/dev/null | while read f
+	do	test -f $D/$f && continue
+		mkdir -p $D/${f%/*}
+		ln -sf $S/$P/$f $D/$f
+	done
 fi
 
 # or a list that breaks off would pass for whole: what it lacks is deleted

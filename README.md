@@ -184,7 +184,7 @@ Linux is made for one computer and one person, as each v7 was made for its machi
 
 | Part | Research Linux | Unix v7 | Typical Linux |
 |---|---|---|---|
-| **Settings.** Text files that you edit. | `/etc`, some 50 entries, programs included | `/etc`, 18 entries, programs included | `/etc`, 172 entries in Ubuntu. The desktop also has a program for settings |
+| **Settings.** Text files that you edit. | `/etc`, some 60 entries, programs included | `/etc`, 18 entries, programs included | `/etc`, 172 entries in Ubuntu. The desktop also has a program for settings |
 | **Users.** Who can log in. | `/etc/passwd`, `/etc/group` and `/etc/shadow` | `/etc/passwd` and `/etc/group` | The same as here, and PAM, which can also ask a server or a fingerprint reader |
 | **root.** The user who can do everything. You become root for one command. | `doas` and `su` | `su` | `sudo`, `su` and polkit |
 | **Jobs at set times.** | `cron` | `cron` | systemd's timers, and `cron` |
@@ -320,7 +320,7 @@ A package is a directory: `cmd/<name>` for a command, `lib/<name>` for a library
 the games, `sys` for the kernel, `root` for the files that this repository itself supplies. `cmd`
 itself is a package too, for our own small commands, each a file, such as `cmd/mount.c`, as in v7.
 You write two things there: `build`, the recipe, and your changes to the source, which
-`makeall` saves as patches. It makes all the rest. This is the full recipe of xrandr, which
+`makeall` saves as patches. Its settings lie there too, in `etc`. `makeall` makes all the rest. This is the full recipe of xrandr, which
 lists the screens:
 
 ```
@@ -433,14 +433,18 @@ makeall st
 
 ### To change a setting
 
-The settings of the system are in `root/etc`. Edit them there, commit, and run
-`makeall root`, which installs them in `/etc`. If you changed `/etc` itself, it stops, so that
-you do not lose that change. To run a command at set times, add a line to `root/etc/crontab`
-in the same way: `cron` sees the change within a minute. Your own settings are in `~/local/etc`. Edit
-them there.
+The settings of a program lie beside its recipe: those of `lf` are in `cmd/lf/etc/lf`, and `/etc/lf`
+has links to them. The scripts of the system, as `menu` and `status`, are in `root/bin`, and `/bin` has
+links to them. So what you change there counts at once, without `makeall`. If it is good, commit it.
 
-The scripts of the system, as `menu` and `status`, are beside them, in `root/bin`, and `/bin` has links
-to them. So what you change there runs at once, without `makeall`. If it is good, commit it.
+What is yours alone goes into `~/local/etc`, in a file of the same name: an alias into `shell/kshrc`, a
+key of `mpv` into `mpv/input.conf`. It adds to the settings of the system, and wins. (`vis` and `htop`
+then read only yours.) Your home is private, and this repository is not.
+
+What the start reads is a copy, in `root/etc`. Edit it there, commit, and run `makeall root`, which
+installs it in `/etc`. If you changed `/etc` itself, it stops, so that you do not lose that change. To
+run a command at set times, add a line to `root/etc/crontab` in the same way: `cron` sees the change
+within a minute.
 
 The people, the disks, the drivers and the keyboard of your computer are in `/etc` alone, and `makeall`
 keeps them. To add a person, see [`man 5 passwd`](root/usr/man/man5/passwd.5), and to add a disk,
@@ -572,8 +576,9 @@ To leave, type `exit`, then `umount -R /mnt`.
 
 ## Your files
 
-`install` copies `home/local` to `/usr/<you>/local`, where all your settings, data and scripts
-are. Two pages explain them:
+Your settings, data and scripts are in `/usr/<you>/local`. `install` copies `home/local` there, which
+has bookmarks, feeds and addresses, to begin with. What serves everybody is not in your home, but in
+the system: "To change a setting" says where. Two pages explain the rest:
 
 - [`man intro`](root/usr/man/man1/intro.1): the keys, the menus that open with one (Bluetooth,
   Wi-Fi, disks and phones), what our patches add to the shell, your scripts, bookmarks, and films

@@ -1,0 +1,5 @@
+# what Firefox does not show itself goes to xdg-open, which knows the rest
+# file is what it asks for a download whose type it does not know
+[Default Applications]
+x-scheme-handler/file=any.desktop;
+x-scheme-handler/magnet=any.desktop;

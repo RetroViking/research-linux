@@ -52,8 +52,9 @@ def tree(d, new, fill):
 					' '.join('--exclude ' + s
 						for s in skip),
 					'sh', n + '/' + p, r + p])
-	# a script of ours is a link to its source
-	for p, _, fs in [*os.walk(r + 'bin'), *os.walk(r + 'usr/lib')]:
+	# a script or a setting of ours is a link to its source
+	for p, _, fs in [*os.walk(r + 'bin'), *os.walk(r + 'etc'),
+			*os.walk(r + 'usr/lib')]:
 		for f in fs:
 			t = os.path.join(p, f)
 			t = os.path.islink(t) and os.readlink(t)

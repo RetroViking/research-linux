@@ -1,15 +1,15 @@
 #!/bin/sh
-c=${XDG_CONFIG_HOME?}
+c=${XDG_CONFIG_HOME?}/shell o=${XDG_CACHE_HOME?}/shortcuts
 s='s/[ 	]*#.*//; /^$/d; s/[ 	][ 	]*/ /'
-exec 3>$c/shell/shortcutrc 4>$c/lf/shortcutrc
-sed "$s" $c/shell/bm-dirs | while read k d
+exec 3>$o.ksh 4>$o.lf
+sed "$s" $c/bm-dirs | while read k d
 do	eval d=\"$d\"
 	echo "alias $k='cd $d && ls'" >&3
 	echo "export $k=$d" >&3
 	echo "map f$k cd \"$d\"" >&4
 done
 
-sed "$s" $c/shell/bm-files | while read k f
+sed "$s" $c/bm-files | while read k f
 do	eval f=\"$f\"
 	echo "alias $k='\$EDITOR $f'" >&3
 	echo "map F$k \$\$EDITOR \"$f\"" >&4

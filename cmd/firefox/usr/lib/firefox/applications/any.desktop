@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=the program for it
+Exec=xdg-open %u

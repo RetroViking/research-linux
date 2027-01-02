@@ -1,7 +1,71 @@
-export DOTS=$HOME/local LANG=en_US.UTF-8
-export XDG_CACHE_HOME=$DOTS/var/cache XDG_CONFIG_HOME=$DOTS/etc
-export XDG_DATA_HOME=$DOTS/share XDG_STATE_HOME=$DOTS/var/state
-export ENV=$XDG_CONFIG_HOME/shell/kshrc XDG_RUNTIME_DIR=/tmp/$USER
-export MAIL=/usr/spool/mail/$USER XCOMPOSECACHE=$XDG_CACHE_HOME
+set -a
+
+DOTS=$HOME/local LANG=en_US.UTF-8
+XDG_CACHE_HOME=$DOTS/var/cache XDG_CONFIG_HOME=$DOTS/etc
+XDG_DATA_HOME=$DOTS/share XDG_STATE_HOME=$DOTS/var/state
+XDG_RUNTIME_DIR=/tmp/$USER
+MAIL=/usr/spool/mail/$USER XCOMPOSECACHE=$XDG_CACHE_HOME
 test -d $XDG_RUNTIME_DIR || mkdir -m 700 $XDG_RUNTIME_DIR
+
+: the rest is for people
+case $USER in
+root)	set +a
+	return
+esac
+
+PATH=$PATH:$DOTS/bin:/usr/lib/useful
+ENV=/etc/ksh.kshrc
+XINITRC=/etc/xinitrc
+EDITOR=vis
+TERMINAL=st
+BROWSER=firefox
+
+: Firefox and GTK know these names by this file alone
+if [ ! -f $XDG_CONFIG_HOME/user-dirs.dirs ]
+then	mkdir -p $XDG_CONFIG_HOME
+	cat >$XDG_CONFIG_HOME/user-dirs.dirs <<-\!
+	XDG_DESKTOP_DIR="$HOME/"
+	XDG_DOCUMENTS_DIR="$HOME/"
+	XDG_DOWNLOAD_DIR="$HOME/downloads"
+	XDG_MUSIC_DIR="$HOME/music"
+	XDG_PICTURES_DIR="$HOME/pictures"
+	XDG_VIDEOS_DIR="$HOME/videos"
+	!
+fi
+. $XDG_CONFIG_HOME/user-dirs.dirs
+
+XAUTHORITY=$XDG_RUNTIME_DIR/Xauthority
+WL=$XDG_VIDEOS_DIR/Watchlist
+NOTES_DIR=$XDG_DATA_HOME/notes
+NOTES_FILE=$XDG_DATA_HOME/capture
+PYTHON_HISTORY=$XDG_STATE_HOME/python_history
+PYTHONUSERBASE=$XDG_DATA_HOME/python
+TS_SLOTS=3
+test -d $XDG_CONFIG_HOME/claude && CLAUDE_CONFIG_DIR=$XDG_CONFIG_HOME/claude
+
+: yours, which can change all of these
 test -r $XDG_CONFIG_HOME/shell/profile && . $XDG_CONFIG_HOME/shell/profile
+
+: at the first login, what programs and the aliases count on
+if [ ! -d $XDG_STATE_HOME ]
+then	mkdir -p -m 700 $XDG_STATE_HOME $XDG_CACHE_HOME
+	mkdir -p $XDG_DOWNLOAD_DIR $XDG_MUSIC_DIR $XDG_PICTURES_DIR $WL
+fi
+shortcuts 2>/dev/null
+
+set +a
+
+: the cookie: FFFF for any host, no address, no display, a name, 16 bytes
+if [ -z "$DISPLAY" -a "`tty`" = /dev/tty1 ]
+then	{	printf '\377\377\0\0\0\0\0\022MIT-MAGIC-COOKIE-1\0\020'
+		dd if=/dev/urandom bs=16 count=1
+	} >$XAUTHORITY 2>/dev/null
+	: by sh, as init runs rc, so xinitrc needs no x
+	x="xinit /bin/sh $XINITRC --
+		vt1 -keeptty -auth $XAUTHORITY
+		-s 60 -ardelay 300 -arinterval 20"
+	$x >/dev/null 2>&1
+	test $SECONDS -gt 9 && exit
+	: it ended at once: once more, to say why, and here is a shell
+	$x
+fi

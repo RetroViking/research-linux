@@ -8,9 +8,11 @@ GIT_COMMITTER_NAME=a GIT_COMMITTER_EMAIL=a GIT_COMMITTER_DATE=$GIT_AUTHOR_DATE
 PATH=$T/bin:/bin
 # where what root runs begins, in the two scripts
 root="doas sh -e*c '\|^del='"
-GIT_CONFIG_GLOBAL=$T/gitconfig
+# or the helper in /etc/gitconfig would give it your password of GitHub
+GIT_CONFIG_GLOBAL=$T/gitconfig GIT_CONFIG_NOSYSTEM=1
 export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE GIT_COMMITTER_NAME \
-	GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE GIT_CONFIG_GLOBAL PATH R T TMPDIR
+	GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE GIT_CONFIG_GLOBAL \
+	GIT_CONFIG_NOSYSTEM PATH R T TMPDIR
 
 commit() { git add -A && git commit -qm "$1"; }
 

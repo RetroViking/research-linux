@@ -51,6 +51,13 @@ What we add whole to another package, as st's helpers, is beside its recipe too.
 So is what we change in a piece that the recipe unpacks, as in GTK's GLib:
 a diff, which build() gives to
 .IR patch (1).
+.PP
+What lies there in a directory bin, etc or usr lies so in /, as a link to it:
+lf's settings are cmd/lf/etc/lf/lfrc, and /etc/lf/lfrc leads there.
+No line of the recipe says so.
+What you save there counts at once, without a build,
+and makeall \-r \fIname\fP makes the link of a new file.
+So a setting comes and goes with its program.
 .TP
 git
 the repository of the developers,

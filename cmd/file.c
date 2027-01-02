@@ -2,7 +2,7 @@
  *
  * v7's file: what kind each file is, by what it holds
  * its words, and how it tells one language from another, are v7's
- * run as mime, it says the MIME type alone, for scripts and mimeapps.list
+ * run as mime, it says the MIME type alone, for scripts, as xdg-open
  */
 #include <sys/stat.h>
 #include <sys/sysmacros.h>

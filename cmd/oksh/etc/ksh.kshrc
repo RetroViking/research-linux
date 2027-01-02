@@ -1,3 +1,14 @@
+PS1='\[\e[1;35m\]\w\[\e[m\] % '
+HISTSIZE=100000 HISTFILE=$XDG_STATE_HOME/ksh_history
+set -o vi -o vi-tabcomplete
+
+# as login says in v7, but X covers what login says here
+test -s "$MAIL" && echo You have mail.
+
+# your bookmarks: shortcuts makes commands of them
+alias ref='shortcuts; . $XDG_CACHE_HOME/shortcuts.ksh'
+test -r $XDG_CACHE_HOME/shortcuts.ksh && . $XDG_CACHE_HOME/shortcuts.ksh
+
 # not /etc/shutdown, which is init's: it would kill its own terminal, halfway
 alias \
 	mount='doas /etc/mount' \
@@ -48,4 +59,10 @@ alias \
 	e='$EDITOR' \
 	v='$EDITOR'
 
-alias ref='shortcuts; . ${XDG_CONFIG_HOME?}/shell/shortcutrc'
+lfcd() { cd "`lf -print-last-dir "$@"`"; }
+
+# Ctrl+O, A and E type these: \025 clears the line, \033v edits it in $EDITOR
+alias _O="`printf '\025lfcd\r'`" _A="`printf '\025bc\r'`" _E="`printf '\033v'`"
+
+# yours, which can change all of these
+test -r $XDG_CONFIG_HOME/shell/kshrc && . $XDG_CONFIG_HOME/shell/kshrc

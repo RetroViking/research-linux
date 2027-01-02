@@ -7,15 +7,18 @@ bd	$XDG_CONFIG_HOME/shell/bm-dirs		# A list of bookmarked directories similar to
 
 # These do not update automatically, but on the next new instance of a program:
 
-cfv	$XDG_CONFIG_HOME/vis/visrc.lua	# vis config
-cfk	$XDG_CONFIG_HOME/shell/kshrc		# ksh (shell) config
-cfa	$XDG_CONFIG_HOME/shell/aliasrc		# aliases, which kshrc reads
-cfp	$XDG_CONFIG_HOME/shell/profile		# login settings, which /etc/profile reads
+# Those of the system are in /usr/src, which is public: commit there what is good for all.
+# What is yours alone goes into a file of the same name in $XDG_CONFIG_HOME.
+
+cfv	/usr/src/cmd/vis/etc/vis/visrc.lua	# vis config
+cfk	/usr/src/cmd/oksh/etc/ksh.kshrc		# ksh (shell) config, and the aliases
+cfa	$XDG_CONFIG_HOME/shell/kshrc		# your own aliases, which come after those
+cfp	/usr/src/root/etc/profile		# login settings: then makeall root
 cfn	$XDG_CONFIG_HOME/newsraft/config	# newsraft (RSS reader)
 cfu	$XDG_CONFIG_HOME/newsraft/feeds	# RSS feeds for newsraft
-cfmv	$XDG_CONFIG_HOME/mpv/input.conf		# mpv (films, pictures, music) keys
-cfl	$XDG_CONFIG_HOME/lf/lfrc		# lf (file browser) config
-cfL	$XDG_CONFIG_HOME/lf/previewer		# lf's scope/preview file
-cfX	$XDG_CONFIG_HOME/mpv/marked		# what Ctrl+x and a letter does in mpv
+cfmv	/usr/src/cmd/mpv/etc/mpv/input.conf	# mpv (films, pictures, music) keys
+cfl	/usr/src/cmd/lf/etc/lf/lfrc		# lf (file browser) config
+cfL	/usr/src/cmd/lf/etc/lf/previewer	# lf's scope/preview file
+cfX	/usr/src/cmd/mpv/etc/mpv/marked		# what Ctrl+x and a letter does in mpv
 cfd	/usr/src/cmd/dwm/src/config.def.h	# dwm config: commit it in src, then makeall dwm
 tt	$NOTES_FILE

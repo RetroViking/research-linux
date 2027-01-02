@@ -1,12 +1,8 @@
-# /etc, v7's scripts, the pages, the layout's links and mount points
+# /etc, the layout's links and mount points; v7's scripts and the pages are
+# links, as is all that lies beside a recipe
 build() {
+	# copies, as the start reads them: tests/new starts them first
 	cp -R etc $D
-	# text is its own source, as in v7, and not the result of a build
-	# files alone: what later came into a link would go into the sources
-	find bin usr ! -type d -print | while read f
-	do	mkdir -p $D/${f%/*}
-		ln -s $S/root/$f $D/$f
-	done
 	ln -s $S/makeall $D/bin
 	# the people, disks and keyboards are each computer's own: its /etc
 	# keeps them; the first line of a name counts, or section of xorg.conf

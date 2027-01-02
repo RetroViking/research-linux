@@ -62,8 +62,9 @@ then	try $D $PWD/compare/commands `cat $t/names` >$t/answers 2>&1 &
 	set -- $! answers
 fi
 : whoever cannot start the computer, or makeall, cannot go back
+: a link in /etc is a setting of one program, which no start reads
 ls $D/etc $D/usr/lib/build 2>/dev/null >>$t/names
-if	ls $D/etc 2>/dev/null | grep -q . ||
+if	find $D/etc -type f -print 2>/dev/null | grep -q . ||
 	grep -qwFf $t/names /etc/rc /etc/shutdown ../makeall ../cmake
 then	if [ -x uml/linux ]
 	then	(uml/ask -n $D off && test ! -s $t/start) >$t/start 2>&1 &

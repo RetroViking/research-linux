@@ -6,10 +6,10 @@ set drawbox
 set mouse
 set period 1
 set hiddenfiles ".ssh:lost+found"
-set previewer ~/local/etc/lf/previewer
+set previewer /etc/lf/previewer
 
 # the colors of the names are in colors
-set rulerfile ~/local/etc/lf/ruler
+set rulerfile /etc/lf/ruler
 set borderfmt "\033[38;2;164;100;42m"
 set promptfmt "\033[1;38;2;75;60;107m%u@%h \033[38;2;164;100;42m%d%f\033[0m"
 set cursorpreviewfmt "\033[7m"
@@ -107,4 +107,4 @@ map t &{{
 	test $? = 2 && notify-send "no pictures here"' >/dev/null 2>&1
 }}
 nmap <esc> cd ~/srv/media/tv
-source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script
+source ~/local/var/cache/shortcuts.lf # your bookmarks, by shortcuts

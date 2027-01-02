@@ -29,12 +29,13 @@ has the names, one on each line.
 .I Mime
 is the same program by a second name, for scripts:
 it says the MIME type, and nothing else, as image/png, text/plain or inode/directory.
-Mimeapps.list says what opens each one.
+.IR Xdg-open (1)
+says what opens each one.
 What it does not know is application/octet-stream.
 .PP
 Of a link, both say what the file is that it leads to.
 .SH "SEE ALSO"
-mimeapps.list and lfrc, in $XDG_CONFIG_HOME
+xdg-open(1), /etc/lf/lfrc
 .SH BUGS
 It often makes mistakes.
 In particular it often suggests that
