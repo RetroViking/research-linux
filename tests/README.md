@@ -46,7 +46,8 @@ Until 2026-12-30 each line of `log` told all that the visit had found: `git show
    changes by what works, and does not only grow. A trap goes there too, and not into Claude's memory. What has grown goes into the changelog, in the part of that test: what was
    there before, what is there now, and why that is better, in three or four lines. Many a visit brings none, as a mended
    fault is told by its commit.
-9. Put `done` in the place of `begun`, with nothing after it but the numbers that the next visit compares, and commit and
+9. Run `boot`: it names what a trial of this visit has broken for the user. On 2027-01-02 one had taken their sound, unheard, for
+   34 minutes. Then put `done` in the place of `begun`, with nothing after it but the numbers that the next visit compares, and commit and
    push. One of them is the lines that `misses` got since the last visit of any test, as `misses 2`: the tests work if it falls.
 
 A new test is a new file, with the next number.
