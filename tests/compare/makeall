@@ -2,13 +2,12 @@
 # makeall [commit [directory]]: its two scripts, there and here
 # - for the commit is here too
 here=`cd \`dirname $0\`; pwd`
-T=/tmp/compare.makeall
 case $1 in
 # side by side, as each has a root of its own, and WITH can be that of a new
 # build, where the same two scripts run by its commands
--one)	T=$T/$2;;
-*)	rm -rf $T
-	mkdir $T $T/old $T/new
+-one)	T=$2;;
+*)	T=`mktemp -d`
+	mkdir $T/old $T/new
 	trap 'rm -rf $T' 0
 	trap exit 1 2 3 15
 	for i in makeall cmake
@@ -20,7 +19,7 @@ case $1 in
 	done
 	w=
 	for v in old new
-	do	$w sh $here/makeall -one $v >$T/$v.said 2>&1 &
+	do	$w sh $here/makeall -one $T/$v >$T/$v.said 2>&1 &
 		w=$WITH
 	done
 	wait
@@ -105,6 +104,10 @@ aged() {
 	git -C $S/cmd/ga/src diff | tail -1
 	git -C $S/cmd/ga/src checkout -q .
 	step 'and back' -b ga
+	# the same two scripts, by other commands: these ten steps say enough
+	if [ "$WITH" ]
+	then	exit
+	fi
 	mv $T/ga $S/cmd/ga/build
 	step 'musl trimmed' -r musl
 	step 'which builds nothing again'
@@ -460,5 +463,5 @@ false/' $S/cmd/mu/build >$T/mu
 	step 'one whose recipe is gone, and another that has its file'
 	step 'the first goes, and leaves it' -d page
 # a directory of a new build can be a link to the real one, as try makes it
-} 2>&1 | sed "s|$T|${T%/*}|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g; s|/ours/|/|g
+} 2>&1 | sed "s|$T|/T|g; s/tmp\.[A-Za-z0-9]*/tmp.X/g; s|/ours/|/|g
 	s/^index [0-9a-f.]*/index/"

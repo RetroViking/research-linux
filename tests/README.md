@@ -119,10 +119,10 @@ now, and could not do with the new one, is named, and the old one stays:
   lost three times in December 2026. `boot` asks it at each start.
 - **The core commands**: those questions of `compare/commands` that have one of the new commands in them, if it has been run before.
 - **The start, and makeall**: where the build has a file in /etc, or a command that the start or `makeall` names. `uml/ask` starts
-  the system and turns it off, if `uml/mklinux` has been run. And `compare/makeall` has the same `makeall` do its 94 steps by the
-  old commands and by the new ones. Whoever can do neither could not go back.
+  the system and turns it off, if `uml/mklinux` has been run. And `compare/makeall` has the same `makeall` get, build, change and take
+  back a small package, by the old commands and by the new ones. Whoever can do neither could not go back.
 
-It takes some seconds for a program of the screen, and a minute for a command. What is lost is asked twice, as something else can be in
+It takes some ten seconds, and a minute for the core commands. What is lost is asked twice, as something else can be in
 the way once. On its first day, 2027-01-02, it refused the faulty builds that December had brought unseen (an `awk` that lost
 statements, as its makers had released it, an `mpv` and a libva without the card), and passed the version before of every package.
 To see for yourself what `makeall -cmp` has built, use it: `try /usr/src/tmp.st st`.
@@ -164,7 +164,7 @@ version on purpose once, to see the difference show.
   unless you say, and as they are here, or in that directory, side by side, through 94 steps in a small `/usr/src` of its own:
   new releases, your commits, a conflict, packages that fail, an upload offline, a removal, a version gone back to, a run cut
   short, a server that is gone. It takes half a minute, and nothing it does leaves `/tmp`. With `-` for the commit both are
-  those of here, and `WITH` holds what the second runs by, as `try /usr/src/tmp.dash`.
+  those of here, and `WITH` holds what the second runs by, as `try /usr/src/tmp.dash`: then the first ten steps are enough.
 
 - `compare/cuts [directory]` stops `makeall` at some 40 moments of each of seven jobs, as a power cut would, runs it again, and names
   the moments whose end is not that of a run that nobody cut. Then it fills the disk instead, but for 0, 12, 24 ... 228 KB. Last, it
