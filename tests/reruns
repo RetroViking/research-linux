@@ -16,7 +16,7 @@ odd = re.compile(r'''^usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ usage:\ \2\b
 	| ^(?!\S*/scratchpad/[^:\s]*:\ [^:\s]+:\ not|/\w+:\ \d)
 		(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
-	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ parameter\ ')|unrecogni[sz]ed)
+	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ (?:parameter\ '|user$))|unrecogni[sz]ed)
 	''', re.M | re.I | re.X)
 
 def notes(commands):
@@ -116,7 +116,7 @@ start = r'(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|' \
 # may try one by a path of its own: $B/ch, and not ch or /bin/ch
 # and a function that the command makes itself is no program that is missing
 # Invalid argument, at the end, is the kernel's word, of a file and no option
-# and so is Unknown parameter, of a mount
+# and so is Unknown parameter, of a mount, and unknown user, of doas
 new = collections.defaultdict(list)
 known = {c for c, note in zip((c for c, r in ran), notes(c for c, r in ran))
 	if note}
@@ -125,6 +125,10 @@ for command, result in ran:
 	if 'reruns' in command or re.search(r'wanted: .*\n\W*t?got: ', result):
 		continue
 	for m in odd.finditer(result):
+		# a script that the command does not name speaks out of a log
+		by = re.match(r'(?:\S*/)?([^\s/:]+): \d+: ', m[0])
+		if by and by[1] not in command:
+			continue
 		n = re.escape(m[m.lastindex])
 		name = re.compile(start + n + r'(\s|$)')
 		tried = re.compile(start + r'(?!/(?:bin|etc)/)[^\s;|&(`"]*/' +

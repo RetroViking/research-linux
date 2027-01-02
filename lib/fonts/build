@@ -33,8 +33,8 @@ build() {
 		f.write(struct.pack(">HH", 1160, 288))
 	!
 	for f in Free-Solid-900 Free-Regular-400 Brands-Regular-400
-	do	curl -fsSLo "$d/Font Awesome 7 $f.otf" \
-			"$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf"
+	do	curl -fsSLo $d/FontAwesome$f.otf \
+			$g/FortAwesome/Font-Awesome/raw/7.x/otfs/Font%20Awesome%207%20$f.otf
 	done
 	unpack $g/alerque/libertinus/releases/download/v*/Libertinus-*.zip \
 		-C $d --strip-components 3 '*/static/OTF/LibertinusSans-*' \
