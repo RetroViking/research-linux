@@ -6,7 +6,12 @@ mkfifo $h/d
 # it picks a display, and says which on 3 once it is ready
 Xvfb -displayfd 3 -screen 0 ${SIZE:=1366x768}x24 -crtcs 1@$SIZE -noreset \
 	3>$h/d >/dev/null 2>&1 &
-trap "kill $!; wait $!; rm -rf $h" 0
+# and what has put itself into the background, as transmission, by its TMPDIR
+# GNU's grep, as the variables there end in a zero, where ours stops
+trap "kill $!; wait $!
+	kill \`/usr/lib/build/grep -ls TMPDIR=$h /proc/[0-9]*/environ |
+		cut -d/ -f3\` 2>/dev/null
+	rm -rf $h" 0
 trap 'exit 1' 1 2 15
 read DISPLAY <$h/d
 # what led into your home leads into this one
