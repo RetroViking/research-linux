@@ -388,7 +388,7 @@ in its place. A search of such a tree may run in the background. `style` asks it
 
 What Claude types itself has GNU's `sed` and `grep`, and a `sleep` that takes half a second, by `home/local/etc/claude/env`, which
 Claude Code reads before each command. In a script, and behind `xargs` and `doas`, all of them are the system's, and there `slips`
-still refuses. A new line has to be right wherever it matches. To try a change of `recall`, give it the commands of old
+still refuses. So it does for what a Python script types to a copy of the system, as bytes: `b'sed -i ...'`. A new line has to be right wherever it matches. To try a change of `recall`, give it the commands of old
 transcripts, and read what it refuses now and did not before, or the other way round: each as `{"command":"..."}`, on its
 input, as it takes a file for a script.
 

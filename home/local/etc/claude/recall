@@ -51,7 +51,7 @@ hook {
 	gsub(/\\\n[ \t]*/, " ")
 	# of here-documents, only a script: it runs the system's grep and find
 	k = split($0, line, "\n")
-	end = text = ""
+	end = text = typed = ""
 	for (i = 1; i <= k; i++) {
 		if (end) {
 			if (line[i] ~ "^[ \t]*" end "$")
@@ -60,6 +60,14 @@ hook {
 			else if (script && line[i] !~ /^[ \t]*#/) {
 				gsub(/"""|\047\047\047/, "\n", line[i])
 				text = text "\n" own(line[i])
+			}
+			# nor what Python types to a shell of ours, as bytes
+			else while (match(line[i],
+				/(^|[^A-Za-z0-9_])b('[^']*'|"[^"]*")/)) {
+				q = substr(line[i], RSTART, RLENGTH - 1)
+				sub(/^[^b]?b./, "", q)
+				typed = typed "\n" own(q)
+				line[i] = substr(line[i], RSTART + RLENGTH)
 			}
 			continue
 		}
@@ -104,7 +112,7 @@ hook {
 		}
 		$0 = $0 q
 	}
-	$0 = $0 text
+	$0 = $0 text typed
 }
 !hook {
 	sub(/^[ \t]+/, " ")
