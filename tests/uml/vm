@@ -49,13 +49,14 @@ shutil.copytree('/usr/src/home/local', h + '/local', symlinks=True)
 # against it; not in its place yet, as the first login makes the directory
 for f in disks.here + '../boot', disks.here + '../card', \
 		os.path.expanduser('~/local/var/state/began'):
-	shutil.copy2(f, h)
+	if os.path.exists(f):
+		shutil.copy2(f, h)
 # the answers go to a disk of their own, as the kernel has no serial line
 out = chr(ord('a') + 1 + sum(l.startswith('/dev/')
 	for l in open(d + 'root/etc/fstab')))
 write(d + 'answers', b'\0' * (4 << 20), 'wb')
 write(h + '/t', '''cd
-mv began local/var/state
+test -f began && mv began local/var/state
 {
 %s
 } 2>&1 | doas dd of=/dev/sd%s bs=512 seek=2 conv=notrunc 2>/dev/null
