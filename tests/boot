@@ -4,16 +4,23 @@ case $1 in
 once)	test -f /tmp/boot.seen && exit
 	>/tmp/boot.seen
 esac
-for p in hotplugd keyd btd wpa_supplicant cron \
-	dwm status clipkeep xhidecursor sndiod films
-do	pgrep -x $p >/dev/null || echo not running: $p
-done
-for i in /sys/class/net/[eu]* /sys/class/net/wl*
-do	if [ -d $i ]
-	then	pgrep -f "/sdhcp .*${i##*/}" >/dev/null ||
-		echo not running: sdhcp, for ${i##*/}
-	fi
-done
+# what the last start began, this one has to: so nobody keeps a list
+# not the kernel's own, and until 2 seconds after dwm, as the rest is yours
+s=$HOME/local/var/state
+cat /proc/[0-9]*/stat 2>/dev/null | awk '{
+	p = $0
+	gsub(/^[^(]*\(|\)[^)]*$/, "", p)
+	sub(/.*\) /, "")
+	if ($2 == 0 || $2 == 2) next
+	if (p == "dwm") last = $20 + 200
+	name[NR] = p
+	at[NR] = $20
+}
+END { for (i in name) if (at[i] < last) print name[i] }' | sort >$s/began.new
+if [ -f $s/began ]
+then	comm -23 $s/began $s/began.new | sed 's/^/not running: /'
+fi
+mv $s/began.new $s/began
 while read d m _
 do	case $d in
 	[!#]*)	grep -q " $m " /proc/mounts || echo not mounted: $m
@@ -31,10 +38,10 @@ doas /etc/dmesg -r | sed -n 's/^<[0-3]>/kernel: /p
 # it tries fbdev and vesa too, which are not here
 # lagging, too slow: the computer was busy for a moment
 sed -n '/"fbdev"\|"vesa"\|lagging\|too slow/d
-	s/^\[.*\] (EE) /X: /p' $HOME/local/var/state/xorg/Xorg.0.log
+	s/^\[.*\] (EE) /X: /p' $s/xorg/Xorg.0.log
 # what a change left for a start to prove, gone once it has nothing to say
 # not before that start: rc empties utmp, and login writes it
-f=$HOME/local/var/state/boot
+f=$s/boot
 if [ -f $f -a $f -ot /etc/utmp ]
 then	x=`sh $f 2>&1`
 	case $x in
