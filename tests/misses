@@ -9,6 +9,7 @@
 # unit: it was counted, and nobody asked what the number meant
 # nature: it was treated as what it is not
 # job: two programs did one job, and each was weighed alone
+# wide: a cure of ours reached further than its illness
 2026-12-22	06	used	a disk of USB could not be mounted from the menu
 2026-12-25	04	unit	X's libraries, 25 files: weighed in megabytes, they were not worth joining
 2026-12-25	06	used	the volume keys showed no message, after notify-send had changed
@@ -39,3 +40,8 @@
 2027-01-02	07	letter	that no library is there twice was taken for thrift, as the README had the rule and not its reason
 2027-01-02	04	used	mpv for nsxiv: a picture jumped before the next one came, the wheel was the volume, and the mouse moved nothing
 2027-01-02	04	used	mpv for cmus: no key went up and down in the list of songs
+2027-01-02	06	wide	a picture opened as a small piece of itself for a second, as the wait between two pictures held at the start too
+2027-01-02	06	wide	the time under the mouse moved twice a second in a song, by what was to slow the bar at rest
+2027-01-02	04	job	two lists of songs on one screen, ours and mpv's own, as one searched
+2027-01-02	04	used	directories in the grid of pictures, each a blank that opened its neighbour
+2027-01-02	04	used	lf was blank for as long as its grid was open

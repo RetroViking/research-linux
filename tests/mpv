@@ -2,8 +2,21 @@
 : 'mpv [directory]: uses the player as a person does, on a screen that nobody'
 : 'sees, and names what does not come of a key, the wheel or the mouse'
 PATH=$1/bin:$PATH
+e=${0%/*}/../home/local/etc
 
 make() { ffmpeg -nostdin -v error -f lavfi -i "$@"; }
+say() {
+	echo "mpv: $*"
+	bad=1
+}
+: w is the window of this program, once it is there
+window() {
+	for i in 1 2 3 4 5 6 7 8 9 10
+	do	w=`xdo sleep .5 search --onlyvisible --class $1` && return
+	done
+	say "$1 shows no window"
+	exit 1
+}
 : what is so after these keys and clicks
 is() {
 	what=$1 so=$2
@@ -12,8 +25,7 @@ is() {
 	s=`xdo getwindowname $w`
 	case $s in
 	$so)	;;
-	*)	echo "mpv: $what: $s"
-		bad=1
+	*)	say "$what: $s"
 	esac
 }
 : how often the screen changes after them
@@ -25,23 +37,54 @@ steps() {
 	xdo sleep .3 "$@"
 	wait $!
 	s=`sed -n '/^0/s/.*,//p' sums | uniq | sed 1d | grep -c .`
-	if [ $s != $so ]
-	then	echo "mpv: $what: the screen changes $s times, not $so"
-		bad=1
-	fi
+	case $s in
+	$so)	;;
+	*)	say "$what: the screen changes $s times, not $so"
+	esac
 }
 
-for t in pictures songs
+for t in card pictures songs lf
 do	(
-	SIZE=683x384
+	bad=0 SIZE=683x384
+	case $t in
+	card)
+		: what the real one shows first is each picture at once, whole
+		test "$DISPLAY" || exit 0
+		d=`mktemp -d`
+		trap 'rm -r $d' 0
+		trap 'exit 1' 1 2 15
+		export XDG_STATE_HOME=$d
+		make color=red:s=300x200 -frames:v 1 $d/1.png
+		make testsrc=s=1600x1200 -frames:v 1 $d/2.png
+		cc -O -o $d/film ${0%/*}/film.c -lX11
+		$d/film 1.5 mpv \
+			--config-dir=$e/mpv \
+			--wid=%w --ao=null \
+			--terminal=no \
+			--image-display-duration=.4 \
+			$d/1.png $d/2.png >$d/seen </dev/null
+		s=`sed 's/.* //; s/\..*//' $d/seen | paste -sd ' ' -`
+		case $s in
+		100' '[1-9]*' '*)
+			say "two pictures in more steps, in %: $s";;
+		100' '[1-9]*)
+			;;
+		*)	say "a picture comes in pieces, in %: $s"
+		esac
+		exit $bad
+	esac
 	. ${0%/*}/hidden
-	c=$XDG_CONFIG_HOME/mpv bad=0
-	cp -R ${0%/*}/../home/local/etc/mpv $c
-	cd $XDG_RUNTIME_DIR
+	c=$XDG_CONFIG_HOME
+	cp -R $e/mpv $e/lf $c
+	>$c/lf/shortcutrc
+	(echo ao=null; sed 's/^vo=.*/vo=x11/' $e/mpv/mpv.conf) \
+		>$c/mpv/mpv.conf
 	: at F12 it says how it is, in the title of its window
-	echo 'F12 no-osd set title "${filename} ${video-zoom}'\
-' ${video-align-x} ${time-pos} ${volume} ${fullscreen}"; show-text ""' \
-		>>$c/input.conf
+	echo 'F12 no-osd set title "${filename} ${playlist-count}'\
+' ${video-zoom} ${video-align-x} ${time-pos} ${volume}'\
+' ${fullscreen}"; show-text ""' \
+		>>$c/mpv/input.conf
+	cd $XDG_RUNTIME_DIR
 
 	case $t in
 	pictures)
@@ -55,19 +98,33 @@ do	(
 		do	make sine=d=200:f=${i}00 $i.flac
 		done
 		make testsrc=s=300x200:r=5:d=200 -c:v mpeg4 4.mkv
-		set 1.flac 2.flac 3.flac 4.mkv
+		set 1.flac 2.flac 3.flac 4.mkv;;
+	lf)
+		mkdir -p p/dir none bin
+		make color=red:s=300x200 -frames:v 1 p/1.png
+		cp p/1.png p/2.png
+		cp p/1.png p/dir
+		echo '<svg/>' >p/3.svg
+		echo 'echo "$*" >'$PWD/said >bin/notify-send
+		chmod +x bin/notify-send
+		PATH=$PWD/bin:$PATH
+		dwm &
+		set p/1.png
 	esac
-	mpv --vo=x11 --ao=null \
-		--terminal=no "$@" &
-	w=`xdo search --sync --onlyvisible \
-		--class mpv`
+	case $t in
+	lf)	st -e lf "$@" 2>/dev/null &
+		window st
+		xdo sleep 1 key t;;
+	*)	mpv --terminal=no "$@" &
+	esac
+	window mpv
 	xdo windowfocus $w sleep .8
 
 	case $t in
 	pictures)
 		steps 'the next picture' 1 key space
-		is 'and back' '1.png 0 0 *' key BackSpace
-		is 'the wheel' '1.png [1-9]* *' mousemove 340 190 \
+		is 'and back' '1.png 4 0 0 *' key BackSpace
+		is 'the wheel' '1.png 4 [1-9]* *' mousemove 340 190 \
 			click 4 click 4 click 4 click 4 \
 			click 4 click 4 click 4 click 4
 		is 'dragged to the left' '1.png * 0.[1-9]*' \
@@ -76,19 +133,49 @@ do	(
 		is 'a double click' '1.png * yes' click 1 click 1
 		steps 'the mouse at the bottom' 0 mousemove 340 380
 		steps 'the next, from one that is large' 1 key space
-		is 'which has its own size' '2.jpg 0 0 *'
-		is 'past a GIF' '4.png 0 0 *' key space sleep .5 key space
+		is 'which has its own size' '2.jpg 4 0 0 *'
+		is 'past a GIF' '4.png 4 0 0 *' key space sleep .5 key space
 		is 'the grid, by the right button' '2.jpg *' \
-			click 3 sleep .5 key Left key Left key Return;;
+			click 3 sleep .5 key Left key BackSpace key Return
+		is 'one by its name, from the grid' '4.png *' key Return \
+			sleep .5 key slash sleep .3 key 4 sleep .1 key Return
+		is 'and the grid is gone' '3.gif *' key BackSpace;;
 	songs)
-		is 'down the list' '1.flac *' key Down key Down
-		is 'the song there' '3.flac *' key Return
-		is 'five seconds on' '3.flac * 00:00:0[5-9] *' key Right
-		is 'a click on the first' '1.flac *' mousemove 50 18 click 1
-		is 'a film after the songs' '4.mkv *' key G key Return
+		is 'the third, by the list' '3.flac *' \
+			key Down sleep .3 key Down key Down key Return
+		is 'one by its name' '2.flac *' \
+			key slash sleep .3 key 2 sleep .1 key Return
+		is 'five seconds on' '2.flac * 00:00:0[5-9] *' key Right
+		steps 'the bar by itself' '[1-9]'
+		for i in 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35
+		do	set -- "$@" mousemove ${i}5 376 sleep .03
+		done
+		shift 4
+		steps 'the bar under the mouse' '[1-9][0-9]' "$@"
+		is 'a click on the bar' '2.flac * 00:0[12]:* *' \
+			mousemove 340 376 click 1
+		is 'a film after the songs' '4.mkv *' \
+			key Down sleep .3 key Down key Down key Return
 		is 'up, a minute there' '4.mkv * 00:01:0* 100 *' key Up
 		is 'the wheel, its volume' '4.mkv * 102 *' \
-			mousemove 340 190 click 4
+			mousemove 340 190 click 4;;
+	lf)
+		is 'the two pictures, as a grid' '2.png 2 *' \
+			key Right key Return
+		is 'the grid, in a window' '* no' key Return sleep .3 key f
+		s=`ffmpeg -nostdin -v error -f x11grab -i $DISPLAY \
+			-frames:v 1 -vf crop=200:300:483:20 \
+			-pix_fmt rgb24 -f rawvideo - | tr -d '\000' | wc -c`
+		test $s -gt 5000 ||
+		say "lf is blank beside the grid, but for $s bytes"
+		xdo key q sleep .5 key l
+		window mpv
+		xdo sleep .5
+		is 'l on a picture' '1.png 2 *'
+		xdo key q sleep .5
+		st -e lf none 2>/dev/null &
+		xdo sleep 1 key t sleep 1
+		test -s said || say 't says nothing where there is no picture'
 	esac
 	xdo key q sleep .5
 	exit $bad

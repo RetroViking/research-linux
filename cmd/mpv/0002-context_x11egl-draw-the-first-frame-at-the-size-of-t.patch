@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 03:09:29 +0200
+Subject: [PATCH] context_x11egl: draw the first frame at the size of the
+ window
+
+The window is made with 320x200, and gets its own size as it is mapped.  Mesa
+looks at the size only as a frame is shown, so the first one was still drawn
+for the old window: a picture opened as a small piece of itself in the upper
+left corner, and was whole only with the next frame, which for a picture comes
+when something else asks for it.  The same goes for each later resize.
+
+eglQuerySurface() makes Mesa look.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ video/out/opengl/context_x11egl.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/video/out/opengl/context_x11egl.c b/video/out/opengl/context_x11egl.c
+index ffd3276..94da94b 100644
+--- a/video/out/opengl/context_x11egl.c
++++ b/video/out/opengl/context_x11egl.c
+@@ -183,6 +183,14 @@ uninit:
+ 
+ static void resize(struct ra_ctx *ctx)
+ {
++    struct priv *p = ctx->priv;
++
++    // Mesa notices a new window size only as it shows a frame, which then still
++    // has the old one: the first frame of all had that of the window before it
++    // was mapped. Asking for the size makes it look.
++    EGLint w;
++    eglQuerySurface(p->egl_display, p->egl_surface, EGL_WIDTH, &w);
++
+     ra_gl_ctx_resize(ctx->swapchain, ctx->vo->dwidth, ctx->vo->dheight, 0);
+ }
+ 

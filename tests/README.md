@@ -150,7 +150,7 @@ and give it the variables. The date of the directory says when.
 A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
 something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
 `compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
-`xdo`, `mpv`, which is for its settings too, `card`, for whatever stands between a film and the graphics card (mesa, libva,
+`xdo`, `mpv`, which is for its settings and those of `lf` too, `card`, for whatever stands between a film and the graphics card (mesa, libva,
 ffmpeg, mpv, Firefox), and, once `uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are
 run by hand: a new look nobody can judge but you.
 
@@ -299,9 +299,21 @@ Use it for `vis` too, though it opens no window: what is deleted in it goes into
 What is there for 30 ms no picture shows, and a person sees it: `ffmpeg -f x11grab -framerate 50 -i $DISPLAY -t 1 -f framemd5 -`
 writes a sum for each moment, and `uniq` leaves one for each change. So `mpv` counts the steps from one picture to the next.
 
+What only the graphics card shows is filmed on the real screen, and nobody sees that either. `film.c` makes a window there, far
+outside, which `dwm` passes over, and runs a program in it. It presses what its stdin says, and prints each moment at which the
+window looks different, and how many of 100 points have changed. `-o` keeps a picture of each in a directory.
+
+```
+cc -O -o /tmp/film film.c -lX11
+printf 'sleep 1\nkey space\n' | /tmp/film -o /tmp/pics 2 mpv --wid=%w --no-audio a.png b.png
+```
+On its first day, 2027-01-02, the first picture came as 6, and 94 a second later: a piece of 320x200, by a patch of ours that
+every question on the hidden screen had passed.
+
 What to know there: each home is new, so time the second run of a program, as the first makes its caches (`mpv`'s fonts took
 0.12 s, 2027-01-01). It has no OpenGL, so `mpv` needs `--vo=x11`, and nothing that the graphics card does is tried. Wait for a
-window by `xdo search`, as the first program of a home takes longer. `dwm` looks at a signal only at its next event, so there
+window by `xdo search`, as the first program of a home takes longer, but some ten times and no more: `--sync` has no end, and
+with a program that does not start, `makeall` would wait for ever (2027-01-02). `dwm` looks at a signal only at its next event, so there
 `kill -9` ends it. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
 `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 

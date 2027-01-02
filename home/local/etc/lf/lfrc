@@ -26,7 +26,8 @@ cmd open &{{
 		: with those of its kind beside it, but SVG is for Firefox
 		: that an .m4b is sound, mpv does not know
 		setsid -f mpv --terminal=no --autocreate-playlist=same \
-			--audio-exts-append=m4b "$f" >/dev/null 2>&1;;
+			--directory-mode=ignore --audio-exts-append=m4b \
+			"$f" >/dev/null 2>&1;;
 	*)	for f in $fx; do setsid -f xdg-open $f >/dev/null 2>&1; done
 	esac
 }}
@@ -101,9 +102,11 @@ map F
 map W $setsid -f $TERMINAL >/dev/null 2>&1
 map Y copy-quoted
 # the pictures of the directory as a grid
-map t ${{
-	mpv --terminal=no --directory-filter-types=image \
-		--input-commands='script-binding list' .
+map t &{{
+	: 2 is that there was nothing to show
+	setsid -f sh -c 'mpv --terminal=no --directory-filter-types=image \
+		--directory-mode=ignore --script-opts-append=marks-grid=yes .
+	test $? = 2 && notify-send "no pictures here"' >/dev/null 2>&1
 }}
 nmap <esc> cd ~/srv/media/tv
 source ~/local/etc/lf/shortcutrc # bookmarks, made by the shortcuts script

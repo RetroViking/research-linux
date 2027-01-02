@@ -1,9 +1,11 @@
--- the list of files, pictures as a grid and songs as lines, and marks on them
--- a file is the one that you see, or the one in the frame of the list
+-- a grid of the pictures, and marks on any file
+-- a file is the one that you see, or the one in the frame of the grid
 local utils = require 'mp.utils'
-local S, L, G = 160, 20, 8      -- a small picture, a line, the room around them
+local S, G = 160, 8     -- a small picture, the room around it
 local marks, doomed, queue, busy, keys = {}, {}, {}, 0, {}
-local kind, open, at, pos, first, cols, rows, W, H, out, timer
+local cols, rows = 1, 1
+local kind, open, at, pos, first, out, timer
+local start = mp.get_opt('marks-grid')
 local osd = mp.create_osd_overlay('ass-events')
 local raw = os.getenv('XDG_RUNTIME_DIR') .. '/mpv.' .. utils.getpid()
 -- mpv wants each colour times its alpha
@@ -28,7 +30,7 @@ end
 
 local function place(i)
 	i = i - first
-	return G + i % cols * (W + G), G + math.floor(i / cols) * (H + G)
+	return G + i % cols * (S + G), G + math.floor(i / cols) * (S + G)
 end
 
 -- two at a time; mpv takes a picture from a file alone, and then keeps it
@@ -69,93 +71,74 @@ local function box(x, y, w, h, colour)
 		'm 0 0 l %d 0 %d %d 0 %d'):format(x, y, colour, w, w, h, h)
 end
 
-local function text(x, y, colour, s)
-	out[#out + 1] = ('{\\an1\\pos(%d,%d)\\fs20\\bord0\\q2\\1c&H%s&}%s')
-		:format(x, y, colour, mp.command_native{'escape-ass', s})
-end
-
 local function draw()
-	local song, w, h = kind == 'song', mp.get_osd_size()
+	local w, h = mp.get_osd_size()
 	local count = mp.get_property_number('playlist-count')
-	osd.res_x, osd.res_y, W, H = w, h, S, S
-	if song then
-		-- beside the cover, and over the bar: mpv.conf leaves the room
-		w = w * mp.get_property_number('video-margin-ratio-left')
-		h = h - h * mp.get_property_number('video-margin-ratio-bottom')
-		W, H = w - 2 * G, L
+	osd.res_x, osd.res_y = math.max(w, 1), math.max(h, 1)
+	out = {}
+	box(0, 0, osd.res_x, osd.res_y, '000000')
+	if w == 0 then
+		-- no window yet: black, or the picture would be seen first
+		osd.data = out[1]
+		return osd:update()
 	end
-	cols = math.max(math.floor((w - G) / (W + G)), 1)
+	cols = math.max(math.floor((w - G) / (S + G)), 1)
 	-- mpv has room for 64
-	rows = math.max(math.min(math.floor((h - 32) / (H + G)),
+	rows = math.max(math.min(math.floor((h - 32) / (S + G)),
 		math.floor(64 / cols)), 1)
 	at = math.max(math.min(at, count), 1)
 	local n = cols * rows
 	local f = math.floor((at - 1) / n) * n + 1
-	if song then
-		f = math.max(math.min(at - math.floor(n / 2), count - n + 1), 1)
-	elseif f ~= first then
+	if f ~= first then
 		clear()
 		for i = f, math.min(f + n - 1, count) do
 			queue[#queue + 1] = i
 		end
 	end
-	first, out = f, {}
+	first = f
 	for _ = busy, 1 do work() end
-	box(0, 0, w, h, '000000')
 	for i = f, math.min(f + n - 1, count) do
 		local x, y = place(i)
 		local p = path(i)
 		if i == at then
-			box(x - 3, y - 3, W + 6, H + 6, 'FFFFFF')
-			box(x, y, W, H, '000000')
+			box(x - 3, y - 3, S + 6, S + 6, 'FFFFFF')
+			box(x, y, S, S, '000000')
 		end
-		if song then
-			text(x, y + H, i == pos and '00D7FF' or 'FFFFFF',
-				p:match('[^/]*$'))
-		end
-		if find(marks, p) then box(x, y + H, W, 5, '00D7FF') end
-		if find(doomed, p) then box(x, y + H, W, 5, '2020FF') end
+		if find(marks, p) then box(x, y + S, S, 5, '00D7FF') end
+		if find(doomed, p) then box(x, y + S, S, 5, '2020FF') end
 	end
-	if not song then
-		text(G, h - 6, 'FFFFFF', ('%d/%d  %s%s'):format(at, count,
-			file():match('[^/]*$'),
-			marks[1] and '  ' .. #marks .. ' marked' or ''))
-	end
+	out[#out + 1] = ('{\\an1\\pos(%d,%d)\\fs20\\bord0\\q2}%d/%d  %s%s')
+		:format(G, h - 6, at, count, mp.command_native{'escape-ass',
+		file():match('[^/]*$')},
+		marks[1] and '  ' .. #marks .. ' marked' or '')
 	osd.data = table.concat(out, '\n')
 	osd:update()
 end
 
--- with a song these do what they do elsewhere
-local aside = {h = 1, LEFT = 1, l = 1, RIGHT = 1, MBTN_RIGHT = 1, ESC = 1}
-
 local function close()
 	open = false
-	for k in pairs(keys) do mp.remove_key_binding('list-' .. k) end
+	for k in pairs(keys) do mp.remove_key_binding('grid-' .. k) end
 end
 
--- shows the list, or opens what is in its frame; that of the songs stays
+-- shows the grid, or opens what is in its frame
 local function enter()
-	if not open then
-		open, at = true, mp.get_property_number('playlist-pos-1')
-		for k, f in pairs(keys) do
-			if kind ~= 'song' or not aside[k] then
-				mp.add_forced_key_binding(k, 'list-' .. k, f,
-					'repeatable')
-			end
-		end
-		return draw()
-	end
-	if kind ~= 'song' then
+	if open then
 		close()
 		if at == pos then return wipe() end
+		return mp.commandv('playlist-play-index', at - 1)
 	end
-	mp.commandv('playlist-play-index', at - 1)
+	open, at = true, mp.get_property_number('playlist-pos-1')
+	for k, f in pairs(keys) do
+		mp.add_forced_key_binding(k, 'grid-' .. k, f, 'repeatable')
+	end
+	draw()
 end
-mp.add_key_binding(nil, 'list', enter)
+mp.add_key_binding(nil, 'grid', enter)
 
 -- by so many files, rows and pages
 for k, v in pairs{
 	h = {-1, 0, 0}, LEFT = {-1, 0, 0}, l = {1, 0, 0}, RIGHT = {1, 0, 0},
+	p = {-1, 0, 0}, BS = {-1, 0, 0}, n = {1, 0, 0}, SPACE = {1, 0, 0},
 	k = {0, -1, 0}, UP = {0, -1, 0}, j = {0, 1, 0}, DOWN = {0, 1, 0},
 	WHEEL_UP = {0, -1, 0}, WHEEL_DOWN = {0, 1, 0},
 	u = {0, 0, -1}, PGUP = {0, 0, -1}, d = {0, 0, 1}, PGDWN = {0, 0, 1},
@@ -179,15 +162,15 @@ end
 
 local function under()
 	local m = mp.get_property_native('mouse-pos')
-	local c, r = math.floor(m.x / (W + G)), math.floor(m.y / (H + G))
-	return c < cols and r < rows and first + r * cols + c
+	local c, r = math.floor(m.x / (S + G)), math.floor(m.y / (S + G))
+	return first and c < cols and r < rows and first + r * cols + c
 end
 
 function keys.MBTN_LEFT()
 	local i, old = under(), at
 	if not i then return end
 	at = i
-	if i == old or kind == 'song' then enter() else draw() end
+	if i == old then enter() else draw() end
 end
 
 -- the grid goes once the other picture is there
@@ -204,7 +187,12 @@ end
 mp.observe_property('osd-dimensions', nil, renew)
 mp.observe_property('playlist', nil, renew)
 
--- the frame goes along with the music, unless you have moved it
+-- mpv's own list would be under the small pictures
+mp.observe_property('user-data/mpv/console/open', 'bool', function(_, c)
+	if c and open then keys.ESC() end
+end)
+
+-- the frame goes along with the picture, unless you have moved it
 mp.observe_property('playlist-pos-1', 'number', function(_, p)
 	if at == pos then at = p end
 	pos = p
@@ -238,7 +226,9 @@ mp.add_hook('on_loaded', 50, function()
 		mp.commandv('enable-section', k)
 		mp.commandv('apply-profile', k)
 	end
-	if k == 'song' then enter() end
+	-- lf starts so, and --input-commands would show the picture first
+	if start then enter() end
+	start = nil
 end)
 
 local function flip(list, on, off)

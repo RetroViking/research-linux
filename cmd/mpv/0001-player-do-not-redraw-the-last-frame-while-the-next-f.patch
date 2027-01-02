@@ -46,7 +46,7 @@ index d4427df..e45880a 100644
      TA_FREEP(&mpctx->filter_root);
      talloc_free(mpctx->filtered_tags);
 diff --git a/player/playloop.c b/player/playloop.c
-index 0f9d5a9..ab07c43 100644
+index 0f9d5a9..7f0a1e6 100644
 --- a/player/playloop.c
 +++ b/player/playloop.c
 @@ -690,6 +690,13 @@ static void handle_osd_redraw(struct MPContext *mpctx)
@@ -56,7 +56,7 @@ index 0f9d5a9..ab07c43 100644
 +    // Nor while the next file loads, if that is quick: the last frame would be
 +    // seen with options that are for the next one, e.g. without its zoom.
 +    double wait = mpctx->end_timestamp + 1 - mp_time_sec();
-+    if (mpctx->stop_play != PT_STOP && wait > 0) {
++    if (mpctx->end_timestamp && mpctx->stop_play != PT_STOP && wait > 0) {
 +        mp_set_timeout(mpctx, wait);
 +        return;
 +    }

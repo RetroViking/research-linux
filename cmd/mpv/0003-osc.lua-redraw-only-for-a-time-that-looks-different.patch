@@ -1,0 +1,55 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 03:09:29 +0200
+Subject: [PATCH] osc.lua: redraw only for a time that looks different
+
+With visibility=always and only audio, the OSC redrew the window at each new
+playback-time, up to 60 times a second, though the bar moves by a pixel some
+three times in that second: 12% of a processor on an old laptop.  tick_delay
+makes that less, but then the time under the mouse is as slow to follow it.
+
+So tick for the time only when the bar has moved by a pixel or a timecode has
+changed, and for the cache only when it is shown.  That takes 4%, and the mouse
+is followed at once.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ player/lua/osc.lua | 24 ++++++++++++++++++++++--
+ 1 file changed, 22 insertions(+), 2 deletions(-)
+
+diff --git a/player/lua/osc.lua b/player/lua/osc.lua
+index 80604ca..704906f 100644
+--- a/player/lua/osc.lua
++++ b/player/lua/osc.lua
+@@ -3275,9 +3275,29 @@ mp.observe_property("display-fps", "number", set_tick_delay)
+ observe_cached("pause", request_tick)
+ observe_cached("volume", request_tick)
+ observe_cached("mute", request_tick)
+-observe_cached("demuxer-cache-state", request_tick)
++observe_cached("demuxer-cache-state", function ()
++    if cache_enabled() then
++        request_tick()
++    end
++end)
+ mp.observe_property("vo-configured", "bool", request_tick)
+-mp.observe_property("playback-time", "number", request_tick)
++
++-- Each tick redraws the window, and while only audio plays, nothing else does.
++-- So the time alone asks for one only when it looks different: when the bar has
++-- moved by a pixel, or a timecode has changed.
++local last_time
++mp.observe_property("playback-time", "number", function (_, time)
++    local slider = state.slider_element
++    if time and not state.tc_ms then
++        local pixel = slider and state.duration and
++                      state.duration * get_virt_scale_factor() / slider.layout.geometry.w
++        time = math.floor(time / math.min(0.5, pixel or 0.5))
++    end
++    if time ~= last_time then
++        last_time = time
++        request_tick()
++    end
++end)
+ observe_cached("osd-dimensions", request_init_resize)
+ observe_cached("osd-scale-by-window", request_init_resize)
+ mp.observe_property('touch-pos', 'native', handle_touch)
