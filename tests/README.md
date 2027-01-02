@@ -114,7 +114,7 @@ now, and could not do with the new one, is named, and the old one stays:
 
 - **Each program**: those that are new, those that load a library which is, and those whose directory in /usr/lib gets a file.
   `alive` starts each, without an argument, on a terminal and a screen that nobody sees, where nothing of yours and no device is to be had.
-  Does it start, show something, and stay? Is a second one well, beside the first? Does it live through a second of random keys?
+  Does it start, say or show something, and stay? Is a second one well, beside the first? Does it live through a second of random keys?
 - **The graphics card**: `card` asks for it as `mpv` and as Firefox do. A film plays without it too, so nobody hears of it, and it was
   lost three times in December 2026. `boot` asks it at each start.
 - **The core commands**: those questions of `compare/commands` that have one of the new commands in them, if it has been run before.
@@ -123,8 +123,8 @@ now, and could not do with the new one, is named, and the old one stays:
   back a small package, by the old commands and by the new ones. Whoever can do neither could not go back.
 
 It takes some ten seconds, and a minute for the core commands. What is lost is asked twice, as something else can be in
-the way once. On its first day, 2027-01-02, it refused the faulty builds that December had brought unseen (an `awk` that lost
-statements, as its makers had released it, an `mpv` and a libva without the card), and passed the version before of every package.
+the way once. On its first day, 2027-01-02, it refused what December had brought unseen: an `awk` that lost
+statements, as its makers had released it, an `mpv` without the graphics card, and a driver that asked for a library that was gone.
 To see for yourself what `makeall -cmp` has built, use it: `try /usr/src/tmp.st st`.
 
 ## Comparing old and new
