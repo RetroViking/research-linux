@@ -394,8 +394,7 @@ had left on 2026-12-26 and `fit` still asked for it, and nothing said so.
 off, and prints what they answered. So a new kernel, X, `profile` or `xinitrc` waits for no restart of the user's, and never
 takes their login from them. It needs two minutes, best in the background, and leaves its screen in
 `~/local/var/cache/vm/session.png`: look at it. What you leave running there wants `>/dev/null 2>&1`, or the test waits for it, and
-never comes to turn the computer off. `AFTER` is shell for the time when it is off, with its disks in `$D`:
-`try debugfs,e2fsprogs-extra -R 'cat /usr/you/note' $D/a.img` shows a file there, as the one that `vis` leaves as the power goes.
+never comes to turn the computer off.
 
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'

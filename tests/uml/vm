@@ -144,10 +144,6 @@ except subprocess.TimeoutExpired:
 	print('vm: it is still on')
 print(answers(2), end='')
 if p.poll() is not None:
-	# shell that looks at what is on its disks
-	if 'AFTER' in os.environ:
-		subprocess.run(['/bin/sh', '-c', os.environ['AFTER']],
-			env=dict(os.environ, D=d))
 	for f in ext4:
 		e = subprocess.run(['/etc/e2fsck', '-fn', d + f], text=True,
 			stdout=subprocess.PIPE, stderr=subprocess.STDOUT)

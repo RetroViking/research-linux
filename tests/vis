@@ -42,37 +42,6 @@ def key(R):
 			'0a/top\\n/', '$i/x/', 'split', 'set cursorline', 'w',
 			'earlier 2', 'later 1', '/a/,/b/ d', ',x/^/ i/  /']) +
 				'\r\x1b'])()
-# as ed.hup: what is not saved lies beside its file as vis has to end
-def hangs_up(how):
-	with tempfile.TemporaryDirectory() as d:
-		open(d + '/f', 'w').write('a line\n')
-		pid, m = pty.fork()
-		if not pid:
-			os.chdir(d)
-			os.environ['HOME'] = d
-			os.execv(PROG, [PROG, 'f'])
-		fcntl.ioctl(m, termios.TIOCSWINSZ,
-			struct.pack('4H', 24, 80, 0, 0))
-		for keys in b'', b'inew ':
-			os.write(m, keys)
-			end = time.time() + 1
-			while time.time() < end:
-				if select.select([m], [], [], .1)[0]:
-					os.read(m, 65536)
-		if how:
-			os.kill(pid, how)
-		else:
-			os.close(m)
-		end = time.time() + 5
-		while not os.waitpid(pid, os.WNOHANG)[0]:
-			if time.time() > end:
-				os.kill(pid, 9)
-			time.sleep(.05)
-		try:
-			return open(d + '/f.hup').read() == 'new a line\n' \
-				and os.stat(d + '/f.hup').st_mode & 0o77 == 0
-		except OSError:
-			return False
 def session(seed):
 	R = random.Random(seed)
 	b = open(R.choice(FILES), 'rb').read()
@@ -171,8 +140,4 @@ bad = [r for r in done if r[1]]
 for seed, wrong in bad[:2]:
 	print('%d: %s: %s' % (seed, wrong, shrink(session(seed))))
 print('%d sessions, %d wrong' % (len(done), len(bad)))
-for how, what in (1, 'SIGHUP'), (15, 'SIGTERM'), (0, 'its terminal'):
-	if not hangs_up(how):
-		bad.append(what)
-		print('what was not saved is lost by', what)
 sys.exit(bad != [])

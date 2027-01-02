@@ -81,11 +81,13 @@ o -T parent -e sh -c 'setsid mupdf /usr/src/cmd/notify-send/wifi-on.png; :'; xdo
 k q
 : a restart keeps the tags, and a hidden terminal
 o -T parent -e sh -c 'mupdf /usr/src/cmd/notify-send/wifi-on.png; sleep 99'; xdo sleep .4
-: the text of the bar wakes dwm, which sees a signal only at an event
-kill -1 $p; xprop -root -f WM_NAME 8s -set WM_NAME 'a status'; xdo sleep .3
+kill -1 $p; xdo sleep .3
 k super+2
 k super+1
 k super+k
 k q
 k super+q
-kill $p; k super+j; wait $p; echo $?
+o -T song -n music -e sleep 99
+k super+2
+k super+m
+kill $p; wait $p; echo $?

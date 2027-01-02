@@ -5,8 +5,3 @@ conf='
 	XINERAMALIBS=
 	FREETYPELIBS="-lXft -lfreetype"
 '
-
-check() {
-	tests/dwm $D
-	tests/mpv $D
-}
