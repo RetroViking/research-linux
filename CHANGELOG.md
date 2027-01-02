@@ -119,6 +119,8 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **A song and a film go on where you left them, however you left** (2027-01-02). Only a closed window kept the place. A shutdown
   or a logout lost it, and where two songs had one, `mpv` took the first in the list: so Super+M played now this and now that, and
   the user could not say what was meant. Now the end of X and of the computer are as a closed window, and the last place counts.
+- **The list of songs says what they are** (2027-01-02). It had the names of files, and a folder looked like a song. Now it has the
+  title and the artist, read from each file as the player starts, and a sign before each folder, in the same list as before.
 - **The tests learn from what the user finds** (2027-01-01). It was mended, and its test got one more question, about that thing
   alone, so the user had to find the next of its kind too. Now `tests/misses` has each by its kind, the rest of the kind is
   looked for at once, and a visit begins where the most were missed. On the first evening that showed four keys that did
@@ -170,7 +172,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   others had for it. The program was not the whole cost: what stood around it went with it.
 - **One program shows films and pictures, and plays music** (2027-01-02). `nsxiv` and `cmus` did two of
   these, with lists, marks and keys of their own, in 61,195 lines of C, and the music keys reached `cmus`
-  alone. `mpv` was here for films. Now a script of 314 lines shows its pictures as a grid, where one marks some,
+  alone. `mpv` was here for films. Now a script of 343 lines shows its pictures as a grid, where one marks some,
   its own list has the songs, and `dwm` sends the music keys to the `mpv` that one looked at last. The user
   had asked for it, and heard a no at first, as Claude had counted somebody else's script, and not what would go.
 - **We count the files that a person sees, and not megabytes** (2026-12-27 to 29). Three visits had
@@ -255,11 +257,11 @@ A mended fault is no growth, unless it brought a new way to find faults.
   On the real one each picture opened as a small piece of itself, for a second, by a patch of ours, and the user saw
   it. Now `tests/film.c` runs a program there, in a window that nobody sees, and prints each change, and how much of the
   window it was: 6%, and only then the rest. `makeall` asks it of each new `mpv`.
-- **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
-  empty program, or the old source under the name of the new release. Now the next run ends as one
 - **Nothing that is open is cut off** (2027-01-02). At a logout or a shutdown all programs got their signal at once, and X with them.
   So Firefox was stopped as it wrote, and `vis` lost what was not saved. Now `dwm` asks each window to close, as Super+Q does, and
   waits until the programs have ended, and what asks back gets an answer. `vis` leaves name.hup, as v7's `ed` left ed.hup.
+- **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
+  empty program, or the old source under the name of the new release. Now the next run ends as one
   that nobody stopped, and a test proves it by some 300 cuts.
 - **A command that fails in the middle is heard** (2027-01-01). `makeall` had been cut at each moment,
   and on full disks, but no single command in it had ever failed. Where `find` did, the list of a
