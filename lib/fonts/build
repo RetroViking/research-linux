@@ -26,11 +26,11 @@ build() {
 	# for all scripts together: the CJK font's
 	python3 - $d/NotoSansLiving-Regular.ttf <<-\!
 		import struct, sys
-		f = open(sys.argv[1], "r+b")
+		f = open(sys.argv[1], 'r+b')
 		b = f.read()
-		i = b.index(b"OS/2")
-		f.seek(struct.unpack(">I", b[i + 8:i + 12])[0] + 74)
-		f.write(struct.pack(">HH", 1160, 288))
+		i = b.index(b'OS/2')
+		f.seek(struct.unpack('>I', b[i + 8:i + 12])[0] + 74)
+		f.write(struct.pack('>HH', 1160, 288))
 	!
 	for f in Free-Solid-900 Free-Regular-400 Brands-Regular-400
 	do	curl -fsSLo $d/FontAwesome$f.otf \
