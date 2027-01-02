@@ -84,8 +84,8 @@ struct l2opts {
 
 /* its management: commands, then events */
 enum { INDEXES = 3, POWER = 5, CONNECTABLE = 7, BONDABLE = 9, SSP = 0xb,
-	CLASS = 0xe, LOADKEYS = 0x12, DISCONNECT = 0x14, IOCAP = 0x18, PAIR,
-	UNPAIR = 0x1b, CONFIRM, SCAN = 0x23, NAME = 0x25, ALLOW = 0x33,
+	CLASS = 0xe, TITLE, LOADKEYS = 0x12, DISCONNECT = 0x14, IOCAP = 0x18,
+	PAIR, UNPAIR = 0x1b, CONFIRM, SCAN = 0x23, NAME = 0x25, ALLOW = 0x33,
 	DISALLOW };
 enum { DONE = 1, STATUS, ADDED = 4, REMOVED, NEWKEY = 9, ASKED = 0xf,
 	FOUND = 0x12, SCANNING };
@@ -353,6 +353,7 @@ static void
 adapter(int i)
 {
 	static const unsigned char laptop[] = { 1, 0xc };
+	char name[249 + 11] = "";       /* a long one and a short one */
 	unsigned char b[3 + 25 * LEN(devs)] = { 0, ndevs }, *p = b + 3;
 	struct dev *d;
 
@@ -368,6 +369,8 @@ adapter(int i)
 	set(SSP, 1);
 	set(IOCAP, 3);  /* neither screen nor keys, as headphones */
 	mgmt(CLASS, laptop, sizeof(laptop));
+	gethostname(name, 248);
+	mgmt(TITLE, name, sizeof(name));
 	mgmt(LOADKEYS, b, p - b);
 	for (d = devs; d < devs + ndevs; d++)
 		mgmtdev(ALLOW, d->addr, 1);
