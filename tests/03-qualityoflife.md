@@ -10,6 +10,14 @@ The doctor looks for what is broken. This one looks for what works, but only bec
 
 [CHANGELOG.md](../CHANGELOG.md), under 06, has what this has meant so far, and [REFERENCES.md](../REFERENCES.md) what moves without us, near its end.
 
+## It must live without us
+
+Nobody will always be there to mend what breaks, so the system has to want little care, and one day none. Each part is one more that can break: what has fewer parts wins, also where it does a little less. This is the user's word, of 2027-01-02:
+
+- **One rule for all programs, or none.** They had asked that programs may end in peace at a shutdown, as on Arch. What came first was a patch for `vis`, a line in its settings, and tests that played `vis`, `mpv` and Firefox. So each new program would want code of its own, and each one that goes would leave some behind. Now `dwm` asks each window, `/etc/shutdown` waits for each program, and neither knows one by its name. What ends badly even so has a fault of its own, and gets nothing from us.
+- **A small wish stays small.** Another colour is one line, and is there a minute later. Where a test has to be rewritten for it, the test had asked for what we chose, and not if the program works. Then the test goes.
+- **What is all of this directory for?** It had 12 files and 939 lines on 2026-12-22, and 71 and 12,623 on 2027-01-02. 19 recipes ask one of them at each build, so that a bad release stays out. *First* in the next visit, go through all of them. What has it found that nothing else had seen? `git log` and `misses` say so. How often had it to be mended itself, as we had changed something on purpose? Is it for one program, where one question to all would do, such as if it starts and shows something? What has found nothing goes, and so does what costs more than it finds. `git ls-files . | wc -l` goes into `log`, and falls.
+
 ## Waits
 
 - 34 settings lie both in `home/local` and in `~/local`, and somebody has to keep them the same: 145 commands from 2026-12-20 to 2027-01-01, and 127 more to compare them. Links are no cure, as what the user types into a setting would lie in a public repository. Find another.

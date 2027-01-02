@@ -18,6 +18,8 @@ for d in /bin /etc /lib /usr/include /usr/lib /usr/man/man1; do echo `ls $d | wc
 
 Megabytes count for nothing: the disk has a terabyte.
 
+**And look at what is in use, too.** A part is needless if the user never asks for what it does, or if another one here does it as well. This has taken away the most so far, and no search for unused files would have found it: `st` shows pictures by sixel, so ueberzugpp went, with 125 MB that only it wanted, and `mpv` shows pictures and plays music, so `nsxiv` and `cmus` went. So list what the system can do, as the user sees it: each key of `dwm`, each entry of `menu`, each script, each patch and each option of ours. Say when each was last used (the shell's history, and when the file was last read), and what else here could do it. *Last*, bring the user the five that would take the most along with them, each with what they would lose by it. They decide.
+
 [CHANGELOG.md](../CHANGELOG.md), under 03, has what has gone so far, and by which way.
 
 ## Waits

@@ -53,11 +53,12 @@ A new test is a new file, with the next number.
 
 ## What the user finds
 
-What the user has to point out, though a test is there for it, is a fault of that test, and the tests grow by it: in any session,
-and not only in a visit. Until 2027-01-01 the thing was mended, and its test got one more question, about that thing alone. So
-the user had to find the next of its kind too. The scripts of `/bin` were copies of those in `root/bin`, and that was in front
-of Claude six times in 13 days. The user had asked about such copies three times. One visit had written down that v7's had none,
-and another had counted 101 runs of `makeall root`, and put them under builds.
+What the user has to point out, though a test is there for it, is a fault of that test, in any session, and not only in a visit.
+The test learns by it, and does not grow: a better question takes the place of a worse one. Until 2027-01-01 the thing was
+mended, and its test got one more question, about that thing alone. So the user had to find the next of its kind too. The
+scripts of `/bin` were copies of those in `root/bin`, and that was in front of Claude six times in 13 days. The user had asked
+about such copies three times. One visit had written down that v7's had none, and another had counted 101 runs of `makeall
+root`, and put them under builds.
 
 1. **The problem counts, and not the cure that they propose.** "Should `/usr` be the repo? You have to remember to synchronise
    both" got a no, for good reasons, and the copies stayed. If their cure will not do, find one that does, or the problem goes
@@ -151,9 +152,9 @@ and give it the variables. The date of the directory says when.
 A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
 something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
 `compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
-`xdo`, `mpv`, which is for its settings, those of `lf`, `dwm` and the sound of a pause too, `dwm`, how it leaves, `card`, for whatever stands between a film and the graphics card (mesa, libva,
-ffmpeg, mpv, Firefox), and, once `uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are
-run by hand: a new look nobody can judge but you.
+`xdo`, `mpv`, which is for its settings, those of `lf` and the sound of a pause too, `card`, for whatever stands between a film
+and the graphics card (mesa, libva, ffmpeg, mpv, Firefox), and, once `uml/mklinux` has been run, `cmd` and `wifi`. Each takes a
+minute at the most. The others are run by hand: a new look nobody can judge but you.
 
 On its first day, 2027-01-01, it was given four bad builds that December had brought unseen, and it refused each: an `awk` that
 lost statements, as its makers had released it, and the `mpv`, the libva and the mesa by which films went to the processor.

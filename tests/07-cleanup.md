@@ -26,7 +26,14 @@ On 2026-12-31 there were 45, and each answered three times within 2.8 seconds. T
 
 ## The pages
 
-Read each page as somebody who has never seen this system, and then as somebody who wants to catch it in a lie: the README, STYLE.md, CHANGELOG.md, REFERENCES.md, hier(7), makeall(8), recipe(5), intro(1), environ(5), rc(8), and these tests. For each sentence:
+**First make them shorter.** Before its first word, each session of Claude's reads the README, STYLE.md, CHANGELOG.md and the user's CLAUDE.md, and a visit reads the README of the tests and its own file as well. That was 33 KB on 2026-12-22 and 105 on 2027-01-02. It costs tokens each time, and a long page is read badly. So `cat README.md STYLE.md CHANGELOG.md home/local/etc/claude/CLAUDE.md | wc -c` goes into `log`, and falls with each visit. What goes:
+
+- what stands in two places: one keeps it;
+- what one sees without the page, or what a command prints;
+- the story of a rule, where the rule says enough, as git keeps it, and the second example, where one shows it;
+- what was so for some days and is no longer, such as an entry of the changelog that a later one has overtaken.
+
+Then read each page as somebody who has never seen this system, and then as somebody who wants to catch it in a lie: the README, STYLE.md, CHANGELOG.md, REFERENCES.md, hier(7), makeall(8), recipe(5), intro(1), environ(5), rc(8), and these tests. For each sentence:
 
 - **Is it so?** Ask the system about each number, name, path and date, or v7 (`v7/ask`), or upstream. A count goes stale by itself: the lines of `rc`, the files, the packages. And when a part goes, look for its name in every page: "your session's bus" stood in hier(7) for six days after the bus.
 - **Is it so only for who knows already?** The README said that v7's `makeall` made all the commands. That is true, as those were what lay in `/usr/src/cmd`, but a reader took it for the whole system, as ours makes.

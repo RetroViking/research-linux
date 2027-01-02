@@ -69,7 +69,8 @@ of them seem to disagree, or none covers your case, the two paragraphs above dec
 7. **Join programs before you write one.** Most new work is a short shell script that joins those
    that exist. If they cannot do it, write a small program, with one job.
 8. **It must be easy.** Each task of administration is one command, or a file of a few lines. A
-   design that needs a person to remember a step is wrong.
+   design that needs a person to remember a step is wrong. So is one that needs a line for
+   each program: one rule serves all.
 
 ### How it is made
 
