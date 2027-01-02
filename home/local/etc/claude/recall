@@ -94,7 +94,7 @@ hook {
 		$0 = $0 p
 		boot = boot && p ~ /^ *$/ || /uml[^\n]*(ask|vm) [^\n|;&]*$/
 		text = substr(text, RSTART + RLENGTH)
-		if (boot || /(sh -[a-z]*c *|EDITOR=)$/)
+		if (boot || /(sh( -[a-z]+)* -[a-z]*c *|EDITOR=)$/)
 			q = "\n" own(substr(q, 2, length(q) - 2)) "\n"
 		else if (q ~ /\n/)
 			q = ""
