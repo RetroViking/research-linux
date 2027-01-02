@@ -9,14 +9,17 @@ case $1 in
 	exit;;
 */*)	: a new build, as makeall -cmp leaves it, and our files for the rest
 	n=`readlink -f $1`
-	w=${n##*/} c=${2?}
-	if [ ! -d "$n" -o ! "$w" ]
+	w=${n##*/}.$$ c=${2?}
+	if [ ! -d "$n" -o $w = .$$ ]
 	then	echo try: no directory $1 1>&2
 		exit 1
 	fi
 	shift 2
 	l=`cd $n; find * -type d -print`
-	rm -rf $d/$w
+	: its root has the number of its process, and goes once that has ended
+	for i in $d/${n##*/}.*
+	do	test -d "/proc/${i##*.}" || rm -rf $i
+	done
 	: hard links, as a program looks for its files where it lies itself
 	: but none in / itself, as a swap file with two names stays for ever
 	for i in ours $l
