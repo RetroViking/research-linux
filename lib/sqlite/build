@@ -9,6 +9,8 @@ ver='listed https://sqlite.org/download.html \
 rm=usr/include/sqlite3ext.h
 
 build() {
-	./configure --prefix=/usr --libdir=/lib --disable-shared
+	./configure \
+		--prefix=/usr --libdir=/lib \
+		--disable-shared
 	make install-lib install-headers DESTDIR=$D
 }
