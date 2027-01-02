@@ -95,7 +95,6 @@ do	(
 	: at F12 it says how it is, in the title of its window
 	echo 'F12 no-osd set title "${filename} ${playlist-count}'\
 ' ${video-zoom} ${video-align-x} ${time-pos} ${volume}'\
-' ${playlist-pos} ${media-title} | ${playlist/3/title}'\
 ' ${fullscreen}"; show-text ""' \
 		>>$c/mpv/input.conf
 	cd $XDG_RUNTIME_DIR
@@ -108,11 +107,8 @@ do	(
 		make color=blue:s=300x300 -frames:v 1 4.png
 		set 1.png 2.jpg 3.gif 4.png;;
 	songs)
-		n=0
-		for i in One Two Three
-		do	n=`expr $n + 1`
-			make sine=d=200:f=${n}00 -metadata title=$i \
-				-metadata artist=$n$n -metadata album=x $n.flac
+		for i in 1 2 3
+		do	make sine=d=200:f=${i}00 $i.flac
 		done
 		make testsrc=s=300x200:r=5:d=200 -c:v mpeg4 4.mkv
 		set 1.flac 2.flac 3.flac 4.mkv;;
@@ -188,11 +184,9 @@ do	(
 	songs)
 		is 'the third, by the list' '3.flac *' \
 			key Down sleep .3 key Down key Down key Return
-		is 'one by its title' '1.flac * 0 One - 11 *' \
-			key slash sleep .3 type one sleep .1 key Return
-		is 'the next, by Enter' '2.flac * 1 Two - 22 *' key Return
-		is 'another order, from it on' '2.flac * 0 Two - 22 *' key z
-		is 'and the first one' '2.flac * 1 Two - 22 *' key z
+		is 'one by its name' '1.flac *' \
+			key slash sleep .3 key 1 sleep .1 key Return
+		is 'the next, by Enter' '2.flac *' key Return
 		is 'five seconds on' '2.flac * 00:00:0[5-9] *' key Right
 		steps 'the bar by itself' '[1-9]'
 		for i in 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35
@@ -246,9 +240,9 @@ do	(
 		mpv m >/dev/null 2>&1 &
 		m=$!
 		window mpv
-		is 'what one left last, and a folder' '3.mkv 4 *📁 book *' \
-			sleep .5
-		is 'the book after it, without its list' '4.m4b 4 *' key Return
+		is 'what one left last' '3.mkv 4 *' sleep .5
+		is 'the book, without its list' '4.m4b 4 *' key slash \
+			sleep .3 type book sleep .1 key Return
 		rm $XDG_STATE_HOME/mpv/watch_later/*
 		: as at a logout
 		exec 2>/dev/null

@@ -120,7 +120,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   or a logout lost it, and where two songs had one, `mpv` took the first in the list: so Super+M played now this and now that, and
   the user could not say what was meant. Now the end of X and of the computer are as a closed window, and the last place counts.
 - **The list of songs says what they are** (2027-01-02). It had the names of files, and a folder looked like a song. Now it has the
-  title and the artist, read from each file as the player starts, and a sign before each folder, in the same list as before.
+  length, the title and the artist, read from each file as the player starts, and the folders stand on top, with a sign.
 - **The tests learn from what the user finds** (2027-01-01). It was mended, and its test got one more question, about that thing
   alone, so the user had to find the next of its kind too. Now `tests/misses` has each by its kind, the rest of the kind is
   looked for at once, and a visit begins where the most were missed. On the first evening that showed four keys that did
