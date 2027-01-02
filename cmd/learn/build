@@ -3,5 +3,3 @@ build() {
 	mkdir $D/usr/lib/learn
 	cp -R lib/* $D/usr/lib/learn
 }
-
-check() { tests/learn/try; }

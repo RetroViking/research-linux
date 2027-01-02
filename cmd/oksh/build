@@ -3,5 +3,3 @@ git=https://github.com/ibara/oksh
 ref='tags/oksh-*'
 static=musl
 conf='--enable-ksh --disable-curses'
-
-check() { tests/ksh $D/bin/ksh; }

@@ -1,0 +1,63 @@
+#!/bin/sh
+: 'new directory: what the system can do, it must do with the files from there'
+: 'over its own. What runs now is the judge: nobody writes down what is right'
+cd ${0%/*} || exit
+D=`readlink -f $1` bad=0
+t=`mktemp -d`
+trap 'rm -r $t; try -d ${D##*/}' 0
+trap 'exit 1' 1 2 15
+: or a fault of this root, and not of the build, would keep each release out
+f=`cd $D; find * -type f -print | sed 1q`
+if	! try $D /ours/bin/cmp -s /$f /ours$D/$f
+then	echo new: it cannot lie over the system, and so is not tried 1>&2
+	exit
+fi
+
+: what it brings or has files for, and who loads a library from there
+{	ls $D/bin $D/usr/lib
+	l=`cd $D/lib && ls | grep '\.so' | paste -s -d '|' -`
+	test "$l" &&
+	for f in /bin/*
+	do	ldd $f | grep -qE "^	($l) " && echo ${f##*/}
+	done
+} 2>/dev/null | sort -u | while read -r f
+do	: not a script, which could turn the computer off
+	readelf -h /bin/$f >/dev/null 2>&1 &&
+	! cmp -s /bin/$f $D/bin/$f && echo $f
+done >$t/names
+
+: twice, as one that was slow for a moment has lost nothing
+cp $t/names $t/ask
+for i in 1 2
+do	./alive `cat $t/ask` | sort >$t/old
+	try $D $PWD/alive `cat $t/ask` | sort >$t/new
+	comm -23 $t/old $t/new >$t/lost
+	sed 's/ .*//' $t/lost | sort -u >$t/ask
+done
+sed 's/^/no longer: /' $t/lost
+test -s $t/lost && bad=1
+
+: a film goes on without the card, so nobody would hear of it
+./card >$t/old
+try $D $PWD/card | grep -vxFf $t/old && bad=1
+
+: of these, what was true once takes long to make: a judge, and a kernel
+say() {
+	"$@" >$t/new 2>&1 && return
+	tail -20 $t/new
+	bad=1
+}
+: a wrong answer is seen by nobody either
+if [ -s $t/names -a -d compare/gnu ]
+then	say try $D $PWD/compare/commands `cat $t/names`
+fi
+: whoever cannot start the computer, or makeall, cannot go back
+ls $D/etc $D/usr/lib/build 2>/dev/null >>$t/names
+if	ls $D/etc 2>/dev/null | grep -q . ||
+	grep -qwFf $t/names /etc/rc /etc/shutdown ../makeall ../cmake
+then	test -x uml/linux && say uml/ask -n $D off
+	WITH="try $D"
+	export WITH
+	say compare/makeall -
+fi
+exit $bad

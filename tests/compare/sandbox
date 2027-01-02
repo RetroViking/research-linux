@@ -218,6 +218,10 @@ install: ga
 	echo hier
 	!
 	sed s/hier/alpine/ $S/tests/hier >$S/tests/alpine
+	cat >$S/tests/new <<-\!
+	#!/bin/sh
+	test ! -f $1/bin/wrong
+	!
 	chmod 755 $S/tests/*
 	cd $S
 	printf '%s\n' src files files.new version parts time unsent old bad \

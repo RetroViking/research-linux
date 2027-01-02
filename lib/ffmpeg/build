@@ -45,5 +45,3 @@ build() {
 	page ffmpeg-all.1 ffprobe.1
 	ln -s ffmpeg-all.1 $D/usr/man/man1/ffmpeg.1
 }
-
-check() { tests/card $D; }

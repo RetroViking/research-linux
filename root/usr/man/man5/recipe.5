@@ -121,14 +121,6 @@ It installs into $D, where the directories of
 .IR hier (7)
 for commands, libraries, the tools of builds and pages are there already:
 cp xclip $D/bin
-.TP
-check()
-asks the new program, which is in $D, before it takes the place of the old one:
-check() { tests/less $D/bin/less; }
-It runs in /usr/src, with the commands of a login.
-If one of its commands fails, the package does, and the old program stays.
-Make it ask what has gone wrong once, or what nobody would see at once.
-It should need no network, and no more than a minute.
 .SH "WHAT VER CAN USE"
 .TP
 latest \fIpage name\fP
@@ -187,7 +179,6 @@ They are named as programs would ask for them, from the directory where the comp
 Many are apart for their makers' sake, as musl's bits/stat.h, which sys/stat.h alone asks for,
 because it is not the same for each processor.
 Name only those that no program should ask for.
-/usr/src/tests/headers finds them.
 .SH "WHAT ONE PACKAGE ALONE NEEDS"
 is in its recipe, and
 .I makeall

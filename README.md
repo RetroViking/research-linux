@@ -229,12 +229,11 @@ goes.
 | **GNU's tools** | GCC, binutils and `make` build the system, and the kernel refuses another `make`. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
 | **Python** | Meson, which builds many of the libraries, is a Python program. So are `yt-dlp`, `films`, which shows your films to a television, `rmail`, which reads the letters that come from the internet, and scripts that the builds of mesa, GLib and libX11 run. |
 | **Programs that come already built** | Firefox and Node take too long to build on this computer. Void Linux builds Firefox for musl, and we take it from there. Node and `lf` come from their developers: `lf` needs Go's compiler, which is far larger than it. Of Claude Code there is no source. |
-| **`makeall` needs you there** | It is meant to run at night, alone. Since January 2027 it tries what it has built before it installs it, where a script can judge that. But each test still finds a fault in it or in what it builds: it has 282 lines, and its `cmake` 843, where v7's had 42 and 144, and it joins some 90 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
+| **`makeall` needs you there** | It is meant to run at night, alone. Since January 2027 it tries what it has built before it installs it. But each test still finds a fault in it or in what it builds: it has 282 lines, and its `cmake` 843, where v7's had 42 and 144, and it joins some 90 packages. Each new one brings something that the others did not have. So run it while you can see what it says. |
 
 ## Where we go
 
-A goal of years. Each bloat tour, test 04, brings it nearer by a step, and `tests/libs` says how far it
-is.
+A goal of years. Each bloat tour, test 04, brings it nearer by a step.
 
 **Fewer files.** The measure is a person, and not the disk: to see a directory whole with `ls`, and
 not to scroll. So one library of 5 MB is better than 28 that make 5 MB together. Beside its sources
@@ -357,15 +356,15 @@ There are three kinds of programs:
    [hier(7)](root/usr/man/man7/hier.7), says if it belongs in `/bin` or in `/etc`.
 3. **Build it, and install nothing**: `makeall -cmp <name>`. It names each file that the package
    would bring, and the directory where all of them are now. Delete with `rm`, in the recipe, those
-   that nobody here needs.
+   that nobody here needs. `try /usr/src/tmp.<name> <name>` runs it from there.
 4. **Install an older release**, in `/usr/src`. `./cmake -n cmd/<name>` prints the newest one, and
    shows how to write it, as `2.5.2` or `refs/tags/v34`. `./cmake cmd/<name> <version>` builds the
    older one, and installs it. If the program has no releases, name an older commit, by its whole
    number.
 5. **Try it**, as you will use it. A program can build without an error, and not start: `quark`
    asked for a user that is not here. The next sections say how to change its source. To build it
-   again, run `./cmake cmd/<name>`. What a script can try of it goes into `check()`, in the recipe:
-   then `makeall` asks it of each new release, and keeps the old one if the answer is wrong.
+   again, run `./cmake cmd/<name>`. From now on `makeall` starts each new release, types to it, and
+   keeps the old one if something is lost: you have to write nothing for that.
 6. **Run `makeall <name>`**, which updates it to the newest, and moves your changes there. Only then
    is the recipe finished: that of `nroff` built its first release well, and failed at the next one.
    Try the program again.

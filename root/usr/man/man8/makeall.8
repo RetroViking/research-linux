@@ -131,6 +131,7 @@ the package's directory, and a version, if that is not the installed one.
 \-t is for a turn: the package keeps its time, and what
 .B \-b
 goes back to.
+\-f asks nothing of a new build, where what it loses is meant to go.
 It looks at no other package: only
 .I makeall
 knows what needs one that you remove, and what holds a copy of one that you build.
@@ -197,13 +198,23 @@ But if the system cannot start without it, as /etc/init,
 only take its line out of the \fIfiles\fP of that package, so that it is never missing.
 .TP
 Asks it
-what the recipe's check() says, as
-.IR recipe (5)
-has it: so random keys go to a new vis before you type any.
-If it fails, the old one stays, and the new one is in $D,
-to be looked at, until the next
+whether the system can still do what it does now, with the new files in the place of the old ones:
+/usr/src/tests/new.
+It starts each new program, and each that loads a new library, and types at random to it.
+It asks the core commands, and the graphics card,
+and where a new command could stop the computer or
+.I makeall
+itself, it starts a copy of the system, and lets
+.I makeall
+work there.
+No recipe says anything for this, as the system that runs is the judge.
+If something is lost, the old one stays, and the new one is in $D.
+There
+.IR try (1)
+runs it, until the next
 .I makeall
 clears it.
+If the loss is meant, ./cmake \-f cmd/\fIname\fP installs it without a question.
 .TP
 Installs it
 Each file goes into place by a rename, so that a running program keeps its old copy.

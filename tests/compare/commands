@@ -1,4 +1,5 @@
 #!/bin/python3 -I
+# commands [name ...]: only the questions with one of these commands in them
 # what POSIX leaves open is not asked: each generator says what it avoids
 import os, random, re, shutil, signal, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -736,24 +737,24 @@ try:
 		make()
 	if not os.path.isfile(G + '/awk'):
 		gawk()
-	know = {g.__name__: g for g in V7 + ALL}
-	want = [know.get(c) or sys.exit(c + ': not here. These are: ' +
-		' '.join(know))
-		for c in sys.argv[1:] or know]
-	# not everybody has a disk with v7 on it
-	if subprocess.run([here + '/../v7/ask'], stderr=subprocess.DEVNULL,
-			stdout=subprocess.DEVNULL).returncode:
-		print('not asked, without v7:', *(g.__name__ for g in want
-			if g in V7))
-		want = [g for g in want if g not in V7]
+	names = set(sys.argv[1:])
+	def wanted(c):
+		return not names or names & set(re.findall(r'[\w.-]+', c))
 	# all of v7's in one boot, beside the others
-	old = [g() + ('C',) for g in V7 if g in want
-		for _ in range(N if g in (ed, ways) else N // 5)]
+	old = [(f, c, 'C') for g in V7
+		for f, c in (g() for _ in range(N if g in (ed, ways)
+			else N // 5)) if wanted(c)]
+	# not everybody has a disk with v7 on it
+	if old and subprocess.run([here + '/../v7/ask'],
+			stderr=subprocess.DEVNULL,
+			stdout=subprocess.DEVNULL).returncode:
+		print('not asked, without v7:', len(old))
+		old = []
 	with ThreadPoolExecutor() as e:
 		judge = e.submit(v7, old) if old else None
-		for g in want:
-			for _ in range(0 if g in V7 else N):
-				f, c = g()
+		for g in ALL:
+			for f, c in filter(lambda q: wanted(q[1]),
+					(g() for _ in range(N))):
 				lc = 'C'
 				# letters of several bytes,
 				# in the text and the patterns alone

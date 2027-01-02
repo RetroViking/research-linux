@@ -37,9 +37,3 @@ build() {
 	cp doc/docbook/*.5 $D/usr/man/man5
 	cp doc/docbook/wpa_supplicant.8 doc/docbook/wpa_cli.8 $D/usr/man/man8
 }
-
-check() {
-	if [ -x tests/uml/ap ]
-	then	WIFI=$D tests/wifi
-	fi
-}

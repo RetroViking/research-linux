@@ -53,8 +53,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   sources lie there again, and not the text that somebody had printed once.
 - **One can learn C here, and look it up** (2027-01-01). The manual had commands alone. Now `learn C` has
   v7's 57 lessons, put into the C of today, and sections 2 and 3 have 88 pages, v7's text made true for our
-  kernel and our library. The test types the very program that each lesson shows as right, and holds each page
-  against the headers.
+  kernel and our library. Each program that a lesson shows was typed and run, and each page is held against the headers.
 - **v7 itself says what v7 did** (2027-01-01). GNU's commands judged most of ours, also where v7 had it
   otherwise. Now v7 is asked in the forms that it alone has, all in one boot. On the first day `date`, `grep`,
   `uniq`, `wc` and four more were not as v7's.
@@ -75,10 +74,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
   it. This is Plan 9's plumber, and oasis has one too. The first ash, from which our `sh` comes, had
   no history of commands for the same reason: Kenneth Almquist, its author, wanted that in the
   terminal driver, where every program would have it.
-- **A new program is tried before it is installed** (2027-01-01). Our tests were there, and their page said "run it
-  after each release", so somebody had to remember it, and in December four bad builds were in use for days. Alpine, Void
-  and Chimera have a `check()` in each recipe. Now ours have it too: `makeall` asks it of each new build, and keeps the
-  old one if the answer is wrong. The four of December, given to it again, were all refused.
+- **One question tries every new build before it is installed** (2027-01-01 and 02). Our tests were there, and their page said
+  "run it after each release", so somebody had to remember it, and in December four bad builds were in use for days. First 19
+  recipes got a test each, as Alpine's have. A day later `tests/new` took their place. It lays the new files over the system,
+  and sees if it still does what it does now: no recipe says a word, and nothing is rewritten because you want another colour.
 - **Sound, headphones and messages, without a desktop** (2026-12-25 to 27). PipeWire, WirePlumber,
   BlueZ, `dunst` and the bus of D-Bus did it. Now OpenBSD's `sndiod` does, with `btd`, 1,700 lines
   after a program of FreeBSD's, and `notify-send`, 560. The two BSDs had shown that it needs no
@@ -249,14 +248,6 @@ A mended fault is no growth, unless it brought a new way to find faults.
 
 ## 06: sound
 
-- **A player is used before it is given** (2027-01-02). The new `mpv` had been read, timed and photographed. In
-  its first hour the user saw each picture jump before the next one came, the wheel turn the volume up, and no
-  key go down the list of songs. Now `tests/mpv` presses the keys, turns the wheel and drags, and counts how often
-  the screen changes from one picture to the next: once. `makeall` asks it of each new release.
-- **What only the graphics card shows is filmed** (2027-01-02). The hidden screen has no card, and there all was well.
-  On the real one each picture opened as a small piece of itself, for a second, by a patch of ours, and the user saw
-  it. Now `tests/film.c` runs a program there, in a window that nobody sees, and prints each change, and how much of the
-  window it was: 6%, and only then the rest. `makeall` asks it of each new `mpv`.
 - **Each program gets time to end** (2027-01-02). At a shutdown all had two seconds, and at a logout none. Now `dwm` asks each
   window to close, and `/etc/shutdown` waits until all have ended, half a minute at most, as systemd does. The first form had
   a patch and tests for single programs: the user took them out, as one rule serves all.
@@ -274,8 +265,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   that all was done, and a power cut some seconds later lost both the file and its copy.
 - **What fails says so** (since 2026-12-22). The worst faults had made no noise: for five days `mpv`
   heard no letter outside ASCII, and a script said "Done" and made no file. Now `makeall` names each
-  program that no longer starts, a login whose X fails says why and leaves a shell, and `tests/vain`
-  shows what a program looks for and does not find.
+  program that no longer starts, and a login whose X fails says why and leaves a shell.
 - **A disk says that it begins to fail** (2027-01-01). It counts its own faults, and nobody read them, but a test, now
   and then. `hdparm`, 7,765 lines, was here to keep its heads from parking. Now `disk`, 60 lines, does both as the
   disk comes, and what it finds stands above the login.
@@ -288,11 +278,11 @@ A mended fault is no growth, unless it brought a new way to find faults.
   card as each of the two does, in a fifth of a second, and names the one that does not get it.
 - **A program stops at its first wrong access to memory** (2026-12-31). A test had to know the right
   answer, and what went well by chance passed all of them. `tests/checked` is a compiler that needs no
-  answer, and nearly every test takes what it makes. In its first hour `find`, `awk` and `less` had a
+  answer, as any input will do. In its first hour `find`, `awk` and `less` had a
   fault each that no question had shown: `less` could open a file at line 924.
-- **We ask how long it takes, too** (2026-12-31). All our questions were short. `tests/compare/speed` gives
-  each command four times as much, and names what needs sixteen times as long: `sed` took a minute for a
-  line of 232 KB, and takes 11 ms now, because a string there knows its length. Then it names what takes
+- **We ask how long it takes, too** (2026-12-31). All our questions were short. Then each command got
+  four times as much, and what needs sixteen times as long for it was named: `sed` took a minute for a
+  line of 232 KB, and takes 11 ms now, because a string there knows its length. So was what takes
   three times as long as GNU's. `sort -n` took 4.8 seconds for 250,000 numbers, and takes 0.4: it compares
   their digits, as v7's did, which also ended wrong answers for long ones.
 

@@ -4,7 +4,7 @@ calls it finds it there
 A second Firefox gives its address to the first by D-Bus alone, through GLib:
 without a bus it waited five seconds, and said that Firefox was not responding.
 GLib can speak to another program without a bus too, once both know where: that
-is $XDG_RUNTIME_DIR, by the name. tests/firefox tries it.
+is $XDG_RUNTIME_DIR, by the name. tests/new starts a second one.
 
 diff --git a/gio/gdbusnameowning.c b/gio/gdbusnameowning.c
 index 277515f..ab74991 100644

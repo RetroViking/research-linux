@@ -39,5 +39,3 @@ build() {
 	ln -s $S/$P/*.1 $D/usr/man/man1
 	ln -s $S/$P/*.7 $D/usr/man/man7
 }
-
-check() { OURS=$D/bin tests/compare/commands roff; }

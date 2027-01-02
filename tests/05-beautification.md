@@ -82,7 +82,13 @@ What takes the place of a function:
 
 - **Which shell a script really plays**, the shells say. `jsh -n` refuses what Korn added. v7's own shell refuses more: of twenty scripts written as v7's, ten weren't, and `jsh` had passed them all: `${1:-x}`, `${1%%:*}`, `read -r`, `~`, `set -f`, `[!.]`, `printf`, a blank in `${1+-d $1}`, `read` taking two blanks for two separators.
 - **The old and the new, with stand-ins** (`compare/script`, `compare/makeall`): what fails without a word shows as a difference. A stand-in must fail where the real program does, or it hides what `set -e` will do.
-- **Where only the layout and the comments change**, `compare/layout` proves it, in a recipe word by word. bash's `declare -f` prints a function as the shell parsed it: it proved `install`, which nothing here could run then.
+- **Where only the layout and the comments change**, bash proves it, as its `declare -f` prints a function as the shell parsed it: it proved `install`, which nothing here could run then. In a recipe, the lists of `conf` and `rm` are words, and want a look of their own:
+
+  ```
+  for i in old new
+  do	{ echo 'f() {'; cat $i; echo; echo '}'; echo declare -f; } | bash | grep -Ev '^ *: ([^$"]|[$"][^{$]|$)' >/tmp/$i
+  done; diff /tmp/old /tmp/new
+  ```
 - **Then read what was written, all the same.** Four mistakes passed every check, and only reading found them: a variable that `install` already used for the disk, `expr` answering 0 under `set -e`, a line broken inside `${n% *}`, and a stand-in that could not fail.
 - **An address**, asked by the old form and by the new one, side by side: seconds, and no build.
 - **A program that changes a state**, as `stty`: the old and the new get the same words, each on a terminal of its own that begins with the same random modes, and then the modes are compared too, not only what was printed. 12,000 in half a minute, as eight can wait side by side.
@@ -106,7 +112,7 @@ What takes the place of a function:
 - An address, and the text of a file that a recipe writes, may be over 80 columns.
 - st's transparency and dwm's tray, at the user's word: nothing here uses them today.
 - Options that turn off a library that is not here, but could come for another package (curl's brotli, imlib2's formats): libinput once found vis's Lua, and wanted it.
-- The 20 lines that `v7/ask` and `uml/ask` share: a module for both would be longer. So with the tests: seven of them hold a terminal by `pty`, each in a few lines of its own. Four started an Xvfb so too, until 2026-12-31: `tests/hidden` came for what Claude types by hand, and two of them use it.
+- The 20 lines that `v7/ask` and `uml/ask` share: a module for both would be longer. So with the tests: four of them hold a terminal by `pty`, each in a few lines of its own.
 - `htoprc`, which htop writes itself.
 - `ch`'s arithmetic. sndioctl adds and subtracts by itself, and would need no lock, but then the steps fall between whole percents.
 - `--localstatedir` and `--runstatedir` in `std`: no package here uses either any more. They are two of the row that puts GNU's tree onto ours.

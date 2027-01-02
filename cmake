@@ -309,7 +309,6 @@ save() {
 
 git= ref= url= ver= conf= static= rm= skip= tar=
 build() { std; }
-check() { :; }
 # one that git pull took away has none
 case $opt in
 -d)	;;
@@ -693,14 +692,14 @@ then	(cd $D; find . ! -name . -print | sed s/.// | sort) >files.new
 	case $s in ?*) doas chmod u+s $s; esac
 fi
 case $opt in
--[br])	;;
-*)	# the new one is asked before it takes the place of the old
+-[bfr])	;;
+*)	# can the system do with it what it does now
 	# as after a login, and with a full share of the processor
 	# or what is slow would pass for what hangs
-	trap 'rm -r $N
-		echo "$p: fails its check, and is in $D, not installed" 1>&2' 0
+	trap 'rm -r $N files.new
+		echo "$p: not installed, but left in $D" 1>&2' 0
 	echo 0 2>/dev/null >/proc/self/autogroup || :
-	(cd $S; unset CC LC_ALL MAKEFLAGS; PATH=/bin; check)
+	(cd $S; unset CC LC_ALL MAKEFLAGS; PATH=/bin; tests/new $D)
 	trap 'doas rm -rf $D $N' 0
 esac
 

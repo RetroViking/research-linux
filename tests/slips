@@ -12,7 +12,7 @@
 ^dash( |$)	command -v dash	dash is sh here: sh -n f, sh f
 ^gh( [a-z]|$)	command -v gh	no gh: curl https://api.github.com/..., with the password that git credential fill gives
 ^jq( [^=]|$)	command -v jq	no jq: python3 -I -c, with json
-^ip( [a-z-]|$)	command -v ip	no ip: ifconfig shows the interfaces and their addresses, /proc/net/route the routes, and tests/uml/veth makes a cable of two cards
+^ip( [a-z-]|$)	command -v ip	no ip: ifconfig shows the interfaces and their addresses, /proc/net/route the routes
 ^(tput|tset|reset|clear)( [a-z]|$)	command -v tput || command -v reset || command -v clear	not here: printf of the escape sequence itself, as ESC c for reset
 ^awk .*print[^;}\001]* > [^ ;}]+ [?]	awk 'BEGIN { print 2 > 1 ? 3 : 4 }'	in a print, awk takes > for a file: the test goes into ( )
 ^cat -[a-zA-Z]*[AbenstvET]	cat -n f	cat has only -u: pr -tn numbers lines, sed -n l shows what hides
@@ -35,7 +35,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^timeout [-0-9$]	timeout 1 true	no timeout: the shell tool has its own; or cmd & p=$!; sleep N; kill $p
 [^"]/dev/std(in|out|err)	test -e /dev/stdin	no /dev/stdin, stdout or stderr: -, or /proc/self/fd/0, 1 and 2
 ^du -[a-zA-Z]*[mcb]	du -m f	du has no -m, -c or -b: du -sk, du -sh
-^(perl|strace|gdb|ss|netstat|lsof|script|gawk)( [^=]|$)	command -v perl || command -v strace || command -v ss	not here: awk for perl and gawk, /proc/net/tcp and /proc/PID/fd for ss and lsof, pty of python3 for script, tests/vain for strace; try gdb runs Alpine's, and so any other
+^(perl|strace|gdb|ss|netstat|lsof|script|gawk)( [^=]|$)	command -v perl || command -v strace || command -v ss	not here: awk for perl and gawk, /proc/net/tcp and /proc/PID/fd for ss and lsof, pty of python3 for script, for strace, see tests/06-doctor.md; try gdb runs Alpine's, and so any other
 ^/bin/sleep [0-9]*[.][0-9]	/bin/sleep 0.1	the system's sleep, which scripts run, takes whole seconds: xdo sleep .1, or in bash read -rt .1 <> <(:)
 ^/bin/grep (-[^ ]+ )*-[a-zA-Z]*[ABCPamorz]	/bin/grep -o a f	the system's grep, which doas, xargs, -exec and scripts run, has no -r -o -a -m -A -B -C -P: /usr/lib/build/grep has
 \nXvfb .* !~ -(auth|help|s|xkbdir)( |$)	test ! -f /usr/src/tests/hidden # `Xvfb :1`	. /usr/src/tests/hidden, first in the command, gives the rest of it a screen that nobody sees, a home of its own and no sound, and ends them with it; shot FILE is a picture
@@ -58,7 +58,7 @@ v7.*ask .*\001 *(head|cut|paste|xargs|printf|env|id|seq|which)([^a-z]|$)	tar -tf
 ^/bin/find .* -(maxdepth|mindepth|not|or|and|delete|empty|printf|iname|mmin|quit)( |$)	/bin/find f -maxdepth 0	the system's find, which doas and scripts run, has no -maxdepth, -not, -empty, -delete, -iname, -printf or -quit: ! -name, -prune, -exec rm
 ^/bin/find .* !~ -(print|exec|ok)	/bin/find f -name f | grep -q f	the system's find, which doas and scripts run, prints nothing without -print, as v7's, though /usr/lib/build/find does
 ^/bin/find .* -size [+-]?[0-9]+[bkMGw]	/bin/find f -size +1k	the system's find, which doas and scripts run, counts -size in blocks of 512 bytes, or in bytes with c: +14 is above 7k
-^sh (-[a-z]+ )*[^ ]*tests/(cmd|compare/(commands|cuts|shells)|uml/(ask|install|vm)|v7/ask|learn/try|firefox|headers|libs|mail|mtpfs|pages|reruns|vis)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
+^sh (-[a-z]+ )*[^ ]*tests/(alive|answers|compare/(commands|cuts|shells)|pages|reruns|said|uml/(ask|install|vm)|v7/ask)( |$)	sh -n /usr/src/tests/compare/cuts	this test is Python: run it by its name, without sh
 ^[a-zA-Z_][a-zA-Z0-9_]*[-+.:@][^ ]*\002	sh -c 'c++() { :; }'	dash takes no function with a + - or . in its name, as c++ or notify-send: a stand-in for such a command is a script of that name, in a directory that PATH has first
 ^tail (-[^ ]+ )*-[a-zA-Z]*[qvsF]	tail -q f	tail has only -f, -c, -m, -n and -r, and takes no -q: one tail for each file
 ^(mke2fs|mkfs[.]ext[234])( |$)	command -v mke2fs	not here: tests/uml/mke2fs makes an ext4 for the trials, and /etc/mkfs.fat a FAT
