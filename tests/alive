@@ -2,7 +2,7 @@
 # alive program ...: starts each without a word, on a terminal and a screen that
 # nobody sees, types at random to what stays, and prints what it can do, a line
 # for each thing: one that is gone is what it has lost
-import glob, os, pty, random, select, subprocess, sys, tempfile, time
+import glob, os, pty, random, select, signal, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 # SECS of keys, by the chance that SEED gives
@@ -44,12 +44,16 @@ if sys.argv[1:2] != ['-in']:
 			print(said, end='', flush=True)
 	sys.exit()
 
+# whatever hangs: makeall waits for the answer
+signal.alarm(60)
 p, h = sys.argv[2], tempfile.mkdtemp()
 os.chdir(h)
 r, w = os.pipe()
 subprocess.Popen(['Xvfb', '-displayfd', str(w), '-screen', '0', '1366x768x24',
 	'-crtcs', '1@1366x768', '-noreset'], pass_fds=[w],
 	stderr=subprocess.DEVNULL)
+# or a server that does not start would never end the read
+os.close(w)
 env = {'USER': os.environ['USER'], 'PATH': '/bin', 'SHELL': '/bin/sh',
 	'TERM': 'st-256color', 'LANG': 'en_US.UTF-8', 'HOME': h,
 	'DISPLAY': ':' + os.read(r, 9).decode().strip(),
