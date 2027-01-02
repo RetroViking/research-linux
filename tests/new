@@ -4,7 +4,7 @@
 cd ${0%/*} || exit
 D=`readlink -f $1` bad=0
 t=`mktemp -d`
-trap 'rm -r $t; try -d ${D##*/}' 0
+trap 'rm -rf $t $XDG_CACHE_HOME/try/${D##*/}.*' 0
 trap 'exit 1' 1 2 15
 : or a fault of this root, and not of the build, would keep each release out
 f=`cd $D; find * -type f -print | sed 1q`

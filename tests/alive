@@ -2,7 +2,7 @@
 # alive program ...: starts each without a word, on a terminal and a screen that
 # nobody sees, types at random to what stays, and prints what it can do, a line
 # for each thing: one that is gone is what it has lost
-import os, pty, random, select, subprocess, sys, tempfile, time
+import glob, os, pty, random, select, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 # SECS of keys, by the chance that SEED gives
@@ -38,12 +38,30 @@ def alone(p):
 		os.environ['USER'], SECS, SEED, p], text=True,
 		stdin=subprocess.DEVNULL, stdout=subprocess.PIPE).stdout
 
+if sys.argv[1:2] != ['-in']:
+	with ThreadPoolExecutor(4) as e:
+		for said in e.map(alone, sys.argv[1:]):
+			print(said, end='', flush=True)
+	sys.exit()
+
+p, h = sys.argv[2], tempfile.mkdtemp()
+os.chdir(h)
+r, w = os.pipe()
+subprocess.Popen(['Xvfb', '-displayfd', str(w), '-screen', '0', '1366x768x24',
+	'-crtcs', '1@1366x768', '-noreset'], pass_fds=[w],
+	stderr=subprocess.DEVNULL)
+env = {'USER': os.environ['USER'], 'PATH': '/bin', 'SHELL': '/bin/sh',
+	'TERM': 'st-256color', 'LANG': 'en_US.UTF-8', 'HOME': h,
+	'DISPLAY': ':' + os.read(r, 9).decode().strip(),
+	**{'XDG_%s' % x: h for x in ('RUNTIME_DIR', 'CONFIG_HOME',
+		'CACHE_HOME', 'DATA_HOME', 'STATE_HOME')}}
+
 class Run:
 	def __init__(self):
 		self.said, self.end = b'', None
 		self.pid, self.fd = pty.fork()
 		if not self.pid:
-			os.execve(path, [path], env)
+			os.execve('/bin/' + p, [p], env)
 	# reads what it says, for so many seconds, or until it has ended
 	def wait(self, secs, enough=lambda: False):
 		until = time.time() + secs
@@ -58,23 +76,38 @@ class Run:
 				self.end = os.waitstatus_to_exitcode(how)
 	def killed(self):
 		return self.end is not None and self.end < 0
-	def state(self):
-		with open('/proc/%d/stat' % self.pid) as f:
-			return f.read().rsplit(')', 1)[1].split()[0]
 
 # is there anything on the screen
 def seen():
-	return x and any(b > 64 for b in subprocess.run(['ffmpeg', '-nostdin',
-		'-v', 'error', '-f', 'x11grab', '-draw_mouse', '0', '-i',
+	return any(b > 64 for b in subprocess.run(['ffmpeg', '-nostdin', '-v',
+		'error', '-f', 'x11grab', '-draw_mouse', '0', '-i',
 		env['DISPLAY'], '-frames:v', '1', '-pix_fmt', 'gray', '-f',
 		'rawvideo', '-'], stdout=subprocess.PIPE).stdout)
+def state(pid):
+	with open('/proc/%s/stat' % pid) as f:
+		return f.read().rsplit(')', 1)[1].split()[0]
+# there is, or all have been asleep for two seconds, and so no more will come
+woke = looked = time.time()
+def settled():
+	global woke, looked
+	for d in glob.glob('/proc/[0-9]*'):
+		try:
+			if d[6:] != str(os.getpid()) and state(d[6:]) in 'RD':
+				woke = time.time()
+		except OSError:
+			pass
+	if time.time() - looked > .3:
+		if seen():
+			return True
+		looked = time.time()
+	return time.time() - woke > 2
 
 KEYS = [chr(c) for c in range(32, 127)] + ['\x1b[A', '\x1b[B', '\x1b[C',
 	'\x1b[D', '\x1b[5~', '\x1b[6~', '\r', '\r', '\r', '\x1b', '\x1b', '\t',
 	'\x7f', 'é', '漢'] + [chr(c) for c in range(1, 27) if c not in (3, 26)]
 # again where it has ended by one: it may not die, nor hang
-def bears_keys():
-	R, until, r = random.Random(int(SEED)), time.time() + float(SECS), one
+def bears_keys(r):
+	R, until = random.Random(int(SEED)), time.time() + float(SECS)
 	while time.time() < until:
 		if r.end is not None:
 			r = Run()
@@ -89,40 +122,20 @@ def bears_keys():
 	# a long sum is no fault, if Ctrl+C ends it
 	if r.end is None:
 		os.write(r.fd, b'\3')
-		r.wait(3, lambda: r.state() != 'R')
+		r.wait(3, lambda: state(r.pid) != 'R')
 	if r.end is None:
-		return r.state() != 'R'
+		return state(r.pid) != 'R'
 	return r.end >= 0 or r.end == -2
 
-if sys.argv[1:2] != ['-in']:
-	with ThreadPoolExecutor(4) as e:
-		for said in e.map(alone, sys.argv[1:]):
-			print(said, end='', flush=True)
-	sys.exit()
-
-p, h = sys.argv[2], tempfile.mkdtemp()
-path = '/bin/' + p
-os.chdir(h)
-env = {'USER': os.environ['USER'], 'PATH': '/bin', 'SHELL': '/bin/sh',
-	'TERM': 'st-256color', 'LANG': 'en_US.UTF-8', 'HOME': h,
-	**{'XDG_%s' % x: h for x in ('RUNTIME_DIR', 'CONFIG_HOME',
-		'CACHE_HOME', 'DATA_HOME', 'STATE_HOME')}}
-x = 'libX11' in subprocess.run(['ldd', path], capture_output=True,
-	text=True).stdout
-if x:
-	r, w = os.pipe()
-	subprocess.Popen(['Xvfb', '-displayfd', str(w), '-screen', '0',
-		'1366x768x24', '-crtcs', '1@1366x768', '-noreset'],
-		pass_fds=[w], stderr=subprocess.DEVNULL)
-	env['DISPLAY'] = ':' + os.read(r, 9).decode().strip()
 one = Run()
-one.wait(15 if x else 1, seen)
-shows = seen() or one.said.strip()
+one.wait(20, settled)
 one.wait(.5)
 # 127 is what musl ends it with for want of a library
 if not one.killed() and one.end != 127:
 	print(p, 'starts')
-if shows:
+if one.said.strip():
+	print(p, 'says something')
+if seen():
 	print(p, 'shows something')
 if one.end is None:
 	print(p, 'stays')
@@ -130,5 +143,5 @@ if one.end is None:
 	two.wait(2)
 	if two.end == 0:
 		print(p, 'ends well where it runs already')
-	if bears_keys():
+	if bears_keys(one):
 		print(p, 'bears any keys')
