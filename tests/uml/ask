@@ -32,6 +32,11 @@ def fill(r):
 		if f.is_symlink() or f.stat().st_size < 3e6 and \
 				b'ld-musl' not in open(f, 'rb').read(4096):
 			shutil.copy2(f, r + 'bin', follow_symlinks=False)
+	# wpa_supplicant is not static: what it asks for, and its loader
+	for f in {l for l in subprocess.check_output(['ldd',
+			'/etc/wpa_supplicant'], text=True).split()
+			if l.startswith('/lib/')}:
+		shutil.copy2(f, r + 'lib')
 
 def said(t):
 	return out[t].decode('utf8', 'replace').replace('\r', '')
