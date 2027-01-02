@@ -265,8 +265,8 @@ never comes to turn the computer off.
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
 ```
-`boot`, in that home, is that of `tests`. It misses the Wi-Fi, Bluetooth, the graphics card, Firefox and a
-driver for GLX there, and should miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before
+`boot`, in that home, is that of `tests`. It misses the Wi-Fi, Bluetooth, the graphics card and a driver for
+GLX there, and should miss nothing else. `-n` is as for `ask`. `SETUP` holds shell that changes the copies before
 they become disks, `$R` the root and `$H` the home: `SETUP='rm $R/bin/dwm'` shows what a login does without it. `KERNEL` is
 another kernel than `/boot/linux`, and `MEM` the megabytes, 900 unless you say: with 5000, `swiotlb` is at work. The first
 time, `try` gets it QEMU. It has no GPU: what mesa draws is seen on the real one alone. Do not run it beside `uml/install`:

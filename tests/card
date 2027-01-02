@@ -29,6 +29,7 @@ case `mpv --no-config --vo=help
 esac
 # by EGL, and the file of the card
 g=/usr/lib/firefox/gfxtest
+test -x $g || exit $bad
 if	! limit $g glx -f 1 | grep -qx EGL ||
 	! limit $g vaapi -d /dev/dri/renderD128 | grep -qx TRUE
 then	echo no graphics card for Firefox
