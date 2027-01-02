@@ -55,7 +55,13 @@ vis.events.subscribe(vis.events.WIN_HIGHLIGHT, function()
 	io.flush()
 end)
 
-vis.events.subscribe(vis.events.WIN_OPEN, function()
+vis.events.subscribe(vis.events.WIN_OPEN, function(win)
+	-- as ed's ed.hup: what was not saved as its terminal closed
+	local f = win.file.path and io.open(win.file.path .. '.hup')
+	if f then
+		f:close()
+		vis:info(win.file.name .. '.hup has what you had not saved')
+	end
 	vis:command('set numbers')
 	vis:command('set relativenumbers')
 	-- vim's, 3 digits and a space, or the text shifts at line 10 or 100
@@ -70,7 +76,8 @@ vis.events.subscribe(vis.events.WIN_STATUS, function(win)
 		(file.modified and ' [+] ' or ' ')
 	local n = #file.lines
 	local pos = (' %d%% L:%d/%d  C:%d '):format(
-		n > 0 and math.floor(sel.line * 100 / n) or 0, sel.line, n, sel.col)
+		n > 0 and math.floor(sel.line * 100 / n) or 0, sel.line, n,
+		sel.col)
 	win:status(left, (win.syntax or '') .. '  ' .. pos)
 	local y, w, a = win.height - 1, win.width, m and #m[1] + 2 or 0
 	for x = 0, a - 1 do win:style_pos(style[vis.mode], x, y) end

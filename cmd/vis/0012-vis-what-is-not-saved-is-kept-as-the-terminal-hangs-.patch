@@ -1,0 +1,95 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RetroViking <43185554+RetroViking@users.noreply.github.com>
+Date: Sat, 2 Jan 2027 15:23:37 +0200
+Subject: [PATCH] vis: what is not saved is kept as the terminal hangs up
+
+A terminal that is closed, and a shutdown, end vis by SIGHUP or SIGTERM, and
+all changes were lost.  Write them beside the file, as name.hup, or into the
+home where that is not allowed.  ed has done so since 1979, in ed.hup.  The same
+goes for each other end that vis does not choose itself.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+---
+ man/vis.1     | 10 +++++++++-
+ ui-terminal.c |  2 +-
+ vis.c         | 32 ++++++++++++++++++++++++++++++++
+ 3 files changed, 42 insertions(+), 2 deletions(-)
+
+diff --git a/man/vis.1 b/man/vis.1
+index 01e4321..7d80fa7 100644
+--- a/man/vis.1
++++ b/man/vis.1
+@@ -1528,7 +1528,15 @@ ed file got truncated, unsaved file contents will be lost.
+ .It Dv SIGHUP
+ .It Dv SIGTERM
+ Restore initial terminal state.
+-Unsaved file contents will be lost.
++The unsaved contents of
++.Ar file
++are written to
++.Ar file Ns .hup ,
++or to a file of that name in
++.Ev HOME ,
++where its own directory does not let you.
++Without a name, they are written to
++.Pa vis.hup .
+ .It Dv SIGINT
+ When an interrupt occurs while an external command is being run it is terminated.
+ .It Dv SIGWINCH
+diff --git a/ui-terminal.c b/ui-terminal.c
+index c56f473..914e1fc 100644
+--- a/ui-terminal.c
++++ b/ui-terminal.c
+@@ -668,7 +668,7 @@ vis_ui_getkey(Vis *vis, TermKeyKey *key)
+ 		termkey_destroy(&vis->ui.termkey);
+ 		errno = 0;
+ 		if (!vis_ui_termkey_reopen(&vis->ui, STDIN_FILENO, (char *)vis->ui.term.data))
+-			ui_die_msg(&vis->ui, "Failed to re-open stdin as /dev/tty: %s\n", errno != 0 ? strerror(errno) : "");
++			vis_die(vis, "Failed to re-open stdin as /dev/tty: %s\n", errno != 0 ? strerror(errno) : "");
+ 		return false;
+ 	}
+ 
+diff --git a/vis.c b/vis.c
+index c24fb46..7e4113b 100644
+--- a/vis.c
++++ b/vis.c
+@@ -925,7 +925,39 @@ void vis_cancel(Vis *vis) {
+ 	action_reset(&vis->action);
+ }
+ 
++static bool save_as(Text *text, const char *name) {
++	TextSave ctx = text_save_default(.txt = text, .filepath = str8_from_c_str((char *)name));
++	size_t size = text_size(text);
++	if (!text_save_begin(&ctx))
++		return false;
++	if (text_save_write_range(&ctx, text_range_new(0, size)) != (ssize_t)size) {
++		text_save_cancel(&ctx);
++		return false;
++	}
++	return text_save_commit(&ctx);
++}
++
++/* as ed does in ed.hup: what is not saved lies beside its file, or else at home,
++ * and only its owner may read it */
++static void save_changes(Vis *vis) {
++	char name[PATH_MAX];
++	const char *home = getenv("HOME");
++	umask(077);
++	for (File *file = vis->files; file; file = file->next) {
++		if (file->internal || !text_modified(file->text))
++			continue;
++		const char *path = file->filepath.length ? (char *)file->filepath.data : "vis";
++		const char *base = strrchr(path, '/');
++		snprintf(name, sizeof name, "%s.hup", path);
++		if (save_as(file->text, name) || !home)
++			continue;
++		snprintf(name, sizeof name, "%s/%s.hup", home, base ? base + 1 : path);
++		save_as(file->text, name);
++	}
++}
++
+ void vis_die(Vis *vis, const char *msg, ...) {
++	save_changes(vis);
+ 	va_list ap;
+ 	va_start(ap, msg);
+ 	ui_die(&vis->ui, msg, ap);
