@@ -15,23 +15,31 @@ case $1 in
 		exit 1
 	fi
 	shift 2
-	l=`cd $n; find * -type d -print`
+	: the directories in which it has files, and those above them
+	l=`cd $n; find * ! -type d -print | awk -F/ '{
+		d = $1
+		for (i = 2; i <= NF; i++) {
+			if (!n[d]++) print d
+			d = d "/" $i
+		}
+	}'`
 	: its root has the number of its process, and goes once that has ended
 	for i in $d/${n##*/}.*
 	do	test -d "/proc/${i##*.}" || rm -rf $i
 	done
 	: hard links, as a program looks for its files where it lies itself
-	: but none in / itself, as a swap file with two names stays for ever
+	: but none to a swap file, which then could not be deleted
+	: so none in / itself, and -P, as /dev/swap leads to it
 	for i in ours $l
 	do	mkdir -p $d/$w/$i
-		ln $n/$i/* /$i/* $d/$w/$i
+		ln -P $n/$i/* /$i/* $d/$w/$i
 	done 2>/dev/null
 	for i in '' $l
 	do	for f in /$i/*
 		do	: one that ends so is of an empty directory, or of none
 			case $f in *\*) continue; esac
-			test -f $d/$w/$f -o -d $d/$w/$f ||
-			ln -s /ours$f $d/$w/$f
+			g=$d/$w$f
+			test -f $g -o -d $g -o -h $g || ln -s /ours$f $g
 		done
 	done;;
 *)	w=$1 c=${1%%,*}

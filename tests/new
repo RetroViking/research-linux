@@ -1,8 +1,12 @@
 #!/bin/sh
 : 'new directory: what the system can do, it must do with the files from there'
 : 'over its own. What runs now is the judge: nobody writes down what is right'
-cd ${0%/*} || exit
 D=`readlink -f $1` bad=0
+if [ ! -d "$D" ]
+then	echo usage: new directory 1>&2
+	exit 1
+fi
+cd ${0%/*}
 t=`mktemp -d`
 trap 'rm -rf $t $XDG_CACHE_HOME/try/${D##*/}.*' 0
 trap 'exit 1' 1 2 15
