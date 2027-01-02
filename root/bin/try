@@ -39,7 +39,8 @@ case $1 in
 		do	: one that ends so is of an empty directory, or of none
 			case $f in *\*) continue; esac
 			g=$d/$w$f
-			test -f $g -o -d $g -o -h $g || ln -s /ours$f $g
+			test -f "$g" -o -d "$g" -o -h "$g" ||
+			ln -s "/ours$f" "$g"
 		done
 	done;;
 *)	w=$1 c=${1%%,*}

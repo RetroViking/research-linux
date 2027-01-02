@@ -7,10 +7,18 @@ t=`mktemp -d`
 trap 'rm -r $t' 0
 trap 'exit 1' 1 2 15
 
+# 20 seconds, as a driver can hang, and boot and makeall wait for the answer
+# an alarm goes on in the program that takes the place of this one
+limit() {
+	python3 -I -c 'import os, signal, sys
+signal.alarm(20)
+os.execvp(sys.argv[1], sys.argv[1:])' "$@"
+}
+
 # one without VA-API still decodes by the card, but cannot show it from there
 ffmpeg -v error -f lavfi -i testsrc=d=1 -c:v mpeg2video $t/a.mpg
 case `mpv --no-config --vo=help
-	mpv --no-config \
+	limit mpv --no-config \
 		--vo=null --ao=null \
 		--hwdec=vaapi-copy --hwdec-codecs=all \
 		$t/a.mpg </dev/null 2>&1` in
@@ -21,8 +29,8 @@ case `mpv --no-config --vo=help
 esac
 # by EGL, and the file of the card
 g=/usr/lib/firefox/gfxtest
-if	! $g glx -f 1 | grep -qx EGL ||
-	! $g vaapi -d /dev/dri/renderD128 | grep -qx TRUE
+if	! limit $g glx -f 1 | grep -qx EGL ||
+	! limit $g vaapi -d /dev/dri/renderD128 | grep -qx TRUE
 then	echo no graphics card for Firefox
 	bad=1
 fi
