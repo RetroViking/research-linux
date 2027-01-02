@@ -170,6 +170,7 @@ function own(s) {
 	gsub(named, "\002\n", s)
 	gsub(/(grep|find|sed|sleep) /, "/bin/&", s)
 	gsub(/[ef]\/bin\/grep/, "egrep", s)
+	gsub(/p\/bin\/grep/, "pgrep", s)
 	gsub(/\/\/bin\//, "/", s)
 	return s
 }

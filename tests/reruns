@@ -33,6 +33,11 @@ with tempfile.TemporaryDirectory() as d:
 	open(d + '/f', 'w').write('a\nb\n')
 	lines = [] if one else [l.rstrip('\n').split('\t')
 		for l in open('slips') if l[0] != '#']
+	# what a script holds that the same command runs is read in another way
+	for l, note in zip(lines, notes('cat >f <<!\n%s\n!\nsh f' % l[1]
+			for l in lines)):
+		if l[2] not in note:
+			print('does not match its own proof in a script:', l[0])
 	for (pattern, proof, say), \
 			note in zip(lines, notes(l[1] for l in lines)):
 		if say not in note:

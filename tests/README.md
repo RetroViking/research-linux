@@ -137,8 +137,9 @@ did not before, or the other way round: each as `{"command":"..."}`, on its inpu
 
 `reruns [day]` says what `slips` lacks, from the transcripts of Claude's sessions since that day, or
 else since quality of life was last done. It also runs each proof: one that no longer fails is a line to
-delete. It takes some 20 seconds, and a third of one for the session of now. `tidy` runs it on each turn of Claude's as it ends, so that a mistake is on the list
-before it can come again. [03-qualityoflife](03-qualityoflife.md) says what to do with the answer.
+delete. And it shows each to `recall`, alone and in a script, as `recall` reads the two in other ways: until 2027-01-02 it saw nothing
+of `pgrep` in a script. It takes some 20 seconds, and a third of one for the session of now. `tidy` runs it on each turn of Claude's
+as it ends, so that a mistake is on the list before it can come again. [03-qualityoflife](03-qualityoflife.md) says what to do with the answer.
 
 `tidy` also names what is new in the home and begins with a dot. Such a directory comes from a program that ran
 without the variables of a login (`env -i`, `doas -u`, a chroot). Two did on 2026-12-27: Claude's tests, and
