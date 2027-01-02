@@ -13,6 +13,13 @@ The doctor looks for what is broken. This one looks for what works, but only bec
 ## Waits
 
 - 34 settings lie both in `home/local` and in `~/local`, and somebody has to keep them the same: 145 commands from 2026-12-20 to 2027-01-01, and 127 more to compare them. Links are no cure, as what the user types into a setting would lie in a public repository. Find another.
+- *First*: the user's word on three things, told on 2027-01-02.
+  - At the end of a session nobody is asked: TERM goes to all at once, X too, or X alone goes. `mpv` keeps its place since that day. What else loses
+    something is not tried yet: `vis` with a text that is not saved, or ScanTailor with a project. One cure for all: `dwm` closes each window as
+    Super+Q does, and waits for some seconds.
+  - `z` shuffled the songs in `ncmpcpp`, and in `cmus` after it. `mpv` has no key for that: two lines of `input.conf`, `playlist-shuffle` and
+    `playlist-unshuffle`.
+  - Super+M does nothing, and says nothing, where the music is open on another tag. `dwm` could go there: `tompv` knows the window.
 
 ## How to look
 
