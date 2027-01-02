@@ -16,7 +16,7 @@ odd = re.compile(r'''^usage:\ (?:\S*/)?([\w.+-]+)
 	| ^(?:.*[:\ ])?([\w.+-]+):\ usage:\ \2\b
 	| ^(?!\S*/scratchpad/[^:\s]*:\ [^:\s]+:\ not|/\w+:\ \d)
 		(?:.*[:\ ])?([\w.+-]+):\ (?:command\ )?not\ found
-	| ^(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ (?:parameter\ '|user$))|unrecogni[sz]ed)
+	| ^(?!/usr/lib/build/)(?:\S*/)?([\w.+-]+):\ .{,200}(?:strtonum|\bbad\b|illegal|(?<!\.)invalid(?!\ argument$)|unknown(?!\ (?:parameter\ '|user$))|unrecogni[sz]ed)
 	''', re.M | re.I | re.X)
 
 def notes(commands):
@@ -117,6 +117,7 @@ start = r'(?:(?:^|[|;&({`!]|\b(?:do|then|else|if|while|until|time|doas|' \
 # and a function that the command makes itself is no program that is missing
 # Invalid argument, at the end, is the kernel's word, of a file and no option
 # and so is Unknown parameter, of a mount, and unknown user, of doas
+# and what GNU's own tools refuse, in /usr/lib/build, is no habit of GNU's
 new = collections.defaultdict(list)
 known = {c for c, note in zip((c for c, r in ran), notes(c for c, r in ran))
 	if note}
