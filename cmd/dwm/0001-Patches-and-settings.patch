@@ -45,17 +45,17 @@ And of our own:
 
 Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
 ---
- config.def.h | 225 +++++++++-----
+ config.def.h | 228 ++++++++++-----
  drw.c        |  15 +-
  dwm.1        | 171 +++++++----
  dwm.c        | 811 ++++++++++++++++++++++++++++++++++++++++++++-------
- 4 files changed, 984 insertions(+), 238 deletions(-)
+ 4 files changed, 987 insertions(+), 238 deletions(-)
 
 diff --git a/config.def.h b/config.def.h
-index d759236..3fe53e7 100644
+index d759236..52f1cf8 100644
 --- a/config.def.h
 +++ b/config.def.h
-@@ -1,117 +1,212 @@
+@@ -1,117 +1,215 @@
  /* See LICENSE file for copyright and license details. */
  
 +#define TERMINAL "st"
@@ -154,6 +154,9 @@ index d759236..3fe53e7 100644
 +/* helpers for spawning commands: SHCMD goes through the shell, RUN execs argv directly */
  #define SHCMD(cmd) { .v = (const char*[]){ "/bin/sh", "-c", cmd, NULL } }
 +#define RUN(...)   { .v = (const char*[]){ __VA_ARGS__, NULL } }
++/* with the words that are selected */
++#define SELECTED(cmd) SHCMD("i=`xclip -o`; test \"$i\" && exec " cmd " $i; " \
++	"notify-send 'nothing is selected'")
  
 -/* commands */
 -static char dmenumon[8]; /* component of dmenucmd, manipulated in spawn() */
@@ -227,7 +230,7 @@ index d759236..3fe53e7 100644
 +	{ MODKEY,                       XK_c,                     spawn,          RUN("menu", "bt") },
 +	{ MODKEY,                       XK_z,                     spawn,          RUN("dl", "-v") },
 +	{ Mod1Mask,                     XK_space,                 spawn,          SHCMD("exec st -n floatterm -g 60x1 -e sh -c 'read -r i; test \"$i\" && setsid -f sybil-add \"$i\"'") },
-+	{ MODKEY,                       XK_Tab,                   spawn,          SHCMD("mpv `xclip -o`") },
++	{ MODKEY,                       XK_Tab,                   spawn,          SELECTED("mpv") },
 +	{ MODKEY,                       XK_BackSpace,             spawn,          RUN("dl", "-d") },
 +	{ MODKEY,                       XK_o,                     spawn,          RUN("watchlater") },
 +	{ MODKEY|ShiftMask,             XK_o,                     spawn,          SHCMD("ls -td $WL/* | mpv --profile=normalize --playlist=-") },
@@ -302,7 +305,7 @@ index d759236..3fe53e7 100644
 +	{ 0,                            XF86XK_AudioRewind,       tompv,          {.ui = XF86XK_AudioRewind} },
 +	{ 0,                            XF86XK_AudioForward,      tompv,          {.ui = XF86XK_AudioForward} },
 +	{ 0,                            XF86XK_AudioMedia,        show,           MUSIC },
-+	{ 0,                            XK_KP_Add,                spawn,          SHCMD("transadd `xclip -o`") },
++	{ 0,                            XK_KP_Add,                spawn,          SELECTED("transadd") },
 +	{ 0,                            XF86XK_Calculator,        togglescratch,  {.ui = 1} },
 +	{ 0,                            XF86XK_WWW,               spawn,          RUN(BROWSER) },
 +	{ 0,                            XF86XK_DOS,               spawn,          RUN(TERMINAL) },
