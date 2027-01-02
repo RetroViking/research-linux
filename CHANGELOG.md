@@ -192,7 +192,7 @@ A mended fault is no growth, unless it brought a new way to find faults.
   called 49 functions. Twelve calls of the kernel's do all that they did, in a file of 337 lines, and not one sample
   of what the card plays is another.
 - **Our own `xdo` types and clicks** (2027-01-02). `xdotool` has 7,277 lines, and wanted parts of two
-  libraries more. Of its words our tests use thirteen, and the system one. `xdo` has those, in 222 lines, and did
+  libraries more. Of its words our tests use thirteen, and the system one. `xdo` has those, in 227 lines, and did
   each of the 165 steps that test `dwm`, `dmenu` and `st` as `xdotool` had.
 - **What had one user here is gone** (2026-12-20 to 27). Perl was 1,681 files, in the end for one
   script of the kernel, npm 1,650 for one command a week, and util-linux 122 MB of source for six

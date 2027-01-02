@@ -3,15 +3,17 @@
 PATH=$1/bin:$PATH
 . ${0%/*}/hidden
 cd $XDG_RUNTIME_DIR
-st -e sh -c 'exec cat >typed' 2>/dev/null &
+st -t 'ții 📁' -e sh -c 'exec cat >typed' 2>/dev/null &
 : not --sync, which would wait for ever where search is broken
 for i in 1 2 3 4 5 6 7 8 9 10
 do	w=`xdo sleep .3 search --onlyvisible --class st` && break
 done
 xdo windowfocus $w sleep .5 \
 	key G plus question a shift+b Return \
-	type 'Mixed Case, 50% & "x" {y}' key Return sleep .5
+	type 'Mixed Case, 50% & "x" {y}' key Return sleep .5 \
+	getwindowname $w >>typed
 echo 'G+?aB
-Mixed Case, 50% & "x" {y}' | cmp -s - typed && exit
-echo xdo typed: `cat typed`
+Mixed Case, 50% & "x" {y}
+ții 📁' | cmp -s - typed && exit
+echo xdo typed, and read: `cat typed`
 exit 1

@@ -160,6 +160,7 @@ main(int argc, char *argv[])
 	char *s, *w;
 	int n, x, y, sync, seen, bad = 0;
 	Window of;
+	XTextProperty t;
 
 	if (!(dpy = XOpenDisplay(NULL)))
 		die("no display");
@@ -210,8 +211,12 @@ main(int argc, char *argv[])
 			XResizeWindow(dpy, of, x, atoi(next()));
 			nap(sync ? .05 : 0);
 		} else if (!strcmp(w, "getwindowname")) {
-			if (XFetchName(dpy, strtoul(next(), NULL, 0), &s))
-				puts(s);
+			/* in UTF-8, or the old one, which has Latin-1 alone */
+			of = strtoul(next(), NULL, 0);
+			if (XGetTextProperty(dpy, of, &t,
+			        XInternAtom(dpy, "_NET_WM_NAME", 0)) ||
+			    XGetWMName(dpy, of, &t))
+				puts((char *)t.value);
 		} else if (strcmp(w, "key")) {
 			/* key a b c */
 			key(w, 1, 1);
