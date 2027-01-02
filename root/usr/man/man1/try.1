@@ -6,6 +6,9 @@ try \- run a program that is not here
 command [ argument ... ]
 .br
 .B try
+directory command [ argument ... ]
+.br
+.B try
 .br
 .B try \-d
 command ...
@@ -21,13 +24,19 @@ So you can see what a program is before you write its recipe.
 Packages that should come with it follow a comma: try zathura,zathura\-pdf\-mupdf book.pdf.
 So does the one that you want, where two have the command: try go,go.
 .PP
+A directory, with a / in its name, is that of a new build, as
+.I makeall
+.B \-cmp
+leaves one: try /usr/src/tmp.st st.
+Its files lie over those of the system there, as if they were installed, and nobody else sees them.
+.PP
 No name lists those that you have, and
 .B \-d
-deletes those that you name.
+deletes those that you name, as tmp.st.
 What you do not run for a month goes by itself.
 .SH FILES
 .TP
 $XDG_CACHE_HOME/try
 the programs, each in its root
 .SH "SEE ALSO"
-pypi(1), recipe(5)
+pypi(1), recipe(5), makeall(8)
