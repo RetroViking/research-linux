@@ -101,6 +101,9 @@ def off():
 			print('ask: poweroff left %s unclean' % f)
 
 disks.tree(d, new, fill)
+# who logs in has settings of their own: a plain shell, and no X
+os.makedirs(h := d + 'root/usr/%s/local/etc/shell' % user)
+disks.write(h + '/profile', 'ENV= DISPLAY=none\n')
 images, ext4 = disks.images(d, '/dev/ubd', '160M')
 boot()
 for c in args:

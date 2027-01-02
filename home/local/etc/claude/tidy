@@ -95,7 +95,7 @@ sed -n '
 	do	read l <$i || continue
 		case $l,$i in
 		'#!'*sh,*|*/root/bin/*|*/etc/rc|*/build|\
-		*/profile|*/kshrc|*/aliasrc)
+		*/profile|*kshrc)
 			set -- "$@" "$i";;
 		'#!'*python*|*.py)
 			p="$p$i
