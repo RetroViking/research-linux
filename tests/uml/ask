@@ -5,7 +5,7 @@ sys.dont_write_bytecode = True
 import disks
 from disks import here, user
 
-if not os.path.exists(here + 'linux') or not os.path.exists(here + 'veth'):
+if not os.path.exists(here + 'linux'):
 	sys.exit('ask: run ' + here + 'mklinux first')
 new = ['']
 args = sys.argv[1:]
@@ -25,9 +25,8 @@ def stop():
 		os.killpg(uml.pid, signal.SIGKILL)
 		uml.wait()
 
-# the static programs under 3 MB, what makes a cable, and /etc
+# the static programs under 3 MB, and /etc
 def fill(r):
-	shutil.copy2(here + 'veth', r + 'bin')
 	for f in os.scandir('/bin'):
 		if f.is_symlink() or f.stat().st_size < 3e6 and \
 				b'ld-musl' not in open(f, 'rb').read(4096):
@@ -102,10 +101,6 @@ def off():
 			print('ask: poweroff left %s unclean' % f)
 
 disks.tree(d, new, fill)
-# eth0, whose cable is plugged in once its other end is up
-rc = open(d + 'root/etc/rc').read()
-disks.write(d + 'root/etc/rc', rc.replace('export PATH\n', 'export PATH\n'
-	'veth eth0 cable\n'))
 images, ext4 = disks.images(d, '/dev/ubd', '160M')
 boot()
 for c in args:

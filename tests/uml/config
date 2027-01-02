@@ -54,7 +54,7 @@ CONFIG_FAT_DEFAULT_UTF8=y
 CONFIG_NLS_CODEPAGE_437=y
 CONFIG_NLS_ASCII=y
 CONFIG_NLS_UTF8=y
-# the network, a cable of two ends, and wlan0
+# the network, and wlan0
 CONFIG_NET=y
 CONFIG_UNIX=y
 CONFIG_PACKET=y
@@ -66,7 +66,6 @@ CONFIG_NET_SCHED=y
 CONFIG_NET_SCH_FQ=y
 CONFIG_NETDEVICES=y
 CONFIG_NET_CORE=y
-CONFIG_VETH=y
 CONFIG_WIRELESS=y
 CONFIG_CFG80211=y
 # off, or its keys are made with Perl
@@ -76,7 +75,7 @@ CONFIG_MAC80211=y
 CONFIG_MAC80211_RC_MINSTREL=y
 CONFIG_WLAN=y
 CONFIG_MAC80211_HWSIM=y
-# Bluetooth, on radios that BlueZ's btvirt makes through /dev/vhci
+# for the test of btd, which is not here, on radios that BlueZ's btvirt makes
 # the keys of the headphones, and a sound card whose end is its beginning
 CONFIG_RFKILL=y
 CONFIG_BT=y
@@ -90,13 +89,3 @@ CONFIG_SOUND=y
 CONFIG_SND=y
 CONFIG_SND_DRIVERS=y
 CONFIG_SND_ALOOP=y
-# a phone on a cable, which ../mtpfs plays: a port that is its own device,
-# and Android's way to be one; NO_IOMEM would hide all of USB
-CONFIG_NO_IOMEM=n
-CONFIG_USB_SUPPORT=y
-CONFIG_USB=y
-CONFIG_USB_GADGET=y
-CONFIG_USB_DUMMY_HCD=y
-CONFIG_USB_CONFIGFS=y
-CONFIG_USB_CONFIGFS_F_FS=y
-CONFIG_FUSE_FS=y

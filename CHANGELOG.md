@@ -74,10 +74,6 @@ A mended fault is no growth, unless it brought a new way to find faults.
   it. This is Plan 9's plumber, and oasis has one too. The first ash, from which our `sh` comes, had
   no history of commands for the same reason: Kenneth Almquist, its author, wanted that in the
   terminal driver, where every program would have it.
-- **One question tries every new build before it is installed** (2027-01-01 and 02). Our tests were there, and their page said
-  "run it after each release", so somebody had to remember it, and in December four bad builds were in use for days. First 19
-  recipes got a test each, as Alpine's have. A day later `tests/new` took their place. It lays the new files over the system,
-  and sees if it still does what it does now: no recipe says a word, and nothing is rewritten because you want another colour.
 - **Sound, headphones and messages, without a desktop** (2026-12-25 to 27). PipeWire, WirePlumber,
   BlueZ, `dunst` and the bus of D-Bus did it. Now OpenBSD's `sndiod` does, with `btd`, 1,700 lines
   after a program of FreeBSD's, and `notify-send`, 560. The two BSDs had shown that it needs no
@@ -113,6 +109,11 @@ A mended fault is no growth, unless it brought a new way to find faults.
 - **One command brings an update, and one takes it back** (2026-12-13 to 27). `makeall` gets each
   new release, with our changes on it. A bad compiler took 44 minutes to undo, and `makeall -b`
   takes a second.
+- **What runs now is the judge of what comes next** (2027-01-01 and 02). In December four bad builds were in use for days, as
+  somebody had to remember to test them. So 19 recipes got a test each, as Alpine's have. Each knew one program, and had written
+  down what is right. A day later one question took their place: `makeall` lays the new files over the system, and sees if it
+  still does what it does now. So a new program is tried without a line of ours, another colour has nothing rewritten, and 27
+  of the 70 files of `tests/` went. And you can use a new build before you install it: `try /usr/src/tmp.st st`.
 - **`setmail` asks three questions** (2026-12-30): your address, its password, your name. Then it
   tries them. Before, one read a page, and wrote a file by hand.
 - **A song and a film go on where you left them, however you left** (2027-01-02). Only a closed window kept the place. A shutdown
