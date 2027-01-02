@@ -2,6 +2,14 @@
 PATH=/bin
 cat /sys/class/backlight/*/brightness >/etc/brightness 2>/dev/null
 
+: dwm asks each window to close, as Super+Q does, and ends with the last
+: what asks back has half a minute
+i=0
+while pkill -x dwm && test $i -lt 30
+do	sleep 1
+	i=`expr $i + 1`
+done
+
 kill -s TERM -- -1
 : after TERM, or that would end it too
 echo System going down. Bye | /etc/wall

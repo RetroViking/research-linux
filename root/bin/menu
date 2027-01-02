@@ -77,13 +77,12 @@ tsp)
 	test "$t" && tsp -k ${t%% *} && pkill -10 status;;
 
 shutdown)
-	: xinit, as dwm would look at a signal only when the next event comes
 	case `printf '%s\n' 'Shut down' Restart 'Log out' \
 		'Update, then shut down' | dmenu -i -p Leave` in
 	Shut*)	doas poweroff;;
 	Restart)
 		doas reboot;;
-	Log*)	pkill -x xinit;;
+	Log*)	pkill -x dwm;;
 	Update*)
 		exec $TERMINAL -e sh -c \
 			'/usr/src/makeall && doas poweroff; exec $SHELL'

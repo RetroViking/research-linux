@@ -257,6 +257,9 @@ A mended fault is no growth, unless it brought a new way to find faults.
   window it was: 6%, and only then the rest. `makeall` asks it of each new `mpv`.
 - **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
   empty program, or the old source under the name of the new release. Now the next run ends as one
+- **Nothing that is open is cut off** (2027-01-02). At a logout or a shutdown all programs got their signal at once, and X with them.
+  So Firefox was stopped as it wrote, and `vis` lost what was not saved. Now `dwm` asks each window to close, as Super+Q does, and
+  waits until the programs have ended, and what asks back gets an answer. `vis` leaves name.hup, as v7's `ed` left ed.hup.
   that nobody stopped, and a test proves it by some 300 cuts.
 - **A command that fails in the middle is heard** (2027-01-01). `makeall` had been cut at each moment,
   and on full disks, but no single command in it had ever failed. Where `find` did, the list of a

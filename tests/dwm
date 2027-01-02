@@ -1,0 +1,93 @@
+#!/bin/sh
+: 'dwm [directory]: goes to the music, and leaves, with windows that a person'
+: 'has open, on a screen that nobody sees, and names what is lost by it'
+PATH=$1/bin:$PATH
+export PATH
+SIZE=683x384
+. ${0%/*}/hidden
+x=$! bad=0
+
+say() {
+	echo "dwm: $*"
+	bad=1
+}
+: what there is, and what has the keyboard, after these keys
+is() {
+	what=$1 so=$2
+	shift 2
+	xdo "$@" sleep .5
+	set -- `xdo search --class st | wc -l` st \
+		`xdo search --class mpv | wc -l` mpv \
+		`xprop -root _NET_ACTIVE_WINDOW \
+		| sed 's/.* //' \
+		| xargs xprop WM_CLASS -id 2>/dev/null \
+		| sed 's/.*= "//; s/".*//'`
+	test "$*" = "$so" || say "$what: $*, not $so"
+}
+
+e=${0%/*}/../home/local/etc
+cp -R $e/mpv $e/vis $XDG_CONFIG_HOME
+(echo ao=null; sed 's/^vo=.*/vo=x11/' $e/mpv/mpv.conf) \
+	>$XDG_CONFIG_HOME/mpv/mpv.conf
+cd $XDG_RUNTIME_DIR
+for i in 1 2
+do	ffmpeg -nostdin -v error -f lavfi -i sine=d=200 $i.flac
+done
+: its window closes, it asks, and then it writes, as Firefox does
+cc -x c -o late - -lX11 <<!
+#include <X11/Xlib.h>
+#include <fcntl.h>
+#include <stdlib.h>
+int main(void)
+{
+	Display *d = XOpenDisplay(NULL);
+	Window w = XCreateSimpleWindow(d, DefaultRootWindow(d),
+		0, 0, 99, 99, 0, 0, 0);
+	Atom a = XInternAtom(d, "WM_DELETE_WINDOW", False);
+	XEvent e = {0};
+
+	XSetWMProtocols(d, w, &a, 1);
+	XMapWindow(d, w);
+	while (e.type != ClientMessage)
+		XNextEvent(d, &e);
+	XDestroyWindow(d, w);
+	XSync(d, False);
+	system("sleep 1; st -n late -e cat 2>/dev/null; sleep 1");
+	XSync(d, False);
+	return creat("written", 0666) < 0;
+}
+!
+dwm 2>/dev/null &
+d=$!
+xdo sleep .5
+
+mpv --x11-name=music 1.flac >/dev/null 2>&1 &
+xdo sleep 1.5 key f
+st -e sh -c 'mpv 2.flac >/dev/null 2>&1' 2>/dev/null &
+is 'a film that covers the music' '1 st 2 mpv x11' sleep 1.5
+is 'another tag' '1 st 2 mpv' key super+2
+is 'the music, by its key' '1 st 2 mpv music' key super+m
+is 'and once more' '1 st 2 mpv music' key super+m
+
+echo a line >notes
+st -e vis notes 2>/dev/null &
+xdo sleep 1 key i key n key e key w key space sleep .2
+./late &
+xdo sleep .5
+kill $d
+is 'it asks, and the terminal waits' '2 st 0 mpv late' sleep 1.5
+kill $d
+is 'told to leave once more' '2 st 0 mpv late' sleep .2
+is 'after the answer' '0 st 0 mpv' key ctrl+d sleep 2
+test -d /proc/$d && say 'it stays'
+
+: as xinit does
+kill $x
+exec 2>/dev/null
+sleep 1
+test "`cat notes.hup`" = 'new a line' || say 'vis has lost what was not saved'
+test -f written || say 'a program was cut off as it wrote'
+: a place for each, and for the directories above them
+set -- $XDG_STATE_HOME/mpv/watch_later/*
+test $# -eq 4 || say "the places of two songs are $# files"
+exit $bad

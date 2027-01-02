@@ -151,7 +151,7 @@ and give it the variables. The date of the directory says when.
 A recipe's `check()` names the test that `makeall` runs on a new build before it installs it: recipe(5). Where the test finds
 something wrong, the old program stays. So nobody has to remember any more to run these after a release: `vis`, `less`, `ksh`,
 `compare/shells` (dash), `compare/commands` (sbase, awk, OpenBSD's, nroff), `firefox` (GTK too), `mail`, `notify`, `learn/try`,
-`xdo`, `mpv`, which is for its settings, those of `lf`, `dwm` and the sound of a pause too, `card`, for whatever stands between a film and the graphics card (mesa, libva,
+`xdo`, `mpv`, which is for its settings, those of `lf`, `dwm` and the sound of a pause too, `dwm`, how it leaves, `card`, for whatever stands between a film and the graphics card (mesa, libva,
 ffmpeg, mpv, Firefox), and, once `uml/mklinux` has been run, `cmd` and `wifi`. Each takes a minute at the most. The others are
 run by hand: a new look nobody can judge but you.
 
@@ -317,8 +317,8 @@ every question on the hidden screen had passed.
 What to know there: each home is new, so time the second run of a program, as the first makes its caches (`mpv`'s fonts took
 0.12 s, 2027-01-01). It has no OpenGL, so `mpv` needs `--vo=x11`, and nothing that the graphics card does is tried. Wait for a
 window by `xdo search`, as the first program of a home takes longer, but some ten times and no more: `--sync` has no end, and
-with a program that does not start, `makeall` would wait for ever (2027-01-02). `dwm` looks at a signal only at its next event, so there
-`kill -9` ends it. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
+with a program that does not start, `makeall` would wait for ever (2027-01-02). At a TERM `dwm` asks the windows to close, so there
+`kill -9` ends it at once. The first program of GTK notes on the screen which OpenGL it found, and then the second loads none, until
 `xprop -root -remove GDK_VISUALS`. On a real screen X is root, and mesa writes `/.cache`, unless `HOME` is elsewhere.
 
 ## The compiler that remembers
@@ -393,7 +393,9 @@ had left on 2026-12-26 and `fit` still asked for it, and nothing said so.
 `dwm` and the bar, on copies, with `home/local` for a home. It opens a terminal, runs the commands there, turns the computer
 off, and prints what they answered. So a new kernel, X, `profile` or `xinitrc` waits for no restart of the user's, and never
 takes their login from them. It needs two minutes, best in the background, and leaves its screen in
-`~/local/var/cache/vm/session.png`: look at it.
+`~/local/var/cache/vm/session.png`: look at it. What you leave running there wants `>/dev/null 2>&1`, or the test waits for it, and
+never comes to turn the computer off. `AFTER` is shell for the time when it is off, with its disks in `$D`:
+`try debugfs,e2fsprogs-extra -R 'cat /usr/you/note' $D/a.img` shows a file there, as the one that `vis` leaves as the power goes.
 
 ```
 uml/vm 'echo $DISPLAY' 'ps -ef' 'sh boot'
