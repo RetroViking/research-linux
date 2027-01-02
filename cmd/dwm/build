@@ -5,3 +5,5 @@ conf='
 	XINERAMALIBS=
 	FREETYPELIBS="-lXft -lfreetype"
 '
+
+check() { tests/mpv $D; }
