@@ -17,8 +17,12 @@ then	echo new: it cannot lie over the system, and so is not tried 1>&2
 	exit
 fi
 
-: what it brings or has files for, and who loads a library from there
-{	ls $D/bin $D/usr/lib
+: each program that is another one there, or has files there
+: and each that loads a library from there
+{	for f in $D/bin/*
+	do	cmp -s $f /bin/${f##*/} || echo ${f##*/}
+	done
+	ls $D/usr/lib
 	l=`cd $D/lib && ls | grep '\.so' | paste -s -d '|' -`
 	test "$l" &&
 	for f in /bin/*
@@ -26,17 +30,22 @@ fi
 	done
 } 2>/dev/null | sort -u | while read -r f
 do	: not a script, which could turn the computer off
-	readelf -h /bin/$f >/dev/null 2>&1 &&
-	! cmp -s /bin/$f $D/bin/$f && echo $f
+	readelf -h /bin/$f >/dev/null 2>&1 && echo $f
 done >$t/names
 
 : twice, as one that was slow for a moment has lost nothing
+: the second time one after the other, or they could slow each other
 cp $t/names $t/ask
+./alive `cat $t/ask` >$t/old &
+try $D $PWD/alive `cat $t/ask` >$t/new 2>/dev/null
+wait
 for i in 1 2
-do	./alive `cat $t/ask` | sort >$t/old
-	try $D $PWD/alive `cat $t/ask` | sort >$t/new
-	comm -23 $t/old $t/new >$t/lost
+do	sort -o $t/old $t/old
+	sort $t/new | comm -23 $t/old - >$t/lost
+	test -s $t/lost -a $i = 1 || break
 	sed 's/ .*//' $t/lost | sort -u >$t/ask
+	./alive `cat $t/ask` >$t/old
+	try $D $PWD/alive `cat $t/ask` >$t/new 2>/dev/null
 done
 sed 's/^/no longer: /' $t/lost
 test -s $t/lost && bad=1
@@ -45,23 +54,29 @@ test -s $t/lost && bad=1
 ./card >$t/old
 try $D $PWD/card | grep -vxFf $t/old && bad=1
 
-: of these, what was true once takes long to make: a judge, and a kernel
-say() {
-	"$@" >$t/new 2>&1 && return
-	tail -20 $t/new
-	bad=1
-}
+: the rest side by side, each with the number of its process and its name
+set --
 : a wrong answer is seen by nobody either
 if [ -s $t/names -a -d compare/gnu ]
-then	say try $D $PWD/compare/commands `cat $t/names`
+then	try $D $PWD/compare/commands `cat $t/names` >$t/answers 2>&1 &
+	set -- $! answers
 fi
 : whoever cannot start the computer, or makeall, cannot go back
 ls $D/etc $D/usr/lib/build 2>/dev/null >>$t/names
 if	ls $D/etc 2>/dev/null | grep -q . ||
 	grep -qwFf $t/names /etc/rc /etc/shutdown ../makeall ../cmake
-then	test -x uml/linux && say uml/ask -n $D off
-	WITH="try $D"
-	export WITH
-	say compare/makeall -
+then	if [ -x uml/linux ]
+	then	(uml/ask -n $D off && test ! -s $t/start) >$t/start 2>&1 &
+		set -- $* $! start
+	fi
+	WITH="try $D" compare/makeall - >$t/makeall 2>&1 &
+	set -- $* $! makeall
 fi
+while [ $# -gt 0 ]
+do	if ! wait $1
+	then	tail -20 $t/$2
+		bad=1
+	fi
+	shift 2
+done
 exit $bad
