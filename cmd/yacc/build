@@ -3,6 +3,7 @@
 url='https://invisible-island.net/archives/byacc/byacc-$v.tgz'
 ver='listed https://invisible-island.net/archives/byacc/ \
 	"byacc-\([0-9]*\)\.tgz"'
+static=musl
 conf='--bindir=/usr/lib/build --enable-btyacc'
 rm=usr/man
 

@@ -19,7 +19,8 @@ build() {
 	sed -i 's/#undef NEED_SHORT_EXTERNAL/#define NEED_SHORT_EXTERNAL/' \
 		jpeg-*/jconfig.cfg
 	part .
-	part jpeg-*
+	# with jpegtran, which needs no library
+	(static=musl; part jpeg-*)
 	w=https://storage.googleapis.com/downloads.webmproject.org/releases/webp
 	part $w/libwebp-`latest $w/index.html libwebp`.tar.gz \
 		--disable-png --disable-jpeg \

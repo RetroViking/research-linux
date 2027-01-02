@@ -207,9 +207,10 @@ A mended fault is no growth, unless it brought a new way to find faults.
   1,045 files.
 - **`/usr/lib` shows each program once** (2026-12-31). X had four directories there, and Firefox's GTK two
   more, with a variable of the login to say where. Now each has its own alone: `ls` shows 21 names, from 27.
-- **A library is shared where somebody asks for it so, and nowhere else** (2026-12-31). Each was shared that
-  had two users. But only Firefox, which comes built, and plugins ask for one as they run. So four more are
-  archives, as all of v7's were, and 18 shared ones are left, of 22.
+- **A library is shared where somebody asks for it so, and nowhere else** (2026-12-31 to 2027-01-02). Each was
+  shared that had two users. But only Firefox, which comes built, and plugins ask for one as they run. So five
+  more are archives, as all of v7's were, and 17 shared ones are left, of 22. One of the five is SQLite: Firefox
+  had its own all the time, and loaded ours beside it.
 - **Claude Code comes and goes as any program** (2026-12-31). It had an updater of its own, which kept it in
   a hidden directory of the home. Now it is one file in /bin: `makeall claude` brings the next one, and
   `makeall -b claude` takes it back.
@@ -254,7 +255,8 @@ A mended fault is no growth, unless it brought a new way to find faults.
 
 - **Each program gets time to end** (2027-01-02). At a shutdown all had two seconds, and at a logout none. Now `dwm` asks each
   window to close, and `/etc/shutdown` waits until all have ended, half a minute at most, as systemd does. The first form had
-  a patch and tests for single programs: the user took them out, as one rule serves all.
+  a patch and tests for single programs: the user took them out, as one rule serves all. It waits for who is there, and for
+  nobody else, so the whole takes 4 seconds, and not 7. And a terminal is hung up first, so that `ed` saves what it has.
 - **An update can stop at any moment** (2026-12-23 to 30). A power cut or a full disk could leave an
   empty program, or the old source under the name of the new release. Now the next run ends as one
   that nobody stopped, and a test proves it by some 300 cuts.

@@ -223,7 +223,7 @@ goes.
 
 | What | Why it stays for now |
 |---|---|
-| **Dynamic programs** (40 of the 201 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, Python), so they ask for shared libraries by their names. A static program that uses one of these would want it a second time, as an archive: one symptom more, and no cure. So the rest are dynamic too, until nobody asks for the library by its name. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
+| **Dynamic programs** (39 of the 201 in `/bin`, January 2027) | Firefox comes already built, and some others load code while they run (the graphics drivers, Python), so they ask for shared libraries by their names. A static program that uses one of these would want it a second time, as an archive: one symptom more, and no cure. So the rest are dynamic too, until nobody asks for the library by its name. What none of these asks for is an archive, or goes into its one program: see `man recipe`. |
 | **GTK** | Firefox needs it, with GLib and seven more. They are one library, beside Firefox, and can go only with it. Since September 2026 the makers of Firefox teach it to draw without GTK, but only on Wayland, and not on X (Mozilla's bug 2072603). |
 | **systemd's interfaces** | systemd is not here, but Xorg and libinput ask questions of its library, libudev. libudev-zero, which is small, answers them, from inside Xorg. |
 | **GNU's tools** | GCC, binutils and `make` build the system, and the kernel refuses another `make`. The builds of the kernel and of many packages need GNU's `grep` and `sed`, which are in `/usr/lib/build`, out of your way. Claude Code needs `bash`. |
@@ -242,7 +242,7 @@ and its papers, v7 had 736 files. On 27 December 2026 there were 6,697 here, and
 lessons of `learn`.
 
 **A thin `/lib`.** v7 had 13 libraries, and all were archives: a program got a copy of the parts
-that it used, once, when it was made. Here `/lib` holds 18 shared libraries, from 80 on 27 December
+that it used, once, when it was made. Here `/lib` holds 17 shared libraries, from 80 on 27 December
 2026. `ls` shows 36 names, which is one screen; v7 had 18. `mpv` loads 15 libraries each time it
 starts, and Firefox 8. Each one is a file to find on the disk, some 15 milliseconds at the first
 start, and one more that must be there in the right version. Their number must fall, until most
@@ -335,8 +335,8 @@ rm=bin/xkeystone
 
 There are three kinds of programs:
 
-1. **Static**, with musl: the programs that you need to repair the others, and each program
-   whose libraries no dynamic program needs.
+1. **Static**, with musl: the programs that you need to repair the others, each program that
+   needs no library, and each whose libraries no dynamic program needs.
 2. **Dynamic**: the other programs that are built here.
 3. **Already built** by their developers. Each has its own directory in `/usr/lib`, and a
    link to its command in `/bin`. If it is only one file, it is in `/bin`.

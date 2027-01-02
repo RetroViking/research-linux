@@ -9,9 +9,6 @@ ver='listed https://sqlite.org/download.html \
 rm=usr/include/sqlite3ext.h
 
 build() {
-	# not autoconf's: no soname unless asked, and legacy is .so.0
-	./configure \
-		--prefix=/usr --libdir=/lib \
-		--soname=legacy
-	make install-dll install-headers DESTDIR=$D
+	./configure --prefix=/usr --libdir=/lib --disable-shared
+	make install-lib install-headers DESTDIR=$D
 }

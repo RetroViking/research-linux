@@ -22,6 +22,8 @@ build() {
 	do	cp -L $f $l
 	done)
 	rm -r $D/x
+	# its own, which NSS asks for too, by the name that others give it
+	ln -s libmozsqlite3.so $l/libsqlite3.so.0
 	# Firefox does not start without D-Bus's library, and no bus is here
 	# nor without ALSA's, by which it would speak to musical instruments
 	# this one has each name that it asks for, and says so

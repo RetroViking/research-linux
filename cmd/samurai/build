@@ -1,5 +1,6 @@
 git=https://github.com/michaelforney/samurai
 ref='tags/[0-9]*'
+static=musl
 conf='BINDIR=/usr/lib/build MANDIR=/usr/man'
 rm=usr/man
 

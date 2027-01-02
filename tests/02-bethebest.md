@@ -37,6 +37,12 @@ What all of them do and we did not showed only when we asked how they work, and 
 
 The makers' own tests, which those `check()`s run, were run here once, on that day: some 1,200, of bc, e2fsck, expat, flex, gzip, libarchive, libjpeg, libpng, LibreSSL, sed and xz. Nothing was wrong, so on this system, with musl and our own commands, they do what they should. For this, a copy of `cmake` had `make -k check` after its `make`, `meson test` after its `meson compile`, and no `skip`. Give each a `HOME` of its own there, as bash's typed to a shell that kept its history in the real one. Look at why one fails before you believe it: 200 of e2fsck's did, for want of `gunzip`. Those of less, GNU make, curl and git want Perl, and were not run.
 
+**What do those complain of who run the same pieces?** We had read what the others have, and how they work, and never what goes wrong there (2027-01-02). Void's Firefox, mesa's `crocus`, X's server, `mpv` and Claude Code are the same ones here, so what bites there bites here, or will. REFERENCES.md, "What moves without us", has the addresses: a page of titles takes a second, and a title that could be ours becomes one question here. That day, of 278:
+
+- Alpine's Firefox stops at 2 GB as it sends a file, since NSPR does not know musl (17011). Void's does not: `PR_Seek64`, asked by Python's `ctypes`, goes on.
+- X 26.1's Xvfb forgets the size of its screen (1970). `hidden` tells it twice already.
+- mesa has seven reports of December on this laptop's driver, and three could meet Firefox and `mpv`: it ends the program where the graphics memory is full (17151), it crashes as a texture is made, every few days and without a known cause (17211), and it keeps the shaders of closed pages (17124, whose cure is on its way). So if Firefox or `mpv` falls without a word, look there first.
+
 **How much of a library is used?** Ask it of each part that a recipe unpacks: count its lines, and the names of it that its one user calls (`nm -D`, or a search of the source). ALSA's had 130,414 lines, of which sndio called 49 functions, and twelve calls of the kernel's do all that they did. But look at what it does beside what its names say: it never let `poll` wake for less than a whole block, whatever sndio asked for, and only the real card showed that ours did, by half as many wakes again. Of libexif `nsxiv` takes one thing, the small picture that a camera puts into each photo, and of libnl `wpa_supplicant` two parts of some twenty.
 
 REFERENCES.md says how to get their trees whole, in seconds.
@@ -46,6 +52,8 @@ The patches that Void, Alpine and Chimera (and KISS, oasis and Iglunix) have for
 It also shows where we are ahead. musl gives a thread a stack of 128 KB. Chimera mends 36 packages for it, one by one, and one patch of ours to musl does it for all.
 
 The start was timed on 2026-12-30, by the kernel's log and by when each process began (`/proc/*/stat`): the kernel took 1.5 seconds, `rc` 1.4, and X, after the password, 2.4, nearly all of it the arm of the disk. A cold disk is had by `echo 3 >/proc/sys/vm/drop_caches`, as root, and Xvfb stands in for X. So what comes after the login is where the seconds are.
+
+The end was timed on 2027-01-02: 7 seconds from X, and 3 of them were a `sleep` that waited for nobody, as in every script of this kind since sysvinit's. Now `/etc/shutdown` looks who is still there, and it takes 4. `uml/vm`, with a picture each 0.4 seconds by `screendump`, shows where they go.
 
 ## Better software
 
@@ -92,6 +100,7 @@ Each was tried or looked up on the day given. Look again only if its reason has 
 - XLibre, another team's X server (2027-01-01): X.Org has made its first large release in five years, 26.1, which is here, and both mend the same holes.
 - [Ladybird](https://ladybird.org), the first new browser in many years (2027-01-01): its first public release is of 23 November 2026, and makes no promise of security yet. It needs Qt 6.10 in the place of GTK, and Rust and CMake to build, and no system on musl has it. Look again when its makers call it ready.
 - [pdpmake](https://github.com/rmyorston/pdpmake), a `make` after POSIX alone (2027-01-01): oasis has it, but beside GNU's, which its page on the kernel asks for. Of 28 of our packages it stops at the makefiles of 11, those of the kernel, musl, git and mupdf among them. So GNU's would stay, and this one be a second for the same job.
+- `/` as a git repository, as oasis has it, for our lists of files, the versions before and what `install` fetches (2027-01-02, reckoned and not tried): an update would be a commit, and going back a checkout. But GitHub takes no file above 100 MB, and `libxul.so` has 190. And git would keep each program a second time, where `old` is a link that costs nothing.
 - `less` in a window of less than 20 columns, and `vis` in one of a line or two, can draw for ever (2026-12-31): no window here is so small.
 
 ## Overcome our own limits

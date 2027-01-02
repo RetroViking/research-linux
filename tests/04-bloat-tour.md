@@ -87,7 +87,7 @@ find /bin /etc /lib /usr/include /usr/lib /usr/man -type f -atime +30 -print
 
 The README's goal of years: `ls /lib` on one screen, and fewer shared libraries, until most names end in `.a` and `.o`. The line under "The libraries", above, says where it stands.
 
-A library is shared only where something asks for it by its name as it runs, Firefox or a plugin: recipe(5) has the rule, and since 2026-12-31 `libcurl`, `libexpat`, `libffi` and `libImlib2` are archives by it. What is left, and why:
+A library is shared only where something asks for it by its name as it runs, Firefox or a plugin: recipe(5) has the rule, and since 2026-12-31 `libcurl`, `libexpat`, `libffi` and `libImlib2` are archives by it, and `libsqlite3` since 2027-01-02: one of Firefox's files asked for it, though Firefox brings its own, so a link gives it that one. What is left, and why:
 
 - libtls has ten users, and nothing asks for it so. But an archive shows LibreSSL's 1,227 inner names, and to hide them by `ld -r` gives each user all of its 2.4 MB, the X server too, for one sum.
 - mesa's five (libGL, libEGL, libGLESv2, libgbm, libgallium) could be one. But its makers link them out of some eighty archives, so a link of our own would follow each release by hand, and Firefox opens three of them by name.
